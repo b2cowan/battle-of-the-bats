@@ -329,3 +329,6 @@
 @media (max-width: 768px) {
   .inlineDoor { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
 }
+/* Club seats Stage 2: a year's name, and its dates on a line of their own (never one line joined by a dot). */
+.readLine { display: block; }
+.readSub { display: block; color: var(--text-secondary); font-weight: 400; font-size: 0.8125rem; }

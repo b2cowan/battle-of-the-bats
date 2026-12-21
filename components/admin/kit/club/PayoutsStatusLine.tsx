@@ -21,6 +21,8 @@ import Link from 'next/link';
 import { formatStoredDate } from '@/lib/timezone';
 import { LEAVING_WORDS, payoutsWords, type PayoutsHome } from '@/lib/online-payment-words';
 import { payoutsPath } from '@/lib/online-payment-account';
+import { moneySetupPath } from '@/lib/money-setup';
+import { useOrg } from '@/lib/org-context';
 import { cardsOff, type PayoutsProgram, type PayoutsStaffRead } from '@/lib/online-payment-staff-state';
 import { loadPayouts, type PayoutsView } from './PayoutsCard';
 import { RepChip } from './RepKit';
@@ -42,6 +44,9 @@ export default function PayoutsStatusLine({ orgSlug, planId, home, treasurerLine
   program?: PayoutsProgram;
 }) {
   const W = payoutsWords(home);
+  // Club seats Stage 2: where the card lives is the plan's shape, add-ons included (Accounting can be one).
+  const { currentOrg } = useOrg();
+  const addons = currentOrg?.slug === orgSlug ? currentOrg.enabledAddons : null;
   const [view, setView] = useState<PayoutsView | null>(null);
   const [staff, setStaff] = useState<PayoutsStaffRead | null>(null);
   useEffect(() => {
@@ -56,13 +61,15 @@ export default function PayoutsStatusLine({ orgSlug, planId, home, treasurerLine
     });
     return () => { stale = true; };
   }, [orgSlug, program]);
-  const href = payoutsPath({ slug: orgSlug, planId });
+  const href = payoutsPath({ slug: orgSlug, planId, enabledAddons: addons });
+  const path = moneySetupPath({ planId, enabledAddons: addons });
 
   if (view?.isOwner) {
     if (view.state !== 'not_set_up') return null;
     return (
       <p className={`${ck.hint} ${pc.statusLine}`}>
-        {W.quiet.line} <Link href={href}>{W.quiet.link}</Link> · {W.path(home)}
+        {/* dot-join-ok: a quiet hint, two items: the door and the place it opens */}
+        {W.quiet.line} <Link href={href}>{W.quiet.link}</Link> · {path}
       </p>
     );
   }
@@ -89,7 +96,7 @@ export default function PayoutsStatusLine({ orgSlug, planId, home, treasurerLine
     if (view.state === 'needs_attention') {
       const deadline = view.deadline ? formatStoredDate(view.deadline, { withYear: false }) : null;
       return needs(view.pausedForPolicy ? W.status.needsBodyPolicy : view.paymentsOn ? W.status.needsBodyStillOn(deadline) : W.status.needsBody,
-        W.status.needsOwnerHint(home, !!view.pausedForPolicy && !!view.policyElsewhere));
+        W.status.needsOwnerHint(path));
     }
     if (view.state === 'disconnected') return off(W.status.offLead, W.status.offBody(formatStoredDate(view.disconnectedAt, { withYear: false })));
     return null;
@@ -98,9 +105,9 @@ export default function PayoutsStatusLine({ orgSlug, planId, home, treasurerLine
   // U3: the staff line — the same words, only while cards are off.
   if (!staff || staff.isOwner || !cardsOff(staff.state)) return null;
   switch (staff.state) {
-    case 'paused': return needs(W.status.needsBody, W.status.needsOwnerHint(home));
-    case 'policy': return needs(W.status.needsBodyPolicy, W.status.needsOwnerHint(home, staff.policyElsewhere));
-    case 'event_terms': return needs(W.status.eventTermsBody, null);
+    case 'paused': return needs(W.status.needsBody, W.status.needsOwnerHint(path));
+    case 'policy': return needs(W.status.needsBodyPolicy, W.status.needsOwnerHint(path));
+    case 'event_terms': return needs(W.status.eventTermsBody(path), null);
     case 'disconnected': return off(W.status.offLead, W.status.offBody(formatStoredDate(staff.disconnectedOn, { withYear: false })));
     case 'plan_ended': return off(LEAVING_WORDS.windDown.pill, `${LEAVING_WORDS.windDown.title}.`);
     default: return null;

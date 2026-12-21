@@ -30,7 +30,10 @@ test('each money reason is named, and a connected club with no policy is told th
 test('only the event’s own gap has no page to go to', () => {
   const org = { slug: 'club', planId: 'club' };
   assert.equal(paidShutHref('how_to_pay', org), null);
-  assert.equal(paidShutHref('terms', org), '/club/admin/org/settings#payouts');
+  // Club seats Stage 2 (ruling 8): the card's own window in Accounting › Setup; Settings › Money on League Plus (ask 2B-1).
+  assert.equal(paidShutHref('terms', org), '/club/admin/accounting/setup?open=online-payments');
+  assert.equal(paidShutHref('policy', org), '/club/admin/accounting/setup?open=refund');
+  assert.equal(paidShutHref('policy', { slug: 'club', planId: 'league' }), '/club/admin/org/settings?open=refund');
   assert.equal(paidShutHref('tax', org), '/club/admin/org/billing');
   assert.match(PAID_SHUT_WORDS.until('terms', false), /the club owner agrees/);
   assert.equal(PAID_SHUT_WORDS.until('paused', true), 'Paid sign-ups are closed until Stripe can take payments for your club.');

@@ -8,6 +8,7 @@
  * capability, the requirement entries still waiting on the club, and when Stripe's sign-up was first seen finished.
  */
 import type { OnlineFeePayer } from './online-payment-fee';
+import { moneySetupHref, type MoneySetupOrg } from './money-setup';
 
 export type PayoutsState = 'not_set_up' | 'setting_up' | 'taking_payments' | 'needs_attention' | 'disconnected';
 
@@ -230,10 +231,10 @@ export function factsFromStripe(acct: StripeAccountLike) {
   };
 }
 
-/** Where the Payouts card lives (A8): the club's Settings on League and Club, its own page under tournament Settings &
- *  access on a Tournament plan. One home for the path, read by links in the browser and by the server's notices. */
-export function payoutsPath(org: { slug: string; planId: string }): string {
-  return org.planId === 'tournament' || org.planId === 'tournament_plus'
-    ? `/${org.slug}/admin/tournaments/settings/payouts`
-    : `/${org.slug}/admin/org/settings#payouts`;
+/** Where the Online payments card lives (A8; Club seats Stage 2, 2026-12-19): Accounting › Setup with its window open on a
+ *  plan with Accounting, Organization › Settings with its window open on one without (League Plus), its own page under
+ *  tournament Settings & access on a Tournament plan. One home for the path (`lib/money-setup.ts`), read by links in the
+ *  browser and by the server's notices. Pass the add-ons where they are known (Accounting can be one). */
+export function payoutsPath(org: MoneySetupOrg): string {
+  return moneySetupHref(org, 'online-payments');
 }

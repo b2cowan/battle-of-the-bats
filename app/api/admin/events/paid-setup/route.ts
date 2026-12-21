@@ -8,6 +8,7 @@ import { isUuid } from '@/lib/utils';
 import { onlinePaymentsOn } from '@/lib/online-payments-switch';
 import { hasPlanFeature } from '@/lib/plan-features';
 import { payoutsPath } from '@/lib/online-payment-account';
+import { canOpenGstHst, canOpenMoneySetup, moneySetupHref, moneySetupPath } from '@/lib/money-setup';
 
 /**
  * GET /api/admin/events/paid-setup?orgSlug=…[&eventId=…] — what the event window's price section reads (Board Ready Stage 5
@@ -32,8 +33,11 @@ export const GET = withObservability(async (req: Request) => {
     ]);
     // Stage 3 Session B (U2 A): the owner of a club that could take cards but hasn't connected gets a door to the Payouts card.
     const setUpHref = way.kind === 'records' && setup.isOwner && onlinePaymentsOn() && hasPlanFeature(ctx.org.planId, 'online_payments')
-      ? payoutsPath({ slug: ctx.org.slug, planId: ctx.org.planId }) : null;
-    return NextResponse.json({ ...setup, way: way.kind === 'records' ? { kind: 'records', setUpHref }
+      ? payoutsPath(ctx.org) : null;
+    // Club seats Stage 2 (rulings 2 and 6): where the GST/HST answer and the refund policy are set, for someone who can open it.
+    const moneySetup = canOpenMoneySetup(ctx, ctx.org)
+      ? { path: moneySetupPath(ctx.org), refundHref: moneySetupHref(ctx.org, 'refund'), gstHref: canOpenGstHst(ctx, ctx.org) ? moneySetupHref(ctx.org, 'gst-hst') : null } : null;
+    return NextResponse.json({ ...setup, moneySetup, way: way.kind === 'records' ? { kind: 'records', setUpHref }
       : { kind: 'card', ready: way.ready, why: way.ready ? null : way.why, feePayer: way.feePayer, bank: way.bank } });
   } catch (err) {
     return captureAndJson(err, { error: 'That didn’t load. Try again.' }, 500);

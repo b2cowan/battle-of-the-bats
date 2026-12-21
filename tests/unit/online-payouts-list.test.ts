@@ -121,10 +121,11 @@ describe('Find and the owner’s summary', () => {
 
 describe('the tab and who reads it (ask 5; words §7 question 6)', () => {
   const BASE = '/club/admin';
-  it('Payouts is LAST in Accounting’s row, and absent for a club that never connected', () => {
+  it('Online payments is second-last in Accounting’s row (Setup last, Club seats Stage 2), and absent for a club that never connected', () => {
     const tabs = accountingTabs(BASE, { runsRepTeams: true, hasPayouts: true });
-    assert.equal(tabs[tabs.length - 1].id, 'payouts');
-    assert.equal(tabs[tabs.length - 1].href, '/club/admin/accounting/payouts');
+    assert.equal(tabs[tabs.length - 2].id, 'payouts');
+    assert.equal(tabs[tabs.length - 2].href, '/club/admin/accounting/payouts');
+    assert.equal(tabs[tabs.length - 1].id, 'setup');
     assert.ok(!accountingTabs(BASE, { runsRepTeams: true }).some(t => t.id === 'payouts'));
   });
   it('the list route only reads, for whoever may see payouts, and is not plan-gated (a wind-down club is still paid out)', () => {

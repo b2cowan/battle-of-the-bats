@@ -119,7 +119,8 @@ describe('Part B · a Tournament plan’s Settings & access is a place with tabs
   // ⚖ UPDATED IN THE OPEN (Settings in both workspaces Session 2, A1, owner 2026-11-20): the fourth tab holds the name too,
   // so it is "Name & address"; its address stays /web-address.
   it('Members · Payouts · PDF settings · Name & address, the person’s own only', () => {
-    assert.deepEqual(tournamentSettingsTabs(B, all).map(t => t.label), ['Members', 'Payouts', 'PDF settings', 'Name & address']);
+    // Club seats Stage 2 (ruling 2): one name, Online payments — the id and address keep payouts.
+    assert.deepEqual(tournamentSettingsTabs(B, all).map(t => t.label), ['Members', 'Online payments', 'PDF settings', 'Name & address']);
     assert.deepEqual(tournamentSettingsTabs(B, { members: false, payouts: false, pdf: true }).map(t => t.id), ['pdf', 'web-address']);
     assert.deepEqual(tournamentSettingsTabs(B, { members: false, payouts: false, pdf: false }), [], 'no tab of its own = no place');
   });
@@ -182,9 +183,12 @@ describe('Part B · a club’s organization screens (T1, P2)', () => {
     const S = 'app/[orgSlug]/admin/tournaments/settings';
     const homes: [string, string][] = [
       [`${S}/page.tsx`, 'org'], [`${S}/members/page.tsx`, 'org/members'], [`${S}/members/audit/page.tsx`, 'org/members/audit'],
-      [`${S}/pdf/page.tsx`, 'org/settings/pdf'], [`${S}/payouts/page.tsx`, 'org/settings'], [`${S}/web-address/page.tsx`, 'org/settings'],
+      [`${S}/pdf/page.tsx`, 'org/settings/pdf'], [`${S}/web-address/page.tsx`, 'org/settings'],
     ];
     for (const [file, home] of homes) assert.match(readCode(file), new RegExp(`export default tournamentSideOnly\\(\\w+, '${home}'\\);`), file);
+    // Club seats Stage 2 (ruling 8): the online payments card's club home is where the club's money settings live — Accounting ›
+    // Setup with its window open, or Settings without Accounting (lib/money-setup.ts).
+    assert.match(readCode(`${S}/payouts/page.tsx`), /export default tournamentSideOnly\(PayoutsTab, org => moneySetupHref\(org, 'online-payments'\)/);
     assert.match(readCode(`${S}/subscription/layout.tsx`), /await openClubHome\(\(await params\)\.orgSlug, 'org\/billing'\);/);
     assert.match(readCode(`${S}/club-home.tsx`), /if \(!ctx \|\| orgSettingsOnTournamentSide\(ctx\.org\)\) return;/);
     // The address's search survives the move (a checkout's success flag, `?plan=`, `?keep_plan=1`), less the RSC marker.

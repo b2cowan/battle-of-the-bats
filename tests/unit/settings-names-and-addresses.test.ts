@@ -169,7 +169,8 @@ describe('More print options (A8, C2, C3): six rows, saved by Save look, the own
 describe('Name & address (A1, A9) and the Premium Organization section (A3–A6, C4)', () => {
   it('the tab is "Name & address", at the same address', () => {
     const tabs = tournamentSettingsTabs('/x/admin', { members: true, payouts: true, pdf: true });
-    assert.deepEqual(tabs.map(t => t.label), ['Members', 'Payouts', 'PDF settings', 'Name & address']);
+    // Club seats Stage 2 (ruling 2): one name, Online payments.
+    assert.deepEqual(tabs.map(t => t.label), ['Members', 'Online payments', 'PDF settings', 'Name & address']);
     assert.equal(tabs[3].href, '/x/admin/tournaments/settings/web-address');
     assert.equal(NAME_AND_ADDRESS_WORDS.tab, WEB_ADDRESS_WORDS.tabName);
   });

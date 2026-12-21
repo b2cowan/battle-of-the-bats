@@ -11,7 +11,7 @@
  * after another, so leaving a box and pressing its link can't land out of order. Rendered where `refundCardShows` (its
  * caller asks); the Payouts card below reads these words only, so it is told after every save (`onSaved`).
  */
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { REFUND_POLICY_MAX } from '@/lib/club-event-price';
 import { fixedRefundLine } from '@/lib/club-event-paid-words';
 import { REFUND_SOURCE_NAMES, type RefundSource } from '@/lib/refund-words';
@@ -59,9 +59,14 @@ export function loadRefundPolicy(orgQuery: string): Promise<RefundPolicyView | n
 type Box = 'policy' | RefundSource;
 type Words = Partial<Record<Box, string>>;
 
-export default function RefundPolicyCard({ orgQuery, clubName, initial, canChange, onSaved }: {
+export default function RefundPolicyCard({ orgQuery, clubName, initial, canChange, onSaved, frame, lockLine = W.ownerChanges }: {
   orgQuery: string; clubName: string; initial: RefundPolicyView | null; canChange: boolean;
   onSaved?: () => void;
+  /** Club seats Stage 2 (ruling 4): drawn inside a record window — the caller frames the body and puts the pill in the
+   *  window's status. `canChange` is then the window's editing (the pencil); the same instance keeps what was saved. */
+  frame?: (body: ReactNode, pill: ReactNode) => ReactNode;
+  /** The line under the read words for someone who can't change it; null for the owner reading before the pencil. */
+  lockLine?: string | null;
 }) {
   const [first] = useState<Words>(() => Object.fromEntries([
     ['policy', initial?.policy ?? ''],
@@ -86,6 +91,7 @@ export default function RefundPolicyCard({ orgQuery, clubName, initial, canChang
   const id = useId();
 
   if (!initial) {
+    if (frame) return <>{frame(<p className={ck.hint} role="alert">{W.loadFailed}</p>, null)}</>;
     return (
       <section className={styles.card} aria-labelledby="settings-refund">
         <h2 id="settings-refund" className={styles.cardTitle} tabIndex={-1}>{W.title}</h2>
@@ -174,10 +180,8 @@ export default function RefundPolicyCard({ orgQuery, clubName, initial, canChang
     </p>
   );
 
-  return (
-    <section className={styles.card} aria-labelledby="settings-refund">
-      {/* Focusable: the Payouts card's "See Refund policy" lands here. */}
-      <h2 id="settings-refund" className={styles.cardTitle} tabIndex={-1}>{W.title}</h2>
+  const body = (
+    <>
       {canChange ? (
         <div className={ck.field}>
           <label className={ck.label} htmlFor={`${id}-policy`}>{W.clubLabel}</label>
@@ -253,11 +257,21 @@ export default function RefundPolicyCard({ orgQuery, clubName, initial, canChang
         </>
       )}
 
-      {!canChange && <p className={`${ck.hint} ${styles.srcHint}`}>{W.ownerChanges}</p>}
-      {canChange && (
-        <SavePill key={restores} saving={saving} dirty={dirty} error={failed.size ? W.couldntSave : null}
-          onRetry={() => { for (const box of failed) send(box, (typed.current[box] ?? '').trim()); }} />
-      )}
+      {!canChange && lockLine && <p className={`${ck.hint} ${styles.srcHint}`}>{lockLine}</p>}
+    </>
+  );
+  const pill = canChange ? (
+    <SavePill key={restores} inline={!!frame} saving={saving} dirty={dirty} error={failed.size ? W.couldntSave : null}
+      onRetry={() => { for (const box of failed) send(box, (typed.current[box] ?? '').trim()); }} />
+  ) : null;
+
+  if (frame) return <>{frame(body, pill)}</>;
+  return (
+    <section className={styles.card} aria-labelledby="settings-refund">
+      {/* Focusable: the Online payments card's "See Refund policy" lands here. */}
+      <h2 id="settings-refund" className={styles.cardTitle} tabIndex={-1}>{W.title}</h2>
+      {body}
+      {pill}
     </section>
   );
 }

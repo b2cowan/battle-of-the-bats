@@ -26,6 +26,7 @@ import { opensCommunications } from '@/lib/club-communications-place';
 import { useCommunicationsFacts } from './useCommunicationsFacts';
 import { opensSponsorships, opensTournamentSponsorList } from '@/lib/club-sponsorships-place';
 import { opensPeople } from '@/lib/club-people-access';
+import { gstHstShows, moneySetupHome } from '@/lib/money-setup';
 import { opensEvents } from '@/lib/club-events-place';
 
 /**
@@ -53,6 +54,7 @@ export function useOrgLinks() {
     isCanceled,
     canSeeMembers,
     isTeamWorkspace,
+    treasurerMoneyOnSettings: !!currentOrg && moneySetupHome(currentOrg) === 'settings' && gstHstShows(currentOrg),
   });
   return { orgSlug, base, isCanceled, isTeamWorkspace, orgLinks, canSeeMembers, readsLibrary };
 }

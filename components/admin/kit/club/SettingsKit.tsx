@@ -15,18 +15,22 @@
  *   Club rules — When birthdays count from (once the club runs a sport: the route's `applies`)
  *   Delete organization
  *
+ * ⚖ THE MONEY SETTINGS LIVE IN ACCOUNTING › SETUP (Session 2B, ruling 1) — except on a plan without Accounting (League Plus;
+ * owner ruling 2026-12-19, ask 2B-1), where the same rows sit here as a "Money" group (`MoneySettings`, lib/money-setup.ts):
+ * the refund policy, GST/HST and online payments. Never both.
+ *
  * WHO SEES WHAT (re-derived from the code 2026-12-19; who may CHANGE anything is unchanged, ruling 3):
  *   - The OWNER: every row.
- *   - An ADMIN: Sign-in and privacy — two-step read (no pencil, ruled 2026-11-11), the privacy link changed (2026-11-21).
- *   - A TREASURER: the GST/HST card alone, only while paid events are open (Board Ready Stage 5 Part 4, ruling 10).
+ *   - An ADMIN: Sign-in and privacy — two-step read (no pencil, ruled 2026-11-11), the privacy link changed (2026-11-21);
+ *     without Accounting, the Money group's refund policy (read) and GST/HST (changed).
+ *   - A TREASURER: no Settings tab (2B) — except without Accounting, the Money group (GST/HST; online payments read).
  *   - Anyone else: the ONE "not yours" screen (Ask 6 = A, Club Tier Stage 13a).
  *
- * ⏳ STAGE 2 IN THREE SESSIONS: the refund policy, GST/HST, online payments, people-and-documents and booking-on-the-club's-
- * time cards are NOT moved in 2A. They keep rendering here, as they were, until 2B (Accounting › Setup) and 2C (People ›
- * Setup, Permits & venues › Setup) give them their homes — so no setting is ever unreachable between sessions. 2B and 2C
- * delete them from this page in the same commit that their new home gains them; the treasurer's branch goes with 2B.
+ * ⏳ STAGE 2 IN THREE SESSIONS: the people-and-documents and booking-on-the-club's-time cards are NOT moved until 2C (People ›
+ * Setup, Permits & venues › Setup) — so no setting is ever unreachable between sessions. 2C deletes them from this page in the
+ * same commit that their new home gains them.
  */
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
@@ -43,13 +47,10 @@ import ClubDetailsWindow from './settings/ClubDetailsWindow';
 import TwoStepWindow, { loadTwoStepSwitches, type TwoStepSwitches } from './settings/TwoStepWindow';
 import PrivacyPolicyWindow, { loadPrivacyPolicy, type PrivacyPolicyView } from './settings/PrivacyPolicyWindow';
 import BirthdaysWindow, { birthdaysAnswer, loadBirthdayCutoffs, type CardData } from './settings/BirthdaysWindow';
-import PayoutsCard, { loadPayouts, type PayoutsView } from './PayoutsCard';
 import ClubTimeCard, { loadClubTimeSetting, type ClubTimeSetting } from './ClubTimeCard';
-import RefundPolicyCard, { loadRefundPolicy, type RefundPolicyView } from './RefundPolicyCard';
 import PeopleSettingsCard from './PeopleSettingsCard';
-import GstHstCard, { loadGstHst, type GstHstView } from './GstHstCard';
-import { paidEventsOpen } from '@/lib/paid-events-open';
-import { refundCardShows } from '@/lib/refund-words';
+import MoneySettings from './money-setup/MoneySettings';
+import { gstHstShows, moneySetupHome } from '@/lib/money-setup';
 import ck from './ClubKit.module.css';
 import styles from './Settings.module.css';
 import LoadingState from '@/components/shared/LoadingState';
@@ -76,51 +77,34 @@ export default function SettingsKit() {
   // shared window (/legal v0.2); once sent, the row says so (mig 514) and opens nothing.
   const deletion = useDeletionRequest(userRole === 'owner' ? slug : '');
 
-  // ⏳ Not moved in 2A (see the header): read and drawn as before.
-  const [payouts, setPayouts] = useState<PayoutsView | null>(null);
+  // ⏳ Not moved until 2C (see the header): read and drawn as before.
   /** "Booking on the club’s time" (Scheduling simplicity pass, Session A): the owner's and the admins' switch. */
   const [clubTime, setClubTime] = useState<ClubTimeSetting | null>(null);
-  // Paid club events (Board Ready Stage 5 Part 4, Session 2): the club's GST/HST registration — read and drawn only while
-  // `paidEventsOpen()`; null otherwise (and while a read failed, which the card says itself).
-  const paid = paidEventsOpen();
-  // The refund policy and its words per source (Refund wording per source, 2026-11-30): wherever `refundCardShows`. The
-  // Payouts card reads the policy only, and is read again after each save here.
-  const refundShows = !!currentOrg && refundCardShows(currentOrg);
-  const [refund, setRefund] = useState<RefundPolicyView | null>(null);
-  const [refundSaves, setRefundSaves] = useState(0);
-  const [gst, setGst] = useState<GstHstView | null>(null);
+  // The Money group, on a plan without Accounting only (ask 2B-1): it reads its own rows (`MoneySettings`).
+  const moneyHere = !!currentOrg && moneySetupHome(currentOrg) === 'settings';
 
   useEffect(() => {
     if (!orgQuery || !userRole) return;
     let stale = false;
     if (userRole === 'admin') {
-      Promise.all([loadTwoStepSwitches(orgQuery), loadPrivacyPolicy(orgQuery), refundShows ? loadRefundPolicy(orgQuery) : null, paid ? loadGstHst(orgQuery) : null, loadClubTimeSetting(orgQuery)])
-        .then(([t, p, r, g, c]) => { if (!stale) { setTwoStep(t); setPrivacy(p); setRefund(r); setGst(g); setClubTime(c); setLoaded(true); } });
-      return () => { stale = true; };
-    }
-    // The treasurer reads this page only for the GST/HST card, and only while paid events are open (Part 4, ruling 10).
-    if (userRole === 'treasurer') {
-      if (!paid) return;
-      loadGstHst(orgQuery).then(g => { if (!stale) { setGst(g); setLoaded(true); } });
+      Promise.all([loadTwoStepSwitches(orgQuery), loadPrivacyPolicy(orgQuery), loadClubTimeSetting(orgQuery)])
+        .then(([t, p, c]) => { if (!stale) { setTwoStep(t); setPrivacy(p); setClubTime(c); setLoaded(true); } });
       return () => { stale = true; };
     }
     if (userRole !== 'owner') return;
     Promise.all([
       fetch(`/api/admin/org-settings${orgQuery}`).then(r => (r.ok ? r.json() : Promise.reject(new Error()))) as Promise<{ name: string }>,
       loadBirthdayCutoffs(orgQuery),
-      loadPayouts(slug),
       loadTwoStepSwitches(orgQuery),
       loadPrivacyPolicy(orgQuery),
-      refundShows ? loadRefundPolicy(orgQuery) : null,
-      paid ? loadGstHst(orgQuery) : null,
       loadClubTimeSetting(orgQuery),
     ])
-      .then(([d, cutoffs, payoutsView, twoStepView, privacyView, refundView, gstView, clubTimeView]) => {
-        if (!stale) { setClubName(d.name); setCutoffData(cutoffs); setPayouts(payoutsView); setTwoStep(twoStepView); setPrivacy(privacyView); setRefund(refundView); setGst(gstView); setClubTime(clubTimeView); setLoaded(true); }
+      .then(([d, cutoffs, twoStepView, privacyView, clubTimeView]) => {
+        if (!stale) { setClubName(d.name); setCutoffData(cutoffs); setTwoStep(twoStepView); setPrivacy(privacyView); setClubTime(clubTimeView); setLoaded(true); }
       })
       .catch(() => { if (!stale) setLoadFailed(true); });
     return () => { stale = true; };
-  }, [orgQuery, slug, userRole, paid, refundShows]);
+  }, [orgQuery, slug, userRole]);
 
   // Two-step Part 4 (tab 8): the owner's one-time Overview card closes for good once they open Settings. Best effort, once a visit.
   const ownerReadsTwoStep = !!twoStep?.canChange;
@@ -172,7 +156,12 @@ export default function SettingsKit() {
     </>
   );
 
-  // ⚖ An ADMIN: Sign-in and privacy (Board Ready Part 3 and 4.P), and — until 2B / 2C move them — the cards they had here.
+  // The Money group (a plan without Accounting, ask 2B-1): its own rows and windows; nothing when it has no row for this seat.
+  // A boundary: the rows read `?open=` (useSearchParams).
+  const moneyGroup = moneyHere ? <Suspense fallback={null}><MoneySettings home="settings" embedded /></Suspense> : null;
+
+  // ⚖ An ADMIN: Sign-in and privacy (Board Ready Part 3 and 4.P); without Accounting, the Money group; and — until 2C moves
+  // them — the cards they had here.
   if (userRole === 'admin') {
     return (
       <div className={`${ck.page} ${styles.narrow}`}>
@@ -180,11 +169,10 @@ export default function SettingsKit() {
         {!loaded ? <LoadingState label="Loading the settings…" /> : (
           <div className={styles.groups}>
             {signInGroup}
-            {/* ⏳ Not moved in 2A: booking on the club's time (an admin changes it, once the club has a permit); the owner's
-                refund policy, read; with paid club events, GST/HST, which an admin changes; people and documents. */}
+            {moneyGroup}
+            {/* ⏳ Not moved until 2C: booking on the club's time (an admin changes it, once the club has a permit); people and
+                documents. */}
             <ClubTimeCard orgQuery={orgQuery} initial={clubTime} />
-            {refundShows && <RefundPolicyCard orgQuery={orgQuery} clubName={currentOrg.name} initial={refund} canChange={false} />}
-            {paid && <GstHstCard orgQuery={orgQuery} initial={gst} canChange />}
             {hasModuleEntitlement(currentOrg, 'module_people') && <PeopleSettingsCard orgQuery={orgQuery} />}
           </div>
         )}
@@ -192,12 +180,13 @@ export default function SettingsKit() {
       </div>
     );
   }
-  // The treasurer: today's "not yours" screen, except while paid events are open — then the one card that is theirs (until 2B).
-  if (userRole === 'treasurer' && paid) {
+  // The treasurer: the Money group alone, on a plan without Accounting where GST/HST is asked (their Settings tab's rule,
+  // `kitOrgLinks`); everywhere else the "not yours" screen (their money settings are in Accounting › Setup).
+  if (userRole === 'treasurer' && moneyHere && gstHstShows(currentOrg)) {
     return (
       <div className={`${ck.page} ${styles.narrow}`}>
         <TabPageHeader eyebrow="Organization" title="Settings" />
-        {!loaded ? <LoadingState label="Loading the settings…" /> : <GstHstCard orgQuery={orgQuery} initial={gst} canChange />}
+        <div className={styles.groups}>{moneyGroup}</div>
       </div>
     );
   }
@@ -233,16 +222,13 @@ export default function SettingsKit() {
             </ClubSection>
           )}
 
-          {/* ⏳ Not moved in 2A (see the header): booking on the club's time (once the club has a permit), the refund policy
-              (Payouts reads it), GST/HST with paid club events, people and documents, and Payouts — as they were. */}
+          {/* Without Accounting (League Plus, ask 2B-1): the refund policy, GST/HST and online payments, as rows. */}
+          {moneyGroup}
+
+          {/* ⏳ Not moved until 2C (see the header): booking on the club's time (once the club has a permit), people and
+              documents — as they were. */}
           <ClubTimeCard orgQuery={orgQuery} initial={clubTime} />
-          {refundShows && (
-            <RefundPolicyCard orgQuery={orgQuery} clubName={currentOrg.name} initial={refund} canChange
-              onSaved={() => setRefundSaves(n => n + 1)} />
-          )}
-          {paid && <GstHstCard orgQuery={orgQuery} initial={gst} canChange />}
           {hasModuleEntitlement(currentOrg, 'module_people') && <PeopleSettingsCard orgQuery={orgQuery} />}
-          {payouts && <PayoutsCard orgSlug={slug} clubName={currentOrg.name} home="club" initial={payouts} policySaves={refundSaves} />}
 
           {/* Delete organization: the ONE shared window, confirmed by email (owner 2026-11-20). Once a request is sent the row
               says when and to whom we reply, and opens nothing. */}

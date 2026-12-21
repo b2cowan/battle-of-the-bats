@@ -88,8 +88,11 @@ describe("the admin kit nav — today's gates", () => {
     assert.equal(teamLinks.find(link => link.key === 'org/members')?.href, `${BASE}/org/members`);
     // An admin reaches Settings for its two-step card alone, read-only (Board Ready two-step, Part 3, ruled 2026-11-11).
     assert.deepEqual(labels('admin'), ['The board', 'Settings', 'PDF settings']);
-    // Board Ready Stage 5 Part 4 ruling 10: with paid events open (2026-12-09), the treasurer reaches Settings for its GST/HST card.
-    assert.deepEqual(labels('treasurer'), ['The board', 'Settings']);
+    // Club seats Stage 2B: GST/HST, the treasurer's one card on Settings, moved to Accounting › Setup — no Settings tab…
+    assert.deepEqual(labels('treasurer'), ['The board']);
+    // …except where the club has no Accounting and its money settings stay on Settings (League Plus, ask 2B-1).
+    assert.deepEqual(kitOrgLinks({ base: BASE, role: 'treasurer', isCanceled: false, canSeeMembers: true, treasurerMoneyOnSettings: true }).map(l => l.label),
+      ['The board', 'Settings']);
     assert.deepEqual(labels('owner', true), [], 'billing is in the foot, never Organization');
   });
 
@@ -243,9 +246,11 @@ describe('the admin kit nav — where you are', () => {
     assert.ok(!rep.pages.some(p => /allocations|payment-requests/.test(p.href)), 'the two money pages left Rep Teams');
     // The tabs: the loop's three only where the club runs rep teams — Budget SECOND, Teams THIRD (one row shape with the
     // coach's Money tabs, owner 2026-10-18).
+    // Club seats Stage 2 (ruling 1): Setup is LAST, always; Online payments second-last where the club connected.
     assert.deepEqual(accountingTabs(BASE, { runsRepTeams: true }).map(t => t.label),
-      ['Overview', 'Budget', 'Teams', 'Ledger', 'Bank', 'Allocations', 'Payment requests', 'Budget vs. Actual']);
-    assert.deepEqual(accountingTabs(BASE, { runsRepTeams: false }).map(t => t.id), ['overview', 'budget', 'ledger', 'bank', 'budget-vs-actual']);
+      ['Overview', 'Budget', 'Teams', 'Ledger', 'Bank', 'Allocations', 'Payment requests', 'Budget vs. Actual', 'Setup']);
+    assert.deepEqual(accountingTabs(BASE, { runsRepTeams: false }).map(t => t.id), ['overview', 'budget', 'ledger', 'bank', 'budget-vs-actual', 'setup']);
+    assert.deepEqual(accountingTabs(BASE, { runsRepTeams: true, hasPayouts: true }).slice(-2).map(t => t.label), ['Online payments', 'Setup']);
     // ⚖ Bank right after the Ledger, for everyone, always (Bank reconciliation B8) — never behind a flag like Payouts.
     assert.equal(accountingTabFor(`${BASE}/accounting/bank`, BASE, { runsRepTeams: false }), 'bank');
     // A tab lights on its own address; a page one level down is no tab (back arrow, no tab row).
@@ -627,9 +632,11 @@ describe('the place an address is in (the pinned bar, Phase 2)', () => {
     assert.equal(p?.back, undefined);
     assert.ok(!p?.tabs.some(t => t.id === 'payouts'), 'no payouts connected: no Payouts tab');
     assert.equal(clubPlaceAt(`${B}/accounting/teams/t1`, B, owner)?.activeId, 'teams', 'a team’s account is a view of Teams');
-    // The server's fact (the admin layout reads it once): the first paint names the exact row, Payouts last.
+    // The server's fact (the admin layout reads it once): the first paint names the exact row, Online payments second-last
+    // and Setup last (Club seats Stage 2, ruling 1).
     const paid = clubPlaceAt(`${B}/accounting/ledger`, B, { ...owner, hasPayouts: true });
-    assert.equal(paid?.tabs.at(-1)?.id, 'payouts');
+    assert.deepEqual(paid?.tabs.slice(-2).map(t => t.id), ['payouts', 'setup']);
+    assert.equal(clubPlaceAt(`${B}/accounting/setup`, B, owner)?.activeId, 'setup');
     assert.equal(clubPlaceAt(`${B}/accounting/payouts`, B, { ...owner, hasPayouts: true })?.activeId, 'payouts');
     assert.equal(clubPlaceAt(`${B}/accounting/payouts`, B, owner), null, 'no payouts: its address is no tab');
     assert.equal(clubPlaceAt(`${B}/accounting/allocations`, B, { ...owner, runsRepTeams: false }), null, 'no loop tab without rep teams');

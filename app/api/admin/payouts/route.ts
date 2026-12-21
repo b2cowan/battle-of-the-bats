@@ -9,6 +9,8 @@ import { hasPlanFeature } from '@/lib/plan-features';
 import { onlineFeeRateLabel } from '@/lib/plan-config';
 import { onlinePaymentsOn, stripeKeyIsTest, ONLINE_PAYMENTS_OFF_ERROR } from '@/lib/online-payments-switch';
 import { canConnectPayouts, canSeePayouts } from '@/lib/online-payment-access';
+import { boardNames } from '@/lib/member-names';
+import { moneySetupPath } from '@/lib/money-setup';
 import { factsFromRow, oldFeeSetting, payoutsState, takesPayments, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow, takesBankDebit, pausedForRefundPolicy } from '@/lib/online-payment-account';
 import { ONLINE_FEE_PAYERS, onlineFee, SPONSOR_FEE_PAYERS, type OnlineFeePayer, type SponsorFeePayer } from '@/lib/online-payment-fee';
 import { CLUB_ACCOUNT_FEES_COLLECTOR, createClubAccount, dashboardLink, onboardingLink, prefillClubProfile, retrieveAccount } from '@/lib/stripe-connect';
@@ -149,6 +151,12 @@ export const GET = withObservability(async (req: Request) => {
     connectedAt: row?.connected_at ?? null,
     disconnectedAt: row?.disconnected_at ?? null,
     disconnectedBy: row?.disconnected_at ? await nameOf(ctx.org.id, row.disconnected_by) : null,
+    // Club seats Stage 2 (ruling 2): whoever reads the card but can't turn it on is told who can, by name. A failed read falls
+    // back to the line without a name. NAMES ONLY (the board's rule, boardNames): an owner with no name on file is never shown
+    // by their email address (/review 2B).
+    ownerName: isOwner ? null : ((await boardNames(ctx.org.id, ['owner']).catch(() => []))[0]?.name ?? null),
+    // Where this club's money settings live (lib/money-setup.ts): the card's "where" sentences name it.
+    setupPath: moneySetupPath(ctx.org),
     teamsStillOwing: out?.teamsOwing ?? null,
     debitsClearing: out?.debitsClearing ?? null,
     familiesOwing: out?.familiesOwing ?? null,
@@ -227,7 +235,7 @@ export const PATCH = withObservability(async (req: Request) => {
   }
   const { data, error } = await supabaseAdmin.from('org_payment_accounts').update(update).eq('org_id', ctx.org.id).select('org_id').maybeSingle();
   if (error) throw error;
-  if (!data) return NextResponse.json({ error: 'Set up payouts first.' }, { status: 409 });
+  if (!data) return NextResponse.json({ error: 'Turn on online payments first.' }, { status: 409 });
   if ('fee_payer' in update) await audit(ctx.org.id, ctx.user.id, 'payouts_fee_payer_changed', { feePayer: update.fee_payer });
   if ('sponsor_fee_payer' in update) await audit(ctx.org.id, ctx.user.id, 'payouts_sponsor_fee_payer_changed', { sponsorFeePayer: update.sponsor_fee_payer });
   // A club paused for want of a policy is back on: its Needs-attention item settles now, not at Stripe's next event.
@@ -334,7 +342,7 @@ export const POST = withObservability(async (req: Request) => {
     case 'agree_terms': {
       // 12d-2 Part 4 (words §5.3, ask 6): agree to the current version. Payments stayed on throughout; nothing else moves.
       if (body.agreeToTerms !== true) return NextResponse.json({ error: TERMS_WORDS.refuseSetup }, { status: 400 });
-      if (!row) return NextResponse.json({ error: 'Set up payouts first.' }, { status: 409 });
+      if (!row) return NextResponse.json({ error: 'Turn on online payments first.' }, { status: 409 });
       // The version the window showed (/review of 12d-2): terms published while it was open are never agreed unread.
       if (body.termsVersion !== PAYMENTS_TERMS_VERSION) return termsChanged();
       await recordPaymentsTermsAgreement({ org: ctx.org, user: ctx.user, action: 'agree_again', at: now });
@@ -347,7 +355,7 @@ export const POST = withObservability(async (req: Request) => {
       return NextResponse.json({ ok: true });
     }
     case 'continue': {
-      if (!row || row.disconnected_at) return NextResponse.json({ error: 'Set up payouts first.' }, { status: 409 });
+      if (!row || row.disconnected_at) return NextResponse.json({ error: 'Turn on online payments first.' }, { status: 409 });
       // Stripe's sign-up is where the bank account is typed: a fresh code first.
       const stale = await requireFreshCode();
       if (stale) return stale;

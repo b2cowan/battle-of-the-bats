@@ -348,10 +348,7 @@ export const SPONSORSHIPS_WORDS = {
     mailingPlaceholder: '200 Park Road, Riverdale ON K0A 1B0',
     gst: 'GST/HST',
     gstSub: 'Each deal has a “Charge HST” switch, off until you turn it on',
-    registeredRead: (number: string) => `Registered · ${number}`,
-    notRegistered: 'Not registered',
-    registered: 'Registered for GST/HST',
-    number: 'GST/HST number',
+    // Club seats Stage 2 (ruling 6): the registration's read line and its words live in lib/money-setup-words.ts.
     numberPlaceholder: '81234 5678 RT0001',
     etransfer: 'By e-transfer to',
     etransferPlaceholder: 'treasurer@yourclub.ca',
@@ -365,7 +362,7 @@ export const SPONSORSHIPS_WORDS = {
     contactEmail: 'Email',
     notSet: 'Not set yet', // DRAFT
     taxHint: 'Whether GST/HST applies to a sponsorship depends on what the business gets and on your club. Ask your accountant.',
-    numberHint: 'The number is checked for its form (9 digits, RT, 4 digits). Until a mailing address is set, offers can’t be sent.',
+    mailingNeeded: 'Until a mailing address is set, offers can’t be sent.',
     lockLine: 'The owner, admins and the treasurer change these. They’re on every invoice and offer email, and the contact prints on each sponsor report. Use an address the club is happy to publish; a PO box works.',
     errNumber: 'A GST/HST number is 9 digits, RT and 4 digits, like 81234 5678 RT0001.',
     errNumberNeeded: 'Add your GST/HST number to say you’re registered.',

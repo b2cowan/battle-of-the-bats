@@ -131,9 +131,9 @@ export const TERMS_WORDS = {
     `Agreed by ${name} on ${dateLong}${versionDate ? `, version of ${versionDate}` : ', to the draft'}. There are newer terms to read.`,
   readTerms: 'Read the terms',
   readAndAgree: 'Read and agree',
-  noticeBody: (dateLong: string) => `The payments terms changed on ${dateLong}. Online payments stay on. Agree to the new terms before you set up payouts again or change who pays the fee.`,
+  noticeBody: (dateLong: string) => `The payments terms changed on ${dateLong}. Online payments stay on. Agree to the new terms before you turn on online payments again or change who pays the fee.`,
   /** Stage 3 Session B (U4; /legal 2026-12-12): a League or Club whose priced event sign-ups are closed until it agrees. */
-  noticeBodyEvents: (dateLong: string) => `The payments terms changed on ${dateLong}. Other online payments stay on, but priced event sign-ups are closed until you agree. Agree to the new terms before you set up payouts again or change who pays the fee.`,
+  noticeBodyEvents: (dateLong: string) => `The payments terms changed on ${dateLong}. Other online payments stay on, but priced event sign-ups are closed until you agree. Agree to the new terms before you turn on online payments again or change who pays the fee.`,
   itemTitle: 'New payments terms to agree to',
   itemBody: (dateLong: string) => `FieldLogicHQ’s payments terms changed on ${dateLong}. Online payments stay on while you read them.`,
   itemBodyEvents: (dateLong: string) => `FieldLogicHQ’s payments terms changed on ${dateLong}. Priced event sign-ups are closed until you agree. Other online payments stay on.`,
@@ -145,8 +145,8 @@ export const TERMS_WORDS = {
   emailSubject: (clubName: string) => `New payments terms for ${clubName}`,
   emailLead: (dateLong: string, clubName: string) => `FieldLogicHQ’s payments terms changed on ${dateLong}. Online payments for ${clubName} stay on while you read them.`,
   emailLeadEvents: (dateLong: string, clubName: string) => `FieldLogicHQ’s payments terms changed on ${dateLong}. Until you agree, priced event sign-ups for ${clubName} are closed. Other online payments for ${clubName} stay on.`,
-  emailBody: 'Please read and agree. You’ll need the new terms to set up payouts again, to reconnect, or to change who pays the processing fee.',
-  emailBodyEvents: 'Please read and agree to open priced event sign-ups. You’ll also need the new terms to set up payouts again, to reconnect, or to change who pays the processing fee.',
+  emailBody: 'Please read and agree. You’ll need the new terms to turn on online payments again, to reconnect, or to change who pays the processing fee.',
+  emailBodyEvents: 'Please read and agree to open priced event sign-ups. You’ll also need the new terms to turn on online payments again, to reconnect, or to change who pays the processing fee.',
   emailButton: 'Read and agree',
   reminderSubject: (clubName: string) => `Reminder: new payments terms for ${clubName}`,
   reminderLead: (clubName: string) => `You haven’t agreed to the new payments terms yet. Online payments for ${clubName} are still on.`,
@@ -171,12 +171,13 @@ export const ONLINE_NOTICE_WORDS = {
   // The refund policy is required (owner 2026-11-17): a club connected before the ruling, with none, is paused until it writes one.
   policyNeedsTitle: 'Write a refund policy to turn online payments back on',
   policyNeedsBody:
-    'Online payments are paused until your refund policy is written on the Payouts card. Teams see your “How to pay” text until then. Nothing already paid is affected.',
-  // A club with the Settings "Refund policy" card writes it there, not on the Payouts card (refund wording per source, 2026-11-30).
-  policyNeedsBodyFamilies:
-    'Online payments are paused until your refund policy is written in Settings, under Refund policy. Families and teams see your “How to pay” text until then. Nothing already paid is affected.',
-  policyNeedsBodySponsors:
-    'Online payments are paused until your refund policy is written in Settings, under Refund policy. Families, teams and sponsors see your “How to pay” text until then. Nothing already paid is affected.',
+    'Online payments are paused until your refund policy is written on the Online payments card. Teams see your “How to pay” text until then. Nothing already paid is affected.',
+  // A club with the "Refund policy" row writes it there, not on the Online payments card (refund wording per source,
+  // 2026-11-30); `path` is where that row lives for this club (Club seats Stage 2: lib/money-setup.ts).
+  policyNeedsBodyFamilies: (path: string) =>
+    `Online payments are paused until your refund policy is written in ${path}, under Refund policy. Families and teams see your “How to pay” text until then. Nothing already paid is affected.`,
+  policyNeedsBodySponsors: (path: string) =>
+    `Online payments are paused until your refund policy is written in ${path}, under Refund policy. Families, teams and sponsors see your “How to pay” text until then. Nothing already paid is affected.`,
   // Derived (not in the copy): Stripe asks ahead of a deadline while payments still work.
   stripeNeedsBodyStillOn: (byDeadline: string) =>
     `Stripe needs something more from you${byDeadline}. Online payments stay on until then. Nothing already paid is affected.`,
@@ -417,11 +418,12 @@ export const SCOPE_LINE: Record<'deposit' | 'balance' | 'full', string> = {
 
 export type PayoutsHome = 'club' | 'tournament';
 
-/** The Payouts card, its two windows, the status lines and the hub tile (copy §1–§7). */
+/** The Online payments card, its two windows, the status lines and the hub tile (copy §1–§7). ⚖ ONE NAME, Online payments
+ *  (Club seats Stage 2, ruling 2, 2026-12-19): eyebrow, title, tab, button and every notice. "Payouts" names only money sent
+ *  to the bank. Where the card lives is `lib/money-setup.ts` (`moneySetupPath`), never spelled here. */
 export const PAYOUTS_WORDS = {
-  path: (home: PayoutsHome) => (home === 'club' ? 'Settings › Payouts' : 'Settings & access › Payouts'),
   tile: {
-    title: 'Payouts',
+    title: 'Online payments',
     sub: {
       not_set_up: 'Let teams pay online',
       setting_up: 'Setup isn’t finished',
@@ -430,9 +432,9 @@ export const PAYOUTS_WORDS = {
       disconnected: 'Online payments are off',
     },
   },
-  eyebrow: 'Payouts',
+  eyebrow: 'Online payments',
   testChip: 'Test mode',
-  testLine: 'No real money moves while payouts are in test mode.',
+  testLine: 'No real money moves while online payments are in test mode.',
   pill: {
     not_set_up: 'Not set up', setting_up: 'Setting up', taking_payments: 'Taking payments', needs_attention: 'Needs attention', disconnected: 'Disconnected',
   },
@@ -466,17 +468,20 @@ export const PAYOUTS_WORDS = {
   disconnectedBody: (date: string, name: string | null) =>
     `Disconnected ${date}${name ? ` by ${name}` : ''}. Payments already made stay in your books; refunds of them are made in Stripe. Teams see your “How to pay” text.`,
   button: {
-    not_set_up: 'Set up payouts', setting_up: 'Continue setup', taking_payments: 'Open Stripe', needs_attention: 'Fix in Stripe', disconnected: 'Set up payouts again',
+    not_set_up: 'Turn on online payments', setting_up: 'Continue setup', taking_payments: 'Open Stripe', needs_attention: 'Fix in Stripe', disconnected: 'Turn on online payments again',
   },
   opening: 'Opening Stripe…',
   // Filled into Stripe's sign-up when the club has no public site Stripe can open (walk 2026-10-25, derived). The owner
   // sees it on Stripe's form and can change it there; Stripe reads it for its review of the account.
   stripeProductDescription: (clubName: string) =>
     `${clubName} runs community sports programs. Families and teams pay registration, team and tournament fees online through FieldLogicHQ, and find the club through its members, schools and local sports groups.`,
-  rareDisconnect: 'Disconnect payouts',
-  ownerOnly: (home: PayoutsHome) => `The owner sets this up in ${home === 'club' ? 'Settings › Payouts' : 'Settings & access › Payouts'}.`,
+  rareDisconnect: 'Disconnect online payments',
+  /** Club seats Stage 2 (ruling 2): whoever reads the card but can't turn it on — the owner by name, and where they do it. */
+  ownerOnly: (path: string, ownerName: string | null, home: PayoutsHome) => (ownerName
+    ? `Only ${ownerName}, the ${home === 'club' ? 'club’s ' : ''}owner, can turn this on. Ask them to open ${path}.`
+    : home === 'club' ? 'Only the club’s owner, usually the President, can turn this on.' : 'Only the owner can turn this on.'),
   before: {
-    title: 'Before you set up payouts',
+    title: 'Before you turn on online payments',
     costLabel: 'What it costs',
     costRate: (rate: string, bankRate: string | null = null) => (bankRate ? `${rate} per card payment · ${bankRate} per bank debit` : `${rate} per card payment`),
     costExample: (base: string, fee: string, bankFee: string | null = null) =>
@@ -491,11 +496,11 @@ export const PAYOUTS_WORDS = {
     whoTeamsHint: 'Added to what the team pays.',
     whoClub: 'The club pays it',
     whoClubHint: 'The team pays the entry fee alone; the processing fee comes out of each payment.',
-    whoChangeLater: 'You can change this later on the Payouts card.',
+    whoChangeLater: 'You can change this later on the Online payments card.',
     // League and Club only (2026-11-30, tab 3): what this choice covers. `sponsor` = who pays on a sponsorship now, on a plan
     // that carries Sponsorships; null without it.
     whoCovers: (sponsor: 'club' | 'sponsor' | null) => (sponsor
-      ? `This choice covers registrations, team fees and tournament entries. Sponsorships have their own setting on the Payouts card, where the ${sponsor === 'sponsor' ? 'sponsor' : 'club'} pays that fee now.`
+      ? `This choice covers registrations, team fees and tournament entries. Sponsorships have their own setting on the Online payments card, where the ${sponsor === 'sponsor' ? 'sponsor' : 'club'} pays that fee now.`
       : 'This choice covers registrations, team fees and tournament entries.'),
     moneyLabel: 'Where the money goes',
     moneyBody: 'Straight to your bank account through Stripe. FieldLogicHQ never holds it.',
@@ -503,10 +508,10 @@ export const PAYOUTS_WORDS = {
     refundsBody: 'You set your own refund policy, and refunds come out of your Stripe balance.',
     // Stage 3 Session B (U2, drawing tab 2 C; /marketing 2026-12-12): League and Club only, while priced events are open.
     pricedLabel: 'Priced events',
-    pricedBody: 'Once payouts are connected, families pay for a priced event when they sign up. Hold my spots and paying the club directly are no longer offered.',
+    pricedBody: 'Once online payments are on, families pay for a priced event when they sign up. Hold my spots and paying the club directly are no longer offered.',
     // Required (owner 2026-11-17): written here, before Stripe; "Continue to Stripe" waits for it as it waits for the tick.
     policyLabel: 'Your refund policy',
-    policyHint: 'Teams can read it beside Pay before they pay. You can change it later on the Payouts card.',
+    policyHint: 'Teams can read it beside Pay before they pay. You can change it later on the Online payments card.',
     policyRequired: 'Write your refund policy first.',
     termsCheckbox: (clubName: string) => `I agree to the FieldLogicHQ payments terms for ${clubName}.`,
     termsLink: 'Read the terms',
@@ -540,11 +545,11 @@ export const PAYOUTS_WORDS = {
     // Where the club has the Settings "Refund policy" card, this card reads the policy and points up to it (2026-11-30, tab 2).
     seePolicy: 'See Refund policy',
     changePolicy: 'Change it under Refund policy',
-    edit: 'Edit payouts',
+    edit: 'Edit online payments',
     done: 'Done',
   },
   disconnect: {
-    title: 'Disconnect payouts?',
+    title: 'Disconnect online payments?',
     stops: 'Teams stop seeing Pay now right away, and pay links already emailed show your “How to pay” text instead.',
     owing: (n: number) =>
       n === 0 ? 'No team owes anything right now.' : n === 1 ? '1 team still owes money; it can pay you another way.' : `${n} teams still owe money; they can pay you another way.`,
@@ -557,7 +562,7 @@ export const PAYOUTS_WORDS = {
     pricedEvents: 'Priced events go back to Hold my spots: families sign up and pay the club directly.',
     cancel: 'Cancel',
     confirm: 'Disconnect',
-    done: 'Payouts disconnected.',
+    done: 'Online payments disconnected.',
   },
   status: {
     takingLead: 'Taking payments',
@@ -568,21 +573,20 @@ export const PAYOUTS_WORDS = {
     needsBodyPolicy: 'Online payments are paused: the owner needs to write a refund policy.',
     needsBodyStillOn: (deadline: string | null) =>
       deadline ? `Online payments are still on. Stripe needs something from the owner by ${deadline}.` : 'Online payments are still on. Stripe needs something from the owner.',
-    // `onRefundCard`: paused for the policy, and the club writes it on the Settings "Refund policy" card.
-    needsOwnerHint: (home: PayoutsHome, onRefundCard = false) =>
-      `The owner fixes it in ${onRefundCard ? 'Settings › Refund policy' : home === 'club' ? 'Settings › Payouts' : 'Settings & access › Payouts'}.`,
+    // Club seats Stage 2: the refund policy and online payments live in the same place, `path` (lib/money-setup.ts).
+    needsOwnerHint: (path: string) => `The owner fixes it in ${path}.`,
     offLead: 'Online payments are off',
-    offBody: (date: string) => `The owner disconnected payouts on ${date}. Teams see the organizer’s payment instructions.`,
+    offBody: (date: string) => `The owner disconnected online payments on ${date}. Teams see the organizer’s payment instructions.`,
     // Stage 3 Session B (U3, drawing tab 3; /legal 2026-12-12): the Events list's staff line, connected but priced event
     // sign-ups closed until the owner agrees to the payments terms that name event tickets.
-    eventTermsBody: 'Priced event sign-ups are closed until the owner agrees to the new payments terms in Settings › Payouts.',
+    eventTermsBody: (path: string) => `Priced event sign-ups are closed until the owner agrees to the new payments terms in ${path}.`,
   },
   /** Stage 3 Session B (U7, drawing tab 4; ruled Ask 2; /marketing 2026-12-12): the card's "Who does what", closed by default.
    *  Written by job, never by role (roles are custom per club). Tournament Plus words here; League and Club below. */
   whoDoes: {
     summary: 'Who does what',
     rows: [
-      { label: 'The owner', body: 'Sets up payouts, chooses who pays the processing fee, writes the refund policy and answers disputes in Stripe. Only the person who set up payouts can sign in to Stripe.' },
+      { label: 'The owner', body: 'Turns on online payments, chooses who pays the processing fee, writes the refund policy and answers disputes in Stripe. Only the person who turned on online payments can sign in to Stripe.' },
       { label: 'Refunds', body: 'The owner and whoever runs tournaments. The treasurer never refunds.' },
       { label: 'Seeing the state', body: 'The treasurer sees this card’s state. Without Accounting, only the owner sees the payouts list.' },
       { label: 'Alerts', body: 'Stripe asking for something goes to the owner and the treasurer, except the reminder to write a refund policy, which goes to the owner alone. A payment or refund that needs a hand goes to the owner and whoever runs tournaments.' },
@@ -600,7 +604,7 @@ export const PAYOUTS_WORDS = {
 
 /**
  * The words above, saying who actually pays (copy 12a §20, held for 12b; owner §0c): on League and Club (the card in
- * Settings › Payouts) families pay house-league fees online too, so "teams" becomes "families and teams". Tournament
+ * Accounting › Setup, or Settings without Accounting) families pay house-league fees online too, so "teams" becomes "families and teams". Tournament
  * Plus keeps "teams". One setting either way — only the words change.
  */
 const PAYOUTS_WORDS_FAMILIES = {
@@ -630,7 +634,7 @@ const PAYOUTS_WORDS_FAMILIES = {
     policyHint: 'One or two sentences families and teams read before they pay.',
   },
   disconnect: { ...PAYOUTS_WORDS.disconnect, stops: 'Families and teams stop seeing Pay now right away, and pay links already emailed show your “How to pay” text instead.' },
-  status: { ...PAYOUTS_WORDS.status, offBody: (date: string) => `The owner disconnected payouts on ${date}. Families and teams see the club’s payment instructions.` },
+  status: { ...PAYOUTS_WORDS.status, offBody: (date: string) => `The owner disconnected online payments on ${date}. Families and teams see the club’s payment instructions.` },
   quiet: { ...PAYOUTS_WORDS.quiet, line: 'Families and teams pay you directly, outside FieldLogicHQ.' },
   whoDoes: {
     summary: PAYOUTS_WORDS.whoDoes.summary,
@@ -701,7 +705,7 @@ export const LEAVING_WORDS = {
     heading: (dateLong: string) => `Online payments stop on ${dateLong}`,
     stops: (owe: string) => `Families and teams see your “How to pay” text instead of Pay now, and any pay pages still open then close.${owe ? ` ${owe}` : ''}`,
     finish: 'Bank debits still clearing finish and reach you. Refunds and disputes of payments already made keep working here, as now.',
-    connected: 'Your payouts stay connected, so moving back up turns online payments on again.',
+    connected: 'Your Stripe account stays connected, so moving back up turns online payments on again.',
   },
   cancel: {
     heading: 'Online payments stop now',
@@ -720,7 +724,7 @@ export const LEAVING_WORDS = {
   // owed to /marketing (Stage 4).
   cancelOn: {
     stops: (owe: string) => `Until then families and teams pay you online as now. From that day they see your “How to pay” text instead of Pay now, and any pay pages still open close.${owe ? ` ${owe}` : ''}`,
-    connected: (plan: string) => `Your payouts stay connected: keep ${plan} before then and nothing stops; reactivate later and online payments come back.`,
+    connected: (plan: string) => `Your Stripe account stays connected: keep ${plan} before then and nothing stops; reactivate later and online payments come back.`,
   },
   delete: {
     heading: 'Your online payments',
@@ -731,20 +735,20 @@ export const LEAVING_WORDS = {
       return parts.length ? `${allOf(parts)}. We wait for them before deleting.` : null;
     },
     owe: (owe: string) => (owe ? `${owe} Their pay pages close when we disconnect.` : null),
-    disconnect: 'We disconnect your payouts before deleting. Your Stripe account stays yours, with any money in it.',
+    disconnect: 'We disconnect online payments before deleting. Your Stripe account stays yours, with any money in it.',
     /** Names a page the organization has (Settings in both workspaces Session 1, the build check on "from Accounting"): only
      *  the Club plans have Accounting; Tournament Plus exports from its Payouts tab, League Plus from Payouts on Settings. */
     export: {
       accounting: 'Your payment records here are deleted with everything else. Export them first from Accounting.',
-      tournament_payouts: 'Your payment records here are deleted with everything else. Export them first from Payouts to your bank, on the Payouts tab.',
-      settings_payouts: 'Your payment records here are deleted with everything else. Export them first from Payouts to your bank, under Payouts on your Settings page.',
+      tournament_payouts: 'Your payment records here are deleted with everything else. Export them first from Payouts to your bank, on the Online payments tab.',
+      settings_payouts: 'Your payment records here are deleted with everything else. Export them first from Payouts to your bank, under Online payments on your Settings page.',
       cancelled: 'Your payment records here are deleted with everything else. Ask us for a copy before you confirm.',
     },
   },
   ending: {
     title: (dateLong: string) => `Online payments stop on ${dateLong}`,
     body: (endingSentence: string, owe: string) =>
-      `${endingSentence} Families and teams will see your “How to pay” text instead of Pay now.${owe ? ` ${owe}` : ''} Your payouts stay connected.`,
+      `${endingSentence} Families and teams will see your “How to pay” text instead of Pay now.${owe ? ` ${owe}` : ''} Your Stripe account stays connected.`,
     emailSubject: (clubName: string, dateLong: string) => `Online payments for ${clubName} stop on ${dateLong}`,
     emailBody: (owe: string) =>
       `From then, families and teams see your “How to pay” text instead of Pay now, and pay pages still open close.${owe ? ` ${owe}` : ''} Bank debits still clearing finish and reach you, and your Stripe account stays yours.`,
@@ -1031,7 +1035,7 @@ export const TEAM_ROW_WORDS = {
     keepSub: 'Say why. It goes in the book as kept by the club.',
     keepReason: 'Reason',
     keepReasonError: 'Say why the club keeps it.',
-    disconnected: 'Payouts are disconnected. Refund it in Stripe when it clears.',
+    disconnected: 'Online payments are disconnected. Refund it in Stripe when it clears.',
     saveBack: 'Send it back when it clears',
     saveKeep: 'Keep it when it clears',
     saving: 'Saving…',
@@ -1444,7 +1448,7 @@ export const DISPUTE_WORDS = {
   factCopy: (email: string, day: string) => `the copy of what was paid emailed to ${email} on ${day}`,
   factRefunds: (n: number) => (n === 1 ? 'the refund already made' : 'the refunds already made'),
   onlyAnswerer: (name: string, emailedDay: string | null, team: boolean) =>
-    `Only ${name}, who set up payouts, can sign in to Stripe.${emailedDay ? ` We emailed ${name} on ${emailedDay}.` : ''} If the ${team ? 'team' : 'family'} calls, they can withdraw it with their bank.`,
+    `Only ${name}, who turned on online payments, can sign in to Stripe.${emailedDay ? ` We emailed ${name} on ${emailedDay}.` : ''} If the ${team ? 'team' : 'family'} calls, they can withdraw it with their bank.`,
   noRefund: (team: boolean) => `No refund while it’s open: Stripe has already taken the money back, and a refund on top would pay the ${team ? 'team' : 'family'} twice.`,
   refunded: (day: string) => `This payment was refunded on ${day}. Tell Stripe that in your answer.`,
   won: (day: string) => `Won ${day}. The money is back in the club’s Stripe balance.`,

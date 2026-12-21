@@ -94,6 +94,8 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'accounting/payment-requests': acc(['payment-requests'], 'Payment requests'),
   'accounting/budget-vs-actual': acc(['budget-vs-actual'], 'Budget vs. Actual'),
   'accounting/payouts': acc(['payouts-tab'], 'Online payments'),
+  // Club seats Stage 2 (2B): the money settings. Session 2C rewrites the help (via /docs); until then it opens the fiscal year's.
+  'accounting/setup': acc(['fiscal-year'], 'Setup', 'fiscal-year-set'),
   // ── Families (two tabs) and a child's page ──
   'families/families': fam(['families-worklist'], 'Families'),
   // A family's record: over Families (its address lights Families).
@@ -176,7 +178,7 @@ export const TOURNAMENT_PAGE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   communication: t(['public-communication'], 'Communications'),
   'staff-kit': t(['scores-and-results'], 'Staff kit', 'scores-t-staff-kit'),
   'settings/notifications': t(['settings-and-access'], 'Your notifications', 'tournament-notifications'),
-  'settings/payouts': t(['online-payments'], 'Payouts', 'online-payments-setup'),
+  'settings/payouts': t(['online-payments'], 'Online payments', 'online-payments-setup'),
   // Plan & billing on the Tournament plans (GST/HST §557 B5, 2026-11-22): it drew no "?", so a tournament organizer could not
   // reach the billing-address and tax help. The organization guide's section covers every plan's Plan & billing page.
   'settings/subscription': { ...org(['club-plan-and-billing'], 'Plan & billing'), hideInApp: true },

@@ -128,8 +128,9 @@ describe('U4 — the terms words are true for a club whose priced event sign-ups
 
 describe('Stage 3 kept sentences (copied verbatim from the plan)', () => {
   it('U2, U7, U6, U8', () => {
-    assert.equal(PAID_WORDS.online.window.setUpHint, 'Families can pay by card or bank debit when they sign up, instead of holding their spots, once your club connects payouts.');
-    assert.equal(PAID_WORDS.online.window.noHold, 'While payouts are connected, families can’t use Hold my spots and pay you later.');
+    // Club seats Stage 2 (ruling 2): one name, Online payments — the two sentences' feature name changed, nothing else.
+    assert.equal(PAID_WORDS.online.window.setUpHint, 'Families can pay by card or bank debit when they sign up, instead of holding their spots, once your club turns on online payments.');
+    assert.equal(PAID_WORDS.online.window.noHold, 'While online payments are on, families can’t use Hold my spots and pay you later.');
     assert.equal(PAYOUTS_WORDS.disconnect.pricedEvents, 'Priced events go back to Hold my spots: families sign up and pay the club directly.');
     assert.equal(payoutsWords('club').whoDoes.rows.length, 4);
     assert.equal(payoutsWords('tournament').whoDoes.rows[1].body, 'The owner and whoever runs tournaments. The treasurer never refunds.');

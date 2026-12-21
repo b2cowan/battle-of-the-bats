@@ -8,6 +8,7 @@ import { getBillingHref, type BillingUrlOrg } from './billing-urls';
 import type { EventPayWay } from './club-event-card';
 import type { ClubEvent } from './club-events';
 import { payoutsPath } from './online-payment-account';
+import { moneySetupHref } from './money-setup';
 
 /** `how_to_pay` is one event's own gap; every other reason shuts all the club's priced events at once. */
 export type PaidShutReason = 'terms' | 'paused' | 'policy' | 'address' | 'tax' | 'how_to_pay';
@@ -52,16 +53,17 @@ export const PAID_SHUT_WORDS = {
     how_to_pay: 'this event says how families pay',
   } satisfies Record<PaidShutReason, string>)[reason]}.`,
   button: {
-    terms: 'Read and agree', paused: 'Open Payouts', policy: 'Write the policy',
+    terms: 'Read and agree', paused: 'Open Online payments', policy: 'Write the policy',
     address: 'Open Public site', tax: 'Open Plan & billing', how_to_pay: 'Edit the event',
   } satisfies Record<PaidShutReason, string>,
 } as const;
 
 /** Where the owner fixes it. `how_to_pay` has no page: it is the event's own window. */
-export function paidShutHref(reason: PaidShutReason, org: BillingUrlOrg & { planId: string }): string | null {
+export function paidShutHref(reason: PaidShutReason, org: BillingUrlOrg & { planId: string; enabledAddons?: readonly string[] | null }): string | null {
   switch (reason) {
     case 'terms': case 'paused': return payoutsPath(org);
-    case 'policy': return `/${org.slug}/admin/org/settings#settings-refund`;
+    // Club seats Stage 2 (ruling 8): the refund policy's window, open, where the club's money settings live (lib/money-setup.ts).
+    case 'policy': return moneySetupHref(org, 'refund');
     case 'address': return `/${org.slug}/admin/public-site`;
     case 'tax': return getBillingHref(org, { host: 'admin' });
     case 'how_to_pay': return null;

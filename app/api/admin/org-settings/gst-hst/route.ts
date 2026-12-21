@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth';
 import { withObservability, captureAndJson } from '@/lib/observability';
-import { paidEventsOpen } from '@/lib/paid-events-open';
+import { gstHstShows } from '@/lib/money-setup';
 import { readClubGstHst, saveClubGstHst, type ClubGstHst } from '@/lib/club-money-settings-server';
 import { isGstNumber, normalizeGstNumber } from '@/lib/club-sponsorships';
 import { SPONSORSHIPS_WORDS as SW } from '@/lib/club-sponsorships-words';
@@ -10,9 +10,10 @@ import { writeOrgAudit } from '@/lib/org-audit';
 import { GST_HST_AUDIT_ACTION } from '@/lib/member-audit';
 
 /**
- * ORGANIZATION › SETTINGS › GST/HST — "Registered for GST/HST", its number and the day it took effect (Board Ready Stage 5
- * Part 4, ruling 10, 2026-11-30). The one fact lives on the row Sponsorships' Invoice details writes, so that switch and this
- * card change the same fact (`club_sponsorship_settings`, mig 578 adds the day).
+ * GST/HST — "Registered for GST/HST", its number and the day it took effect (Board Ready Stage 5 Part 4, ruling 10, 2026-11-30).
+ * ⚖ ASKED ONCE (Club seats Stage 2, ruling 6, 2026-12-19): set here alone — Accounting › Setup, or Settings › Money on a plan
+ * without Accounting. Sponsorships' Invoice details reads it and no longer writes it. Stored on `club_sponsorship_settings`
+ * (mig 578 adds the day).
  *
  *   - The owner, admins and the treasurer read and change it — the seats of Invoice details (`INVOICE_DETAILS_EDITORS`), but
  *     NOT through Sponsorships access: a club without Sponsorships has this card too. Every other seat is refused here.
@@ -20,7 +21,7 @@ import { GST_HST_AUDIT_ACTION } from '@/lib/member-audit';
  *     is not in the future; a number or day not sent keeps the stored one (a registration keeps the day it took effect).
  *     Not registered clears both.
  *   - A change is one line on the club's record, `{ change: 'registered' | 'changed' | 'unregistered' }` — never the number.
- *   - Answers 404 while paid events are closed (`paidEventsOpen()`): no paid route answers while closed.
+ *   - Answers 404 where nothing the club sells can carry it (`gstHstShows`: Sponsorships on the plan, or paid events open).
  */
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +34,7 @@ async function seat(req: Request) {
   if (!ctx) return { ctx: null, refused: unauthorized() };
   // The seats of Invoice details (INVOICE_DETAILS_EDITORS), spelled out so the admin-read guard reads the gate.
   if (!['owner', 'admin', 'treasurer'].includes(ctx.role)) return { ctx: null, refused: forbidden() };
+  if (!gstHstShows(ctx.org)) return { ctx: null, refused: closed() };
   return { ctx, refused: null };
 }
 
@@ -43,7 +45,6 @@ const isRealDay = (s: string): boolean => {
 };
 
 export const GET = withObservability(async (req: Request) => {
-  if (!paidEventsOpen()) return closed();
   const s = await seat(req);
   if (s.refused) return s.refused;
   try {
@@ -54,7 +55,6 @@ export const GET = withObservability(async (req: Request) => {
 }, { route: '/api/admin/org-settings/gst-hst' });
 
 export const PATCH = withObservability(async (req: Request) => {
-  if (!paidEventsOpen()) return closed();
   const s = await seat(req);
   if (s.refused) return s.refused;
   const { ctx } = s;

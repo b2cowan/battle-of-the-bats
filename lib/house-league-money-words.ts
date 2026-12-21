@@ -529,7 +529,7 @@ export const END_WORDS = {
     feeOffPlain: 'Without the processing fee.',
     keep: 'Keep it',
     keepSub: 'Say why. It goes in the book as kept by the club.',
-    disconnected: 'Payouts are disconnected. Refund it in Stripe when it clears.',
+    disconnected: 'Online payments are disconnected. Refund it in Stripe when it clears.',
     footChoose: (base: string) => `Choose what happens to the ${base}.`,
     footBack: (name: string, mode: EndMode, back: string) =>
       `The family is emailed that ${name} was ${mode === 'declined' ? 'not accepted' : 'withdrawn'} and that ${back} goes back to their account if the debit clears.`,

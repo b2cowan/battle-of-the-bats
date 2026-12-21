@@ -7,8 +7,9 @@
  */
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { payoutsWords, type PayoutsHome } from '@/lib/online-payment-words';
-import { payoutsPath } from '@/lib/online-payment-account';
+import type { PayoutsHome } from '@/lib/online-payment-words';
+import { moneySetupHref, moneySetupPath } from '@/lib/money-setup';
+import { useOrg } from '@/lib/org-context';
 import { EVENT_SETTINGS_WORDS } from '@/lib/event-settings-words';
 import type { PayoutsStaffRead } from '@/lib/online-payment-staff-state';
 import { loadPayoutsState } from './PayoutsStatusLine';
@@ -16,9 +17,10 @@ import ck from './ClubKit.module.css';
 import pc from './PayoutsCard.module.css';
 
 const H = EVENT_SETTINGS_WORDS.payoutsHint;
-const POLICY_PATH = 'Settings › Refund policy';
-
-export default function PayoutsFeesHint({ orgSlug, planId, home }: { orgSlug: string; planId: string; home: PayoutsHome }) {
+// `home` stays on the props for its callers; where the card lives is the plan's shape (lib/money-setup.ts).
+export default function PayoutsFeesHint({ orgSlug, planId }: { orgSlug: string; planId: string; home: PayoutsHome }) {
+  const { currentOrg } = useOrg();
+  const org = { slug: orgSlug, planId, enabledAddons: currentOrg?.slug === orgSlug ? currentOrg.enabledAddons : null };
   const [read, setRead] = useState<PayoutsStaffRead | null>(null);
   useEffect(() => {
     if (!orgSlug) return;
@@ -28,11 +30,11 @@ export default function PayoutsFeesHint({ orgSlug, planId, home }: { orgSlug: st
   }, [orgSlug]);
   if (!read) return null;
   const owner = read.isOwner;
-  const cardPath = payoutsWords(home).path(home);
-  // Paused for the refund policy, where the club writes it on the Refund policy card: that is the place to send them.
+  // Club seats Stage 2: the refund policy and the online payments card share one home (lib/money-setup.ts); paused for the
+  // policy where the club has the Refund policy row, the link opens that row's window.
   const policyCard = read.state === 'policy' && read.policyElsewhere;
-  const path = policyCard ? POLICY_PATH : cardPath;
-  const href = policyCard ? `/${orgSlug}/admin/org/settings#settings-refund` : payoutsPath({ slug: orgSlug, planId });
+  const path = moneySetupPath(org);
+  const href = moneySetupHref(org, policyCard ? 'refund' : 'online-payments');
   // A new tab: this page saves as you type, and leaving it inside the save delay would lose the fee being edited.
   const door = <Link href={href} target="_blank" rel="noopener noreferrer" className={pc.hintDoor}>{path}</Link>;
 

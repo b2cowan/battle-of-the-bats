@@ -8,6 +8,7 @@ import { clearSettled } from './needs-attention';
 import { getOrganizationByIdForServer } from './server-organizations';
 import { canConnectPayouts, isPayoutsTreasurer } from './online-payment-access';
 import { eventNoticeHref, moneyNoticePeople } from './money-notice-people';
+import { moneySetupPath } from './money-setup';
 import { factsFromStripe, factsFromRow, payoutsPath, payoutsState, pausedForRefundPolicy, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow } from './online-payment-account';
 import { sponsorshipsOpen } from './sponsorships-open';
 import { onlinePaymentsOn } from './online-payments-switch';
@@ -161,8 +162,9 @@ export async function syncPayoutsAccount(stripeAccountId: string): Promise<Payou
       org, userIds: await payoutsPeople(org, { ownersOnly: forPolicy }), eventType: 'payouts_need_attention',
       subjectKey: 'stripeAccountId', subjectId: stripeAccountId,
       title: forPolicy ? W.policyNeedsTitle : W.stripeNeedsTitle,
-      // The policy line names where this club writes it: the Settings "Refund policy" card, or the Payouts card.
-      body: forPolicy ? (!refundCardShows(org) ? W.policyNeedsBody : sponsorshipsOpen() ? W.policyNeedsBodySponsors : W.policyNeedsBodyFamilies)
+      // The policy line names where this club writes it: the "Refund policy" row where its money settings live
+      // (lib/money-setup.ts), or the Online payments card.
+      body: forPolicy ? (!refundCardShows(org) ? W.policyNeedsBody : (sponsorshipsOpen() ? W.policyNeedsBodySponsors : W.policyNeedsBodyFamilies)(moneySetupPath(org)))
         : row.card_payments_status === 'active'
         ? W.stripeNeedsBodyStillOn(deadline)
         : teamsOnly ? W.stripeNeedsBodyPaused : W.stripeNeedsBodyPausedFamilies,
@@ -217,8 +219,8 @@ async function stampPayerOnLines(opId: string): Promise<void> {
   }
 }
 
-/** Where the Payouts card lives (A8) — `payoutsPath`, the one home of the path. */
-export function payoutsHref(org: Pick<Organization, 'slug' | 'planId'>): string {
+/** Where the Online payments card lives (A8) — `payoutsPath`, the one home of the path. */
+export function payoutsHref(org: Pick<Organization, 'slug' | 'planId'> & { enabledAddons?: readonly string[] | null }): string {
   return payoutsPath(org);
 }
 

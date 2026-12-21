@@ -30,7 +30,7 @@ export default function PayoutsTab() {
       {/* The place names the tab (Settings & access, E3): the title steps aside wherever the header names it. */}
       <TabPageHeader inlineActions title={W.tile.title} />
       {view === undefined ? (
-        <LoadingState label="Loading payouts…" />
+        <LoadingState label="Loading online payments…" />
       ) : view === null ? null : (
         <PayoutsCard orgSlug={slug} clubName={currentOrg?.name ?? ''} home="tournament" initial={view} />
       )}

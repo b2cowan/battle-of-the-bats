@@ -87,11 +87,12 @@ export const PAID_WORDS = {
     /** Under the words (refund wording per source, 2026-11-30, drawing tab 4): which words these are. */
     policyHint: 'Your club policy. It covers every paid event.',
     ownPolicyHint: 'Your club’s words for club events. They cover every paid event.',
-    changeInSettings: 'Change in Settings',
+    /** Club seats Stage 2: the refund policy's home, by name (lib/money-setup.ts). */
+    changeIn: (path: string) => `Change in ${path}`,
     familiesAlsoRead: (club: string) => `Families also read: “${fixedRefundLine(club)}”`,
     /** No policy yet: the owner writes it here (ruling 23); anyone else reads ruling 4's line. */
     ownerWritesAbove: 'Write your club policy.',
-    ownerWritesUnder: 'Paid events use it unless you write different words for club events in Settings. Anything else without its own words uses it too.',
+    ownerWritesUnder: (path: string) => `Paid events use it unless you write different words for club events in ${path}. Anything else without its own words uses it too.`,
     noPolicyOther: 'Your club has no refund policy yet. The club owner writes it, then this event’s sign-ups can open.',
     savePolicy: 'Save the policy', // (not drawn)
     /** The foot beside Add event: the prices (drawing tab 2). */
@@ -250,15 +251,15 @@ export const PAID_WORDS = {
     window: {
       how: 'By card or bank debit when they sign up.',
       howCardOnly: 'By card when they sign up.', // (not drawn) a club whose bank debit isn't on
-      feeFamily: 'Families pay the processing fee. That’s your Payouts setting.',
-      feeClub: 'Your club pays the processing fee. That’s your Payouts setting.', // (not drawn)
-      termsOwner: 'you agree to the Payments Terms for event tickets on the Payouts card',
-      termsOther: 'the club owner agrees to the Payments Terms for event tickets on the Payouts card',
-      paused: 'your Payouts card takes payments again', // (not drawn) Stripe paused the account's card payments
+      feeFamily: 'Families pay the processing fee. That’s your Online payments setting.',
+      feeClub: 'Your club pays the processing fee. That’s your Online payments setting.', // (not drawn)
+      termsOwner: 'you agree to the Payments Terms for event tickets on the Online payments card',
+      termsOther: 'the club owner agrees to the Payments Terms for event tickets on the Online payments card',
+      paused: 'your Online payments card takes payments again', // (not drawn) Stripe paused the account's card payments
       /** Stage 3 Session B (U2, drawing tab 2 A and B; /marketing 2026-12-12). A: the owner, payouts not connected. B: connected. */
-      setUpHint: 'Families can pay by card or bank debit when they sign up, instead of holding their spots, once your club connects payouts.',
-      setUpLink: 'Set up payouts',
-      noHold: 'While payouts are connected, families can’t use Hold my spots and pay you later.',
+      setUpHint: 'Families can pay by card or bank debit when they sign up, instead of holding their spots, once your club turns on online payments.',
+      setUpLink: 'Turn on online payments',
+      noHold: 'While online payments are on, families can’t use Hold my spots and pay you later.',
     },
     /** The check step's buttons (/legal 5; ruling 3: each its own total). */
     check: {

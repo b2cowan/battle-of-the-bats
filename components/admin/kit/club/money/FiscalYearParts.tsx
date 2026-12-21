@@ -334,12 +334,19 @@ export function FiscalYearWindow({ q, onChanged, onClose }: {
     </>
   ) : null;
 
-  const spanOf = (y: { name: string; firstDay: string; lastDay: string; months: number; short: boolean }) =>
-    `${y.name} · ${fiscalYearSpanWords(y)}${y.short ? ` · ${y.months} months` : ''}`;
+  // Club seats Stage 2 (drawing, Accounting › Setup): the year's name, and its dates on a line of their own — never one line
+  // joined by a dot. A short year says its count in the same sentence.
+  const spanOf = (y: { name: string; firstDay: string; lastDay: string; months: number; short: boolean }) => (
+    <>
+      <span className={fy.readLine}>{y.name}</span>
+      <span className={fy.readSub}>{fiscalYearSpanWords(y)}{y.short ? `, ${y.months} months` : ''}</span>
+    </>
+  );
 
   return (
     <KitDialog
       kind="form"
+      record
       size="medium"
       eyebrow={W.eyebrow}
       title={FISCAL_YEAR_WORD}
@@ -347,7 +354,9 @@ export function FiscalYearWindow({ q, onChanged, onClose }: {
       busy={changing}
       edit={read?.canEdit ? { editing, onToggle: () => void toggleEdit(), label: `Edit the ${FISCAL_YEAR_WORD.toLowerCase()}` } : undefined}
       status={editing ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} /> : undefined}
-      footer={isPhone && answers ? answers : <button type="button" className="btn btn-outline" onClick={() => void close()} disabled={changing}>Done</button>}
+      // No Done foot (it left every record window on 2026-10-09; Club seats Stage 2 drawing): the ✕ closes it. On a phone the
+      // first-month question's two answers still sit in the foot.
+      footer={isPhone && answers ? answers : undefined}
     >
       {failed ? <p className={ck.hint}>The fiscal year couldn’t be loaded. Close this and try again.</p>
         : !read || !current ? <LoadingState inline label="Loading the fiscal year…" />

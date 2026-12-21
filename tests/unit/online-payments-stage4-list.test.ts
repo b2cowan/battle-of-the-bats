@@ -215,8 +215,9 @@ describe('B4 · the payment window: read only, its payouts and its book lines', 
 describe('B1 · B5 · the tab, its two views, and the doors back', () => {
   it('the tab reads "Online payments"; its id and address stay payouts', () => {
     const tabs = accountingTabs('/club/admin', { runsRepTeams: true, hasPayouts: true });
-    const last = tabs[tabs.length - 1];
-    assert.deepEqual([last.id, last.label, last.href], ['payouts', W.tab, '/club/admin/accounting/payouts']);
+    // Second-last since Club seats Stage 2 (Setup is last, ruling 1).
+    const tab = tabs[tabs.length - 2];
+    assert.deepEqual([tab.id, tab.label, tab.href], ['payouts', W.tab, '/club/admin/accounting/payouts']);
   });
   it('Payments first; Payouts is today’s list, opened by `?view=payouts` (the bank check’s door)', () => {
     const tab = readCode('components/admin/kit/club/money/OnlinePayments.tsx');

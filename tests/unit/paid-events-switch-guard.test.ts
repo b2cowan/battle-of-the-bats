@@ -112,7 +112,6 @@ describe('every paid door asks the one question (source holds)', () => {
       'app/api/admin/events/[eventId]/signups/route.ts',
       'app/api/admin/events/[eventId]/withdraw/[requestId]/route.ts',
       'app/api/admin/events/paid-setup/route.ts',
-      'app/api/admin/org-settings/gst-hst/route.ts',
       'app/api/admin/payouts/route.ts',
       'app/api/admin/payouts/state/route.ts',
       'app/api/admin/public-site/route.ts',
@@ -121,12 +120,10 @@ describe('every paid door asks the one question (source holds)', () => {
       'app/api/public/events/[orgSlug]/[eventSlug]/email-my-link/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/receipt/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts',
-      'components/admin/kit/club/SettingsKit.tsx',
       'components/admin/kit/club/events/EventPage.tsx',
       'components/admin/kit/club/events/EventWindow.tsx',
       'components/admin/kit/club/events/EventsScreen.tsx',
       'components/admin/kit/club/events/WhosComing.tsx',
-      'lib/admin-kit-nav.ts',
       'lib/club-event-money-server.ts',
       'lib/club-event-shut-server.ts',
       'lib/club-event-signup-server.ts',
@@ -136,6 +133,8 @@ describe('every paid door asks the one question (source holds)', () => {
       'lib/club-fiscal-reads.ts',
       'lib/club-money-reads.ts',
       'lib/help-content/held.ts',
+      // Club seats Stage 2 (ruling 6): GST/HST is asked with Sponsorships OR paid events open (`gstHstShows`).
+      'lib/money-setup.ts',
       'lib/online-payment-owner-notices.ts',
       'lib/refund-words.ts',
     ].sort());
@@ -169,9 +168,11 @@ describe('every paid door asks the one question (source holds)', () => {
   it('no paid route answers while closed', () => {
     // The refund policy route is NOT here since refund wording per source (owner 2026-11-30): the Settings card holds every
     // source's words and answers where the card shows; its club events row and words stay closed (the next test).
-    for (const r of ['app/api/admin/events/paid-setup/route.ts', 'app/api/admin/org-settings/gst-hst/route.ts']) {
-      assert.match(code(r), /if \(!paidEventsOpen\(\)\) return /, r);
-    }
+    assert.match(code('app/api/admin/events/paid-setup/route.ts'), /if \(!paidEventsOpen\(\)\) return /);
+    // Club seats Stage 2 (ruling 6): GST/HST is asked once and answers wherever something the club sells can carry it —
+    // Sponsorships on the plan, or paid events open — so it no longer closes with paid events alone.
+    assert.match(code('app/api/admin/org-settings/gst-hst/route.ts'), /if \(!gstHstShows\(ctx\.org\)\) return \{ ctx: null, refused: closed\(\) \};/);
+    assert.match(code('lib/money-setup.ts'), /return paidEventsOpen\(\) \|\| planCarriesModule\(org, 'module_sponsorships'\);/);
     // Session 4B (mig 589): the answer to Ask to withdraw, and the receipt (the club's and the family's). Every handler asks.
     for (const r of [
       'app/api/admin/events/[eventId]/withdraw/[requestId]/route.ts',
@@ -220,13 +221,14 @@ describe('every paid door asks the one question (source holds)', () => {
     assert.match(code('components/admin/kit/club/events/EventWindow.tsx'), /const paidOn = paidEventsOpen\(\);/);
     // And only a save that carries the price section writes one (a window opened before the switch never turns a price Free).
     assert.match(code('lib/club-events-server.ts'), /const priceColumns = \(p: CheckedEventDraft\['paid'\], draft: ClubEventDraft\) => \(paidEventsOpen\(\) && typeof draft\.priceKind === 'string' \?/);
-    const settings = code('components/admin/kit/club/SettingsKit.tsx');
-    assert.match(settings, /paidEventsOpen\(\)/, 'the GST/HST card');
-    assert.match(settings, /\{paid && <GstHstCard /);
+    // The GST/HST row (Accounting › Setup, or Settings › Money without Accounting) shows only where `gstHstShows` says.
+    assert.match(code('components/admin/kit/club/money-setup/MoneySettings.tsx'), /const showsGst = !!currentOrg && gstHstShows\(currentOrg\)/);
   });
   it('no Mark received or undo door renders, and the treasurer gets no Settings row', () => {
     assert.match(code('components/admin/kit/club/events/WhosComing.tsx'), /const m = paidEventsOpen\(\) \? s\.money : null;/);
-    assert.match(code('lib/admin-kit-nav.ts'), /role === 'treasurer' && paidEventsOpen\(\)/);
+    // Club seats Stage 2B: the treasurer's Settings row is gone (GST/HST moved to Accounting › Setup), kept only where the club's
+    // money settings stay on Settings (League Plus, ask 2B-1).
+    assert.match(code('lib/admin-kit-nav.ts'), /role === 'treasurer' && treasurerMoneyOnSettings/);
   });
   it('no club is offered the Club events books heading: it is never seeded, only made by a priced save or a payment', () => {
     for (const f of ['578_a_club_event_takes_a_price_and_holds_spots.sql', '581_a_club_event_is_paid_by_card_or_bank.sql']) {

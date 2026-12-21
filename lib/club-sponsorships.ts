@@ -99,9 +99,14 @@ export interface SponsorshipPackage {
 }
 
 export interface SponsorshipSettings {
+  /** ⚖ GST/HST ASKED ONCE (Club seats Stage 2, ruling 6): the club's one registration, READ here — set only in Accounting ›
+   *  Setup (or Settings › Money without Accounting), through `/api/admin/org-settings/gst-hst`. Invoice details shows it and
+   *  never writes it (`parseSettingsPatch` ignores these keys; `saveSettings` leaves their columns alone). */
   registered: boolean;
   /** Stored without spaces: 812345678RT0001. */
   gstHstNumber: string | null;
+  /** The day the registration took effect (mig 578), for the read line. */
+  gstHstFrom: string | null;
   etransferTo: string | null;
   chequesPayableTo: string | null;
   paymentDueDays: number;
@@ -112,7 +117,7 @@ export interface SponsorshipSettings {
 }
 
 export const EMPTY_SETTINGS: SponsorshipSettings = {
-  registered: false, gstHstNumber: null, etransferTo: null, chequesPayableTo: null, paymentDueDays: 30,
+  registered: false, gstHstNumber: null, gstHstFrom: null, etransferTo: null, chequesPayableTo: null, paymentDueDays: 30,
   contactName: null, contactEmail: null, mailingAddress: null,
 };
 
@@ -463,14 +468,8 @@ export function parseSettingsPatch(b: Record<string, unknown>, current: Sponsors
     if (v === false) return { ok: false, error: W.invoice.errMailing };
     next.mailingAddress = v;
   }
-  if ('gstHstNumber' in b) {
-    const raw = typeof b.gstHstNumber === 'string' ? b.gstHstNumber : '';
-    if (!raw.trim()) next.gstHstNumber = null;
-    else if (!isGstNumber(raw)) return { ok: false, error: W.invoice.errNumber };
-    else next.gstHstNumber = normalizeGstNumber(raw);
-  }
-  if ('registered' in b) next.registered = b.registered === true;
-  if (next.registered && !next.gstHstNumber) return { ok: false, error: W.invoice.errNumberNeeded };
+  // GST/HST is not Invoice details' to change (Club seats Stage 2, ruling 6): `registered` and `gstHstNumber` are ignored, so
+  // a stale window can never write back over Setup's answer.
   for (const key of ['etransferTo', 'contactEmail'] as const) {
     if (!(key in b)) continue;
     const e = checkEmail(b[key]);

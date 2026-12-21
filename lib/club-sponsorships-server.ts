@@ -348,13 +348,13 @@ export async function setPackageDocument(orgId: string, id: string, doc: { path:
 // ── Invoice details ────────────────────────────────────────────────────────────────────────────────
 
 type SettingsRow = {
-  gst_hst_registered: boolean; gst_hst_number: string | null; etransfer_to: string | null; cheques_payable_to: string | null;
+  gst_hst_registered: boolean; gst_hst_number: string | null; gst_hst_registered_from: string | null; etransfer_to: string | null; cheques_payable_to: string | null;
   payment_due_days: number; sponsor_contact_name: string | null; sponsor_contact_email: string | null;
 };
 
 export async function readSettings(orgId: string): Promise<SponsorshipSettings> {
   const [s, site] = await Promise.all([
-    supabaseAdmin.from('club_sponsorship_settings').select('gst_hst_registered, gst_hst_number, etransfer_to, cheques_payable_to, payment_due_days, sponsor_contact_name, sponsor_contact_email').eq('org_id', orgId).maybeSingle(),
+    supabaseAdmin.from('club_sponsorship_settings').select('gst_hst_registered, gst_hst_number, gst_hst_registered_from, etransfer_to, cheques_payable_to, payment_due_days, sponsor_contact_name, sponsor_contact_email').eq('org_id', orgId).maybeSingle(),
     supabaseAdmin.from('org_public_site_content').select('mailing_address').eq('org_id', orgId).maybeSingle(),
   ]);
   if (s.error) throw s.error;
@@ -363,15 +363,17 @@ export async function readSettings(orgId: string): Promise<SponsorshipSettings> 
   const mailingAddress = (site.data as { mailing_address: string | null } | null)?.mailing_address ?? null;
   if (!r) return { ...EMPTY_SETTINGS, mailingAddress };
   return {
-    registered: r.gst_hst_registered, gstHstNumber: r.gst_hst_number, etransferTo: r.etransfer_to, chequesPayableTo: r.cheques_payable_to,
+    registered: r.gst_hst_registered, gstHstNumber: r.gst_hst_number, gstHstFrom: r.gst_hst_registered_from, etransferTo: r.etransfer_to, chequesPayableTo: r.cheques_payable_to,
     paymentDueDays: r.payment_due_days, contactName: r.sponsor_contact_name, contactEmail: r.sponsor_contact_email, mailingAddress,
   };
 }
 
-/** Invoice details; the mailing address goes to the one column the offer email and every invoice read (mig 454). */
+/** Invoice details; the mailing address goes to the one column the offer email and every invoice read (mig 454). ⚖ It never
+ *  writes GST/HST (Club seats Stage 2, ruling 6): those columns are Setup's alone (a new row takes the table's defaults, which
+ *  its checks accept — mig 525, 578). */
 export async function saveSettings(orgId: string, userId: string, next: SponsorshipSettings, before: SponsorshipSettings): Promise<void> {
   const { error } = await supabaseAdmin.from('club_sponsorship_settings').upsert({
-    org_id: orgId, gst_hst_registered: next.registered, gst_hst_number: next.gstHstNumber, etransfer_to: next.etransferTo,
+    org_id: orgId, etransfer_to: next.etransferTo,
     cheques_payable_to: next.chequesPayableTo, payment_due_days: next.paymentDueDays, sponsor_contact_name: next.contactName,
     sponsor_contact_email: next.contactEmail, updated_by: userId, updated_at: new Date().toISOString(),
   }, { onConflict: 'org_id' });

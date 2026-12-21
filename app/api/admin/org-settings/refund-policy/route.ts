@@ -5,14 +5,18 @@ import { readClubRefundPolicy, saveClubRefundPolicy, REFUND_POLICY_MAX } from '@
 import { readRefundSourceWords, saveRefundSourceWords } from '@/lib/refund-words-server';
 import { isRefundSource, refundCardShows, refundSourceShows, refundSourcesShown } from '@/lib/refund-words';
 import { clearSettled } from '@/lib/needs-attention';
+import { canOpenModule } from '@/lib/member-access';
+import { moneySetupHome } from '@/lib/money-setup';
 
 /**
- * ORGANIZATION › SETTINGS › REFUND POLICY — the club's one refund policy and its optional words per source (Board Ready
+ * THE REFUND POLICY (Accounting › Setup; Settings › Money without Accounting — Club seats Stage 2) — the club's one refund policy and its optional words per source (Board Ready
  * Stage 5 Part 4 ruling 4; amended by "Refund wording per source", owner 2026-11-30). The policy is stored apart from Stripe
  * (`club_refund_policies`, mig 578; the payouts row keeps the same words by its two triggers), the source words in
  * `club_refund_source_words` (mig 580). Where this answers, the Payouts card reads the policy only (lib/refund-words.ts).
  *
- *   - The OWNER changes it (PATCH). The owner and admins read it (GET); every other seat is refused here, not only hidden.
+ *   - The OWNER changes it (PATCH). Club seats Stage 2 (ruling 3, reads widen): the owner and anyone who opens Accounting read it
+ *     (GET); on a plan without Accounting (League Plus, where the row sits on Settings) the owner and admins, as before. An
+ *     Admin the owner keeps out of Accounting no longer reads it (the accepted edge). Every other seat is refused here.
  *   - Answers 404 where the card doesn't show (a tournament plan, or a plan without online payments): `refundCardShows`.
  *   - GET: { policy, sources: [{ source, words }] } — only the sources this club can show now.
  *   - PATCH `{ policy }`: the club policy — trimmed, required (a blank is refused), at most 300 characters.
@@ -27,7 +31,10 @@ async function seat(req: Request, ownerOnly: boolean): Promise<{ ctx: Ctx; refus
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
   const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
   if (!ctx) return { ctx: null, refused: unauthorized() };
-  if (ctx.role !== 'owner' && (ownerOnly || ctx.role !== 'admin')) return { ctx: null, refused: forbidden() };
+  if (ctx.role !== 'owner') {
+    const reads = moneySetupHome(ctx.org) === 'accounting' ? canOpenModule(ctx, ctx.org, 'module_accounting') : ctx.role === 'admin';
+    if (ownerOnly || !reads) return { ctx: null, refused: forbidden() };
+  }
   if (!refundCardShows(ctx.org)) return { ctx: null, refused: NextResponse.json({ error: 'Not found' }, { status: 404 }) };
   return { ctx, refused: null };
 }

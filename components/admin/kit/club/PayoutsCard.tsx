@@ -98,6 +98,10 @@ export type PayoutsView = {
   /** GST/HST Stage 2 Part 2b (owner ruling A), kept by Stripe-owned pricing Stage 4 call (a): connected, but no billing address
    *  on our records — the tax inside our fee needs its province. The owner's. */
   addressMissing?: boolean;
+  /** Club seats Stage 2 (ruling 2): the club's owner by name, for a reader who can't turn it on; null for the owner. */
+  ownerName?: string | null;
+  /** Where this club's money settings live ("Accounting › Setup"; lib/money-setup.ts). */
+  setupPath?: string;
 };
 
 const PILL_TONE: Record<PayoutsState, ChipTone> = {
@@ -124,7 +128,8 @@ async function post(orgSlug: string, body: Record<string, unknown>, manualCode =
   return data;
 }
 
-/** The Settings "Refund policy" card, from this card: its heading, or its box to write the first policy in. */
+/** The "Refund policy" card on the same page, from this card: its heading, or its box to write the first policy in. Where the
+ *  policy is a row that opens its own window (Club seats Stage 2), the caller's `onOpenRefund` opens it instead. */
 function goToRefundCard(write: boolean) {
   const heading = document.getElementById('settings-refund');
   if (!heading) return;
@@ -134,10 +139,18 @@ function goToRefundCard(write: boolean) {
 }
 
 /** The page reads the card's view with everything else and hands it in (`loadPayouts`), so the card never appears a beat late. */
-export default function PayoutsCard({ orgSlug, clubName, home, initial, policySaves = 0 }: {
+export default function PayoutsCard({ orgSlug, clubName, home, initial, policySaves = 0, asWindow, onOpenRefund, onChanged }: {
   orgSlug: string; clubName: string; home: PayoutsHome; initial: PayoutsView | null;
-  /** Counts the saves on the Settings "Refund policy" card above: each one reads this card again. */
+  /** Counts the saves on the "Refund policy" card above: each one reads this card again. */
   policySaves?: number;
+  /** Club seats Stage 2 (ruling 4): the card as a RECORD WINDOW (Accounting › Setup, or Settings without Accounting). Its pencil
+   *  becomes the window's; the eyebrow carries the chips; "Who does what" stays folded at its foot. Absent: the card on a page
+   *  (a Tournament plan's own Online payments page). */
+  asWindow?: { onClose: () => void };
+  /** Where the refund policy is its own row and window: "See Refund policy" and "Write the refund policy" open it. */
+  onOpenRefund?: (write: boolean) => void;
+  /** The card's state changed (a save, a disconnect, the terms agreed): the row behind the window reads it again. */
+  onChanged?: (view: PayoutsView) => void;
 }) {
   // League and Club name families and teams; Tournament Plus names teams (copy 12a §20, 12b).
   const W = payoutsWords(home);
@@ -153,7 +166,14 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial, policySa
   // 12d-2 Part 4 (words §5.3): the terms window asks again. Reading the terms agreed to is a link to that version's page.
   const [termsWindow, setTermsWindow] = useState<'agree' | null>(null);
 
-  const reload = useCallback(async () => { setView(await loadPayouts(orgSlug)); }, [orgSlug]);
+  const reload = useCallback(async () => {
+    const v = await loadPayouts(orgSlug);
+    setView(v);
+  }, [orgSlug]);
+  // Every change to what the card shows reaches the row behind its window (Accounting › Setup), from an effect, never from
+  // inside a state update (/review 2B: that told another component during this one's render).
+  useEffect(() => { if (view) onChanged?.(view); }, [view, onChanged]);
+  const openRefund = (write: boolean) => (onOpenRefund ? onOpenRefund(write) : goToRefundCard(write));
 
   // A save on the Refund policy card: read again, so the two cards never show different words. A failed read keeps what is
   // shown (it never takes the card away).
@@ -242,7 +262,7 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial, policySa
   // A wound-down club (the plan no longer offers online payments) is not told a policy turns them back on (/review).
   const forPolicy = state === 'needs_attention' && !!view.pausedForPolicy && !view.windDown;
   const primary = () => {
-    if (forPolicy && view.policyElsewhere) goToRefundCard(true);
+    if (forPolicy && view.policyElsewhere) openRefund(true);
     else if (forPolicy) setEditing(true);
     else if (state === 'not_set_up' || state === 'disconnected') setBefore(true);
     else if (state === 'taking_payments') void goToStripe('dashboard');
@@ -274,26 +294,19 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial, policySa
   // Paused for the policy: the button IS "write it", so it steps aside once the record is open.
   const hidePrimary = editingRecord && (state === 'taking_payments' || (forPolicy && !view.policyElsewhere));
 
-  return (
+  const chips = (
     <>
-      <section className={styles.card} aria-labelledby="settings-payouts" id="payouts">
-        <div className={pc.head}>
-          <span className={pc.eyebrow}>{W.eyebrow}</span>
-          <RepChip tone={wind ? 'neutral' : PILL_TONE[state]}>{wind ? WD.pill : W.pill[state]}</RepChip>
-          {view.testMode && <RepChip tone="info">{W.testChip}</RepChip>}
-          {hasRecord && isOwner && (
-            <button
-              type="button"
-              className={pc.pencil}
-              aria-label={editing ? W.record.done : W.record.edit}
-              aria-pressed={editing}
-              onClick={() => setEditing(e => !e)}
-            >
-              {editing ? <Check size={18} aria-hidden /> : <Pencil size={18} aria-hidden />}
-            </button>
-          )}
-        </div>
-        <h2 id="settings-payouts" className={styles.cardTitle}>{wind ? WD.title : state === 'needs_attention' && view.paymentsOn ? W.needsTitleStillOn : W.title[state]}</h2>
+      <RepChip tone={wind ? 'neutral' : PILL_TONE[state]}>{wind ? WD.pill : W.pill[state]}</RepChip>
+      {view.testMode && <RepChip tone="info">{W.testChip}</RepChip>}
+    </>
+  );
+  const titleText = wind ? WD.title : state === 'needs_attention' && view.paymentsOn ? W.needsTitleStillOn : W.title[state];
+  const canEditRecord = hasRecord && isOwner;
+  // Club seats Stage 2 (ruling 2): whoever reads it but can't turn it on is told who can, by name, and where.
+  const ownerOnlyLine = W.ownerOnly(view.setupPath ?? W.eyebrow, view.ownerName ?? null, home);
+
+  const content = (
+    <>
         {view.testMode && <p className={ck.hint}>{W.testLine}</p>}
         {/* 12d-2 Part 4 (words §5.2, ask 6): the terms changed — a notice, payments stay on. The owner's. */}
         {isOwner && view.terms?.standing === 'stale' && state !== 'disconnected' && (
@@ -331,8 +344,9 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial, policySa
           </dl>
         )}
         {hasRecord && (
-          <PayoutsRecord orgSlug={orgSlug} home={home} view={view} editing={editing && isOwner} onSaved={next => setView(v => (v ? { ...v, ...next } : v))}
-            onTerms={setTermsWindow} clubName={clubName} payoutRows={payoutRows} />
+          <PayoutsRecord orgSlug={orgSlug} home={home} view={view} editing={editing && isOwner}
+            onSaved={next => setView(v => (v ? { ...v, ...next } : v))}
+            onTerms={setTermsWindow} clubName={clubName} payoutRows={payoutRows} openRefund={openRefund} />
         )}
 
         {isOwner ? (showPrimary && !hidePrimary && (
@@ -346,7 +360,9 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial, policySa
             </button>
           </div>
         )) : (
-          state !== 'taking_payments' && <p className={ck.hint}>{W.ownerOnly(home)}</p>
+          state !== 'taking_payments' && (asWindow
+            ? <Callout tone="info" role="note">{ownerOnlyLine}</Callout>
+            : <p className={ck.hint}>{ownerOnlyLine}</p>)
         )}
         {error && <p className={`${ck.notice} ${ck.noticeBad}`} role="alert">{error}</p>}
         {!error && codeTaken && <p className={`${ck.notice} ${ck.noticeGood}`} role="status">Code accepted. Press the button again to open Stripe.</p>}
@@ -364,7 +380,40 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial, policySa
             <RecordAction icon={<Unplug size={13} aria-hidden />} onClick={() => setDisconnecting(true)}>{W.rareDisconnect}</RecordAction>
           </div>
         )}
-      </section>
+    </>
+  );
+
+  return (
+    <>
+      {asWindow ? (
+        // The record window (Club seats Stage 2, ruling 4): the card's pencil is the window's; the eyebrow carries the chips.
+        <KitDialog kind="form" record size="medium" onClose={asWindow.onClose}
+          eyebrow={<span className={pc.windowEyebrow}>{W.eyebrow}{chips}</span>}
+          title={titleText}
+          edit={canEditRecord ? { editing, label: editing ? W.record.done : W.record.edit, onToggle: () => setEditing(e => !e) } : undefined}>
+          <div className={pc.windowBody}>{content}</div>
+        </KitDialog>
+      ) : (
+        <section className={styles.card} aria-labelledby="settings-payouts" id="payouts">
+          <div className={pc.head}>
+            <span className={pc.eyebrow}>{W.eyebrow}</span>
+            {chips}
+            {canEditRecord && (
+              <button
+                type="button"
+                className={pc.pencil}
+                aria-label={editing ? W.record.done : W.record.edit}
+                aria-pressed={editing}
+                onClick={() => setEditing(e => !e)}
+              >
+                {editing ? <Check size={18} aria-hidden /> : <Pencil size={18} aria-hidden />}
+              </button>
+            )}
+          </div>
+          <h2 id="settings-payouts" className={styles.cardTitle}>{titleText}</h2>
+          {content}
+        </section>
+      )}
 
       {before && (
         <BeforeWindow
@@ -417,8 +466,10 @@ function AddressMissingLine({ orgSlug }: { orgSlug: string }) {
 }
 
 /** The record (copy §4): reads first; the card's pencil flips it whole. The fee choice and the policy autosave and tell nobody. */
-function PayoutsRecord({ orgSlug, home, view, editing, onSaved, onTerms, clubName, payoutRows }: {
+function PayoutsRecord({ orgSlug, home, view, editing, onSaved, onTerms, clubName, payoutRows, openRefund }: {
   orgSlug: string; home: PayoutsHome; view: PayoutsView; editing: boolean; onSaved: (next: Partial<PayoutsView>) => void;
+  /** The refund policy's own card or window (`PayoutsCard`'s `openRefund`). */
+  openRefund: (write: boolean) => void;
   onTerms: (mode: 'agree') => void;
   /** The club's name for "Receipts say", and whether this state says where payouts go as rows (taking payments). */
   clubName: string; payoutRows: boolean;
@@ -493,7 +544,7 @@ function PayoutsRecord({ orgSlug, home, view, editing, onSaved, onTerms, clubNam
       {door && (
         <span className={`${ck.hint} ${pc.otherFees}`}>
           {ownLine ? `${ownLine} ` : ''}
-          <button type="button" className={`${pc.linkButton} ${pc.policyDoor}`} onClick={() => goToRefundCard(false)}>{door}</button>
+          <button type="button" className={`${pc.linkButton} ${pc.policyDoor}`} onClick={() => openRefund(false)}>{door}</button>
         </span>
       )}
     </>

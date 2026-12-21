@@ -163,7 +163,7 @@ describe('the window is /legal v0.2, one text for every workspace', () => {
   });
   it('the export line names a page the organization has (Accounting only on the Club plans)', () => {
     assert.match(LEAVING_WORDS.delete.export.accounting, /from Accounting\.$/);
-    assert.match(LEAVING_WORDS.delete.export.tournament_payouts, /Payouts to your bank, on the Payouts tab\.$/);
+    assert.match(LEAVING_WORDS.delete.export.tournament_payouts, /Payouts to your bank, on the Online payments tab\.$/);
     const server = readCode('lib/org-deletion-requests.ts');
     assert.match(server, /hasModuleEntitlement\(org, 'module_accounting'\)\) return 'accounting'/);
   });

@@ -55,3 +55,8 @@
 @media (max-width: 768px) {
   .pencil { width: 44px; height: 44px; }
 }
+/* Club seats Stage 2 (ruling 4): the card as a record window. The eyebrow carries the state chips; the body keeps the card's
+   rhythm (its blocks were spaced by the card's own gap). */
+.windowEyebrow { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+.windowBody { display: flex; flex-direction: column; gap: 0.75rem; }
+.windowBody > * { margin-top: 0; margin-bottom: 0; }

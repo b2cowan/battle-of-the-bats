@@ -362,13 +362,31 @@ screens; it does not change what a club or a family is charged (the GST/HST ques
   first, Audit log last (tournaments keep Members, team workspaces Staff & access); Settings as four groups of rows that
   show their answer and open record windows; the club web address a fact, refused by the server for a club; the Settings
   cards bound for Accounting and People stay on the page until 2B and 2C move them. Walk: the Claude Artifact "Club seats
-  Stage 2A walk", https://claude.ai/artifact/72fyevVW2MGe44mUTv9Wzp ([CLUB_SEATS_S2A_WALK.html](CLUB_SEATS_S2A_WALK.html)).
-- [ ] Accounting › Setup, a new last tab (`accountingTabs`, a new page under `app/[orgSlug]/admin/accounting/`): the
+  Stage 2A walk", https://claude.ai/artifact/72fyevVW2MGe44mUTv9Wzp ([CLUB_SEATS_S2A_WALK.html](CLUB_SEATS_S2A_WALK.html)); **passed 35/35, no issues, 2026-12-19** (ledger §705).
+- [x] **Ruled 2026-12-19 in Session 2B (ask 2B-1, "Settings for them", as recommended):** League Plus carries online payments,
+  the refund policy, Sponsorships and paid events but not Accounting (`lib/plan-config.ts`), which neither this plan nor the
+  drawing had caught. A club whose plan has no Accounting finds the refund policy, GST/HST and online payments rows and windows
+  on Organization › Settings, in a "Money" group; a club with Accounting finds them only in Accounting › Setup. Never both;
+  every pointer names the home the club has (`lib/money-setup.ts`); the home is the plan's shape, never the seat. No plan
+  gate changes.
+- [x] Accounting › Setup, a new last tab (`accountingTabs`, a new page under `app/[orgSlug]/admin/accounting/`): the
   fiscal year's start (moved from Budget › Tools), the online payments turn-on (`PayoutsCard.tsx`), the refund policy
   (`RefundPolicyCard.tsx`), GST/HST (`GstHstCard.tsx`). The Online payments tab keeps its rule: hidden until connected.
-- [ ] GST/HST asked once: Sponsorships › Setup and Events read the one answer and point to where it is set. **This is
+  **Built 2026-12-19 (Session 2B):** four rows opening record windows (`MoneySettings.tsx`, shared with Settings' Money
+  group); the fiscal year window whole (its year and dates on two lines, no Done foot), still opened in place from Budget ›
+  Tools and Budget's empty plan; the online payments card as a record window, its pencil the window's, the non-owner line
+  naming the owner; refund policy read by anyone who opens Accounting (route widened; write stays the owner's); `?open=`
+  opens a row's window. Settings lost the three cards and the treasurer's tab. One name, Online payments, across ~40
+  sentences (the Tournament plan's tab too: "Settings & access › Online payments"). The money links (`payoutsPath`,
+  `paidShutHref`, the fees hint, an event's refund door, the tournament side's payouts forward) were rewritten in 2B, not
+  2C: Settings losing the cards would otherwise strand them.
+- [x] GST/HST asked once: Sponsorships › Setup and Events read the one answer and point to where it is set. **This is
   a question of where it is asked, not what is charged:** the check of 2026-12-19 (§9) found the date fills itself
   when Sponsorships switches it on. The task removes Sponsorships' second question; an earlier date is set in Setup.
+  **Built 2026-12-19 (Session 2B):** Invoice details reads the line (no switch, no number; the pencil edits the rest);
+  Sponsorships no longer writes or audits GST/HST; the route answers with Sponsorships or paid events (`gstHstShows`); an
+  event's and a camp's Taxable / Exempt choice gain the one line for a registered club, a link only for someone who can open
+  where it is set.
 - [ ] People › Setup (`peopleTabs`, `PeopleSettingsCard.tsx`). "Booking on the club's time" moves to Permits & venues
   (`ClubTimeCard.tsx`).
 - [ ] Old addresses redirect. Help pages via `/docs`. The design decisions log records the Online payments tab as

@@ -45,7 +45,7 @@ const ROUTE_LABELS: Array<[RegExp, string]> = [
   // A Tournament plan's Settings & access is a place with tabs (Part B, E3 + P1): each tab says its own name.
   [/\/admin\/tournaments\/settings\/members\/audit(?:\/.*)?$/, 'Audit log'],
   [/\/admin\/tournaments\/settings\/members(?:\/.*)?$/, 'Members'],
-  [/\/admin\/tournaments\/settings\/payouts(?:\/.*)?$/, 'Payouts'],
+  [/\/admin\/tournaments\/settings\/payouts(?:\/.*)?$/, 'Online payments'],
   [/\/admin\/tournaments\/settings\/pdf(?:\/.*)?$/, 'PDF settings'],
   [/\/admin\/tournaments\/settings\/web-address(?:\/.*)?$/, 'Name & address'],
   [/\/admin\/tournaments\/settings\/subscription(?:\/.*)?$/, PLAN_BILLING_TITLE],

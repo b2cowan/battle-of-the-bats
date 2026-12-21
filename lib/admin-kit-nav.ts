@@ -36,7 +36,6 @@ import type { Capability } from '@/lib/roles';
 import type { OrgPlan } from '@/lib/types';
 import type { TournamentPhase } from './tournament-phase';
 import { canOpenClubSchedules } from './club-schedule-gate';
-import { paidEventsOpen } from './paid-events-open';
 import { getBillingHref } from './billing-urls';
 import { hasBillingAccess } from './roles';
 import { membersLabelFor } from './member-access';
@@ -569,12 +568,16 @@ export function kitOrgLinks({
   isCanceled,
   canSeeMembers,
   isTeamWorkspace = false,
+  treasurerMoneyOnSettings = false,
 }: {
   base: string;
   role: string | null | undefined;
   isCanceled: boolean;
   canSeeMembers: boolean;
   isTeamWorkspace?: boolean;
+  /** The club's money settings live on Settings (a plan without Accounting, League Plus — owner ruling 2026-12-19, ask
+   *  2B-1) and GST/HST is asked there: the treasurer, who changes it, keeps a Settings tab holding the Money group. */
+  treasurerMoneyOnSettings?: boolean;
 }): KitLink[] {
   const o = `${base}/org`;
   const links: (KitLink | false)[] = [
@@ -583,9 +586,9 @@ export function kitOrgLinks({
     // clicking Organization lands on it (`OrgDoor` opens the first tab held).
     !isCanceled && canSeeMembers && { key: 'org/members', label: membersLabelFor(isTeamWorkspace ? 'team' : 'club'), href: `${o}/members`, icon: IdCard },
     // An admin reaches Settings for two-step sign-in (read, ruled 2026-11-11) and the privacy link (changes it, 2026-11-21).
-    // Board Ready Stage 5 Part 4 (ruling 10): the treasurer changes the club's GST/HST registration in Settings, its one card
-    // there, once paid events are open — until Club seats Stage 2B moves it to Accounting › Setup and this clause goes.
-    !isCanceled && (role === 'owner' || role === 'admin' || (role === 'treasurer' && paidEventsOpen())) && { key: 'org/settings', label: 'Settings', href: `${o}/settings`, exact: true, icon: Settings },
+    // ⚖ A treasurer has no Settings tab (Club seats Stage 2B: GST/HST, its one card here, moved to Accounting › Setup) — except
+    // where the club has no Accounting and its money settings stay on Settings (League Plus, ask 2B-1).
+    !isCanceled && (role === 'owner' || role === 'admin' || (role === 'treasurer' && treasurerMoneyOnSettings)) && { key: 'org/settings', label: 'Settings', href: `${o}/settings`, exact: true, icon: Settings },
     // ⚰ The Venue library tab left Organization for Permits & venues (Club seats Stage 1, asks 1 and 14, owner 2026-12-18; N11):
     // its address forwards to the Venues tab (`proxy.ts`).
     !isCanceled && canOpenPdfSettings(role) && { key: 'org/pdf', label: 'PDF settings', href: `${o}/settings/pdf`, icon: FileText },
@@ -833,7 +836,7 @@ export function tournamentBarKeys(phase: TournamentPhase): readonly string[] {
  * Teams Ask 1, 2026-10-16) — one step further along, not to the back. The coach row's order is the
  * one that did not move.
  */
-export type AccountingTabId = 'overview' | 'teams' | 'ledger' | 'bank' | 'allocations' | 'payment-requests' | 'budget' | 'budget-vs-actual' | 'payouts';
+export type AccountingTabId = 'overview' | 'teams' | 'ledger' | 'bank' | 'allocations' | 'payment-requests' | 'budget' | 'budget-vs-actual' | 'payouts' | 'setup';
 
 /** `hasPayouts`: the club has connected payouts at some time (Club Tier 12d-2, words §3.1 and §7 question 6: the Payouts
  *  tab is hidden for a club that never connected). Optional: a reader that doesn't know never names the tab. */
@@ -858,11 +861,15 @@ export function accountingTabs(base: string, opts: AccountingTabOpts): Accountin
       { id: 'payment-requests' as const, label: 'Payment requests', href: `${a}/payment-requests` },
     ] : []),
     { id: 'budget-vs-actual' as const, label: 'Budget vs. Actual', href: `${a}/budget-vs-actual` },
-    // ⚖ LAST in the row, for everyone who reads Accounting (12d-2, ask 5): the treasurer matches a Stripe payout to the
+    // ⚖ Second-last (Club seats Stage 2: Setup is last), for everyone who reads Accounting (12d-2, ask 5): the treasurer matches a Stripe payout to the
     // bank statement here, needing neither Stripe nor the owner.
     // Online payments Stage 4 (Ask 1 A, 2026-12-14): the tab holds payments and payouts, so it takes the wider name; its id and
     // address stay `payouts` (bookmarks, the bank check's link).
     ...(opts.hasPayouts ? [{ id: 'payouts' as const, label: 'Online payments', href: `${a}/payouts` }] : []),
+    // ⚖ SETUP IS LAST (Club seats Stage 2, ruling 1, 2026-12-19; Online payments second-last when connected): the club's money
+    // settings — the fiscal year, the refund policy, GST/HST and online payments — each a row opening its record window. For
+    // everyone who reads Accounting, always. "Setup" names a place's own tab (ruling 2).
+    { id: 'setup' as const, label: 'Setup', href: `${a}/setup` },
   ];
 }
 
@@ -1397,7 +1404,8 @@ export function tournamentSettingsTabs(base: string, access: TournamentSettingsA
   const t = `${base}/tournaments/settings`;
   const tabs: (PlaceTab | false)[] = [
     access.members && { id: 'members', label: membersLabelFor('tournament'), href: `${t}/members` },
-    access.payouts && { id: 'payouts', label: 'Payouts', href: `${t}/payouts` },
+    // Club seats Stage 2 (ruling 2): one name, Online payments; the id and address keep `payouts`.
+    access.payouts && { id: 'payouts', label: 'Online payments', href: `${t}/payouts` },
     access.pdf && { id: 'pdf', label: 'PDF settings', href: `${t}/pdf` },
   ];
   const own = tabs.filter((x): x is PlaceTab => Boolean(x));

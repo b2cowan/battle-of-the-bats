@@ -137,7 +137,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
     if (choice === 'keep' && !reason) return json({ error: 'Say why the club keeps it.' }, 400);
     if (choice === 'send_back') {
       const { data: acct } = await supabaseAdmin.from('org_payment_accounts').select('disconnected_at').eq('org_id', ctx.org.id).maybeSingle();
-      if (!acct || acct.disconnected_at) return json({ error: 'Payouts are disconnected. Refund it in Stripe when it clears.' }, 409);
+      if (!acct || acct.disconnected_at) return json({ error: 'Online payments are disconnected. Refund it in Stripe when it clears.' }, 409);
     }
     const { error } = await supabaseAdmin.from('online_payment_clear_decisions').insert({
       org_id: ctx.org.id, online_payment_id: op.id, online_payment_item_id: null, choice, fee_back: choice === 'send_back' && body.feeBack === true,
@@ -167,7 +167,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
     if (!op || op.org_id !== ctx.org.id || op.tournament_id !== tournamentId) return json({ error: 'That payment couldn’t be found.' }, 404);
     if (op.status === 'refunded') return json({ error: 'This payment was already refunded.' }, 409);
     const { data: acct } = await supabaseAdmin.from('org_payment_accounts').select('disconnected_at').eq('org_id', ctx.org.id).maybeSingle();
-    if (body.action === 'refund' && (!acct || acct.disconnected_at)) return json({ error: 'Payouts are disconnected: refund this payment in Stripe.' }, 409);
+    if (body.action === 'refund' && (!acct || acct.disconnected_at)) return json({ error: 'Online payments are disconnected: refund this payment in Stripe.' }, 409);
     if (body.action === 'refund_another_way') {
       // Only after a refund to the card came back (review 2026-10-25, M3): otherwise Stripe still holds the money.
       const { data: last } = await supabaseAdmin.from('online_payment_refunds').select('id, status, part_refund, booked_at')

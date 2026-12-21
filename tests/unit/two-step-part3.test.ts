@@ -174,8 +174,8 @@ describe('3 · the switches', () => {
     assert.match(patch, /if \(!on\) \{[\s\S]*boardRecipients\(ctx\.org\.id, ctx\.user\.id\)[\s\S]*'two_step_requirement_off'/);
   });
   it('the Settings tab is listed for an admin, and the page shows an admin the two-step card alone', () => {
-    // Board Ready Stage 5 Part 4 (ruling 10): the treasurer too, for its GST/HST card alone, once paid events are open.
-    assert.match(readCode('lib/admin-kit-nav.ts'), /\(role === 'owner' \|\| role === 'admin' \|\| \(role === 'treasurer' && paidEventsOpen\(\)\)\) && \{ key: 'org\/settings'/);
+    // Club seats Stage 2B: the treasurer only where the club's money settings stay on Settings (League Plus, ask 2B-1).
+    assert.match(readCode('lib/admin-kit-nav.ts'), /\(role === 'owner' \|\| role === 'admin' \|\| \(role === 'treasurer' && treasurerMoneyOnSettings\)\) && \{ key: 'org\/settings'/);
     const page = readCode('components/admin/kit/club/SettingsKit.tsx');
     const admin = page.slice(at(page, "if (userRole === 'admin') {\n    return ("), at(page, "if (userRole !== 'owner') return <NotYours"));
     // Club seats Stage 2 (2A): the card became the Sign-in and privacy group's row, opening TwoStepWindow; the window shows

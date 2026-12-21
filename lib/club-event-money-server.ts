@@ -40,7 +40,7 @@ export type PaidSetup = {
   isOwner: boolean;
   /** Registered for GST/HST on this day (ruling 10): only then does the window offer Taxable or Exempt. `rate` is null when the
    *  club's billing address names no province we can read. */
-  tax: { registered: false } | { registered: true; rate: ClubTaxRate | null };
+  tax: { registered: false } | { registered: true; rate: ClubTaxRate | null; /** The day it took effect (Club seats Stage 2, ruling 6). */ from: string };
   /** People coming on this event with a price on their sign-up (held or paid): the window's "keep the price" line and the
    *  paid-to-free refusal read it. 0 for a new event. */
   pricedComing: number;
@@ -48,6 +48,9 @@ export type PaidSetup = {
   hasAddress: boolean;
   /** Session 3: how the club is paid, added by the paid-setup route (`readEventCardClub`): `records` (Hold my spots, How
    *  families pay) or `card` (at the press; `why` says what a connected club waits for before paid sign-ups open). */
+  /** Club seats Stage 2 (rulings 2 and 6): where the club's money settings live, for someone who can open it (the price's
+   *  GST/HST line and refund door link there); null for anyone else, who reads the plain line. Added by the paid-setup route. */
+  moneySetup?: { path: string; refundHref: string; gstHref: string | null } | null;
   way?: { kind: 'records'; /** Stage 3 Session B (U2 A): the owner's door to the Payouts card, while the club could connect. */ setUpHref?: string | null } | { kind: 'card'; ready: boolean; why: 'paused' | 'terms' | null; feePayer: 'family' | 'club'; bank: boolean };
 };
 
@@ -63,7 +66,7 @@ export async function readPaidSetup(org: { id: string; name: string } & Entitlem
   return {
     clubName: org.name, policy, isOwner: role === 'owner',
     eventWords: ownRefundWords(org, 'event', policy, own),
-    tax: registered ? { registered: true, rate: await readClubTaxRate(org.id, today) } : { registered: false },
+    tax: registered && gst.from ? { registered: true, rate: await readClubTaxRate(org.id, today), from: gst.from } : { registered: false },
     pricedComing: priced,
     hasAddress: !!address,
   };

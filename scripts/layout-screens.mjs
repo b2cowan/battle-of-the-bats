@@ -1876,6 +1876,13 @@ export const SCREENS = [
   // It opens only for a club with a payments account (uat-rep-club has one on dev).
   { id: 'admin-accounting-online-payments', area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/payouts` },
   { id: 'admin-accounting-payouts-view',    area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/payouts?view=payouts` },
+  // Club seats Stage 2 Session 2B: Accounting › Setup, the club's money settings as rows; `?open=` opens a row's record window.
+  { id: 'admin-accounting-setup',            area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/setup` },
+  { id: 'admin-accounting-setup-treasurer',  area: 'accounting', session: 'repClubTreasurer', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/setup` },
+  { id: 'admin-accounting-setup-fiscal',     area: 'accounting', session: 'repClubOwner', ready: '[data-kit-dialog]', scope: '[data-kit-dialog]', path: (c) => `/${c.clubSlug}/admin/accounting/setup?open=fiscal-year` },
+  { id: 'admin-accounting-setup-refund',     area: 'accounting', session: 'repClubOwner', ready: '[data-kit-dialog]', scope: '[data-kit-dialog]', path: (c) => `/${c.clubSlug}/admin/accounting/setup?open=refund` },
+  { id: 'admin-accounting-setup-gst',        area: 'accounting', session: 'repClubOwner', ready: '[data-kit-dialog]', scope: '[data-kit-dialog]', path: (c) => `/${c.clubSlug}/admin/accounting/setup?open=gst-hst` },
+  { id: 'admin-accounting-setup-online',     area: 'accounting', session: 'repClubOwner', ready: '[data-kit-dialog]', scope: '[data-kit-dialog]', path: (c) => `/${c.clubSlug}/admin/accounting/setup?open=online-payments` },
   { id: 'admin-accounting-teams',      area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/teams` },
   { id: 'admin-accounting-team',       area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/teams/${c.clubTeamId}` },
   // The Team pill open over a team's account: its grouped list must stay inside the screen and scroll inside itself.

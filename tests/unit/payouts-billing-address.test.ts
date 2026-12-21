@@ -233,7 +233,7 @@ describe('payouts connect asks for the billing address before Stripe', () => {
       assert.equal(res.status, 409);
       const body = await res.json();
       assert.equal(body.code, 'billing_region_closed');
-      assert.equal(body.error, 'We’re not offering online payments in Québec yet, so we can’t set up payouts with a billing address there. If the province is wrong, correct it on your billing page and try again.');
+      assert.equal(body.error, 'We’re not offering online payments in Québec yet, so we can’t turn them on with a billing address there. If the province is wrong, correct it on your billing page and try again.');
       assert.deepEqual(stripeCalls, []);
       assert.deepEqual(accountWrites(api.writes), []);
     }

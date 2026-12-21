@@ -17,6 +17,7 @@ import { eventsApi, eventsQuery } from './api';
 import { EVENT_PRICE_KINDS, HOLD_DAYS_MAX, HOW_TO_PAY_MAX, REFUND_POLICY_MAX, parseMoney, taxInside, unitPrices, type EventPaidSettings } from '@/lib/club-event-price';
 import { joinWithAnd } from '@/lib/utils';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
+import { GST_READ_WORDS as GR } from '@/lib/money-setup-words';
 import type { ClubEventDraft, EventField } from '@/lib/club-events';
 import type { PaidSetup } from '@/lib/club-event-money-server';
 
@@ -142,6 +143,7 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
           {setup?.tax.registered && (
             <fieldset className={css.priceKinds}>
               <legend className={ck.label}>{PW.window.tax}</legend>
+              <GstSetLine setup={setup} />
               {(['taxable', 'exempt'] as const).map(t => (
                 <label key={t} className={`${css.tick} ${css.tickWithHint}`}>
                   <input type="radio" name="ev-tax" checked={(draft.taxClass === 'exempt' ? 'exempt' : 'taxable') === t} onChange={() => onChange({ taxClass: t })} />
@@ -232,6 +234,18 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
   );
 }
 
+/** GST/HST asked once (Club seats Stage 2, ruling 6): above a registered club's Taxable / Exempt choice, where the answer is
+ *  set — a link for someone who can open it, who sets it for anyone else. Events and camps share it. */
+export function GstSetLine({ setup }: { setup: PaidSetup }) {
+  if (!setup.tax.registered) return null;
+  return (
+    <p className={ck.hint}>
+      {GR.eventLine(setup.tax.rate?.name ?? null, setup.tax.from)}{' '}
+      {setup.moneySetup?.gstHref ? <Link href={setup.moneySetup.gstHref} className={ck.link}>{GR.setIn(setup.moneySetup.path)}</Link> : GR.setBy}
+    </p>
+  );
+}
+
 /** The refund words that apply to club events, read-only (ruling 4); the owner writes the first club policy here (23). */
 function PolicyRead({ slug, setup, onSaved }: { slug: string; setup: PaidSetup; onSaved: () => void }) {
   const [text, setText] = useState('');
@@ -247,7 +261,8 @@ function PolicyRead({ slug, setup, onSaved }: { slug: string; setup: PaidSetup; 
         <p className={ck.hint}>{PW.window.familiesAlsoRead(setup.clubName)}</p>
         <p className={ck.hint}>
           {setup.eventWords ? PW.window.ownPolicyHint : PW.window.policyHint}{' '}
-          {setup.isOwner && <a href={`/${encodeURIComponent(slug)}/admin/org/settings`}>{PW.window.changeInSettings}</a>}
+          {/* Club seats Stage 2 (ruling 8): the refund policy's own window, where the club's money settings live. */}
+          {setup.isOwner && setup.moneySetup && <a href={setup.moneySetup.refundHref}>{PW.window.changeIn(setup.moneySetup.path)}</a>}
         </p>
       </div>
     );
@@ -283,7 +298,7 @@ function PolicyRead({ slug, setup, onSaved }: { slug: string; setup: PaidSetup; 
       <p className={ck.hint}>{PW.window.ownerWritesAbove}</p>
       <textarea id="ev-policy" className={ck.textarea} rows={3} maxLength={REFUND_POLICY_MAX} value={text}
         onChange={e => { setText(e.target.value); setError(null); }} aria-describedby="ev-policy-under" />
-      <p className={ck.hint} id="ev-policy-under">{PW.window.ownerWritesUnder}</p>
+      <p className={ck.hint} id="ev-policy-under">{PW.window.ownerWritesUnder(setup.moneySetup?.path ?? 'Accounting › Setup')}</p>
       {error && <p className={css.fieldError} role="alert">{error}</p>}
       <div>
         <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void save()}>{PW.window.savePolicy}</button>

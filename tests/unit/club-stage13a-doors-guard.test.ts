@@ -171,8 +171,11 @@ describe('A2 · Organization lists the doors the person holds, as its tabs', () 
     assert.deepEqual(tabsFor('admin'), ['The board', 'Settings', 'PDF settings']);
     assert.deepEqual(tabsFor('league_admin'), ['The board'], 'F-NAV-7: no Tournaments into a failing tournament admin');
     assert.deepEqual(tabsFor('league_registrar'), ['The board'], 'F-NAV-8: no Members tab that refuses them; the board in its place (R1)');
-    // Board Ready Stage 5 Part 4 ruling 10: with paid events open (2026-12-09), Settings for its GST/HST card.
-    assert.deepEqual(tabsFor('treasurer'), ['The board', 'Settings']);
+    // Club seats Stage 2 (2B, owner 2026-12-19): a Club plan's money settings live in Accounting › Setup, so its treasurer has no
+    // Settings tab; the treasurer of a plan without Accounting keeps one while the Money group holds GST/HST (League Plus below).
+    assert.deepEqual(tabsFor('treasurer'), ['The board']);
+    const lp = (role: OrgRole) => orgTabs({ base: BASE, orgLinks: kitOrgLinks({ base: BASE, role, isCanceled: false, canSeeMembers: false, treasurerMoneyOnSettings: true }), showsBoard: true }).map(t => t.label);
+    assert.deepEqual(lp('treasurer'), ['The board', 'Settings']);
   });
 
   it('the door reads the shared list, sends the person to their first tab, and never lists a tile by hand', () => {

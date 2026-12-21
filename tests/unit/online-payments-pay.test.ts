@@ -138,7 +138,7 @@ describe('Open Stripe keeps the organizer page and opens a protected tab', () =>
   it('steps aside while the record is edited, and comes back with the pencil', t => {
     const h = payoutsHarness(t, 'club');
     const stripe = () => h.render().some(e => e.type === 'button' && e.props.className === 'btn btn-lime');
-    const disconnect = () => h.render().some(e => e.props.children === 'Disconnect payouts');
+    const disconnect = () => h.render().some(e => e.props.children === 'Disconnect online payments');
     assert.ok(stripe() && disconnect(), 'both doors show while reading');
     (h.render().find(e => e.props['aria-pressed'] === false)!.props.onClick as () => void)();
     assert.ok(h.render().some(e => e.props['aria-pressed'] === true), 'the pencil is now the check');

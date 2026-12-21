@@ -31,6 +31,7 @@ import {
 import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
 import type { ClubEventDraft, ClubEventKind, EventField } from '@/lib/club-events';
 import type { PaidSetup } from '@/lib/club-event-money-server';
+import { GstSetLine } from './PriceBlock';
 import evCss from './Events.module.css';
 import css from './Camp.module.css';
 
@@ -396,6 +397,8 @@ export function CampTaxField({ kind, draft, setup, change }: {
   return (
     <fieldset className={`${evCss.choices} ${evCss.signupBlock}`}>
       <legend className={evCss.sectionHead}>{CW.tax.head}</legend>
+      {/* Club seats Stage 2 (ruling 6): where the club's registration is set, above the choice, as on an event's price. */}
+      <GstSetLine setup={setup} />
       {(['exempt', 'taxable'] as const).map(t => (
         <label key={t} className={`${evCss.tick} ${evCss.tickWithHint}`}>
           <input type="radio" name="ev-camp-tax" checked={(draft.taxClass === 'taxable' ? 'taxable' : 'exempt') === t} onChange={() => change({ taxClass: t })} />

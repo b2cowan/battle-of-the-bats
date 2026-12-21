@@ -164,11 +164,15 @@ describe('Invoice details (ask 9)', () => {
     assert.equal(formatGstNumber('812345678RT0001'), '81234 5678 RT0001');
     assert.ok(!isGstNumber('12345 RT0001'));
   });
-  it('registered needs a number; off by default', () => {
+  // ⚖ GST/HST ASKED ONCE (Club seats Stage 2, ruling 6): Invoice details reads the registration and never writes it.
+  it('off by default, and Invoice details never changes GST/HST', () => {
     assert.equal(EMPTY_SETTINGS.registered, false);
-    assert.deepEqual(parseSettingsPatch({ registered: true }, EMPTY_SETTINGS), { ok: false, error: W.invoice.errNumberNeeded });
-    const r = parseSettingsPatch({ registered: true, gstHstNumber: '81234 5678 RT0001' }, EMPTY_SETTINGS);
-    assert.ok(r.ok && r.value.registered && r.value.gstHstNumber === '812345678RT0001');
+    const r = parseSettingsPatch({ registered: true, gstHstNumber: '81234 5678 RT0001', contactName: 'Pat' }, EMPTY_SETTINGS);
+    assert.ok(r.ok && !r.value.registered && r.value.gstHstNumber === null && r.value.contactName === 'Pat');
+    const server = readCode('lib/club-sponsorships-server.ts');
+    const save = server.slice(server.indexOf('export async function saveSettings'), server.indexOf('// ── The public pages'));
+    assert.doesNotMatch(save, /gst_hst_/, 'saveSettings leaves the GST/HST columns to Setup');
+    assert.doesNotMatch(readCode('app/api/admin/sponsorships/settings/route.ts'), /GST_HST_AUDIT_ACTION/);
   });
   it('the mailing address is the club\'s one column (mig 454), changed here for every club', () => {
     const r = parseSettingsPatch({ mailingAddress: '200 Park Road, Riverdale ON K0A 1B0' }, EMPTY_SETTINGS);

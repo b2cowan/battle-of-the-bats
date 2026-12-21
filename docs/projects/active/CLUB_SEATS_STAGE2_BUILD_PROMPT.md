@@ -246,5 +246,5 @@ legal follow-up is recorded; the walk is handed over.
 ## Progress (tick as you go)
 
 - [ ] 2A built, committed, walked — built 2026-12-19; walk: the Claude Artifact "Club seats Stage 2A walk", https://claude.ai/artifact/72fyevVW2MGe44mUTv9Wzp
-- [ ] 2B built, committed, walked
+- [ ] 2B built, committed, walked — built 2026-12-19, committed 2026-12-21; walk owed (ledger §707): the Claude Artifact "Club seats Stage 2B walk", https://claude.ai/artifact/UR8gF68mkceooeESoLuHvw
 - [ ] 2C built, committed; combined Stage 2 walk passed; Stage 2 closed on the board

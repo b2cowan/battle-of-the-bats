@@ -5,20 +5,27 @@
  * Sponsorships reads it with the lock line and no pencil (round 2 ask 4). The mailing address is the club's one column
  * (the offer email's foot and every invoice read it; sending waits on it, ask 13). The edit state was not drawn: its fields
  * are the read rows' own labels, in the same order.
+ *
+ * ⚖ GST/HST ASKED ONCE (Club seats Stage 2, ruling 6, words ruling 2): the GST/HST row READS the club's one answer, set in
+ * Accounting › Setup (Settings › Money without Accounting) — a link there for someone who can open it, "Set by whoever manages
+ * the club's money." for anyone else. The pencil edits the address, the ways to pay and the contact; never GST/HST.
  */
 import { useState } from 'react';
+import Link from 'next/link';
 import KitDialog from '../KitDialog';
 import { SavePill } from '../RepKit';
 import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
-import { formatGstNumber, type SponsorshipSettings } from '@/lib/club-sponsorships';
+import type { SponsorshipSettings } from '@/lib/club-sponsorships';
+import { GST_READ_WORDS as GR } from '@/lib/money-setup-words';
+import { canOpenGstHst, moneySetupHref, moneySetupPath } from '@/lib/money-setup';
+import { useOrg } from '@/lib/org-context';
 import { send, sponsorshipsApi } from './api';
-import SwitchRow from './SwitchRow';
 import css from './Sponsorships.module.css';
 
-type Field = 'mailingAddress' | 'gstHstNumber' | 'etransferTo' | 'chequesPayableTo' | 'paymentDueDays' | 'contactName' | 'contactEmail';
+type Field = 'mailingAddress' | 'etransferTo' | 'chequesPayableTo' | 'paymentDueDays' | 'contactName' | 'contactEmail';
 const draftOf = (s: SponsorshipSettings): Record<Field, string> => ({
-  mailingAddress: s.mailingAddress ?? '', gstHstNumber: s.gstHstNumber ? formatGstNumber(s.gstHstNumber) : '', etransferTo: s.etransferTo ?? '',
+  mailingAddress: s.mailingAddress ?? '', etransferTo: s.etransferTo ?? '',
   chequesPayableTo: s.chequesPayableTo ?? '', paymentDueDays: String(s.paymentDueDays), contactName: s.contactName ?? '', contactEmail: s.contactEmail ?? '',
 });
 
@@ -29,6 +36,7 @@ export default function InvoiceDetailsWindow({ slug, settings, canChange, onSave
   onSaved: (s: SponsorshipSettings) => void;
   onClose: () => void;
 }) {
+  const { currentOrg, userRole, userCapabilities } = useOrg();
   const [saved, setSaved] = useState(settings);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => draftOf(settings));
@@ -59,14 +67,24 @@ export default function InvoiceDetailsWindow({ slug, settings, canChange, onSave
     </div>
   );
 
+  // Where GST/HST is set: a link for someone who can open it, who sets it for anyone else (ruling 2).
+  const gstDoor = currentOrg && userRole && canOpenGstHst({ role: userRole, capabilities: userCapabilities }, currentOrg)
+    ? <Link href={moneySetupHref(currentOrg, 'gst-hst')} className={ck.link}>{GR.setIn(moneySetupPath(currentOrg))}</Link>
+    : GR.setBy;
+  const gstRow = (
+    <>
+      <dt>{GR.label}</dt>
+      <dd>{saved.registered && saved.gstHstFrom ? GR.registered(saved.gstHstNumber, saved.gstHstFrom) : GR.notRegistered}
+        <span className={css.factSub}>{gstDoor}</span></dd>
+    </>
+  );
+
   const read = (
     <>
       <dl className={css.facts}>
         <dt>{W.invoice.mailing}</dt>
         <dd>{saved.mailingAddress ?? <span className={ck.muted}>{W.invoice.notSet}</span>}<span className={css.factSub}>{W.invoice.mailingSub}</span></dd>
-        <dt>{W.invoice.gst}</dt>
-        <dd>{saved.registered && saved.gstHstNumber ? W.invoice.registeredRead(formatGstNumber(saved.gstHstNumber)) : W.invoice.notRegistered}
-          {saved.registered && <span className={css.factSub}>{W.invoice.gstSub}</span>}</dd>
+        {gstRow}
         <dt>{W.invoice.etransfer}</dt>
         <dd>{saved.etransferTo ?? <span className={ck.muted}>{W.invoice.notSet}</span>}</dd>
         <dt>{W.invoice.cheques}</dt>
@@ -79,8 +97,8 @@ export default function InvoiceDetailsWindow({ slug, settings, canChange, onSave
       {canChange
         ? (
           <div className={css.factsNotes}>
-            <p className={ck.hint}>{W.invoice.taxHint}</p>
-            <p className={ck.hint}>{W.invoice.numberHint}</p>
+            <p className={ck.hint}>{W.invoice.taxHint} {W.invoice.gstSub}.</p>
+            <p className={ck.hint}>{W.invoice.mailingNeeded}</p>
           </div>
         )
         : <p className={css.lock}>{W.invoice.lockLine}</p>}
@@ -90,13 +108,10 @@ export default function InvoiceDetailsWindow({ slug, settings, canChange, onSave
   const edit = (
     <div className={css.form}>
       {field('mailingAddress', W.invoice.mailing, { area: true, placeholder: W.invoice.mailingPlaceholder })}
-      <p className={ck.hint}>{W.invoice.mailingSub}</p>
-      <SwitchRow id="inv-registered" name={W.invoice.registered} on={saved.registered} disabled={saving}
-        onChange={on => void save({ registered: on, gstHstNumber: draft.gstHstNumber })} />
-      {/* Always shown while editing: "Registered" needs a number on file, so the number comes first. */}
-      {field('gstHstNumber', W.invoice.number, { placeholder: W.invoice.numberPlaceholder })}
-      <p className={ck.hint}>{W.invoice.numberHint}</p>
-      <p className={ck.hint}>{W.invoice.taxHint}</p>
+      <p className={ck.hint}>{W.invoice.mailingSub}. {W.invoice.mailingNeeded}</p>
+      {/* GST/HST stays a read line while editing: it is set where the club's money settings live (ruling 6). */}
+      <dl className={css.facts}>{gstRow}</dl>
+      <p className={ck.hint}>{W.invoice.taxHint} {W.invoice.gstSub}.</p>
       <div className={css.twoCol}>
         {field('etransferTo', W.invoice.etransfer, { type: 'email', placeholder: W.invoice.etransferPlaceholder })}
         {field('chequesPayableTo', W.invoice.cheques)}

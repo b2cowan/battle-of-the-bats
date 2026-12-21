@@ -104,8 +104,8 @@ export const EVENT_SETTINGS_WORDS = {
    *  state and by owner or not. `path` is the card's own path (or Settings › Refund policy when that is what needs writing);
    *  for the owner it is the link. Absent for "Not tracked here" and while the plan has no online payments. */
   payoutsHint: {
-    notYetOwner: 'Teams can pay online once payouts are set up.',
-    notYet: (path: string) => `Teams can pay online once the owner sets up payouts in ${path}.`,
+    notYetOwner: 'Teams can pay online once online payments are on.',
+    notYet: (path: string) => `Teams can pay online once the owner turns on online payments in ${path}.`,
     on: 'Teams can pay this fee online, from their pay link or Pay now.',
     offOwner: 'Online payments are off, so teams see your “How to pay” text instead of Pay now.',
     offOwnerLink: 'says what to fix.',

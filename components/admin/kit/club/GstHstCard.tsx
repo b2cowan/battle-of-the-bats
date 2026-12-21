@@ -10,7 +10,7 @@
  * says what is missing). The number is shown with spaces, the way Invoice details writes it, and checked by the same
  * normaliser (`isGstNumber`). Rendered only while `paidEventsOpen()` (its caller asks), and the route answers 404 while closed.
  */
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { AlertCircle } from 'lucide-react';
 import DateInput from '@/components/shared/DateInput';
 import { SavePill } from './RepKit';
@@ -25,10 +25,13 @@ export type GstHstView = { registered: boolean; number: string | null; from: str
 
 export const GST_HST_WORDS = {
   title: 'GST/HST',
-  lede: 'Event tickets and sponsorships can be charged GST/HST. Each one says whether it applies.',
+  // Club seats Stage 2 (drawing, GST/HST window): what can carry it now names camps and team bills too.
+  lede: 'Event tickets, camps, team bills and sponsorships can be charged GST/HST. Each one says whether it applies.',
   registered: 'Registered',
   number: 'GST/HST number',
-  from: 'Took effect', // (not drawn)
+  from: 'Took effect',
+  /** Club seats Stage 2 (drawing): under the day. */
+  fromHint: 'Tax is charged on a sale on or after this day.',
   yes: 'Yes',
   no: 'No',
   lockLine: 'The owner, admins and the treasurer change it.', // (not drawn)
@@ -53,7 +56,16 @@ export function loadGstHst(orgQuery: string): Promise<GstHstView | null> {
 type Draft = { registered: boolean; number: string; from: string };
 const draftOf = (g: GstHstView): Draft => ({ registered: g.registered, number: g.number ? formatGstNumber(g.number) : '', from: g.from ?? '' });
 
-export default function GstHstCard({ orgQuery, initial, canChange }: { orgQuery: string; initial: GstHstView | null; canChange: boolean }) {
+export default function GstHstCard({ orgQuery, initial, canChange, frame, lockLine = W.lockLine, onSaved }: {
+  orgQuery: string; initial: GstHstView | null; canChange: boolean;
+  /** Club seats Stage 2 (ruling 4): drawn inside a record window — the caller frames the body and puts the pill in the
+   *  window's status. `canChange` is then the window's editing (the pencil); the same instance keeps what was saved. */
+  frame?: (body: ReactNode, pill: ReactNode, held: boolean) => ReactNode;
+  /** The line under the read answer for someone who can't change it; null for a seat that can, reading before the pencil. */
+  lockLine?: string | null;
+  /** A save landed: the row behind the window shows the new answer. */
+  onSaved?: (view: GstHstView) => void;
+}) {
   const [saved, setSaved] = useState<GstHstView>(initial ?? { registered: false, number: null, from: null });
   const [draft, setDraft] = useState<Draft>(() => draftOf(initial ?? { registered: false, number: null, from: null }));
   const [numberError, setNumberError] = useState<string | null>(null);
@@ -63,6 +75,7 @@ export default function GstHstCard({ orgQuery, initial, canChange }: { orgQuery:
   const numberId = useId();
 
   if (!initial) {
+    if (frame) return <>{frame(<p className={ck.hint} role="alert">{W.loadFailed}</p>, null, false)}</>;
     return (
       <section className={styles.card} aria-labelledby="settings-gst-hst">
         <h2 id="settings-gst-hst" className={styles.cardTitle}>{W.title}</h2>
@@ -77,6 +90,9 @@ export default function GstHstCard({ orgQuery, initial, canChange }: { orgQuery:
     && (!d.registered || (normalizeGstNumber(d.number) === (saved.number ?? '') && d.from === (saved.from ?? '')));
   const dirty = !sameAsSaved(draft);
   const held = draft.registered && !complete(draft) ? W.held : null;
+  // Declared before the body that shows it (a card) or hands it to the window's status (a record window).
+  const pillOf = (inline: boolean) => <SavePill inline={inline} saving={saving} dirty={dirty} error={saveError} held={held} onRetry={() => { if (lastSent) void attempt(lastSent); }} />;
+  const pill = pillOf(!!frame);
 
   /** Send the draft when it is a whole, saveable answer: "No", or "Yes" with a good number and day. */
   async function attempt(next: Draft) {
@@ -98,6 +114,7 @@ export default function GstHstCard({ orgQuery, initial, canChange }: { orgQuery:
       };
       setSaved(view);
       setDraft(draftOf(view));
+      onSaved?.(view);
       setNumberError(null);
     } catch {
       setSaveError(W.couldntSave);
@@ -120,9 +137,8 @@ export default function GstHstCard({ orgQuery, initial, canChange }: { orgQuery:
     void attempt({ ...draft, number: draft.number.trim() ? formatGstNumber(draft.number) : '' });
   }
 
-  return (
-    <section className={styles.card} aria-labelledby="settings-gst-hst">
-      <h2 id="settings-gst-hst" className={styles.cardTitle}>{W.title}</h2>
+  const body = (
+    <>
       <p className={ck.hint}>{W.lede}</p>
       {canChange ? (
         <>
@@ -160,10 +176,11 @@ export default function GstHstCard({ orgQuery, initial, canChange }: { orgQuery:
                   disabled={saving}
                   onChange={v => { const next = { ...draft, from: v }; setDraft(next); setSaveError(null); void attempt(next); }}
                 />
+                <p className={ck.hint}>{W.fromHint}</p>
               </div>
             </>
           )}
-          <SavePill saving={saving} dirty={dirty} error={saveError} held={held} onRetry={() => { if (lastSent) void attempt(lastSent); }} />
+          {!frame && pill}
         </>
       ) : (
         <>
@@ -183,9 +200,18 @@ export default function GstHstCard({ orgQuery, initial, canChange }: { orgQuery:
               <p>{formatStoredDate(saved.from, { longMonth: true })}</p>
             </div>
           )}
-          <p className={ck.hint}>{W.lockLine}</p>
+          {lockLine && <p className={ck.hint}>{lockLine}</p>}
         </>
       )}
+    </>
+  );
+
+  // `held`: Registered is on without its number and day, so nothing is saved yet — the window keeps its form open on ✓.
+  if (frame) return <>{frame(body, canChange ? pill : null, !!held)}</>;
+  return (
+    <section className={styles.card} aria-labelledby="settings-gst-hst">
+      <h2 id="settings-gst-hst" className={styles.cardTitle}>{W.title}</h2>
+      {body}
     </section>
   );
 }

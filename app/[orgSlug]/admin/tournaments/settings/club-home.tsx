@@ -20,18 +20,24 @@ import { orgSettingsOnTournamentSide } from '@/lib/billing-urls';
 /** For a club, go to `clubPath` (under `/{org}/admin/`), the address's own search kept: a checkout that started on a
  *  Tournament plan returns here with its success flag after the plan became a club's, and billing emails carry `?plan=` /
  *  `?keep_plan=1` (the proxy forwards the search as `x-search` on every admin address; a layout has no searchParams). */
-export async function openClubHome(orgSlug: string, clubPath: string): Promise<void> {
+/** `clubPath` may be read from the org (Club seats Stage 2: online payments live in Accounting › Setup or, without
+ *  Accounting, in Settings — lib/money-setup.ts). */
+export type ClubPath = string | ((org: NonNullable<Awaited<ReturnType<typeof getAuthContextWithRole>>>['org']) => string);
+
+export async function openClubHome(orgSlug: string, clubPath: ClubPath): Promise<void> {
   // A suspended organization's read throws (the rail): the page then renders exactly as it did before this rule.
   const ctx = await getAuthContextWithRole({ orgSlug }).catch(() => null);
   if (!ctx || orgSettingsOnTournamentSide(ctx.org)) return;
   const params = new URLSearchParams((await headers()).get('x-search') ?? '');
   params.delete('_rsc'); // a client navigation's own request marker, never the address's
+  // A path read from the org may carry its own search (a window to open): the address's own search joins it.
+  const path = typeof clubPath === 'string' ? clubPath : clubPath(ctx.org);
   const search = params.toString();
-  redirect(`/${orgSlug}/admin/${clubPath}${search ? `?${search}` : ''}`);
+  redirect(`/${orgSlug}/admin/${path}${search ? `${path.includes('?') ? '&' : '?'}${search}` : ''}`);
 }
 
 /** A Tournament-plan Settings & access page whose club home is `clubPath`: the page as it is, or, for a club, its own page. */
-export function tournamentSideOnly(Page: ComponentType, clubPath: string) {
+export function tournamentSideOnly(Page: ComponentType, clubPath: ClubPath) {
   return async function TournamentSidePage({ params }: { params: Promise<{ orgSlug: string }> }) {
     await openClubHome((await params).orgSlug, clubPath);
     return <Page />;
