@@ -33,9 +33,10 @@ export const ORG_SETTINGS_WORDS = {
     address: 'Web address',
     addressValue: (slug: string) => `fieldlogichq.ca/${slug}`,
     // ⚖ Ruling 10 (owner 2026-12-19): a club can no longer change its FieldLogicHQ web address.
-    addressFact: 'Made from the club’s name when it joined. To use the club’s own web address, connect it in Public site; to change this one, ask us.',
+    // A change by us is the exception: nothing a club reads offers it (owner 2026-12-19).
+    addressFact: 'Made from the club’s name when it joined. To use the club’s own web address, connect it in Public site.',
     /** A club whose plan has no Public site (a lapsed plan): the line never sends it where it can't go. */
-    addressFactNoSite: 'Made from the club’s name when it joined. To change it, ask us.',
+    addressFactNoSite: 'Made from the club’s name when it joined.',
     // Ruling 2: the one Public site line, inside this window (it replaces the "Your public site" card).
     publicSite: 'Your logo, colours and whether your site is online are set in Public site.',
     publicSiteDoor: 'Open Public site',

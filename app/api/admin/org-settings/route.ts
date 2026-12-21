@@ -89,11 +89,11 @@ export const PATCH = withObservability(async (req: Request) => {
   if (body.slug !== undefined) {
     const slug = String(body.slug).trim().toLowerCase();
     // ⚖ A CLUB CAN NO LONGER CHANGE ITS FIELDLOGICHQ WEB ADDRESS (owner ruling 2026-12-19, Club seats Stage 2 ruling 10). It
-    // is made from the name at sign-up; the club connects its own in Public site, or asks us (platform staff change it with
-    // a logged reason through their own route). A tournament organizer and a coach's team workspace keep changing theirs
+    // is made from the name at sign-up; the club connects its own in Public site. A change by platform staff (their own route, with a logged reason)
+    // is the exception and is never offered to a club (owner 2026-12-19). A tournament organizer and a coach's team workspace keep changing theirs
     // here (`WebAddressWindow`, its two callers). Only a CHANGE is refused: the same address sent back saves the rest.
     if (slug !== org.slug && !isTournamentTier(org.planId) && !isTeamWorkspaceOrg(org)) {
-      return NextResponse.json({ error: 'A club’s web address is made from its name when it joined. To change it, ask us.' }, { status: 403 });
+      return NextResponse.json({ error: 'A club’s web address is made from its name when it joined. It can’t be changed.' }, { status: 403 });
     }
     if (!/^[a-z0-9-]+$/.test(slug)) {
       return NextResponse.json(

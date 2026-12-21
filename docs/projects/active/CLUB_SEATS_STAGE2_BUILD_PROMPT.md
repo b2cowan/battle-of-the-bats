@@ -101,7 +101,7 @@
    rule), holding "Booking on the club's time". People keeps Document types as its own tab; People › Setup is last.
 10. **The web address (ask 10, and the owner's own ruling).** **A club can no longer change its FieldLogicHQ web address.**
     The Club details window shows it as a fact: *"Made from the club's name when it joined. To use the club's own web
-    address, connect it in Public site; to change this one, ask us."* Tournament organizers (no own-address option) and
+    address, connect it in Public site."* (Amended 2026-12-19: nothing a club reads offers a change by us.) Tournament organizers (no own-address option) and
     coaches' team workspaces keep changing theirs through `WebAddressWindow` as today. Platform staff keep changing any
     organization's address (`ClubRecord.tsx`, with a logged reason).
 11. **No pointer lines on Settings** (the owner's own ruling): Settings carries its four groups of rows and nothing between
@@ -245,6 +245,6 @@ legal follow-up is recorded; the walk is handed over.
 
 ## Progress (tick as you go)
 
-- [ ] 2A built, committed, walked — built 2026-12-19; walk: the Claude Artifact "Club seats Stage 2A walk", https://claude.ai/artifact/72fyevVW2MGe44mUTv9Wzp
+- [x] 2A built, committed, walked — built 2026-12-19, `4bd62b2c1`; passed 35/35, no issues, 2026-12-19 (ledger §705); walk: the Claude Artifact "Club seats Stage 2A walk", https://claude.ai/artifact/72fyevVW2MGe44mUTv9Wzp
 - [ ] 2B built, committed, walked — built 2026-12-19, committed 2026-12-21; walk owed (ledger §707): the Claude Artifact "Club seats Stage 2B walk", https://claude.ai/artifact/UR8gF68mkceooeESoLuHvw
 - [ ] 2C built, committed; combined Stage 2 walk passed; Stage 2 closed on the board
