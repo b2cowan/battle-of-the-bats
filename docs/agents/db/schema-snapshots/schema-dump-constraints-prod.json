@@ -1150,6 +1150,226 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_camp_child_sessions",
+    "constraint_name": "club_camp_child_sessions_child_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "child_id",
+    "foreign_table": "club_camp_children",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_child_sessions",
+    "constraint_name": "club_camp_child_sessions_decided_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "decided_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_child_sessions",
+    "constraint_name": "club_camp_child_sessions_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "event_id",
+    "foreign_table": "club_events",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_child_sessions",
+    "constraint_name": "club_camp_child_sessions_once",
+    "constraint_type": "UNIQUE",
+    "column_name": "child_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_child_sessions",
+    "constraint_name": "club_camp_child_sessions_once",
+    "constraint_type": "UNIQUE",
+    "column_name": "session_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_child_sessions",
+    "constraint_name": "club_camp_child_sessions_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_child_sessions",
+    "constraint_name": "club_camp_child_sessions_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_child_sessions",
+    "constraint_name": "club_camp_child_sessions_session_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "session_id",
+    "foreign_table": "club_event_sessions",
+    "foreign_column": "id",
+    "delete_rule": "NO ACTION",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_child_sessions",
+    "constraint_name": "club_camp_child_sessions_signup_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "signup_id",
+    "foreign_table": "club_camp_signups",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_children",
+    "constraint_name": "club_camp_children_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "event_id",
+    "foreign_table": "club_events",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_children",
+    "constraint_name": "club_camp_children_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_children",
+    "constraint_name": "club_camp_children_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_children",
+    "constraint_name": "club_camp_children_position_uniq",
+    "constraint_type": "UNIQUE",
+    "column_name": "signup_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_children",
+    "constraint_name": "club_camp_children_position_uniq",
+    "constraint_type": "UNIQUE",
+    "column_name": "position",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_children",
+    "constraint_name": "club_camp_children_signup_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "signup_id",
+    "foreign_table": "club_camp_signups",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_signups",
+    "constraint_name": "club_camp_signups_added_by_user_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "added_by_user_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_signups",
+    "constraint_name": "club_camp_signups_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "event_id",
+    "foreign_table": "club_events",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_signups",
+    "constraint_name": "club_camp_signups_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_signups",
+    "constraint_name": "club_camp_signups_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_signups",
+    "constraint_name": "club_camp_signups_ref_uniq",
+    "constraint_type": "UNIQUE",
+    "column_name": "event_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_signups",
+    "constraint_name": "club_camp_signups_ref_uniq",
+    "constraint_type": "UNIQUE",
+    "column_name": "ref",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_signups",
+    "constraint_name": "club_camp_signups_submission_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "submission_id",
+    "foreign_table": "club_form_submissions",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "club_document_types",
     "constraint_name": "club_document_types_created_by_fkey",
     "constraint_type": "FOREIGN KEY",
@@ -1858,6 +2078,36 @@
     "foreign_column": "id",
     "delete_rule": "SET NULL",
     "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_sessions",
+    "constraint_name": "club_event_sessions_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "event_id",
+    "foreign_table": "club_events",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_sessions",
+    "constraint_name": "club_event_sessions_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_sessions",
+    "constraint_name": "club_event_sessions_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
   },
   {
     "table_name": "club_event_signup_people",
@@ -3308,6 +3558,76 @@
     "foreign_column": null,
     "delete_rule": "SET NULL",
     "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_opening_email_signups",
+    "constraint_name": "club_opening_email_signups_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_opening_email_signups",
+    "constraint_name": "club_opening_email_signups_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_opening_email_signups",
+    "constraint_name": "club_opening_email_signups_program_year_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "program_year_id",
+    "foreign_table": "rep_program_years",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_opening_email_signups",
+    "constraint_name": "club_opening_email_signups_season_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "season_id",
+    "foreign_table": "league_seasons",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_opening_email_stops",
+    "constraint_name": "club_opening_email_stops_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_opening_email_stops",
+    "constraint_name": "club_opening_email_stops_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "org_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_opening_email_stops",
+    "constraint_name": "club_opening_email_stops_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "email",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
   },
   {
     "table_name": "club_people_settings",
@@ -6258,6 +6578,86 @@
     "foreign_column": null,
     "delete_rule": null,
     "update_rule": null
+  },
+  {
+    "table_name": "follower_alerts",
+    "constraint_name": "follower_alerts_announcement_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "announcement_id",
+    "foreign_table": "announcements",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "follower_alerts",
+    "constraint_name": "follower_alerts_game_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "game_id",
+    "foreign_table": "games",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "follower_alerts",
+    "constraint_name": "follower_alerts_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "follower_alerts",
+    "constraint_name": "follower_alerts_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "follower_alerts",
+    "constraint_name": "follower_alerts_tournament_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "tournament_id",
+    "foreign_table": "tournaments",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "follower_alerts",
+    "constraint_name": "follower_alerts_user_group",
+    "constraint_type": "UNIQUE",
+    "column_name": "user_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "follower_alerts",
+    "constraint_name": "follower_alerts_user_group",
+    "constraint_type": "UNIQUE",
+    "column_name": "group_key",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "follower_alerts",
+    "constraint_name": "follower_alerts_user_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "user_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
   },
   {
     "table_name": "game_change_notices",
@@ -10088,6 +10488,16 @@
     "foreign_column": null,
     "delete_rule": null,
     "update_rule": null
+  },
+  {
+    "table_name": "photo_answers",
+    "constraint_name": "photo_answers_camp_child_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "camp_child_id",
+    "foreign_table": "club_camp_children",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
   },
   {
     "table_name": "photo_answers",
