@@ -178,7 +178,10 @@ frontend:
         # had made room: dev job 438 read 198.2MB, 32.5MB to spare. The figure it compares is the standalone rule above, which
         # no Amplify-printed number has confirmed. If that ever proves to count too much, the stop errs toward failing early.
         # The method has one home, scripts/check-deploy-size.mjs; the plan: docs/projects/active/DEPLOY_SIZE_PLAN.md.
-        - if [ "$AWS_BRANCH" = "dev" ]; then node scripts/check-deploy-size.mjs --fail-under=10; else node scripts/check-deploy-size.mjs; fi
+        # ⚠ REPORT-ONLY ON EVERY BRANCH since 2026-12-21 (owner ruling A8, DEPLOY_SIZE_PM_BRIEF.md): dev job 503 stopped at 7.0MB
+        # "to spare" by this reading, which counts what the host does not (the host limits only the server part: today's release
+        # has about 46MB of real room). The 10MB stop on dev returns with the corrected check (Stage 5); until then this only prints.
+        - node scripts/check-deploy-size.mjs
   artifacts:
     baseDirectory: .next
     files:
