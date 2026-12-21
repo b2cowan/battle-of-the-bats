@@ -3922,8 +3922,9 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   **Loose ends Session A, built 2026-12-21 (walk owed):** (2) the check now tells a take-down (the route's 404) from a
   failure; a public page reloads once (at most once in 10 minutes per address) and shows what a fresh visit would; the
   coaches portal's live schedule just stops. (1) failures back off (twice the pace from the second in a row, capped at
-  two minutes) and the check keeps when it last had a good answer; **the visible freshness line waits on ask 7 and its
-  drawing.** (3) the club home reads once when the club day turns (Eastern until ask 1), on a day with no games too, and
+  two minutes) and the check keeps when it last had a good answer; **the visible freshness line: drawn and RULED
+  2026-12-21 (ask 7, all five recommendations;** design decisions log 2026-12-21; build prompt
+  `CLUB_WEBSITE_FRESHNESS_LINE_BUILD_PROMPT.md`). (3) the club home reads once when the club day turns (Eastern until ask 1), on a day with no games too, and
   one check now waits 30 seconds, so a host slower than the tick still lands. (4) the house league schedule opens on
   the first published division with games. **The tournament Schedule's missing field is NOT a defect:** the owner ruled
   on 2026-10-29 that location and map actions leave the whole Schedule list at every width (`memory/design_decisions.md`

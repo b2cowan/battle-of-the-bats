@@ -7,6 +7,25 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-21 — A LIVE PUBLIC PAGE SAYS WHEN IT LAST GOT ITS SCORES, AND SAYS SO IN AMBER WHEN IT CAN'T REACH THEM (owner: Club Website loose ends ask 7, *"i agree with all of your recommendations in the drawing"*)
+**Decision:** (1) **Where:** a quiet line, right-aligned, directly above the games: on the club home at the right end of the
+games heading ("Today Sat, Dec 21 … Updated 3:42 p.m."); on the tournament Schedule a short row of its own under the day
+buttons. On a computer the club home's games heading already spans the games column (540 px beside About, 960 without), so
+the line stays over the games with no change to the heading.
+(2) **Words while all is well:** "Updated 3:42 p.m." — the shipped heading note's look (14 px, regular, soft ink), no box, no
+icon; the time is the last good answer's, through `formatTime`; a time from another club day adds the day ("Updated Sat,
+Dec 21 at 11:58 p.m."). (3) **When checks fail:** after **two failed checks in a row** the time turns amber (`#8A5300`, the
+Unofficial pill's ink, never red) and one sentence appears above the games: "Showing the last scores we received. We keep
+trying." The first good answer clears it. (4) **Which pages:** the tournament Schedule and the club home only; the other
+tournament tabs are a later, separately drawn step. (5) Shown only on a page that checks for scores; when the club home's
+checks stop for the day the line keeps its last time. The time is never announced to a screen reader; the amber sentence is
+announced once (a polite status).
+**Rationale:** families rely on public scores; a page wrong without saying so costs more trust than one that says how old
+it is. The line borrows an existing note style and an existing warning ink, so nothing new competes with the scores.
+**Applies to:** the public tournament Schedule and the club home's games part. Drawing:
+https://claude.ai/artifact/Q2g5V9Am5q7wwj9HFuEENg (`docs/projects/active/CLUB_WEBSITE_FRESHNESS_LINE_DRAWINGS.html`).
+Build prompt: `docs/projects/active/CLUB_WEBSITE_FRESHNESS_LINE_BUILD_PROMPT.md`.
+
 ### 2026-12-21 — A PLACE'S OWN SETTINGS SIT IN ITS LAST TAB, "SETUP"; A LINK OPENS THE WINDOW, NEVER AN ANCHOR (owner: Club seats Stage 2 asks 3, 8 and 9 as drawn, 2026-12-19; built in Session 2C)
 **Decision:** (1) **People › Setup** is People's last tab, for the owner and admins only (who read and change the club's document rules today): one row, *People and documents*, answering "Due soon N days before it expires", opening a record window (Due soon, Send reminders, Keep saved files; the pencil turns it into the two lists and the switch, saves as you go). Document types stays its own tab: it is a list the club edits, not a rule. (2) **Permits & venues › Setup** is the third and last tab, **shown only to the owner and admins once the club holds a permit** (the club brief's `permitsSetup`, re-read on every permit added or deleted, so the first permit grows the tab at once): one row, *Booking on the club’s time*, answering On or Off, opening a record window with the one switch. The drawing showed the answer as "Open"; the build says **On / Off**, the switch's own words. (3) **Organization › Settings keeps only the club itself** (club details, sign-in and privacy, birthdays, delete; the Money group on a plan without Accounting). (4) **No old address is forwarded and no anchor is kept** (ask 8; no club is live): every link names the new place, and a link that needs a window opens it (`?open=`, on Accounting › Setup and on Settings' birthdays row); a sentence names a place only to someone who can open it, and anyone else reads who sets it ("unless the club’s owner or an admin changes that").
 **Rationale:** a setting found where its work is done needs no pointer (the owner's ruling 11). The tab's own gate is the card's old rule, so nobody gains or loses a setting by the move (ask 3). A page of rows has no anchors to land on: the 2A rows broke the team levels window's "#settings-birthdays" link, which now opens the birthdays window.

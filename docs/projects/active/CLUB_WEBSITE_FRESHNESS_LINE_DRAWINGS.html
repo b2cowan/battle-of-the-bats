@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freshness line drawings</title>
+<meta name="claude:search" content="A drawing sheet for a quiet freshness line on public live score pages: a small 'Updated 3:42 p.m.' line on a sports club's home page and a tournament schedule, and the amber words it shows when the scores cannot be reached. Tabs across the top switch between where it sits, what it says when checks fail, the desk view, accessibility and the owner's asks. Phone and desk specimens are drawn at true size.">
+<style>
+:root{color-scheme:light dark;
+  --doc:light-dark(#e3e6ea,#15181c);--doc2:light-dark(#ffffff,#1f2328);--dink:light-dark(#14181d,#e8eaed);--dsoft:light-dark(#4a525c,#a9b0b8);
+  --dline:light-dark(#c9ced5,#343a42);--acc:light-dark(#0a5bd3,#7fb0ff);--new:#0a7d3b;
+  /* the product's own public tokens (ClubFrame.module.css) — specimens are always the light public site */
+  --g:#F6F5F2;--card:#FFFFFF;--t:#1F1B16;--soft:#4E473D;--dim:#6F675B;--line:#E4E0D8;--line2:#D6D0C4;--field:#948B7D;
+  --ok:#2C6A2A;--okbg:#E6F0E2;--warn:#8A5300;--ink:#1F1B16;
+  --tf:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--hf:'Barlow Condensed','Arial Narrow',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--doc);color:var(--dink);font:16px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+header.top{padding:20px 16px 8px;max-width:1240px;margin:0 auto}
+header.top h1{font:650 26px/1.15 system-ui,sans-serif;margin:0 0 6px}
+header.top p{margin:0;color:var(--dsoft);max-width:70ch;font-size:15px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--doc);border-bottom:1px solid var(--dline)}
+nav.tabs .in{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:8px 16px}
+nav.tabs button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--dline);border-radius:8px;background:var(--doc2);color:var(--dink);font:600 14px/1 system-ui,sans-serif;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:var(--dink);color:var(--doc2);border-color:var(--dink)}
+.viewrow{max-width:1240px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--dsoft)}
+.track{display:inline-flex;background:#fff;border:1px solid var(--line2);border-radius:10px;padding:3px}
+.track button{min-height:38px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:#1F1B16;font:600 14px/1 var(--tf);cursor:pointer}
+.track button[aria-pressed=true]{background:#E8EBDD;color:#1F1B16}
+main{max-width:1240px;margin:0 auto;padding:12px 16px 48px}
+section.tab[hidden]{display:none}
+.lede{max-width:75ch;margin:4px 0 14px}
+.lede b{color:var(--dink)}
+.pair{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.spec{display:flex;flex-direction:column;gap:8px}
+.spec .cap{font:600 13px/1.3 system-ui,sans-serif;color:var(--dsoft);max-width:390px}
+.tag{display:inline-block;font:700 11px/1 system-ui,sans-serif;padding:4px 6px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.tag.n{background:var(--new);color:#fff}.tag.u{background:var(--dline);color:var(--dink)}.tag.r{background:#8A5300;color:#fff}
+.note{max-width:60ch;background:var(--doc2);border:1px solid var(--dline);border-radius:10px;padding:14px 16px;font-size:15px}
+.note h3{margin:0 0 6px;font:650 16px/1.3 system-ui,sans-serif}
+.note p{margin:6px 0}.note ul{margin:6px 0;padding-left:20px}
+.scroll{overflow-x:auto;padding-bottom:6px}
+
+/* ---------- specimen: the public site ---------- */
+.phone{width:390px;flex:none;background:var(--g);color:var(--t);font-family:var(--tf);border:1px solid var(--dline);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.desk{width:1280px;flex:none;background:var(--g);color:var(--t);font-family:var(--tf);border:1px solid var(--dline);border-radius:10px;overflow:hidden}
+.chrome{font:600 11px/1 system-ui,sans-serif;letter-spacing:.02em;color:#6F675B;background:#ECEAE5;padding:8px 12px;border-bottom:1px solid var(--line)}
+.band{background:var(--ink);color:#fff;padding:14px 16px 0}
+.band .nm{font:700 22px/1.1 var(--hf)}
+.band .tabsx{display:flex;gap:18px;margin-top:10px;font:600 14px/1 var(--tf)}
+.band .tabsx span{padding:10px 0 12px;opacity:.8}.band .tabsx span.on{opacity:1;box-shadow:inset 0 -3px 0 #fff}
+.results{min-height:44px;display:flex;align-items:center;padding:0 16px;border-block:1px solid var(--line);font:500 13px/1.2 var(--tf);color:var(--soft)}
+.pg{display:flex;flex-direction:column;gap:24px;padding:16px}
+.tools{display:flex;flex-direction:column;gap:12px}
+.ctrls{display:flex;gap:8px}
+.pill{flex:1;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border:1px solid var(--field);border-radius:8px;background:#fff;font:600 15px/1 var(--tf)}
+.pill::after{content:'';width:7px;height:7px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+.ibtn{width:44px;min-height:44px;border:1px solid var(--field);border-radius:8px;background:#fff;display:grid;place-items:center}
+.ibtn i{width:14px;height:14px;border:2px solid var(--t);border-radius:50%;position:relative}
+.ibtn i::after{content:'';position:absolute;width:6px;height:2px;background:var(--t);right:-6px;bottom:-3px;transform:rotate(45deg)}
+.days{display:flex;gap:6px}
+.days span{flex:1;min-height:48px;border:1px solid var(--field);border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 14px/1.15 var(--tf);position:relative}
+.days small{font:400 12px/1.2 var(--tf);color:var(--dim)}
+.days span.on{background:var(--ink);color:#fff;border-color:var(--ink)}.days span.on small{color:#fff}
+.days span.today::before{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--ok)}
+/* the freshness line (NEW) */
+.fresh{display:flex;justify-content:flex-end;font:400 .875rem/1.25 var(--tf);color:var(--soft);font-variant-numeric:tabular-nums}
+.fresh.warn{color:var(--warn)}
+.say{font:400 .875rem/1.4 var(--tf);color:var(--warn);margin:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+.liveCard{border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:0 8px 8px 0;background:#fff}
+.group{border:1px solid var(--line);border-radius:8px;background:#fff}
+.group>.m+.m{border-top:1px solid var(--line)}
+.m{padding:8px 12px;min-height:60px}
+.gh{display:grid;grid-template-columns:1fr auto;gap:8px;min-height:36px;align-items:center}
+.gt{font:600 .875rem/1.25 var(--tf);font-variant-numeric:tabular-nums}.gc{display:block;font:400 .875rem/1.25 var(--tf);color:var(--dim)}
+.st{padding:4px 8px;border:1px solid var(--line);border-radius:20px;background:var(--g);color:var(--soft);font:600 .75rem/1.2 var(--tf)}
+.st.live{color:var(--ok);background:var(--okbg);border-color:var(--okbg)}
+.sides{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.sd{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:first baseline}
+.sd b{font:500 1rem/1.35 var(--tf)}.sd em{font:700 1.25rem/1.08 var(--hf);font-style:normal;min-width:28px;text-align:right}
+.sd.lose b,.sd.lose em{color:var(--soft)}.sd.win b{font-weight:700}
+/* club home parts */
+.sec{display:flex;flex-direction:column;gap:10px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.head h2{display:flex;gap:8px;align-items:baseline;margin:0;font:700 1rem/1.25 var(--tf)}
+.head h2 small{font:400 .875rem/1.25 var(--tf);color:var(--soft)}
+.list{border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.lband{padding:8px 16px;background:var(--g);font:700 .75rem/1.2 var(--tf);text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.lband+.m,.list>.m+.m,.m+.lband{border-top:1px solid var(--line)}
+.list .m{padding:12px 16px}
+.list .m.edge{box-shadow:inset 3px 0 0 var(--ok)}
+.row{display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:12px 40px 12px 16px;border-top:1px solid var(--line);position:relative}
+.row b{font:600 1rem/1.3 var(--tf)}.row span{font:400 .75rem/1.4 var(--tf);color:var(--dim);margin-top:2px}
+.row::after{content:'';position:absolute;right:16px;top:50%;width:9px;height:9px;border:solid var(--dim);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.open{border:1px solid var(--line);border-radius:8px;background:#fff;padding:14px 16px;font:600 1rem/1.3 var(--tf)}
+.open span{display:block;font:400 .75rem/1.4 var(--tf);color:var(--dim);margin-top:2px}
+/* desk */
+.desk .band{padding:16px 32px 0}.desk .results{padding:0 32px}
+.dpg{max-width:1024px;margin:0 auto;padding:28px 32px;display:flex;flex-direction:column;gap:24px}
+.desk .ctrls{max-width:560px}.desk .days{max-width:560px}
+.wide{display:grid;grid-template-columns:104px 1fr 104px;gap:8px 12px;padding:10px 14px;min-height:60px;align-items:center}
+.wide .tm{font:600 .875rem/1.25 var(--tf)}.wide .tm small{display:block;font:400 .875rem/1.25 var(--tf);color:var(--dim)}
+.wide .vs{display:grid;grid-template-columns:1fr 28px 20px 28px 1fr;gap:8px;align-items:center}
+.wide .vs b{font:500 1rem/1.35 var(--tf)}.wide .vs b:last-child{text-align:right}
+.wide .vs em{font:700 1.5rem/1 var(--hf);font-style:normal;text-align:center}
+.wide .right{justify-self:end}
+.club{max-width:960px;margin:0 auto;padding:28px 24px 40px;display:flex;flex-direction:column;gap:24px}
+
+/* compare: Show only what differs */
+body.diff .same{opacity:.22;filter:grayscale(1)}
+body.diff .fresh,body.diff .say{outline:2px dashed var(--new);outline-offset:3px}
+
+/* markers */
+.mk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font:700 12px/1 system-ui,sans-serif;border:0;cursor:pointer;margin-left:6px;vertical-align:middle;flex:none}
+.mk:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* asks */
+.ask{background:var(--doc2);border:1px solid var(--dline);border-radius:10px;padding:14px 16px;margin:0 0 12px;max-width:820px}
+.ask.flash{outline:3px solid var(--acc)}
+.ask h3{margin:0 0 4px;font:650 16px/1.3 system-ui,sans-serif}
+.ask p{margin:4px 0 8px;color:var(--dsoft);font-size:15px}
+.ask label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--dline);border-radius:8px;margin-top:6px;cursor:pointer;min-height:44px}
+.ask label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ask input{margin-top:4px;width:18px;height:18px;flex:none}
+.ask label small{display:block;color:var(--dsoft);font-size:14px}
+.copy{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--dink);color:var(--doc2);font:650 15px/1 system-ui,sans-serif;cursor:pointer}
+#copied{margin-left:10px;color:var(--dsoft);font-size:14px}
+textarea#other{width:100%;max-width:820px;min-height:80px;font:16px/1.4 system-ui,sans-serif;padding:10px;border-radius:8px;border:1px solid var(--dline);background:var(--doc2);color:var(--dink)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>The freshness line</h1>
+  <p>Club Website loose ends, ask 7. A quiet line that says when a live public page last got its scores, and says plainly when it cannot reach them. Drawn at true size from the shipped parts. The take-down (a tournament unpublished while its page is open) is already built and needs no drawing: the page reloads once and shows "not found".</p>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="in" role="tablist">
+  <button role="tab" id="t1" aria-controls="s1" aria-selected="true">1 · Where it sits</button>
+  <button role="tab" id="t2" aria-controls="s2" aria-selected="false">2 · When checks fail</button>
+  <button role="tab" id="t3" aria-controls="s3" aria-selected="false">3 · On a computer</button>
+  <button role="tab" id="t4" aria-controls="s4" aria-selected="false">4 · Who hears it</button>
+  <button role="tab" id="t5" aria-controls="s5" aria-selected="false">5 · Asks</button>
+</div></nav>
+<div class="viewrow" id="viewrow">View
+  <span class="track" role="group" aria-label="View">
+    <button type="button" id="vAll" aria-pressed="true">Everything</button>
+    <button type="button" id="vDiff" aria-pressed="false">Show only what differs</button>
+  </span>
+</div>
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="tab" id="s1" role="tabpanel" aria-labelledby="t1">
+  <p class="lede"><b>One rule, two pages:</b> the line sits right-aligned, directly above the games. On the club home it takes the empty right end of the games heading, the same place a heading's link would sit. The tournament Schedule has no heading over its games, so it gets a short row of its own under the day buttons. It shows only on a page that checks for scores; a page that never checks shows no line. Phones at 390 px, true size.<button class="mk" data-ask="1" aria-label="Ask 1">1</button><button class="mk" data-ask="2" aria-label="Ask 2">2</button></p>
+  <div class="pair">
+    <div class="spec">
+      <div class="cap"><span class="tag u">UNCHANGED</span>Club home, games part, as it ships</div>
+      <div class="phone" aria-label="Club home today">
+        <div class="chrome">CLUB HOME · PHONE 390 · TODAY</div>
+        <div class="pg">
+          <div class="sec same"><div class="head"><h2>Open now</h2></div><div class="open">Spring house league sign-up<span>Closes Sat, Jan 10</span></div></div>
+          <div class="sec">
+            <div class="head same"><h2>Today <small>Sat, Dec 21</small></h2></div>
+            <div class="list same">
+              <div class="lband">Live now</div>
+              <div class="m edge"><div class="gh"><span><span class="gt">3:30 p.m.</span><span class="gc">U13 Rep</span></span></div>
+                <div class="sides"><div class="sd"><b>Milton Bats U13</b><em>4</em></div><div class="sd"><b>Oakville Royals</b><em>2</em></div></div></div>
+              <div class="lband">Final</div>
+              <div class="m"><div class="gh"><span><span class="gt">1:00 p.m.</span><span class="gc">U11 house league</span></span><span class="st">Final</span></div>
+                <div class="sides"><div class="sd win"><b>Purple Sox</b><em>9</em></div><div class="sd lose"><b>Green Jays</b><em>6</em></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="spec">
+      <div class="cap"><span class="tag n">NEW</span>The line at the heading's right end <button class="mk" data-ask="1" aria-label="Ask 1">1</button></div>
+      <div class="phone" aria-label="Club home with the freshness line">
+        <div class="chrome">CLUB HOME · PHONE 390 · PROPOSED</div>
+        <div class="pg">
+          <div class="sec same"><div class="head"><h2>Open now</h2></div><div class="open">Spring house league sign-up<span>Closes Sat, Jan 10</span></div></div>
+          <div class="sec">
+            <div class="head"><h2 class="same">Today <small>Sat, Dec 21</small></h2><span class="fresh">Updated 3:42 p.m.</span></div>
+            <div class="list same">
+              <div class="lband">Live now</div>
+              <div class="m edge"><div class="gh"><span><span class="gt">3:30 p.m.</span><span class="gc">U13 Rep</span></span></div>
+                <div class="sides"><div class="sd"><b>Milton Bats U13</b><em>4</em></div><div class="sd"><b>Oakville Royals</b><em>2</em></div></div></div>
+              <div class="lband">Final</div>
+              <div class="m"><div class="gh"><span><span class="gt">1:00 p.m.</span><span class="gc">U11 house league</span></span><span class="st">Final</span></div>
+                <div class="sides"><div class="sd win"><b>Purple Sox</b><em>9</em></div><div class="sd lose"><b>Green Jays</b><em>6</em></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pair" style="margin-top:28px">
+    <div class="spec">
+      <div class="cap"><span class="tag u">UNCHANGED</span>Tournament Schedule, top of the page, as it ships</div>
+      <div class="phone" aria-label="Tournament schedule today">
+        <div class="chrome">TOURNAMENT SCHEDULE · PHONE 390 · TODAY</div>
+        <div class="band same"><div class="nm">Battle of the Bats</div><div class="tabsx"><span>Overview</span><span class="on">Schedule</span><span>Standings</span><span>Teams</span></div></div>
+        <div class="results same">Today's results</div>
+        <div class="pg">
+          <div class="tools same">
+            <div class="ctrls"><span class="pill">All divisions</span><span class="ibtn"><i></i></span></div>
+            <div class="days"><span>All</span><span class="on today">Today<small>Sat · Dec 21</small></span><span>Sun<small>Dec 22</small></span></div>
+          </div>
+          <div class="stack same">
+            <div class="liveCard"><div class="m"><div class="gh"><span><span class="gt">3:30 p.m.</span><span class="gc">U15</span></span><span class="st live">Live now</span></div>
+              <div class="sides"><div class="sd"><b>Milton Bats U15 Purple</b><em>3</em></div><div class="sd"><b>Burlington Thunder</b><em>3</em></div></div></div></div>
+            <div class="group"><div class="m"><div class="gh"><span><span class="gt">5:00 p.m.</span><span class="gc">U13</span></span></div>
+              <div class="sides"><div class="sd"><b>Guelph Royals</b></div><div class="sd"><b>Milton Bats U13</b></div></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="spec">
+      <div class="cap"><span class="tag n">NEW</span>A short row of its own, under the day buttons <button class="mk" data-ask="1" aria-label="Ask 1">1</button></div>
+      <div class="phone" aria-label="Tournament schedule with the freshness line">
+        <div class="chrome">TOURNAMENT SCHEDULE · PHONE 390 · PROPOSED</div>
+        <div class="band same"><div class="nm">Battle of the Bats</div><div class="tabsx"><span>Overview</span><span class="on">Schedule</span><span>Standings</span><span>Teams</span></div></div>
+        <div class="results same">Today's results</div>
+        <div class="pg">
+          <div class="tools">
+            <div class="ctrls same"><span class="pill">All divisions</span><span class="ibtn"><i></i></span></div>
+            <div class="days same"><span>All</span><span class="on today">Today<small>Sat · Dec 21</small></span><span>Sun<small>Dec 22</small></span></div>
+            <div class="fresh">Updated 3:42 p.m.</div>
+          </div>
+          <div class="stack same">
+            <div class="liveCard"><div class="m"><div class="gh"><span><span class="gt">3:30 p.m.</span><span class="gc">U15</span></span><span class="st live">Live now</span></div>
+              <div class="sides"><div class="sd"><b>Milton Bats U15 Purple</b><em>3</em></div><div class="sd"><b>Burlington Thunder</b><em>3</em></div></div></div></div>
+            <div class="group"><div class="m"><div class="gh"><span><span class="gt">5:00 p.m.</span><span class="gc">U13</span></span></div>
+              <div class="sides"><div class="sd"><b>Guelph Royals</b></div><div class="sd"><b>Milton Bats U13</b></div></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:20px">
+    <h3>What it costs the page</h3>
+    <p>On the club home, nothing: the heading row is already 44 px tall and its right end is empty. On the Schedule, one 18 px row plus the 12 px gap, so the first game sits 30 px lower. The words are the shipped heading note's: 14 px, regular weight, the soft ink. No box, no icon, no colour while all is well.</p>
+    <p>The time is the moment of the last good answer, written with the product's one clock ("3:42 p.m."). An answer with no new scores still counts, so on a healthy page the time moves with the minute.</p>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="tab" id="s2" role="tabpanel" aria-labelledby="t2" hidden>
+  <p class="lede"><b>Three states.</b> While answers arrive, the quiet line. When two checks in a row fail (about 30 seconds at the live pace), the time stays where it was and turns amber, and one sentence appears above the games. The page keeps showing the last scores it has, and keeps trying, more slowly. The first good answer puts it back to the quiet line by itself. Amber is the product's existing "something is off" ink (the Unofficial and Postponed pills), never red.<button class="mk" data-ask="3" aria-label="Ask 3">3</button><button class="mk" data-ask="4" aria-label="Ask 4">4</button></p>
+  <div class="pair">
+    <div class="spec">
+      <div class="cap"><span class="tag n">NEW</span>A · Answers arriving</div>
+      <div class="phone"><div class="chrome">CLUB HOME · 390 · ALL WELL</div><div class="pg">
+        <div class="sec"><div class="head"><h2 class="same">Today <small>Sat, Dec 21</small></h2><span class="fresh">Updated 3:42 p.m.</span></div>
+          <div class="list same"><div class="lband">Live now</div><div class="m edge"><div class="gh"><span><span class="gt">3:30 p.m.</span><span class="gc">U13 Rep</span></span></div><div class="sides"><div class="sd"><b>Milton Bats U13</b><em>4</em></div><div class="sd"><b>Oakville Royals</b><em>2</em></div></div></div></div></div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <div class="cap"><span class="tag r">NEW</span>B · Two checks in a row failed <button class="mk" data-ask="3" aria-label="Ask 3">3</button></div>
+      <div class="phone"><div class="chrome">CLUB HOME · 390 · CAN'T REACH THE SCORES</div><div class="pg">
+        <div class="sec"><div class="head"><h2 class="same">Today <small>Sat, Dec 21</small></h2><span class="fresh warn">Updated 3:42 p.m.</span></div>
+          <p class="say" role="status">Showing the last scores we received. We keep trying.</p>
+          <div class="list same"><div class="lband">Live now</div><div class="m edge"><div class="gh"><span><span class="gt">3:30 p.m.</span><span class="gc">U13 Rep</span></span></div><div class="sides"><div class="sd"><b>Milton Bats U13</b><em>4</em></div><div class="sd"><b>Oakville Royals</b><em>2</em></div></div></div></div></div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <div class="cap"><span class="tag n">NEW</span>C · The last good answer was on another day <button class="mk" data-ask="2" aria-label="Ask 2">2</button></div>
+      <div class="phone"><div class="chrome">TOURNAMENT SCHEDULE · 390 · OPENED NEXT MORNING</div><div class="pg">
+        <div class="tools"><div class="days same"><span>All</span><span>Sat<small>Dec 21</small></span><span class="on today">Today<small>Sun · Dec 22</small></span></div>
+          <div class="fresh warn">Updated Sat, Dec 21 at 11:58 p.m.</div><p class="say">Showing the last scores we received. We keep trying.</p></div>
+        <div class="group same"><div class="m"><div class="gh"><span><span class="gt">9:00 a.m.</span><span class="gc">U13</span></span></div><div class="sides"><div class="sd"><b>Guelph Royals</b></div><div class="sd"><b>Milton Bats U13</b></div></div></div></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:20px">
+    <h3>The rules behind the three states</h3>
+    <ul>
+      <li><b>A:</b> after any good answer. The time is that answer's, in the club's clock.</li>
+      <li><b>B:</b> from the second failed check in a row (offline, a server error, a host too slow to answer). Checks slow down at the same moment: twice the wait, then four times, never more than two minutes apart (built in Session A).</li>
+      <li><b>C:</b> a time from an earlier day says the day too, so "11:58 p.m." is never read as tonight's.</li>
+      <li><b>Not drawn:</b> a tournament taken down. The page reloads once and shows "not found", as a fresh visit would (built in Session A).</li>
+      <li><b>When the day's games end</b> the club home stops checking, so the line keeps its last time ("Updated 9:31 p.m."). That stays true; the line never claims more.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="tab" id="s3" role="tabpanel" aria-labelledby="t3" hidden>
+  <p class="lede"><b>The same rule on a computer.</b> Drawn at 1280 px wide, true size: scroll sideways inside each frame. The Schedule's controls stop at 560 px, so the line sits at the right end of the controls column, under the day buttons. The tournament's side rail is left out of the drawing; nothing there changes.</p>
+  <div class="spec">
+    <div class="cap"><span class="tag n">NEW</span>Tournament Schedule · desk 1280</div>
+    <div class="scroll"><div class="desk"><div class="chrome">TOURNAMENT SCHEDULE · DESK 1280 · PROPOSED (side rail not drawn)</div>
+      <div class="band same"><div class="nm">Battle of the Bats</div><div class="tabsx"><span>Overview</span><span class="on">Schedule</span><span>Standings</span><span>Playoffs</span><span>Teams</span><span>News</span></div></div>
+      <div class="results same">Today's results</div>
+      <div class="dpg">
+        <div class="tools">
+          <div class="ctrls same"><span class="pill">All divisions</span><span class="ibtn"><i></i></span></div>
+          <div class="days same"><span>All</span><span class="on today">Today<small>Sat · Dec 21</small></span><span>Sun<small>Dec 22</small></span></div>
+          <div class="fresh" style="max-width:560px">Updated 3:42 p.m.</div>
+        </div>
+        <div class="stack same">
+          <div class="liveCard"><div class="wide"><div class="tm">3:30 p.m.<small>U15</small></div><div class="vs"><b>Milton Bats U15 Purple</b><em>3</em><span></span><em>3</em><b>Burlington Thunder</b></div><div class="right"><span class="st live">Live now</span></div></div></div>
+          <div class="group"><div class="wide"><div class="tm">5:00 p.m.<small>U13</small></div><div class="vs"><b>Guelph Royals</b><em></em><span></span><em></em><b>Milton Bats U13</b></div><div></div></div></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+  <div class="spec" style="margin-top:24px">
+    <div class="cap"><span class="tag n">NEW</span>Club home games part · desk 1280</div>
+    <div class="scroll"><div class="desk"><div class="chrome">CLUB HOME · DESK 1280 · PROPOSED</div>
+      <div class="club"><div style="max-width:540px;display:flex;flex-direction:column;gap:10px">
+        <div class="sec"><div class="head"><h2 class="same">Today <small>Sat, Dec 21</small></h2><span class="fresh">Updated 3:42 p.m.</span></div>
+          <div class="list same"><div class="lband">Live now</div><div class="m edge"><div class="gh"><span><span class="gt">3:30 p.m.</span><span class="gc">U13 Rep</span></span></div><div class="sides"><div class="sd"><b>Milton Bats U13</b><em>4</em></div><div class="sd"><b>Oakville Royals</b><em>2</em></div></div></div></div></div></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="note" style="margin-top:20px"><h3>The heading already runs the games' width</h3><p>On a computer the club home's games sit in its main column: 540 px beside About (drawn), or the full 960 when the club shows no About. The games heading spans that same column, so the line always lands over the games. No change to the shipped heading. (Corrected 2026-12-21: the first version of this page said the heading needed narrowing; it does not.)</p></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="tab" id="s4" role="tabpanel" aria-labelledby="t4" hidden>
+  <p class="lede"><b>Quiet for the eye, quiet for a screen reader.</b></p>
+  <div class="note">
+    <h3>What a person using a screen reader hears</h3>
+    <ul>
+      <li>The time line is read when they reach it, like any text. It is <b>not announced</b> each time it changes: a time ticking every minute would interrupt someone listening to the scores.</li>
+      <li>The amber sentence is announced <b>once</b>, politely, when it appears ("Showing the last scores we received. We keep trying."), and not again while it stays.</li>
+      <li>Nothing moves, blinks or slides; there is no motion to turn off.</li>
+    </ul>
+    <h3>Contrast (on the page ground #F6F5F2)</h3>
+    <ul>
+      <li>Soft ink #4E473D: about 8.6 to 1.</li>
+      <li>Amber #8A5300: about 5.5 to 1. Both pass for small text.</li>
+    </ul>
+    <h3>Taps</h3>
+    <p>The line is words, not a control, so the 44 px tap floor does not apply. No "Refresh" button: the page already tries again by itself, and a reload is one pull away on a phone.</p>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="tab" id="s5" role="tabpanel" aria-labelledby="t5" hidden>
+  <p class="lede">Pick one per ask, then <b>Copy my answers</b> and paste them back into the chat. Recommendations are pre-selected.</p>
+  <div id="asks"></div>
+  <p style="margin:6px 0 4px;font-size:15px;color:var(--dsoft)">Anything else (optional)</p>
+  <textarea id="other" aria-label="Anything else"></textarea>
+  <p><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" role="status"></span></p>
+</section>
+</main>
+
+<script>
+{
+const ASKS = [
+  {n:1, t:'Where the line sits', p:'Right-aligned directly above the games: in the games heading on the club home, a short row under the day buttons on the Schedule.', o:[
+    ['A','Right-aligned, directly above the games (recommended)','Club home: heading right end. Schedule: its own row under the day buttons.'],
+    ['B','At the foot of the games list','Below the last game. Out of the way, but missed on a long day.'],
+    ['C','In the tournament results strip','Schedule only, inside the "Today\u2019s results" strip; the club home keeps option A.']]},
+  {n:2, t:'The words while all is well', p:'Shown after every good answer; a time from another day adds the day.', o:[
+    ['A','"Updated 3:42 p.m." (recommended)','Short, and matches what families say.'],
+    ['B','"Last updated 3:42 p.m."','One word longer, the same meaning.'],
+    ['C','"Scores as of 3:42 p.m."','Names what is fresh.']]},
+  {n:3, t:'The words and look when checks fail', p:'The time stays and turns amber; one sentence appears above the games.', o:[
+    ['A','Amber time + "Showing the last scores we received. We keep trying." (recommended)','As drawn in tab 2.'],
+    ['B','Amber time + "Can\u2019t reach the scores right now. We keep trying."','Says the problem first.'],
+    ['C','Amber time only, no sentence','Quietest; relies on the colour to say something is off.']]},
+  {n:4, t:'When it turns amber', p:'At the live pace a check runs every 15 seconds.', o:[
+    ['A','After two failed checks in a row (recommended)','About 30 seconds. One blip says nothing.'],
+    ['B','After the first failed check','Faster, but a single dropped answer would flash amber.'],
+    ['C','After two minutes with no good answer','Calmer; a family waits longer to learn the scores are old.']]},
+  {n:5, t:'Which pages show it', p:'The take-down already reaches every tournament page. This ask is only the visible line.', o:[
+    ['A','The tournament Schedule and the club home (recommended)','The two pages families leave open. Drawn here.'],
+    ['B','Every public page that checks for scores','Adds the tournament Overview, Standings, Playoffs, a team\u2019s page and a game\u2019s page. Each needs its place drawn first.']]}
+];
+const box = document.getElementById('asks');
+box.innerHTML = ASKS.map(a => `<div class="ask" id="ask${a.n}"><h3>Ask ${a.n} · ${a.t}</h3><p>${a.p}</p>${a.o.map((o,i)=>`<label><input type="radio" name="a${a.n}" id="a${a.n}${o[0]}" value="${o[0]}"${i===0?' checked':''}><span>${o[0]} · ${o[1]}<small>${o[2]}</small></span></label>`).join('')}</div>`).join('');
+
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const show = id => {
+  tabs.forEach(t => t.setAttribute('aria-selected', String(t.id === id)));
+  document.querySelectorAll('section.tab').forEach(s => s.hidden = s.id !== 's' + id.slice(1));
+  document.getElementById('viewrow').hidden = id === 't4' || id === 't5';
+};
+tabs.forEach(t => t.addEventListener('click', () => show(t.id)));
+
+const vAll = document.getElementById('vAll'), vDiff = document.getElementById('vDiff');
+const view = diff => { document.body.classList.toggle('diff', diff); vAll.setAttribute('aria-pressed', String(!diff)); vDiff.setAttribute('aria-pressed', String(diff)); };
+vAll.addEventListener('click', () => view(false));
+vDiff.addEventListener('click', () => view(true));
+
+document.querySelectorAll('.mk').forEach(m => m.addEventListener('click', () => {
+  show('t5');
+  const a = document.getElementById('ask' + m.dataset.ask);
+  a.scrollIntoView({block:'center'});
+  a.classList.add('flash'); setTimeout(() => a.classList.remove('flash'), 1600);
+}));
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const lines = ['Freshness line (loose ends ask 7) — my answers:'];
+  for (const a of ASKS) {
+    const v = document.querySelector(`input[name=a${a.n}]:checked`)?.value;
+    const o = a.o.find(x => x[0] === v);
+    lines.push(`Ask ${a.n} (${a.t}): ${v} · ${o ? o[1] : ''}`);
+  }
+  const other = document.getElementById('other').value.trim();
+  if (other) lines.push('Also: ' + other);
+  const text = lines.join('\n');
+  const out = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); out.textContent = 'Copied. Paste it into the chat.'; }
+  catch { out.textContent = 'Copy was blocked. Select and copy this: ' + text; }
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
