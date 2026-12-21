@@ -6,12 +6,17 @@
  *
  * WHAT AMPLIFY COUNTS, PROVEN 2026-12-21. Amplify stores the package it builds for every job. Its `compute/default` folder
  * for the refused dev job 430 is 237,404,909 bytes, the figure Amplify printed; the browser files sit beside it in
- * `static/` and are not held to the cap. That folder is `.next/standalone` as this script reads it, plus a fixed amount
- * Amplify adds after our build commands (AMPLIFY_ADDS_BYTES): equal to the byte on seven jobs. So, where a
- * `.next/standalone` exists (Amplify's build always has one), the first line and `--fail-under` use
- *   - `.next/standalone`, links inside it followed and each real file once, PLUS what Amplify adds.
+ * `static/` and are not held to the cap. That folder is the SIZE of `.next/standalone` as this script reads it, plus a
+ * fixed amount (AMPLIFY_ADDS_BYTES): within 3 bytes on dev jobs 506 and 507, and to the byte on eight before them. So,
+ * where a `.next/standalone` exists (Amplify's build always has one), the first line and `--fail-under` use
+ *   - `.next/standalone`, links inside it followed and each real file once, PLUS that fixed amount.
  * `.next/static` and `public/` are printed as not counted. `npm run check:deploy-package` reads the stored package
  * itself, which is the way to check this reading against Amplify's own.
+ *
+ * ⚠ EQUAL IN SIZE, NOT A COPY. Dev job 508 (2026-12-21) deleted the per-route trace lists from standalone only: this
+ * reading fell 49.7 MB and Amplify's package did not change at all. Amplify takes the `.next` part of its server folder
+ * from the build's own `.next/server`; standalone's copy only happens to be the same bytes. So this reading is true only
+ * while the two match. Nothing may be deleted from one and not the other (amplify.yml carries the same warning).
  *
  * A plain local build has no `.next/standalone`. There the older estimate is printed instead (`.next` without `trace`,
  * `types` and `dev`, plus every file the trace lists name outside `.next`, plus `public/`): good for comparing two local
@@ -174,7 +179,8 @@ function standalonePiece(rel) {
 /**
  * THE SERVER FOLDER AMPLIFY HOLDS TO THE CAP (plan §12.1, proven on the stored packages). Amplify's Next.js support builds
  * with `.next/standalone` (Next's `NEXT_PRIVATE_STANDALONE` switch), which holds the server, its copy of the traced
- * packages and the trace-listed files; Amplify ships that folder plus AMPLIFY_ADDS_BYTES as `compute/default`. Counted with
+ * packages and the trace-listed files; Amplify's `compute/default` is that folder's size plus AMPLIFY_ADDS_BYTES (the same
+ * size, not a copy of it: see the warning at the top of this file). Counted with
  * links inside standalone/ followed and each real file once; links that leave standalone/ are reported, not counted (see
  * `walk`). `.next/static` and `public/` are measured too, because they ship beside it, but they are NOT part of the
  * figure. Null when there is no `.next/standalone` (a plain local build does not write one: build with

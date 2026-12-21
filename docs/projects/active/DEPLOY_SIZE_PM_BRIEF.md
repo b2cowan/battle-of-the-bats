@@ -70,8 +70,37 @@ how clubs' own web addresses are set up (that feature uses the current host's ow
 - **The 10 MB stop on staging is back, on the true figure.** Production still only reports.
 - **Any build's real size can be read from the host's own package**, with one command. The release summary now quotes
   that figure, not our estimate of it.
-- **Newest staging build: 189.0 MB of 230.7, 41.7 MB of room.** The app grew 4.4 MB that day alone.
-- **Next:** the staging test of the 49.5 MB cut (A7).
+- **Proven on the first build that used it:** the check printed 189,493,783 bytes and the host's own package was
+  189,493,785.
+
+### Tested 21 December 2026 — the 49.5 MB cut (A7): it saved nothing as built
+
+- **What was tried.** The per-page file lists exist in two places in a finished build: the originals, and a copy
+  inside the folder we believed the host packages. The test removed only the copy and left the originals, on purpose,
+  in case the host's own packaging step reads them.
+- **What happened.** The build succeeded and staging kept working, but the host's package was unchanged: all 1,325
+  lists were still in it. The host packages the originals, not the copy.
+- **It was taken back out the same hour.** With the copy gone our size check read 140 MB where the truth was 190, so
+  leaving it in would have blinded the 10 MB stop. Nothing on staging or production changed.
+- **Where that leaves us.** Real room is **40.8 MB** (189.8 MB of 230.7). The app grew 5.3 MB on 21 December alone;
+  4.4 MB of that is the Help guides, which one change that day caused to be built twice. At the going rate the 10 MB
+  reserve is reached about 26 January 2027.
+
+### Decision open — A11
+
+**Test the same cut on the originals.** One staging build, the same safety net: the host's stored package is compared
+with the build before it within ten minutes, and the line comes out the same hour if a build fails or anything but
+the lists is missing.
+
+- **This is the cut the plan rejected on 2 December.** It was rejected on the belief that the host uses the lists to
+  choose which packages to ship. That belief rested on a size match that is now explained another way, and the
+  result can now be seen in the host's own package, which it could not then. It is still not proven safe: that is
+  what the test is for.
+- **If it works:** room goes from 40.8 to about 90 MB, and the squeeze moves from late January to about May or June.
+- **If it fails:** staging may serve a broken build for a few minutes. Production cannot be touched.
+- **If the answer is no, or it fails:** your ruling A9 already covers it. The hosting trial starts in the first week
+  of January 2027.
+- **Recommended: yes.**
 
 ### The per-page file lists, in plain words
 

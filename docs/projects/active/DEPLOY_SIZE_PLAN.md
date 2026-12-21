@@ -7,10 +7,12 @@
 > not count, so the 10 MB dev stop would fire about 34 MB early. True growth since Stage 2 is **25.7 MB per 30 days**.
 > **Ruled 2026-12-21: A6–A9 yes, A10 no** (§7). **Stage 5 built 2026-12-21:** the reading now counts the server folder
 > (`.next/standalone` plus the fixed 4.2 MB Amplify adds, equal to its stored package on eight jobs), the 10 MB dev stop
-> is back on that figure, and `npm run check:deploy-package` reads Amplify's own package for any job. Newest staging
-> build (dev job 504, 176fa99a3): **189.0 MB, 41.7 MB to spare**. Next: Stage 6 (the 49.5 MB trace-list cut, tested on
-> staging); Stage 7 dates the hosting decision. A separate platform-admin deployment was measured the same day and is
-> not a size lever (§12.9).
+> is back on that figure, and `npm run check:deploy-package` reads Amplify's own package for any job. Proven on dev
+> job 506: 189,493,783 bytes printed, 189,493,785 packaged. **Stage 6 tested 2026-12-21 (dev job 508): no effect as
+> built.** Deleting the lists from the standalone copy left Amplify's package unchanged, because Amplify packages the
+> build's own `.next/server`; the line came out the same hour. Deleting the originals too is untested and is **ask A11,
+> open** (§7). Newest staging build (dev job 508): **189.8 MB, 40.8 MB to spare**. Stage 7 dates the hosting decision
+> on A11's answer. A separate platform-admin deployment was measured the same day and is not a size lever (§12.9).
 > Prompts so far: [DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md](DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md)
 > (Stages 0–1 were [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md))
 > **Created:** 2026-12-02 · **Branch:** dev · **Board:** "Shrink the deployed build" (`deploy-size`)
@@ -201,7 +203,7 @@ Stages 1–2 land.**
 | C5 | Shorter package-store folder names | 3.8 MB (simulated) | Install layout change, small gain | Nothing | Full ladder | Reserve (weaker C4) |
 | C6 | Merge rarely used API routes into fewer handlers | ~50 KB per route merged | Large refactor; access-check regressions | Nothing, if right | Full ladder plus every endpoint's tests | Reserve, only if the trend demands it |
 | C7 | Rewrite the client lists after the build | same as C1 | Rewrites framework output with more code and more fragility than C1 | Nothing | — | Rejected in favour of C1 |
-| C8 | Delete the trace lists after the build | 29.6 MB on paper | The size match says Amplify reads them to choose which packages to ship, so deleting them would likely ship a server without its packages | Possibly every page | — | **Rejected** |
+| C8 | Delete the trace lists after the build | 29.6 MB on paper | The size match says Amplify reads them to choose which packages to ship, so deleting them would likely ship a server without its packages | Possibly every page | — | **Rejected 2026-12-02. Reopened as ask A11, 2026-12-21**, on new evidence: the size match is with Next's standalone folder, which Next builds from the lists before any delete line runs, and Amplify's stored package now shows the outcome within minutes (§7, Stage 6) |
 | C9 | Production build on Turbopack | **−1.2 GB (larger)**: 1.43 GB of `.next` plus 0.32 GB of traced repo files | sharp's native library still not traced (0.4 of 20 MB), which is the June 2026 photo outage | Photos, logos, PDFs break | — | **Rejected** (measured 2026-12-02) |
 | C10 | Build cache (`.next/cache`), `public/` | 1.2 / 2.4 MB | The cache holds prerendered data the server reads | — | — | Not worth it |
 | C11 | Heavy packages out of route bundles | ~0 | — | — | — | Already true (shared chunks) |
@@ -361,7 +363,7 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
   quotes its first line. Unit test: `tests/unit/read-amplify-package.test.ts`.
 - [x] `tests/unit/check-deploy-size.test.ts` follows the rule change (static no longer trips the stop).
 
-### Stage 6 — Trace lists out of the shipped server folder (needs A7)
+### Stage 6 — Trace lists out of the shipped server folder (A7 yes 2026-12-21; tested the same day: no effect as built)
 
 - [x] After the build and before the reading, `amplify.yml` deletes the per-route `*.nft.json` under
   `.next/standalone/.next/server/app` only (1,317 files, 49.6 MB on dev job 506). Narrower than first written, on
@@ -369,12 +371,26 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
   (`instrumentation` and `middleware` inside standalone, 40 KB; `next-server` and `next-minimal-server`, 358 KB, which
   job 506 showed Amplify adds to the package itself, so its packaging does handle those two). Guarded with a
   directory test so the line can never fail a build that has no standalone folder.
-- [ ] One staging build, then **compare its stored package with the previous job's, file by file**: the only files
-  missing must be the lists, and `node_modules` must be identical. Any other difference, or a failed build, means
-  Amplify needs them: revert, record it in §4 as C8 rejected for good, and A9's decision point moves to January.
-- [ ] §5 ladder in full on that build (the photo walk included: it is the proof a native library still loads).
-- Expected: server folder **184.6 → about 135 MB, about 95 MB to spare**, and growth falls from 0.86 to about 0.51 MB
-  a day because the lists are 40% of what each new route and screen adds.
+  Committed 111ca91c5.
+- [x] **Result, dev job 508 (111ca91c5) against dev job 507 (03f8185dd, the same code without the line): no change
+  in what Amplify packaged.** The build did delete the lists from standalone (its own reading fell to 140,119,164
+  bytes, 0 lists left). Amplify's stored package still holds **all 1,325 lists, 50.1 MB**; its server folder is
+  189,844,160 bytes against 189,843,130; `node_modules` is identical, 2,724 files. Build, deploy and verify all
+  succeeded. So **Amplify takes the `.next` part of its server folder from the build's own `.next/server`, not from
+  standalone's copy** (its package also carries `next-server.js.nft.json`, which standalone never holds). Standalone
+  is the same SIZE as that part, which is why the Stage 5 reading matches to the byte, but it is not what is copied.
+- [x] **The line was removed the same hour.** With it in, the reading under-counted by 49.7 MB (140.1 MB printed,
+  189.8 MB packaged) and would have blinded the 10 MB stop. `amplify.yml` and `scripts/check-deploy-size.mjs` now
+  carry the rule this taught: the two copies must always match; nothing is deleted from one alone.
+- The §5 ladder was not run on job 508: its package is the same as job 507's, so there was nothing new to verify.
+  A "before" set of the staging checks was taken on job 506 (8 of 8 pass, `.probe/deploy-size/v6-staging-before-s6`).
+- [ ] **Untested, and the one that can still save the 49.7 MB: delete the originals too** (ask **A11**, §7). One line
+  after the build removes `*.nft.json` under both `.next/server/app` and `.next/standalone/.next/server/app`, so the
+  package shrinks and the reading stays true. Same proof (the stored-package comparison against the build before it,
+  `npm run check:deploy-package -- --job=<N> --compare=<N-1>`), same exit (removed the same hour if a build fails or
+  anything but the lists is missing), then the §5 ladder and the iPhone photo walk on that build.
+- Expected if A11 works: server folder **189.8 → about 140 MB, about 90 MB to spare**, and growth falls from 0.86 to
+  about 0.51 MB a day because the lists are 40% of what each new route and screen adds.
 - Optional in the same session, each small: Next's own documentation is shipped in the bundle (`next/dist/docs`,
   3.4 MB, 515 files) and can be left out with a tracing exclude.
 
@@ -474,6 +490,31 @@ leaving the last good version serving (§12.5).
 **A10 — Ask AWS whether the 220 MB limit can be raised for this app.** *Recommend yes; low odds, costs nothing.*
 It is not a quota with an increase button (§12.1), so it is a support request, outward-facing, sent from your account.
 The same visit can chase the club-domains request filed 2026-10-23, which has no answer on record.
+
+### Ask of 2026-12-21, after Stage 6's result — **A11, open**
+
+**A11 — Test the cut on the copy Amplify actually packages.** *Recommend yes, one staging build.*
+
+- **What happened:** A7's test removed the lists from the finished standalone folder and left the originals, on
+  purpose, "in case Amplify's own packaging reads those". Dev job 508 showed Amplify packages the originals: nothing
+  was saved, nothing broke, and the line is out again.
+- **What A11 is:** the same one-line cut, on both copies. It is the case A7 held back from, so it needs its own yes.
+  **It is also the cut this plan rejected on 2 December as C8** (§4), so it is put here as a re-proposal on new
+  evidence, not as a new idea. C8 was rejected because the deployed size matched what the lists name, read as
+  "Amplify uses the lists to choose packages". Two things have changed. That match is now explained: it is a match
+  with Next's standalone folder, which Next itself assembles from the lists before any delete line runs. And the
+  result no longer has to be guessed: Amplify's stored package shows, minutes after the build, whether a single
+  package file is missing.
+- **What is not known:** whether Amplify's packaging reads the originals to decide what else to ship. Job 508 is mild
+  evidence that it does not (its packages came out identical to standalone's with no list to read from there), but it
+  is not proof.
+- **If it works:** real room goes from 40.8 to about 90 MB, and the 10 MB line moves from late January to about
+  May–June 2027.
+- **If it does not:** the staging build fails, or its package comes out short. Either shows in the stored-package
+  comparison within ten minutes; the line is removed the same hour. Staging could serve a broken build for those
+  minutes. Production cannot be touched: it only changes at a release.
+- **If the answer is no, or the test fails:** A9 already rules it. The hosting trial starts in the first week of
+  January 2027.
 
 **Route A note (Next.js upgrade hotfix):** none of this needs to ride the hotfix. `master` plus the bump plus the
 `.next/types` line is what that plan already covers. Stages 1–2 reach `master` in the next full release.
@@ -652,7 +693,10 @@ None. No customer-visible words change.
 - [x] Is November's pace the new normal? **Half of it is** (2026-12-21, §12.2): 25.7 MB per 30 days in the true
   measure since Stage 2, against November's ~52 MB before the two cuts. Still well over Stage 4's 15 MB line.
 - [x] A6–A10 (§7), put and ruled 2026-12-21: A6–A9 yes, A10 no.
-- [ ] Does Amplify's packaging need the trace lists inside the standalone folder? Stage 6's staging build answers it.
+- [x] Does Amplify's packaging need the trace lists inside the standalone folder? **No, and it does not take them
+  from there either** (dev job 508, 2026-12-21): it packages the build's own `.next/server`.
+- [ ] Does Amplify's packaging read the original lists under `.next/server/app`? A11's staging build answers it.
+- [ ] A11 (§7), put 2026-12-21.
 - [x] Will AWS raise the limit for one app on request? Not asked: A10 ruled no, 2026-12-21.
 
 ## 12. The hosting limit and our options (investigation 2026-12-21)
@@ -678,9 +722,9 @@ shipped a second time under `static/`), traced repo files (1.0), a start script 
 **The server folder is our standalone folder plus a fixed 4.2 MB (found 2026-12-21, Stage 5).** On eight dev jobs
 from 12-02 to 12-21 the package's `compute/` equals `.next/standalone`, as the build's own reading walked it, plus
 4,197,209 to 4,215,411 bytes; the amount stepped 18 KB once (between jobs 478 and 499) and otherwise held to within
-2 bytes while the app grew 20 MB. So what our build leaves in `.next/standalone` is what Amplify ships, file for file, and the build
-can state Amplify's figure before Amplify computes it. It also means a file deleted from `.next/standalone` before
-the build ends should be absent from the package, which is what Stage 6 tests.
+2 bytes while the app grew 20 MB. So the build can state Amplify's figure before Amplify computes it. **It is the same size, not the
+same copy** (Stage 6, dev job 508): the `.next` part of Amplify's server folder comes from the build's own
+`.next/server`, which standalone's copy matches byte for byte until something deletes from one of them.
 
 **What AWS documents** (pages read 2026-12-21, by two independent reads):
 
@@ -740,12 +784,27 @@ True server-folder size, from the stored packages (the method above), cap 230.7 
 **Stage 4's trigger** (15 MB a month, two months running) has not fired by its letter and has by its purpose: one
 18-day reading at 1.7 times the line, rising. Raised now rather than in February.
 
+**One day's growth, read from the stored packages (2026-12-21, added the same evening).** The server folder went
+184.6 MB (dev job 502, the morning's release) → 189.0 (job 504) → 189.5 (506) → 189.8 (507 and 508): **5.3 MB in one
+day, room 46.1 → 40.8 MB.** At 0.86 MB a day from here the 10 MB line is about 26 January 2027 and the limit about
+6 February.
+
+- **4.4 MB of it is one change, between jobs 502 and 504: the Help guides.** Screen bundles grew 5.6 MB and shared
+  server chunks fell 2.1. By folder: `platform-admin/help` +3.5 MB (its `coaches` guide alone is a 1.44 MB screen
+  bundle) and the club admin's help screens +2.1 MB. The change in that range that touches Help is d6333eba2 ("Opening
+  Help now shows Loading help… at once"), which made the club-admin and coach help screens draw in the browser. The
+  platform-admin help screens still draw on the server, so the guide text that the two sets used to share in one
+  server chunk is now built twice, once for each way of drawing. **Measured: the sizes. Inferred: the mechanism**
+  (no build was taken apart to confirm it). It is the Help work's call whether to fix; about 4 MB, or five days of
+  growth, is at stake.
+- Camps Session 4 (money) cost 0.35 MB (job 507 against 506).
+
 ### 12.3 Room left inside Amplify (measured on the package stored for job 502)
 
 | # | Cut | Saves | Risk | Effort | Buys at 0.86 MB a day |
 |---|---|---:|---|---|---|
 | R1 | **Correct the reading** (A6, Stage 5) | 0 real; removes a 34.3 MB over-count | None for customers | One session | Moves the false stop from ~23 Dec to the true late January |
-| R2 | **Trace lists out of the shipped folder** (A7, Stage 6) | **49.5 MB**, and growth 0.86 → 0.51 a day | Low and staging-only: unknown whether Amplify's packaging reads them; a stored-package comparison shows it before anyone opens a page | One session | About 4 months: the 10 MB line moves to about June 2027 |
+| R2 | **Trace lists out of the shipped folder** (A7, Stage 6) | **49.5 MB**, and growth 0.86 → 0.51 a day | Low and staging-only: unknown whether Amplify's packaging reads them; a stored-package comparison shows it before anyone opens a page | One session | About 4 months: the 10 MB line moves to about June 2027. **Tested 2026-12-21, dev job 508: 0 MB saved as built** (the standalone copy is not the one Amplify packages). The same cut on the originals is ask A11 |
 | R3 | Next's own documentation shipped in the bundle (`next/dist/docs`, 515 files) | 3.4 MB | Low | A config line, with R2 | 4 days |
 | R4 | Other framework files the server should not need (dev tools 0.9, three unused runtime variants 2.2, Babel 2.9, font metrics 4.3) | up to ~10 MB | Medium: a wrong exclusion fails only when that code path runs | A session plus the full ladder | ~12 days. Reserve |
 | C4 | Flat package layout | Nothing if R2 works. If R2 fails, about 20 MB **scaled, not re-measured** (12.4 MB simulated on 29.6 MB of lists; the lists are 49.5 on Amplify) | High: changes every install | Days | ~3 weeks. Reserve for an R2 failure |
