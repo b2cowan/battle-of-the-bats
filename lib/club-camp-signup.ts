@@ -219,6 +219,14 @@ export function campViewCounts(rows: readonly Pick<CampAdminRow, 'state'>[]): Re
   return out;
 }
 
+/** The sign-ups WAITING ON THE CLUB (owner 2026-12-21: the amber count on the Sign-ups tab and the sidebar's Events row):
+ *  unreviewed, in a session that can still take the decision (`campRowActs`' own test). The brief counts the same
+ *  (`countCampSignupsWaiting`); a started or cancelled session's row has nothing to press, so it is never counted. */
+export function campWaitingCount(camps: readonly Pick<CampAdminCamp, 'cancelled' | 'sessions'>[], rows: readonly Pick<CampAdminRow, 'state' | 'sessionId'>[]): number {
+  const open = new Set(camps.flatMap(c => (c.cancelled ? [] : c.sessions.filter(s => !s.cancelled && !s.started).map(s => s.id))));
+  return rows.filter(r => r.state === 'review' && open.has(r.sessionId)).length;
+}
+
 /** Does the search find this row? The child's name, the guardian's name or email (drawing: "Search children or guardians"). */
 export function campRowMatches(r: Pick<CampAdminRow, 'child' | 'signup'>, query: string): boolean {
   const q = query.trim().toLowerCase();
@@ -476,9 +484,11 @@ export const CAMP_SIGNUP_WORDS = {
     allCamps: 'All camps', // (not drawn)
     allSessions: 'All sessions',
     loading: 'Loading sign-ups…' as const, // (not drawn)
-    campLabel: 'Camp', // (not drawn) the camp pill's label
+    campLabel: 'Camp', // (not drawn) the camp picker's name for assistive tech
+    campToReview: (n: number) => (n === 1 ? '1 sign-up to review' : `${n} sign-ups to review`),
+    campElsewhere: 'Sign-ups to review in another camp',
     viewLabel: 'View', // the shipped View pill (Registrations)
-    clear: 'Clear', // the shipped bulk bar's
+    barAria: 'Actions for the selected sign-ups',
     views: { review: 'To review', accepted: 'Accepted', waitlist: 'Waitlist', ended: 'Ended' } satisfies Record<CampSignupView, string>,
     search: 'Search children or guardians',
     add: 'Add a sign-up',

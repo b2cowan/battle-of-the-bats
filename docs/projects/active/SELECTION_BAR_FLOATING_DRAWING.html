@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticked rows: a floating bar</title>
+<meta name="claude:search" content="A drawing of the bar that appears when rows are ticked, on camp Sign-ups, house league Registrations and Friend requests. Compare today with the floating bar on a computer and a phone at true size, and see what was decided.">
+<style>
+:root{--page:#E9EBEE;--panel:#fff;--ink:#1B1F27;--soft:#4C5362;--line:#CDD1D9;--accent:#2F55C8;--new:#146C3C;--re:#8A4B00}
+@media (prefers-color-scheme:dark){:root{--page:#14161B;--panel:#1D2027;--ink:#E8EAF0;--soft:#A9B0BF;--line:#343945;--accent:#93ABFF;--new:#6FD39B;--re:#F0B868}}
+:root[data-theme="dark"]{--page:#14161B;--panel:#1D2027;--ink:#E8EAF0;--soft:#A9B0BF;--line:#343945;--accent:#93ABFF;--new:#6FD39B;--re:#F0B868}
+:root[data-theme="light"]{--page:#E9EBEE;--panel:#fff;--ink:#1B1F27;--soft:#4C5362;--line:#CDD1D9;--accent:#2F55C8;--new:#146C3C;--re:#8A4B00}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.tabs{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:0 16px;overflow-x:auto}
+.tabs button{font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;padding:13px 12px 10px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+main{padding:16px}
+h1{font-size:19px;margin:0 0 4px}
+h2{font-size:16px;margin:28px 0 6px}
+p{margin:0 0 10px;max-width:78ch}
+.lead{color:var(--soft)}
+.picks{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 10px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--soft);background:none;border:0;border-radius:7px;padding:8px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.frame{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;width:max-content}
+.frame img{display:block;max-width:none}
+.desk img{width:1280px;height:760px}
+.phone img{width:390px;height:780px}
+.phones{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.phones figure{margin:0;width:392px;max-width:100%}
+figcaption{margin:0 0 6px;font-weight:600}
+.say{margin:10px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.tag{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+.tag b{font-size:11px;letter-spacing:.04em;margin-right:6px;color:var(--soft)}
+.tag.new b{color:var(--new)}
+.tag.re b{color:var(--re)}
+dialog{max-width:min(520px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px 20px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 8px;font-size:15px}
+dialog button{margin-top:6px;font:600 13px system-ui,sans-serif;background:var(--accent);color:var(--panel);border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px;max-width:80ch}
+.ask h3{margin:0 0 6px;font-size:15px}
+.ask label{display:block;padding:7px 0;cursor:pointer}
+.ask input{margin-right:8px}
+.rec{color:var(--new);font-weight:700;font-size:12px;margin-left:6px}
+textarea{width:100%;max-width:80ch;min-height:70px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:14px system-ui,sans-serif}
+.copy{font:600 14px system-ui,sans-serif;background:var(--accent);color:var(--panel);border:0;border-radius:8px;padding:10px 16px;cursor:pointer;margin-top:10px}
+#copied{margin-left:10px;color:var(--soft)}
+ul{margin:0;padding-left:20px;max-width:78ch}
+li{margin:0 0 6px}
+</style>
+</head>
+<body>
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="desk">Computer</button>
+  <button role="tab" aria-selected="false" data-tab="phone">Phone</button>
+  <button role="tab" aria-selected="false" data-tab="calls">Ruled (2 of 2)</button>
+</nav>
+<main>
+
+<section data-pane="desk">
+  <h1>Ticking a row should not move the list</h1>
+  <p class="lead">These are the real screens on the test site, at true size, with the change applied to the picture. Nothing is built. Flip between <b>Today</b> and <b>Floating bar</b> and watch the first row.</p>
+  <div class="picks">
+    <div class="seg" role="group" aria-label="Screen">
+      <button data-screen="s" aria-pressed="true">Sign-ups</button>
+      <button data-screen="r" aria-pressed="false">Registrations</button>
+      <button data-screen="f" aria-pressed="false">Friend requests</button>
+    </div>
+    <div class="seg" role="group" aria-label="Picture">
+      <button data-state="today" aria-pressed="false">Today</button>
+      <button data-state="float" aria-pressed="true">Floating bar</button>
+      <button data-state="float-end" aria-pressed="false" id="endBtn" hidden>End of a long list</button>
+    </div>
+  </div>
+  <p class="say" id="say" aria-live="polite"></p>
+  <div class="frame desk"><img id="deskImg" src="img/s-float.jpg" alt=""></div>
+  <div class="tags" style="margin-top:12px">
+    <button class="tag new" data-note="bar"><b>NEW</b>Where the bar sits</button>
+    <button class="tag re" data-note="look"><b>RESTYLED</b>The bar's look</button>
+    <button class="tag" data-note="same"><b>UNCHANGED</b>Words and actions</button>
+    <button class="tag" data-note="rest"><b>UNCHANGED</b>Toolbar and list</button>
+  </div>
+</section>
+
+<section data-pane="phone" hidden>
+  <h1>On a phone, only Sign-ups changes</h1>
+  <p class="lead">House league already docks the bar at the foot. Camp Sign-ups has no tick boxes on a phone today, so a club approves one child at a time.</p>
+  <h2>Sign-ups</h2>
+  <div class="phones">
+    <figure><figcaption>Today</figcaption><div class="frame phone"><img src="img/s-phone-today.jpg" alt="Sign-ups on a phone today: no tick boxes"></div></figure>
+    <figure><figcaption>Proposed, two ticked</figcaption><div class="frame phone"><img src="img/s-phone-new.jpg" alt="Sign-ups on a phone with tick boxes and a bar at the foot reading 2 selected, Approve 2"></div></figure>
+  </div>
+  <div class="tags" style="margin-top:12px">
+    <button class="tag new" data-note="ticks"><b>NEW</b>Tick boxes</button>
+    <button class="tag re" data-note="row"><b>RESTYLED</b>The sign-up row</button>
+    <button class="tag new" data-note="dock"><b>NEW</b>Bar at the foot</button>
+  </div>
+  <h2>Registrations and Friend requests</h2>
+  <div class="phones">
+    <figure><figcaption>Registrations</figcaption><div class="frame phone"><img src="img/r-phone.jpg" alt="Registrations on a phone with two ticked and the bar at the foot"></div></figure>
+    <figure><figcaption>Friend requests</figcaption><div class="frame phone"><img src="img/f-phone.jpg" alt="Friend requests on a phone with two ticked and the bar at the foot"></div></figure>
+  </div>
+  <div class="tags" style="margin-top:12px"><button class="tag" data-note="phoneSame"><b>UNCHANGED</b>Both as they ship today</button></div>
+</section>
+
+<section data-pane="calls" hidden>
+  <h1>Ruled 2026-12-21</h1>
+  <p><b>1. A floating card. 2. Yes, tick boxes on Sign-ups on a phone.</b> Both are built. The questions below are kept as they were asked.</p>
+  <div class="ask">
+    <h3>1. Which shape on a computer?</h3>
+    <label><input type="radio" name="a1" value="A. Floating card" checked disabled>A. A floating card, centred over the list<span class="rec">Recommended</span></label>
+    <label><input type="radio" name="a1" value="B. Full-width strip at the foot" disabled>B. A full-width strip along the foot</label>
+    <p class="lead">A keeps Clear beside the actions and covers less of the list. B matches the phone, but puts Clear far from the actions again.</p>
+  </div>
+  <div class="ask">
+    <h3>2. Should Sign-ups get tick boxes on a phone?</h3>
+    <label><input type="radio" name="a2" value="A. Tick boxes and the bar at the foot" checked disabled>A. Yes, tick boxes and the bar, as house league has<span class="rec">Recommended</span></label>
+    <label><input type="radio" name="a2" value="B. Phones stay one at a time" disabled>B. No, approve one at a time on a phone</label>
+    <p class="lead">With A, each row takes house league's shape: the tick box on the left and Approve under the name.</p>
+  </div>
+  <h2>What shape B looks like</h2>
+  <div class="picks"><div class="seg" role="group" aria-label="Screen for shape B">
+    <button data-foot="s" aria-pressed="true">Sign-ups</button>
+    <button data-foot="r" aria-pressed="false">Registrations</button>
+  </div></div>
+  <div class="frame desk"><img id="footImg" src="img/s-foot.jpg" alt="The full-width strip along the foot of the window"></div>
+
+  <h2>What the build would do</h2>
+  <ul>
+    <li>One bar for all three screens. Sign-ups and Friend requests each carry their own copy today.</li>
+    <li>Add room under the list while rows are ticked, so the last row can always be scrolled clear of the bar.</li>
+    <li>Approving several still asks first. No words or actions change.</li>
+    <li>The short "Saved" notice must not land underneath the bar.</li>
+    <li>This replaces a written house principle, "the bulk bar appears above the table". Approved 2026-12-21.</li>
+    <li>Tournament Teams' "Select many" is left as it is.</li>
+  </ul>
+</section>
+</main>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><form method="dialog"><button>Close</button></form></dialog>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)},all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  var screen='s',state='float';
+  var names={s:'Sign-ups',r:'Registrations',f:'Friend requests'};
+  var say={
+    's-today':'The bar opens above the list and pushes every row down 76px, more than a row. Click where the next box was and you untick the one you just ticked.',
+    's-float':'The bar floats at the bottom of the window. The rows stay exactly where they are.',
+    'r-today':'The bar pushes every row down 64px, so the next box is no longer where your mouse is.',
+    'r-float':'The rows stay where they are. This season has 27 registrations; the bar stays in view while you scroll.',
+    'r-float-end':'Scrolled to the last row. The list has room under it, so the bar covers nothing.',
+    'f-today':'The bar pushes every row down 64px, about a row. Click where the next box was and you can untick the one you just ticked.',
+    'f-float':'The rows stay where they are. The same bar, with this list\u2019s one action.'
+  };
+  function draw(){
+    if(state==='float-end'&&screen!=='r')state='float';
+    $('#endBtn').hidden=screen!=='r';
+    var img=$('#deskImg');
+    img.src='img/'+screen+'-'+state+'.jpg';
+    img.alt=names[screen]+' with two rows ticked, '+(state==='today'?'as it is today':'with the floating bar');
+    $('#say').textContent=say[screen+'-'+state];
+    all('[data-screen]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.screen===screen)});
+    all('[data-state]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.state===state)});
+  }
+  all('[data-screen]').forEach(function(b){b.onclick=function(){screen=b.dataset.screen;draw()}});
+  all('[data-state]').forEach(function(b){b.onclick=function(){state=b.dataset.state;draw()}});
+  all('[data-foot]').forEach(function(b){b.onclick=function(){
+    $('#footImg').src='img/'+b.dataset.foot+'-foot.jpg';
+    all('[data-foot]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+  }});
+  all('[data-tab]').forEach(function(t){t.onclick=function(){
+    all('[data-tab]').forEach(function(x){x.setAttribute('aria-selected',x===t)});
+    all('[data-pane]').forEach(function(p){p.hidden=p.dataset.pane!==t.dataset.tab});
+    window.scrollTo(0,0);
+  }});
+  var notes={
+    bar:['Where the bar sits','It leaves the space above the list and floats at the bottom of the window, centred over the list. It appears when the first row is ticked and goes when nothing is ticked.'],
+    look:['The bar\u2019s look','A white card with the product\u2019s own floating shadow, in place of the olive strip. It is only as wide as what is in it, so Clear sits beside the actions.'],
+    same:['Words and actions','The count, the buttons and Clear are the ones each screen has today, in the same order.'],
+    rest:['Toolbar and list','Nothing above or inside the list changes. The pictures include today\u2019s toolbar change on Sign-ups (camp picker on the left).'],
+    ticks:['Tick boxes','A box on every sign-up in To review, the same view that has them on a computer. The other views keep today\u2019s row.'],
+    row:['The sign-up row','It takes house league\u2019s phone row: tick box, then name and details, the three dots at the top right, and Approve under the name instead of at the right.'],
+    dock:['Bar at the foot','It takes the place of the bottom menu while rows are ticked: the count, Clear, and Approve 2. Clear brings the menu back.'],
+    phoneSame:['Unchanged','House league already does this on a phone. These are the shipped screens with two rows ticked.']
+  };
+  all('[data-note]').forEach(function(b){b.onclick=function(){
+    var n=notes[b.dataset.note];$('#dlgT').textContent=n[0];$('#dlgB').textContent=n[1];$('#dlg').showModal();
+  }});
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -35,6 +35,7 @@ import {
 } from '@/lib/league-friend-queue';
 import { friendResult, FRIEND_RESULT_WORDS, type FriendResult, type ResultLine } from '@/lib/league-friend-draft';
 import type { LeagueRegistration, OrgPlan } from '@/lib/types';
+import BulkBar from './BulkBar';
 import CantHonourWindow from './CantHonourWindow';
 import FriendRequestWindow from './FriendRequestWindow';
 import { exportFriendsCsv, exportFriendsXlsx } from './friendRequestsExport';
@@ -547,26 +548,17 @@ export default function FriendRequestsView({
         </Callout>
       )}
 
-      {picked > 0 && (
-        <div className={isPhone ? css.bulkDock : css.bulkInline} role="toolbar" aria-label={BULK_WORDS.barAria}>
-          {isPhone ? (
-            <span className={css.bulkDockCount}>
-              <b>{BULK_WORDS.count(picked)}</b>
-              <button type="button" className={css.bulkClear} onClick={() => setSelected(new Set())}>{BULK_WORDS.clear}</button>
-            </span>
-          ) : <b className={css.bulkCount}>{BULK_WORDS.count(picked)}</b>}
-          <button type="button" className="btn btn-outline" disabled={busy.size > 0} onClick={() => void confirmBest()}>{W.bulk.confirmBest}</button>
-          {!isPhone && <span className={css.bulkSpacer} aria-hidden />}
-          {!isPhone && <button type="button" className={css.bulkClear} onClick={() => setSelected(new Set())}>{BULK_WORDS.clear}</button>}
-        </div>
-      )}
-
       {listed.length === 0 ? empty : (
         <>
           {drafted ? (isPhone ? resultPhone() : resultTable()) : isPhone ? phoneList() : deskTable()}
           {drafted && <p className={repKit.notes}>{R.foot(resultBands.yes.length, results.length)}</p>}
           <p className={repKit.notes}>{W.foot}</p>
         </>
+      )}
+
+      {picked > 0 && (
+        <BulkBar count={picked} isPhone={isPhone} onClear={() => setSelected(new Set())}
+          actions={[{ key: 'confirm', label: W.bulk.confirmBest, disabled: busy.size > 0, onAct: () => void confirmBest() }]} />
       )}
 
       {act?.kind === 'pick' && (

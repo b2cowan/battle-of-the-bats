@@ -184,6 +184,12 @@ export function WaitingCount({ n, label }: { n: number; label?: string }) {
   return <span className={frame.count} style={{ marginLeft: 0 }} aria-label={label ?? `${n} waiting`}>{kitCountText(n)}</span>;
 }
 
+/** A plain number in a list that also holds a `WaitingCount`: the same box without the amber (owner 2026-12-21). Always
+ *  the exact number — a total is not a "99+" signal. */
+export function QuietCount({ n, label }: { n: number; label?: string }) {
+  return <span className={`${frame.count} ${frame.countQuiet}`} style={{ marginLeft: 0 }} aria-label={label}>{n}</span>;
+}
+
 /** The red chip that says it: an allocation's team row, Coming due's overdue row, a team's bill. */
 export function LateChip({ days }: { days: number }) {
   return <RepChip tone="bad">{daysLateWords(days)}</RepChip>;

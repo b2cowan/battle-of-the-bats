@@ -4,6 +4,10 @@
 
 - **Both public demos are RETIRED** (owner 2026-11-25; plan `docs/projects/active/RETIRE_PUBLIC_DEMOS_PLAN.md`). Any demo or sandbox instruction or ruling in these notes is history: build no demo work. The prospect demo and club previews are separate and stay.
 
+- [The View pill only names the view](design_decisions.md) — owner 2026-12-21: what waits is on the tab and the sidebar, never beside another view's name.
+- [A dropdown's numbers are one column](design_decisions.md) — owner 2026-12-21: same box and size for every count in a View list; only the waiting one is amber.
+- [Ticked rows get a floating bar](design_decisions.md) — owner 2026-12-21: a card at the foot of the window, not a strip above the table; phone Sign-ups gets tick boxes. Built the same day.
+- [Dropdown pills match button height](design_decisions.md) — owner 2026-12-21: 34px on a computer everywhere (was 30); on Sign-ups the camp is a rounded picker on the left, Session a filter after Search.
 - [A role table keeps its row names](design_decisions.md) — owner 2026-12-19: no always-ticked columns, names pinned; on a phone one role at a time with "Doesn't open" folded
 - [Club sidebar: five headings](design_decisions.md) — owner 2026-12-18, Club seats Stage 1: Where & when · Programs · Community · Get the word out · Club office; Permits & venues is one place, tabs Permits · Venues (the Venue library moved there, its old address forwards); the Overview shows the same map as "Around your club"; a new place joins a heading and never adds one.
 - [Sponsors on a tournament](design_decisions.md) — owner 2026-11-27, all nine A: the club home's strip full width at the foot of the Overview, 20 at most; a Sponsors section on the tournament's Public site page; "Manage tournament branding and sponsors" decides who changes it; a no-club org gets a Sponsors page; "4 places" in the club list.

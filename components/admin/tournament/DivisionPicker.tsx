@@ -9,7 +9,7 @@
  *     one mark for "waiting" across the frame, so the class is the rail's own, not a copy.
  *   · The closed box shows the division's NAME only; its own count is said by the "To review" band
  *     under it. When ANOTHER division has work, the box carries an amber dot, so the list is worth
- *     opening. Opening it is the explanation: the division with the pill.
+ *     opening (never on "All divisions", which already holds it). Opening it is the explanation: the division with the pill.
  *   · The open list is this page's filter-menu look (Status, Payment), so the toolbar has one menu.
  *
  * ⚠ The schedule still uses the browser's list for its divisions: it shows no per-division count. If it gains one,
@@ -37,11 +37,14 @@ export default function DivisionPicker({
   onChange,
   words = TEAMS_PICKER_WORDS,
   className,
+  label = TEAMS_WORDS.division,
 }: {
   divisions: readonly DivisionChoice[];
   value: string;
   onChange: (id: string) => void;
   words?: DivisionPickerWords;
+  /** What is being picked, for assistive tech, where it is not a division (the club's camp Sign-ups: "Camp"). */
+  label?: string;
   /** The field's own width class where the host's toolbar sizes it (Results' view sheet fills its row). */
   className?: string;
 }) {
@@ -54,7 +57,8 @@ export default function DivisionPicker({
 
   const chosen = divisions.find(d => d.id === value);
   const shownName = chosen?.name ?? TEAMS_WORDS.noDivisions;
-  const waitingElsewhere = divisions.some(d => d.id !== value && d.waiting > 0);
+  // Never on the "All" choice (id ''): it already holds every division's waiting work (owner 2026-12-21).
+  const waitingElsewhere = value !== '' && divisions.some(d => d.id !== value && d.waiting > 0);
 
   // Opened, focus lands on the division on screen, so the arrows start from where you are.
   useEffect(() => {
@@ -91,7 +95,7 @@ export default function DivisionPicker({
         disabled={divisions.length === 0}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`${TEAMS_WORDS.division}: ${shownName}${waitingElsewhere ? `. ${words.waitingElsewhere}` : ''}`}
+        aria-label={`${label}: ${shownName}${waitingElsewhere ? `. ${words.waitingElsewhere}` : ''}`}
       >
         <span className={tb.divisionTriggerName}>{shownName}</span>
         {waitingElsewhere && <span className={tb.divisionWaitingDot} aria-hidden />}
@@ -102,7 +106,7 @@ export default function DivisionPicker({
           ref={listRef}
           className={`${tb.regFilterPanel} ${tb.divisionPanel}`}
           role="menu"
-          aria-label={TEAMS_WORDS.division}
+          aria-label={label}
           onKeyDown={onListKey}
         >
           {divisions.map(d => {

@@ -43,6 +43,11 @@
   min-height: var(--pill-min-height, auto);
 }
 .multiSelectSummary::-webkit-details-marker { display: none; }
+/* On a computer a pill is as tall as the buttons and search box it shares a line with: the one control height (34px;
+   38 in comfortable density). Owner 2026-12-21, replacing the 30px the 10-03 control-height ruling let pills keep. */
+@media (min-width: 769px) {
+  .multiSelectSummary { min-height: var(--pill-min-height, var(--admin-control-h, 34px)); }
+}
 /* ⚠⚠ A REAL TOUCH TARGET FOR THE WHOLE REPORTING FAMILY (check:layout tap-floor, 2026-08-20).
    31px is comfortable under a mouse and under the 44px floor for a finger, and this one pill is
    Status, Show, Item, Date, Group by, View and Showing across Transactions, Payables, the payment

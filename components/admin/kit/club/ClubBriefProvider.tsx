@@ -23,10 +23,10 @@ import { isTournamentOnlyWorkspace } from '@/lib/module-entitlements';
 import { hasBillingAccess } from '@/lib/roles';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import type { ClubTaken } from '@/lib/permit-dates-off-view';
-import { isAdminProgramKey, repTeamsTabs, type AdminProgramKey, type ClubShape } from '@/lib/admin-kit-nav';
+import { EVENTS_SEGMENT, isAdminProgramKey, repTeamsTabs, type AdminProgramKey, type ClubShape } from '@/lib/admin-kit-nav';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
 
-export type BriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'peopleDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews';
+export type BriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'campSignups' | 'familyDuplicates' | 'familyChildDuplicates' | 'peopleDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews';
 
 export type ClubBrief = {
   /** Read with the hub's own parts (Lighter page loads 4c): the payout-held line, the installments card and the asks for
@@ -220,11 +220,13 @@ export function briefProgramCount(brief: ClubBrief | null, programKey: AdminProg
 /** Rep teams' tab ids (the address part plays no role in a count). */
 const REP_TEAMS_TAB_IDS = repTeamsTabs('').map(t => t.id);
 
-/** A club place's waiting count — a program's (`briefProgramCount`), People's Duplicates, or 0 for Organization, whose tabs carry none. The
+/** A club place's waiting count — a program's (`briefProgramCount`), People's Duplicates, Events' camp sign-ups, or 0 for Organization, whose tabs carry none. The
  *  sidebar's place rows and the phone's tabs, tiles and sheet rows all read this one. */
 export function briefPlaceCount(brief: ClubBrief | null, placeKey: string): number {
   // People (Board Ready Stage 3, ruling 3): not a program; its row wears its Duplicates tab's count.
   if (placeKey === 'people') return brief?.counts.peopleDuplicates ?? 0;
+  // Events (owner 2026-12-21): not a program; its row wears its Sign-ups tab's count.
+  if (placeKey === EVENTS_SEGMENT) return brief?.counts.campSignups ?? 0;
   return isAdminProgramKey(placeKey) ? briefProgramCount(brief, placeKey) : 0;
 }
 

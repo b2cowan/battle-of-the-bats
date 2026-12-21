@@ -3,19 +3,20 @@
  * EVENTS › SIGN-UPS (Board Ready Stage 7 Session 3, second half; drawing BOARD_READY_STAGE7_CAMPS_S1_DRAWINGS.html tab 5; asks C5,
  * C8, C9, C22, ruled A 2026-12-17). House league's Registrations, per session: one row a child in one session.
  *
- *   the toolbar — the camp (All camps, or one) · the session · the view (To review · Accepted · Waitlist · Ended, with counts,
- *                 To review's amber count beside whichever is chosen) · Search children or guardians · + Add a sign-up;
- *                 each in the address (`?camp=` `?session=` `?view=`), so the camp page's Sign-ups button lands on its session;
+ *   the toolbar — the camp (All camps, or one) · the view (To review · Accepted · Waitlist · Ended, with counts, To
+ *                 review's amber count beside whichever is chosen) on the left; Search children or guardians · the session ·
+ *                 + Add a sign-up on the right. Each pick is in the address (`?camp=` `?session=` `?view=`), so the camp
+ *                 page's Sign-ups button lands on its session;
  *   the list    — a table at a desk (Child · Session · Guardian · Fee; the Waitlist view Place · Child · Session · State), one
  *                 row a child on a phone; ONE action a row (Approve, Offer the spot) and the rest behind ⋯;
- *   the bulk bar — ticked rows on To review: "Approve 3 sign-ups?" asks, then each is approved in turn;
+ *   the bulk bar — ticked rows on To review (the house league's BulkBar): "Approve 3 sign-ups?" asks, then each is approved in turn;
  *   the callout — "A spot is free in Week 1": a spot left, someone waiting, and the club offers by hand (the switch off).
  *
  * Who may: anyone who opens Events (the routes' one gate). The child's name opens their sign-up (the guardian, the answers; a
  * health answer only for staff who may read it). Nothing here decides a state: every press is the database's, and a refusal is
  * the server's sentence.
  */
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { MoreHorizontal, Plus } from 'lucide-react';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
@@ -23,19 +24,24 @@ import { usePageTitle } from '@/lib/usePageTitle';
 import { kitCountText } from '@/lib/admin-kit-nav';
 import { formatShortWeekdayDate, orgDayKey } from '@/lib/timezone';
 import {
-  CAMP_LIVE, CAMP_SIGNUP_VIEWS, CAMP_SIGNUP_WORDS as W, campFeeWords, campRowActs, campRowMatches, campViewCounts, moreTimeDay,
+  CAMP_LIVE, CAMP_SIGNUP_VIEWS, CAMP_SIGNUP_WORDS as W, campFeeWords, campRowActs, campRowMatches, campViewCounts, campWaitingCount, moreTimeDay,
   nextInLine, sessionOffersByHand, sortCampRows, viewOfState,
   type CampAdminCamp, type CampAdminRow, type CampAdminSession, type CampRowAct, type CampSignupView,
 } from '@/lib/club-camp-signup';
 import { CoachToolbarMenu, CoachToolbarMenuHeading, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
+import DivisionPicker from '@/components/admin/tournament/DivisionPicker';
 import { useToolbarSearch } from '@/components/admin/tournament/useToolbarSearch';
 import { screenParts } from '@/components/admin/tournament/ScreenParts';
 import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import frame from '@/components/admin/kit/AdminKitFrame.module.css';
 import ck from '../ClubKit.module.css';
 import { Callout, ClubRow, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, RowAction, repKit } from '../RepKit';
+import { QuietCount } from '../money/MoneyKit';
+import { useClubBrief } from '../ClubBriefProvider';
 import ConfirmWindow from '../league/registrations/ConfirmWindow';
+import BulkBar from '../league/registrations/BulkBar';
+import { REGS_WORDS } from '@/lib/house-league-money-words';
 import rg from '../league/registrations/Registrations.module.css';
 import { sendCampDecide, sendCampLink, useCampSignups } from './campApi';
 import CampAddWindow from './CampAddWindow';
@@ -77,6 +83,19 @@ export default function CampSignupsScreen() {
   const searchField = useToolbarSearch({ value: query, onChange: q => { setQuery(q); setSelected(new Set()); }, label: L.search });
 
   const camps = useMemo(() => data?.camps ?? [], [data]);
+  // The tab and the sidebar wear the brief's count; when this list finds a different number (a press here, a family signing
+  // up) the brief reads again, once per number, rather than the two places disagreeing (People's rule).
+  const { brief, reload: reloadBrief } = useClubBrief();
+  const briefCount = brief?.counts.campSignups;
+  const synced = useRef<number | null>(null);
+  useEffect(() => {
+    if (!data || briefCount == null) return;
+    const n = campWaitingCount(data.camps, data.rows);
+    if (n === briefCount) { synced.current = null; return; }
+    if (synced.current === n) return;
+    synced.current = n;
+    reloadBrief();
+  }, [data, briefCount, reloadBrief]);
   // One camp: it is the camp (no "All camps" to pick). A camp in the address that is gone reads as All camps.
   const campId = camps.length === 1 ? camps[0].id : camps.some(c => c.id === campParam) ? campParam : ALL;
   const camp = camps.find(c => c.id === campId) ?? null;
@@ -145,15 +164,15 @@ export default function CampSignupsScreen() {
     .map(s => ({ camp: c, session: s, first: nextInLine(data.rows, s.id) })))
     .filter(x => !!x.first);
 
-  // ── The view pill: To review's amber count rides beside whichever view is chosen (Registrations' rule).
+  // ── The view pill names the view; what waits is on the Sign-ups tab and the sidebar (owner 2026-12-21), amber in the list.
   const reviewChip = (n: number) => <span className={frame.count}>{kitCountText(n)}</span>;
   const viewOptions = CAMP_SIGNUP_VIEWS.map(id => ({
     id, label: L.views[id],
-    detail: counts[id] > 0 ? (id === 'review' ? reviewChip(counts[id]) : String(counts[id])) : undefined,
-    pillMark: !searching && counts.review > 0 ? reviewChip(counts.review) : undefined,
+    detail: counts[id] > 0 ? (id === 'review' ? reviewChip(counts[id]) : <QuietCount n={counts[id]} />) : undefined,
   }));
   const selectable = view === 'review' && rows.some(r => acts(r).primary === 'approve');
   const picked = rows.filter(r => selected.has(r.id));
+  const toggle = (id: string) => setSelected(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   const menu = (r: CampAdminRow, items: CampRowAct[]) => items.length === 0 ? null : (
     <CoachToolbarMenu variant="glyph" label={W.record.open(r.child.firstName)} icon={<MoreHorizontal size={18} aria-hidden />}
@@ -195,6 +214,30 @@ export default function CampSignupsScreen() {
   }) : [];
 
   const table = (() => {
+    // To review on a phone takes house league's row — tick · the child · ⋯, the action under — so a club can approve several.
+    if (isPhone && view === 'review') {
+      return (
+        <ClubRowList label={L.title}>
+          {rows.map(r => (
+            <li key={r.id} className={`${repKit.rowItem} ${rg.pRow}`} data-row-list-row data-selected={selected.has(r.id) || undefined}>
+              {acts(r).primary === 'approve' && (
+                <label className={rg.pTick}>
+                  <input type="checkbox" className={screenParts.check22} checked={selected.has(r.id)} aria-label={REGS_WORDS.selectRow(name(r))} onChange={() => toggle(r.id)} />
+                </label>
+              )}
+              <button type="button" className={rg.pMain} aria-haspopup="dialog" onClick={() => setOpened(r)}>
+                <span className={rg.pName}>{name(r)}</span>
+                <span className={rg.pDetail}>{sessionName(r)}</span>
+                <span className={rg.pSub}>{r.signup.name}</span>
+                {rowError?.id === r.id && <span className={rg.rowNote} role="status">{rowError.text}</span>}
+              </button>
+              <span className={rg.pMore}>{menu(r, acts(r).menu)}</span>
+              {acts(r).primary && <span className={rg.pLow}>{primary(r)}</span>}
+            </li>
+          ))}
+        </ClubRowList>
+      );
+    }
     if (isPhone) {
       return (
         <ClubRowList label={L.title}>
@@ -221,7 +264,7 @@ export default function CampSignupsScreen() {
               {selectable && (
                 <th scope="col" className={rg.tickCol}>
                   <label className={rg.tickTap}>
-                    <input type="checkbox" className={screenParts.check22} checked={allOn} aria-label={L.selected(rows.length)}
+                    <input type="checkbox" className={screenParts.check22} checked={allOn} aria-label={REGS_WORDS.selectAll}
                       onChange={() => setSelected(allOn ? new Set() : new Set(rows.filter(r => acts(r).primary === 'approve').map(r => r.id)))} />
                   </label>
                 </th>
@@ -242,7 +285,7 @@ export default function CampSignupsScreen() {
                     {acts(r).primary === 'approve' && (
                       <label className={rg.tickTap}>
                         <input type="checkbox" className={screenParts.check22} checked={selected.has(r.id)} aria-label={name(r)}
-                          onChange={() => setSelected(prev => { const n = new Set(prev); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); return n; })} />
+                          onChange={() => toggle(r.id)} />
                       </label>
                     )}
                   </td>
@@ -272,21 +315,28 @@ export default function CampSignupsScreen() {
   ];
   const sessionOptions = camp ? [{ id: ALL, label: L.allSessions }, ...camp.sessions.map(s => ({ id: s.id, label: s.name }))] : [];
   const addCamp = camp ?? (camps.length === 1 ? camps[0] : null);
+  // The camp picker's amber counts: each camp's sign-ups waiting for review, so work in another camp stays in sight.
+  const toReview = (id: string) => data.rows.filter(r => r.eventId === id && viewOfState(r.state) === 'review').length;
 
   return (
     <div className={`${repKit.page} ${css.screen}`} data-selecting={picked.length > 0 || undefined}>
       <div className={rg.toolbarBox} data-toolbar-fit>
         <div className={`${tb.toolbar} ${rg.toolbarWrap}`}>
+          {/* The camp picks WHICH list (rounded, left, Registrations' division picker); the session narrows it, so it
+              sits after Search (Toolbar Rules, owner 2026-10-17; this screen brought into line 2026-12-21). */}
           {camps.length > 1 && (
-            <SingleSelectDropdown label={L.campLabel} options={campOptions} value={campId} onChange={id => go({ camp: id })} restQuiet restValue={ALL} />
-          )}
-          {camp && camp.sessions.length > 1 && (
-            <SingleSelectDropdown label={L.cols.session} options={sessionOptions} value={sessionId} onChange={id => go({ session: id })} restQuiet restValue={ALL} />
+            <DivisionPicker label={L.campLabel}
+              divisions={campOptions.map(o => ({ id: o.id, name: o.label, waiting: o.id ? toReview(o.id) : 0 }))}
+              value={campId} onChange={id => go({ camp: id })}
+              words={{ waiting: L.campToReview, waitingElsewhere: L.campElsewhere }} />
           )}
           <SingleSelectDropdown lead label={L.viewLabel} options={viewOptions} value={view} onChange={id => go({ view: id })} />
           <span className={tb.toolbarSpacer} aria-hidden />
           <div className={tb.deskFilters}>{searchField.field}</div>
           {searchField.toggle}
+          {camp && camp.sessions.length > 1 && (
+            <SingleSelectDropdown label={L.cols.session} options={sessionOptions} value={sessionId} onChange={id => go({ session: id })} restQuiet restValue={ALL} />
+          )}
           <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} aria-label={L.add} title={L.add} onClick={() => setAdding(true)}>
             <Plus size={14} aria-hidden /><span className={ck.btnWord}>{L.add}</span>
           </button>
@@ -306,16 +356,12 @@ export default function CampSignupsScreen() {
         </div>
       )}
 
-      {picked.length > 0 && (
-        <div className={rg.bulkInline} role="toolbar" aria-label={L.selected(picked.length)}>
-          <b className={rg.bulkCount}>{L.selected(picked.length)}</b>
-          <button type="button" className="btn btn-outline" onClick={() => setAsk({ kind: 'bulk', rows: picked })}>{L.approveMany(picked.length)}</button>
-          <span className={rg.bulkSpacer} aria-hidden />
-          <button type="button" className={rg.bulkClear} onClick={() => setSelected(new Set())}>{L.clear}</button>
-        </div>
-      )}
-
       {rows.length === 0 ? emptyCard : <>{table}{offeredLines}</>}
+
+      {picked.length > 0 && (
+        <BulkBar count={picked.length} isPhone={isPhone} label={L.barAria} onClear={() => setSelected(new Set())}
+          actions={[{ key: 'approve', label: L.approveMany(picked.length), onAct: () => setAsk({ kind: 'bulk', rows: picked }) }]} />
+      )}
 
       {ask && ask.kind === 'bulk' && (
         <ConfirmWindow title={W.confirm.approveMany.title(ask.rows.length)} body={W.confirm.approveMany.body}

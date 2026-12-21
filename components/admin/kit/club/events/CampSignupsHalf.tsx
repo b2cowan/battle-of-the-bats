@@ -6,14 +6,15 @@
  * the facts line ("You approve each child · offers last 3 days · sign up by Fri, Jun 25"). The list itself is Events › Sign-ups.
  * Read by the page (`useCampSignups`), so the camp's Cancel question counts the same families.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { Callout, ClubRow, ClubRowList, ClubSection, RepChip, RowAction } from '../RepKit';
 import { sessionPriceAdmin, sessionWhenLine, sortSessions, type CampFacts } from '@/lib/club-event-camp';
 import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
 import { EVENTS_WORDS as EW } from '@/lib/club-events-words';
-import { CAMP_LIVE, CAMP_SIGNUP_WORDS as W, type CampAdminRow, type CampSignupsRead } from '@/lib/club-camp-signup';
+import { CAMP_LIVE, CAMP_SIGNUP_WORDS as W, campWaitingCount, type CampAdminRow, type CampSignupsRead } from '@/lib/club-camp-signup';
+import { useClubBrief } from '../ClubBriefProvider';
 import { sendSessionCancel } from './campApi';
 import ev from './Events.module.css';
 import css from './CampSignups.module.css';
@@ -35,6 +36,15 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
   const [error, setError] = useState<string | null>(null);
   const camp = read?.camps.find(c => c.id === eventId) ?? null;
   const rows = (read?.rows ?? []).filter(r => r.eventId === eventId);
+  // A press here changes what the sidebar's Events row counts (every camp), so the brief reads again.
+  const { reload: reloadBrief } = useClubBrief();
+  const waitingHere = read && camp ? campWaitingCount([camp], rows) : null;
+  const was = useRef<number | null>(null);
+  useEffect(() => {
+    if (waitingHere == null) return;
+    if (was.current != null && was.current !== waitingHere) reloadBrief();
+    was.current = waitingHere;
+  }, [waitingHere, reloadBrief]);
   const base = `/${slug}/admin/events/sign-ups?camp=${eventId}`;
 
   // No read yet (or camps held): the Sessions card as Session 2 drew it.

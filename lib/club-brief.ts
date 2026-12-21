@@ -10,6 +10,7 @@ import { buildChildProposals } from '@/lib/children-duplicates-read';
 import { opensPeople } from '@/lib/club-people-access';
 import { opensEvents } from '@/lib/club-events-place';
 import { clubHasCamps } from '@/lib/club-events-server';
+import { countCampSignupsWaiting } from '@/lib/club-camp-signup-server';
 import { countStoredPeopleDuplicates } from '@/lib/club-people-server';
 import { tournamentToday } from '@/lib/timezone';
 import { canHouseLeague } from '@/lib/house-league-access';
@@ -69,6 +70,9 @@ import type { AuthContextWithRole } from '@/lib/api-auth';
  * ── A camp or clinic exists (Board Ready Stage 7 Session 3, ruling 1) ──────────────────────────────────────────────────
  *   camps — true when this person opens Events and the club has a camp or clinic (camps held: never). Events' bar grows its
  *            Sign-ups tab exactly then. One head count; a failed read leaves it ABSENT (no tab), the page itself still answers.
+ *   counts.campSignups — camp sign-ups waiting for review (owner 2026-12-21: the Sign-ups tab and the sidebar's Events row,
+ *            in place of the number on the View pill), for whoever opens Events (everyone there may approve). Read only when
+ *            `camps` is true; a failed read leaves it ABSENT (no pill).
  *
  * (Stripe-owned pricing Stage 4, 2026-11-18, retired `feesOwed` — the FieldLogicHQ Stripe-fee invoices a club owed — with the
  * invoices themselves: Stripe takes those fees from the club's own balance.)
@@ -96,7 +100,7 @@ const ACTING_ROLES = {
   assistantCoaches: ['owner', 'admin'],
 } as const satisfies Record<string, readonly OrgRole[]>;
 
-type ClubBriefCounts = Partial<Record<'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'peopleDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews', number>>;
+type ClubBriefCounts = Partial<Record<'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'campSignups' | 'familyDuplicates' | 'familyChildDuplicates' | 'peopleDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews', number>>;
 type ClubBriefDetail = {
   tryoutApplications?: { teams: number; oldest: { teamId: string; programYearId: string } | null };
   /** `holdingPayout`: waiting requests the club's answer is the one thing between a team and its
@@ -282,6 +286,8 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
   if (!countsForToday && opensEvents({ role: ctx.role, capabilities: ctx.capabilities }, org)) {
     reads.push((async () => {
       try { camps = await clubHasCamps(org.id); } catch (e) { console.error('[club-brief] the camps read failed:', e); }
+      if (!camps) return;
+      try { counts.campSignups = await countCampSignupsWaiting(org.id); } catch (e) { console.error('[club-brief] the camp sign-ups count failed:', e); }
     })());
   }
 

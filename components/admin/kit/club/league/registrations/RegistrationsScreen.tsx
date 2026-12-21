@@ -38,7 +38,7 @@ import KitDialog, { DialogCancel, type KitStep } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
 import { Callout, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead } from '../../RepKit';
 import { NotYours } from '../../NotYours';
-import { moneyFetch } from '../../money/MoneyKit';
+import { QuietCount, moneyFetch } from '../../money/MoneyKit';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import DivisionPicker from '@/components/admin/tournament/DivisionPicker';
 import FilterMenu, { FilterLine, pickedLabels } from '@/components/admin/tournament/FilterMenu';
@@ -762,30 +762,28 @@ export default function RegistrationsScreen() {
   // four or more. The five-view switch was also the widest thing on the line (~473px), which pushed Export and Add
   // registration onto a second line on a laptop. Each view keeps its own address (`?tab=`), so Back, a bookmark and a
   // notification's link land on the same view.
-  // THE QUEUE STAYS ON THE FACE: To review's amber count rides beside whichever view is chosen (`pillMark` on every
-  // option), so the number people act on is never hidden behind a closed menu. In the menu To review and Friend requests
+  // THE PILL NAMES THE VIEW: what waits is on the season's Registrations tab and the sidebar (owner 2026-12-21), so no
+  // count rides beside another view's name. While searching, the pill says the chosen view's matches. In the menu To review and Friend requests
   // carry their amber count at the row's end (`detail`), the others the quiet one. A zero is not drawn.
   // Board Ready Stage 1 Part 2 (A13): Friend requests carries its own amber count (the rows still to confirm, in the
   // division picked, as the other counts are). Absent at None or off the plan.
   const friendsWaiting = toConfirmCount(scope ? queue.filter(r => r.asker.divisionId === scope) : queue);
   const reviewChip = (n: number) => <span className={frame.count} aria-label={REGS_WORDS.reviewAria(n)}>{kitCountText(n)}</span>;
-  const queueMark = !searching && counts.review > 0 ? reviewChip(counts.review) : undefined;
   const viewOptions = [
     ...REG_TABS.map(id => ({
       id,
       label: REGS_WORDS.tab[id],
       detail: searching
-        ? <span aria-label={REGS_WORDS.matchesAria(matchCounts[id])}>{matchCounts[id]}</span>
-        : counts[id] > 0 ? (id === 'review' ? reviewChip(counts[id]) : String(counts[id])) : undefined,
+        ? <QuietCount n={matchCounts[id]} label={REGS_WORDS.matchesAria(matchCounts[id])} />
+        : counts[id] > 0 ? (id === 'review' ? reviewChip(counts[id]) : <QuietCount n={counts[id]} />) : undefined,
       pillMark: searching
         ? <span className={css.tabCount} aria-label={REGS_WORDS.matchesAria(matchCounts[id])}>{matchCounts[id]}</span>
-        : queueMark,
+        : undefined,
     })),
     ...(friendsOn ? [{
       id: 'friends',
       label: FRIEND_QUEUE_WORDS.view,
       detail: friendsWaiting > 0 ? <span className={frame.count} aria-label={FRIEND_QUEUE_WORDS.viewAria(friendsWaiting)}>{kitCountText(friendsWaiting)}</span> : undefined,
-      pillMark: searching ? undefined : queueMark,
     }] : []),
   ];
   const viewPill = (
@@ -997,10 +995,6 @@ export default function RegistrationsScreen() {
         </Callout>
       )}
 
-      {picked > 0 && !isPhone && (
-        <BulkBar count={picked} actions={bulkKeys} isPhone={false} showHelp={false} onAct={runBulk} onClear={clearSelection} />
-      )}
-
       {tabRegs.length === 0 ? emptyCard : (
         <>
           <RegistrationsList
@@ -1024,8 +1018,10 @@ export default function RegistrationsScreen() {
         </>
       )}
 
-      {picked > 0 && isPhone && (
-        <BulkBar count={picked} actions={bulkKeys} isPhone showHelp={rights.register && tab !== 'ended'} onAct={runBulk} onClear={clearSelection} />
+      {picked > 0 && (
+        <BulkBar count={picked} isPhone={isPhone} onClear={clearSelection}
+          actions={bulkKeys.map(key => ({ key, label: BULK_WORDS[key], onAct: () => runBulk(key) }))}
+          help={rights.register && tab !== 'ended' ? BULK_WORDS.help : undefined} />
       )}
 
       {/* ── The record ── */}

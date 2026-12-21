@@ -33,7 +33,7 @@ import {
 } from './club-camp-signup';
 import { campsOpen } from './camps-open';
 import { readClubEvent, readEventPagePaths } from './club-events-server';
-import type { ClubEvent } from './club-events';
+import { clockOf, type ClubEvent } from './club-events';
 import { addCalendarDays, formatShortWeekdayDate, orgDayKey, tournamentToday, zonedWallClockToUtc } from './timezone';
 
 type Org = { id: string; name: string; slug: string };
@@ -72,6 +72,26 @@ export async function readCampSessionLive(eventId: string): Promise<Map<string, 
 /** When a session starts: its first day at its start time, in the club's zone (mig 666 `club_camp_session_starts_at`). */
 export const sessionStartsAt = (s: Pick<CampSession, 'days' | 'startTime'>): string =>
   zonedWallClockToUtc([...s.days].sort()[0], s.startTime) ?? `${[...s.days].sort()[0]}T00:00:00Z`;
+
+/**
+ * THE CLUB'S WAITING CAMP SIGN-UPS (the brief's number: the sidebar's Events row and the Sign-ups tab). The unreviewed
+ * rows' session ids, then those sessions' dates; no person's information is read. Counts what `campWaitingCount` counts:
+ * a session that has started or was cancelled takes no decision. Throws on a read error.
+ */
+export async function countCampSignupsWaiting(orgId: string): Promise<number> {
+  if (!campsOpen()) return 0;
+  const rows = await fetchAll<{ session_id: string }>((a, b) => supabaseAdmin.from('club_camp_child_sessions')
+    .select('id, session_id').eq('org_id', orgId).eq('state', 'review').order('id').range(a, b));
+  if (rows.length === 0) return 0;
+  const sessions = await fetchAllIn<{ id: string; days: string[]; start_time: string; cancelled_at: string | null }>(
+    [...new Set(rows.map(r => r.session_id))], (chunk, a, b) => supabaseAdmin.from('club_event_sessions')
+      .select('id, days, start_time, cancelled_at').eq('org_id', orgId).in('id', chunk).order('id').range(a, b));
+  const now = new Date().toISOString();
+  const open = new Set(sessions
+    .filter(s => !s.cancelled_at && now < sessionStartsAt({ days: s.days, startTime: clockOf(s.start_time) ?? s.start_time }))
+    .map(s => s.id));
+  return rows.filter(r => open.has(r.session_id)).length;
+}
 
 const boxOf = (s: CampSession, live: CampSessionLive | undefined, now: string): CampSessionBox => ({
   id: s.id,

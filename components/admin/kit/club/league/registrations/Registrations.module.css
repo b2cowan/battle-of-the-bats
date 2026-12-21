@@ -188,20 +188,35 @@
 .pLow { grid-area: low; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 0 0.5rem 0.65rem 0.25rem; }
 .pRow:not(:has(.pTick)) .pLow { padding-left: 0.25rem; }
 
-/* ── The bulk bar: inline under the toolbar at a desk, docked in place of the phone bar on a phone ── */
-.bulkInline {
+/* ── The bulk bar: a card floating at the foot of the window at a desk, docked in place of the phone bar on a phone
+   (owner 2026-12-21; it replaced a strip above the table that pushed every row down as the first box was ticked).
+   Mounted at the END of a screen: `.bulkRoom` is the space under the list, so its last row scrolls clear of the card. ── */
+.bulkRoom { flex: none; height: 4.5rem; }
+.bulkFloat {
+  position: fixed;
+  z-index: 301;
+  left: var(--admin-rail-w, 0px);
+  right: 0;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px) + var(--install-banner-h, 0px));
+  width: fit-content;
+  max-width: calc(100vw - var(--admin-rail-w, 0px) - 2rem);
+  margin-inline: auto;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.75rem;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem;
   border: 1px solid var(--home-line-strong);
-  border-radius: 8px;
-  background: var(--home-olive-soft);
+  border-radius: 10px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-lg);
+}
+.bulkFloat .bulkClear { margin-left: 0.5rem; }
+/* The sidebar is gone and the phone bar is on screen: centre on the window and stand above the bar. */
+@media (max-width: 900px) {
+  .bulkFloat { left: 0; max-width: calc(100vw - 2rem); bottom: calc(var(--coach-foot-clear, 72px) + 0.6rem + var(--install-banner-h, 0px)); }
 }
 .bulkCount { font-weight: 700; color: var(--text-primary); margin-right: 0.25rem; }
-.bulkSpacer { flex: 1 1 auto; }
 .bulkClear {
   padding: 0;
   border: 0;

@@ -750,6 +750,12 @@
     bottom: calc(var(--bottom-nav-height, 72px) + env(safe-area-inset-bottom, 0px) + var(--admin-strip-h, 0px) + 0.6rem + var(--install-banner-h, 0px));
   }
 }
+/* While ticked rows have their floating card up (BulkBar), the word stands above it, never under it. A one-line card
+   is 52px: it sits 1.25rem up at a desk, and on the bottom bar's clearance at ≤900. */
+:global(body):has([data-bulk-float]) .savePill:not(.savePillInline) { bottom: calc(5rem + env(safe-area-inset-bottom, 0px) + var(--install-banner-h, 0px)); }
+@media (max-width: 900px) {
+  :global(body):has([data-bulk-float]) .savePill:not(.savePillInline) { bottom: calc(var(--coach-foot-clear, 72px) + 4.5rem + var(--install-banner-h, 0px)); }
+}
 /* A long failure sentence wraps on a phone rather than running off the window. */
 @media (max-width: 640px) { .savePill { border-radius: 1.1rem; } .saveStatus { white-space: normal; } }
 /* INSIDE A WINDOW (KitDialog `status`) — the SAME floating pill, frame, red edge and all; only where it

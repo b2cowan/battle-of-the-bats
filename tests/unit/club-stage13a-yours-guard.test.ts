@@ -62,7 +62,7 @@ describe('B2 · the one waiting count', () => {
     assert.match(provider, /'house-league': 'leagueRegistrations',/);
     assert.match(provider, /\| 'leagueRegistrations' \| 'clubPhotos' \| 'clubNews';/);
     // 13i Session B: the rail's place row (one row per place, at every depth) and the phone's doors read one place count.
-    assert.match(provider, /export function briefPlaceCount\(brief: ClubBrief \| null, placeKey: string\): number \{\s*if \(placeKey === 'people'\) return brief\?\.counts\.peopleDuplicates \?\? 0;\s*return isAdminProgramKey\(placeKey\) \? briefProgramCount\(brief, placeKey\) : 0;/);
+    assert.match(provider, /export function briefPlaceCount\(brief: ClubBrief \| null, placeKey: string\): number \{\s*if \(placeKey === 'people'\) return brief\?\.counts\.peopleDuplicates \?\? 0;(?:\s*\/\/[^\n]*)*\s*if \(placeKey === EVENTS_SEGMENT\) return brief\?\.counts\.campSignups \?\? 0;\s*return isAdminProgramKey\(placeKey\) \? briefProgramCount\(brief, placeKey\) : 0;/);
     // Club seats Stage 1: ONE place count, the hook's (`placeCount`: Permits & venues' own N, else `briefPlaceCount`), read by
     // the rail's rows, the phone's doors and the Overview's map alike.
     assert.match(readCode('components/admin/kit/useAdminKitNav.ts'), /const placeCount = \(key: string\): number => \(key === 'permits' \? permitsCount : briefPlaceCount\(club\.brief, key\)\);/);

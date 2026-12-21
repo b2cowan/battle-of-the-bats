@@ -199,6 +199,9 @@
   background: rgba(var(--danger-rgb), 0.11);
   border-color: rgba(var(--danger-rgb), 0.32);
 }
+/* A plain count in a list that also holds a waiting one (a View dropdown: To review · Accepted · Waitlist): the same box,
+   size and weight, so the numbers read as one column and only the waiting one is amber (owner 2026-12-21). */
+.count.countQuiet { color: var(--text-secondary); background: transparent; border-color: transparent; }
 /* The chevron after a count keeps a hair of space from it — the support console's folded heading (its sum pill, then its
    chevron) wears this sheet. No club row carries a chevron since 13i (N3). */
 .count + .chevron { margin-left: 0.25rem; }

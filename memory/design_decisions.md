@@ -7,6 +7,51 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-21 — THE VIEW PILL ONLY NAMES THE VIEW; WHAT WAITS IS ON THE TAB AND THE SIDEBAR (owner: *"yes, move the count to the Sign-ups tab and sidebar"*)
+
+**Decision:** no count rides on the View pill of camp Sign-ups or house-league Registrations. The camp sign-ups waiting
+for review are on the Sign-ups tab and the sidebar's Events row (and the phone's Events row and tab); Registrations
+already had both. The count is what can still be approved: a session that has started or been cancelled is not counted,
+though its unreviewed row still lists under To review. Replaces the 2026-11-18 choice to keep the amber count on the pill.
+**Rationale:** beside another view's name it read as that view's count ("Accepted 1" with 3 accepted), with no gap. A
+separate "1 to review" button (option B) was a new control that took toolbar room on a phone.
+**Applies to:** every View pill that carried another view's waiting count.
+
+### 2026-12-21 — A DROPDOWN'S NUMBERS ARE ONE COLUMN; ONLY THE WAITING ONE IS AMBER (owner: *"go with A"*)
+
+**Decision:** in a list that can hold a waiting count (the View dropdown on camp Sign-ups and house-league
+Registrations), every number wears the same box, size, weight and position; only one waiting on the reader (To review,
+Friend requests) has the amber fill. Plain totals show the exact figure (no "99+"). Not grey circles (option B): they
+make the amber stand out less.
+**Rationale:** a small amber chip beside larger plain text further right read as two different kinds of number.
+**Applies to:** those two dropdowns, and any list that mixes a waiting count with totals (`QuietCount` beside
+`WaitingCount`). A list with only totals keeps the plain style.
+
+### 2026-12-21 — TICKED ROWS GET A FLOATING BAR; SIGN-UPS GETS TICK BOXES ON A PHONE (owner: *"floating card, yes to phone tick boxes"*; drawing https://claude.ai/artifact/2MvqABdaCJvXYsR3DcNK2X). Built 2026-12-21
+
+**Decision:** (1) On a computer the bar for ticked rows is a card floating at the bottom of the window, centred over
+the list, as wide as its contents (count · actions · Clear), with the product's floating shadow. It replaces the strip
+above the table on Events › Sign-ups, house-league Registrations and Friend requests. The list gets room beneath it so
+the last row can be scrolled clear, and the "Saved" notice must not land under it. (2) On a phone, Sign-ups' To review
+view gets tick boxes, the house-league phone row (Approve under the name) and the same docked foot bar. Registrations
+and Friend requests are unchanged on a phone. Tournament Teams' "Select many" is not changed.
+**Rationale:** the strip above the table pushed every row down (76px on Sign-ups, 64px on the others) as the first box
+was ticked, so the next box moved from under the pointer. Reverses the principle "the bulk bar appears above the table".
+**Applies to:** every bar for ticked rows in the club admin. Built as one shared bar (`league/registrations/BulkBar.tsx`),
+mounted at the end of its screen; the notice pill stands above the card while it is up.
+
+### 2026-12-21 — A DROPDOWN PILL IS AS TALL AS THE BUTTONS BESIDE IT ON A COMPUTER; A CAMP IS A SCOPE, A SESSION A FILTER (owner, on screenshots of Events › Sign-ups: *"yes, make both changes"*)
+
+**Decision:** (1) Dropdown pills are the one control height on a computer (34px; 38 in comfortable density), the
+same as buttons and the search box, everywhere the shared pill is used (the club's public site keeps its own 44).
+Replaces ruling 3 of 2026-10-03 for pills only ("filter pills 30 keep theirs"); status chips keep 32. (2) On Events ›
+Sign-ups the camp is the rounded picker on the left (the Division picker Registrations uses, reading "All camps",
+with the amber count of sign-ups to review per camp) and Session is a quiet narrowing after Search. This changes the
+order in the Camps drawing (camp · session · view). (3) "All camps" and "All divisions" carry no amber dot (owner
+2026-12-21, *"remove the amber dot"*): the dot says something is waiting in ANOTHER choice, and All already holds it.
+**Rationale:** 30 and 31px pills beside 34px buttons read as misaligned even when centred. A camp chooses which list
+is read; a session narrows it (the 2026-10-17 toolbar rule).
+**Applies to:** every dropdown pill; `components/admin/kit/club/events/CampSignupsScreen.tsx`.
 
 ### 2026-12-19 — A CLUB'S MONEY SETTINGS LIVE IN ACCOUNTING › SETUP; GST/HST IS ASKED ONCE; "ONLINE PAYMENTS" IS THE ONE NAME, AND "PAYOUTS" NAMES ONLY THE BANK LIST (owner: Club seats Stage 2 asks 1, 2, 3, 6 and 7 as drawn, 2026-12-19; ask 2B-1 "Settings for them (Recommended)" during the Session 2B build)
 **Decision:** (1) **Accounting › Setup** is Accounting's last tab, and **Online payments** (shown once connected) its second-last. Setup is four rows, each opening a record window: *Fiscal year* (the shipped fiscal-year window, its date line on two lines, no dotted join, no Done foot; Budget still opens the same window in place), *Refund policy* (read by anyone who opens Accounting; the pencil is the owner's alone, and the window names the owner when someone else reads it), *GST/HST* (shown while the club has Sponsorships or paid events; the ✓ holds until the number and the day are complete) and *Online payments* (the one card in a window, the non-owner line naming the owner, "Who does what" still folded at its foot). (2) **A club whose plan has no Accounting (League Plus) keeps these rows as a "Money" group on Organization › Settings** (ask 2B-1): the same rows and windows, so no money setting is ever homeless. One module (`lib/money-setup.ts`) names the home, the door and the path every other screen prints ("Accounting › Setup", "Organization › Settings", or a Tournament plan's "Settings & access › Online payments"). A treasurer keeps a Settings tab only where the Money group holds GST/HST for them. (3) **GST/HST is asked once**, in the GST/HST window. Sponsorships' Invoice details reads it as a line ("Registered. Number …, since …" or "Not registered.") with a door to where it is set (or "Set by whoever manages the club's money." for someone who can't open it); Sponsorships no longer writes it. An event's and a camp's price read one line for a registered club, "Your club is registered for HST since …", with the same door. (4) **One name, "Online payments"**, for the card, its buttons ("Turn on online payments"), every path a screen prints, the fee hints, the paused lines, the Tournament plan's Settings & access tab and the API's refusals; **"Payouts" now names only the list of money sent to the bank** (Accounting › Online payments › Payouts, and "Payouts to your bank" on the card). Identifiers, routes and columns keep their names.
