@@ -1,9 +1,9 @@
 # Board Ready · Stage 7: camps and clinics
 
-> **Written 2026-12-17** (owner: "yes, write the build prompt"); **Session 2 built on dev 2026-12-18; Session 3 built on dev 2026-12-19 (`2070443c4`; walk §703 passed 43 of 43, 2026-12-21); Session 4 built on dev 2026-12-21 (walk §708 owed); Session 5 written 2026-12-21.** Session 2 written 2026-12-17 (owner: "i agree with all
+> **Written 2026-12-17** (owner: "yes, write the build prompt"); **Session 2 built on dev 2026-12-18; Session 3 built on dev 2026-12-19 (`2070443c4`; walk §703 passed 43 of 43, 2026-12-21); Session 4 built on dev 2026-12-21, committed `81d291871` after /simplify and /review (walk §708 owed); Session 5 written 2026-12-21.** Session 2 written 2026-12-17 (owner: "i agree with all
 > of your recommendations, get me the build prompt"). Run it in a fresh `/clear` chat:
 > *"Read and follow `docs/projects/active/BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 5."* (after the owner has walked §708
-> and said yes to Session 4's commit, and after People stops filing a teen under their parent's email: see "Before Session 5")
+> (Session 4 is committed, `81d291871`), and after People stops filing a teen under their parent's email: see "Before Session 5")
 > Sessions 4 to 6 are sketched below and written after the one before lands, from what actually shipped
 > (`BOARD_READY_PROMPTS_INDEX.md`).
 > Plan of record: `BOARD_READY_PLAN.md` §5 "Stage 7 — Camps and clinics" (rulings 11 to 18, the Session 1 rulings of
@@ -231,7 +231,7 @@ event (drift); the tax province is the venue's (owed).
 
 ---
 
-## Session 4: money — BUILT on dev 2026-12-21 (still held; walk §708 owed)
+## Session 4: money — BUILT on dev 2026-12-21, committed `81d291871` (still held; walk §708 owed)
 
 Read first: `docs/agents/accounting/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md` and `..._S2_REVIEW.md` (the money and receipt rules
 and what S2 owes), `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S3_REVIEW.md` (A1 to A5, list B), the plan's §5 Stage 7 (C10 to
