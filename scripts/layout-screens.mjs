@@ -1972,7 +1972,9 @@ export const SCREENS = [
     onlyWhereServed: 'Camps are held on every production build (lib/camps-open.ts); there Sign-ups is "not found" by design' },
   { id: 'admin-event-camp-signups',    area: 'families', session: 'repClubOwner', ready: 'text=Spots taken', route: 'app/[orgSlug]/admin/events/[eventId]',
     path: (c) => `/${c.clubSlug}/admin/events/${c.clubCampId ?? 'none-yet'}`,
-    onlyWhereServed: 'Camps are held on every production build (lib/camps-open.ts); there a camp page is "not found" by design' },
+    // The camp's own page answers 200 either way, so Sign-ups (a real 404 while camps are held) is asked for both.
+    servedAt: (c) => `/${c.clubSlug}/admin/events/sign-ups`,
+    onlyWhereServed: 'Camps are held on every production build (lib/camps-open.ts); there a camp has no Sign-ups by design' },
   { id: 'admin-event-whos-coming',     area: 'families', session: 'repClubOwner', ready: 'text=Who’s coming', route: 'app/[orgSlug]/admin/events/[eventId]',
     path: (c) => `/${c.clubSlug}/admin/events/${c.clubEventId ?? 'none-yet'}` },
   { id: 'club-event',                  session: 'anon', needsAdminContext: true, ready: 'a[href*="/sign-up"]', widths: ['320'], route: 'app/[orgSlug]/events/[eventSlug]/page',

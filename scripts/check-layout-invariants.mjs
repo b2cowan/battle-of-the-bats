@@ -1471,7 +1471,13 @@ if (targetWhy) {
   // release until a switch someone else owns is flipped.
   // (With no fixture context a path cannot be built; the pre-run stop below says why.)
   await Promise.all(screens.filter((s) => ctx && s.onlyWhereServed).map(async (s) => {
-    const res = await fetch(new URL(s.path(ctx), base), { signal: AbortSignal.timeout(30_000) }).catch(() => null);
+    // Asked as the screen's own sign-in: signed out, a signed-in page answers with the sign-in page (200), never its 404.
+    // `servedAt` names another address to ask when the screen's own answers 200 either way.
+    const f = SESSION_FILES[s.session];
+    let headers = {};
+    try { if (f && existsSync(f)) headers = { cookie: sessionFor(f).cookies.map((c) => `${c.name}=${c.value}`).join('; ') }; }
+    catch { /* an unreadable session is reported by the signed-in check below */ }
+    const res = await fetch(new URL((s.servedAt ?? s.path)(ctx), base), { headers, signal: AbortSignal.timeout(30_000) }).catch(() => null);
     if (res?.status === 404) notServed.push({ id: s.id, why: s.onlyWhereServed });
   }));
   if (notServed.length) {
