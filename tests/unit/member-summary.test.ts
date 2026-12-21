@@ -7,7 +7,7 @@ import {
   PEOPLE_AUDIT_ACTIONS,
 } from '../../lib/member-audit.ts';
 import {
-  accessSummary, accessShort, overrideChips, consequence, roleGuideCell,
+  accessSummary, accessShort, overrideChips, consequence, roleGuideCell, roleGuideAreas,
 } from '../../components/admin/kit/club/member-summary.ts';
 import { boardOrder, memberFirstName, type KitMember } from '../../components/admin/kit/club/members-types.ts';
 import type { OrgRole } from '../../lib/types.ts';
@@ -95,6 +95,18 @@ describe('the Role Guide (J10-004 / A13) — from the role defaults', () => {
     for (const role of ['admin', 'treasurer', 'staff', 'official', 'league_admin', 'league_registrar', 'coach'] as const) {
       assert.notEqual(roleGuideCell(role, 'families'), '✓', `${role} would read as opening Families by default`);
     }
+  });
+
+  it('sorts one role for the phone list: opens (with any limit), can be turned on, and closed', () => {
+    const rows = [
+      { key: 'league-tournaments' as const }, { key: 'events' as const }, { key: 'accounting' as const },
+      { key: 'settings' as const },
+    ];
+    const volunteer = roleGuideAreas('official', rows);
+    assert.deepEqual(volunteer.opens, [{ key: 'league-tournaments', words: 'scores & gate' }]);
+    assert.deepEqual(volunteer.onRequest.map(r => r.key), ['events']);
+    assert.deepEqual(volunteer.closed.map(r => r.key), ['accounting', 'settings']);
+    assert.deepEqual(roleGuideAreas('admin', rows).opens.map(r => r.words), ['', '', ''], 'full access carries no words');
   });
 });
 

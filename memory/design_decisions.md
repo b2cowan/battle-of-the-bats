@@ -8,6 +8,11 @@ side-clauses of a larger decision, context-specific, or the assistant's own infe
 binding — weight them accordingly, and say so when citing one.
 
 
+### 2026-12-19 — A ROLE TABLE NEVER LOSES ITS ROW NAMES; ON A PHONE IT IS ONE ROLE AT A TIME (owner, on a screenshot: scrolled to the right, "I see checkmarks but don't see what each ties to for a volunteer"; drawing, then "yes to both, build it")
+**Decision:** "What each role can open" drops its two always-ticked columns ("On your plan" and Owner); a sentence above says the owner opens everything and names what only the owner does (never "only the owner opens Settings": an admin does, for sign-in and privacy). The area names are pinned, with the usual sideways hint, wherever it still scrolls. At ≤760px there is no grid: a Role pill (the usual pick-one sheet) and three lists — Opens, If you turn it on, and Doesn't open (folded shut, with its count; the owner-only areas listed there as "owner only").
+**Rationale:** a column that can only ever be ticked takes the room the answers need; a tick with no row name beside it answers nothing.
+**Applies to:** The board / Members (components/admin/kit/club/RoleGuide.tsx); drawing docs/projects/active/ROLE_GUIDE_TABLE_DRAWING.html.
+
 ### 2026-12-19 — A SETTING IS A ROW THAT SHOWS ITS ANSWER AND OPENS A RECORD WINDOW; SETTINGS HOLDS THE CLUB, WITH NOTHING BETWEEN ITS GROUPS; A CLUB'S WEB ADDRESS IS A FACT (owner: "i agree with all of your recommendations", Club seats Stage 2 asks 2, 4, 5, 10, and his own two rulings; built in Session 2A)
 **Decision:** (1) **One way of saving.** Every setting is a row (`ClubRow answer`) with its saved answer in a column of its
 own, one fact per line, the same share of every row so the answers line up; on a phone the row stacks name over answer and

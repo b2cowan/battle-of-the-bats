@@ -140,11 +140,34 @@
 .guideTable td { text-align: center; white-space: nowrap; }
 .guideTable th:first-child,
 .guideTable .guideRowHead { text-align: left; white-space: normal; }
-.guideRowHead { font-weight: 650; color: var(--text-primary); font-size: var(--type-support); min-width: 12rem; }
-.guideYes { color: var(--home-olive); font-weight: 700; }
-.guideNo { color: var(--text-tertiary); }
-.guideWords { color: var(--text-secondary); font-size: var(--type-support); white-space: normal; }
+/* Separate borders: collapsed ones don't paint reliably on a pinned (sticky) cell, and hairlines dropped out under names. */
+table.guideTable { border-collapse: separate; border-spacing: 0; }
+/* The pinned column's edge (the table standard, K-06: an inset shadow, not a border). */
+.guideTable th:first-child { box-shadow: inset -1px 0 var(--home-line-strong); }
+/* A role column keeps a readable width, so a narrow window scrolls under the pinned names instead of crushing words. */
+.guideTable thead th:not(:first-child),
+.guideTable td { min-width: 7.5rem; }
+/* ⚠ Each of these carries `.guideTable`: the kit's `.table th` / `.table td` outrank a single class, which is how the
+   words stayed on one line (and pushed the table past its frame) and the ticks and names lost their ink. */
+.guideTable .guideRowHead { font-weight: 650; color: var(--text-primary); font-size: var(--type-support); min-width: 12rem; border-bottom-color: var(--home-line); }
+.guideTable tr:last-child .guideRowHead { border-bottom: 0; }
+.guideTable td.guideYes { color: var(--home-olive); font-weight: 700; }
+.guideTable td.guideNo { color: var(--text-tertiary); }
+.guideTable td.guideWords { color: var(--text-secondary); font-size: var(--type-support); white-space: normal; }
 .guideNote { margin-top: 0.6rem; }
+/* The phone's one-role list (there is no grid at phone width). */
+.guideGroup {
+  margin: 0.9rem 0 0.4rem;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: var(--type-support);
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text-tertiary);
+}
+.guideList { list-style: none; margin: 0; padding: 0; }
+.guideLimit { flex: 0 1 auto; max-width: 45%; text-align: right; font-size: var(--type-support); color: var(--text-secondary); }
+.guideClosed { font-size: var(--type-body); color: var(--text-tertiary); }
 /* Board Ready two-step, Part 4: a required seat not set up, in the phone row and coaching-staff line (the table uses the
    kit's amber chip; a chip inside a sentence would break the line). Ask E: past the deadline stays amber. */
 .twoStepWaiting { color: var(--warning); font-weight: 650; }

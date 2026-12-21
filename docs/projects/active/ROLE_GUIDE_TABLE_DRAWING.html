@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What each role can open — drawing</title>
+<meta name="claude:search" content="A drawing of the role permissions table on a club's board page, at true size. Switch between today and the proposed layout on a computer, a narrow window and a phone, pick a role, and read the two questions to answer.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap" rel="stylesheet">
+<style>
+:root{--page:#E9EBEE;--panel:#fff;--pink:#1B1F27;--psoft:#4C5362;--pline:#CDD1D9;--accent:#2F55C8}
+@media (prefers-color-scheme:dark){:root{--page:#14161B;--panel:#1D2027;--pink:#E8EAF0;--psoft:#A9B0BF;--pline:#343945;--accent:#93ABFF}}
+:root[data-theme="dark"]{--page:#14161B;--panel:#1D2027;--pink:#E8EAF0;--psoft:#A9B0BF;--pline:#343945;--accent:#93ABFF}
+:root[data-theme="light"]{--page:#E9EBEE;--panel:#fff;--pink:#1B1F27;--psoft:#4C5362;--pline:#CDD1D9;--accent:#2F55C8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--pink);font:14px/1.5 Inter,system-ui,sans-serif}
+.tabs{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--pline);display:flex;gap:4px;padding:0 16px;overflow-x:auto}
+.tabs button{font:600 14px Inter,system-ui,sans-serif;color:var(--psoft);background:none;border:0;border-bottom:3px solid transparent;padding:13px 12px 10px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--pink);border-bottom-color:var(--accent)}
+main{padding:16px}
+.intro{max-width:80ch;margin:0 0 12px;color:var(--psoft)}
+.viewrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:600;color:var(--psoft)}
+.scroll{overflow-x:auto;padding-bottom:6px}
+.chrome{font:600 11px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--psoft);margin:0 0 6px}
+
+/* ── product specimen: the warm club screen, the product's own values ── */
+.spec{--paper:#F8F4ED;--card:#fff;--ink:#241E15;--soft:#4A4235;--dim:#615A54;--line:rgba(70,55,30,.12);--strong:rgba(70,55,30,.20);--olive:#57651E;--olivesoft:rgba(87,101,30,.10);
+  background:var(--paper);color:var(--soft);border:1px solid var(--pline);border-radius:8px;overflow:hidden}
+.desk{width:1250px}
+.narrow{width:900px}
+.phone{width:390px}
+.ph-head{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-bottom:1px solid var(--line);padding:0 24px;height:52px;font-weight:700;font-size:16px;color:var(--ink)}
+.ph-tabs{display:flex;gap:30px;background:var(--card);border-bottom:1px solid var(--line);padding:0 56px;white-space:nowrap;overflow:hidden}
+.ph-tabs span{padding:11px 0 9px;font-weight:500;color:var(--dim);border-bottom:2px solid transparent}
+.ph-tabs span.on{color:var(--ink);font-weight:600;border-bottom-color:var(--olive)}
+.body{padding:16px 25px 24px}
+.phone .body{padding:14px 14px 22px}
+.phone .ph-head{padding:0 14px}
+.phone .ph-tabs{padding:0 14px;gap:22px}
+.above{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;margin:0 0 28px}
+.above b{color:var(--ink);font-weight:650}
+.above small{display:block;font-size:12px;color:var(--dim)}
+h2{margin:0 0 9.6px;font-size:16px;font-weight:700;color:var(--ink)}
+.lede{margin:0 0 12px;font-size:12px;line-height:1.45;color:var(--dim);max-width:64ch}
+.frame{border:1px solid var(--line);border-radius:8px;background:var(--card);overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th,td{text-align:center;white-space:nowrap;vertical-align:middle}
+thead th{font-size:12px;font-weight:650;color:var(--dim);padding:9.6px 14.4px;border-bottom:1px solid var(--strong)}
+tbody th,td{padding:10.4px 14.4px;border-bottom:1px solid var(--line)}
+tbody tr:last-child>*{border-bottom:0}
+thead th:first-child,tbody th{text-align:left;white-space:normal}
+tbody th{font-weight:650;color:var(--ink);font-size:12px;min-width:12rem}
+.yes{color:var(--olive);font-weight:700}
+.no{color:var(--dim)}
+.words{font-size:12px;white-space:normal}
+/* today the product keeps these words on one line, which is what pushes the table past its frame */
+.old td{white-space:nowrap}
+.pin thead th:first-child,.pin tbody th{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:inset -1px 0 var(--strong)}
+.new th:first-child{width:220px}
+.new thead th:not(:first-child),.new td{min-width:7.5rem}
+.hint{display:inline-flex;align-items:center;gap:5px;margin:0 0 7px;padding:3px 9px;border:1px solid var(--strong);border-radius:999px;font-size:11px;font-weight:650;color:var(--olive)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* phone */
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;margin:0 6px 14px 0;border-radius:999px;border:1px solid rgba(87,101,30,.4);background:rgba(87,101,30,.08);font:12px Inter,system-ui,sans-serif;color:var(--soft);cursor:pointer}
+.pill .l{color:var(--olive)}.pill b{font-weight:600;color:var(--ink)}
+.screen{position:relative}
+.scrim{position:absolute;inset:0;background:rgba(36,30,21,.34);display:flex;align-items:flex-end}
+.sheet{width:100%;background:var(--card);border-radius:14px 14px 0 0;padding:14px 10px 12px}
+.sheet .t{margin:0 0 4px;padding:0 10px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
+.sheet button{display:flex;align-items:center;position:relative;width:100%;min-height:44px;padding:0 10px 0 24px;border:0;background:none;text-align:left;font:14px Inter,system-ui,sans-serif;color:var(--soft);cursor:pointer}
+.sheet button[aria-pressed="true"]{font-weight:600;color:var(--ink)}
+.sheet button[aria-pressed="true"]::before{content:"";position:absolute;left:9px;width:6px;height:6px;border-radius:50%;background:var(--olive)}
+.ghead{margin:0 0 6px;font-size:12px;font-weight:650;color:var(--dim)}
+.list{border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;margin:0 0 14px}
+.row{display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .n{flex:1;min-width:0;font-weight:650;color:var(--ink)}
+.row .v{font-size:12px;color:var(--soft);text-align:right;max-width:45%}
+details.fold{border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+details.fold summary{list-style:none;display:flex;align-items:center;min-height:52px;padding:7px 14px;font-weight:650;color:var(--ink);cursor:pointer}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::after{content:"›";margin-left:auto;font-size:20px;color:var(--dim);transition:transform .2s}
+details.fold[open] summary::after{transform:rotate(90deg)}
+details.fold .row{border-top:1px solid var(--line)}
+details.fold .row .n{font-weight:500;color:var(--dim)}
+
+/* the product's one view switch: a white rounded track, the chosen view soft olive */
+.switch{display:inline-flex;background:#fff;border:1px solid rgba(70,55,30,.2);border-radius:999px;padding:2px}
+.switch button{font:600 13px Inter,system-ui,sans-serif;color:#615A54;background:none;border:0;border-radius:999px;padding:5px 14px;cursor:pointer}
+.switch button[aria-pressed="true"]{background:rgba(87,101,30,.14);color:#57651E}
+
+.mk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:0;background:#2F55C8;color:#fff;font:700 11px Inter,system-ui,sans-serif;cursor:pointer;vertical-align:middle;margin-left:6px;padding:0;flex:none}
+.notes{margin:14px 0 0;max-width:80ch;background:var(--panel);border:1px solid var(--pline);border-radius:8px;padding:12px 16px}
+.notes p{margin:0 0 8px}.notes p:last-child{margin:0}
+.side{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.side .notes{margin-top:22px;flex:1;min-width:280px;max-width:52ch}
+dialog{border:1px solid var(--pline);border-radius:10px;background:var(--panel);color:var(--pink);padding:18px 20px;max-width:min(440px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h3{margin:0 0 8px;font-size:15px}
+dialog button{font:600 13px Inter,system-ui,sans-serif;margin-top:12px;padding:8px 16px;border-radius:6px;border:1px solid var(--pline);background:none;color:var(--pink);cursor:pointer}
+.ask{background:var(--panel);border:1px solid var(--pline);border-radius:8px;padding:14px 16px;margin:0 0 12px;max-width:80ch}
+.ask h3{margin:0 0 6px;font-size:15px}
+.ask p{margin:0 0 6px}
+.ask label{display:block;padding:5px 0;cursor:pointer}
+.copy{font:600 14px Inter,system-ui,sans-serif;padding:10px 18px;border-radius:6px;border:0;background:var(--accent);color:var(--page);cursor:pointer}
+#out{display:block;width:100%;max-width:80ch;margin-top:10px;min-height:70px;font:13px/1.4 Inter,system-ui,sans-serif;background:var(--panel);color:var(--pink);border:1px solid var(--pline);border-radius:6px;padding:8px}
+</style>
+</head>
+<body>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="desk" aria-selected="true">1 · Computer</button>
+  <button role="tab" data-tab="narrow" aria-selected="false">2 · Narrow window</button>
+  <button role="tab" data-tab="phone" aria-selected="false">3 · Phone</button>
+  <button role="tab" data-tab="asks" aria-selected="false">4 · Two asks</button>
+</nav>
+<main>
+  <div class="viewrow" id="viewrow">View
+    <span class="switch"><button data-view="new" aria-pressed="true">Proposed</button><button data-view="old" aria-pressed="false">Today</button></span>
+  </div>
+
+  <section id="desk">
+    <p class="intro">True size at the width in your screenshot (keep browser zoom at 100%). The blue numbers explain each change.</p>
+    <div class="chrome">Club · computer</div>
+    <div class="scroll"><div class="spec desk">
+      <div class="ph-head">Organization</div>
+      <div class="ph-tabs"><span class="on">The board</span><span>Settings</span><span>PDF settings</span><span>Audit log</span></div>
+      <div class="body">
+        <div class="above"><b>Coaching staff · 9</b><small>Coaches are added and removed on each team’s staff page.</small></div>
+        <h2>What each role can open</h2>
+        <div data-new>
+          <p class="lede">The owner can open everything. Only the owner can change the club’s details and rules or delete the club, and only the owner opens the Audit log and, by default, Plan &amp; billing.<button class="mk" data-note="1">1</button></p>
+          <div class="frame" data-table="new"></div>
+        </div>
+        <div data-old hidden><div class="frame" data-table="old"></div></div>
+      </div>
+    </div></div>
+    <div class="notes" data-new>
+      <p><button class="mk" data-note="1">1</button> The Owner column becomes this sentence.</p>
+      <p><button class="mk" data-note="2">2</button> “On Kestrel Bay Softball Association’s plan” is removed.</p>
+      <p><button class="mk" data-note="3">3</button> Area names stay put when the table has to scroll (tab 2).</p>
+      <p>All seven other roles now fit, with no sideways scrolling. The answers in the cells are unchanged.</p>
+    </div>
+  </section>
+
+  <section id="narrow" hidden>
+    <p class="intro">A small laptop or a tablet on its side. Scroll the table to the right: the area names stay. Switch to Today and do the same. At 760 wide and under, the phone layout (tab 3) takes over.</p>
+    <div class="chrome">Club · narrow window</div>
+    <div class="scroll"><div class="spec narrow">
+      <div class="body">
+        <h2>What each role can open</h2>
+        <p class="hint" id="hint">↔ Scroll sideways for the other roles</p>
+        <div data-new>
+          <p class="lede">The owner can open everything. Only the owner can change the club’s details and rules or delete the club, and only the owner opens the Audit log and, by default, Plan &amp; billing.</p>
+          <div class="frame" data-table="new"></div>
+        </div>
+        <div data-old hidden><div class="frame" data-table="old"></div></div>
+      </div>
+    </div></div>
+    <div class="notes" data-new><p><button class="mk" data-note="3">3</button> The area names are pinned on the left.</p><p>The small “scroll sideways” line is the product’s usual hint. It shows only while the table is wider than its frame, and goes once you scroll.</p></div>
+  </section>
+
+  <section id="phone" hidden>
+    <p class="intro">On a phone there is no grid. Tap the Role pill in the drawing to try each one. The page’s top bar is only sketched; it does not change.</p>
+    <div class="side">
+      <div>
+        <div class="chrome">Club · phone, 390 wide</div>
+        <div class="spec phone screen">
+          <div class="ph-head">Organization</div>
+          <div class="ph-tabs"><span class="on">The board</span><span>Settings</span><span>PDF settings</span><span>Audit log</span></div>
+          <div class="body">
+            <h2>What each role can open</h2>
+            <div data-new>
+              <p class="lede">The owner can open everything. Only the owner can change the club’s details and rules or delete the club, and only the owner opens the Audit log and, by default, Plan &amp; billing.</p>
+              <button class="pill" id="pill" type="button" aria-haspopup="dialog"><span class="l">Role</span><b></b><span aria-hidden="true">⌄</span></button><button class="mk" data-note="4" type="button">4</button>
+              <div id="groups"></div>
+            </div>
+            <div data-old hidden><div class="frame" data-table="old"></div></div>
+          </div>
+        <div class="scrim" id="tapScrim" hidden><div class="sheet" role="dialog" aria-label="Role"></div></div>
+        </div>
+      </div>
+      <div data-new>
+        <div class="chrome">The role list, open</div>
+        <div class="spec phone" style="height:560px;display:flex"><div class="scrim" style="position:static;width:100%"><div class="sheet" role="dialog" aria-label="Role"></div></div></div>
+      </div>
+      <div class="notes" data-new>
+        <p><button class="mk" data-note="4">4</button> Pick a role, then read its areas.</p>
+        <p><button class="mk" data-note="5">5</button> Three answers: opens, can be turned on, does not open.</p>
+        <p>What you give up on a phone is comparing two roles side by side. You switch between them instead.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="asks" hidden>
+    <div class="ask">
+      <h3>A · Should the Owner become a sentence above the table?</h3>
+      <p>Its column is a tick on every row. Without it, the Settings row and the Plan &amp; billing row would be all dashes, so both move into the same sentence.</p>
+      <label><input type="radio" name="A" value="Yes, a sentence (recommended)"> Yes, a sentence (recommended)</label>
+      <label><input type="radio" name="A" value="No, keep the Owner column and those two rows"> No, keep the Owner column and those two rows</label>
+    </div>
+    <div class="ask">
+      <h3>B · On a phone, is “Doesn’t open” folded shut?</h3>
+      <p>Folded, the screen answers “what can they do?” first, and the count still says how much is closed to them.</p>
+      <label><input type="radio" name="B" value="Folded (recommended)"> Folded (recommended)</label>
+      <label><input type="radio" name="B" value="Always showing"> Always showing</label>
+    </div>
+    <button class="copy" id="copy">Copy summary</button>
+    <textarea id="out" hidden readonly aria-label="Summary"></textarea>
+  </section>
+</main>
+
+<dialog id="dlg"><h3></h3><div></div><form method="dialog"><button>Close</button></form></dialog>
+
+<script>
+// Cells computed from the product's role rules (club plan with house league), owner first.
+const ROLES=['Owner','Admin','Treasurer','Staff','League admin','League registrar','Volunteer','Coach'];
+const ON='if you turn it on';
+const AREAS=[
+ ['Rep teams (teams, tryouts, coaches, allocations)',['✓','✓','team names only','—','—','—','—','their team, in the portal']],
+ ['Accounting',['✓','✓','✓','—','—','—','—','their team’s money']],
+ ['Sponsorships',['✓','✓','✓',ON,ON,ON,ON,'—']],
+ ['Public site',['✓','✓','—','—','—','—','—','—']],
+ ['House league · Tournaments',['✓','✓','—','game day','the house league','registrations','scores & gate','—']],
+ ['Events',['✓','✓',ON,ON,'✓','✓',ON,'—']],
+ ['Families (household records)',['✓',ON,ON,'—',ON,ON,'—','—']],
+ ['People',['✓','✓',ON,ON,'✓','✓',ON,'—']],
+ ['The board',['✓','✓','view','—','view','—','—','—']],
+ ['Settings (the club’s details, rules and delete)',['✓','—','—','—','—','—','—','—'],'owner'],
+ ['Sign-in and privacy',['✓','✓','—','—','—','—','—','—']],
+ ['Plan & billing (default access) and Audit log',['✓','—','—','—','—','—','—','—'],'owner']
+];
+const cls=c=>c==='✓'?'yes':c==='—'?'no':'words';
+function table(kind){
+  const old=kind==='old';
+  const heads=old?['On Kestrel Bay Softball Association’s plan',...ROLES]:ROLES.slice(1);
+  const rows=AREAS.filter(a=>old||a[2]!=='owner').map(a=>{
+    const cells=old?['✓',...a[1]]:a[1].slice(1);
+    return `<tr><th scope="row">${a[0]}</th>${cells.map((c,i)=>`<td class="${old&&i===0?'':cls(c)}">${c}</td>`).join('')}</tr>`;
+  }).join('');
+  return `<table class="${old?'old':'new pin'}"><thead><tr><th scope="col">${old?'<span class="sr">Area</span>':'<span class="sr">Area</span><button class="mk" data-note="3" style="margin:0">3</button>'}</th>${heads.map(h=>`<th scope="col">${h}${h==='Admin'&&!old?'<button class="mk" data-note="2">2</button>':''}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+document.querySelectorAll('[data-table]').forEach(f=>f.innerHTML=table(f.dataset.table));
+
+let role=ROLES.indexOf('Volunteer');
+const scrim=document.getElementById('tapScrim');
+function phone(){
+  const i=role, list=AREAS;
+  document.querySelector('#pill b').textContent=ROLES[i];
+  document.querySelectorAll('.sheet').forEach(s=>s.innerHTML='<p class="t">Role</p>'+ROLES.slice(1).map((r,n)=>`<button type="button" data-role="${n+1}" aria-pressed="${n+1===i}">${r}</button>`).join(''));
+  const opens=list.filter(a=>a[1][i]!=='—'&&a[1][i]!==ON), on=list.filter(a=>a[1][i]===ON), no=list.filter(a=>a[1][i]==='—');
+  const row=(a,v)=>`<div class="row"><span class="n">${a[0]}</span>${v?`<span class="v">${v}</span>`:''}</div>`;
+  let h='';
+  if(opens.length)h+=`<p class="ghead">Opens<button class="mk" data-note="5">5</button></p><div class="list">${opens.map(a=>row(a,a[1][i]==='✓'?'':a[1][i])).join('')}</div>`;
+  if(on.length)h+=`<p class="ghead">If you turn it on</p><div class="list">${on.map(a=>row(a)).join('')}</div>`;
+  if(no.length)h+=`<details class="fold"><summary>Doesn’t open · ${no.length}</summary>${no.map(a=>row(a,a[2]==='owner'?'owner only':'')).join('')}</details>`;
+  document.getElementById('groups').innerHTML=h;
+}
+document.getElementById('pill').addEventListener('click',()=>scrim.hidden=false);
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-role]');
+  if(r){role=+r.dataset.role;scrim.hidden=true;phone();return}
+  if(e.target===scrim)scrim.hidden=true;
+});
+phone();
+
+const NOTES={
+ 1:['The Owner column is gone','Today every cell in it is a tick, so it takes width to say one thing. The sentence says it once. It also covers what only the owner can do, which would otherwise be two rows of dashes.'],
+ 2:['The plan column is gone','The table only lists areas your plan includes, so “On Kestrel Bay Softball Association’s plan” was a tick on every row, every time. It was also the widest column.'],
+ 3:['Area names stay put','When the window is too narrow for every role, the roles scroll and the area names stay on the left, so a tick always has a name beside it.'],
+ 4:['Role pill on a phone','The product’s usual pick-one pill, as Team, Year and View are. On a phone it raises the sheet from the bottom.'],
+ 5:['Three answers','“Opens” includes partial access, with the limit written on the right (game day, view, team names only). The other two groups need no words beside them.']
+};
+const dlg=document.getElementById('dlg');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.mk');if(!b)return;e.preventDefault();
+  const [t,d]=NOTES[b.dataset.note];dlg.querySelector('h3').textContent=t;dlg.querySelector('div').textContent=d;dlg.showModal();
+});
+
+const hint=document.getElementById('hint');
+function reset(){hint.hidden=false;document.querySelectorAll('#narrow .frame').forEach(f=>f.scrollLeft=0)}
+document.querySelectorAll('#narrow .frame').forEach(f=>f.addEventListener('scroll',()=>{if(f.scrollLeft>8)hint.hidden=true}));
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==b.dataset.tab);
+  document.getElementById('viewrow').hidden=b.dataset.tab==='asks';
+  if(b.dataset.tab==='narrow')reset();
+  window.scrollTo(0,0);
+}));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+  const v=b.dataset.view;
+  document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('[data-new]').forEach(x=>x.hidden=v!=='new');
+  document.querySelectorAll('[data-old]').forEach(x=>x.hidden=v!=='old');
+  reset();
+}));
+document.getElementById('copy').addEventListener('click',async()=>{
+  const pick=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'not answered';
+  const text=`Role table drawing\nA · Owner as a sentence: ${pick('A')}\nB · Phone “Doesn’t open”: ${pick('B')}`;
+  const out=document.getElementById('out');out.value=text;out.hidden=false;
+  try{await navigator.clipboard.writeText(text)}catch(e){out.select()}
+});
+</script>
+</body>
+</html>

@@ -144,6 +144,26 @@ export type RoleGuideRow =
 
 const has = (role: OrgRole, cap: Capability) => ROLE_DEFAULTS[role]?.has(cap) === true;
 
+/** The cell for a program a role doesn't hold but can be given. */
+const ON_REQUEST = 'if you turn it on';
+
+/**
+ * One role's column of the Role Guide, sorted for the phone's list (role guide on a phone, 2026-12-19): what the role
+ * opens (`words` is the limit on a partial answer, "" for full access), what can be turned on for it, and the rest.
+ */
+export function roleGuideAreas<T extends { key: RoleGuideRow }>(role: OrgRole | 'coach', rows: readonly T[]) {
+  const opens: (T & { words: string })[] = [];
+  const onRequest: T[] = [];
+  const closed: T[] = [];
+  for (const row of rows) {
+    const cell = roleGuideCell(role, row.key);
+    if (cell === '—') closed.push(row);
+    else if (cell === ON_REQUEST) onRequest.push(row);
+    else opens.push({ ...row, words: cell === '✓' ? '' : cell });
+  }
+  return { opens, onRequest, closed };
+}
+
 /**
  * One cell of "What each role can open" (specimen 5): "✓", "—", or the few words the drawing
  * gives a partial answer ("team names only", "game day", "if you turn it on", "view"). Derived from
@@ -173,17 +193,17 @@ export function roleGuideCell(role: OrgRole | 'coach', row: RoleGuideRow): strin
       return '—';
     case 'families':
       // Off for every role by default (Families plan §5.3); the board roles can be given it.
-      return role === 'staff' || role === 'official' ? '—' : 'if you turn it on';
+      return role === 'staff' || role === 'official' ? '—' : ON_REQUEST;
     case 'sponsorships':
       // Board Ready Stage 6 (round 2 tab 3): owner, admin and treasurer "yes", the others "if you turn it on".
-      return has(role, 'module_sponsorships') ? '✓' : 'if you turn it on';
+      return has(role, 'module_sponsorships') ? '✓' : ON_REQUEST;
     case 'events':
       // Board Ready Stage 5 (round 1 ask 1, Part 1 ask 11): owner, admin, league admin and registrar "yes", the others
       // "if you turn it on".
-      return has(role, 'module_events') ? '✓' : 'if you turn it on';
+      return has(role, 'module_events') ? '✓' : ON_REQUEST;
     case 'people':
       // Board Ready Stage 3, ruling 2: owner, admin, league admin and registrar "yes", the others "if you turn it on".
-      return has(role, 'module_people') ? '✓' : 'if you turn it on';
+      return has(role, 'module_people') ? '✓' : ON_REQUEST;
     case 'members':
       if (has(role, 'manage_members')) return '✓';
       return has(role, 'module_members') ? 'view' : '—';
