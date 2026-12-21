@@ -268,7 +268,7 @@ describe('§228 walk rulings, 2026-09-24 — the Season figures (F5), the emerge
   });
   it('the emergency contact\'s name and number are two rows; only the number calls', () => {
     assert.match(page, /<RecordRow label="Emergency contact" value=\{player\.emergencyContactName\} kept=\{!pii\} \/>/);
-    assert.match(page, /<RecordRow label="Emergency phone" value=\{player\.emergencyContactPhone\}/);
+    assert.match(page, /<RecordRow label="Emergency phone" value=\{displayPhone\(player\.emergencyContactPhone\)\}/);
     assert.doesNotMatch(page, /\[player\.emergencyContactName, player\.emergencyContactPhone\]/);
   });
   it('Upload sits in the Documents section head, as the pencils do', () => {

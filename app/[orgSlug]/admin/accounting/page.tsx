@@ -54,7 +54,7 @@ import MoneySummaryBand from '@/components/coaches/MoneySummaryBand';
 import PageNotice, { useNotice } from '@/components/admin/kit/club/PageNotice';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import {
-  ClubRow, ClubRowList, ClubSection, LoadFailed, RepChip, repKit, useDeferredLoad, useLatestRead, type ChipTone,
+  ClubRow, ClubRowList, ClubSection, LoadFailed, openRowLink, RepChip, repKit, useDeferredLoad, useLatestRead, type ChipTone,
 } from '@/components/admin/kit/club/RepKit';
 import { WaitingCount, money, moneyFetch, moneyKit } from '@/components/admin/kit/club/money/MoneyKit';
 import AddLedgerWindow from '@/components/admin/kit/club/money/AddLedgerWindow';
@@ -348,7 +348,7 @@ export default function AccountingOverviewPage() {
                 <tr><td className={repKit.dim}>Paid to teams on request</td><td className={repKit.num}>{a.paidToTeamsOnRequestPlanned > 0.005 ? money(a.paidToTeamsOnRequestPlanned) : ''}</td><td className={repKit.num}>{money(a.paidToTeamsOnRequest)}</td></tr>
                 {/* 13e B1 (drawing tab 4 note 5): the word is the door — Budget vs. Actual with the Off-plan window open, its rows
                     each opening that line's Actual window. The same year: the Year pill is one choice across the tabs. */}
-                {a.offPlan > 0.005 && <tr><td className={repKit.dim}><Link href={`${base}/budget-vs-actual?open=off-plan`} className={repKit.nameLink}>Off-plan <ChevronRight size={13} aria-hidden /></Link></td><td className={repKit.num} /><td className={repKit.num}>{money(a.offPlan)}</td></tr>}
+                {a.offPlan > 0.005 && <tr className={repKit.rowOpens} onClick={openRowLink}><td className={repKit.dim}><Link href={`${base}/budget-vs-actual?open=off-plan`} className={repKit.nameLink}>Off-plan <ChevronRight size={13} aria-hidden /></Link></td><td className={repKit.num} /><td className={repKit.num}>{money(a.offPlan)}</td></tr>}
                 <tr className={moneyKit.closeRow}>
                   <td>{netForYearWord(summary.year.name)}</td>
                   <td className={`${repKit.num}${a.net.planned < -0.005 ? ` ${cr.negative}` : ''}`}>{fmtSigned(a.net.planned)}</td>

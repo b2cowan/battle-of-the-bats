@@ -38,6 +38,7 @@ import type { SponsorPageView, SponsorBusinessPrefill } from '@/lib/sponsor-deal
 import { DUES_PAYMENT_METHOD_LABEL } from '@/lib/types';
 import type { OwingAgain, OwingRow } from '@/lib/club-sponsor-invoice';
 import css from './SponsorDeal.module.css';
+import PhoneInput from '@/components/shared/PhoneInput';
 
 const P = DEAL_WORDS.page;
 const C = DEAL_WORDS.card;
@@ -259,12 +260,17 @@ function SponsorForm({ view, onView, province, setProvince, total, taxRow }: {
   const field = (k: BusinessField, label: string, opts: { required?: boolean; hint?: string; type?: string; autoComplete?: string } = {}) => {
     const id = `biz-${k}`;
     const err = errors[`business.${k}`];
+    const box = {
+      id, value: biz[k], className: `${formKit.input}${err ? ` ${formKit.inputError}` : ''}`,
+      autoComplete: opts.autoComplete, 'aria-invalid': !!err,
+      'aria-describedby': [opts.hint ? `${id}-hint` : null, err ? `${id}-err` : null].filter(Boolean).join(' ') || undefined,
+    };
     return (
       <div className={formKit.field} {...errorAttrs(err, L.fieldName[k], id)}>
         <label className={formKit.label} htmlFor={id}>{label}{opts.required && <> <span className={formKit.required}>*</span></>}</label>
-        <input id={id} className={`${formKit.input}${err ? ` ${formKit.inputError}` : ''}`} type={opts.type ?? 'text'} value={biz[k]}
-          autoComplete={opts.autoComplete} aria-invalid={!!err} aria-describedby={[opts.hint ? `${id}-hint` : null, err ? `${id}-err` : null].filter(Boolean).join(' ') || undefined}
-          onChange={e => setField(k, e.target.value)} />
+        {opts.type === 'tel'
+          ? <PhoneInput {...box} onChange={v => setField(k, v)} />
+          : <input {...box} type={opts.type ?? 'text'} onChange={e => setField(k, e.target.value)} />}
         {opts.hint && <p id={`${id}-hint`} className={formKit.hint}>{opts.hint}</p>}
         {err && <p id={`${id}-err`} className={formKit.errorMsg}>{err}</p>}
       </div>

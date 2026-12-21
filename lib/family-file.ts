@@ -15,6 +15,7 @@ import { formatStoredDate } from './timezone';
 import { fmt } from './coach-money-summary';
 import { CREDIT_TYPE_LABELS } from './dues-credits';
 import { DUES_PAYMENT_METHOD_LABEL, type DuesCreditType, type DuesPaymentMethod } from './types';
+import { displayPhone } from './phone-format';
 
 export const FAMILY_FILE_SECTIONS = [
   { id: 'contact', title: 'Guardian and contact',
@@ -152,7 +153,7 @@ export function familyFileLines(file: FamilyFile): { id: FamilyFileSectionId; ti
   const s = file.sections;
   const none = (lines: FamilyFileLine[]) => (lines.length ? lines : [top(FAMILY_FILE_WORDS.none)]);
   const contact = [
-    `${s.contact.name}${s.contact.phone ? ` · ${s.contact.phone}` : ' · no phone on file'}`,
+    `${s.contact.name}${s.contact.phone ? ` · ${displayPhone(s.contact.phone)}` : ' · no phone on file'}`,
     ...s.contact.addresses.map(a => `${a.email} (${a.current ? 'current' : 'former'}) · seen ${day(a.firstSeen)} to ${day(a.lastSeen)}`),
     s.contact.clubEmail === 'on' ? 'Club email: on' : 'Club email: opted out',
     ...s.contact.optOuts.map(o => `Opted out under ${o.email}, ${day(o.at)} (recorded from ${o.how.replace(/_/g, ' ')})`),
@@ -163,7 +164,7 @@ export function familyFileLines(file: FamilyFile): { id: FamilyFileSectionId; ti
     ...c.registrations.flatMap(r => [
       under(`${r.where} · ${r.season} · ${r.status}${r.since ? ` · since ${day(r.since)}` : ''}`),
       ...(r.medicalNotes ? [deeper(`Medical notes: ${r.medicalNotes}`)] : []),
-      ...(r.emergencyContact ? [deeper(`Emergency contact: ${r.emergencyContact}`)] : []),
+      ...(r.emergencyContact ? [deeper(`Emergency contact: ${r.emergencyContact.split(' · ').map(displayPhone).join(' · ')}`)] : []),
       ...notesLines(r.notes).map(deeper),
     ]),
   ]);

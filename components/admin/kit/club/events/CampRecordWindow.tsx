@@ -22,6 +22,7 @@ import { openCampAnswerFile, readCampRecordOnce } from './campApi';
 import { STAFF_FORM_WORDS as FW } from '@/lib/club-form-staff-words';
 import { sizeLine } from '@/lib/club-form-signup';
 import css from './CampSignups.module.css';
+import { displayPhone } from '@/lib/phone-format';
 
 /** The presses shown as buttons at the foot's right, in this order, ahead of the row's own next step. */
 const BESIDE: readonly CampRowAct[] = ['decline', 'take_back', 'more_time'];
@@ -98,7 +99,7 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
           <dl className={css.facts}>
             <dt>{R.guardian}</dt><dd>{r.name}</dd>
             <dt>{R.email}</dt><dd>{r.email}</dd>
-            <dt>{R.phone}</dt><dd>{r.phone ?? R.noPhone}</dd>
+            <dt>{R.phone}</dt><dd>{displayPhone(r.phone) ?? R.noPhone}</dd>
             <dt>{R.reference}</dt><dd>{r.ref}</dd>
             <dt>{R.guardianLine}</dt><dd>{r.guardianAt ? R.guardianTicked(formatStoredDate(r.guardianAt)) : R.byHand}</dd>
           </dl>

@@ -28,6 +28,7 @@ import { possessive } from '@/lib/utils';
 import { playerTabHref } from '@/lib/coach-player-tabs';
 import type { RepRosterPlayer } from '@/lib/types';
 import styles from '../../../coaches.module.css';
+import { displayPhone } from '@/lib/phone-format';
 
 /** The symbol alone (the portal's ruling for Copy in a small window), with a "Copied" the screen reader can hear. */
 function CopyValue({ text, label }: { text: string; label: string }) {
@@ -74,8 +75,8 @@ export default function FamilyContactWindow({ player, base, onClose }: {
       <RecordFacts rows={[
         ['Phone', player.guardianPhone
           ? <span className={styles.contactValue}>
-              <a href={telHref(player.guardianPhone)} className={styles.contactDoor}>{player.guardianPhone}</a>
-              <CopyValue text={player.guardianPhone} label="Copy phone number" />
+              <a href={telHref(player.guardianPhone)} className={styles.contactDoor}>{displayPhone(player.guardianPhone)}</a>
+              <CopyValue text={displayPhone(player.guardianPhone)} label="Copy phone number" />
             </span>
           : none],
         ['Email', player.guardianEmail

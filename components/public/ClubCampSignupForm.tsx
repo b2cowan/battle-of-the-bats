@@ -9,6 +9,7 @@ import {
   ClubPrivacyLink, DocumentBlock, QuestionField, anyUploading, errorAttrs, firstFileFieldId, toAnswerIn, type AnswerDraft,
 } from '@/components/league/SignupFormFields';
 import PhotoQuestionCard, { type PhotoPick } from '@/components/public/PhotoQuestionCard';
+import PhoneInput from '@/components/shared/PhoneInput';
 import { answerKey, answersWithoutPlace } from '@/lib/club-event-signup';
 import { onceQuestions, perChildQuestions, type SignupDocument, type SignupQuestion } from '@/lib/club-form-signup';
 import { FAMILY_FORM_WORDS as FW } from '@/lib/club-form-family-words';
@@ -245,17 +246,23 @@ export default function ClubCampSignupForm(p: {
   const docHref = (d: Pick<SignupDocument, 'id' | 'versionId'>, download: boolean) =>
     `${p.formUrl}/documents/${d.id}/open?v=${d.versionId}${download ? '&download=1' : ''}`;
   const text = (id: string, label: string, value: string, onChange: (v: string) => void,
-    opts: { err?: string; hint?: string; type?: string; autoComplete?: string; name: string; inputMode?: 'numeric' | 'tel'; maxLength?: number }) => (
-    <div className={formKit.field} {...errorAttrs(opts.err, opts.name, id)}>
-      <label className={formKit.label} htmlFor={id}>{label} <span className={formKit.required}>*</span></label>
-      <input id={id} className={`${formKit.input}${opts.err ? ` ${formKit.inputError}` : ''}`} type={opts.type ?? 'text'} value={value}
-        autoComplete={opts.autoComplete} inputMode={opts.inputMode} maxLength={opts.maxLength}
-        aria-describedby={[opts.hint ? `${id}-hint` : null, opts.err ? `${id}-err` : null].filter(Boolean).join(' ') || undefined}
-        aria-invalid={!!opts.err} onChange={e => onChange(e.target.value)} />
-      {opts.hint && <p id={`${id}-hint`} className={formKit.hint}>{opts.hint}</p>}
-      {opts.err && <p id={`${id}-err`} className={formKit.errorMsg}>{opts.err}</p>}
-    </div>
-  );
+    opts: { err?: string; hint?: string; type?: string; autoComplete?: string; name: string; inputMode?: 'numeric'; maxLength?: number }) => {
+    const box = {
+      id, value, className: `${formKit.input}${opts.err ? ` ${formKit.inputError}` : ''}`,
+      autoComplete: opts.autoComplete, maxLength: opts.maxLength, 'aria-invalid': !!opts.err,
+      'aria-describedby': [opts.hint ? `${id}-hint` : null, opts.err ? `${id}-err` : null].filter(Boolean).join(' ') || undefined,
+    };
+    return (
+      <div className={formKit.field} {...errorAttrs(opts.err, opts.name, id)}>
+        <label className={formKit.label} htmlFor={id}>{label} <span className={formKit.required}>*</span></label>
+        {opts.type === 'tel'
+          ? <PhoneInput {...box} onChange={onChange} />
+          : <input {...box} type={opts.type ?? 'text'} inputMode={opts.inputMode} onChange={e => onChange(e.target.value)} />}
+        {opts.hint && <p id={`${id}-hint`} className={formKit.hint}>{opts.hint}</p>}
+        {opts.err && <p id={`${id}-err`} className={formKit.errorMsg}>{opts.err}</p>}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -297,7 +304,7 @@ export default function ClubCampSignupForm(p: {
                 </div>
               ) : (
                 <>
-                  <fieldset className={formKit.field} {...errorAttrs(errors[`${k}.sessions`], `${W.form.sessions}, ${name}`, `c${c.key}-s-${p.sessions[0]?.id ?? ''}`)}>
+                  <fieldset className={`${formKit.field} ${reg.choiceSet}`} {...errorAttrs(errors[`${k}.sessions`], `${W.form.sessions}, ${name}`, `c${c.key}-s-${p.sessions[0]?.id ?? ''}`)}>
                     <legend className={formKit.label}>{W.form.sessions} <span className={formKit.required}>*</span></legend>
                     <div className={cc.sessionList}>
                       {p.sessions.map(s => {
@@ -355,7 +362,7 @@ export default function ClubCampSignupForm(p: {
           <h2 className={formKit.sectionTitle}>{W.form.yourDetails}</h2>
           {text('contact-name', W.form.yourName, contact.name, v => setContact(x => ({ ...x, name: v })), { err: errors['contact.name'], autoComplete: 'name', name: W.form.yourName, maxLength: 100 })}
           {text('contact-email', W.form.email, contact.email, v => setContact(x => ({ ...x, email: v })), { err: errors['contact.email'], hint: W.form.emailHint, type: 'email', autoComplete: 'email', name: W.form.email })}
-          {text('contact-phone', W.form.phone, contact.phone, v => setContact(x => ({ ...x, phone: v })), { err: errors['contact.phone'], hint: W.form.phoneHint, type: 'tel', autoComplete: 'tel', name: W.form.phone, inputMode: 'tel', maxLength: 30 })}
+          {text('contact-phone', W.form.phone, contact.phone, v => setContact(x => ({ ...x, phone: v })), { err: errors['contact.phone'], hint: W.form.phoneHint, type: 'tel', autoComplete: 'tel', name: W.form.phone, maxLength: 30 })}
           {/* The bot trap: hidden from people and from assistive tech; only a bot fills it. */}
           <div className={css.trap} aria-hidden="true">
             <label htmlFor="signup-website">Website</label>

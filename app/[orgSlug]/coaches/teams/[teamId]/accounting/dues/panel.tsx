@@ -110,6 +110,7 @@ import type {
 import { DUES_PAYMENT_METHOD_LABEL } from '@/lib/types';
 import { useOnMoneyRevisionBump } from '@/lib/coach-money-refresh';
 import DuesMethodSelect from '@/components/coaches/DuesMethodSelect';
+import { displayPhone } from '@/lib/phone-format';
 
 /** One credit's landing on one installment — "covered by fundraising — Bottle Drive". */
 interface CreditSource {
@@ -764,7 +765,7 @@ export function PlayerDuesPanel({
     const contact = [
       [g.guardianFirstName, g.guardianLastName].filter(Boolean).join(' '),
       g.guardianEmail ?? '',
-      g.guardianPhone ?? '',
+      displayPhone(g.guardianPhone) ?? '',
     ].filter(Boolean);
     const last = lastReminderFor(selected);
     return contact.length || last ? { contact, last } : null;

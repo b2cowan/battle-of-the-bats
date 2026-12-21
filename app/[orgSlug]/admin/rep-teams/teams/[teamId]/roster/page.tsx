@@ -17,7 +17,7 @@ import { usePageTitle } from '@/lib/usePageTitle';
 import ExportMenu from '@/components/admin/ExportMenu';
 import { CoachListToolbar } from '@/components/coaches/kit';
 import {
-  EmptyCard, LoadFailed, PageLoading, RepChip, repKit, TwoOpenNote, useDeferredLoad, useLatestRead,
+  EmptyCard, LoadFailed, openRowLink, PageLoading, RepChip, repKit, TwoOpenNote, useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
 import { teamHeadOf, usePublishTeamHead } from '@/components/admin/kit/club/TeamFrame';
 import {
@@ -174,17 +174,20 @@ export default function TeamRosterPage({ params }: { params: Promise<{ orgSlug: 
               </tr>
             </thead>
             <tbody>
-              {players.map(p => (
-                <tr key={p.id}>
+              {players.map(p => {
+                const opens = childDoor && p.childId && p.status !== 'callup';
+                return (
+                <tr key={p.id} className={opens ? repKit.rowOpens : undefined} onClick={opens ? openRowLink : undefined}>
                   <td className={`${repKit.num}${p.playerNumber ? '' : ` ${repKit.dim}`}`}>{p.playerNumber ?? '—'}</td>
                   <td>
-                    {childDoor && p.childId && p.status !== 'callup'
+                    {opens && p.childId
                       ? <Link className={repKit.nameLink} href={familiesChildHref(`/${orgSlug}/admin`, p.childId)} aria-label={CW.openChild(`${p.playerFirstName} ${p.playerLastName}`.trim())}>{p.playerFirstName} {p.playerLastName}</Link>
                       : <>{p.playerFirstName} {p.playerLastName}</>}
                   </td>
                   <td><RepChip tone={p.status === 'active' ? 'good' : 'neutral'}>{STANDING[p.status] ?? p.status}</RepChip></td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

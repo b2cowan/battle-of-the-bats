@@ -21,6 +21,7 @@ import { FAMILY_FORM_WORDS as QW } from '@/lib/club-form-family-words';
 import PhotoQuestionCard, { type PhotoPick } from '@/components/public/PhotoQuestionCard';
 import { photoSignupFoot } from '@/lib/club-photo-words';
 import { ClubPrivacyLink, DocumentBlock, QuestionField, anyAnswer, anyFile, anyUploading, errorAttrs, firstFileFieldId, toAnswerIn, type AnswerDraft } from './SignupFormFields';
+import { displayPhone } from '@/lib/phone-format';
 
 /**
  * THE FAMILY'S SIGN-UP FORM (Club Tier Stage 9b-1, Part 5; drawing §4, words HOUSE_LEAGUE_STAGE9B1_COPY.md §7–§8; owner Q5,
@@ -468,7 +469,7 @@ export default function RegisterForm({
                 <p className={styles.fitDim}>No division takes children born in {f.year}. {orgName} can tell you what is available.</p>
                 <p className={styles.fitDim}>
                   {contact.email || contact.phone ? (
-                    <>Contact {orgName}: {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}{contact.email && contact.phone && ' · '}{contact.phone}</>
+                    <>Contact {orgName}: {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}{contact.email && contact.phone && ' · '}{displayPhone(contact.phone)}</>
                   ) : `Contact ${orgName} to ask what is available.`}
                 </p>
                 <p className={styles.fitDim}>Nothing is signed up for {name}.</p>

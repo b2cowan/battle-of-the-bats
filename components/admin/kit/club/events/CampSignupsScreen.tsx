@@ -350,7 +350,7 @@ export default function CampSignupsScreen() {
             <Callout key={s.id} tone="info" role="status"
               action={<button type="button" className="btn btn-outline" disabled={busyId === first!.id} onClick={() => void press(first!, 'offer')}>{L.offerSpot}</button>}>
               <b>{campId ? L.freeHead(s.name) : `${L.freeHead(s.name)}, ${c.name}`}</b>
-              <span>{L.freeBody}</span>
+              <span className={repKit.calloutSub}>{L.freeBody}</span>
             </Callout>
           ))}
         </div>

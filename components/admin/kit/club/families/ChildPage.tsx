@@ -24,7 +24,7 @@ import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import KitDialog from '../KitDialog';
 import SplitRecordsWindow from './SplitRecordsWindow';
 import {
-  Callout, ClubRow, ClubRowList, ClubSection, LoadFailed, NoticePill, PageLoading, RepChip, repKit,
+  Callout, ClubRow, ClubRowList, ClubSection, LoadFailed, NoticePill, openRowLink, PageLoading, RepChip, repKit,
   useDeferredLoad, useLatestRead,
 } from '../RepKit';
 import { moneyFetch } from '../money/MoneyKit';
@@ -40,6 +40,7 @@ import { formatStoredDate } from '@/lib/timezone';
 import type { ChildPageDocuments, ChildPagePayload } from '@/lib/child-page';
 import fam from './Families.module.css';
 import css from './ChildPage.module.css';
+import { displayPhone } from '@/lib/phone-format';
 
 export default function ChildPage({ orgSlug, childId }: { orgSlug: string; childId: string }) {
   const { loading: orgLoading } = useOrg();
@@ -48,7 +49,7 @@ export default function ChildPage({ orgSlug, childId }: { orgSlug: string; child
   const from = search.get('from');
   const base = `/${orgSlug}/admin`;
   const parentHref = (personId: string) => `${base}/families/${encodeURIComponent(personId)}`;
-  const contactOf = (p: { email: string | null; phone: string | null }) => [p.email, p.phone].filter(Boolean).join(' · ');
+  const contactOf = (p: { email: string | null; phone: string | null }) => [p.email, displayPhone(p.phone)].filter(Boolean).join(' · ');
   const q = `orgSlug=${encodeURIComponent(orgSlug)}`;
   const url = `/api/admin/families/children/${encodeURIComponent(childId)}?${q}`;
 
@@ -211,7 +212,7 @@ export default function ChildPage({ orgSlug, childId }: { orgSlug: string; child
             <dd className={health.medicalNotes ? undefined : fam.quiet}>{health.medicalNotes ?? W.nothingOnFile}</dd>
             <dt>{W.emergencyContact}</dt>
             <dd className={health.emergencyName || health.emergencyPhone ? undefined : fam.quiet}>
-              {[health.emergencyName, health.emergencyPhone].filter(Boolean).join(' · ') || W.nothingOnFile}
+              {[health.emergencyName, displayPhone(health.emergencyPhone)].filter(Boolean).join(' · ') || W.nothingOnFile}
             </dd>
           </dl>
           {health.ask && hasHealth && (
@@ -244,7 +245,7 @@ export default function ChildPage({ orgSlug, childId }: { orgSlug: string; child
             <table className={repKit.table}>
               <tbody>
                 {parents.map((p, i) => (
-                  <tr key={p.personId ?? `typed-${i}`}>
+                  <tr key={p.personId ?? `typed-${i}`} className={p.personId ? repKit.rowOpens : undefined} onClick={p.personId ? openRowLink : undefined}>
                     <td style={{ width: '30%' }}>
                       {p.personId
                         ? <Link className={repKit.nameLink} href={parentHref(p.personId)} aria-label={W.openFamily(p.name)}>{p.name}</Link>

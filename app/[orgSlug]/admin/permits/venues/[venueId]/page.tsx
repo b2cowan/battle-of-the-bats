@@ -38,7 +38,7 @@ import { CoachListToolbar, kit } from '@/components/coaches/kit';
 import { ScheduleDateNav } from '@/components/coaches/ScheduleCalendarViews';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import {
-  ClubRow, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, RecordAction, RecordDelete, RepChip, repKit,
+  ClubRow, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, openRowLink, PageLoading, RecordAction, RecordDelete, RepChip, repKit,
   useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
 import { VenueQuestion, VenueWindow } from '@/components/admin/kit/club/VenueLibraryWindows';
@@ -255,6 +255,8 @@ export default function VenuePage() {
     </>
   );
 
+  const permitHref = (id: string) => `${base}/permits?permit=${encodeURIComponent(id)}`;
+
   const thisWeek = (
     <section aria-labelledby="venue-week-head">
       <div className={vp.sectionRow}>
@@ -267,10 +269,13 @@ export default function VenuePage() {
         : rows.length === 0 ? <p className={vp.emptyCard}>{W.nothingThisWeek}</p>
         : isPhone ? (
           <ClubRowFrame><ClubRowList inset label={W.thisWeek}>
-            {shown.map(r => (
-              <ClubRow key={r.key} title={<>{venueDayWords(r.day)}{r.facility && <span className={vp.rowAside}>{r.facility}</span>}</>}
-                caption={<>{r.time}<span className={vp.phoneBooking}>{bookingCell(r)}</span></>} />
-            ))}
+            {shown.map(r => {
+              const title = <>{venueDayWords(r.day)}{r.facility && <span className={vp.rowAside}>{r.facility}</span>}</>;
+              // A row that opens IS the link, so its name is drawn plain inside it (never a link inside a link).
+              const caption = <>{r.time}<span className={vp.phoneBooking}>{bookingCell(r.href ? { ...r, href: null } : r)}</span></>;
+              return r.href ? <ClubRow key={r.key} as="link" href={r.href} title={title} caption={caption} />
+                : <ClubRow key={r.key} title={title} caption={caption} />;
+            })}
           </ClubRowList></ClubRowFrame>
         ) : (
           <div className={repKit.tableFrame}>
@@ -278,7 +283,7 @@ export default function VenuePage() {
               <thead><tr><th scope="col">Day</th><th scope="col">Time</th><th scope="col">Facility</th><th scope="col">Booking</th></tr></thead>
               <tbody>
                 {shown.map(r => (
-                  <tr key={r.key}>
+                  <tr key={r.key} className={r.href ? repKit.rowOpens : undefined} onClick={r.href ? openRowLink : undefined}>
                     <td className={vp.nowrap}>{venueDayWords(r.day)}</td>
                     <td className={vp.nowrap}>{r.time}</td>
                     <td className={r.facility ? undefined : repKit.dim}>{r.facility ?? '—'}</td>
@@ -310,7 +315,7 @@ export default function VenuePage() {
         : isPhone ? (
           <ClubRowFrame><ClubRowList inset label={W.permitsHere}>
             {here.map(p => (
-              <ClubRow key={p.id} as="link" href={`${base}/permits?permit=${encodeURIComponent(p.id)}`}
+              <ClubRow key={p.id} as="link" href={permitHref(p.id)}
                 title={<>{p.name}{money && <span className={vp.rowAside}>{costWords(p)}</span>}</>}
                 caption={<>{formatEventDateRange(p.startsOn, p.endsOn, true)}<br />{`${hoursWords(hoursHere(p))} a week`}</>} />
             ))}
@@ -327,9 +332,9 @@ export default function VenuePage() {
                 </thead>
                 <tbody>
                   {here.map(p => (
-                    <tr key={p.id}>
+                    <tr key={p.id} className={repKit.rowOpens} onClick={openRowLink}>
                       <td>
-                        <Link className={repKit.nameLink} href={`${base}/permits?permit=${encodeURIComponent(p.id)}`}>{p.name}</Link>
+                        <Link className={repKit.nameLink} href={permitHref(p.id)}>{p.name}</Link>
                         {(p.issuer || p.reference) && <span className={repKit.cellSub}>{[p.issuer, p.reference].filter(Boolean).join(', ')}</span>}
                       </td>
                       <td className={vp.nowrap}>{formatEventDateRange(p.startsOn, p.endsOn, true)}</td>
@@ -371,12 +376,14 @@ export default function VenuePage() {
   const bookedSection = (
     <section aria-labelledby="venue-booked-head">
       <h2 id="venue-booked-head" className={own.sectionHead}>{W.bookedThisSeason}</h2>
-      {!anyBooked ? <p className={own.quiet}>{LW.nothingThisSeason}</p> : (
-        <dl className={fy.read}>
-          <dt>Teams</dt><dd>{usage.teams.length ? usage.teams.join(', ') : W.none}</dd>
-          <dt>House league</dt><dd>{usage.seasons.length ? usage.seasons.map(s => `${s.name}, ${seasonUseWords(s)}`).join('; ') : W.none}</dd>
-          <dt>Tournaments</dt><dd>{usage.tournaments.length ? usage.tournaments.map(t => `${t.name}, ${tournamentUseWords(t)}`).join('; ') : W.none}</dd>
-        </dl>
+      {!anyBooked ? <p className={vp.emptyCard}>{LW.nothingThisSeason}</p> : (
+        <div className={vp.factsCard}>
+          <dl className={fy.read}>
+            <dt>Teams</dt><dd>{usage.teams.length ? usage.teams.join(', ') : W.none}</dd>
+            <dt>House league</dt><dd>{usage.seasons.length ? usage.seasons.map(s => `${s.name}, ${seasonUseWords(s)}`).join('; ') : W.none}</dd>
+            <dt>Tournaments</dt><dd>{usage.tournaments.length ? usage.tournaments.map(t => `${t.name}, ${tournamentUseWords(t)}`).join('; ') : W.none}</dd>
+          </dl>
+        </div>
       )}
     </section>
   );
@@ -384,10 +391,12 @@ export default function VenuePage() {
   const detailsSection = (
     <section aria-labelledby="venue-details-head">
       <h2 id="venue-details-head" className={own.sectionHead}>{W.details}</h2>
-      <dl className={fy.read}>
-        <dt>{PW.bookingsContact}</dt><dd className={venue.bookingsEmail ? undefined : own.quiet}>{venue.bookingsEmail ?? W.noContact}</dd>
-        <dt>Notes</dt><dd className={venue.notes ? undefined : own.quiet}>{venue.notes ?? W.none}</dd>
-      </dl>
+      <div className={vp.factsCard}>
+        <dl className={fy.read}>
+          <dt>{PW.bookingsContact}</dt><dd className={venue.bookingsEmail ? undefined : own.quiet}>{venue.bookingsEmail ?? W.noContact}</dd>
+          <dt>Notes</dt><dd className={venue.notes ? undefined : own.quiet}>{venue.notes ?? W.none}</dd>
+        </dl>
+      </div>
     </section>
   );
 

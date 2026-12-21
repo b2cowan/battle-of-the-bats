@@ -13,7 +13,7 @@
   background: var(--club-card);
   cursor: pointer;
 }
-.sessionRow input { margin-top: 3px; width: 18px; height: 18px; }
+.sessionRow input { margin: 0; }
 .sessionRowOff { cursor: default; opacity: 0.7; }
 .sessionText { display: grid; gap: 2px; min-width: 0; }
 .sessionName { font: 600 1rem/1.35 var(--club-text-face); color: var(--club-text); overflow-wrap: anywhere; }
@@ -44,13 +44,15 @@
 .guardian {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 4px 10px;
+  gap: 4px 0.65rem;
   align-items: start;
-  font: 400 1rem/1.45 var(--club-text-face);
+  min-height: 44px;
+  font: 400 0.875rem/1.45 var(--club-text-face);
   color: var(--club-text);
   cursor: pointer;
 }
-.guardian input { margin-top: 3px; width: 18px; height: 18px; }
+.guardian input { margin-top: 0.1rem; }
+.guardian span { padding-top: 0.2rem; }
 
 /* The check step's and Your sign-up's child cards: the child, then a row per session with its state at the right. */
 .childCard { padding: 14px 16px; }

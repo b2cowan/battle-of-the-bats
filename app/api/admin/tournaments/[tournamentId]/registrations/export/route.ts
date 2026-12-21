@@ -173,7 +173,6 @@ export const GET = withObservability(async (req: NextRequest, { params }: RouteP
     'Status',
     'Contact name',
     'Email',
-    'Phone',
     'Registered at',
     ...(tracksPayments ? [
       'Payment status',
@@ -209,7 +208,6 @@ export const GET = withObservability(async (req: NextRequest, { params }: RouteP
       team.status ?? '',
       team.coach ?? '',
       team.email ?? '',
-      '',
       team.registered_at ?? '',
       ...(tracksPayments ? [
         ourTeams.has(team.id) ? 'No fee' : team.payment_status ?? '',

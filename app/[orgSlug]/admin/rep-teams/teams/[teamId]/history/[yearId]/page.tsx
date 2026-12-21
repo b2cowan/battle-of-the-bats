@@ -10,7 +10,7 @@ import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import styles from '../../../../rep-teams.module.css';
 import type { RepTeam, RepProgramYear, RepRosterPlayer, RepTeamEvent } from '@/lib/types';
 import LoadingState from '@/components/shared/LoadingState';
-import { repKit } from '@/components/admin/kit/club/RepKit';
+import { openRowLink, repKit } from '@/components/admin/kit/club/RepKit';
 import { familiesChildHref } from '@/lib/admin-kit-nav';
 import { CHILD_PAGE_WORDS as CW } from '@/lib/child-page-words';
 import dynamic from 'next/dynamic';
@@ -263,13 +263,17 @@ export default function PastYearDetailPage({
                 </tr>
               </thead>
               <tbody>
-                {roster.map(p => (
-                  <tr key={p.id} className={styles.tr}>
+                {roster.map(p => {
+                  const opens = childDoor && p.childId && p.status !== 'callup';
+                  return (
+                  // This table is not the kit's, so the pointer is set here; a row that opens nothing does not tint (F-03).
+                  <tr key={p.id} className={opens ? styles.tr : `${styles.tr} ${styles.trStill}`}
+                    style={opens ? { cursor: 'pointer' } : undefined} onClick={opens ? openRowLink : undefined}>
                     <td className={styles.td} style={numberCell}>
                       {p.playerNumber ?? '—'}
                     </td>
                     <td className={styles.td}>
-                      {childDoor && p.childId && p.status !== 'callup'
+                      {opens && p.childId
                         ? <Link className={repKit.nameLink} href={familiesChildHref(`/${currentOrg!.slug}/admin`, p.childId)} aria-label={CW.openChild(`${p.playerFirstName} ${p.playerLastName}`.trim())}>{p.playerFirstName} {p.playerLastName}</Link>
                         : <>{p.playerFirstName} {p.playerLastName}</>}
                     </td>
@@ -284,7 +288,8 @@ export default function PastYearDetailPage({
                       </span>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

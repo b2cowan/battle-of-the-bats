@@ -8,8 +8,9 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import MoneySummaryBand from '@/components/coaches/MoneySummaryBand';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { Callout, ClubRow, ClubRowList, ClubSection, RepChip, RowAction } from '../RepKit';
+import { Callout, ClubRow, ClubRowList, ClubSection, RepChip, RowAction, repKit } from '../RepKit';
 import { sessionPriceAdmin, sessionWhenLine, sortSessions, type CampFacts } from '@/lib/club-event-camp';
 import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
 import { EVENTS_WORDS as EW } from '@/lib/club-events-words';
@@ -85,26 +86,18 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
 
   return (
     <>
-      <div className={css.band}>
-        <div className={css.bandCell}>
-          <span className={css.bandLabel}>{P.spotsTaken}</span>
-          <span className={css.bandValue}>{P.spotsTakenValue(taken, spots)}</span>
-          {full.length > 0 && <span className={css.bandSub}>{full.map(s => P.full(s.name)).join(', ')}</span>}
-        </div>
-        <div className={css.bandCell}>
-          <span className={css.bandLabel}>{P.toReview}</span>
-          <span className={css.bandValue}>{toReview}</span>
-        </div>
-        <div className={css.bandCell}>
-          <span className={css.bandLabel}>{P.waitlist}</span>
-          <span className={css.bandValue}>{waiting}</span>
-          {waitingIn.length > 0 && <span className={css.bandSub}>{waitingIn.map(s => s.name).join(', ')}</span>}
-        </div>
-      </div>
+      <MoneySummaryBand
+        ariaLabel={P.signups}
+        tiles={[
+          { key: 'spots', label: P.spotsTaken, figure: P.spotsTakenValue(taken, spots), caption: full.map(s => P.full(s.name)).join(', ') },
+          { key: 'review', label: P.toReview, figure: toReview },
+          { key: 'waitlist', label: P.waitlist, figure: waiting, caption: waitingIn.map(s => s.name).join(', ') },
+        ]}
+      />
       {toReview > 0 && (
         <Callout tone="warn" role="status" action={<Link className="btn btn-outline" href={`${base}&view=review`}>{P.review}</Link>}>
           <b>{P.reviewHead(toReview)}</b>
-          <span>{P.reviewBody}</span>
+          <span className={repKit.calloutSub}>{P.reviewBody}</span>
         </Callout>
       )}
       <ClubSection title={CW.sessions}>

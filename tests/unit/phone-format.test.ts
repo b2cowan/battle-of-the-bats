@@ -4,8 +4,9 @@
  * Backspace is never trapped by punctuation the formatter keeps putting back.
  */
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { caretAfterDigits, formatPhone } from '../../lib/phone-format.ts';
+import { caretAfterDigits, displayPhone, formatPhone } from '../../lib/phone-format.ts';
 
 describe('formatPhone', () => {
   it('lays out ten digits, typed, pasted or already punctuated', () => {
@@ -42,6 +43,21 @@ describe('formatPhone', () => {
   });
 });
 
+describe('displayPhone', () => {
+  it('lays out a complete saved number', () => {
+    assert.equal(displayPhone('905-555-0141'), '(905) 555-0141');
+    assert.equal(displayPhone('+19055550141'), '(905) 555-0141');
+  });
+
+  it('leaves a number that is not complete, or not ours, as saved', () => {
+    for (const saved of ['555-0100', '416 904 0390 x22', '+44 20 7946 0958', '1234567890', '416-555-0100 / 905-555-0141', '']) {
+      assert.equal(displayPhone(saved), saved);
+    }
+    assert.equal(displayPhone(null), null);
+    assert.equal(displayPhone(undefined), undefined);
+  });
+});
+
 describe('caretAfterDigits', () => {
   it('keeps the caret after the same digit once the text is reshaped', () => {
     assert.equal(caretAfterDigits('(416) 904-0390', 0), 0);
@@ -49,5 +65,21 @@ describe('caretAfterDigits', () => {
     assert.equal(caretAfterDigits('(416) 904-0390', 4), 7);
     assert.equal(caretAfterDigits('(416) 904-0390', 10), 14);
     assert.equal(caretAfterDigits('(416', 9), 4);
+  });
+});
+
+describe('every phone box uses PhoneInput', () => {
+  const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+    e.isDirectory() ? files(`${dir}/${e.name}`) : e.name.endsWith('.tsx') ? [`${dir}/${e.name}`] : []);
+
+  it('no screen asks for a phone keyboard without it', () => {
+    // A form's own field helper says `type: 'tel'` or passes 'tel', so the quoted word is what is looked for.
+    const missed = [...files('app'), ...files('components')]
+      .filter(f => f !== 'components/shared/PhoneInput.tsx')
+      .filter(f => {
+        const code = readFileSync(f, 'utf8');
+        return /['"]tel['"]/.test(code) && !code.includes("@/components/shared/PhoneInput'");
+      });
+    assert.deepEqual(missed, []);
   });
 });

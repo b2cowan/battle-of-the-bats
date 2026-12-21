@@ -20,8 +20,10 @@ import ck from './ClubKit.module.css';
 import { RepChip, repKit } from './RepKit';
 import { formatStoredDate } from '@/lib/timezone';
 import DateInput from '@/components/shared/DateInput';
+import PhoneInput from '@/components/shared/PhoneInput';
 import { registrationReference } from '@/lib/utils';
 import type { RepTryoutRegistration, RepTryoutRegistrationStatus } from '@/lib/types';
+import { displayPhone } from '@/lib/phone-format';
 
 export const TRYOUT_STATUS_LABEL: Record<RepTryoutRegistrationStatus, string> = {
   pending_review: 'Pending review',
@@ -133,7 +135,7 @@ export function ApplicantDialog({
       <div className={`${repKit.facts} ${repKit.factsNext}`}>
         <span className={repKit.factsLabel}>Guardian</span>
         {reg.guardianFirstName} {reg.guardianLastName} · <a href={`mailto:${reg.guardianEmail}`} className={repKit.inlineLink}>{reg.guardianEmail}</a>
-        {reg.guardianPhone && <> · {reg.guardianPhone}</>}
+        {reg.guardianPhone && <> · {displayPhone(reg.guardianPhone)}</>}
       </div>
       <div className={`${repKit.facts} ${repKit.factsNext}`}>
         <span className={repKit.factsLabel}>Consent</span>
@@ -204,7 +206,9 @@ export function AddApplicantDialog({
       <span className={ck.label}>{label}{required && <span className={repKit.req} aria-hidden>*</span>}</span>
       {type === 'date'
         ? <DateInput className={ck.input} value={form[key]} onChange={v => set({ [key]: v } as Partial<AddForm>)} />
-        : <input className={ck.input} type={type} value={form[key]} maxLength={max} onChange={e => set({ [key]: e.target.value } as Partial<AddForm>)} />}
+        : type === 'tel'
+          ? <PhoneInput className={ck.input} value={form[key]} maxLength={max} onChange={v => set({ [key]: v } as Partial<AddForm>)} />
+          : <input className={ck.input} type={type} value={form[key]} maxLength={max} onChange={e => set({ [key]: e.target.value } as Partial<AddForm>)} />}
     </label>
   );
 

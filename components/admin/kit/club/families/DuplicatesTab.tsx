@@ -20,6 +20,7 @@ import { useOrg } from '@/lib/org-context';
 import { FAMILY_DUPLICATE_WORDS as W } from '@/lib/families-words';
 import type { DuplicateProposal, DuplicateSide } from '@/lib/families-duplicates';
 import fam from './Families.module.css';
+import { displayPhone } from '@/lib/phone-format';
 
 export default function DuplicatesTab() {
   const { currentOrg, loading: orgLoading } = useOrg();
@@ -144,7 +145,7 @@ function Side({ side, group, kept, onKeep }: { side: DuplicateSide; group: strin
       <dl className={fam.read}>
         {/* A long address wraps only before its "@", never mid-word. */}
         <dt>{W.email}</dt><dd>{side.email.includes('@') ? <>{side.email.slice(0, side.email.indexOf('@'))}<wbr />{side.email.slice(side.email.indexOf('@'))}</> : side.email}</dd>
-        {side.phone && <><dt>{W.phone}</dt><dd>{side.phone}</dd></>}
+        {side.phone && <><dt>{W.phone}</dt><dd>{displayPhone(side.phone)}</dd></>}
         <dt>{W.children}</dt>
         <dd className={side.children.length ? undefined : fam.quiet}>
           {side.children.length === 0

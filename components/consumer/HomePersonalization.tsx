@@ -207,9 +207,14 @@ export default function HomePersonalization() {
           </div>
           {hasFollowing ? (
             <>
-              <div className={styles.cardList}>
-                {following.current.map(card => <FollowCard key={card.key} card={card} />)}
-              </div>
+              {following.current.length > 0 ? (
+                <div className={styles.cardList}>
+                  {following.current.map(card => <FollowCard key={card.key} card={card} />)}
+                </div>
+              ) : (
+                // Everything followed is over (owner 2026-12-18): one quiet line, never an empty list under the heading.
+                <p className={styles.quietEmpty}>Nothing you follow is on right now.</p>
+              )}
               <PastFollows cards={following.past} />
             </>
           ) : (
@@ -398,6 +403,12 @@ export function WorkspaceCard({ ctx }: { ctx: UserAccessContext }) {
   // A paused card is a plain card, not a door: the page it opened held only "your teams are kept" and who to ask, and both
   // are on the card now. The club's OWNER keeps the link — their wall carries a real action ("See plans").
   const plain = !!ctx.paused && !ctx.pausedFor?.viewerIsOwner;
+  // The meta line never repeats the top line (owner 2026-12-18): a club coach's card read "Coaches Portal · Coach" twice,
+  // once as kind + badge and again as subtitle + detail. A word the top line already says is dropped; a real fact (a team's
+  // name, "2 team assignments", the paused note) stays. Nothing left = no meta line.
+  const kindLabel = KIND_LABEL[ctx.kind];
+  const subtitle = ctx.subtitle && ctx.subtitle !== kindLabel && ctx.subtitle !== ctx.badgeLabel ? ctx.subtitle : '';
+  const detail = ctx.detail && ctx.detail !== kindLabel && ctx.detail !== ctx.badgeLabel ? ctx.detail : '';
   const body = (
     <>
       <span className={styles.wsIcon} data-accent={accent} aria-hidden>
@@ -405,14 +416,16 @@ export function WorkspaceCard({ ctx }: { ctx: UserAccessContext }) {
       </span>
       <span className={styles.wsInfo}>
         <span className={styles.wsTop}>
-          <span className={styles.wsKind}>{KIND_LABEL[ctx.kind]}</span>
+          <span className={styles.wsKind}>{kindLabel}</span>
           <span className={styles.wsBadge} data-accent={accent}>{ctx.badgeLabel}</span>
         </span>
         <span className={styles.wsTitle}>{ctx.title}</span>
-        <span className={styles.wsMeta}>
-          <span>{ctx.subtitle}</span>
-          {ctx.detail && <span className={ctx.paused ? styles.wsMetaPaused : undefined}>{ctx.detail}</span>}
-        </span>
+        {(subtitle || detail) && (
+          <span className={styles.wsMeta}>
+            {subtitle && <span>{subtitle}</span>}
+            {detail && <span className={ctx.paused ? styles.wsMetaPaused : undefined}>{detail}</span>}
+          </span>
+        )}
         {plain && (
           <span className={styles.wsPausedNote}>
             Your teams and records are kept.{' '}

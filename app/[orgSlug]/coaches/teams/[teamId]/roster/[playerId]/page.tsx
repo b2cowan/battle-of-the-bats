@@ -49,6 +49,7 @@ import type { RepPlayerAttendanceSummary, RepPlayerDuesSummary, RepPlayerAwardsS
 import type { FairPlayRow } from '@/lib/lineup-season-analytics';
 import PhoneInput from '@/components/shared/PhoneInput';
 import { SHARE_PICTURES_WORDS } from '@/lib/award-share-picture';
+import { displayPhone } from '@/lib/phone-format';
 
 const ATTN_CHIP: Record<string, string> = {
   attending: styles.badgeActive,
@@ -783,8 +784,8 @@ export default function PlayerDetailPage({
       // Without the contact grant the details are hidden, not absent: "No contact" would tell this coach the family left no
       // phone or email, which may be false (owner ruling 2026-11-19, ADMIN_NAV_EVALUATION_PLAN leftover call 5; words /marketing).
       figure: pii ? (guardianName || 'No contact') : 'Not shared',
-      foot: player.guardianEmail || player.guardianPhone || (pii ? 'Add a contact' : 'Kept to the head coach'),
-      caption: player.guardianEmail || player.guardianPhone || (pii ? undefined : 'Kept to the head coach'),
+      foot: player.guardianEmail || displayPhone(player.guardianPhone) || (pii ? 'Add a contact' : 'Kept to the head coach'),
+      caption: player.guardianEmail || displayPhone(player.guardianPhone) || (pii ? undefined : 'Kept to the head coach'),
       words: true,
     },
     {
@@ -1330,7 +1331,7 @@ export default function PlayerDetailPage({
               phone the values ARE the doors; above 640 the foot line below stays the door, as before. */}
           <dl className={styles.recordList}>
             <RecordRow label="Name" value={guardianName} kept={!pii} />
-            <RecordRow label="Phone" value={player.guardianPhone} kept={!pii}
+            <RecordRow label="Phone" value={displayPhone(player.guardianPhone)} kept={!pii}
               href={isPhone && player.guardianPhone ? telHref(player.guardianPhone) : undefined} />
             <RecordRow label="Email" value={player.guardianEmail} kept={!pii}
               href={isPhone && player.guardianEmail ? `mailto:${player.guardianEmail}` : undefined} />
@@ -1408,7 +1409,7 @@ export default function PlayerDetailPage({
               "Sam Test · (905) 555-0143" wrapped mid-number on a phone, and only the number is the
               thing a tap should call — Guardian contact's own Name / Phone shape. */}
           <RecordRow label="Emergency contact" value={player.emergencyContactName} kept={!pii} />
-          <RecordRow label="Emergency phone" value={player.emergencyContactPhone} kept={!pii}
+          <RecordRow label="Emergency phone" value={displayPhone(player.emergencyContactPhone)} kept={!pii}
             href={isPhone && player.emergencyContactPhone ? telHref(player.emergencyContactPhone) : undefined} />
           {/* Shown to EVERY coach who can open the page, never "Kept to the head coach": the award window already tells
               any award-giver this player is left out, so hiding it here would contradict it (/design 2026-12-08). */}

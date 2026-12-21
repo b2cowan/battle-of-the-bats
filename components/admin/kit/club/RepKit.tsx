@@ -29,6 +29,17 @@ import styles from './RepKit.module.css';
 
 export { styles as repKit };
 
+/**
+ * A TABLE ROW THAT OPENS, OPENS FROM ANYWHERE ON IT (§3.6): `<tr className={repKit.rowOpens} onClick={openRowLink}>`. It presses
+ * the row's OWN first link, so the row does exactly what the name does (a new tab, an unsaved-changes question, the address).
+ * A press on a control inside the row stays that control's, and dragging across the row to copy text is not a press.
+ */
+export const openRowLink: MouseEventHandler<HTMLTableRowElement> = e => {
+  if ((e.target as Element).closest('a, button, input, select, textarea, label')) return;
+  if (window.getSelection()?.toString()) return;
+  e.currentTarget.querySelector<HTMLAnchorElement>('a[href]')?.click();
+};
+
 /** A section in the portal's shape: a card with its heading inside, a count beside it, actions right. */
 export function ClubSection({
   id, title, meta, door, actions, list = false, even = false, children, className,

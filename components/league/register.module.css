@@ -78,29 +78,9 @@
   gap: 0.65rem;
   min-height: 44px;
 }
-/* The platform's branded checkbox is lime on a dark ground (globals.css); on the club's ground it is a 22px box with a
-   2px field border that fills with the club's colour when ticked. */
+/* The box itself is the club's one tick (ClubFrame.module.css); the row only places it. */
 .checkRow input[type='checkbox'] {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
   margin-top: 0.1rem;
-  border: 2px solid var(--club-field);
-  border-radius: 4px;
-  background: var(--club-card);
-  cursor: pointer;
-}
-.checkRow input[type='checkbox']::before {
-  width: 6px;
-  height: 11px;
-  border-color: var(--club-on-fill);
-}
-.checkRow input[type='checkbox']:checked {
-  background: var(--club-fill);
-  border-color: var(--club-edge);
-}
-.checkRow input[type='checkbox']:focus-visible {
-  outline: 2px solid var(--club-ink);
 }
 /* Two consent rows are two separate questions: air between them. */
 .checkRow + .checkRow,

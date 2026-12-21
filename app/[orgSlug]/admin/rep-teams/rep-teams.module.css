@@ -198,6 +198,7 @@
 
 .tr { transition: background 0.1s; }
 .tr:hover .td { background: var(--home-olive-soft); }
+.tr.trStill:hover .td { background: transparent; }
 .tr:last-child .td { border-bottom: none; }
 /* F4: an amount sits right, in even-width digits — its heading with it (after `.th`, at its weight). */
 .num { text-align: right; font-variant-numeric: tabular-nums; }

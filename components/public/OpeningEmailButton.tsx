@@ -38,9 +38,11 @@ export default function OpeningEmailButton({ kind, orgSlug, slug, targetId, cons
   consent: string;
 }) {
   const storeKey = `fl-opening-email:${kind}:${targetId}`;
-  // The server can't know whether this browser already signed up, so it says null and the area stays blank until the browser
-  // answers: the page never shows the button and then swaps it for the done line.
-  const remembered = useSyncExternalStore(noSubscribe, () => readRemembered(storeKey), () => null);
+  // The server can't know whether this browser already signed up, so it draws the button (the answer for nearly every
+  // visitor) and the page never waits on JavaScript to show its action. A browser that did sign up swaps to the done line
+  // the moment it hydrates. (It used to draw nothing until then, which left a blank gap on a slow load and a pop-in on a
+  // fast one — 2026-12-18.)
+  const remembered = useSyncExternalStore(noSubscribe, () => readRemembered(storeKey), () => false);
   const [changed, setChanged] = useState<boolean | null>(null);
   const done = changed ?? remembered;
   const [open, setOpen] = useState<null | 'signup' | 'takeOff'>(null);
@@ -73,7 +75,7 @@ export default function OpeningEmailButton({ kind, orgSlug, slug, targetId, cons
   };
 
   return (
-    <div className={done === null ? `${styles.wrap} ${styles.checking}` : styles.wrap}>
+    <div className={styles.wrap}>
       {done ? (
         <>
           <p className={styles.done}>{W.done[kind]}</p>

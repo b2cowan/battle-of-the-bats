@@ -26,6 +26,7 @@ import { repKit } from '../../RepKit';
 import { SECOND_PARENT_WORDS } from '@/lib/league-second-parent';
 import { formatStoredDate } from '@/lib/timezone';
 import { FamilyAppStatusLine, RemoveParentAction, type FamilyAppActions } from './FamilyAppStatus';
+import { displayPhone } from '@/lib/phone-format';
 
 const SP = SECOND_PARENT_WORDS.staff;
 
@@ -155,7 +156,7 @@ export default function RegistrationRecordWindow({
     // Signed-in family accounts Stage 3 (ask 6): under Email, a dash when none; the desk adds or changes it here.
     [SP.row, <SecondParentFact key="second" reg={reg} onSave={onSecondEmail}
       family={{ status: reg.familyApp?.second, today, actions: onFamily }} />] as const,
-    reg.guardianPhone ? [F.phone, reg.guardianPhone] as const : null,
+    reg.guardianPhone ? [F.phone, displayPhone(reg.guardianPhone)] as const : null,
     reg.playerDateOfBirth ? [F.born, regDay(reg.playerDateOfBirth, today)] as const : null,
     [reg.source === 'admin_manual' ? F.addedByHand : F.signedUp, regDay(reg.registeredAt, today)] as const,
     reg.acceptedAt ? [F.accepted, regDay(reg.acceptedAt, today)] as const : null,

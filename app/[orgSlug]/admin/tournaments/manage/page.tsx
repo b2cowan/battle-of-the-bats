@@ -40,7 +40,7 @@ import { useOrg } from '@/lib/org-context';
 import { hasCapability } from '@/lib/roles';
 import { hasPlanFeature } from '@/lib/plan-features';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
-import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, LoadFailed, RowAction, repKit } from '@/components/admin/kit/club/RepKit';
+import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, LoadFailed, openRowLink, RowAction, repKit } from '@/components/admin/kit/club/RepKit';
 import PlanLockLine, { tournamentPlusPanelHref } from '@/components/admin/tournament/PlanLockLine';
 import { screenParts } from '@/components/admin/tournament/ScreenParts';
 import { useSetupWizard } from '@/components/admin/tournament/SetupWizardOpener';
@@ -289,14 +289,14 @@ export default function AdminTournamentsPage({
                     </tr>
                   )}
                   {kept.map(s => (
-                    <tr key={s.archiveId}>
+                    <tr key={s.archiveId} className={s.offSite ? undefined : repKit.rowOpens} onClick={s.offSite ? undefined : openRowLink}>
                       <td>
                         {s.offSite ? s.name : (
                           <a className={repKit.nameLink} href={`/${orgSlug}/archives/${s.archiveId}`} target="_blank" rel="noopener noreferrer">{s.name}</a>
                         )}
                       </td>
                       <td className={repKit.dim} colSpan={2}>{sealedCaption(s)}</td>
-                      <td className={styles.actionCell}>{siteAction(s)}</td>
+                      <td className={styles.actionCell} onClick={ev => ev.stopPropagation()}>{siteAction(s)}</td>
                       <td className={repKit.go}>
                         {!s.offSite && (
                           <a href={`/${orgSlug}/archives/${s.archiveId}`} target="_blank" rel="noopener noreferrer" aria-label={`${s.name}: open its public record`} className={repKit.goLink}>

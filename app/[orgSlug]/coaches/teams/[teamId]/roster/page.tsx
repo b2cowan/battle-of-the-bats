@@ -50,6 +50,7 @@ import styles from '../../../coaches.module.css';
 import { CoachListToolbar, ViewSwitch } from '@/components/coaches/kit';
 import type { RepRosterPlayer, RepProgramYear } from '@/lib/types';
 import PhoneInput from '@/components/shared/PhoneInput';
+import { displayPhone } from '@/lib/phone-format';
 
 /** List ⇄ Depth chart — two views of the same roster. */
 const ROSTER_VIEWS = [{ id: 'list', label: 'List' }, { id: 'depth', label: 'Depth chart' }] as const;
@@ -590,7 +591,7 @@ export default function RosterPage({
         [r.playerFirstName, r.playerLastName].filter(Boolean).join(' '),
         r.playerDateOfBirth,
         r.primaryPosition,
-        ...(includeGuardian ? [r.guardianName, r.guardianEmail, r.guardianPhone] : []),
+        ...(includeGuardian ? [r.guardianName, r.guardianEmail, displayPhone(r.guardianPhone)] : []),
         r.status,
       ]),
       settings,

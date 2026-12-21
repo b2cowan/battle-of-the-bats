@@ -44,6 +44,7 @@ import { endsOnAfterPlacePick, firstUnpicked, placesBody, type PlaceRow } from '
 import { AddPlaceMenu, PlaceList, PlaceSingle, placeGone } from './DealPlaceFields';
 import { useDeal, type DealRead } from './deals-api';
 import css from './Sponsorships.module.css';
+import { displayPhone } from '@/lib/phone-format';
 
 const day = (d: string) => formatStoredDate(d, { withYear: false });
 
@@ -350,7 +351,7 @@ export default function DealScreen({ dealId }: { dealId: string }) {
                 <dt>{D.deal.showsAs}</dt>
                 <dd>{b.logoUrl && <span className={css.thumb}><img src={b.logoUrl} alt="" /></span>} {b.name}</dd>
                 <dt>{D.deal.contact}</dt>
-                <dd>{b.contactName ?? '—'}<span className={css.factSub}>{[b.email, b.phone].filter(Boolean).join(' · ')}</span></dd>
+                <dd>{b.contactName ?? '—'}<span className={css.factSub}>{[b.email, displayPhone(b.phone)].filter(Boolean).join(' · ')}</span></dd>
                 <dt>{D.deal.invoiceTo}</dt>
                 <dd>{b.address ? `${b.address.street}, ${b.address.city} ${b.address.province} ${b.address.postal}` : '—'}</dd>
                 <dt>{D.deal.website}</dt>

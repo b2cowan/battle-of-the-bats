@@ -10,6 +10,7 @@ import ck from '../../ClubKit.module.css';
 import { repKit } from '../../RepKit';
 import { FormError } from '../../money/MoneyKit';
 import DateInput from '@/components/shared/DateInput';
+import PhoneInput from '@/components/shared/PhoneInput';
 import { ADD_REG_WORDS as W } from '@/lib/house-league-money-words';
 import { SECOND_PARENT_WORDS } from '@/lib/league-second-parent';
 import type { RegsDivision } from '@/lib/house-league-registrations';
@@ -49,7 +50,9 @@ export default function AddRegistrationWindow({ seasonName, divisions, today, or
   const text = (key: keyof Form, label: string, opts: { required?: boolean; type?: string } = {}) => (
     <label className={ck.field} htmlFor={`regs-add-${key}`}>
       <span className={ck.label}>{label}{opts.required && <span className={repKit.req} aria-hidden>*</span>}</span>
-      <input id={`regs-add-${key}`} className={ck.input} type={opts.type ?? 'text'} value={String(form[key])} onChange={e => set(key, e.target.value as never)} />
+      {opts.type === 'tel'
+        ? <PhoneInput id={`regs-add-${key}`} className={ck.input} value={String(form[key])} onChange={v => set(key, v as never)} />
+        : <input id={`regs-add-${key}`} className={ck.input} type={opts.type ?? 'text'} value={String(form[key])} onChange={e => set(key, e.target.value as never)} />}
     </label>
   );
 
@@ -117,7 +120,7 @@ export default function AddRegistrationWindow({ seasonName, divisions, today, or
         {text('guardianFirstName', W.firstName, { required: true })}
         {text('guardianLastName', W.lastName, { required: true })}
         {text('guardianEmail', W.email, { required: true, type: 'email' })}
-        {text('guardianPhone', W.phone)}
+        {text('guardianPhone', W.phone, { type: 'tel' })}
       </div>
       {text('guardianEmail2', SECOND_PARENT_WORDS.label, { type: 'email' })}
       <h3 className={css.formSection}>{W.assignment}</h3>

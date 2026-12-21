@@ -25,6 +25,10 @@
   font-size: var(--type-support); color: var(--text-secondary);
 }
 
+/* The right column's facts (Booked this season, Details): a white card each, as drawn, like Facilities above them. */
+.factsCard { padding: 0.75rem 1rem; border: 1px solid var(--home-line); border-radius: 8px; background: var(--card-bg); }
+.factsCard dl { margin: 0; }
+
 /* The doors under a section ("Open the Calendar at …", "See it in Permits") and "and N more". */
 .door, .more {
   display: inline-flex; align-items: center; gap: 0.25rem; align-self: flex-start;

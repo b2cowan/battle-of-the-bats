@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { ChevronRight, Search, Radio } from 'lucide-react';
 import type { TodayPayload, TodayEvent, TodayNeed } from '@/lib/today';
 import { tournamentToday, utcToZonedInputs, addCalendarDays, formatInOrgZone, zonedWallClockToUtc } from '@/lib/timezone';
-import { BAR_ACTIONS, todayDateLabel } from '@/lib/consumer-page-bar';
 import { formatTime } from '@/lib/utils';
 import { attendanceLine } from '@/lib/my-schedule-view';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
+import { BAR_ACTIONS, todayDateLabel } from '@/lib/consumer-page-bar';
 import { fireConsumerEvent } from '@/lib/consumer-events-client';
 import { clearTripFromToday, markTripFromTodayOnClick } from '@/lib/from-today';
 import PendingInvitationsCard from '@/components/home/PendingInvitationsCard';
@@ -86,6 +86,8 @@ export default function TodayClient() {
   const hasPlaces = workspaces.length > 0 || lapsed.length > 0 || !!waiting;
   const hasFollowing = following.current.length > 0 || following.past.length > 0 || organizations.length > 0;
   const followsButEmpty = (h?.followCount ?? 0) > 0 && following.current.length === 0 && following.past.length === 0;
+  const hasCurrentFollowing = following.current.length > 0 || organizations.length > 0;
+  const onlyPastFollowing = following.past.length > 0 && !hasCurrentFollowing;
   const newAccount = !!data && !hasInvites && !hasPlaces && !hasFollowing && !followsButEmpty;
   const [lead, ...rest] = next;
 
@@ -179,7 +181,7 @@ export default function TodayClient() {
                 </Link>
               )}
             </div>
-            {hasFollowing && (
+            {hasCurrentFollowing && (
               <div className={home.cardList}>
                 {following.current.map(card => <FollowCard key={card.key} card={card} />)}
                 {organizations.map(org => <OrgCard key={org.key} card={org} />)}
@@ -188,8 +190,10 @@ export default function TodayClient() {
             {followsButEmpty && organizations.length === 0 && (
               <p className={home.quietEmpty}>Game info for your followed teams isn&rsquo;t available right now — try again shortly.</p>
             )}
-            <PastFollows cards={following.past} />
-            {/* Scores leaves the bar and keeps its page (Session 3 ruling 6): one row at the end of Following opens it as it is. */}
+            {/* Everything followed is over (owner 2026-12-18): one quiet line instead of an empty list under the heading. */}
+            {onlyPastFollowing && <p className={home.quietEmpty}>Nothing you follow is on right now.</p>}
+            {/* Scores leaves the bar and keeps its page (Session 3 ruling 6): one row in Following opens it as it is. Past
+                events fold BELOW it (owner 2026-12-18): what is on now comes before the record. */}
             <ul className={styles.rows}>
               <li>
                 <Link href="/scores" className={styles.row} onClick={() => fireConsumerEvent('home_card_tapped', { kind: 'today_scores' })}>
@@ -202,6 +206,7 @@ export default function TodayClient() {
                 </Link>
               </li>
             </ul>
+            <PastFollows cards={following.past} />
           </section>
         )}
 

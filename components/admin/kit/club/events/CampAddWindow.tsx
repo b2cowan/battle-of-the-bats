@@ -11,6 +11,7 @@ import ck from '../ClubKit.module.css';
 import { repKit } from '../RepKit';
 import { FormError } from '../money/MoneyKit';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
+import PhoneInput from '@/components/shared/PhoneInput';
 import { CAMP_CHILDREN_MAX, CAMP_SIGNUP_WORDS as W, type CampAdminCamp, type CampSignupErrors } from '@/lib/club-camp-signup';
 import { sendCampAdd } from './campApi';
 import css from './CampSignups.module.css';
@@ -39,8 +40,10 @@ export default function CampAddWindow({ slug, camps, camp: chosen, onClose, onAd
   const field = (id: string, label: string, value: string, onChange: (v: string) => void, opts: { required?: boolean; type?: string; hint?: string; err?: string } = {}) => (
     <label className={ck.field} htmlFor={id}>
       <span className={ck.label}>{label}{opts.required && <span className={repKit.req} aria-hidden>*</span>}</span>
-      <input id={id} className={ck.input} type={opts.type ?? 'text'} value={value} onChange={e => onChange(e.target.value)}
-        aria-invalid={opts.err ? true : undefined} inputMode={opts.type === 'year' ? 'numeric' : undefined} />
+      {opts.type === 'tel'
+        ? <PhoneInput id={id} className={ck.input} value={value} onChange={onChange} aria-invalid={opts.err ? true : undefined} />
+        : <input id={id} className={ck.input} type={opts.type ?? 'text'} value={value} onChange={e => onChange(e.target.value)}
+            aria-invalid={opts.err ? true : undefined} inputMode={opts.type === 'year' ? 'numeric' : undefined} />}
       {opts.hint && <span className={ck.hint}>{opts.hint}</span>}
       {opts.err && <span className={ev.fieldError} role="alert">{opts.err}</span>}
     </label>
@@ -116,7 +119,7 @@ export default function CampAddWindow({ slug, camps, camp: chosen, onClose, onAd
       {children.length < CAMP_CHILDREN_MAX && (
         <button type="button" className="btn btn-outline" onClick={() => setChildren(list => [...list, { ...BLANK_CHILD }])}>{A.addChild}</button>
       )}
-      <label className={css.tick}>
+      <label className={`${css.tick} ${css.sendLink}`}>
         <input type="checkbox" checked={sendLink} onChange={e => setSendLink(e.target.checked)} />
         <span>{A.sendLink}</span>
       </label>

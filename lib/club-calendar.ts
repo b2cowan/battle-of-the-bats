@@ -214,8 +214,8 @@ export async function readClubCalendar(
       .from('league_seasons').select('id, name, sport').in('id', c).order('id').range(a, b)),
     fetchAllIn<Named>([...gameRows.map(g => g.division_id), ...practiceRows.map(p => p.division_id).filter((d): d is string => !!d)], (c, a, b) => supabaseAdmin
       .from('league_divisions').select('id, name').in('id', c).order('id').range(a, b)),
-    fetchAllIn<Named>([...gameRows.flatMap(g => [g.home_team_id, g.away_team_id]), ...practiceRows.map(p => p.team_id)], (c, a, b) => supabaseAdmin
-      .from('league_teams').select('id, name').in('id', c).order('id').range(a, b)),
+    fetchAllIn<Named & { division_id: string | null }>([...gameRows.flatMap(g => [g.home_team_id, g.away_team_id]), ...practiceRows.map(p => p.team_id)], (c, a, b) => supabaseAdmin
+      .from('league_teams').select('id, name, division_id').in('id', c).order('id').range(a, b)),
     fetchAllIn<{ id: string; name: string; address: string | null; source_org_venue_id: string | null }>(games.map(g => g.diamond_id).filter((d): d is string => !!d), (c, a, b) => supabaseAdmin
       .from('diamonds').select('id, name, address, source_org_venue_id').in('id', c).order('id').range(a, b)),
     fetchAllIn<{ id: string; name: string; source_org_facility_id: string | null }>(games.map(g => g.venue_facility_id).filter((d): d is string => !!d), (c, a, b) => supabaseAdmin
@@ -238,6 +238,7 @@ export async function readClubCalendar(
   const season = new Map(seasons.map(s => [s.id, s]));
   const leagueDivision = new Map(leagueDivisions.map(d => [d.id, d.name]));
   const leagueTeam = new Map(leagueTeams.map(t => [t.id, t.name]));
+  const leagueTeamDivision = new Map(leagueTeams.map(t => [t.id, t.division_id]));
   const tournament = new Map(tournaments.map(t => [t.id, t]));
   const copy = new Map(copies.map(d => [d.id, d]));
   const facilityCopy = new Map(facilityCopies.map(f => [f.id, f]));
@@ -435,6 +436,10 @@ export async function readClubCalendar(
           : `${leagueTeam.get(p.team_id) ?? 'A team'} practice`;
         const line = splitLeagueLine(r.location, !!r.org_venue_facility_id);
         const key = `league_${kind}:${r.id}`;
+        // The door lands ON this booking (owner 2026-12-19): the schedule page shows one division at a time and opens on the
+        // first, so a link without them reads as "no games". A practice belongs to its team's division, as that page reads it.
+        const divisionId = kind === 'practice' ? leagueTeamDivision.get(p.team_id) ?? r.division_id : r.division_id;
+        const seasonDoor = `/${slug}/admin/house-league/seasons/${r.season_id}/schedule?${divisionId ? `division=${divisionId}&` : ''}day=${day}`;
         bookings.push({
           key, program: 'league', kind, day, ...span(r.scheduled_at, r.ends_at),
           teamId: null, ownerName: seasonName, colour: null, headCoach: null,
@@ -443,7 +448,7 @@ export async function readClubCalendar(
             ? { venueId: r.org_venue_id, venueName: line.venue ?? venueName.get(r.org_venue_id) ?? null, facility: line.facility, ...partProp(r.org_venue_facility_id, r.section_mask), address: venueAddress.get(r.org_venue_id) ?? null, text: null }
             : { venueId: null, venueName: null, facility: null, address: null, text: r.location },
           ...clashOf(key),
-          door: { label: W.doorSeason(seasonName), href: `/${slug}/admin/house-league/seasons/${r.season_id}/schedule` },
+          door: { label: W.doorSeason(seasonName), href: seasonDoor },
           state: stateOf(r.status),
         });
       }

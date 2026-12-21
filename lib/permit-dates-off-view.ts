@@ -201,7 +201,9 @@ export function buildDatesOffNotice(
             s.n += 1;
             schedules.set(cs.scheduleId, s);
           }
-          if (c && b.program === 'league' && c.door) seasons.set(c.door.href, { name: b.ownerName, href: c.door.href });
+          // One door per SEASON (the booking's own address names its division and day): the first taken booking's.
+          const season = c && b.program === 'league' && c.door ? c.door.href.split('?')[0] : null;
+          if (season && !seasons.has(season)) seasons.set(season, { name: b.ownerName, href: c!.door!.href });
           const what = c ? c.what.replace(/\s·\sPractice$/, '').replace(/^Practice$/, '') : '';
           const line = b.program === 'league'
             ? ['House league', what && what !== b.ownerName ? what : null].filter(Boolean).join(' · ')

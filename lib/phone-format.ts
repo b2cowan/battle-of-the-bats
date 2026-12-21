@@ -23,6 +23,19 @@ export function formatPhone(raw: string): string {
   return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
 }
 
+/**
+ * A SAVED number as a screen prints it. Stricter than the typing formatter: only a COMPLETE North American number (ten digits, or
+ * eleven with the leading 1) is laid out. Anything shorter or longer stays exactly as saved, because the typing formatter would
+ * turn a stored "555-0100" into "(555) 010-0". For display only: a `tel:` link, a search, a match and an export take the stored value.
+ * A blank stays what it was (null stays null), so `?? '—'` at the call site still works.
+ */
+export function displayPhone<T extends string | null | undefined>(stored: T): T {
+  if (!stored) return stored;
+  const digits = stored.replace(/\D/g, '');
+  const whole = digits.length === (digits.startsWith('1') ? 11 : 10);
+  return (whole ? formatPhone(stored) : stored) as T;
+}
+
 /** Where the caret belongs in `formatted` once `digitsBefore` digits sit to its left. */
 export function caretAfterDigits(formatted: string, digitsBefore: number): number {
   if (digitsBefore <= 0) return 0;

@@ -244,6 +244,36 @@
   background: var(--club-line);
 }
 
+/* ── The club's tick: ONE box on every club and tournament page (owner 2026-12-21: "all the sign-up ticks match") ──
+   22px, a 2px field border, filled with the club's colour when ticked. Set HERE, not per form, so a new sign-up form
+   gets it without asking; a form's own stylesheet only places the box (margins), never draws it. A filter's tick list
+   (a <details> dropdown, or its phone sheet) is a control, not a sign-up tick, and keeps the platform's small box. */
+.site :global(input[type='checkbox']:not(details input, [role='dialog'] input)),
+.tokens :global(input[type='checkbox']:not(details input, [role='dialog'] input)) {
+  --check-edge: var(--club-field);
+  --check-bg: var(--club-card);
+  --check-fill: var(--club-fill);
+  --check-ink: var(--club-on-fill);
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-width: 2px;
+  border-radius: 4px;
+}
+.site :global(input[type='checkbox']:not(details input, [role='dialog'] input):checked),
+.tokens :global(input[type='checkbox']:not(details input, [role='dialog'] input):checked) {
+  border-color: var(--club-edge);
+}
+.site :global(input[type='checkbox']:not(details input, [role='dialog'] input):checked)::before,
+.tokens :global(input[type='checkbox']:not(details input, [role='dialog'] input):checked)::before {
+  width: 6px;
+  height: 11px;
+}
+.site :global(input[type='checkbox']:not(details input, [role='dialog'] input):focus-visible),
+.tokens :global(input[type='checkbox']:not(details input, [role='dialog'] input):focus-visible) {
+  outline-color: var(--club-ink);
+}
+
 /* Links on the club's site are the club's ink (End state 9). A page that names its own colour still wins. */
 .page :global(a:not([class])) {
   color: var(--club-ink);

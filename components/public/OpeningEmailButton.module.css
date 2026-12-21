@@ -10,9 +10,6 @@
   margin-top: 12px;
 }
 
-/* Until this browser says whether it already signed up: hold the space, show nothing. */
-.checking { visibility: hidden; }
-
 .under {
   margin: 0;
   font: 400 0.75rem/1.5 var(--club-text-face);

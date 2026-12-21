@@ -18,6 +18,7 @@ import { STANDINGS_WORDS } from '@/lib/league-standings';
 import column from '../../../league-column.module.css';
 import kit from '@/components/public/ClubKit.module.css';
 import styles from './CoachTeam.module.css';
+import { displayPhone } from '@/lib/phone-format';
 
 export const dynamic = 'force-dynamic';
 
@@ -158,7 +159,7 @@ export default async function CoachTeamPage({ params }: { params: Promise<{ orgS
                   {p.guardianPhone && (
                     <a href={`tel:${p.guardianPhone.replace(/[^\d+]/g, '')}`} aria-label={`Call ${p.guardianName}`} className={`${styles.contact} ${styles.tel}`}>
                       <Phone size={22} strokeWidth={1.8} className={styles.contactIcon} aria-hidden />
-                      <span className={styles.contactText}>{p.guardianPhone}</span>
+                      <span className={styles.contactText}>{displayPhone(p.guardianPhone)}</span>
                     </a>
                   )}
                 </li>

@@ -15,38 +15,9 @@
   /* generous hit area for thumbs on mobile */
   min-height: 44px;
 }
-/* A 22px box with a 2px field border; drawn here because the browser's own box ignores both. */
+/* The box itself is the club's one tick (ClubFrame.module.css); this only places it. */
 .consentCheckbox {
-  appearance: none;
-  -webkit-appearance: none;
-  position: relative;
-  flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
   margin: 0.1rem 0 0;
-  background: var(--club-card);
-  border: 2px solid var(--club-field);
-  border-radius: 4px;
-  cursor: pointer;
-}
-.consentCheckbox:checked {
-  background: var(--club-fill);
-  border-color: var(--club-edge);
-}
-.consentCheckbox:checked::after {
-  content: '';
-  position: absolute;
-  left: 6px;
-  top: 2px;
-  width: 6px;
-  height: 11px;
-  border: solid var(--club-on-fill);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-.consentCheckbox:focus-visible {
-  outline: 2px solid var(--club-ink);
-  outline-offset: 2px;
 }
 .consentText {
   font: 400 14px/1.5 var(--club-text-face);

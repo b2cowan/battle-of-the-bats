@@ -36,7 +36,7 @@
 import { useCallback, useState } from 'react';
 import { DollarSign, Mail } from 'lucide-react';
 import KitDialog, { type KitStep } from '../KitDialog';
-import { ClubRow, ClubRowFrame, ClubRowList, LoadFailed, NoticePill, RepChip, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
+import { ClubRow, ClubRowFrame, ClubRowList, LoadFailed, NoticePill, openRowLink, RepChip, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
 import { money, moneyFetch, moneyKit } from '../money/MoneyKit';
 import MessageFamilyWindow from './MessageFamilyWindow';
 import RecordPaymentWindow from './RecordPaymentWindow';
@@ -62,6 +62,7 @@ import type { FamilyChildLine } from '@/lib/families-read';
 import { fetchResolvedPdfSettings, DEFAULT_PDF_SETTINGS, downloadFamilyFile } from '@/lib/export/pdf';
 import { deliverFile } from '@/lib/export/deliver-file';
 import fam from './Families.module.css';
+import { displayPhone } from '@/lib/phone-format';
 
 const cents = (n: number) => money(n / 100);
 const HISTORY_SHOWN = 5;
@@ -235,7 +236,7 @@ export default function FamilyRecordWindow({ q, personId, listName, list, addres
           {former.map(a => (
             <FormerLine key={a.email} email={a.email} until={a.lastSeenAt} />
           ))}
-          <dt>{W.phone}</dt><dd className={person.phone ? undefined : fam.quiet}>{person.phone ?? W.notOnFile}</dd>
+          <dt>{W.phone}</dt><dd className={person.phone ? undefined : fam.quiet}>{displayPhone(person.phone) ?? W.notOnFile}</dd>
           <dt>{W.clubEmail}</dt>
           <dd>
             {contact.optedOut ? W.optedOut : W.on}
@@ -412,7 +413,7 @@ function ChildTable({ lines, chips, childHref }: { lines: readonly FamilyChildLi
           {lines.map(l => {
             const f = figuresOf(l);
             return (
-              <tr key={l.key}>
+              <tr key={l.key} className={repKit.rowOpens} onClick={openRowLink}>
                 <td>
                   <span className={fam.nameRow}>
                     <Link className={repKit.nameLink} href={childHref(l.childId)} aria-label={CW.openChild(l.childName)}>{l.childName}</Link>

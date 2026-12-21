@@ -5,7 +5,7 @@
  * A number saved before this existed shows laid out too, without being rewritten until it is edited.
  */
 import { useLayoutEffect, useRef, type InputHTMLAttributes } from 'react';
-import { caretAfterDigits, formatPhone } from '@/lib/phone-format';
+import { caretAfterDigits, displayPhone, formatPhone } from '@/lib/phone-format';
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> & {
   value: string;
@@ -15,7 +15,8 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 
 export default function PhoneInput({ value, onChange, ...rest }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const caret = useRef<number | null>(null);
-  const shown = formatPhone(value);
+  // Typed text arrives already laid out; a saved value is laid out only when it is a complete number.
+  const shown = displayPhone(value);
 
   // Reshaping the text moves the caret to the end; put it back after the same digit, so fixing a
   // digit in the middle of a number does not jump to the end.
