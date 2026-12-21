@@ -304,14 +304,20 @@ So before any **master** or **promote** release, ask: does this release touch **
 git diff --name-only origin/master..origin/dev
 ```
 - **No** such files → continue.
-- **Yes** → it must have been verified on the **deployed dev environment**, not just locally. Confirm the dev Amplify build SUCCEEDED for the head commit, then exercise the affected path on `https://dev.d3ld0l2bgmmlga.amplifyapp.com` and check the dev compute logs are clean. For image/`sharp` changes, the public app-icon route is the canonical probe (it both loads AND runs `sharp`):
+- **Yes** → it must have been verified on the **deployed dev environment**, not just locally. Confirm the dev Amplify build SUCCEEDED for the head commit, then exercise the affected path on `https://dev.fieldlogichq.ca` and check the dev compute logs are clean. For image/`sharp` changes the probe must make `sharp` **run**: every import of it is lazy, so a page or route that merely loads proves nothing. The signed-in PDF-settings read turns a test club's logo into a picture (a read; it changes nothing):
   ```powershell
-  # expect: 200 image/png  (a 500 = native module not bundled — DO NOT PROMOTE)
-  curl.exe -s -o NUL -w "%{http_code} %{content_type}`n" "https://dev.d3ld0l2bgmmlga.amplifyapp.com/{orgSlug}/{tournamentSlug}/apple-icon"
-  # expect: 0 events
+  # expect: 200 data:image/png;base64,   ("undefined" or a 500 = sharp did not run — DO NOT PROMOTE)
+  @'
+  const fs=require('fs');
+  const cookie=JSON.parse(fs.readFileSync('tests/uat/.auth/rep-club-owner.json','utf8')).cookies.map(c=>c.name+'='+c.value).join('; ');
+  fetch('https://dev.fieldlogichq.ca/api/admin/org/pdf-settings?orgSlug=uat-rep-club&resolve=1',{headers:{cookie},redirect:'manual'})
+    .then(async r=>console.log(r.status, String((await r.json().catch(()=>({}))).settings?.logoDataUrl).slice(0,22)));
+  '@ | node -
+  # expect: 0 for each phrase, one at a time (a combined "?a ?b" pattern matched every line, 2026-12-21)
   $start = [DateTimeOffset]::UtcNow.AddMinutes(-15).ToUnixTimeMilliseconds()
   aws logs filter-log-events --log-group-name /aws/amplify/d3ld0l2bgmmlga --log-stream-name-prefix dev --start-time $start --filter-pattern 'detect-libc' --region us-east-2 --query 'length(events)' --output text
   ```
+  Also search for `"Cannot find module"` and `"Could not load the"`. A sign-in page instead of a 200 means the saved test sign-in is stale (§1d-5's `auth-setup` note).
   If it has **not** been verified on deployed dev, **STOP** and do that first — local `npm run build` / `tsc` passing is **not** sufficient evidence for this class of change.
 
 ### 1d-3 — Release notes (master / promote targets only)
