@@ -82,6 +82,7 @@
     "check:indexes": "node scripts/check-index-coverage.mjs",
     "check:client-lists": "node scripts/check-client-lists.mjs",
     "check:deploy-size": "node scripts/check-deploy-size.mjs",
+    "check:deploy-package": "node scripts/read-amplify-package.mjs",
     "smoke:signed-in": "node scripts/smoke-signed-in.mjs"
   },
   "dependencies": {

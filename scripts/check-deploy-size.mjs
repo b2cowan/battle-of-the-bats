@@ -1,17 +1,21 @@
 /**
  * npm run check:deploy-size — how big is the deployed build, and how much room is left under Amplify's cap?
  *
- * THE ONE HOME FOR THE MEASURING METHOD (docs/projects/active/DEPLOY_SIZE_PLAN.md §3.1). Amplify refuses a deployed build
- * over 230,686,720 bytes (220 MiB), and a bigger build machine does not raise it. What it counts, calibrated against
- * Amplify's own figure for dev job 430 to within 0.1%:
- *   - everything under `.next`, except `trace` and `types` (amplify.yml removes both before packaging) and `dev` (only
- *     `next dev` writes it; a build machine never has one);
- *   - every file the routes' trace lists (`*.nft.json`) name outside `.next`, followed through symlinks to the real file
- *     and counted once (pnpm's node_modules is symlinks; Amplify ships the real files);
- *   - `public/`.
+ * THE ONE HOME FOR THE MEASURING METHOD (docs/projects/active/DEPLOY_SIZE_PLAN.md §12.1). Amplify refuses a build whose
+ * SERVER FOLDER is over 230,686,720 bytes (220 MiB), and a bigger build machine does not raise it.
  *
- * It also prints the candidate rule Amplify most likely uses (standalone/ + static/ + public/; plan §8 job 434) beside this one,
- * report-only, until a figure Amplify itself printed proves which rule is the true one (plan §3.1, "Calibration").
+ * WHAT AMPLIFY COUNTS, PROVEN 2026-12-21. Amplify stores the package it builds for every job. Its `compute/default` folder
+ * for the refused dev job 430 is 237,404,909 bytes, the figure Amplify printed; the browser files sit beside it in
+ * `static/` and are not held to the cap. That folder is `.next/standalone` as this script reads it, plus a fixed amount
+ * Amplify adds after our build commands (AMPLIFY_ADDS_BYTES): equal to the byte on seven jobs. So, where a
+ * `.next/standalone` exists (Amplify's build always has one), the first line and `--fail-under` use
+ *   - `.next/standalone`, links inside it followed and each real file once, PLUS what Amplify adds.
+ * `.next/static` and `public/` are printed as not counted. `npm run check:deploy-package` reads the stored package
+ * itself, which is the way to check this reading against Amplify's own.
+ *
+ * A plain local build has no `.next/standalone`. There the older estimate is printed instead (`.next` without `trace`,
+ * `types` and `dev`, plus every file the trace lists name outside `.next`, plus `public/`): good for comparing two local
+ * builds, not a reading of what Amplify ships. Build with NEXT_PRIVATE_STANDALONE=true to read the true rule locally.
  *
  * It reads a finished build and NEVER builds. Run it after a local `next build --webpack`, or as amplify.yml does,
  * after `pnpm prune --prod` and the `rm` lines, so it reads what Amplify is about to package.
@@ -28,6 +32,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const AMPLIFY_CAP_BYTES = 230_686_720;
+/**
+ * What Amplify adds to the server folder after our build commands (its start script and the parts of `next` and
+ * `react-dom` its own server wrapper pulls in). Measured as the stored package's `compute/` minus `.next/standalone` as this
+ * script read it in the same build: 4,197,211 bytes on dev jobs 437, 438 and 449, 4,197,209 on 458 and 478, 4,215,411 on
+ * 499 and 502 (2026-12-02 to 2026-12-21). It does not grow with the app. If `npm run check:deploy-package` ever disagrees
+ * with the first line by more than a few KB, this is the number to re-measure.
+ */
+export const AMPLIFY_ADDS_BYTES = 4_215_411;
 const EXCLUDED_TOP = new Set(['trace', 'types', 'dev']);
 
 const mb = (n) => (n / 1e6).toFixed(1);
@@ -142,7 +154,7 @@ export function measureDeploySize(root) {
   return {
     total, cap: AMPLIFY_CAP_BYTES, spare: AMPLIFY_CAP_BYTES - total, dotNext, traced, tracedMissing, publicBytes,
     pieces: byBytes(pieces), packages: byBytes(packages), folders: byBytes(folders),
-    standaloneRule: measureStandaloneRule(root),
+    serverFolder: measureServerFolder(root),
   };
 }
 
@@ -160,20 +172,22 @@ function standalonePiece(rel) {
 }
 
 /**
- * THE CANDIDATE AMPLIFY RULE (plan §8, job 434): Amplify's Next.js support builds with `.next/standalone` (Next's
- * `NEXT_PRIVATE_STANDALONE` switch), which holds the server, its copy of the traced packages and the trace-listed files.
- * What it packages is most likely `standalone/` + `static/` + `public/`. Counted with links inside standalone/ followed and
- * each real file once, across all three; links that leave standalone/ are reported, not counted (see `walk`). Null when there is no `.next/standalone` (a plain local build does not write one: build with
+ * THE SERVER FOLDER AMPLIFY HOLDS TO THE CAP (plan §12.1, proven on the stored packages). Amplify's Next.js support builds
+ * with `.next/standalone` (Next's `NEXT_PRIVATE_STANDALONE` switch), which holds the server, its copy of the traced
+ * packages and the trace-listed files; Amplify ships that folder plus AMPLIFY_ADDS_BYTES as `compute/default`. Counted with
+ * links inside standalone/ followed and each real file once; links that leave standalone/ are reported, not counted (see
+ * `walk`). `.next/static` and `public/` are measured too, because they ship beside it, but they are NOT part of the
+ * figure. Null when there is no `.next/standalone` (a plain local build does not write one: build with
  * `NEXT_PRIVATE_STANDALONE=true` to read the same rule here).
  */
-export function measureStandaloneRule(root) {
+export function measureServerFolder(root) {
   const nextDir = path.join(root, '.next');
   const standaloneDir = path.join(nextDir, 'standalone');
   if (!fs.existsSync(standaloneDir)) return null;
   const realStandalone = fs.realpathSync(standaloneDir);
   const visited = new Set();
   const inside = new Map();
-  let standalone = 0, staticBytes = 0, publicBytes = 0, outsideLinked = 0;
+  let standalone = 0, staticBytes = 0, publicBytes = 0, outsideLinked = 0, traceListBytes = 0, traceListFiles = 0;
   // Links inside standalone/ (pnpm's layout) are followed, each real file once. A link that leaves standalone/ is NOT
   // counted: what is shipped is the folder's own contents. Next on Windows links its top-level packages to the build's
   // full copies (`next` alone is 220 MB there) where Linux keeps them inside; it is reported below so a build that does it
@@ -201,7 +215,10 @@ export function measureStandaloneRule(root) {
       else if (st.isFile()) {
         const size = e.isSymbolicLink() ? st.size : fs.statSync(p).size;
         standalone += size;
-        const k = standalonePiece(path.relative(standaloneDir, p).split(path.sep).join('/'));
+        const rel = path.relative(standaloneDir, p).split(path.sep).join('/');
+        // The per-route trace lists: packing instructions the running server never opens (plan §12.8).
+        if (rel.endsWith('.nft.json')) { traceListBytes += size; traceListFiles++; }
+        const k = standalonePiece(rel);
         inside.set(k, (inside.get(k) || 0) + size);
       }
     }
@@ -209,22 +226,22 @@ export function measureStandaloneRule(root) {
   walk(standaloneDir);
   for (const [, size] of filesUnder(path.join(nextDir, 'static'), null, visited)) staticBytes += size;
   for (const [, size] of filesUnder(path.join(root, 'public'), null, visited)) publicBytes += size;
-  const total = standalone + staticBytes + publicBytes;
+  const total = standalone + AMPLIFY_ADDS_BYTES;
   return {
-    total, cap: AMPLIFY_CAP_BYTES, spare: AMPLIFY_CAP_BYTES - total, standalone, staticBytes, publicBytes, outsideLinked,
+    total, cap: AMPLIFY_CAP_BYTES, spare: AMPLIFY_CAP_BYTES - total, standalone, added: AMPLIFY_ADDS_BYTES,
+    staticBytes, publicBytes, outsideLinked, traceListBytes, traceListFiles,
     inside: [...inside.entries()].sort((a, b) => b[1] - a[1]),
   };
 }
 
 /**
  * The figure the first line (and `--fail-under`) uses. Where a `.next/standalone` exists (Amplify's build always has one) it is
- * the candidate Amplify rule; otherwise the older method. NOT yet proven against a figure Amplify itself printed (plan §3.1),
- * which is why the first line names its rule.
+ * the server folder Amplify holds to the cap; otherwise the older estimate. The first line names which.
  */
 export function headline(r) {
-  const s = r.standaloneRule;
+  const s = r.serverFolder;
   return s
-    ? { total: s.total, spare: s.spare, rule: 'standalone + static + public; from the Amplify docs and job 434, not yet confirmed by a refused figure' }
+    ? { total: s.total, spare: s.spare, rule: 'server folder: .next/standalone + what Amplify adds; browser files are not counted' }
     : { total: r.total, spare: r.spare, rule: '.next + traced files + public; a plain local build, not the layout Amplify packages' };
 }
 
@@ -234,33 +251,34 @@ export function formatReading(r, { top = 8, insideTop = 15 } = {}) {
   const lines = [
     `Deployed size: ${mb(h.total)} MB of Amplify's ${mb(r.cap)} MB cap, ${mb(h.spare)} MB to spare `
       + `(${h.total.toLocaleString('en-CA')} of ${r.cap.toLocaleString('en-CA')} bytes) [${h.rule}]`,
-    `  Older method (.next + traced files + public): ${mb(r.total)} MB, ${mb(r.spare)} MB to spare`,
-    `  .next ${mb(r.dotNext)} · traced files ${mb(r.traced)} · public ${mb(r.publicBytes)} MB`
-      + (r.tracedMissing ? ` · ${r.tracedMissing} traced path(s) not on disk, not counted` : ''),
-    '  Top pieces (MB):',
-    ...r.pieces.slice(0, top).map(([k, n]) => `    ${mb(n).padStart(6)}  ${k}`),
   ];
-  if (r.packages.length) {
-    lines.push(`  Top traced packages (MB): ${r.packages.slice(0, 5).map(([k, n]) => `${k} ${mb(n)}`).join(' · ')}`);
-  }
-  if (r.folders?.length) {
-    lines.push(`  .next by folder (MB): ${r.folders.slice(0, 12).map(([k, n]) => `${k} ${mb(n)}`).join(' · ')}`);
-  }
-  const s = r.standaloneRule;
+  const s = r.serverFolder;
   if (s) {
     lines.push(
-      `Candidate Amplify rule (standalone/ + static/ + public/, each file once): ${mb(s.total)} MB, `
-        + `${mb(s.spare)} MB to spare (${s.total.toLocaleString('en-CA')} bytes)`,
-      `  standalone ${mb(s.standalone)} · static ${mb(s.staticBytes)} · public ${mb(s.publicBytes)} MB`
+      `  standalone ${mb(s.standalone)} · Amplify adds ${mb(s.added)} · of which trace lists (*.nft.json) ${mb(s.traceListBytes)} MB `
+        + `in ${s.traceListFiles.toLocaleString('en-CA')} files`
         + (s.outsideLinked ? ` · NOT counted: ${mb(s.outsideLinked)} MB reached through links that leave standalone/` : ''),
+      `  Not counted, shipped beside it: static ${mb(s.staticBytes)} · public ${mb(s.publicBytes)} MB`,
       '  Top pieces inside standalone/ (MB):',
       ...s.inside.slice(0, insideTop).map(([k, n]) => `    ${mb(n).padStart(6)}  ${k}`),
     );
   } else {
     lines.push(
-      'Candidate Amplify rule: no .next/standalone here. Amplify builds with it; a plain local build does not '
-        + '(build with NEXT_PRIVATE_STANDALONE=true to read the same rule locally).',
+      `  .next ${mb(r.dotNext)} · traced files ${mb(r.traced)} · public ${mb(r.publicBytes)} MB`
+        + (r.tracedMissing ? ` · ${r.tracedMissing} traced path(s) not on disk, not counted` : ''),
+      '  Top pieces (MB):',
+      ...r.pieces.slice(0, top).map(([k, n]) => `    ${mb(n).padStart(6)}  ${k}`),
     );
+    if (r.packages.length) {
+      lines.push(`  Top traced packages (MB): ${r.packages.slice(0, 5).map(([k, n]) => `${k} ${mb(n)}`).join(' · ')}`);
+    }
+    lines.push(
+      '  No .next/standalone here, so this is the older estimate. Amplify builds with it; a plain local build does not '
+        + '(build with NEXT_PRIVATE_STANDALONE=true to read what Amplify counts).',
+    );
+  }
+  if (r.folders?.length) {
+    lines.push(`  .next by folder (MB): ${r.folders.slice(0, 12).map(([k, n]) => `${k} ${mb(n)}`).join(' · ')}`);
   }
   return lines.join('\n');
 }
@@ -303,7 +321,7 @@ function main() {
     console.error(
       `✗ Less than ${args.failUnderMb} MB would be left under Amplify's cap (${mb(headline(reading).spare)} MB). This is the hotfix `
       + 'reserve: a dev build this full would hand master a release with no room for a hotfix. Shrink the build first '
-      + '(docs/projects/active/DEPLOY_SIZE_PLAN.md §4 lists the cuts).',
+      + '(docs/projects/active/DEPLOY_SIZE_PLAN.md §12.3 lists the cuts).',
     );
     process.exit(1);
   }

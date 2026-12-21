@@ -5,9 +5,12 @@
 > stored for the refused job 430.** Today's release (8697912bc; dev job 502, production job 306) is **184.6 MB of
 > 230.7, 46.1 MB to spare**; the build's own reading says 218.9 / 11.8 because it adds the browser files Amplify does
 > not count, so the 10 MB dev stop would fire about 34 MB early. True growth since Stage 2 is **25.7 MB per 30 days**.
-> **Ruled 2026-12-21: A6–A9 yes, A10 no** (§7). Next: Stage 5 (the reading counts what Amplify counts), then Stage 6
-> (the 49.5 MB trace-list cut, tested on staging); Stage 7 dates the hosting decision. A separate platform-admin
-> deployment was measured the same day and is not a size lever (§12.9).
+> **Ruled 2026-12-21: A6–A9 yes, A10 no** (§7). **Stage 5 built 2026-12-21:** the reading now counts the server folder
+> (`.next/standalone` plus the fixed 4.2 MB Amplify adds, equal to its stored package on eight jobs), the 10 MB dev stop
+> is back on that figure, and `npm run check:deploy-package` reads Amplify's own package for any job. Newest staging
+> build (dev job 504, 176fa99a3): **189.0 MB, 41.7 MB to spare**. Next: Stage 6 (the 49.5 MB trace-list cut, tested on
+> staging); Stage 7 dates the hosting decision. A separate platform-admin deployment was measured the same day and is
+> not a size lever (§12.9).
 > Prompts so far: [DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md](DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md)
 > (Stages 0–1 were [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md))
 > **Created:** 2026-12-02 · **Branch:** dev · **Board:** "Shrink the deployed build" (`deploy-size`)
@@ -258,8 +261,8 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
   - The stale `.next/cache/webpack` clear went in db3223716 (owner yes 2026-12-02), also its own commit.
 - [x] **Calibration (added 2026-12-02 after job 433): answered 2026-12-21 (§12.1).** Amplify packages `compute/default`
   (Next's standalone folder plus `public/`, a start script and the env file) and `static/`; only `compute/` is held to
-  the cap. Checked against the figure Amplify printed for job 430: equal to the byte. The script still counts the old
-  rule; making it count the true one is Stage 5 (ask A6).
+  the cap. Checked against the figure Amplify printed for job 430: equal to the byte. The script counts the true rule
+  since Stage 5 (2026-12-21).
 - [x] `.claude/commands/release.md` §1d-0 step 7: the summary quotes the staging build's reading. The release gate
   gains no build step (§9).
 - [x] Signed-in crawl promoted from a probe to `scripts/smoke-signed-in.mjs` (`npm run smoke:signed-in`; dev DB only,
@@ -334,20 +337,28 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
     its purpose it has: room fell **15.9 MB in 18.6 days (25.7 MB per 30 days)**, and 33 MB per 30 days over the last
     five. A5 is answered by §12 and asks A7 and A9. The next lever is the trace-list cut (A7), not C4.
 
-### Stage 5 — Make the reading count what Amplify counts (needs A6)
+### Stage 5 — Make the reading count what Amplify counts (A6 yes 2026-12-21; built the same day)
 
-- [ ] `scripts/check-deploy-size.mjs`: the figure the first line and `--fail-under` use becomes Amplify's server folder
-  (the standalone folder with every file counted, plus what Amplify adds), not standalone + static + public. Static is
-  still printed, labelled as not counted.
-- [ ] Reconcile it against a stored package before the stop relies on it. Today's reading puts standalone at 180.4 MB
-  where the package's server folder is 184.6: 1.8 MB of the gap is inside `next` (29.6 read, 31.4 shipped; most likely
-  the "each real file once" rule folding files that share a store entry), the rest is not yet traced. Target: within
-  1 MB of the package on the same job.
-- [ ] `amplify.yml` comment block and the stop's message say the true rule. The 10 MB dev stop and report-only `master`
-  are unchanged. Own commit; the message says the stop now fires about 34 MB later.
-- [ ] A committed reader for the stored package (job id in, server-folder bytes and pieces out; a ranged read of the
-  zip's index, nothing downloaded whole), so `/release` §1d-0 quotes Amplify's own package, not our estimate of it.
-- [ ] `tests/unit/check-deploy-size.test.ts` follows the rule change.
+- [x] `scripts/check-deploy-size.mjs`: the figure the first line and `--fail-under` use is Amplify's server folder,
+  `.next/standalone` as the script reads it plus `AMPLIFY_ADDS_BYTES`, not standalone + static + public. Static and
+  public are still printed, labelled as not counted. The trace lists inside standalone are printed as their own figure
+  (bytes and file count), which is the line Stage 6 moves.
+- [x] **Reconciled against the stored packages: the gap is a fixed amount Amplify adds, not a fault in the walk.**
+  Package `compute/` minus standalone as the build log read it: 4,197,211 bytes on dev jobs 437, 438 and 449;
+  4,197,209 on 458 and 478; 4,215,411 on 499 and 502; 4,215,410 on 504. It did not move while the app grew 20 MB, so
+  it is Amplify's own addition after our build commands (the files no trace list names: `next/dist/docs` 3.4 MB, parts
+  of `next/dist/lib` and the CLI, its start script). The constant is 4,215,411; a Next.js upgrade may move it by a few
+  KB. **Still owed: the first staging build of this commit must print a first line equal to its stored package to
+  within a few KB** (`npm run check:deploy-package`); recorded here when read.
+- [x] `amplify.yml`: the comment block states the proven rule, and **the 10 MB dev stop is back** (it was report-only
+  for dev job 504 under A8, commit 176fa99a3, after job 503 stopped on the old over-count with about 42 MB of real
+  room). `master` stays report-only. On today's figures the stop fires about 34 MB of growth later than it did.
+- [x] `scripts/read-amplify-package.mjs` (`npm run check:deploy-package`; `-- --job=<N>`, `--branch=master`,
+  `--compare=<N>`): read-only, reads only the index at the tail of the stored zip (a few MB), prints the server folder
+  against the cap, the static folder, and the pieces; `--compare` reports what differs between two jobs' server
+  folders with the trace lists and `node_modules` called out, which is Stage 6's proof. `/release` §1d-0 step 7 now
+  quotes its first line. Unit test: `tests/unit/read-amplify-package.test.ts`.
+- [x] `tests/unit/check-deploy-size.test.ts` follows the rule change (static no longer trips the stop).
 
 ### Stage 6 — Trace lists out of the shipped server folder (needs A7)
 
@@ -659,6 +670,13 @@ the uncompressed sizes from the zip's index:
 `compute/default/` is Next's standalone folder (`.next/server` 122.4 MB, `node_modules` 57.8) plus `public/` (2.4,
 shipped a second time under `static/`), traced repo files (1.0), a start script and `.env.production` (4.7 KB).
 
+**The server folder is our standalone folder plus a fixed 4.2 MB (found 2026-12-21, Stage 5).** On eight dev jobs
+from 12-02 to 12-21 the package's `compute/` equals `.next/standalone`, as the build's own reading walked it, plus
+4,197,209 to 4,215,411 bytes; the amount stepped 18 KB once (between jobs 478 and 499) and otherwise held to within
+2 bytes while the app grew 20 MB. So what our build leaves in `.next/standalone` is what Amplify ships, file for file, and the build
+can state Amplify's figure before Amplify computes it. It also means a file deleted from `.next/standalone` before
+the build ends should be absent from the package, which is what Stage 6 tests.
+
 **What AWS documents** (pages read 2026-12-21, by two independent reads):
 
 - Deployment specification: "The uncompressed size of each compute resource bundle can't exceed 220 MB." No limit is
@@ -775,6 +793,9 @@ estimates from the vendors' published prices (Ohio assumed equal to N. Virginia)
    rebuild. It is safe because the real room is ~46 MB, Amplify's own refusal still stands behind it, and a refused
    build leaves the last good version serving: no customer ever sees it.
 3. **The proper fix** is Stage 5 (A6), the same day or the next.
+   **This happened on 2026-12-21:** dev job 503 (c8d8a1216) stopped at "7.0 MB to spare" by the old reading; the stop
+   went report-only in 176fa99a3 and job 504 built (true figure 189.0 MB, 41.7 MB to spare); Stage 5 put the stop back
+   on the true figure the same day.
 4. **Not the answer:** holding features back, deleting files without the package comparison, or lowering the 10 MB
    reserve. The reserve is sound (production was 5.4 MB from the true limit on 2 December); only its ruler is wrong.
 

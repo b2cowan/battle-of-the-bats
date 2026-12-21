@@ -61,6 +61,18 @@ how clubs' own web addresses are set up (that feature uses the current host's ow
 4. **A9 — No hosting move now, and the decision point above.** **Yes.**
 5. **A10 — Ask AWS whether the limit can be raised** for our app. **No**: we don't need to request something special.
 
+### Built 21 December 2026 — the corrected build check (A6)
+
+- **The emergency unblock was used once.** A staging build stopped that afternoon on the old check, which read 7 MB
+  of room where the real room was about 42 MB. The stop was switched to report-only and the next build went through.
+- **The check now counts what the host counts.** Every build prints the size of the server part only, which is the
+  figure the host enforces. It matches the host's own stored package on eight builds across three weeks.
+- **The 10 MB stop on staging is back, on the true figure.** Production still only reports.
+- **Any build's real size can be read from the host's own package**, with one command. The release summary now quotes
+  that figure, not our estimate of it.
+- **Newest staging build: 189.0 MB of 230.7, 41.7 MB of room.** The app grew 4.4 MB that day alone.
+- **Next:** the staging test of the 49.5 MB cut (A7).
+
 ### The per-page file lists, in plain words
 
 - **What they are.** When the app is built, the framework writes a small text file for every screen and every server

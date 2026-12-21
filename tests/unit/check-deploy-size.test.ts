@@ -1,8 +1,10 @@
 /**
- * THE DEPLOYED-SIZE READING (DEPLOY_SIZE_PLAN.md Stage 0). scripts/check-deploy-size.mjs is the one home for the method
- * the plan calibrated against Amplify's own figure, and amplify.yml runs it on every build: on dev it stops a build that
- * would leave less than the 10 MB hotfix reserve, on master it only reports. This pins the method on a small fixture
- * tree (what is counted, what is not, links followed and counted once) and the exit codes each branch relies on.
+ * THE DEPLOYED-SIZE READING (DEPLOY_SIZE_PLAN.md Stages 0 and 5). scripts/check-deploy-size.mjs is the one home for the
+ * method, and amplify.yml runs it on every build: on dev it stops a build that would leave less than the 10 MB hotfix
+ * reserve, on master it only reports. The figure is the SERVER FOLDER Amplify holds to its cap (`.next/standalone` plus
+ * the fixed amount Amplify adds), proven against Amplify's stored packages 2026-12-21; the browser files are not counted.
+ * This pins the method on a small fixture tree (what is counted, what is not, links followed and counted once) and the
+ * exit codes each branch relies on.
  */
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,7 +12,9 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { measureDeploySize, measureStandaloneRule, headline, formatReading, parseArgs, AMPLIFY_CAP_BYTES } from '../../scripts/check-deploy-size.mjs';
+import {
+  measureDeploySize, measureServerFolder, headline, formatReading, parseArgs, AMPLIFY_CAP_BYTES, AMPLIFY_ADDS_BYTES,
+} from '../../scripts/check-deploy-size.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const SCRIPT = path.join(ROOT, 'scripts', 'check-deploy-size.mjs');
@@ -83,7 +87,7 @@ describe('measureDeploySize', () => {
   });
 });
 
-describe('the candidate Amplify rule (standalone/ + static/ + public/)', () => {
+describe('the server folder Amplify holds to the cap (standalone/ + what Amplify adds)', () => {
   let sa = '';
   const putSa = (rel: string, bytes: number) => {
     const p = path.join(sa, ...rel.split('/'));
@@ -95,6 +99,7 @@ describe('the candidate Amplify rule (standalone/ + static/ + public/)', () => {
     putSa('.next/standalone/server.js', 10);
     putSa('.next/standalone/.next/server/app/api/admin/route.js', 20);
     putSa('.next/standalone/.next/server/chunks/c.js', 30);
+    putSa('.next/standalone/.next/server/app/api/admin/route.js.nft.json', 15); // a trace list: shipped, never opened
     putSa('.next/standalone/node_modules/.pnpm/pkg@1.0.0/node_modules/pkg/index.js', 200);
     // pnpm's layout inside standalone too: a link to the store folder, one real file.
     fs.symlinkSync(
@@ -108,27 +113,35 @@ describe('the candidate Amplify rule (standalone/ + static/ + public/)', () => {
   });
   after(() => fs.rmSync(sa, { recursive: true, force: true }));
 
-  it('counts standalone + static + public, each real file once, and nothing else in .next', () => {
-    const s = measureStandaloneRule(sa)!;
-    assert.equal(s.standalone, 10 + 20 + 30 + 200);
-    assert.equal(s.staticBytes, 40);
-    assert.equal(s.publicBytes, 7);
-    assert.equal(s.total, 260 + 40 + 7);
+  it('counts standalone (each real file once) plus what Amplify adds, and NOT the browser files beside it', () => {
+    const s = measureServerFolder(sa)!;
+    assert.equal(s.standalone, 10 + 20 + 30 + 15 + 200);
+    assert.equal(s.added, AMPLIFY_ADDS_BYTES);
+    assert.equal(s.total, 275 + AMPLIFY_ADDS_BYTES, 'static and public ship beside the server folder and are not held to the cap');
     assert.equal(s.spare, AMPLIFY_CAP_BYTES - s.total);
+    assert.equal(s.staticBytes, 40, 'still measured, to be printed as not counted');
+    assert.equal(s.publicBytes, 7);
+  });
+
+  it('says how much of the folder is trace lists', () => {
+    const s = measureServerFolder(sa)!;
+    assert.equal(s.traceListBytes, 15);
+    assert.equal(s.traceListFiles, 1);
+    assert.match(formatReading(measureDeploySize(sa)), /of which trace lists \(\*\.nft\.json\) 0\.0 MB in 1 files/);
   });
 
   it('names the biggest pieces inside standalone/: packages, and sub-folders of the server', () => {
-    const inside = Object.fromEntries(measureStandaloneRule(sa)!.inside);
+    const inside = Object.fromEntries(measureServerFolder(sa)!.inside);
     assert.equal(inside['node_modules: pkg'], 200);
     assert.equal(inside['.next/server/chunks/'], 30);
-    assert.equal(inside['.next/server/app/api/admin/'], 20);
+    assert.equal(inside['.next/server/app/api/admin/'], 20 + 15);
     assert.equal(inside['server.js'], 10);
   });
 
   it('the first line and --fail-under follow this rule where standalone/ exists, the older method where it does not', () => {
     const withSa = measureDeploySize(sa);
-    assert.equal(headline(withSa).total, 307 + 0);
-    assert.match(formatReading(withSa).split('\n')[0], /^Deployed size: 0\.0 MB .*\(307 of 230,686,720 bytes\) \[standalone \+ static \+ public;/);
+    assert.equal(headline(withSa).total, 275 + AMPLIFY_ADDS_BYTES);
+    assert.match(formatReading(withSa).split('\n')[0], /^Deployed size: 4\.2 MB .* bytes\) \[server folder: \.next\/standalone \+ what Amplify adds; browser files are not counted\]$/);
     assert.equal(headline(measureDeploySize(tmp)).total, measureDeploySize(tmp).total);
     assert.match(formatReading(measureDeploySize(tmp)).split('\n')[0], /\[\.next \+ traced files \+ public;/);
   });
@@ -142,19 +155,23 @@ describe('the candidate Amplify rule (standalone/ + static/ + public/)', () => {
       fs.mkdirSync(path.join(out, '.next/standalone/node_modules'), { recursive: true });
       fs.writeFileSync(path.join(out, '.next/standalone/server.js'), 'x'.repeat(10));
       fs.symlinkSync(big, path.join(out, '.next/standalone/node_modules/pkg'), 'junction');
-      const s = measureStandaloneRule(out)!;
+      const s = measureServerFolder(out)!;
       assert.equal(s.standalone, 10);
       assert.equal(s.outsideLinked, 5000);
       assert.match(formatReading(measureDeploySize(out)), /NOT counted: 0\.0 MB reached through links that leave standalone\//);
     } finally { fs.rmSync(out, { recursive: true, force: true }); }
   });
 
-  it('prints the rule after the existing reading, and says how to get it when there is no standalone/', () => {
+  it('prints what is counted and what is not, and says how to get it when there is no standalone/', () => {
     const out = formatReading(measureDeploySize(sa));
-    assert.match(out, /Candidate Amplify rule \(standalone\/ \+ static\/ \+ public\/.*\): 0\.0 MB/);
+    assert.match(out, /standalone 0\.0 · Amplify adds 4\.2 /);
+    assert.match(out, /Not counted, shipped beside it: static 0\.0 · public 0\.0 MB/);
     assert.match(out, /Top pieces inside standalone\/ \(MB\):/);
-    assert.equal(measureStandaloneRule(tmp), null);
-    assert.match(formatReading(measureDeploySize(tmp)), /no \.next\/standalone here.*NEXT_PRIVATE_STANDALONE=true/);
+    assert.doesNotMatch(out, /Top traced packages/, 'the older estimate is not printed beside the true figure');
+    assert.equal(measureServerFolder(tmp), null);
+    const plain = formatReading(measureDeploySize(tmp));
+    assert.match(plain, /No \.next\/standalone here, so this is the older estimate.*NEXT_PRIVATE_STANDALONE=true/);
+    assert.match(plain, /Top pieces \(MB\):/);
   });
 });
 
@@ -177,6 +194,16 @@ describe('exit codes (what amplify.yml relies on)', () => {
 
   it('--fail-under stops the build only when the room left is under the line', () => {
     assert.equal(run(`--root=${tmp}`, '--fail-under=10').status, 0);
+    // The line is measured on the server folder: 230.7 MB cap less the 4.2 MB Amplify adds leaves about 226.5.
+    const big = fs.mkdtempSync(path.join(os.tmpdir(), 'deploy-size-big-'));
+    try {
+      fs.mkdirSync(path.join(big, '.next/standalone'), { recursive: true });
+      fs.writeFileSync(path.join(big, '.next/standalone/server.js'), 'x'.repeat(10));
+      fs.mkdirSync(path.join(big, '.next/static'), { recursive: true });
+      fs.writeFileSync(path.join(big, '.next/static/huge.js'), 'x'.repeat(3_000_000)); // browser files never trip the stop
+      assert.equal(run(`--root=${big}`, '--fail-under=226').status, 0);
+      assert.equal(run(`--root=${big}`, '--fail-under=227').status, 1);
+    } finally { fs.rmSync(big, { recursive: true, force: true }); }
     const r = run(`--root=${tmp}`, '--fail-under=231');
     assert.equal(r.status, 1);
     assert.match(r.stderr, /hotfix reserve/);
