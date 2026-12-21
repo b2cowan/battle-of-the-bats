@@ -54,7 +54,7 @@ const NOT_STRIPE: [file: string, count: number, why: string][] = [
   ['app/[orgSlug]/coaches/teams/[teamId]/settings/page.tsx', 1, 'the team page'],
   ['app/platform-admin/login/page.tsx', 1, 'two-step'],
   ['components/admin/kit/club/league/email/SeasonEmailsScreen.tsx', 1, 'registrations'],
-  ['components/admin/kit/club/league/registrations/RecordFormSections.tsx', 2, 'a signed file address (storage); a pre-opened tab or this one'],
+  ['components/admin/kit/club/openSignedFile.ts', 2, 'a signed file address (storage); a pre-opened tab or this one'],
   ['components/admin/kit/club/people/PersonDocuments.tsx', 1, 'a signed file address (storage)'],
   ['components/coaches/CoachWallSignOut.tsx', 1, 'after sign-out'],
   ['components/consumer/AccountSignOutButton.tsx', 1, 'after sign-out'],

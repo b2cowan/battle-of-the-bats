@@ -10,6 +10,7 @@ import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import type { CampSignupsRead, CampRecord, CampDecideAct, CampSignupErrors } from '@/lib/club-camp-signup';
 import { eventsApi } from './api';
+import { openSignedFile } from '../openSignedFile';
 
 export type { CampSignupsRead, CampRecord, CampDecideAct };
 export type { CampAdminCamp, CampAdminRow, CampAdminSession } from '@/lib/club-camp-signup';
@@ -80,6 +81,10 @@ export async function sendCampAdd(slug: string, eventId: string, body: { childre
     return { ok: false, error: W.say.failed, errors: {} };
   }
 }
+
+/** Open a file a family attached to this sign-up (each opening is recorded). Throws when it didn't open. */
+export const openCampAnswerFile = (slug: string, eventId: string, signupId: string, fileId: string) =>
+  openSignedFile(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}/files/${fileId}`));
 
 /** One sign-up, opened: its guardian, children and answers (`health`: whether health answers were read for this person). */
 export async function readCampRecordOnce(slug: string, eventId: string, signupId: string): Promise<{ record: CampRecord; health: boolean } | null> {

@@ -86,7 +86,11 @@ describe('ruling 5 (/legal MUST-FIX): health answers only for someone who also o
   });
   it('the activity log names the event', () => {
     assert.match(code('lib/member-audit.ts'), /return p\.eventId \? 'Exported an event’s sign-ups with health answers'/);
-    assert.match(code('app/api/admin/members/audit/route.ts'), /if \(eventId\) return eventName\.get\(eventId\)\?\.name \?\? 'Deleted event';/);
+    const route = code('app/api/admin/members/audit/route.ts');
+    assert.match(route, /const event = eventName\.get\(eventId\)\?\.name \?\? 'Deleted event';/);
+    // A camp family file's opening names its child too.
+    assert.match(route, /if \(child\) return `\$\{child\}, \$\{event\}`;/);
+    assert.match(route, /return idOf\(p\.signupId\) \? `Deleted sign-up, \$\{event\}` : event;/);
   });
 });
 

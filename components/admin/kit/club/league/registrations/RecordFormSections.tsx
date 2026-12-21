@@ -14,6 +14,7 @@ import { RepChip, repKit } from '../../RepKit';
 import ck from '../../ClubKit.module.css';
 import facts from '@/components/coaches/kit/Ledger.module.css';
 import { moneyFetch } from '../../money/MoneyKit';
+import { openSignedFile } from '../../openSignedFile';
 import { STAFF_FORM_WORDS as W, cellWords, type RecordAnswer, type RecordAnswers } from '@/lib/club-form-staff-words';
 import { sizeLine } from '@/lib/club-form-signup';
 import css from './Registrations.module.css';
@@ -83,11 +84,7 @@ export default function RecordFormSections({ seasonId, regId, orgQuery, childNam
   useEffect(() => { void load(); }, [load]);
 
   const open = useCallback(async (fileId: string) => {
-    // A tab made on the press itself: a browser blocks one opened after the wait for the link (Safari above all).
-    const tab = window.open('about:blank', '_blank');
-    const r = await moneyFetch<{ url?: string }>(`/api/admin/house-league/seasons/${seasonId}/registrations/${regId}/files/${fileId}${orgQuery}`, { method: 'POST' }).catch(() => null);
-    if (!r?.ok || !r.data.url) { tab?.close(); throw new Error('not opened'); }
-    if (tab) { tab.opener = null; tab.location.href = r.data.url; } else window.location.assign(r.data.url);
+    await openSignedFile(`/api/admin/house-league/seasons/${seasonId}/registrations/${regId}/files/${fileId}${orgQuery}`);
   }, [seasonId, regId, orgQuery]);
 
   if (failed) {

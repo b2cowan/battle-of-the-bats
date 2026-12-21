@@ -199,7 +199,7 @@ export type CampAdminCamp = {
 };
 export type CampSignupsRead = { camps: CampAdminCamp[]; rows: CampAdminRow[]; today: string };
 
-export type CampRecordAnswer = { label: string; text: string; health: boolean };
+export type CampRecordAnswer = { label: string; text: string; health: boolean; file?: { id: string; name: string; size: number } };
 export type CampRecord = {
   id: string; ref: string; name: string; email: string; phone: string | null; byHand: boolean; guardianAt: string | null;
   children: { id: string; position: number; firstName: string; lastName: string; age: string; byHand: boolean; withdrawn: boolean; answers: CampRecordAnswer[] }[];
@@ -562,6 +562,7 @@ export const CAMP_SIGNUP_WORDS = {
   /** One sign-up, opened from a child's name on Sign-ups (not drawn: house league's record window, read only). */
   record: {
     aFile: 'A file', // (not drawn)
+    more: 'More', // the foot's menu of rarer presses (owner 2026-12-21)
     open: (child: string) => `Open ${possessive(child)} sign-up`, // (not drawn)
     title: (name: string) => `${possessive(name)} sign-up`, // (not drawn) the guardian's name
     guardian: 'Parent or guardian', // (not drawn)

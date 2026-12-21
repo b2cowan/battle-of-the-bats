@@ -393,7 +393,7 @@ export default function CampSignupsScreen() {
       )}
       {opened && (
         <CampRecordWindow slug={slug} row={opened} sessionName={sessionName(opened)} onClose={() => setOpened(null)}
-          acts={[acts(opened).primary, ...acts(opened).menu].filter((a): a is CampRowAct => !!a)}
+          acts={acts(opened)}
           actLabel={actLabel} onAct={a => { const r = opened; setOpened(null); void press(r, a); }} />
       )}
       {notice && <NoticePill key={notice} message={notice} onDone={() => setNotice(null)} />}

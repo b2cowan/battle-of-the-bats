@@ -2,21 +2,52 @@
 /**
  * ONE CAMP SIGN-UP, OPENED (Board Ready Stage 7 Session 3, second half; the child's name on Sign-ups; not drawn: house league's
  * record window, read only). The guardian (name, email, phone, the guardian line's tick), each child on the sign-up ("10 this
- * year"), and the answers to the club's questions. A health answer only for staff who may read it: the server leaves it out
- * otherwise, and the window says so. The row's own presses sit in the foot.
+ * year"), and the answers to the club's questions, a file answer opening as a one-hour download. A health answer only for staff
+ * who may read it: the server leaves it out otherwise, and the window says so.
+ *
+ * THE FOOT HOLDS THE DECISION, "MORE" THE REST (owner 2026-12-21: six equal buttons in two rows was clutter). At the right the
+ * row's next step (lime) with Decline beside it, or an offer's two answers; at the left the rarer presses, in a More menu when
+ * there are two or more. No Close (the × and ← close). Where only a rare press is left (a session started or cancelled) it ends
+ * the body instead of taking a foot row of its own.
  */
 import { useEffect, useState } from 'react';
-import KitDialog, { DialogCancel } from '../KitDialog';
+import { Mail } from 'lucide-react';
+import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
+import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
-import { LoadFailed, PageLoading, RepChip } from '../RepKit';
+import { LoadFailed, PageLoading, RecordAction, RepChip, repKit } from '../RepKit';
 import { formatStoredDate } from '@/lib/timezone';
 import { CAMP_SIGNUP_WORDS as W, type CampAdminRow, type CampRecord, type CampRecordAnswer, type CampRowAct } from '@/lib/club-camp-signup';
-import { readCampRecordOnce } from './campApi';
+import { openCampAnswerFile, readCampRecordOnce } from './campApi';
+import { STAFF_FORM_WORDS as FW } from '@/lib/club-form-staff-words';
+import { sizeLine } from '@/lib/club-form-signup';
 import css from './CampSignups.module.css';
+
+/** The presses shown as buttons at the foot's right, in this order, ahead of the row's own next step. */
+const BESIDE: readonly CampRowAct[] = ['decline', 'take_back', 'more_time'];
+
+/** A file answer: the file's name opens it. */
+function FileAnswer({ file, open }: { file: NonNullable<CampRecordAnswer['file']>; open: (fileId: string) => Promise<void> }) {
+  const [opening, setOpening] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return (
+    <>
+      <span className={css.fileLine}>
+        <button type="button" className={`${ck.link} ${css.file}`} disabled={opening} aria-label={FW.fileOpenName(file.name)}
+          onClick={async () => { setOpening(true); setFailed(false); try { await open(file.id); } catch { setFailed(true); } setOpening(false); }}>
+          {opening ? FW.fileOpening : `${file.name} ↗`}
+        </button>
+        <span className={css.fileSize}>{sizeLine(file.size)}</span>
+      </span>
+      {failed && <span className={repKit.formError} role="alert">{FW.fileFailed}</span>}
+    </>
+  );
+}
 
 export default function CampRecordWindow({ slug, row, sessionName, acts, actLabel, onAct, onClose }: {
   slug: string; row: CampAdminRow; sessionName: string;
-  acts: readonly CampRowAct[]; actLabel: (a: CampRowAct) => string; onAct: (a: CampRowAct) => void; onClose: () => void;
+  acts: { primary: CampRowAct | null; menu: readonly CampRowAct[] };
+  actLabel: (a: CampRowAct) => string; onAct: (a: CampRowAct) => void; onClose: () => void;
 }) {
   const R = W.record;
   const [read, setRead] = useState<{ record: CampRecord; health: boolean } | null>(null);
@@ -31,24 +62,33 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
     return () => { live = false; };
   }, [slug, row.eventId, row.signup.id, tries]);
 
+  const openFile = (fileId: string) => openCampAnswerFile(slug, row.eventId, row.signup.id, fileId);
   const answers = (list: readonly CampRecordAnswer[]) => list.length === 0 ? <p className={ck.hint}>{R.noAnswers}</p> : (
     <ul className={css.answers}>
       {list.map((a, i) => (
         <li key={i}>
           <span className={css.answerQ}>{a.label} {a.health && <RepChip tone="info">{R.health}</RepChip>}</span>
-          <span className={css.answerA}>{a.text}</span>
+          <span className={css.answerA}>{a.file ? <FileAnswer file={a.file} open={openFile} /> : a.text}</span>
         </li>
       ))}
     </ul>
   );
   const r = read?.record;
+  // The link's one-hour life and the audit log are said once, and only when there is a file to open.
+  const hasFile = !!r && [...r.once, ...r.children.filter(c => !c.withdrawn).flatMap(c => c.answers)].some(a => a.file);
+  const shown = [...BESIDE.filter(a => acts.menu.includes(a)), ...(acts.primary ? [acts.primary] : [])];
+  const rest = acts.menu.filter(a => !shown.includes(a));
+  const press = (a: CampRowAct, lime = false) => (
+    <button key={a} type="button" className={`btn ${lime ? 'btn-lime' : 'btn-outline'}`} onClick={() => onAct(a)}>{actLabel(a)}</button>
+  );
   return (
     <KitDialog kind="form" size="medium" record title={`${row.child.firstName} ${row.child.lastName}`} eyebrow={sessionName} onClose={onClose}
-      footer={(
-        <>
-          <DialogCancel>{R.close}</DialogCancel>
-          {acts.map(a => <button key={a} type="button" className="btn btn-outline" onClick={() => onAct(a)}>{actLabel(a)}</button>)}
-        </>
+      footer={shown.length > 0 ? <>{shown.map(a => press(a, a === acts.primary))}</> : undefined}
+      footerStart={shown.length === 0 || rest.length === 0 ? undefined : rest.length === 1 ? press(rest[0]) : (
+        <CoachToolbarMenu label={R.more} drawerOnPhone drawerTitle={`${row.child.firstName} ${row.child.lastName}`} overWindow
+          align="start" panelMinWidth={260} plainTrigger triggerClassName="btn btn-outline">
+          {rest.map(a => <CoachToolbarMenuItem key={a} label={actLabel(a)} onSelect={() => onAct(a)} />)}
+        </CoachToolbarMenu>
       )}>
       {failed && !r && <LoadFailed title={R.loadFailed} onRetry={() => { setFailed(false); setTries(n => n + 1); }} />}
       {!failed && !r && <PageLoading label={R.loading} />}
@@ -64,7 +104,7 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
           </dl>
           {r.children.map(c => (
             <div key={c.id}>
-              <h3 className={css.formSection}>{`${c.firstName} ${c.lastName}`}</h3>
+              <h3 className={`${css.formSection} ${css.childSection}`}>{`${c.firstName} ${c.lastName}`}</h3>
               <p className={ck.hint}>{c.byHand ? W.list.byHand(c.age) : c.age}</p>
               {c.withdrawn ? <p className={ck.hint}>{R.withdrawn}</p> : answers(c.answers)}
             </div>
@@ -76,8 +116,11 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
             </>
           )}
           {!read!.health && <p className={ck.hint}>{R.healthHidden}</p>}
+          {hasFile && <p className={ck.hint}>{FW.fileNote}</p>}
         </>
       )}
+      {/* Outside the read: the press is the row's, so it stands while the sign-up loads or fails to. */}
+      {shown.length === 0 && rest.map(a => <RecordAction key={a} icon={<Mail size={13} aria-hidden />} onClick={() => onAct(a)}>{actLabel(a)}</RecordAction>)}
     </KitDialog>
   );
 }

@@ -15,7 +15,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { writeOrgAudit } from './org-audit';
-import { choiceWords, readAllChoices } from './club-form-server';
+import { choiceWords, readAllChoices, CLUB_FORM_BUCKET } from './club-form-server';
 import { answerDisplay } from './club-event-signup';
 import { newSignupReference } from './club-event-signup-link';
 import { isCampKind, sessionDaysLine, sortSessions } from './club-event-camp';
@@ -33,6 +33,8 @@ import {
 import { readClubEvent, readClubEvents } from './club-events-server';
 import type { ClubEvent } from './club-events';
 import { tournamentToday } from './timezone';
+import { FILE_OPENED_ACTION } from './member-audit';
+import { writeOrgAuditFirst } from './org-audit';
 
 type Org = { id: string; name: string; slug: string };
 
@@ -103,7 +105,7 @@ export async function readCampSignups(orgId: string, eventId?: string, today = t
 /**
  * One sign-up as the club opens it: the guardian (name, email, phone, the guardian line's tick), each child ("10 this year"), and
  * the answers to the club's live questions. A health answer only when `health` (the route asks `readsEventHealth`). A file
- * question's answer reads "A file" (opening it is the files' own door).
+ * question's answer carries its file's name and size; `openCampFile` opens it (a file no longer attached reads "A file").
  */
 export async function readCampRecord(orgId: string, eventId: string, signupId: string, health: boolean, today = tournamentToday()): Promise<CampRecord | null> {
   if (!campsOpen()) return null;
@@ -125,6 +127,14 @@ export async function readCampRecord(orgId: string, eventId: string, signupId: s
     value_choice_ids: string[] | null; value_bool: boolean | null; value_date: string | null; file_id: string | null }>((a, b) => supabaseAdmin
     .from('club_form_answers').select('question_id, subject_id, value_text, value_choice_ids, value_bool, value_date, file_id')
     .eq('submission_id', s.submission_id!).in('question_id', [...asked.keys()]).order('id').range(a, b)) : [];
+  const fileIds = rows.map(r => r.file_id).filter((x): x is string => !!x);
+  const files = new Map<string, { id: string; name: string; size: number }>();
+  if (fileIds.length) {
+    const { data: held, error: fErr } = await supabaseAdmin.from('club_form_files')
+      .select('id, file_name, size_bytes').in('id', fileIds).eq('org_id', orgId).eq('status', 'attached');
+    if (fErr) throw fErr;
+    for (const f of (held ?? []) as { id: string; file_name: string; size_bytes: number }[]) files.set(f.id, { id: f.id, name: f.file_name, size: f.size_bytes });
+  }
   const choiceIds = [...asked.values()].filter(q => q.type === 'one_choice' || q.type === 'many_choices').map(q => q.id);
   const choicesOf = await readAllChoices(choiceIds);
   const order = new Map(form.questions.map((q, i) => [q.id, i]));
@@ -140,8 +150,12 @@ export async function readCampRecord(orgId: string, eventId: string, signupId: s
   const answersFor = (subject: string | null): CampRecordAnswer[] => rows
     .filter(r => r.subject_id === subject && asked.has(r.question_id))
     .sort((a, b) => (order.get(a.question_id) ?? 0) - (order.get(b.question_id) ?? 0))
-    .map(r => ({ label: asked.get(r.question_id)!.label, text: words(r), health: asked.get(r.question_id)!.health }))
-    .filter((a): a is CampRecordAnswer => !!a.text);
+    .flatMap((r): CampRecordAnswer[] => {
+      const text = words(r);
+      if (!text) return [];
+      const file = r.file_id ? files.get(r.file_id) : undefined;
+      return [{ label: asked.get(r.question_id)!.label, text, health: asked.get(r.question_id)!.health, ...(file ? { file } : {}) }];
+    });
   const year = thisYear(today);
   return {
     id: s.id, ref: s.ref, name: s.contact_name, email: s.contact_email, phone: s.guardian_phone, byHand: s.added_by_club, guardianAt: s.guardian_at,
@@ -151,6 +165,45 @@ export async function readCampRecord(orgId: string, eventId: string, signupId: s
     })),
     once: answersFor(null),
   };
+}
+
+/**
+ * A one-hour DOWNLOAD link to a file a family attached to this camp sign-up (house league's `openFamilyFile`, for camps), or
+ * null. Only a file the sign-up's window shows opens: an attached file answering a live question of this camp's form, a health
+ * one only when `health`, never a withdrawn child's. Each opening is written to the club's audit log FIRST (ids only, never the
+ * file's name), and no link is made when that line can't be written ('unrecorded').
+ */
+export async function openCampFile(input: { orgId: string; actorId: string; eventId: string; signupId: string; fileId: string; health: boolean }):
+  Promise<string | 'unrecorded' | null> {
+  if (!campsOpen()) return null;
+  const { data: sRow, error: sErr } = await supabaseAdmin.from('club_camp_signups')
+    .select('event_id, submission_id').eq('id', input.signupId).eq('org_id', input.orgId).maybeSingle();
+  if (sErr) throw sErr;
+  const s = sRow as { event_id: string; submission_id: string | null } | null;
+  if (!s || s.event_id !== input.eventId || !s.submission_id) return null;
+  const { data: aRow, error: aErr } = await supabaseAdmin.from('club_form_answers')
+    .select('question_id, subject_id').eq('submission_id', s.submission_id).eq('file_id', input.fileId).limit(1).maybeSingle();
+  if (aErr) throw aErr;
+  const answer = aRow as { question_id: string; subject_id: string | null } | null;
+  if (!answer) return null;
+  const question = (await readCampSignupForm(input.eventId)).questions.find(q => q.id === answer.question_id);
+  if (!question || (question.health && !input.health)) return null;
+  if (answer.subject_id) {
+    const { data: child, error: cErr } = await supabaseAdmin.from('club_camp_children')
+      .select('answers_cleared_at').eq('id', answer.subject_id).eq('signup_id', input.signupId).maybeSingle();
+    if (cErr) throw cErr;
+    if (!child || (child as { answers_cleared_at: string | null }).answers_cleared_at) return null;
+  }
+  const { data: fRow, error: fErr } = await supabaseAdmin.from('club_form_files')
+    .select('id, path, file_name, status').eq('id', input.fileId).eq('org_id', input.orgId).maybeSingle();
+  if (fErr) throw fErr;
+  const f = fRow as { id: string; path: string; file_name: string; status: string } | null;
+  if (!f || f.status !== 'attached') return null;
+  if (!(await writeOrgAuditFirst(input.orgId, input.actorId, null, FILE_OPENED_ACTION,
+    { eventId: input.eventId, signupId: input.signupId, campChildId: answer.subject_id, fileId: f.id }))) return 'unrecorded';
+  const { data: signed, error: uErr } = await supabaseAdmin.storage.from(CLUB_FORM_BUCKET).createSignedUrl(f.path, 3600, { download: f.file_name });
+  if (uErr || !signed?.signedUrl) throw uErr ?? new Error('club-camp: no signed link');
+  return signed.signedUrl;
 }
 
 // ─── The club's presses ────────────────────────────────────────────────────────────────────────────────────────────

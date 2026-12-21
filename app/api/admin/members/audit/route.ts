@@ -263,6 +263,25 @@ async function nameFormRows(
   // Board Ready Stage 5 Part 3 Session 3B: an event's health export names the event ("Deleted event" once it's gone).
   const eventIds = payloads.map(p => idOf(p.eventId)).filter((id): id is string => !!id);
   const eventName = await readEventNames(orgId, eventIds);
+  const childIds = [...new Set(payloads.map(p => idOf(p.campChildId)).filter((id): id is string => !!id))];
+  const campChildName = new Map<string, string>();
+  if (childIds.length > 0) {
+    const { data, error } = await supabaseAdmin.from('club_camp_children').select('id, first_name, last_name').eq('org_id', orgId).in('id', childIds);
+    if (error) throw error;
+    for (const c of data ?? []) campChildName.set(c.id as string, `${c.first_name ?? ''} ${c.last_name ?? ''}`.trim() || 'Unnamed child');
+  }
+  const signupIds = [...new Set(payloads.filter(p => !idOf(p.campChildId)).map(p => idOf(p.signupId)).filter((id): id is string => !!id))];
+  const campSignupNames = new Map<string, string>();
+  if (signupIds.length > 0) {
+    const { data, error } = await supabaseAdmin.from('club_camp_children').select('signup_id, first_name, last_name')
+      .eq('org_id', orgId).in('signup_id', signupIds).order('position');
+    if (error) throw error;
+    for (const c of data ?? []) {
+      const name = `${c.first_name ?? ''} ${c.last_name ?? ''}`.trim() || 'Unnamed child';
+      const before = campSignupNames.get(c.signup_id as string);
+      campSignupNames.set(c.signup_id as string, before ? `${before} and ${name}` : name);
+    }
+  }
   const seasonIds = [...new Set([...payloads.map(p => idOf(p.seasonId)), ...[...regs.values()].map(r => r.seasonId)].filter((id): id is string => !!id))];
   const seasonName = new Map<string, string>();
   if (seasonIds.length > 0) {
@@ -279,7 +298,15 @@ async function nameFormRows(
       return r && seasonName.has(r.seasonId) ? `${r.name}, ${seasonName.get(r.seasonId)}` : 'Deleted registration';
     }
     const eventId = idOf(p.eventId);
-    if (eventId) return eventName.get(eventId)?.name ?? 'Deleted event';
+    if (eventId) {
+      // A camp family file names its child too, "{child}, {camp}", as a registration's does; one attached once for the
+      // whole sign-up names the sign-up's children.
+      const child = campChildName.get(idOf(p.campChildId) ?? '') ?? campSignupNames.get(idOf(p.signupId) ?? '');
+      const event = eventName.get(eventId)?.name ?? 'Deleted event';
+      if (child) return `${child}, ${event}`;
+      // A file whose family the camp clean-up has removed, as a registration's reads "Deleted registration".
+      return idOf(p.signupId) ? `Deleted sign-up, ${event}` : event;
+    }
     return seasonName.get(idOf(p.seasonId) ?? '') ?? 'Deleted season';
   };
 }

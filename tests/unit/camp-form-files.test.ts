@@ -188,3 +188,31 @@ describe('the club reaches a camp form’s questions page', () => {
     assert.match(page, /<CampSignupsHalf [^>]*questions=\{questions\}/);
   });
 });
+
+describe('the club opens a family’s camp file (owner 2026-12-21)', () => {
+  const lib = readCode('lib/club-camp-admin-server.ts');
+  const body = lib.slice(lib.indexOf('export async function openCampFile'), lib.indexOf('export async function campClubSendLink') > lib.indexOf('export async function openCampFile') ? lib.indexOf('export async function campClubSendLink') : undefined);
+  it('only an attached file of this sign-up’s answers, a health one only for who reads health, never a withdrawn child’s', () => {
+    assert.match(body, /\.eq\('submission_id', s\.submission_id\)\.eq\('file_id', input\.fileId\)/);
+    assert.match(body, /if \(!question \|\| \(question\.health && !input\.health\)\) return null;/);
+    assert.match(body, /answers_cleared_at\) return null;/);
+    assert.match(body, /f\.status !== 'attached'\) return null;/);
+  });
+  it('the opening is recorded before the one-hour download link is made, without the file’s name', () => {
+    const logged = body.indexOf('writeOrgAuditFirst(');
+    assert.ok(logged > 0 && body.indexOf('createSignedUrl(') > logged, 'recorded first');
+    assert.match(body, /\{ eventId: input\.eventId, signupId: input\.signupId, campChildId: answer\.subject_id, fileId: f\.id \}\)\)\) return 'unrecorded';/);
+    assert.match(body, /createSignedUrl\(f\.path, 3600, \{ download: f\.file_name \}\)/);
+  });
+  it('one door calls it, so no caller can skip the health permission', () => {
+    const callers = ['app', 'components', 'lib'].flatMap(d => [...filesUnder(d, '.ts'), ...filesUnder(d, '.tsx')])
+      .filter(f => f !== 'lib/club-camp-admin-server.ts' && /openCampFile\(/.test(readCode(f)));
+    assert.deepEqual(callers, ['app/api/admin/events/[eventId]/camp-signups/signups/[signupId]/files/[fileId]/route.ts']);
+  });
+  it('the door asks Events’ gate and the health permission', () => {
+    const route = readCode('app/api/admin/events/[eventId]/camp-signups/signups/[signupId]/files/[fileId]/route.ts');
+    assert.match(route, /await requireEvents\(req\)/);
+    assert.match(route, /const health = readsEventHealth\(/);
+    assert.match(route, /openCampFile\(\{[^}]*health \}\)/);
+  });
+});
