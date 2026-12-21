@@ -1,6 +1,104 @@
 # Shrink the deployed build — PM Brief
 
-Plan: [DEPLOY_SIZE_PLAN.md](DEPLOY_SIZE_PLAN.md). Written 2026-12-02.
+Plan: [DEPLOY_SIZE_PLAN.md](DEPLOY_SIZE_PLAN.md). Written 2026-12-02. Updated 2026-12-21 (the section below; the
+rest is the brief as first written, and its "2 MB" and "58 MB" figures are from before the limit was measured exactly).
+
+## Update, 21 December 2026 — the limit, measured exactly, and where we could host instead
+
+**In one line:** we are not 12 MB from the host's limit, we are 46 MB from it. Our own build check has been counting
+files the host does not count, and it is about to stop staging builds for no real reason. Fix the check, test one
+large cut, and the hosting question becomes a spring decision, not a December emergency.
+
+### What we found
+
+- **The host only limits the server half of a build.** Every build has a server part and a browser part. The host
+  keeps a copy of every build it has made, including the one it refused on 2 December. That copy's server part is
+  237,404,909 bytes, exactly the number in the refusal message. The browser part sat beside it, uncounted.
+- **Our check adds both parts together.** It reads 218.9 MB with 11.8 to spare. The host sees 184.6 MB with
+  **46.1 MB to spare**. Left alone, our check stops staging builds after about 1.8 MB more work (a day or two, sooner
+  with the Camps money session), and that blocks the next release.
+- **The two December cuts worked better than we thought.** They left 42 and then 62 MB of real room, so both targets
+  in this brief were met.
+- **The limit is fixed.** It is still 220 MB. It is not a setting AWS lets customers raise, and a bigger build
+  machine does not change it. Whether AWS would raise it on request is not written anywhere.
+- **The app is still growing quickly:** about 26 MB of server size a month since 3 December (22 new screens and 88
+  new server actions in under three weeks). That is half of November's pace and well above the 15 MB a month this
+  plan set as its warning line. At this pace the real room reaches our 10 MB safety reserve between **23 January and
+  1 February**, and the limit itself in the **first half of February**.
+- **One large cut is left.** A quarter of the server part (49.5 MB) is per-page file lists that the running app never
+  opens. Taking them out of what we ship would roughly double the room to about 95 MB and slow the growth by about
+  40%, moving the safety line to about **May or June 2027**. One staging build proves whether the host accepts it; if
+  not, it is undone the same hour and customers never see it.
+
+### Where we could host instead
+
+Today's hosting costs about US$25–45 a month. A move of any kind means rebuilding how the app is built and released,
+how clubs' own web addresses are set up (that feature uses the current host's own service), and the release checks.
+
+| Option | Limit | About, per month | What it means |
+|---|---|---|---|
+| Stay, with the fix and the cut | 220 MB, ~95 MB of room | US$25–45 | Nothing changes for customers. Buys until about mid-2027. |
+| The newer version of the same host | 512 MB | US$20 | Same AWS account and the smallest move, but it is new, several things we rely on are unproven there (photos, long-running actions, club addresses), and it moves the wall without removing it. |
+| Our own always-on server on AWS | None | US$85–100, plus US$20–50 for club addresses | Ends the size problem for good, and also ends the host dropping work after a response and the 10-second wait when it starts a new copy. We would own the build, deploy and upkeep. The largest rebuild. |
+| Vercel | None in practice | US$20–35 | The easiest to run and it handles after-response work properly. But a new company would carry every request, so the supplier list and policies change first. |
+| Splitting the app, or community tooling on AWS | — | — | Not recommended: the most work or the least proven. |
+
+### Recommendation
+
+- **Now:** correct the build check, then test the cut, this week. No hosting change.
+- **Later:** let the cut's result set the date. If it works, try the long-term home on staging by 1 April 2027 (or
+  sooner if room falls under 40 MB). If it fails, try it in the first week of January. Try the newer version of our
+  host first and our own AWS server second.
+- **Trade-off:** staying keeps today's two warts (after-response work has to wait, and the 10-second start of a new
+  copy). If growth doubles, every date above halves.
+
+### Decisions — ruled 21 December 2026
+
+1. **A6 — Correct the build check** so it counts what the host counts. **Yes.**
+2. **A7 — Test the 49.5 MB cut** on staging. **Yes.**
+3. **A8 — A standing yes for the emergency unblock:** if staging stops on the old check first, switch that stop to
+   report-only and say so. **Yes.**
+4. **A9 — No hosting move now, and the decision point above.** **Yes.**
+5. **A10 — Ask AWS whether the limit can be raised** for our app. **No**: we don't need to request something special.
+
+### The per-page file lists, in plain words
+
+- **What they are.** When the app is built, the framework writes a small text file for every screen and every server
+  action: a list of every file that screen could need while running. There are 1,321 of them.
+- **Why they exist.** They are packing instructions. At the end of the build the framework reads each list once and
+  copies the named files into the folder that gets shipped. After that the lists have done their job.
+- **Why they are so big.** The app uses about 5,400 files in all, but each list repeats the few hundred it needs, by
+  its full long address. That comes to about 520,000 lines saying the same things 1,321 times: 49.5 MB, a quarter
+  of the server part.
+- **Why they ship if nothing needs them.** They ride along into the shipped folder next to each screen's code, and
+  nobody removes them because on a normal-sized app they add almost nothing.
+- **Does the running app open them?** No. We checked the framework's code: only its build tools mention them.
+- **The one real risk:** our host's own packing step might look at them after our build finishes. That is not
+  documented. If it does, the staging build fails or its package comes out short, and we see that by comparing the
+  package with the previous one before anyone opens a page. It is undone by removing one line. Production is never
+  involved.
+- **What it gives:** room goes from 46 MB to about 95 MB. After it, a new screen costs about half what it does
+  today and a new server action about a quarter.
+
+### The platform admin as its own app: the right place to split, but a small saving
+
+- **What it would free:** about 12 MB today, and about 7 MB once the file lists are out. That is 5 to 7% of the
+  server part, or roughly two weeks of growth.
+- **Why so little:** the platform admin is 50 screens and about 100 owner-only server actions, and it barely grows.
+  Of everything added since 3 December, 5% was platform admin and 95% was customer features. The big parts of the
+  build are the club admin (40 MB) and the coaches portal (22 MB).
+- **A surprise in the folder:** the 16 scheduled jobs that send dues reminders, schedule-change notices and opening
+  emails, and run the nightly clean-ups, are filed under the platform admin. They are the product's background
+  workers and would have to stay with the customer app.
+- **What it would cost:** a second staging and production site and a second sign-in for you; every release builds
+  and checks two apps; nine owner emails that link into the console change address; shared code (email, Stripe,
+  plans, help) is used by both, so a change there releases both. About US$10–25 a month more.
+- **What it would give besides size:** your console off the customer address, with its own sign-in, and console
+  fixes that ship without a customer release. Nothing on the customer side breaks: there is no "view as a club"
+  feature crossing between the two.
+- **Recommendation:** not for size. The file-list cut gives seven times the room for one line of build
+  configuration. If we ever do split the app, this is the first piece, as you said, and it would be decided on the
+  security and independence case as its own project.
 
 ## What it protects
 

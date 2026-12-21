@@ -1,12 +1,15 @@
 # Shrink the deployed build — Implementation Plan
 
-> **Status:** Ruled 2026-12-02 (A1–A4 yes, as recommended). Stage 1 on staging 2026-12-02 (job 434). Stage 2 on staging
-> 2026-12-03 (job 438): by the rule Amplify most likely uses, Amplify's own log reads **217.9 → 198.2 MB, 32.5 MB to
-> spare**; every check passed, the cold start is unchanged (§8). The reading counts that rule, unconfirmed by a figure
-> Amplify printed (owner chose not to force a refusal). Next: the owner's §609 and the staging sweep (one pass covers
-> both stages), then Stage 3. Prompt
-> [DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md](DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md) (Stages 0–1 were
-> [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md))
+> **Status:** Ruled 2026-12-02 (A1–A4 yes, as recommended). Stages 1 and 2 on production since job 300, 2026-12-06.
+> **Investigation 2026-12-21 (§12): Amplify counts the server folder only, proven to the byte against the package it
+> stored for the refused job 430.** Today's release (8697912bc; dev job 502, production job 306) is **184.6 MB of
+> 230.7, 46.1 MB to spare**; the build's own reading says 218.9 / 11.8 because it adds the browser files Amplify does
+> not count, so the 10 MB dev stop would fire about 34 MB early. True growth since Stage 2 is **25.7 MB per 30 days**.
+> **Ruled 2026-12-21: A6–A9 yes, A10 no** (§7). Next: Stage 5 (the reading counts what Amplify counts), then Stage 6
+> (the 49.5 MB trace-list cut, tested on staging); Stage 7 dates the hosting decision. A separate platform-admin
+> deployment was measured the same day and is not a size lever (§12.9).
+> Prompts so far: [DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md](DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md)
+> (Stages 0–1 were [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md))
 > **Created:** 2026-12-02 · **Branch:** dev · **Board:** "Shrink the deployed build" (`deploy-size`)
 > **PM brief:** [DEPLOY_SIZE_PM_BRIEF.md](DEPLOY_SIZE_PM_BRIEF.md)
 > **Came from:** [NEXTJS_UPGRADE_PLAN.md](NEXTJS_UPGRADE_PLAN.md) §8 (V7: staging job 430 refused at 237,404,909 bytes)
@@ -74,6 +77,11 @@ trace lists pull in from `node_modules` and the repo **plus** `public/`.
     lists. **No figure Amplify itself printed confirms the rule.** Only a refused build prints one, and the owner chose not
     to force one (2026-12-02: "focus on what we can do to lower the size"), so the rule rests on the docs and job 434's
     folder sizes. If static files do not count, the true room is ~31 MB larger than the reading says.
+- **✅ Settled 2026-12-21 (§12.1): static files do not count.** No refusal had to be forced: Amplify keeps the package
+  it built for every job, including the refused one. Job 430's package holds `compute/` = **237,404,909 bytes**, the
+  exact figure Amplify printed, with `static/` (33.6 MB) beside it uncounted. **The true rule is the `compute/default`
+  folder of the stored package, every file counted.** Every figure in this plan read by the standalone + static +
+  public rule (217.9, 198.2, 218.9 and their "spare" figures) is about 30–34 MB too high; §12.2 has the true series.
 
 **How it was measured:**
 
@@ -195,6 +203,12 @@ Stages 1–2 land.**
 | C10 | Build cache (`.next/cache`), `public/` | 1.2 / 2.4 MB | The cache holds prerendered data the server reads | — | — | Not worth it |
 | C11 | Heavy packages out of route bundles | ~0 | — | — | — | Already true (shared chunks) |
 
+**Re-measured 2026-12-21 on the package Amplify stored for today's build: §12.3.** It changes three rows. **C8** was
+rejected on the belief that Amplify picks packages from the trace lists; the stored package shows Amplify ships Next's
+finished standalone folder, so the narrower cut the Stage 2 notes held back (§8, "the one large maybe": the lists
+*inside* the shipped folder) is now the largest lever, **49.5 MB**, and is ask A7. **C4** and **C5** only shorten paths
+inside those same lists, so they are worth nothing if A7 works and stay in reserve for the case that it does not.
+
 ## 5. What is re-verified after each cut
 
 Every stage that changes the build runs the whole ladder on the stage's commit. No cut ships on a local build alone.
@@ -242,10 +256,10 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
     from ever arriving at the limit (dev job 438 read 32.5 MB to spare, ~22 MB from firing);
   - **on `master`**, report-only, since Amplify enforces the cap there itself.
   - The stale `.next/cache/webpack` clear went in db3223716 (owner yes 2026-12-02), also its own commit.
-- [ ] **Calibration (added 2026-12-02 after job 433; the rule was chosen from the docs and job 434, §3.1, but the refused-figure proof was not run, so this stays open):** read the per-folder breakdown in the next staging logs, decide
-  what Amplify actually packages (`.next/cache` evidently not; the ~148 MB of "other .next files" unknown), make the
-  script count exactly that, and check it against a figure Amplify itself reports (a refused build's byte count, or
-  a known margin).
+- [x] **Calibration (added 2026-12-02 after job 433): answered 2026-12-21 (§12.1).** Amplify packages `compute/default`
+  (Next's standalone folder plus `public/`, a start script and the env file) and `static/`; only `compute/` is held to
+  the cap. Checked against the figure Amplify printed for job 430: equal to the byte. The script still counts the old
+  rule; making it count the true one is Stage 5 (ask A6).
 - [x] `.claude/commands/release.md` §1d-0 step 7: the summary quotes the staging build's reading. The release gate
   gains no build step (§9).
 - [x] Signed-in crawl promoted from a probe to `scripts/smoke-signed-in.mjs` (`npm run smoke:signed-in`; dev DB only,
@@ -312,10 +326,49 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
 
 ### Stage 4 — Trend checkpoint (after two months of readings)
 
-- [ ] From the Stage 0 readings, compute MB per month. If room falls by more than **15 MB a month for two months
+- [x] From the Stage 0 readings, compute MB per month. If room falls by more than **15 MB a month for two months
   running** after Stages 1–2, raise **A5**: C4 (−12 MB) as the next lever, and whether Amplify's single-bundle limit
   stays the long-term ceiling. The alternative is a host that does not cap the whole app as one bundle, which is a
   separate project with its own plan.
+  - **Raised early, 2026-12-21 (§12.2).** Two months have not passed, so the trigger has not fired by its letter. By
+    its purpose it has: room fell **15.9 MB in 18.6 days (25.7 MB per 30 days)**, and 33 MB per 30 days over the last
+    five. A5 is answered by §12 and asks A7 and A9. The next lever is the trace-list cut (A7), not C4.
+
+### Stage 5 — Make the reading count what Amplify counts (needs A6)
+
+- [ ] `scripts/check-deploy-size.mjs`: the figure the first line and `--fail-under` use becomes Amplify's server folder
+  (the standalone folder with every file counted, plus what Amplify adds), not standalone + static + public. Static is
+  still printed, labelled as not counted.
+- [ ] Reconcile it against a stored package before the stop relies on it. Today's reading puts standalone at 180.4 MB
+  where the package's server folder is 184.6: 1.8 MB of the gap is inside `next` (29.6 read, 31.4 shipped; most likely
+  the "each real file once" rule folding files that share a store entry), the rest is not yet traced. Target: within
+  1 MB of the package on the same job.
+- [ ] `amplify.yml` comment block and the stop's message say the true rule. The 10 MB dev stop and report-only `master`
+  are unchanged. Own commit; the message says the stop now fires about 34 MB later.
+- [ ] A committed reader for the stored package (job id in, server-folder bytes and pieces out; a ranged read of the
+  zip's index, nothing downloaded whole), so `/release` §1d-0 quotes Amplify's own package, not our estimate of it.
+- [ ] `tests/unit/check-deploy-size.test.ts` follows the rule change.
+
+### Stage 6 — Trace lists out of the shipped server folder (needs A7)
+
+- [ ] After the build and before the reading, delete `*.nft.json` under `.next/standalone/` only. The copies under
+  `.next/server/` stay, in case Amplify's own packaging reads those.
+- [ ] One staging build, then **compare its stored package with the previous job's, file by file**: the only files
+  missing must be the lists, and `node_modules` must be identical. Any other difference, or a failed build, means
+  Amplify needs them: revert, record it in §4 as C8 rejected for good, and A9's decision point moves to January.
+- [ ] §5 ladder in full on that build (the photo walk included: it is the proof a native library still loads).
+- Expected: server folder **184.6 → about 135 MB, about 95 MB to spare**, and growth falls from 0.86 to about 0.51 MB
+  a day because the lists are 40% of what each new route and screen adds.
+- Optional in the same session, each small: Next's own documentation is shipped in the bundle (`next/dist/docs`,
+  3.4 MB, 515 files) and can be left out with a tracing exclude.
+
+### Stage 7 — The hosting decision point (needs A9)
+
+- [ ] Set by Stage 6's result (§12.6). Works: a staging trial of the long-term home starts by **1 April 2027**, or when
+  real room falls under 40 MB, whichever is first. Fails: the trial starts in the first week of January 2027.
+- [ ] The trial is its own project with its own plan and PM brief, staging only, and proves four things before any
+  commitment: a photo upload (sharp and the HEIC reader), a server action that runs longer than 60 seconds, a club's
+  own web address, and the settings (31 copied values, 4.7 KB today).
 
 ## 7. Owner asks
 
@@ -359,7 +412,52 @@ walked alone. It changes the server build's chunking, and only the build.
 customer data and no product names. It is outward-facing, so it is your call.
 
 **A5 — Later, only if Stage 4's trigger fires.** The install layout change (C4), and whether to evaluate other
-hosting. *No recommendation until the readings exist.*
+hosting. *No recommendation until the readings exist.* **Raised 2026-12-21: the readings exist (§12.2). Answered by
+A7 and A9 below.**
+
+### Asks of 2026-12-21 (from §12) — **ruled the same day: A6, A7, A8 and A9 yes; A10 no**
+
+Owner, 2026-12-21: "yes to a6-a9, no to a10, we don't need to request something special." Stages 5, 6 and 7 are
+therefore approved as written; no request goes to AWS about the limit. The asks as they were put:
+
+**A6 — Make the build's size reading count what Amplify counts.** *Recommend yes, now, before anything else.*
+
+- **Why:** the reading adds 34 MB of browser files that Amplify does not hold to the limit (§12.1, proven). On that
+  reading the next ~1.8 MB of work stops every staging build, and with it the next release, while 46 MB of real room
+  remains.
+- **What changes:** the size check and its message (Stage 5). The 10 MB dev stop stays, on the true figure. `master`
+  stays report-only. Customers see nothing.
+- **Risk:** the corrected reading must be reconciled with a stored package first (Stage 5, second box); until it is,
+  it would read about 4 MB low.
+
+**A7 — Test the trace-list cut on staging.** *Recommend yes, this week, right after A6.*
+
+- **What it is:** the shipped server folder carries 49.5 MB of per-route file lists (27% of it) that the running
+  server never opens. One staging build without them, proven by comparing Amplify's stored package before and after,
+  then the usual ladder (Stage 6).
+- **If it works:** real room goes from 46 to about 95 MB and growth slows by about 40%. The 10 MB line moves from
+  late January to about May–June 2027.
+- **If it does not:** the build fails or the package differs, on staging only; it is reverted the same hour.
+- **Why it is not the rejected C8:** C8 deleted every copy on the belief that Amplify builds its package from them.
+  This removes only the copies inside the finished folder, and the stored package now lets us see the result.
+
+**A8 — Standing yes for the emergency unblock.** *Recommend yes.* If a staging build is stopped by the old reading
+before A6 lands, a session may switch the dev stop to report-only (one line in `amplify.yml`, its own commit, said in
+the hand-off) and rebuild. Safe because the real room is ~46 MB and Amplify still refuses an oversized build itself,
+leaving the last good version serving (§12.5).
+
+**A9 — The hosting decision: not now, and a dated decision point.** *Recommend as written.*
+
+- **Now:** no move. Nothing forces one before February even with no cut at all.
+- **The decision point is set by A7's result** (Stage 7): if the cut works, a staging trial of the long-term home
+  starts by 1 April 2027 or when real room falls under 40 MB; if it fails, in the first week of January.
+- **What is tried, in order:** the newer AWS Amplify first (512 MB limit, same account, about US$20 a month), a
+  container on AWS second (no limit, about US$85–100 a month plus the club-address fronting). Vercel only if you are
+  willing to add a company to the supplier list. Not OpenNext/SST, and not splitting the app (§12.4).
+
+**A10 — Ask AWS whether the 220 MB limit can be raised for this app.** *Recommend yes; low odds, costs nothing.*
+It is not a quota with an increase button (§12.1), so it is a support request, outward-facing, sent from your account.
+The same visit can chase the club-domains request filed 2026-10-23, which has no answer on record.
 
 **Route A note (Next.js upgrade hotfix):** none of this needs to ride the hotfix. `master` plus the bump plus the
 `.next/types` line is what that plan already covers. Stages 1–2 reach `master` in the next full release.
@@ -535,4 +633,257 @@ None. No customer-visible words change.
 ## 11. Open questions
 
 - [x] A1–A4 (§7), ruled yes 2026-12-02.
-- [ ] Is November's pace the new normal? Stage 0's readings answer it; Stage 4 acts on it.
+- [x] Is November's pace the new normal? **Half of it is** (2026-12-21, §12.2): 25.7 MB per 30 days in the true
+  measure since Stage 2, against November's ~52 MB before the two cuts. Still well over Stage 4's 15 MB line.
+- [x] A6–A10 (§7), put and ruled 2026-12-21: A6–A9 yes, A10 no.
+- [ ] Does Amplify's packaging need the trace lists inside the standalone folder? Stage 6's staging build answers it.
+- [x] Will AWS raise the limit for one app on request? Not asked: A10 ruled no, 2026-12-21.
+
+## 12. The hosting limit and our options (investigation 2026-12-21)
+
+Report and recommendation only: nothing in the build, the size check, AWS or hosting was changed. AWS was read with
+`get-job`, `list-jobs` and one billing query; the stored packages were read from AWS's own artifact store.
+
+### 12.1 The limit itself
+
+**What Amplify counts — proven on our own builds.** `aws amplify get-job` returns, for the BUILD step of every job, a
+link to the package Amplify built (`artifacts.zip`). It has two folders, `compute/default/` and `static/`. Totalling
+the uncompressed sizes from the zip's index:
+
+| Job | Outcome | `compute/` bytes | `static/` | Both | What it shows |
+|---|---|---:|---:|---:|---|
+| dev 430 (caaf98426, 12-02) | **refused** at 237,404,909 | **237,404,909** | 33.6 MB | 271.0 MB | Amplify's printed figure is `compute/`, to the byte |
+| dev 432 (06c8d153d, 12-02) | deployed | 228,748,900 | 33.7 MB | 262.4 MB | passed 1.9 MB under the cap with 262 MB in the package |
+| dev 502 = master 306 (8697912bc, 12-21) | deployed | **184,587,193** | 38.5 MB | 223.1 MB | today: **46.1 MB to spare** |
+
+`compute/default/` is Next's standalone folder (`.next/server` 122.4 MB, `node_modules` 57.8) plus `public/` (2.4,
+shipped a second time under `static/`), traced repo files (1.0), a start script and `.env.production` (4.7 KB).
+
+**What AWS documents** (pages read 2026-12-21, by two independent reads):
+
+- Deployment specification: "The uncompressed size of each compute resource bundle can't exceed 220 MB." No limit is
+  given for the static folder. 230,686,720 bytes is exactly 220 MiB, so the limit is unchanged.
+- Troubleshooting page: "Currently, the maximum build output size that Amplify supports for SSR apps is 220 MB." Its
+  only remedy is deleting build-time binaries the server does not need (ours has none left: other packages are 3.2 MB).
+- Service quotas page: no row for it. The size rows that exist (build artifact, cache, manual deploy: 5 GB each) are
+  all marked not adjustable. **There is no increase button.**
+- Build instance sizes (Standard, Large, XLarge) change CPU, memory and build disk only.
+- The Next.js page for this product covers "versions 12 through 15" (we run 16.4.6) and lists "Executing code after a
+  response with `unstable_after`" as unsupported, which is the dropped-sends behaviour
+  ([HOSTING_DROPPED_SENDS_FIX_PLAN.md](HOSTING_DROPPED_SENDS_FIX_PLAN.md)).
+- **A second product now exists.** AWS's docs describe a newer "AWS Amplify" (called Gen 3 there) and recommend it for
+  new apps. Its quotas page gives "Max package size per hosting compute function: 512 MB", not adjustable, with
+  2,048 MB memory, a 60 second request ceiling, 4 KB for all environment variables together and a 6 MB request. Its
+  comparison page says an existing app is moved by a migration guide, with "a short outage" when the domain moves, and
+  that it has no wildcard subdomains, no bring-your-own certificate and no rewrites to an outside host.
+
+**Inferred, not documented:** that the 220 comes from Lambda's 250 MB unzipped package limit; whether support would
+raise it for one app (no AWS statement either way: A10); whether the newer product's 512 MB is measured compressed or
+uncompressed.
+
+### 12.2 How fast it grows, and when it runs out
+
+True server-folder size, from the stored packages (the method above), cap 230.7 MB:
+
+| When | Job | Server folder | Spare | Note |
+|---|---|---:|---:|---|
+| 12-02 | master 299 | 225.3 | **5.4** | production before the cuts |
+| 12-02 | dev 434–437 | 188.3 | 42.4 | Stage 1 (the ≥35 target was met) |
+| 12-02 | dev 438 | 168.7 | 62.0 | Stage 2 (the ≥55 target was met) |
+| 12-06 | master 300 | 171.0 | 59.7 | |
+| 12-10 | master 304 | 172.9 | 57.8 | |
+| 12-16 | master 305 | 179.4 | 51.3 | |
+| 12-21 | master 306 | **184.6** | **46.1** | the build's own reading: 218.9 / 11.8 |
+
+- **Pace:** +15.9 MB in 18.6 days = **0.86 MB a day, 25.7 MB per 30 days**. To 12-16 it was 0.77 a day; 12-16 to
+  12-21 it was 1.10 (33 per 30 days). The old reading grows faster, 1.11 a day, because it also counts browser files
+  (+4.8 MB in the period).
+- **What grew** (job 438 → 502): trace lists 43.1 → 49.5 (+6.4) · client lists 25.5 → 29.8 (+4.2) · shared server
+  chunks 18.0 → 19.9 (+1.9) · API route bundles 9.7 → 10.8 (+1.1) · prerendered pages 2.3 → 3.1 (+0.8) · screen
+  bundles 7.8 → 8.6 (+0.7) · traced repo files 0.4 → 1.0 (+0.6). Packages did not move (`next` 31.4, sharp 19.8,
+  HEIC 2.0).
+- **Why:** 557 commits added 22 screens (365 → 387), 88 API routes (829 → 917) and 132 interactive component files
+  (1,125 → 1,257). The largest: People (5 screens, 16 routes), event and camp sign-ups (20 routes), the signed-in
+  family app (10 screens), coaches and rep teams (14 routes).
+- **Cost per unit today:** a screen ≈ 82 KB (trace list 37.5, client list 22.6, code 22.0); an API route ≈ 49 KB
+  (trace list 37.5, code 11.7). **The trace list is 45% of a screen and 76% of a route.**
+
+| Line | On the build's reading | In truth, at 0.86 a day | In truth, at 1.10 a day |
+|---|---|---|---|
+| The 10 MB dev stop | **about 23 Dec 2026** (1.8 MB away) | 1 Feb 2027 | 23 Jan 2027 |
+| The limit itself | — | 13 Feb 2027 | 1 Feb 2027 |
+| The 10 MB line with the trace lists out (A7) | — | about 7 Jun 2027 | about May 2027 |
+
+**Stage 4's trigger** (15 MB a month, two months running) has not fired by its letter and has by its purpose: one
+18-day reading at 1.7 times the line, rising. Raised now rather than in February.
+
+### 12.3 Room left inside Amplify (measured on the package stored for job 502)
+
+| # | Cut | Saves | Risk | Effort | Buys at 0.86 MB a day |
+|---|---|---:|---|---|---|
+| R1 | **Correct the reading** (A6, Stage 5) | 0 real; removes a 34.3 MB over-count | None for customers | One session | Moves the false stop from ~23 Dec to the true late January |
+| R2 | **Trace lists out of the shipped folder** (A7, Stage 6) | **49.5 MB**, and growth 0.86 → 0.51 a day | Low and staging-only: unknown whether Amplify's packaging reads them; a stored-package comparison shows it before anyone opens a page | One session | About 4 months: the 10 MB line moves to about June 2027 |
+| R3 | Next's own documentation shipped in the bundle (`next/dist/docs`, 515 files) | 3.4 MB | Low | A config line, with R2 | 4 days |
+| R4 | Other framework files the server should not need (dev tools 0.9, three unused runtime variants 2.2, Babel 2.9, font metrics 4.3) | up to ~10 MB | Medium: a wrong exclusion fails only when that code path runs | A session plus the full ladder | ~12 days. Reserve |
+| C4 | Flat package layout | Nothing if R2 works. If R2 fails, about 20 MB **scaled, not re-measured** (12.4 MB simulated on 29.6 MB of lists; the lists are 49.5 on Amplify) | High: changes every install | Days | ~3 weeks. Reserve for an R2 failure |
+| — | Second copy of `public/` in the server folder | 2.4 MB | Low to medium (server code may read it) | Small | 3 days. Not worth it |
+| C6 | Merge API routes | ~12 KB a route after R2 | High | Large | Not worth it |
+
+C4 was not re-measured because that needs a local production build and R2 makes the answer irrelevant. Nothing else
+of size is left: after R2 the folder is `next` 31, client lists 30, shared chunks 20, sharp 20, route and screen code
+19, everything else 15.
+
+### 12.4 Leaving the limit behind
+
+Today's cost for comparison: Amplify billed **US$24.70 in November and US$31.53 for 1–20 December**. Other figures are
+estimates from the vendors' published prices (Ohio assumed equal to N. Virginia), one read each, not quotes.
+
+**What any move must rebuild** (census 2026-12-21, main claims checked against the code):
+
+- **The build:** `amplify.yml` (pnpm install, 31 settings copied into the build with one secret deliberately left out,
+  the guard scripts, the production-only schema gate, the 7 GB build heap). The size check and the `rm` lines retire.
+- **Club web addresses:** `lib/amplify-domains.ts` creates each club's address through Amplify's own domain API, with
+  an Amplify certificate record at the club's registrar. A new host needs a new mechanism and new records from clubs.
+  The 2026-10-23 spike ([CLUB_TIER_STAGE4E_HOSTING_SPIKE.md](CLUB_TIER_STAGE4E_HOSTING_SPIKE.md)) ruled "stay on our
+  host" and priced the nearest alternative at about US$20–50 a month.
+- **Two security assumptions:** `lib/request-host.ts` trusts the Host header because Amplify's edge refuses hosts it
+  does not serve; `lib/trusted-client-ip.ts` prefers a CloudFront header for rate limits.
+- **Release tooling:** the release gate (which commit is on staging, and since when), the live check's deploy line,
+  the health check's Deploys area, the in-app Status page, the staging sweep's read of one secret, the log searches
+  and rollback step in `release.md` and `RELEASE_CONFIG.md`, and two allow-rules in `.claude/settings.json`.
+- **Unaffected:** scheduled jobs (all 18 are fired by the database at our own domain), email (Resend), the database
+  and storage (Supabase), sign-in cookies (same domain), the layout sweep (it takes a URL).
+- **Must carry over unchanged:** every signing secret, or links already sent to families stop working.
+- **Long requests:** 28 server routes declare a 120 or 300 second ceiling.
+
+| Option | Limit that applies | Monthly (staging + production) | Effort | Fixes dropped work? | What could break for customers | Verdict |
+|---|---|---|---|---|---|---|
+| **Stay, with R1 + R2** | 220 MB, ~95 MB room | ~US$25–45 (today) | Two sessions | No (the 39 sends stay awaited) | Nothing | **Now** |
+| **Newer AWS Amplify** | 512 MB, documented | ~US$20 flat plan | Medium: new build file, settings, domain move, release tooling; club addresses to re-prove | Not documented | A short outage at the domain move; the 60 s ceiling against our 120–300 s routes; settings over its 4 KB; photos unproven | **First to trial.** Same account, least to rebuild, but new, and it moves the wall, not removes it (about a year at today's pace, two with R2) |
+| **Container on AWS** (ECS Express Mode: Fargate behind a load balancer; App Runner is closed to new customers) | None | ~US$85–100, plus club-address fronting ~US$20–50 | Large: everything in the list above, plus a build pipeline, image upkeep, deploys and rollbacks we own | **Yes, at the root**: the server stays running. Also ends the ~10 s wait while a new instance starts | The domain cutover; club addresses need new records; rate limits and the host check until re-proven | **Second to trial.** The only AWS option that ends the problem for good; the price is that we run it |
+| **Lambda + CloudFront (OpenNext / SST)** | 250 MB per function unless the server is split | ~US$5–40 | Large, on community tooling whose AWS adapter is mid-rewrite | Claimed, unconfirmed | Anything: unproven for our webpack build, sharp and 917 routes | **No** |
+| **Vercel** | 250 MB per function, and the app is split by route | ~US$20–35 with one seat | Medium to large: the list above without the pipeline; club addresses rebuilt on its domain API | **Yes, documented** | The domain cutover; a 2,048 route ceiling to check against ~1,300 screens and routes | **Only with your yes to a new supplier**: every request would pass through a company not on the supplier list (a `/legal` review and new policy versions first) |
+| **Split into several Amplify apps** | 220 MB each | ×N of today | Very large: shared sign-in, layout and request handling packaged; full page loads between parts; N release pipelines | No | Navigation between parts | **No** |
+| Other container hosts (Fly.io ~US$27, Render ~US$75, Railway ~US$40–60, Cloud Run ~US$116) | None | as listed | As the AWS container | Yes | As the AWS container | **No**: a new supplier with no gain over the AWS container |
+
+### 12.5 If a staging build stops before a decision
+
+1. **Read which stop it is.** Our line reads "less than 10 MB would be left" and names its rule; Amplify's own refusal
+   reads "The size of the build output (N) exceeds the max allowed size of 230686720 bytes". Until A6 lands, ours is a
+   false stop: the true figure is the `compute/` total of the last good job's stored package (§12.1).
+2. **Fastest safe unblock (A8):** switch the dev stop to report-only, one line in `amplify.yml`, its own commit, and
+   rebuild. It is safe because the real room is ~46 MB, Amplify's own refusal still stands behind it, and a refused
+   build leaves the last good version serving: no customer ever sees it.
+3. **The proper fix** is Stage 5 (A6), the same day or the next.
+4. **Not the answer:** holding features back, deleting files without the package comparison, or lowering the 10 MB
+   reserve. The reserve is sound (production was 5.4 MB from the true limit on 2 December); only its ruler is wrong.
+
+### 12.6 Recommendation
+
+- **Now:** A6, then A7, in that order, this week. Together they turn "1.8 MB from a stopped pipeline" into about
+  95 MB of real room and a slower climb, with no change a customer can see and no hosting change.
+- **Later:** do not choose a host on today's facts. A7's result dates the decision (Stage 7). When it comes, trial the
+  newer AWS Amplify first and a container on AWS second, on staging, against the four named tests. If the newer
+  Amplify passes, it is the smallest move; if it fails any test, the container is the home that cannot fail on size.
+- **Trade-offs accepted:** staying means dropped work stays worked around (every send waits, guarded by a test) and
+  the ~10 s new-instance wait stays; the trial is deferred, so if growth doubles the dates above halve.
+
+### 12.7 Proven, documented, not known
+
+- **Proven on our builds:** Amplify holds only `compute/` to 230,686,720 bytes; today's figure; the growth series.
+- **Documented by AWS:** the 220 MB wording, no adjustable quota, build machines do not change it, the newer product's
+  512 MB and its limits.
+- **Not known:** whether Amplify's packaging needs the trace lists (A7 answers it); whether support would raise the
+  limit (A10); whether the newer Amplify runs sharp and the HEIC reader, keeps work after a response, or serves club
+  addresses; how Vercel's route ceiling counts our routes. Costs are estimates.
+- **Method, for reuse:** `aws amplify get-job` → the BUILD step's `artifactsUrl` → a ranged read of the zip's central
+  directory → uncompressed bytes summed under `compute/`. About 4 MB transferred per job; Stage 5 commits it.
+
+### 12.8 The trace lists: what they are, why they ship, and the risk of removing them (owner question, 2026-12-21)
+
+**What they are.** For every screen and server route the build writes one small text file (`<route>.js.nft.json`)
+naming every file that route's server code could open at run time: its own code, the shared chunks it imports, and
+the files inside packages it reaches. Measured in the package stored for job 502:
+
+- **1,321 lists, 49.5 MB.** An average list names 394 files and is 37.5 KB; an entry runs up to ~250 characters
+  because pnpm's folder names are long (`../../../../node_modules/.pnpm/@img+colour@1.1.0/node_modules/@img/…`).
+- **About 520,000 entries name only 5,419 distinct files.** 185 of those files (the framework's own runtime) appear
+  in more than 90% of the lists. The 49.5 MB is the same few thousand paths written out 1,321 times.
+
+**Why they exist.** They are instructions for whatever assembles the deployment, not for the running app. Next's own
+guide (`output.md` in the installed docs): "To leverage the `.nft.json` files emitted to the `.next` output directory,
+you can read the list of files in each trace … and then copy them to your deployment location." Next does exactly
+that itself at the end of the build: `copyTracedFiles` (`next/dist/build/utils.js`) reads each list and copies the
+named files into `.next/standalone`, the folder Amplify ships. After that copy the lists have done their job.
+
+**Why they ship anyway.** They are carried into the standalone folder beside each route's code, and no one trims them
+because on an ordinary app they are a few hundred KB. Ours is large in the two ways that multiply them: many routes,
+and many shared files per route (Stage 2 made route code smaller by sharing more files, which made each list longer).
+
+**Does the running server read them?** No, on the code: in Next 16.4.6 every mention of `nft.json` is under
+`next/dist/build`, `esm/build`, `cli` and `build/adapter`; **none is under `next/dist/server`**, the code that runs.
+
+**The risks of removing them, in order of likelihood:**
+
+1. **Amplify's own packaging might read the copies inside the standalone folder** to decide what goes in `compute/`.
+   Not documented either way. If it does, the build fails or the package comes out short. Stage 6 sees this before
+   anyone opens a page, by comparing the new stored package with the previous one file by file. Staging only.
+2. **A later Next version could start reading them at run time.** Nothing suggests it; the upgrade ladder already
+   re-runs the size and render checks (V6b), and a missing file fails loudly, not quietly.
+3. **Our own tooling reads them.** The size check totals them as a piece (its number changes; Stage 5 owns that).
+   Nothing in the release tooling opens them.
+
+What is not at risk: the copies under `.next/server` stay (so anything Amplify reads from the build output proper is
+untouched), no package or route code is removed, and undoing it is deleting one build line.
+
+### 12.9 The platform admin as its own deployment (owner question, 2026-12-21): measured, not recommended for size
+
+The owner's reasoning: the platform admin is a separate app in everything but packaging, no customer touches it, so
+it is where a split would start. **The seam is right. The saving is small.**
+
+**What it weighs** (the package stored for job 502; shared files attributed by reading all 1,321 trace lists):
+
+| Piece | MB today | MB after Stage 6 |
+|---|---:|---:|
+| Its own screens and routes (50 screens, 99 owner routes): code and client lists | 5.2 | 5.2 |
+| Their trace lists | 5.1 | 0 |
+| Shared server chunks only the console uses | 0.5 | 0.5 |
+| Packages only the console uses (bookkeeping's S3 and DSQL clients) | 1.3 | 1.3 |
+| **Leaves the customer app** | **12.2** (6.6% of 184.6) | **7.1** (5.2% of ~135) |
+| The 16 scheduled-job routes that sit in the same folder and must stay | 0.8 | 0.2 |
+
+- **It is not where the growth is.** The console grew 0.77 MB of the 15.9 MB added since 3 December: **5%**. The
+  other 95% is customer features, and those would keep arriving in the customer app at the same pace.
+- **So it buys about two weeks**, with or without Stage 6 (12.2 MB at 0.86 a day, or 7.1 at 0.51).
+- The heavy libraries do not leave with it: Excel export and the Amplify domain client are used by customer routes too.
+- For scale: the club admin is 40 MB (screens 22.2, routes 17.9) and the coaches portal 21.7. The parts that are
+  large are the parts that share sign-in, navigation and layout with each other, which is the split §12.4 rejects.
+
+**What it would take** (census 2026-12-21, main claims checked against the code):
+
+- **Half of "platform admin" is not the console.** All 16 live scheduled jobs (dues reminders, schedule-change
+  notices, the people reminders, opening emails, the nightly clean-ups, club addresses) are routes under
+  `/api/platform-admin/`, fired by the database at one stored address. They are the product's background workers.
+  They stay in the customer app, so the split is route by route, not folder by folder.
+- **Sign-in.** Staff use the same Supabase session as customers, and the two-step, password-reset and sign-in routes
+  live in the customer flow. No cookie domain is set, so a session on one address does not reach another: the console
+  needs its own copy of those routes and its own sign-in. (This is also the benefit below.)
+- **Nine owner emails** build links into the console from the customer app's address (feedback, error alerts, billing
+  drift, stray subscriptions, staff changes, the two fee records), plus the staff redirects and staff sign-out.
+- **Shared code:** 156 of the 281 modules the console imports are also used by customer code (email, Stripe, plans,
+  observability, help content, exports). Both apps build from one repo, and a change to shared code releases both.
+- **Release process ×2:** two staging and production pairs, two builds and size readings, the release gate, layout
+  sweep, live check and health check taught about a second address, and about 20 guard tests and scripts that list
+  routes across one `app/` tree.
+- **Nothing to break on the customer side:** there is no "view as" or support session that crosses into a club's
+  screens, and staff are already redirected out of customer screens.
+- **Likely shape, if ever built:** one repo, a second Amplify app on its own address, and a build switch that leaves
+  the other slice's folders out, so no code moves. About US$10–25 a month more, mostly build minutes.
+
+**What it would give besides size:** the owner console off the customer address (its own sign-in, and room to restrict
+who can reach it at all), and console fixes that ship without a customer release. Those are real, and they are a
+security and operations decision, not a size one.
+
+**Recommendation:** not now, and not for size. Stage 6 gives seven times the room for one build line. If Stage 7's
+hosting trial ever points at splitting, the console is the first piece, for the reasons the owner gave; that would be
+its own project, decided on the security and independence case. **Not ruled: recorded as measured.**
