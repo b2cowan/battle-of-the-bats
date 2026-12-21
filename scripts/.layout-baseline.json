@@ -1968,6 +1968,18 @@
     "admin-accounting-allocation-new|768|tap-floor|input·Bill every Age not set team in No level": {
       "reason": "Club Tier Ask 11 (4f942b03), the same decision under the names Team Structure gave the headings (2026-12-07: \"No level\", and the age-group headings inside a level, \"Age not set\"): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at touch widths. The rule measures the input inside it, as with the per-team ticks. Release sweep 2026-12-09.",
       "detail": "16px tall (floor 44)"
+    },
+    "admin-events-sign-ups|361|tap-floor|input·Select Ava Park": {
+      "reason": "Accepted (owner 2026-12-21: \"yes, record the three tick boxes as accepted\"). FALSE ALARM: the control sits inside a label of 44 by 44, which is the tap target (measured at 361 and 768), as house league's Registrations ticks are.",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-events-sign-ups|768|tap-floor|input·Select all": {
+      "reason": "Accepted (owner 2026-12-21: \"yes, record the three tick boxes as accepted\"). FALSE ALARM: the control sits inside a label of 44 by 44, which is the tap target (measured at 361 and 768), as house league's Registrations ticks are.",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-events-sign-ups|768|tap-floor|input·Ava Park": {
+      "reason": "Accepted (owner 2026-12-21: \"yes, record the three tick boxes as accepted\"). FALSE ALARM: the control sits inside a label of 44 by 44, which is the tap target (measured at 361 and 768), as house league's Registrations ticks are.",
+      "detail": "22px tall (floor 44)"
     }
   }
 }
