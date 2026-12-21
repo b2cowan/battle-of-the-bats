@@ -348,8 +348,9 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
   4,197,209 on 458 and 478; 4,215,411 on 499 and 502; 4,215,410 on 504. It did not move while the app grew 20 MB, so
   it is Amplify's own addition after our build commands (the files no trace list names: `next/dist/docs` 3.4 MB, parts
   of `next/dist/lib` and the CLI, its start script). The constant is 4,215,411; a Next.js upgrade may move it by a few
-  KB. **Still owed: the first staging build of this commit must print a first line equal to its stored package to
-  within a few KB** (`npm run check:deploy-package`); recorded here when read.
+  KB. **Proven on the first staging build of the corrected check (dev job 506, 0f913bc75, 2026-12-21): the build
+  printed 189,493,783 bytes and Amplify's stored package is 189,493,785, two bytes apart.** The stop read 41.2 MB to
+  spare and let the build through.
 - [x] `amplify.yml`: the comment block states the proven rule, and **the 10 MB dev stop is back** (it was report-only
   for dev job 504 under A8, commit 176fa99a3, after job 503 stopped on the old over-count with about 42 MB of real
   room). `master` stays report-only. On today's figures the stop fires about 34 MB of growth later than it did.
@@ -362,8 +363,12 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
 
 ### Stage 6 — Trace lists out of the shipped server folder (needs A7)
 
-- [ ] After the build and before the reading, delete `*.nft.json` under `.next/standalone/` only. The copies under
-  `.next/server/` stay, in case Amplify's own packaging reads those.
+- [x] After the build and before the reading, `amplify.yml` deletes the per-route `*.nft.json` under
+  `.next/standalone/.next/server/app` only (1,317 files, 49.6 MB on dev job 506). Narrower than first written, on
+  purpose: the originals under `.next/server/` stay, and so do the four lists that describe the server itself
+  (`instrumentation` and `middleware` inside standalone, 40 KB; `next-server` and `next-minimal-server`, 358 KB, which
+  job 506 showed Amplify adds to the package itself, so its packaging does handle those two). Guarded with a
+  directory test so the line can never fail a build that has no standalone folder.
 - [ ] One staging build, then **compare its stored package with the previous job's, file by file**: the only files
   missing must be the lists, and `node_modules` must be identical. Any other difference, or a failed build, means
   Amplify needs them: revert, record it in §4 as C8 rejected for good, and A9's decision point moves to January.

@@ -165,6 +165,16 @@ frontend:
         # ~1,200 route bundles (~98MB of .next/server/app) — the board's "Shrink the deployed build".
         # ⚠ NOT `.next/cache`: it holds the build's prerendered fetch data, which the server reads.
         - rm -rf .next/types
+        # The per-route trace lists come out of the shipped server folder (owner ruling A7, 2026-12-21; DEPLOY_SIZE_PLAN.md
+        # Stage 6 and §12.8). Next writes one `*.nft.json` beside every route: the list of files that route needs. By this
+        # point Next has already used them to assemble `.next/standalone`, and the running server never opens them. Inside
+        # standalone they were 49.6MB of the 189.5MB server folder (1,317 files, dev job 506).
+        # Only the copies under standalone's `server/app` go. The originals under `.next/server` stay, and so do the server's
+        # own lists (instrumentation, middleware, next-server), which are the ones a packaging step could plausibly read.
+        # The proof on any build is Amplify's stored package: `npm run check:deploy-package -- --job=<N> --compare=<N-1>` must
+        # show the lists gone and the packages identical. Whether Amplify's packaging needs these files is not documented, so
+        # the result of the staging trial is recorded in the plan's Stage 6; if a build ever fails here, remove this line.
+        - if [ -d .next/standalone/.next/server/app ]; then find .next/standalone/.next/server/app -name '*.nft.json' -type f -delete; fi
         # The deployed-size reading (owner ruling A2, 2026-12-02; corrected 2026-12-21, ruling A6). Prints, on every build, the
         # size of the SERVER FOLDER Amplify is about to package against its 230,686,720-byte cap, so the next squeeze shows
         # weeks ahead in the log instead of as a refused release.
