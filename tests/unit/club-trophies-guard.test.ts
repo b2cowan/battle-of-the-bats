@@ -171,7 +171,10 @@ describe('who reads the trophy case (8C-1 named the one public reader; finding 7
         const news = readCode(f);
         assert.match(news, /import \{ linkedTrophies \} from '@\/lib\/club-trophies-desk';/, 'the one value it may use');
         assert.match(news, /const keepsTrophies = read\.kind === 'club' && mayKeepTrophyCase\(\{ role: ctx\.role, opensSite: mayOpenSiteEditor\(ctx\) \}\);/);
-        assert.match(news, /trophies: keepsTrophies \? await linkedTrophies\(ctx\.org\.id, read\.id\) : null/);
+        // Read beside the win picture (9D), so the call sits in the Promise.all: still its only call, and still behind that seat.
+        assert.match(news, /const \[trophies, picture\] = await Promise\.all\(\[\s*keepsTrophies \? linkedTrophies\(ctx\.org\.id, read\.id\) : null,/);
+        assert.equal(news.match(/linkedTrophies\(/g)?.length, 1, 'no call outside the seat check');
+        assert.match(news, /NextResponse\.json\(\{ \.\.\.shown, trophies, picture \}\)/);
         continue;
       }
       assert.match(readCode(f), /import type \{[^}]*\} from '@\/lib\/club-trophies-desk'/, `${rel} imports only types`);

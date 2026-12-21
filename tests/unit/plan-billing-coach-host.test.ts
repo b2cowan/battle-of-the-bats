@@ -267,7 +267,8 @@ describe('workspace billing stays outside the team nav and season gates', () => 
             stateCalls++;
             return React.useState<T>(stateCalls === 1 ? true as T : initial);
           } } : React,
-          'next/navigation': { usePathname: () => '/falcons/coaches/billing', useRouter: () => ({ push() {} }) },
+          // The More sheet's Help door reads the club's name from the route (`usePublicPathname`).
+          'next/navigation': { usePathname: () => '/falcons/coaches/billing', useParams: () => ({ orgSlug: 'falcons' }), useRouter: () => ({ push() {} }) },
           '@/lib/org-context': { useOrg: () => ({ currentOrg: org, userRole: role, userCapabilities: { billing: true, ...(scenario === 'granted-coach' ? { create_tournaments: true } : {}) } }) },
           '@/lib/coaches-context': {
             useCoaches: () => ({ assignments, closedAssignments }),
