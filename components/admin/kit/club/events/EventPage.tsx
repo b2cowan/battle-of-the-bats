@@ -130,6 +130,10 @@ export default function EventPage({ eventId }: { eventId: string }) {
     router.push(`/${slug}/admin/events?said=deleted`);
   }
 
+  /** The event, its Who's coming and its camp sign-ups are three reads: after anything that changes the event, all three go
+   *  again, or a camp's spots (or a newly offered team) keep their old answer on screen until a refresh. */
+  const reread = () => Promise.all([reload(), who.reload(), campRead.reload()]);
+
   const fieldTime = data?.fieldTime ?? [];
   /** The ask's field words: "Diamond 2" when it holds time on one field, else the first line's field. */
   // One field: "its field time on Diamond 2 opens up"; several: "its field time opens up".
@@ -172,7 +176,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
     // and either says what was sent.
     else if (!cancelled) setNotice({ tone: 'good', text: sent ? `${W.toast.putBack} ${sent}` : W.toast.putBack });
     else if (sent) setNotice({ tone: r.notices!.failed ? 'bad' : 'good', text: sent });
-    await Promise.all([reload(), who.reload(), campRead.reload()]);
+    await reread();
   }
   // Session 4A: the cancel window's rows and figures, over the sign-ups still coming, while paid events are open (read in Who's coming).
   const preview = paidEventsOpen() && who.data ? cancelPreview(who.data.signups.filter(s => !s.paying)) : null; // a family still paying has no sign-up to tell or refund (ruling 2026-12-04)
@@ -349,10 +353,10 @@ export default function EventPage({ eventId }: { eventId: string }) {
 
       {editing && (
         <EventWindow slug={slug} event={e} venues={data?.venues ?? []} standing={data?.standing?.priced ?? 0}
-          onMove={() => { setEditing(false); void reload(); setMoving(true); }}
+          onMove={() => { setEditing(false); void reread(); setMoving(true); }}
           onVenueAdded={v => setData(d => (d ? { ...d, venues: withVenue(d.venues, v) } : d))}
           onSaved={saved => setData(d => (d ? { ...d, event: saved } : d))}
-          onClose={() => { setEditing(false); void reload(); }} />
+          onClose={() => { setEditing(false); void reread(); }} />
       )}
       {moving && standing && (
         <MoveEventWindow slug={slug} event={e} venues={data?.venues ?? []} standing={standing} holdsFieldTime={fieldTime.length > 0}
@@ -362,7 +366,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
             setMoving(false);
             setData(d => (d ? { ...d, event: moved } : d));
             setNotice(said);
-            void Promise.all([reload(), who.reload()]);
+            void reread();
           }} />
       )}
       {cancelAsking && moneyCancel && preview && (
