@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { isPublicPageEnabled } from '@/lib/public-pages';
 import type { Division, Resource, RuleSection } from '@/lib/types';
 import PublicRules from '@/components/public/PublicRules';
+import { tournamentFinished } from '@/lib/club-site-home';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,5 +54,6 @@ export default async function RulesPage({
   // Public tournament pages Stage 8 Part 3a: the new body is the only body (the old RulesContent is gone).
   return <PublicRules
     orgSlug={orgSlug} tournamentSlug={tournamentSlug} pageEnabled={pageEnabled}
-    rules={rules} resources={resources} divisions={divisions} prefName={prefName} view={view} contactEmail={contactEmail} />;
+    rules={rules} resources={resources} divisions={divisions} prefName={prefName} view={view} contactEmail={contactEmail}
+    finished={tournamentFinished(tournament)} />;
 }

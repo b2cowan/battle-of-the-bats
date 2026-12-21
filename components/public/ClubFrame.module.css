@@ -703,3 +703,11 @@
   align-items: center;
   min-height: 44px;           /* the tap floor, though the words are 13 px */
 }
+
+/* …and inside the app the drawer (Born in, the trophy case's picks) sits on that bar, not behind it. */
+@media (max-width: 900px) {
+  :global(html[data-app-shell]) .site:not([data-club-preview]) { --coach-foot-clear: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px)); }
+  @media (display-mode: standalone) {
+    :global(html:root) .site:not([data-club-preview]) { --coach-foot-clear: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px)); }
+  }
+}

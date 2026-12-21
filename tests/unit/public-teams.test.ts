@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { publicTeamsData, publicVenue, teamMoment, teamPlace, teamRowLine, teamSearchWords, teamsGroups, withheldTeamProfile } from '../../lib/public-teams.ts';
 import { readCode } from './_source-code.ts';
+import { publicTournament } from '../../lib/public-tournament-shape.ts';
+import { tournamentHomeStatus, tournamentFinished } from '../../lib/club-site-home.ts';
 import { zonedWallClockToUtc } from '../../lib/timezone.ts';
 import type { Division, Game, PublicTeam, Tournament, Venue } from '../../lib/types.ts';
 import type { DivisionStandingRow } from '../../lib/tie-breakers.ts';
@@ -113,7 +115,44 @@ describe('one place wording and one Teams summary', () => {
       assert.equal(teamRowLine(undefined, null, select([game({ date, time: '17:00' })]), now), `0-0-0 · ${expected} vs B`);
     }
     assert.equal(teamRowLine(undefined, null, { kind: 'empty' }, now), '0-0-0 · no games scheduled yet');
+    // A finished event promises nothing still to come (owner 2026-12-19).
+    assert.equal(teamRowLine(undefined, null, { kind: 'empty' }, now, true, true), '0-0-0');
+    assert.equal(teamRowLine(standing('a'), null, { kind: 'pending' }, now, true, true), '1-0-0 · no more games');
+    assert.equal(teamRowLine(standing('a'), null, { kind: 'pending' }, now), '1-0-0 · next game to be confirmed');
     assert.equal(teamRowLine(standing('a'), null, { kind: 'none' }, now), '1-0-0 · no more games');
+  });
+});
+
+describe('“Finished” in the browser is the band’s “Finished” (2026-12-19)', () => {
+  const crowned = { id: 't', name: 'Cup', slug: 'cup', status: 'active', startDate: '2026-10-29', endDate: '2026-10-31',
+    championsCrownedAt: '2026-10-30T12:00:00Z' } as unknown as Tournament;
+  it('a crowned event with games still to play stays running on the public feed', () => {
+    const feed = publicTournament({ ...crowned, playLeftAfterCrown: true } as Tournament, undefined);
+    assert.equal(tournamentHomeStatus(feed, '2026-10-30', false), 'live');
+    assert.equal(tournamentHomeStatus(publicTournament(crowned, undefined), '2026-10-30', false), 'finished');
+  });
+  it('the one rule is the band’s: an organizer’s “completed”, a standing crown, or the last day behind', () => {
+    const running = { status: 'active', startDate: '2026-10-29', endDate: '2026-10-31' };
+    assert.equal(tournamentFinished(running, '2026-10-31'), false);
+    assert.equal(tournamentFinished(running, '2026-11-01'), true);
+    assert.equal(tournamentFinished({ ...running, status: 'completed' }, '2026-10-30'), true);
+    assert.equal(tournamentFinished({ ...running, championsCrownedAt: '2026-10-30T12:00:00Z' }, '2026-10-30'), true);
+    assert.equal(tournamentFinished({ ...running, championsCrownedAt: '2026-10-30T12:00:00Z', playLeftAfterCrown: true }, '2026-10-30'), false);
+  });
+  it('a held-back team’s direct link says finished only when it is', () => {
+    const team = { id: 'x', name: 'Hawks', divisionId: 'd' };
+    assert.equal('finished' in withheldTeamProfile(team, 'U11'), false);
+    assert.equal(withheldTeamProfile(team, 'U11', true).finished, true);
+  });
+  it('the pages that word an empty list both ways ask that one rule', () => {
+    const pages = 'app/[orgSlug]/[tournamentSlug]';
+    for (const file of ['components/public/PublicSchedule.tsx', 'components/public/PublicTeams.tsx', 'components/public/PublicStandings.tsx',
+      'components/public/PublicPlayoffs.tsx', 'lib/public-team-profile.ts', 'app/api/public/team-profile/route.ts',
+      `${pages}/rules/page.tsx`, `${pages}/news/page.tsx`, `${pages}/champions/page.tsx`,
+      'app/[orgSlug]/admin/tournaments/preview/[tournamentSlug]/[section]/page.tsx']) {
+      assert.match(readCode(file), /tournamentFinished\(/, file);
+    }
+    assert.match(readCode('components/public/PublicTeams.tsx'), /teamRowLine\([^;]*standingsShown, finished\)/);
   });
 });
 

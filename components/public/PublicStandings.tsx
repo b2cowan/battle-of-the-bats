@@ -20,8 +20,10 @@ import PublicSectionHead from './PublicSectionHead';
 import PublicTournamentState from './PublicTournamentState';
 import PublicDoorRow, { PublicLinkList } from './PublicDoorRow';
 import PublicPage from './PublicPage';
+import DivisionPill from './DivisionPill';
 import parts from './PublicParts.module.css';
 import styles from './PublicStandings.module.css';
+import { tournamentFinished } from '@/lib/club-site-home';
 
 interface Props {
   orgSlug: string;
@@ -108,6 +110,7 @@ export default function PublicStandings({ orgSlug, tournamentSlug, isPreview = f
   if (!data?.tournament) return <PublicPage aria-busy="true"><p className={styles.counts}>Loading standings…</p></PublicPage>;
 
   const tournament = data.tournament;
+  const finished = tournamentFinished(tournament);
   const rows = division ? data.standingsByDivision[division.id] ?? [] : [];
   const requireFinalization = data.organization.requireScoreFinalization ?? tournament.requireScoreFinalization ?? true;
   const counts = division ? standingsCounts(tournament, division, data.games, requireFinalization, clock ?? new Date(0)) : '';
@@ -120,18 +123,15 @@ export default function PublicStandings({ orgSlug, tournamentSlug, isPreview = f
 
   return <PublicPage data-public-standings-ready data-public-standings={rows.length ? 'table' : 'empty'}>
     {(division || counts) && <div className={parts.tools}>
-    {division && <label className={styles.division}>
-      <span className={styles.srOnly}>Division</span>
-      <select value={division.id} onChange={event => {
-        const selected = data.divisions.find(d => d.id === event.target.value);
+    {division && <div className={styles.picks}>
+      <DivisionPill options={data.divisions} value={division.id} onChange={id => {
+        const selected = data.divisions.find(d => d.id === id);
         if (!selected) return;
         setPick(selected.id);
         setChanges(new Map());
         if (!isPreview) setDivisionPref(orgSlug, selected.name);
-      }}>
-        {data.divisions.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-      </select>
-    </label>}
+      }} />
+    </div>}
     {counts && <p className={styles.counts} data-standings-counts>{counts}</p>}
     </div>}
     {rows.length > 0 ? <>
@@ -182,7 +182,7 @@ export default function PublicStandings({ orgSlug, tournamentSlug, isPreview = f
           </div>
         </section>;
       })}
-    </> : <PublicTournamentState title="No standings yet" description={division
+    </> : <PublicTournamentState title={finished ? 'No standings to show' : 'No standings yet'} description={finished ? 'This tournament is finished.' : division
       ? 'This division has teams, but standings will start once scoreable games are posted.'
       : 'Standings will appear when the organizer publishes the schedule.'} compact />}
     {/* ONE list (standard R5, Part 3): how the table is ranked, then the bracket. The explainer opens a window on a desk,

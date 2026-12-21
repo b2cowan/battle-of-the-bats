@@ -1,5 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
+import DivisionPill from '@/components/public/DivisionPill';
 import { setDivisionPref } from '@/lib/division-cookie';
 import type { Division } from '@/lib/types';
 import styles from './DivisionFilterBar.module.css';
@@ -13,7 +14,7 @@ interface Props {
   backHref: string;
 }
 
-/** The public pages' division filter (Rules, News): the same dropdown as the Schedule's and Teams', with "All divisions"
+/** The public pages' division filter (Rules, News): the same pill as the Schedule's and Teams', with "All divisions"
  *  first. Picking a division remembers it (the cookie) and narrows the page; "All divisions" shows everything for this
  *  visit and leaves the remembered division alone, so coming back to a division is one pick. */
 export default function DivisionFilterBar({
@@ -34,18 +35,13 @@ export default function DivisionFilterBar({
     }
   }
 
+  if (!divisions.length) return null;
+
+  // The pick's value is the division's NAME, which is what the remembered preference holds.
   return (
-    <label className={styles.bar}>
-      <span className="sr-only">Division</span>
-      <select
-        className={styles.select}
-        aria-label="Division"
-        value={isFiltering ? activeName : ''}
-        onChange={e => choose(e.target.value)}
-      >
-        <option value="">All divisions</option>
-        {divisions.map(g => <option key={g.id} value={g.name}>{g.name}</option>)}
-      </select>
-    </label>
+    <div className={styles.bar}>
+      <DivisionPill all="All divisions" options={divisions.map(g => ({ id: g.name, name: g.name }))}
+        value={isFiltering ? activeName : ''} onChange={choose} />
+    </div>
   );
 }

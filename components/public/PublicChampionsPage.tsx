@@ -27,6 +27,7 @@ export default function PublicChampionsPage({
   homeHref,
   showPlayoffs = false,
   isPreview = false,
+  finished = false,
 }: {
   /** The organizer hid Standings (or the format has none) — the recap inherits that visibility, as today. */
   standingsHidden: boolean;
@@ -35,6 +36,7 @@ export default function PublicChampionsPage({
   homeHref: string;
   showPlayoffs?: boolean;
   isPreview?: boolean;
+  finished?: boolean;
 }) {
   if (standingsHidden) {
     return (
@@ -59,8 +61,8 @@ export default function PublicChampionsPage({
             <PublicTournamentState
               icon={<Trophy size={40} />}
               eyebrow="Champions"
-              title="No champions crowned yet"
-              description="Once the playoff finals are decided, the champion(s) and final results will appear here."
+              title={finished ? 'No champions to show' : 'No champions crowned yet'}
+              description={finished ? 'This tournament is finished.' : 'Once the playoff finals are decided, the champion(s) and final results will appear here.'}
               actions={isPreview ? [] : [
                 ...(showPlayoffs ? [{ href: `${homeHref}/playoffs`, label: 'The playoff bracket', variant: 'ghost' as const }] : []),
                 { href: homeHref, label: 'Tournament Home', variant: 'ghost' as const },

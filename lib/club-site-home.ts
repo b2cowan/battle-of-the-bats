@@ -9,7 +9,7 @@
  * The home's sections — the ruled order (Ask 3A) a club starts from, and since Stage 4c-1 the club's own order and
  * show/hide — are decided in lib/club-site-sections.ts (`clubHomeSectionsFor`).
  */
-import { addCalendarDays, mondayOfDay } from './timezone';
+import { addCalendarDays, mondayOfDay, tournamentToday } from './timezone';
 import { OTHER_TEAMS_BAND } from './club-public-team-list';
 
 /** Open now's rows, nearest deadline first; a row with no deadline (a tryout, until 4b-2b reads its days) keeps its
@@ -64,6 +64,11 @@ export function tournamentHomeStatus(
   }
   return registrationOpen ? 'registrationOpen' : null;
 }
+
+/** The band's "Finished", for a tournament's own pages: a finished one never says something is still coming
+ *  (owner 2026-12-21). */
+export const tournamentFinished = (t: DatedTournament, today: string = tournamentToday()) =>
+  tournamentHomeStatus(t, today, false) === 'finished';
 
 /** A tournament's last day (its end, else its start) is behind the club's today: the club's short addresses (`/schedule`,
  *  `/results`, …) stop forwarding into it, even while it is still marked running (owner 2026-12-02, Club Website 4C). */

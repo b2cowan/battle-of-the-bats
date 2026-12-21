@@ -93,8 +93,8 @@ export function PublicTeamBody({ data, now, orgSlug, tournamentSlug }: {
       </div>
     </div>
     {view.noMoreGames && <p className={styles.quiet}>No more games</p>}
-    {!hasGames ? <PublicTournamentState title="No games scheduled yet"
-      description="Check back when the organizer publishes the games." /> : <div className={parts.cols}>
+    {!hasGames ? <PublicTournamentState title={preview.finished ? 'No games to show' : 'No games scheduled yet'}
+      description={preview.finished ? 'This tournament is finished.' : 'Check back when the organizer publishes the games.'} /> : <div className={parts.cols}>
       <div className={parts.colMain}>
         {view.moment.kind === 'champion' && <div className={styles.champion}>Champion · {data.divisionName}</div>}
         {view.focus && <section className={parts.section} aria-labelledby="team-focus">
@@ -224,7 +224,8 @@ export default function PublicTeamPage({ orgSlug, tournamentSlug, teamId }: {
     orgSlug={orgSlug} tournamentSlug={tournamentSlug} />;
   if (current?.data && withheld(current.data)) return <PublicPage data-public-team="withheld" data-public-team-ready>
     <div className={styles.nameBlock}><h2>{current.data.team.name}</h2><p className={styles.subtitle}>{current.data.divisionName}</p></div>
-    <p className={styles.message}>{TEAM_SCHEDULE_WITHHELD}</p>
+    <p className={styles.message}>{current.data.finished
+        ? 'This tournament is finished. The organizer did not post this division’s schedule.' : TEAM_SCHEDULE_WITHHELD}</p>
   </PublicPage>;
   // No back link in any state (A14: the menu's Teams goes there). The states are the shared empty card, Try again its
   // outlined button (R11).

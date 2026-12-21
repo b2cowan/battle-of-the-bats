@@ -15,11 +15,11 @@ import styles from './PublicRules.module.css';
  *  so the file can never show a section the page hides or number one differently. ⚠ `divisions` is the FULL list — the
  *  shape drops a held-back division's section itself and names only published divisions in the picker. */
 export default async function PublicRules({
-  orgSlug, tournamentSlug, pageEnabled, rules, resources, divisions, prefName, view, contactEmail, isPreview = false,
+  orgSlug, tournamentSlug, pageEnabled, rules, resources, divisions, prefName, view, contactEmail, isPreview = false, finished = false,
 }: {
   orgSlug: string; tournamentSlug: string; pageEnabled: boolean;
   rules: RuleSection[]; resources: Resource[]; divisions: Division[];
-  prefName: string | null; view?: string; contactEmail: string | null; isPreview?: boolean;
+  prefName: string | null; view?: string; contactEmail: string | null; isPreview?: boolean; finished?: boolean;
 }) {
   const shape = shapePublicRules({ rules, resources, allDivisions: divisions, prefName, view });
   // The published book is empty exactly when nothing shows and nothing is narrowed away.
@@ -27,10 +27,9 @@ export default async function PublicRules({
   if (!pageEnabled || (bookIsEmpty && shape.resources.length === 0)) {
     return <PublicPage>
       <PublicTournamentState icon={<BookOpen size={24} />} eyebrow="Rules"
-        title={pageEnabled ? 'Rules coming soon' : 'Rules unavailable'}
-        description={pageEnabled
-          ? 'Rules and resources have not been published yet. Check back before game day.'
-          : 'The organizer has hidden public rules and resources for this tournament.'}
+        title={!pageEnabled ? 'Rules unavailable' : finished ? 'No rules to show' : 'Rules coming soon'}
+        description={!pageEnabled ? 'The organizer has hidden public rules and resources for this tournament.'
+          : finished ? 'This tournament is finished.' : 'Rules and resources have not been published yet. Check back before game day.'}
         contactEmail={isPreview ? null : contactEmail} />
     </PublicPage>;
   }

@@ -2,20 +2,23 @@
    Public page layout standard R1–R3). */
 /* Phone: the division picker and a magnifier; the magnifier opens the search below, as on Schedule. */
 .filters { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; }
+.picks { display: flex; grid-column: 1; min-width: 0; }
+.picks :global([data-pill='summary']):focus-visible { outline: 2px solid var(--club-edge); outline-offset: 2px; }
 .search { display: none; grid-column: 1 / -1; }
 .search[data-open='true'] { display: block; }
 .searchToggle {
+  grid-column: 2;
   display: flex; align-items: center; justify-content: center; width: 44px; height: 44px;
   padding: 0; border: 0; background: transparent; color: var(--club-ink); cursor: pointer;
 }
-.filters select, .filters input {
+.filters input {
   width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px;
   border: 1px solid var(--club-field); border-radius: 8px;
   background: var(--club-card); color: var(--club-text); color-scheme: light;
   font: 400 1rem/1.4 var(--club-text-face);
 }
 .filters input::placeholder { color: var(--club-soft); opacity: 1; }
-.filters select:focus-visible, .filters input:focus-visible, .searchToggle:focus-visible, .teamLink:focus-visible, .star:focus-visible, .retry:focus-visible {
+.filters input:focus-visible, .searchToggle:focus-visible, .teamLink:focus-visible, .star:focus-visible, .retry:focus-visible {
   outline: 2px solid var(--club-edge); outline-offset: 2px;
 }
 .groups { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
@@ -42,8 +45,8 @@
   background: var(--club-card); color: var(--club-text); font: 400 1rem/1.4 var(--club-text-face); cursor: pointer;
 }
 @media (min-width: 1024px) {
-  /* The toolbar (standard R8): Division 200 · Pool 160 · view switch · Search (fills, max 320) · calendar; 44 tall, 8 px corners. */
-  .filters { grid-template-columns: 200px minmax(0, 320px); gap: 12px; }
-  .search { display: block; grid-column: auto; }
+  /* The toolbar (standard R8): the division pill, then Search (max 320); 44 tall, 8 px corners. */
+  .filters { display: flex; align-items: center; gap: 12px; }
+  .filters .search { display: block; width: 320px; }
   .searchToggle { display: none; }
 }

@@ -79,7 +79,7 @@ describe('the real Standings body’s initial render', () => {
     data.divisions = [{ ...division, name: 'Hidden division', scheduleVisibility: 'unpublished' }];
     const html = render(publishedCompetitionData(data));
     assert.match(html, /No standings yet/);
-    assert.doesNotMatch(html, /Hidden division|Engine’s first team|Top 1|data-standings-counts|<select/);
+    assert.doesNotMatch(html, /Hidden division|Engine’s first team|Top 1|data-standings-counts|data-pill=/);
     data.pageEnabled = false;
     assert.match(render(data), /Standings unavailable/);
     assert.doesNotMatch(render(data), /Hidden division|Engine’s first team|<table/);

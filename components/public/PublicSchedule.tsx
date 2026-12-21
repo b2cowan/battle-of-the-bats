@@ -21,6 +21,7 @@ import { changedScheduleGameIds, divisionPools, groupPoolPlayoffs, justEndedGame
 import { downloadTeamScheduleICS } from '@/lib/team-calendar';
 import { useOrgHref } from '@/lib/use-public-pathname';
 import { teamSearchWords } from '@/lib/public-teams';
+import { tournamentFinished } from '@/lib/club-site-home';
 import { formatTime } from '@/lib/utils';
 import { isStandalonePWA, useStandalonePWA } from '@/lib/device';
 import PublicDoorRow, { PublicLinkList } from './PublicDoorRow';
@@ -28,8 +29,8 @@ import { PublicGameRow } from './PublicGameRow';
 import PublicLiveCard from './PublicLiveCard';
 import PublicSectionHead from './PublicSectionHead';
 import PublicPage from './PublicPage';
+import DivisionPill from './DivisionPill';
 import parts from './PublicParts.module.css';
-import kit from './ClubKit.module.css';
 import styles from './PublicSchedule.module.css';
 
 /** The Schedule's only body — the public page's and the admin preview's (Stage 8 Part 3b deleted the old one). */
@@ -228,6 +229,8 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   const activeDivisions = divisions.filter(d => (!division || d.id === division) && d.scheduleVisibility === 'published');
   // The door's sub-line is one division's: the picked one, or the only one; "All divisions" with several says nothing.
   const doorDivision = division || (activeDivisions.length === 1 ? activeDivisions[0].id : '');
+  // The band's own "Finished" rule (lib/club-site-home.ts): a finished event never promises games still to come.
+  const finished = tournamentFinished(tournament, today);
   const notices = isTournamentInProgress(tournament) ? (data.announcements ?? []).filter(a => a.pinned && !dismissed.has(a.id)) : [];
   const heldBackDoors = !isPreview && (isPublicPageEnabled(tournament, 'teams') || canRegister) && <PublicLinkList>
     {isPublicPageEnabled(tournament, 'teams') && <PublicDoorRow href={orgHref(`${basePath}/teams`)} label="Teams" />}
@@ -237,15 +240,16 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   return <PublicPage className={styles.schedule} data-public-schedule-ready>
     {notices.map(a => <aside key={a.id} className={styles.notice} aria-label="Tournament notice"><div><strong>{a.title}</strong><p>{a.body}</p></div>
       <button type="button" className={styles.symbol} aria-label={`Dismiss announcement: ${a.title}`} onClick={() => setDismissed(new Set([...dismissed, a.id]))}><X size={22} aria-hidden /></button></aside>)}
-    {allWithheld ? <><div className={styles.state}><h2>Schedule coming soon</h2><p>The organizer has not posted the schedule yet.</p></div>{heldBackDoors}</> : <>
+    {allWithheld ? <><div className={styles.state}><h2>{finished ? 'No schedule posted' : 'Schedule coming soon'}</h2><p>{finished ? 'This tournament is finished. The organizer did not post a schedule.' : 'The organizer has not posted the schedule yet.'}</p></div>{heldBackDoors}</> : <>
       <div className={parts.tools}><div className={styles.controls}>
         <div className={styles.controlRow}>
-          <label className={styles.division}><span className={kit.srOnly}>Division</span><select aria-label="Division" value={division} onChange={e => {
-            setDivision(e.target.value); setQuery(''); setMyGames(false);
-            if (!isPreview) setDivisionPref(orgSlug, divisions.find(d => d.id === e.target.value)?.name ?? '');
-          }}><option value="">All divisions</option>{divisions.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
-          {pools.length > 0 && <label className={styles.pool}><span className={kit.srOnly}>Pool</span><select aria-label="Pool" value={pool}
-            onChange={e => setPoolPick({ division, id: e.target.value })}><option value="">All pools</option>{pools.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+          <div className={styles.picks}>
+            <DivisionPill all="All divisions" options={divisions} value={division} onChange={id => {
+              setDivision(id); setQuery(''); setMyGames(false);
+              if (!isPreview) setDivisionPref(orgSlug, divisions.find(d => d.id === id)?.name ?? '');
+            }} />
+            <DivisionPill all="All pools" label="Pool" options={pools} value={pool} onChange={id => setPoolPick({ division, id })} />
+          </div>
           <button type="button" className={`${styles.symbol} ${styles.searchToggle}`} aria-label={searchOpen ? 'Close search' : 'Search teams'} aria-expanded={searchOpen} aria-controls="public-schedule-search" onClick={() => { setSearchOpen(!searchOpen); setQuery(''); }}><Search size={22} aria-hidden /></button>
         </div>
         {(stageSwitch || followed) && <div className={styles.controlRow}>
@@ -266,7 +270,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
           {d === today ? 'Today' : formatShortWeekdayDate(d).split(',')[0]}<small>{formatStoredDate(d, { withYear: false })}</small>
         </button>)}
       </div>}</div>
-      {divisionWithheld ? <div className={styles.state}><h2>Division schedule coming soon</h2><p>The organizer has not posted this division’s schedule yet.</p></div> : <>
+      {divisionWithheld ? <div className={styles.state}><h2>{finished ? 'No schedule posted' : 'Division schedule coming soon'}</h2><p>{finished ? 'This tournament is finished. The organizer did not post this division’s schedule.' : 'The organizer has not posted this division’s schedule yet.'}</p></div> : <>
         {effectiveStage === 'playoff' && activeDivisions.filter(d => d.playoffConfig?.format === 'placement').map(d => {
           const standings = computePlacementStandings(games.filter(g => g.divisionId === d.id && g.isPlayoff), teams);
           return standings.some(r => r.teamName) ? <section key={d.id} className={styles.state}><PublicSectionHead title={`Final standings${!division ? ` · ${d.name}` : ''}`} /><ol className={styles.placements}>{standings.map(r => <li key={r.place}><span>{r.place}.</span> {r.teamName ?? 'TBD'}</li>)}</ol></section> : null;
@@ -278,7 +282,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
             {renderGames(dated, true, date === today)}
           </section>;
         })}
-        {dayGames.length === 0 && <div className={styles.state}><h2>{query.trim() || myGames ? 'No matching games' : 'No games scheduled'}</h2><p>{query.trim() || myGames ? 'Try another team or clear the search.' : 'Games will appear here once the organizer posts them.'}</p></div>}
+        {dayGames.length === 0 && <div className={styles.state}><h2>{query.trim() || myGames ? 'No matching games' : finished ? 'No games posted' : 'No games scheduled'}</h2><p>{query.trim() || myGames ? 'Try another team or clear the search.' : finished ? 'This tournament is finished. No games were posted here.' : 'Games will appear here once the organizer posts them.'}</p></div>}
         {effectiveStage === 'playoff' && !isPreview && hasPublicPlayoffBracket(tournament, divisions, games) && <PublicLinkList><PublicDoorRow href={orgHref(`${basePath}/${SCHEDULE_BRACKET_DOOR.path}`)} label={SCHEDULE_BRACKET_DOOR.label}
           sub={(doorDivision ? playoffDoorSub({ tournament, divisions, games, teams, requireFinalization }, doorDivision, clock) : null) ?? SCHEDULE_BRACKET_DOOR.line} /></PublicLinkList>}
       </>}

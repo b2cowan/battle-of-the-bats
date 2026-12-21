@@ -26,7 +26,9 @@ import PublicSectionHead from './PublicSectionHead';
 import PublicTournamentState from './PublicTournamentState';
 import PublicChampions from './PublicChampions';
 import PublicPage from './PublicPage';
+import DivisionPill from './DivisionPill';
 import styles from './PublicPlayoffs.module.css';
+import { tournamentFinished } from '@/lib/club-site-home';
 
 interface Props {
   orgSlug: string;
@@ -64,6 +66,7 @@ export default function PublicPlayoffs({ orgSlug, tournamentSlug, initialData, i
     <PublicTournamentState title="Playoffs unavailable" description="The organizer has hidden results and standings for this tournament." />
   </PublicPage>;
 
+  const finished = tournamentFinished(tournament, tournamentToday(clock));
   const requireFinalization = data.organization.requireScoreFinalization ?? tournament.requireScoreFinalization ?? true;
   const games = division ? data.games.filter(game => game.divisionId === division.id && game.isPlayoff) : [];
   const teams = data.teams.filter(team => team.divisionId === division?.id);
@@ -84,13 +87,11 @@ export default function PublicPlayoffs({ orgSlug, tournamentSlug, initialData, i
 
   return <PublicPage data-public-playoffs-ready data-public-playoffs={games.length ? selected.kind : 'empty'}>
     {division && <div className={styles.controls}>
-      <label className={styles.division}><span className={styles.srOnly}>Division</span>
-        <select value={division.id} onChange={event => {
-          const next = data.divisions.find(d => d.id === event.target.value);
-          if (!next) return;
-          setPick(next.id); setDivisionPref(orgSlug, next.name);
-        }}>{data.divisions.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
-      </label>
+      <DivisionPill options={data.divisions} value={division.id} onChange={id => {
+        const next = data.divisions.find(d => d.id === id);
+        if (!next) return;
+        setPick(next.id); setDivisionPref(orgSlug, next.name);
+      }} />
     </div>}
     {games.length ? <div className={styles.columns}>
       <section className={styles.next} aria-label={selected.kind === 'champion' ? 'Champion' : selected.kind === 'none' ? 'Playoff results' : 'Next playoff game'}>
@@ -113,7 +114,9 @@ export default function PublicPlayoffs({ orgSlug, tournamentSlug, initialData, i
               place={{ text: resolveGameVenueLabel(nextGame, data.venues) || 'Location TBD' }} /></div>}
         </> : selected.kind === 'champion' ? <>
           <PublicSectionHead title="Champion" /><PublicChampions cards={champions} />
-        </> : <PublicTournamentState title="No upcoming playoff games" description="The bracket below has the latest results. A champion has not been decided." compact />}
+        </> : <PublicTournamentState title="No upcoming playoff games" description={finished
+          ? 'This tournament is finished. The bracket below has the latest results.'
+          : 'The bracket below has the latest results. A champion has not been decided.'} compact />}
       </section>
       <section className={styles.bracket} aria-label="Playoff bracket">
         <PublicSectionHead title="Bracket" />
@@ -141,6 +144,7 @@ export default function PublicPlayoffs({ orgSlug, tournamentSlug, initialData, i
           {picture.seeds.at(-1)?.qualified && <p className={styles.endCut}>Playoff cut line</p>}
         </div>
       </PublicDisclosure></div>}
-    </div> : <PublicTournamentState title="The bracket isn't set yet" description="The organizer will publish the playoff bracket when it is ready." compact />}
+    </div> : <PublicTournamentState title={finished ? 'No playoff bracket to show' : "The bracket isn't set yet"}
+      description={finished ? 'This tournament is finished.' : 'The organizer will publish the playoff bracket when it is ready.'} compact />}
   </PublicPage>;
 }

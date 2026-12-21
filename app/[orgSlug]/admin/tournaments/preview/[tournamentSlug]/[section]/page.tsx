@@ -27,6 +27,7 @@ import PublicChampionsPage from '@/components/public/PublicChampionsPage';
 import { deriveTierChampions, isTournamentPlayoffsComplete } from '@/lib/champions';
 import { championCards } from '@/lib/public-host-card';
 import RegisterContent from '@/components/public/RegisterContent';
+import { tournamentFinished } from '@/lib/club-site-home';
 
 export const dynamic = 'force-dynamic';
 
@@ -154,6 +155,7 @@ export default async function TournamentPreviewSectionPage({
         divisions={divisions}
         prefName={null}
         contactEmail={contactEmail}
+        finished={tournamentFinished(tournament)}
       />
     );
   }
@@ -167,7 +169,8 @@ export default async function TournamentPreviewSectionPage({
     ]);
     return <PublicRules
       orgSlug={orgSlug} tournamentSlug={tournamentSlug} pageEnabled
-      rules={rules} resources={resources} divisions={divisions} prefName={null} contactEmail={contactEmail} isPreview />;
+      rules={rules} resources={resources} divisions={divisions} prefName={null} contactEmail={contactEmail} isPreview
+      finished={tournamentFinished(tournament)} />;
   }
 
   // ── Champions ─────────────────────────────────────────────────────────────
@@ -190,7 +193,7 @@ export default async function TournamentPreviewSectionPage({
     const cards = playoffsComplete && divisions.every(division => division.scheduleVisibility === 'published')
       ? championCards(tierChampions, sortedDivisions.length > 1) : [];
     return <PublicChampionsPage standingsHidden={false} cards={cards} homeHref={`/${orgSlug}/admin/tournaments/preview/${tournamentSlug}`}
-      showPlayoffs isPreview />;
+      showPlayoffs isPreview finished={tournamentFinished(tournament)} />;
   }
 
   // ── Register (preview — the real form, with submission disabled) ───────────

@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { isPublicPageEnabled } from '@/lib/public-pages';
 import { publicPosts } from '@/lib/public-tournament-shape';
 import NewsContent from '@/components/public/NewsContent';
+import { tournamentFinished } from '@/lib/club-site-home';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,6 +51,7 @@ export default async function NewsPage({
       prefName={prefName}
       view={view}
       contactEmail={contactEmail}
+      finished={tournamentFinished(tournament)}
     />
   );
 }

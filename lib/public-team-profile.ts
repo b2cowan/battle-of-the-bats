@@ -10,6 +10,7 @@ import { DEFAULT_GAME_DURATION_MINUTES, LIVE_GRACE_MINUTES, gameStartMs, publicG
 import { formatStoredDate, tournamentToday } from './timezone';
 import { formatPoolName } from './utils';
 import type { ClubTeamLink } from './team-two-pages';
+import { tournamentFinished } from './club-site-home';
 
 export interface TeamProfile {
   team: PublicTeam;
@@ -50,6 +51,7 @@ export function teamProfilePreview(profile: TeamProfile, { division, divisions, 
     teamNames: Object.fromEntries(Object.entries(profile.teamNames).filter(([id]) => allowedNames.has(id))),
     preview: {
       standingsShown,
+      finished: tournamentFinished(tournament, tournamentToday(now)),
       crownStamp,
       requireFinalization,
       place: standingsShown ? teamPlace(profile.team, division, rows) : null,

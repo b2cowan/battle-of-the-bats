@@ -19,6 +19,8 @@ type NewsContentProps = {
   /** `?view=all` escape hatch from the division filter. */
   view?: string;
   contactEmail: string | null;
+  /** The tournament is over: an empty page says so instead of promising posts. */
+  finished?: boolean;
 };
 
 function formatDate(d: string) {
@@ -68,6 +70,7 @@ export default async function NewsContent({
   prefName,
   view,
   contactEmail,
+  finished = false,
 }: NewsContentProps) {
   const href = await orgLinks(orgSlug);
   if (!pageEnabled) {
@@ -115,11 +118,11 @@ export default async function NewsContent({
         <PublicTournamentState
           icon={<Megaphone size={40} />}
           eyebrow="News"
-          title={isFiltering ? `No announcements for ${prefName}` : 'No announcements yet'}
+          title={isFiltering ? `No announcements for ${prefName}` : finished ? 'No announcements to show' : 'No announcements yet'}
           description={
             isFiltering
               ? 'There are no announcements tagged to this division.'
-              : 'Tournament announcements will appear here when the organizer posts them.'
+              : finished ? 'This tournament is finished.' : 'Tournament announcements will appear here when the organizer posts them.'
           }
           contactEmail={contactEmail}
           actions={isFiltering

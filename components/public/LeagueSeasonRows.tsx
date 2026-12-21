@@ -45,7 +45,6 @@ export default function LeagueSeasonRows({ seasons, today, label }: {
             <div className={s.top}>
               <Link href={href} className={s.name}>{season.name}</Link>
               {state && <span className={`${kit.chip} ${state.tone === 'ok' ? kit.chipOk : kit.chipNeutral}`}>{state.label}</span>}
-              <ChevronRight size={18} className={s.chevron} aria-hidden />
             </div>
             {season.earlyBird && <p className={s.early}>{earlyBirdLine(season.earlyBird, today)}</p>}
             <div className={s.links}>
@@ -55,6 +54,7 @@ export default function LeagueSeasonRows({ seasons, today, label }: {
                 </Link>
               ))}
             </div>
+            <ChevronRight size={18} className={s.chevron} aria-hidden />
           </li>
         );
       })}

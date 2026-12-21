@@ -20,7 +20,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 16px;
+  padding: 8px 44px 8px 16px; /* the right side is the chevron's own column */
   border-top: 1px solid var(--club-line);
 }
 .row:first-child { border-top: 0; }
@@ -42,7 +42,8 @@
 .name::after { content: ''; position: absolute; inset: 0; }
 .name:focus-visible { outline: none; }
 .row:has(.name:focus-visible) { outline: 2px solid var(--club-text); outline-offset: -2px; }
-.chevron { flex: none; color: var(--club-dim); }
+/* Centred on the right edge of the whole row, as the club's other list rows draw it; a tap on it reaches the row's door. */
+.chevron { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--club-dim); pointer-events: none; }
 /* The early bird, one quiet line under the name: coloured, not a second pill (owner 2026-10-25). */
 .early { margin: 0; font: 600 0.875rem/1.4 var(--club-text-face); color: var(--club-ok); }
 

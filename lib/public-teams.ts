@@ -15,8 +15,9 @@ import type { DivisionStandingRow } from './tie-breakers';
 export const TEAM_SCHEDULE_WITHHELD = "The schedule isn't published yet";
 
 /** The direct-link exception deliberately contains no coach, seed, pool, games or record. */
-export function withheldTeamProfile(team: Pick<PublicTeam, 'id' | 'name' | 'divisionId'>, divisionName: string) {
-  return { scheduleWithheld: true as const, team: { id: team.id, name: team.name, divisionId: team.divisionId }, divisionName };
+export function withheldTeamProfile(team: Pick<PublicTeam, 'id' | 'name' | 'divisionId'>, divisionName: string, finished = false) {
+  return { scheduleWithheld: true as const, team: { id: team.id, name: team.name, divisionId: team.divisionId }, divisionName,
+    ...(finished ? { finished: true as const } : {}) };
 }
 export type WithheldTeamProfile = ReturnType<typeof withheldTeamProfile>;
 
@@ -132,15 +133,18 @@ export function gameDayWord(date: string, today: string): string {
 }
 export const gameTimeWord = (time: string | null | undefined): string => time ? formatTime(time) : 'Time TBD';
 
-/** The quiet line on Teams; all day/time words come from the shared date/clock helpers. */
+/** The quiet line on Teams; all day/time words come from the shared date/clock helpers. A finished event promises
+ *  nothing still to come (owner 2026-12-19): no "next game to be confirmed", no "scheduled yet". A team with no games
+ *  there says nothing about them: with the Schedule page hidden the feed holds none, so "none were posted" could be false. */
 export function teamRowLine(record: Pick<DivisionStandingRow, 'w' | 'l' | 't'> | undefined,
-  place: ReturnType<typeof teamPlace>, moment: TeamMoment, now: Date, standingsShown = true): string {
-  let next: string;
+  place: ReturnType<typeof teamPlace>, moment: TeamMoment, now: Date, standingsShown = true, finished = false): string {
+  let next: string | null;
   if (moment.kind === 'live') next = `Live now vs ${moment.opponent}`;
   else if (moment.kind === 'upcoming') {
     const day = gameDayWord(moment.game.date, tournamentToday(now));
     next = `next ${[day === 'Tomorrow' ? 'tomorrow' : day, gameTimeWord(moment.game.time)].filter(Boolean).join(' ')} vs ${moment.opponent}`;
-  } else next = moment.kind === 'empty' ? 'no games scheduled yet' : moment.kind === 'pending' ? 'next game to be confirmed' : 'no more games';
+  } else if (moment.kind === 'empty') next = finished ? null : 'no games scheduled yet';
+  else next = moment.kind === 'pending' && !finished ? 'next game to be confirmed' : 'no more games';
   return [standingsShown ? record ? `${record.w}-${record.l}-${record.t}` : '0-0-0' : null,
     standingsShown ? place?.row : null, next].filter(Boolean).join(' · ');
 }

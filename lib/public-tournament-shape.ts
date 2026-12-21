@@ -34,7 +34,7 @@ type PublicTournamentSettings = Pick<TournamentSettings,
 
 export type PublicTournament = Pick<Tournament,
   | 'id' | 'name' | 'slug' | 'status' | 'startDate' | 'endDate' | 'contactEmail' | 'publicHiddenPages'
-  | 'requireScoreFinalization' | 'championsCrownedAt'
+  | 'requireScoreFinalization' | 'championsCrownedAt' | 'playLeftAfterCrown'
   // Register only, and only while the page shows fees:
   | 'feeScheduleMode' | 'depositAmount' | 'depositDueDate' | 'totalFeeAmount' | 'totalFeeDueDate'>
   & Partial<LookTournament>
@@ -85,6 +85,9 @@ export function publicTournament(t: Tournament, contactEmail: string | undefined
     publicHiddenPages: t.publicHiddenPages,
     requireScoreFinalization: t.requireScoreFinalization,
     championsCrownedAt: t.championsCrownedAt,
+    // With the crown goes "but games are still to play" (lib/club-site-home.ts `crownStands`): without it a running
+    // event read "finished" in the browser while its band, read on the server, still said "Live now".
+    ...(t.playLeftAfterCrown ? { playLeftAfterCrown: true } : {}),
     settings,
   };
   if (showFees) {

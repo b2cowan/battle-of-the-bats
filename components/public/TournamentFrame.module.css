@@ -482,3 +482,13 @@ a.footHost:focus-visible {
 .frame .main :global(.public-page-header) :global(.eyebrow) {
   font-size: 0.75rem;
 }
+
+/* The pick-one pill's drawer (and any portal sheet) sits on the app's bar, not behind it. The club token block says a
+   page has no bar (`--coach-foot-clear: 0px`); inside the app a tournament page wears one. Only where the bar is mounted:
+   the admin's preview wears this frame with none. */
+@media (max-width: 900px) {
+  :global(html[data-app-shell]):has(.frame):has([data-app-bar]) .frame { --coach-foot-clear: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px)); }
+  @media (display-mode: standalone) {
+    :global(html:root):has(.frame):has([data-app-bar]) .frame { --coach-foot-clear: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px)); }
+  }
+}

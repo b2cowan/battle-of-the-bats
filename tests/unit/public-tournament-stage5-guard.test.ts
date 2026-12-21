@@ -48,7 +48,7 @@ describe('Stage 5 Part 1: one body per page (the old halves left in Stage 8 Part
     // The public feed fix (Stage 8 §16): the withhold and the published-only shape no longer depend on the caller's flag.
     assert.doesNotMatch(route, /frameOn|isPublicFrameOn|searchParams\.get\('publicFrame'\)/);
     assert.match(route, /if \(division\.scheduleVisibility !== 'published'\) \{/);
-    assert.match(route, /return NextResponse.json\(withheldTeamProfile\(team, division.name\)\)/);
+    assert.match(route, /return NextResponse.json\(withheldTeamProfile\(team, division.name, tournamentFinished\(tournament\)\)\)/);
     assert.ok(route.indexOf("team.status !== 'accepted'") < route.indexOf('withheldTeamProfile(team,'));
     assert.ok(route.indexOf('withheldTeamProfile(team,') < route.indexOf('const scheduleShown'));
     // Stage 8 Part 4a: the page sends no flag either — the route has read none since the feed fix.
@@ -81,7 +81,7 @@ describe('Stage 5 Part 2: the approved Teams list', () => {
   const css = readSource('components/public/PublicTeams.module.css');
   it('starts on All divisions and neither remembers nor follows a division automatically', () => {
     assert.match(body, /useState\(''\)/);
-    assert.match(body, /<option value="">All divisions<\/option>/);
+    assert.match(body, /<DivisionPill all="All divisions"/);
     assert.doesNotMatch(body, /getDivisionPref|setDivisionPref|setDivisionId\(team/);
     assert.match(body, /teamsGroups\(\{ \.\.\.data, divisionId: selectedDivision, query \}\)/);
     assert.match(body, /teamMoment\(/); assert.match(body, /teamPlace\(/); assert.match(body, /teamRowLine\(/);

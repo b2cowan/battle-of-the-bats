@@ -17,6 +17,7 @@ import TournamentScoresRefresher from '@/components/public/TournamentScoresRefre
 import { serverScoresSignature } from '@/lib/public-game-detail';
 import { isTournamentInProgress } from '@/lib/tournament-phase';
 import { orgLinks } from '@/lib/org-links';
+import { tournamentFinished } from '@/lib/club-site-home';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,6 +75,6 @@ export default async function ChampionsPage({
       initialSignature={serverScoresSignature({ games: allGames, acceptedTeams: teams, divisions, scheduleShown: true },
         requireFinalization, 'playoffs')} />}
     <PublicChampionsPage standingsHidden={false} cards={crowned ? championCards(tierChampions, sortedDivisions.length > 1) : []}
-      homeHref={publicBase} showPlayoffs={showPlayoffs} />
+      homeHref={publicBase} showPlayoffs={showPlayoffs} finished={tournamentFinished(tournament)} />
   </>;
 }

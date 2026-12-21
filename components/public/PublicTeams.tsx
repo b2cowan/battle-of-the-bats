@@ -11,11 +11,14 @@ import { teamMoment, teamPlace, teamSearchWords, teamRowLine, teamsGroups, TEAM_
 import { splitTeamQualifier } from '@/lib/utils';
 import { isStandalonePWA } from '@/lib/device';
 import { isPublicPageEnabled } from '@/lib/public-pages';
+import { tournamentFinished } from '@/lib/club-site-home';
+import { tournamentToday } from '@/lib/timezone';
 import { useOrgHref } from '@/lib/use-public-pathname';
 import type { PublicTeam } from '@/lib/types';
 import PublicTournamentState from './PublicTournamentState';
 import UnfollowConfirmSheet from './UnfollowConfirmSheet';
 import PublicPage from './PublicPage';
+import DivisionPill from './DivisionPill';
 import PublicSectionHead from './PublicSectionHead';
 import PublicDoorRow from './PublicDoorRow';
 import kit from './ClubKit.module.css';
@@ -82,6 +85,8 @@ export default function PublicTeams({ orgSlug, tournamentSlug, isPreview = false
   const nowMs = isPreview && initialNow ? Date.parse(initialNow) : clock?.getTime() ?? 0;
   const now = useMemo(() => new Date(nowMs), [nowMs]);
   const standingsShown = isPublicPageEnabled(data?.tournament, 'standings') && isPublicPageEnabled(data?.tournament, 'schedule');
+  // The band's own "Finished" rule, as on Schedule.
+  const finished = !!data?.tournament && tournamentFinished(data.tournament, tournamentToday(now));
   // Each team's moment reads the whole schedule, so it is built once per feed, not per keystroke or filter change.
   const moments = useMemo(() => new Map((data?.teams ?? []).map(team => [team.id, teamMoment({ ...data!, teamId: team.id,
     requireFinalization: data!.organization.requireScoreFinalization ?? data!.tournament?.requireScoreFinalization ?? true, now })])), [data, now]);
@@ -97,14 +102,14 @@ export default function PublicTeams({ orgSlug, tournamentSlug, isPreview = false
       </>
       : state === 'unavailable' ? <TeamsState title="Teams unavailable"
         description="The organizer has hidden the public teams page for this tournament." />
+      : finished && (state === 'empty' || state === 'withheld') ? <TeamsState title="No teams to show" description="This tournament is finished." />
       : state === 'empty' ? <TeamsState title="No teams yet" description="Accepted teams will appear here." />
       : state === 'withheld' ? <TeamsState title={TEAM_SCHEDULE_WITHHELD} description="Teams will appear when their division is published." />
       : data && <>
         <div className={styles.filters}>
-          <select aria-label="Division" value={selectedDivision} onChange={event => setDivisionId(event.target.value)}>
-            <option value="">All divisions</option>
-            {data.divisions.map(division => <option key={division.id} value={division.id}>{division.name}</option>)}
-          </select>
+          {data.divisions.length > 0 && <div className={styles.picks}>
+            <DivisionPill all="All divisions" options={data.divisions} value={selectedDivision} onChange={setDivisionId} />
+          </div>}
           <button type="button" className={styles.searchToggle} aria-label={searchOpen ? 'Close search' : 'Search teams'} aria-expanded={searchOpen}
             aria-controls="public-teams-search" onClick={() => { setSearchOpen(!searchOpen); setQuery(''); }}><Search size={22} aria-hidden="true" /></button>
           <input id="public-teams-search" className={styles.search} data-open={searchOpen || undefined} type="search" aria-label={searchWords}
@@ -121,7 +126,7 @@ export default function PublicTeams({ orgSlug, tournamentSlug, isPreview = false
                 const standings = data.standingsByDivision[division.id] ?? [];
                 const record = standings.find(row => row.teamId === team.id);
                 const moment = moments.get(team.id)!;
-                const line = teamRowLine(record, teamPlace(team, division, standings), moment, now, standingsShown);
+                const line = teamRowLine(record, teamPlace(team, division, standings), moment, now, standingsShown, finished);
                 const liveAt = line.indexOf('Live now');
                 // A8: a link row, two lines — the name, then "{coach} · {record} · {place} · {next}". The coach is the
                 // bracketed part of the team's public name, so the club's coach-names rule is already applied to it.
@@ -141,7 +146,8 @@ export default function PublicTeams({ orgSlug, tournamentSlug, isPreview = false
             </Fragment>)}</div>
           </section>)}
         </div> : <TeamsState title="No teams match"
-          description="Try another team name or choose All divisions. Teams appear once their division's schedule is published." />}
+          description={finished ? 'Try another team name or choose All divisions.'
+            : "Try another team name or choose All divisions. Teams appear once their division's schedule is published."} />}
       </>}
     {!isPreview && <UnfollowConfirmSheet open={!!unfollowTarget} teamName={unfollowTarget?.name ?? ''}
       onCancel={() => setUnfollowId(null)} onConfirm={() => {
