@@ -449,9 +449,10 @@ for (const f of codeFiles) {
     if (!exported) continue;   // not a module this scan parsed (a missing file fails the build on its own)
     const guarded = aliasIsShadowed(src, alias);
     if (guarded && !classRanges) classRanges = classContextRanges(src);
-    // `[^\w$.-]` before the alias: not a property of something else, not the tail of a kebab word.
+    // `[^\w$./-]` before the alias: not a property of something else, not the tail of a kebab word, and not a file
+    // name inside a path (`'../security/security.module.css'` is not `security.module`).
     const refRe = new RegExp(
-      String.raw`(^|[^\w$.-])${escapeRe(alias)}(?:\.([A-Za-z_$][\w$]*)|\[\s*(['"])([^'"\n]+)\3\s*\])`, 'g');
+      String.raw`(^|[^\w$./-])${escapeRe(alias)}(?:\.([A-Za-z_$][\w$]*)|\[\s*(['"])([^'"\n]+)\3\s*\])`, 'g');
     for (const m of src.matchAll(refRe)) {
       const name = m[2] ?? m[4];
       if (exported.has(name)) continue;
