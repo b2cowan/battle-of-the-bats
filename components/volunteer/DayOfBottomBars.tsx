@@ -9,8 +9,8 @@
  *
  * Owner decision 2026-08-07 (Option C, from mockup artifact 2bf781e7-…): a volunteer gets the
  * status buckets under their thumb AND their duties as tabs. The known price is the fixed bottom
- * chrome (120px since the kit's 46px buckets — Stage 6 re-measured it); it was chosen with that cost
- * stated.
+ * chrome (130px since the common bar's 72px tab bar, One app C1-C, ruling A3, 2026-12-19: 72 + the kit's 58px
+ * bucket bar; it was 120px at 62 + 58); it was chosen with that cost stated.
  */
 
 import { useRef, useState } from 'react';
@@ -135,8 +135,11 @@ export default function DayOfTabBar({
             className={styles.tab}
             aria-current={current === 'score' ? 'page' : undefined}
           >
-            <ClipboardList size={21} aria-hidden />
-            Score
+            <span className={styles.iconWrap}>
+              <ClipboardList size={22} strokeWidth={current === 'score' ? 2.5 : 1.8} aria-hidden />
+              {current === 'score' && <span className={styles.activeDot} />}
+            </span>
+            <span>Score</span>
           </Link>
         )}
         {canGate && (
@@ -145,8 +148,11 @@ export default function DayOfTabBar({
             className={styles.tab}
             aria-current={current === 'gate' ? 'page' : undefined}
           >
-            <UserCheck size={21} aria-hidden />
-            Gate
+            <span className={styles.iconWrap}>
+              <UserCheck size={22} strokeWidth={current === 'gate' ? 2.5 : 1.8} aria-hidden />
+              {current === 'gate' && <span className={styles.activeDot} />}
+            </span>
+            <span>Gate</span>
           </Link>
         )}
         <button
@@ -157,8 +163,10 @@ export default function DayOfTabBar({
           aria-expanded={open}
           onClick={() => setOpen(o => !o)}
         >
-          <UserRound size={21} aria-hidden />
-          Account
+          <span className={styles.iconWrap}>
+            <UserRound size={22} strokeWidth={open ? 2.5 : 1.8} aria-hidden />
+          </span>
+          <span>Account</span>
         </button>
       </nav>
 

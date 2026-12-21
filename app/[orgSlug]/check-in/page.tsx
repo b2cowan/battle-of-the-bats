@@ -18,6 +18,7 @@ import CheckInBoard from '@/components/admin/CheckInBoard';
 import { Callout } from '@/components/admin/kit/club/RepKit';
 import { STATUS_WORD } from '@/lib/tournament-status-words';
 import { GATE_WORDS } from '@/lib/volunteer-words';
+import { usePublishDayOfEvent } from '@/components/volunteer/DayOfPageBar';
 import styles from './check-in-volunteer.module.css';
 
 type Tourney = { id: string; name: string; status: string; startDate: string | null; endDate: string | null };
@@ -60,6 +61,9 @@ export default function CheckInVolunteerPage() {
 
   const selected = tournaments.find(t => t.id === selectedId) ?? null;
 
+  // The shell's phone bar names the event under "Check-in" when the day has exactly one (else the organization).
+  usePublishDayOfEvent(tournaments.length === 1 && selected ? selected.name : null);
+
   // J8-014: a completed (read-only) or not-yet-active (draft) event says so, in a volunteer's words —
   // what it means and what to do — instead of a silently-dimmed board.
   const banner = selected
@@ -70,7 +74,9 @@ export default function CheckInVolunteerPage() {
 
   return (
     <div>
-      <div className={styles.head}>
+      {/* At phone width the shell's top bar carries the name and the single event (One app C1-C, ruling A3), so the whole band is
+          hidden there (`data-dayof-named`, DayOfShell.module.css); the picker below stays for 2+ events. */}
+      <div className={styles.head} data-dayof-named="">
         <h1 className={styles.title}>{GATE_WORDS.title}</h1>
         {/* One event: its name, as drawn — a finished or draft one says so in the callout below. */}
         {tournaments.length === 1 && selected && <p className={styles.event}>{selected.name}</p>}

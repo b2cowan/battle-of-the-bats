@@ -156,6 +156,10 @@
   .adminMainFocused {
     --admin-focused-pad: 1rem;
   }
+  /* …and Help and the club's checklist, which wear the bottom bar on a phone (One app C1-C, P5 + ask 1), clear it. */
+  .adminMainFocused.adminMainFramed {
+    padding-bottom: calc(var(--admin-focused-pad) + 72px + env(safe-area-inset-bottom, 0px));
+  }
 
   /* Focused flows switch the shell to display:block (see .adminShellFocused above),
      which defeats the flex app-shell scroll pattern. Without this override the shell

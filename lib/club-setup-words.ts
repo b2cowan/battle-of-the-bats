@@ -30,3 +30,9 @@ export function handoutAsk(runs: { repTeams: boolean; houseLeague: boolean }): s
     : null;
   return to ? `A schedule gives that time ${to}.` : 'A schedule gives out the time the club holds.';
 }
+
+/**
+ * The setup checklist's own name — ONE spelling for the page's eyebrow and tab title (`ClubSetupKit`) and the phone's title bar
+ * over it (`AdminChrome`, One app C1-C, ask 1, 2026-12-19).
+ */
+export const CLUB_CHECKLIST_NAME = 'Set up your club';

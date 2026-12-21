@@ -1,0 +1,143 @@
+/**
+ * ONE APP C1-C — THE VOLUNTEER SHELLS WEAR THE ONE BAR (owner ruling A3, 2026-12-19: "Scorekeeper and gate: the same top bar
+ * recipe (the page name, the event under it) and the same bar style. Score, Gate and Account stay.").
+ *
+ * What must stay true, and why each is a source check:
+ *   1. BOTH layouts draw the shared bar (`DayOfPageBar` → `components/shared/PageBar`), never a hand copy; the page's name is
+ *      the page's own word (`SCOREKEEPER_WORDS.title` / `GATE_WORDS.title`), so there is one spelling.
+ *   2. The old exception's substance still binds: NO back arrow on these bars (and no `back=`), no lead mark, no door to Today —
+ *      "a gloved volunteer is never one mis-tap from the consumer app" — and the inert lockup stays in both layouts for a computer.
+ *   3. The bar's measures: the 53px floor through `--dayof-bar-h` at ≤640 (the token the header reads), the tab bar's 72px through
+ *      `--dayof-tabbar-h` (so `--bottom-nav-height` and `--dayof-bottom-h` compose from it), the common active look — the icon's
+ *      46 × 30 pill with a dot — and Score · Gate · Account unchanged.
+ *   4. The pages' own titles are hidden at phone width (one <h1> at a time) and publish the event's name to the bar.
+ *   5. A computer is unchanged: the bar is not drawn above 640px, and the header's phone padding lives inside the ≤640 query.
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readCode, readSource, cssRule } from './_source-code.ts';
+
+const SCORE_LAYOUT = 'app/[orgSlug]/scorekeeper/layout.tsx';
+const GATE_LAYOUT = 'app/[orgSlug]/check-in/layout.tsx';
+const SCORE_PAGE = 'app/[orgSlug]/scorekeeper/page.tsx';
+const GATE_PAGE = 'app/[orgSlug]/check-in/page.tsx';
+const BAR = 'components/volunteer/DayOfPageBar.tsx';
+const TABS = 'components/volunteer/DayOfBottomBars.tsx';
+const CSS = 'components/volunteer/DayOfShell.module.css';
+
+/** The rules inside the (max-width: 640px) blocks of a stylesheet, joined. */
+function phoneCss(css: string): string {
+  const out: string[] = [];
+  const re = /@media \(max-width: 640px\) \{/g;
+  while (re.exec(css)) {
+    let depth = 1;
+    let i = re.lastIndex;
+    while (i < css.length && depth > 0) {
+      if (css[i] === '{') depth++;
+      else if (css[i] === '}') depth--;
+      i++;
+    }
+    out.push(css.slice(re.lastIndex, i - 1));
+  }
+  return out.join('\n');
+}
+
+describe('One app C1-C (ruling A3, 2026-12-19) — both volunteer layouts draw the one bar', () => {
+  it('each layout mounts DayOfPageBar with the page\'s own word', () => {
+    assert.match(readCode(SCORE_LAYOUT), /<DayOfPageBar name=\{SCOREKEEPER_WORDS\.title\} orgName=\{authCtx\.org\.name\} \/>/);
+    assert.match(readCode(GATE_LAYOUT), /<DayOfPageBar name=\{GATE_WORDS\.title\} orgName=\{authCtx\.org\.name\} \/>/);
+  });
+
+  it('DayOfPageBar draws the shared PageBar (no copy of its CSS) with the event, else the organization, as the small line', () => {
+    const code = readCode(BAR);
+    assert.match(code, /import PageBar from '@\/components\/shared\/PageBar'/);
+    assert.match(code, /<PageBar name=\{name\} line=\{eventName \?\? orgName\}/);
+  });
+
+  it('the page words are the one spelling: the pages and the bar read the same word files', () => {
+    const words = readCode('lib/volunteer-words.ts');
+    assert.match(words, /SCOREKEEPER_WORDS = \{\s*title: 'Field scores'/);
+    assert.match(words, /GATE_WORDS = \{\s*title: 'Check-in'/);
+    assert.match(readCode(SCORE_PAGE), /SCOREKEEPER_WORDS\.title/);
+    assert.match(readCode(GATE_PAGE), /GATE_WORDS\.title/);
+  });
+
+  it('no back arrow, no lead mark and no door to Today on these bars (the old exception\'s substance)', () => {
+    for (const f of [SCORE_LAYOUT, GATE_LAYOUT, BAR]) {
+      const code = readCode(f);
+      assert.doesNotMatch(code, /\bback=/, `${f}: a volunteer screen is one screen — no arrow`);
+      assert.doesNotMatch(code, /\blead=/, `${f}: no lead mark at phone width`);
+      assert.doesNotMatch(code, /ArrowLeft|\/today|BrandLockup[^>]*\bbare\b/, `${f}: no door to the consumer app`);
+    }
+  });
+
+  it('the inert lockup stays in both layouts for a computer, never a link', () => {
+    for (const f of [SCORE_LAYOUT, GATE_LAYOUT]) {
+      assert.match(readCode(f), /<BrandLockup href=\{null\}/, `${f} keeps today's header above 640px`);
+    }
+  });
+
+  it('the scorekeeper\'s flip pill stays in the header\'s doors, at every width', () => {
+    const code = readCode(SCORE_LAYOUT);
+    assert.match(code, /<ScorekeeperFlipPill orgSlug=\{orgSlug\} className=\{shell\.flip\} \/>/);
+  });
+});
+
+describe('One app C1-C — the measures', () => {
+  const css = readSource(CSS);
+  const phone = phoneCss(css);
+
+  it('the header is 53px at ≤640 through the token it reads, and 52px above (globals)', () => {
+    assert.match(phone, /--dayof-bar-h: 53px;/);
+    assert.match(cssRule(css, '.header'), /min-height: var\(--dayof-bar-h\);/);
+    assert.match(readSource('app/globals.css'), /--dayof-bar-h:\s+52px;/);
+    assert.match(phone, /\.header \{[^}]*padding: 0\.45rem 1rem;/);
+  });
+
+  it('the bar stands down above 640px; the stacked lockup stands down at or below it', () => {
+    assert.match(css, /@media \(min-width: 641px\) \{\s*\.phoneBar\[data-shared-page-bar\] \{ display: none; \}/);
+    assert.match(phone, /\.identity \{ display: none; \}/);
+  });
+
+  it('the tab bar is the common 72px, composed into the shell\'s bottom budget', () => {
+    assert.match(phone, /--dayof-tabbar-h: 72px;/);
+    assert.doesNotMatch(css, /--dayof-tabbar-h: 62px/);
+    assert.match(cssRule(phone, '.tabBar'), /min-height: calc\(var\(--dayof-tabbar-h\) \+ env\(safe-area-inset-bottom, 0px\)\);/);
+    const shell = cssRule(css, '.shell');
+    assert.match(shell, /--bottom-nav-height: calc\(var\(--dayof-tabbar-h\) \+ var\(--dayof-filterbar-h\)\);/);
+    assert.match(shell, /--dayof-bottom-h: calc\(\s*var\(--dayof-tabbar-h\) \+ var\(--dayof-filterbar-h\)/);
+  });
+
+  it('the active tab is the common look: the icon\'s 46 × 30 pill (olive-soft) with a dot, the name in olive', () => {
+    const pill = cssRule(css, '.iconWrap');
+    assert.match(pill, /width: 46px;/);
+    assert.match(pill, /height: 30px;/);
+    assert.match(pill, /border-radius: 999px;/);
+    assert.match(css, /\.tab\[aria-current='page'\] \.iconWrap,\s*\.tab\[aria-expanded='true'\] \.iconWrap \{\s*background: var\(--home-olive-soft\);/);
+    assert.match(cssRule(css, '.activeDot'), /background: var\(--home-olive\);/);
+    assert.doesNotMatch(cssRule(css, '.tab'), /border-top: 2px/, 'the old whole-cell highlight is gone');
+  });
+
+  it('Score, Gate and Account stay, each in the pill', () => {
+    const code = readCode(TABS);
+    for (const word of ['Score', 'Gate', 'Account']) assert.match(code, new RegExp(`<span>${word}</span>`), `${word} tab`);
+    assert.equal((code.match(/className=\{styles\.iconWrap\}/g) ?? []).length, 3);
+    assert.equal((code.match(/styles\.activeDot/g) ?? []).length, 2, 'the two page tabs carry the dot');
+  });
+});
+
+describe('One app C1-C — the pages hand their title to the bar', () => {
+  it('each page hides its own title at ≤640 (data-dayof-named, scoped to the shell) and keeps it above', () => {
+    assert.match(readCode(SCORE_PAGE), /<h1 className=\{styles\.title\} data-dayof-named="">\{SCOREKEEPER_WORDS\.title\}<\/h1>/);
+    assert.match(readCode(GATE_PAGE), /<div className=\{styles\.head\} data-dayof-named="">\s*<h1 className=\{styles\.title\}>\{GATE_WORDS\.title\}<\/h1>/);
+    assert.match(phoneCss(readSource(CSS)), /\.shell \[data-dayof-named\] \{ display: none; \}/);
+    assert.doesNotMatch(readSource(CSS), /data-bar-named/, 'the consumer app\'s own hook is not borrowed');
+  });
+
+  it('the gate keeps its event picker; both pages publish the sole event\'s name', () => {
+    assert.match(readCode(GATE_PAGE), /<select className=\{styles\.picker\}/);
+    assert.match(readCode(GATE_PAGE), /usePublishDayOfEvent\(tournaments\.length === 1 && selected \? selected\.name : null\)/);
+    assert.match(readCode(SCORE_PAGE), /usePublishDayOfEvent\(soleEventName\)/);
+    assert.match(readCode(SCORE_PAGE), /tournamentIds\.length === 1/);
+  });
+});

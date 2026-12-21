@@ -58,6 +58,7 @@ import { useAdminPlace } from './useAdminPlace';
 import { AdminPageHelpDoor } from './AdminPageHelp';
 import { useDeskTitle } from './DeskNamedPage';
 import AdminEventSwitchSheet, { ADMIN_EVENT_SHEET_ID } from './kit/AdminEventSwitchSheet';
+import { TODAY_BACK, useArrowToToday } from '@/lib/from-today';
 import styles from './kit/AdminKitEventHeader.module.css';
 
 export default function AdminEventHeader({ suspended = false }: {
@@ -67,6 +68,10 @@ export default function AdminEventHeader({ suspended = false }: {
 } = {}) {
   const pathname = usePathname();
   const { title, onEvent, isPageTitle, place, tabbed, phaseChip, phaseLabel } = useAdminPlace(suspended);
+  // ⚖ Arrived from Today: the screen you landed on carries an arrow back there (One app C1-C, A2 + ask 4, 2026-12-19;
+  // lib/from-today.ts). A place's own way up wins — that screen was not the landing. The row is the phone's only.
+  const toToday = useArrowToToday(pathname ?? '');
+  const arrow = place?.back ?? (toToday && !suspended ? TODAY_BACK : null);
   // The page's name, the strip's own answer (null for a cancelled account, a place, the preview, a page with no row).
   const deskTitle = useDeskTitle();
   const { currentOrg } = useOrg();
@@ -149,12 +154,12 @@ export default function AdminEventHeader({ suspended = false }: {
     <>
     <header ref={ref} role="banner" className={`${styles.header}${tabbed ? ` ${styles.withTabs}` : ''}${deskClass}`}>
       <div className={styles.row}>
-        {place?.back && (
+        {arrow && (
           // The way up, named by where it goes (the paper header's `backTo`, moved in): the arrow alone on a phone.
           <>
-            <Link href={place.back.href} className={styles.back} aria-label={`Back to ${place.back.label}`}>
+            <Link href={arrow.href} className={styles.back} aria-label={`Back to ${arrow.label}`}>
               <ArrowLeft size={15} aria-hidden />
-              <span className={styles.backLabel}>{place.back.label}</span>
+              <span className={styles.backLabel}>{arrow.label}</span>
             </Link>
             <span className={styles.backRule} aria-hidden />
           </>

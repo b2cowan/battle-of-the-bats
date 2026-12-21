@@ -18,7 +18,8 @@ import { useRouter } from 'next/navigation';
 import { HelpCircle, MessageSquarePlus, Download, LogOut } from 'lucide-react';
 import { signOut } from '@/lib/auth';
 import { isInstallEligibleBrowser } from '@/lib/device';
-import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { helpHrefWithBack } from '@/lib/help-door';
+import { usePublicPathname } from '@/lib/use-public-pathname';
 import styles from './CoachesBottomNav.module.css';
 
 const noSubscribe = () => () => {};
@@ -26,7 +27,7 @@ const noSubscribe = () => () => {};
 export default function MoreSheetFoot({ idPrefix, helpHref, onClose, onFeedback, children }: {
   /** The bar's id family ('admin-mob', 'coaches-mob', 'free-mob') — tours and tests anchor on the rows' ids. */
   idPrefix: string;
-  /** The guide for where you are, opened in a new tab (in the same window inside the store app). */
+  /** The guide for where you are, opened in this window with the way back here (One app C1-C, ask 6). */
   helpHref: string;
   /** Closes the sheet. */
   onClose: () => void;
@@ -36,7 +37,7 @@ export default function MoreSheetFoot({ idPrefix, helpHref, onClose, onFeedback,
 }) {
   const router = useRouter();
   const canInstall = useSyncExternalStore(noSubscribe, isInstallEligibleBrowser, () => false);
-  const inApp = useInStoreApp();
+  const phoneHelpHref = helpHrefWithBack(helpHref, usePublicPathname());
 
   async function handleSignOut() {
     await signOut();
@@ -45,12 +46,14 @@ export default function MoreSheetFoot({ idPrefix, helpHref, onClose, onFeedback,
 
   return (
     <div className={styles.dropGrid} data-cols="2">
-      {/* In a browser the sheet closes a beat after the tap: removing the link in the same tick can cancel its new tab. */}
-      {/* ⚠ Inside the store app Help opens in the SAME window, and there the sheet closes IN the tap, like every other row.
-          The sheet holds a Back step (`useBackStep`): closed during the click, it sees the link leaving and lets the
-          navigation push over its entry; closed a beat later it cannot, so it runs `history.back()` while the guide is still
-          loading and cancels it (owner, 2026-12-14, twice: "More → Help, nothing happens"). */}
-      <IntentPrefetchLink className={styles.dropItem} href={helpHref} role="menuitem" id={`${idPrefix}-help`} target={inApp ? undefined : '_blank'} rel={inApp ? undefined : 'noopener noreferrer'} onClick={inApp ? onClose : () => window.setTimeout(onClose)}>
+      {/* ⚖ Help opens in the SAME window, with the way back (One app C1-C, ask 6, owner 2026-12-19): this sheet shows only
+          at phone width, where the guide now wears the workspace's bar and its arrow returns here (lib/help-door.ts). It
+          was a new tab in a phone browser until then, and the same window only inside the store app.
+          ⚠ The sheet closes IN the tap, like every other row. It holds a Back step (`useBackStep`): closed during the
+          click, it sees the link leaving and lets the navigation push over its entry; closed a beat later it cannot, so it
+          runs `history.back()` while the guide is still loading and cancels it (owner, 2026-12-14, twice: "More → Help,
+          nothing happens"). */}
+      <IntentPrefetchLink className={styles.dropItem} href={phoneHelpHref} role="menuitem" id={`${idPrefix}-help`} onClick={onClose}>
         <HelpCircle size={17} aria-hidden /><span>Help</span>
       </IntentPrefetchLink>
       <button type="button" className={styles.dropItem} role="menuitem" id={`${idPrefix}-feedback`} onClick={() => { onClose(); onFeedback(); }}>

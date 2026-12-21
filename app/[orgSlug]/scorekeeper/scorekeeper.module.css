@@ -26,6 +26,12 @@
   margin-bottom: 0.875rem;
 }
 
+/* At phone width the shell's top bar carries the page's name (One app C1-C, ruling A3) and the title is hidden
+   (`data-dayof-named`, DayOfShell.module.css): Refresh stays, at the band's right edge. */
+@media (max-width: 640px) {
+  .header { justify-content: flex-end; }
+}
+
 .title {
   flex: 1;
   margin: 0;

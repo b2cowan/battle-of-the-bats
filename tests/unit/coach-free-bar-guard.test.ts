@@ -119,6 +119,9 @@ describe('the bar (CoachFreeBottomNav)', () => {
   });
 });
 
+// One app C1-C, ruling E1, 2026-12-19: the shell's phone HEADER is now the shared PageBar (the page's name, the team under it) in
+// place of the 89px eyebrow/title/meta header — these guards still hold unmoved (the bottom bar and its destinations, the retired
+// tab row, Notifications' hidden header, the focused-field rule); the header's own guards are one-app-c1c-free-coach-bar.test.ts.
 describe('the shell at 900px and below (CoachPortalShell)', () => {
   const shell = readCode('components/coaches/CoachPortalShell.tsx');
   const css = readCode('components/coaches/CoachPortalShell.module.css');

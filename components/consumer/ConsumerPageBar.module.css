@@ -1,85 +1,12 @@
 /**
  * ConsumerPageBar — the app's own top bar at phone width (One app C1-A; owner rulings A1, P1, P2, 2026-12-19).
  *
- * ⚖ THE COACH PORTAL'S BAR, MEASURE FOR MEASURE (`app/[orgSlug]/coaches/coaches.module.css`, navigation Phase 5): the page's
- * name at the heading step, 700, over the 11px data-face small line; one level down a 44px arrow overhanging the bar 4px top
- * and bottom, with the hairline beside it; a 53px floor (ConsumerShell.module.css sets the bar's height). Painted in the warm bar's own tokens
- * (`--home-*`, which `.topbarWarm` repaints for Dark), so Warm and Dark both follow. Above 900px it is not drawn.
- * ⚠ THE BAR NEVER CHANGES SHAPE UNDER SCROLL (desktop 2026-08-19, phone 2026-09-21): no collapse, no shrink.
+ * The bar itself is the shared recipe, `components/shared/PageBar` (C1-C made it one part for every workspace's phone bar), in
+ * its default colours, the warm bar's own `--home-*` tokens (which `.topbarWarm` repaints for Dark). This file decides only
+ * WHERE it shows: above 900px it is not drawn and a computer keeps its bar exactly as it was (CSS, never a width read in script).
+ * ConsumerShell.module.css sets the bar's 53px height.
  */
 
-.bar { display: none; }
-
-@media (max-width: 900px) {
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 36px;
-  }
-}
-
-/* First level: the mark where the arrow would be, so the corner shows the level (P1). Not a link. */
-.mark {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  margin-right: 0.15rem;
-}
-
-/* One level down: the arrow alone, a 44px square overhanging the bar 4px top and bottom (`.teamBarBack`). The page's own
-   button at the right end is the same square, overhanging the other side, so the bar keeps its height. */
-.back,
-.action {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--tap-min, 44px);
-  height: var(--tap-min, 44px);
-  border-radius: 6px;
-  color: var(--home-dim);
-  text-decoration: none;
-}
-.back { margin: -4px 0 -4px -0.75rem; }
-.action { margin: -4px -0.75rem -4px 0; }
-@media (hover: hover) {
-  .back:hover, .action:hover { color: var(--home-ink); background: var(--home-olive-soft); }
-}
-.back:active, .back:focus-visible, .action:active, .action:focus-visible { color: var(--home-ink); background: var(--home-olive-soft); }
-.back:focus-visible, .action:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -2px; }
-/* The hairline that says "chrome, not the title" (`.teamBarBackRule`). */
-.backRule { flex: none; width: 1px; align-self: stretch; margin-block: 2px; background: var(--home-line-strong); }
-
-.identity { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
-
-/* The page's name (`.teamBarName`): a short page word, one line. A record's name never sits here — it stays the page's own
-   heading, where it wraps (the map's `heading: 'page'`). */
-.name {
-  margin: 0;
-  min-width: 0;
-  font-family: var(--font-sans);
-  font-size: var(--type-heading);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: normal;
-  text-transform: none;
-  color: var(--home-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* The small line (`.teamBarLine`): the data face at the label step. Today's date only. */
-.line {
-  margin-top: 0.12rem;
-  font-family: var(--font-data); /* type-ok: eyebrow */
-  font-size: var(--type-label);
-  font-weight: 400;
-  line-height: 1.3;
-  color: var(--home-dim);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+@media (min-width: 901px) {
+  .bar[data-shared-page-bar] { display: none; }
 }

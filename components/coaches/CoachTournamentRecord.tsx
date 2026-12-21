@@ -535,7 +535,9 @@ export default async function CoachTournamentRecord({
       <div className={hideHeader ? styles.page : `${styles.page} ${styles.pageInShell}`}>
         {!hideHeader && headerSlot}
         {hideHeader && backHref && (
-          <Link href={backHref} className={styles.backLink}><ArrowLeft size={14} aria-hidden /> Tournaments</Link>
+          <Link href={backHref} className={styles.backLink} data-bar-named="">
+            <ArrowLeft size={14} aria-hidden /> Tournaments
+          </Link>
         )}
 
         <div className={styles.identity}>
@@ -729,6 +731,7 @@ export default async function CoachTournamentRecord({
                      refuses their save). */
                   <p className={styles.headCoachLine}>
                     Head coach for this event: <strong>{headCoachName ?? 'Not set yet'}</strong>
+                    {/* dot-join-ok: a quiet caption after the one fact, two items */}
                     <span className={styles.quiet}> · {eventFinished ? 'The tournament is finished.' : 'Ask the head coach to change this.'}</span>
                   </p>
                 )}

@@ -22,7 +22,7 @@
  */
 import { useEffect, useRef, useState, type ElementType } from 'react';
 import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
   LayoutGrid, MoreHorizontal, X, ChevronRight, Bell, Globe, Sun, User,
 } from 'lucide-react';
@@ -58,7 +58,8 @@ type Tab = { key: string; href: string; icon: ElementType; label: string; active
 
 export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: number }) {
   const pathname = usePathname();
-  const nav = useAdminKitNav();
+  // A guide opened from an event's page wears the event's bar (One app C1-C, P5): the nav reads where it was opened from.
+  const nav = useAdminKitNav({ helpBack: useSearchParams()?.get('back') ?? null });
   const {
     base, navPrograms, alsoOnPlan, placeGroups, placeCount, litPlace, tournamentOnly, onTournaments, isCanceled, portalDoors,
     tournamentGroups,

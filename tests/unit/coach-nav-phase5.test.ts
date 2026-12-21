@@ -32,7 +32,10 @@ describe('1. one rule names the page at both widths', () => {
 
   it('F1 (amended 2026-11-12): one level down the arrow is the ONLY back, and the bar names the RECORD — the page’s title moves into it', () => {
     assert.match(bar, /const back = desk\?\.kind === 'back' \? desk : null;/);
-    assert.match(bar, /<Link href=\{back\.href\} className=\{styles\.teamBarBack\} aria-label=\{`Back to \$\{back\.label\}`\}>/);
+    // ⚖ Moved deliberately (One app C1-C, A2 + ask 4, 2026-12-19): the same arrow also carries a trip from Today on the screen
+    // it landed on; one level down the page's own way back always wins (`arrow = back ?? …`).
+    assert.match(bar, /const arrow = back \?\? \(toToday \? TODAY_BACK : null\);/);
+    assert.match(bar, /<Link href=\{arrow\.href\} className=\{styles\.teamBarBack\} aria-label=\{`Back to \$\{arrow\.label\}`\}>/);
     const header = readCode('components/coaches/CoachPageHeader.tsx');
     assert.ok(header.includes('<h1 className={styles.pageTitle}>{title}</h1>'), 'the page’s own title is still drawn until the bar’s slot exists');
     assert.match(css, /\n\.pageHeaderStd\[data-desk-drill\] \.pageHeaderBack,\n\.pageHeaderStd\[data-desk-drill\] \.pageHeaderBackRule \{ display: none; \}\n@media \(max-width: 900px\) \{\n  \.pageHeaderStd\[data-phone-row='empty'\] \{ display: none; \}/,
@@ -130,14 +133,16 @@ describe('4. the "?" has one door per width', () => {
     assert.match(readCode('components/coaches/CoachPageHeader.tsx'), /const helpOnRow = showHelp && !helpHosted;/);
   });
 
-  it('More → Help stays the full guide in a new tab — a different door, not a second copy of the page’s', () => {
+  it('More → Help stays the full guide — a different door, not a second copy of the page’s', () => {
     const foot = readCode('components/coaches/MoreSheetFoot.tsx');
-    assert.match(foot, /<IntentPrefetchLink className=\{styles\.dropItem\} href=\{helpHref\} role="menuitem" id=\{`\$\{idPrefix\}-help`\} target=\{inApp \? undefined : '_blank'\}/);
-    // Inside the store app the same link opens in place (2026-12-14: "nothing happens").
-    assert.match(foot, /const inApp = useInStoreApp\(\);/);
-    // …and there the sheet closes IN the tap. A close deferred past the click makes the sheet's Back step run
-    // `history.back()` over the navigation, which cancels it. Both of the sheet's page links that wait in a browser.
-    assert.match(foot, /onClick=\{inApp \? onClose : \(\) => window\.setTimeout\(onClose\)\}/);
+    // ⚖ Moved deliberately (One app C1-C, ask 6, owner 2026-12-19): this sheet shows only at phone width, and on a phone Help
+    // opens in the SAME window, carrying the way back, so the guide's bar arrow returns here. It was a new tab in a phone
+    // browser (and in place only inside the store app, 2026-12-14: "nothing happens").
+    assert.match(foot, /<IntentPrefetchLink className=\{styles\.dropItem\} href=\{phoneHelpHref\} role="menuitem" id=\{`\$\{idPrefix\}-help`\} onClick=\{onClose\}>/);
+    assert.match(foot, /const phoneHelpHref = helpHrefWithBack\(helpHref, usePublicPathname\(\)\);/);
+    assert.ok(!/_blank/.test(foot), 'no new tab from a phone sheet');
+    // The sheet closes IN the tap. A close deferred past the click makes the sheet's Back step run `history.back()` over the
+    // navigation, which cancels it.
     assert.match(readCode('components/whats-new/WhatsNewSheetRow.tsx'), /if \(inApp\) onClose\(\); else window\.setTimeout\(onClose\);/);
     assert.ok(!/openHelp|useHelpDrawer/.test(foot), 'the foot never opens the page’s panel');
   });

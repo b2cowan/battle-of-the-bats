@@ -135,7 +135,9 @@ describe('a club place names itself in the bar, and its tabs pin inside it', () 
 
   it('the bar draws the way up, the switcher, the chip and the tab row, in that order', () => {
     const at = (s: string) => { const i = bar.indexOf(s); assert.ok(i >= 0, s); return i; };
-    assert.ok(at('place?.back &&') < at('className={styles.identity}'), 'the way up leads the row');
+    // ⚖ Moved deliberately (One app C1-C, A2 + ask 4, owner 2026-12-19): the way up is the place's own, else the arrow back to
+    // Today on the screen a trip from Today landed on (`arrow`).
+    assert.ok(at('{arrow && (') < at('className={styles.identity}'), 'the way up leads the row');
     assert.ok(at('className={styles.switcher}') < at('className={styles.meta}'), 'the switcher sits beside the name');
     assert.ok(at('{facts.map(') < at('place?.chip &&'), 'the chip ends the small line');
     assert.ok(at('<HubTabBar inBar') > at('className={styles.pill}'), 'the tab row is under the bar’s row');

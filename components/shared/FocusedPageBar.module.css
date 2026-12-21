@@ -1,0 +1,33 @@
+/**
+ * FocusedPageBar — a focused workspace page's title bar at phone width (One app C1-C, P5, 2026-12-19). See FocusedPageBar.tsx.
+ *
+ * The operator portals' header, measure for measure (`components/admin/kit/AdminKitEventHeader.module.css` `.header`, the
+ * coach team bar's `.teamHeader` at 900 and under): pinned to the top, opaque themed ground, the hairline under it, 0.45rem
+ * padding round the 36px row for the 53px floor, the safe area's top inset above it. The bar's ink is the portals' `--text-*`
+ * (PageBar's `--page-bar-*` properties). Above 900px it is not drawn.
+ * ⚠ THE BAR NEVER CHANGES SHAPE UNDER SCROLL.
+ */
+
+.host { display: none; }
+
+@media (max-width: 900px) {
+  .host {
+    position: sticky;
+    top: 0;
+    z-index: 40; /* the operator bars' layer: above page content, below sheets (200+) and the bottom bar (300) */
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: calc(53px + env(safe-area-inset-top, 0px));
+    padding: calc(0.45rem + env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) 0.45rem max(1rem, env(safe-area-inset-left, 0px));
+    background-color: var(--pitch-black);
+    background-image: linear-gradient(var(--card-bg), var(--card-bg));
+    border-bottom: 1px solid var(--home-line);
+    --page-bar-ink: var(--text-primary);
+    --page-bar-dim: var(--text-secondary);
+    --page-bar-faint: var(--text-tertiary);
+    --page-bar-rule: var(--home-line-strong, rgba(255, 255, 255, 0.14));
+    --page-bar-soft: var(--home-olive-soft);
+    --page-bar-focus: var(--home-olive, var(--primary-light));
+  }
+}

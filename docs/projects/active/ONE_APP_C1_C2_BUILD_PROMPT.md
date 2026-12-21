@@ -286,6 +286,9 @@ web app installed also shows no footer (ask 4 counts the installed web app at ev
 doors); a signed-in family sees the visitor's tabs for a moment on a cold club page in the app, the tournament bar's
 known trade; a preview club's footer notice is not shown in the app.
 
+**Walked 2026-12-19: 30 of 30 passed, on dev in the browser and on the Android app, and all four owner calls were
+ruled "As built" (ledger §704). The defaults listed above now stand.**
+
 ## Session C1-C — workspaces and volunteers
 
 **What a person sees.** Help opened inside the coach portal or an admin area looks like the rest of it: a title bar
@@ -324,6 +327,52 @@ Today has an arrow back to it.
    (`admin-nav-phase2b`). The evaluation proposed that the list keeps the club's bar and an opened event wears the
    event's. That was never put to the owner. Recommended: the club's bar on the list, unless the organization runs
    tournaments only. Build it only on his yes.
+
+**Ruled 2026-12-19 (owner, at the session's start; all six as recommended, "all as recommended").** 1: **the club's
+setup checklist** (`/admin/onboarding?plan=club`, the hub's "Continue setup") takes the title bar with an arrow to the
+Overview and the bottom bar; the first-run gate on the same address (choosing a plan, paying, a new organizer's first
+tournament) stays a focused page. 2: the whole strip follows the one rule (Dashboard and Teams only; on Teams it shows the
+next message or none). 3: More's pill stays as ruled 2026-11-05. 4: the arrow to Today shows on the landed screen only.
+5: the club's Tournaments list wears the club's bar unless the organization runs tournaments only; an opened event wears
+the event's. 6 (new, found reading the code): **on a phone Help opens in the same window**, so its arrow and bar mean
+something (the store app already did, having no second window); a computer keeps the new tab of the 2026-08-14 ruling.
+
+**Built 2026-12-19.** **One shared bar:** `components/shared/PageBar` is the recipe (C1-A's bar moved into it, so the app's
+own pages, Help, the free coach portal and the volunteer screens draw ONE bar; colours through `--page-bar-*`). The paid
+coach team bar keeps its own copy (its name slot takes a portaled record title, its line is the switcher). **Help (P5, ask
+6):** `components/shared/FocusedPageBar` ("Help", the arrow) plus the workspace's bottom bar on the paid coach Help, the free
+coach Help and the admin Help, at 900px and under; the arrow goes to the recorded `?back=` when it is inside the workspace,
+else the workspace's first page (`lib/help-door.ts`). The doors (`useHelpDoor`: the drawer's full guide and its guide
+shortcuts, the callout, every More sheet's Help row; the app's Account rows into the free guide) open in place with `?back=`
+on a phone and in the store app, a new tab on a computer. More lights on Help in both coach bars; an admin guide opened from
+an event wears the event's bar. **The club's checklist (ask 1)** takes the same bar ("Set up your club", arrow to the
+Overview) and the club's bottom bar, chosen by the page's own rule (a club plan's owner); the first-run gate stays focused.
+**Free coach (E1):** the 89px header is the shared bar at 900 and under (the page's name from `freeCoachBarAt`, the team
+under it, the line the switcher for 2+ teams, the tournament record one level down with its name wrapping and an arrow to
+its team's Tournaments, the Flip at the right end); the pages' headings carry `data-bar-named`. **Volunteers (A3):** at 640
+and under the shared bar ("Field scores" / "Check-in", the event when the day has one, else the organization), no arrow or
+door; the tab bar 72px with the common pill and dot. The ruled exception's substance stands (inert mark above 640, no
+account door, no workspace pill). **The strip (G1, asks 2–3):** the standing action on the Dashboard and Teams only
+(`isStripStandingPage`); More's pill unchanged. **The list (ask 5):** a club's Tournaments list (`manage`, `archives`) wears
+the club's bar on a phone (`isTournamentPhoneBarPath`); a tournament-only organization and every event page keep the
+event's; the computer's sidebar unchanged. **Today's arrow (A2, ask 4):** `lib/from-today.ts` — Today marks the trip on a
+tap into a coach portal or an admin area, the landing screen's bar claims it (a forward moves the claim, any other move ends
+it), drawn by the paid coach bar, the free coach bar and the admin bar. **The in-app check is guard tests, not a layout-sweep
+pass:** `one-app-c1c-help-and-today`, `one-app-c1c-free-coach-bar`, `one-app-c1c-volunteer-bar`,
+`one-app-c1c-strip-and-list-bar`. Moved deliberately, each naming the ruling: `consumer-page-bar` (the recipe moved into the
+shared part), `coach-nav-phase5` (More → Help in place; the coach arrow also carries the trip from Today).
+**Defaults the owner has not seen (owner calls in the walk):** the volunteer screens carry no arrow to Today (one screen; a
+gloved thumb); the "Score saved — See it live" note keeps showing on Results; only the list's two pages wear the club's bar
+(tournament settings, members and sponsors keep the event's); the strip matches the Dashboard and Teams pages exactly; the
+free coach's phone bar drops the lifecycle chip, the next-event line and a record's organizer (the pages still carry them);
+the volunteer tab labels keep their 11px; the gate with two or more events names the organization in the bar (the picker
+names the event); Help's bar names the page "Help" over the guide's own title.
+**/simplify and /review 2026-12-19:** the doors share one rule (`helpDoorFor`); the trip claims by history SLOT (the
+Navigation API entry key, else the length), so leaving and coming back by another door, or a long session past the
+browser's history cap, shows no arrow; a modifier or middle click marks nothing; Today reads its doors' paths, never the
+site's origin; the focused mains clear the bottom bar; the admin nav reads the recorded `?back=` only through the bottom bar.
+Left as known: a guide opened from inside a guide returns to the workspace's first page, and the recorded origin is the path
+without its query (a page keeping state in the query reopens bare). Walk §706, `ONE_APP_C1C_WALK.html`.
 
 ## Session C2-A — a tap answers at once; screens are fresh on return
 

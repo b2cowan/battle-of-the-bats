@@ -7,6 +7,13 @@
  *   finalize games > review pending teams > (draft) finish setup > (done) summary.
  * The action is count-driven (reuses the B5 worklist) so it self-adjusts by phase.
  *
+ * ⚖ WHERE IT SHOWS (One app C1-C, G1 + asks 2 and 3, owner 2026-12-19): the standing action — all four messages, finalize,
+ * review, setup, summary — shows on the Dashboard and Teams ONLY (`isStripStandingPage`), so the schedule on game day and every
+ * other screen keep their full height. It never points at the page you are on, so Teams shows the next message or none.
+ * More's pill is unchanged (ruled 2026-11-05; no count added). The transient "Score saved — See it live" nudge is NOT the
+ * standing worklist: it confirms what you just did, so it keeps showing on Results where it fires (session default, an owner
+ * call). Nothing showing = `--admin-strip-h` 0.
+ *
  * Dismissible: the "×" hides it and frees the space. It re-shows only "when
  * something changes" — a different action, or the same action's count goes up —
  * persisted per tournament in localStorage. Reserves content space via the
@@ -24,6 +31,7 @@ import { resolveEventPhase } from '@/lib/tournament-phase';
 import { resolveFlip, primaryTarget } from '@/lib/flip-twins';
 import { hasPlanFeature } from '@/lib/plan-features';
 import { runsInviteOnlyEvents } from '@/lib/invite-only-event';
+import { isStripStandingPage } from '@/lib/admin-kit-nav';
 import { BOARD_WORDS } from '@/lib/after-event-words';
 import styles from './AdminContextStrip.module.css';
 
@@ -89,7 +97,9 @@ export default function AdminContextStrip() {
   useEffect(() => { setSeeLive(null); }, [pathname]);
 
   const action: StripAction | null = useMemo(() => {
-    if (!onTournamentRoute || onChatPage || !base || !currentTournament) return null;
+    // G1 (One app C1-C, owner 2026-12-19): the standing worklist action — all four messages — shows on the Dashboard
+    // and Teams only, so every other screen keeps its full height.
+    if (!onTournamentRoute || onChatPage || !base || !currentTournament || !isStripStandingPage(pathname)) return null;
     const regs = worklist.registrations ?? 0;
     const results = worklist.results ?? 0;
     // The event header's own phase rule (G1 + dates passed, not yet marked complete).

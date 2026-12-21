@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { ExternalLink, X } from 'lucide-react';
+import { useHelpDoor } from './useHelpDoor';
 import { getHelpSections } from '@/lib/help-content/registry';
 import { useOrg } from '@/lib/org-context';
 import { useTournament } from '@/lib/tournament-context';
@@ -132,7 +133,18 @@ export default function HelpDrawer({
     return getStageShortcuts(stage, { orgSlug: currentOrg.slug, planId: currentOrg.planId, accountKind: currentOrg.accountKind, hasPlayoffs: hasPlayoffs(currentTournament) });
   }, [request, currentOrg, currentTournament]);
 
+  // ⚖ How the full guide opens (One app C1-C, ask 6, 2026-12-19): in this window on a phone and in the store app, carrying
+  // the way back, the drawer closing in the tap; a new tab on a computer (lib/help-door.ts).
+  const door = useHelpDoor();
+
   if (!open || typeof document === 'undefined' || !request) return null;
+
+  const fullGuide = door(request.fullGuideHref ?? '');
+  /** A shortcut into the guide opens as the full guide does; any other shortcut keeps its new tab. */
+  const shortcutDoor = (href: string) => {
+    const { href: to, target, rel, sameWindow } = door(href);
+    return sameWindow ? { href: to, onClick: () => onCloseRef.current() } : { href: to, target, rel };
+  };
 
   const sections = getHelpSections(request.module, request.sectionIds, { inApp });
   const headerTitle = request.label ?? 'Help';
@@ -186,9 +198,8 @@ export default function HelpDrawer({
                       </span>
                     ) : (
                     <Link
-                      href={s.href}
                       className={styles.helpDrawerShortcut}
-                      {...(s.locked ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                      {...(s.locked ? { href: s.href } : shortcutDoor(s.href))}
                     >
                       <span>{s.label}</span>
                       {s.locked ? (
@@ -223,12 +234,14 @@ export default function HelpDrawer({
         {request.fullGuideHref && (
           <div className={styles.helpDrawerFoot}>
             <Link
-              href={request.fullGuideHref}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={fullGuide.href}
+              target={fullGuide.target}
+              rel={fullGuide.rel}
+              onClick={fullGuide.sameWindow ? () => onCloseRef.current() : undefined}
               className={styles.helpDrawerFullLink}
             >
-              Open the full guide <ExternalLink size={13} aria-hidden />
+              {/* The "opens elsewhere" glyph only where it does: a computer's new tab. */}
+              Open the full guide {!fullGuide.sameWindow && <ExternalLink size={13} aria-hidden />}
             </Link>
           </div>
         )}

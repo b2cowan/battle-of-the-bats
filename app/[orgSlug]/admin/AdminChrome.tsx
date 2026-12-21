@@ -24,6 +24,9 @@ import type { ClubShape } from '@/lib/admin-kit-nav';
 import { AdminCoachAccessSeed } from '@/lib/use-current-org-coach-access';
 import type { OrgCoachAccess } from '@/lib/coach-access';
 import type { WorkspaceDoor } from '@/lib/user-contexts';
+import FocusedPageBar from '@/components/shared/FocusedPageBar';
+import { isClubPlan } from '@/lib/module-entitlements';
+import { CLUB_CHECKLIST_NAME } from '@/lib/club-setup-words';
 import styles from './admin.module.css';
 
 // Admin Design Continuity — the admin's frame (the rail, the phone bar, the phone's program row) and the
@@ -55,7 +58,7 @@ export default function AdminChrome({
 }) {
   // All hooks must be called unconditionally — before any early return.
   const pathname = usePathname();
-  const { currentOrg } = useOrg();
+  const { currentOrg, userRole } = useOrg();
   // Focused shells (onboarding / help / tournament-preview) render no sidebar or bottom nav, so no
   // bell or badge consumes the notification count there. Compute this up front to gate the hook below.
   const isOnboarding = pathname.endsWith('/admin/onboarding');
@@ -65,6 +68,13 @@ export default function AdminChrome({
   const isClubSitePreview = pathname.endsWith('/admin/public-site/preview');
   const isHelp = pathname.includes('/admin/help');
   const isFocusedAdmin = isOnboarding || isHelp;
+  // ⚖ A FOCUSED PAGE WEARS THE FRAME IT WAS OPENED FROM, ON A PHONE (One app C1-C, owner ruling P5 + asks 1 and 6, 2026-12-19):
+  // Help, and the club's setup checklist (the onboarding address shows it to a club's owner — the same rule the page reads), take
+  // the title bar with a back arrow (`FocusedPageBar`) and the admin's bottom bar at 900px and under. Both draw nothing above
+  // 900, so a computer keeps the focused page. The first-run gate on the same address (choosing a plan, paying, a new
+  // organizer's first tournament) stays a focused page with neither: there is no workspace behind it yet.
+  const isClubChecklist = isOnboarding && userRole === 'owner' && isClubPlan(currentOrg?.planId);
+  const phoneFramed = isHelp || isClubChecklist;
   // Either preview is the public page alone, in a bare shell (the tournament's inside an island; the club's in its own frame).
   const isPreviewShell = isTournamentPreview || isClubSitePreview;
   const isFocused = isFocusedAdmin || isPreviewShell;
@@ -76,7 +86,7 @@ export default function AdminChrome({
   // channel open with nothing reading it.
   // A cancelled account has one page and no bell (below), so nothing reads the count there either.
   const isCanceled = currentOrg?.subscriptionStatus === 'canceled';
-  const notif = useNotificationUnread(!isFocused && !isCanceled ? orgBell(currentOrg?.id) : null);
+  const notif = useNotificationUnread((!isFocused || phoneFramed) && !isCanceled ? orgBell(currentOrg?.id) : null);
   // A club reactivated in place (the org refreshes, the layout does not): the layout skipped the coach door and the club's
   // shape while it was cancelled, so ask the server for them once, or the rail would draw without them until a reload
   // (Lighter page loads 4a, /review).
@@ -113,7 +123,7 @@ export default function AdminChrome({
     : `${styles.adminShell} ${isFocusedAdmin ? styles.adminShellFocused : ''}${kitGround ? ` ${styles.adminShellKit}` : ''}${suspended ? ` ${styles.adminShellSuspended}` : ''}`;
   const mainClassName = isPreviewShell
     ? styles.adminPreviewMain
-    : `${styles.adminMain} ${isFocusedAdmin ? styles.adminMainFocused : ''}${kitGround ? ` ${styles.adminMainKit}` : ''}`;
+    : `${styles.adminMain} ${isFocusedAdmin ? styles.adminMainFocused : ''}${phoneFramed ? ` ${styles.adminMainFramed}` : ''}${kitGround ? ` ${styles.adminMainKit}` : ''}`;
 
   const frame = (
     <>
@@ -146,6 +156,15 @@ export default function AdminChrome({
           />
         )}
         {!isFocused && !suspended && <AdminKitRail />}
+        {phoneFramed && !suspended && currentOrg?.slug && (
+          <FocusedPageBar
+            name={isHelp ? 'Help' : CLUB_CHECKLIST_NAME}
+            // Help goes back to where it was opened (inside this organization's admin), else the organization's first page;
+            // the checklist's way up is the club's Overview, the page its "Continue setup" lives on.
+            fallback={{ href: `/${currentOrg.slug}/admin`, label: 'the Overview' }}
+            within={isHelp ? undefined : []}
+          />
+        )}
         <main className={mainClassName}>
           {isFocused ? (
             // R2 — a public page previewed inside the admin is the public page: the island puts back
@@ -172,7 +191,7 @@ export default function AdminChrome({
           )}
         </main>
       </div>
-      {!isFocused && !suspended && <AdminKitBottomNav notifUnread={notif.count} />}
+      {(!isFocused || phoneFramed) && !suspended && <AdminKitBottomNav notifUnread={notif.count} />}
     </>
   );
 

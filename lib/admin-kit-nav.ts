@@ -1331,6 +1331,28 @@ export function isTournamentListPath(pathname: string, base: string): boolean {
 }
 
 /**
+ * ⚖ THE PHONE'S BAR (One app C1-C, ask 5, owner 2026-12-19, amending 2026-11-10 for the PHONE only): is this address one the
+ * TOURNAMENT bar belongs to? Every address under `/tournaments` wears it, EXCEPT the Tournaments LIST (`manage`, `archives`)
+ * in a club, which wears the CLUB's bar (the list is the club's, one level above the events; an opened event wears the
+ * event's). A tournament-only organization has no club bar, so its list keeps the tournament bar. The organization's other
+ * tournament screens (settings, members, sponsors, ...) are NOT the list and keep the tournament bar, as today. The computer's
+ * sidebar is `isTournamentEventShell` and does not read this.
+ */
+export function isTournamentPhoneBarPath(pathname: string, base: string, { tournamentOnly }: { tournamentOnly: boolean }): boolean {
+  if (!isAtOrUnder(pathname.replace(/\/+$/, ''), `${base}/tournaments`)) return false;
+  return tournamentOnly || !isTournamentListPath(pathname, base);
+}
+
+/**
+ * ⚖ THE STRIP'S TWO PAGES (One app C1-C, G1 + asks 2 and 3, owner 2026-12-19): the "teams to review" strip's standing
+ * worklist action shows on the tournament Dashboard and Teams (`registrations`) only. Matched on the page part, never the org
+ * prefix (the org context can lag a cross-org navigation).
+ */
+export function isStripStandingPage(pathname: string): boolean {
+  return /\/admin\/tournaments\/(dashboard|registrations)\/?$/.test(pathname.split(/[?#]/)[0]);
+}
+
+/**
  * ⚖ THE EVENT'S SHELL (owner 2026-11-10, amending Part B's T1): the event heads the sidebar, the strip says "Events", and the
  * foot offers the Club door. It is on the event's own pages, AND on the Tournaments list in a CLUB that has an event to
  * show — the list is the tournament admin's, reached by the switcher's "All tournaments". A tournament-only organization keeps

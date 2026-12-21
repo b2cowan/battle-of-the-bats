@@ -104,7 +104,7 @@ export default async function CoachesPortalPage() {
     <div className={styles.page}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Your Coaches Portal</h1>
+          <h1 className={styles.title} data-bar-named="">Your Coaches Portal</h1>
           <p className={styles.sub}>
             Everything for the teams you coach — <strong>{user.email}</strong>.
           </p>

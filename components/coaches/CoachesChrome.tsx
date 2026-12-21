@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import CoachTopStrip from './CoachTopStrip';
 import CoachesSidebar from './CoachesSidebar';
 import CoachesBottomNav from './CoachesBottomNav';
+import FocusedPageBar from '@/components/shared/FocusedPageBar';
 import { CoachDeskTitleProvider } from './CoachDeskTitle';
 import { CoachPageHelpProvider, CoachStripHelpProvider } from './CoachPageHelpSlot';
 import { HubBandContext } from '@/components/shared/HubBandSlot';
@@ -28,10 +29,13 @@ import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
  * never got the same treatment, so its guide wore the full app chrome. This is
  * that parity, deliberately using the same shape and the same vocabulary.
  *
- * ⚠ The "new tab" above is a real invariant, not an assumption: both entry points
- * carry target="_blank" (HelpDrawer's "Open the full guide" and the account
- * menu's Help row). If either ever navigates in place, this surface becomes reachable
- * with no way out and needs one — that is the condition to re-check, not the tab.
+ * ⚖ ON A PHONE THE CONDITION BELOW CAME TRUE, AND HELP GOT ITS WAY OUT (One app C1-C, owner
+ * ruling P5 and ask 6, 2026-12-19). On a phone and in the store app the doors now open the
+ * guide IN PLACE (lib/help-door.ts), so at 900px and under it wears the portal's frame: a title
+ * bar reading "Help" with a back arrow to the page it was opened from (`FocusedPageBar`), and
+ * the portal's bottom bar. A computer keeps the focused page and the new tab, unchanged.
+ * (Was: "both entry points carry target=_blank. If either ever navigates in place, this
+ * surface becomes reachable with no way out and needs one — that is the condition to re-check.")
  *
  * ── AND THE THEME ─────────────────────────────────────────────────────────────
  * Focused help follows the account's Warm / Dark setting like every other screen
@@ -64,9 +68,10 @@ export default function CoachesChrome({
   }, [needsWallRequest, pathname]);
   const isHelp = pathname.includes('/coaches/help');
   // ⚖ The club bell's unread count, owned ONCE for the strip's bell and the phone bar (Lighter page loads 4a — as `AdminChrome`
-  // does): one read and one live channel where each asked its own. None on the help guide or a wall request (no consumer).
+  // does): one read and one live channel where each asked its own. None on a wall request (no consumer); the help guide has one
+  // since its phone frame carries the bottom bar and its More pill (One app C1-C, P5).
   const { currentOrg } = useOrg();
-  const notif = useNotificationUnread(!isHelp && !needsWallRequest ? orgBell(currentOrg?.id) : null);
+  const notif = useNotificationUnread(!needsWallRequest ? orgBell(currentOrg?.id) : null);
 
   // ⚖ THE BAND under the strip (navigation Phase 4b, R1, owner 2026-11-11). A room that has tabs holds the band's 45px open by
   // ADDRESS (`coachBandAt` — so the server's paint already has it and the tabs arrive into room already made); its tab bar
@@ -104,14 +109,16 @@ export default function CoachesChrome({
   if (needsWallRequest) return null;
 
   if (isHelp) {
-    // No chrome at all — not even a "back to your portal" bar. BOTH doors into the
-    // guide force a new tab (the drawer's "Open the full guide" and the account
-    // menu's Help row both carry target="_blank"), so the portal is still sitting in the
-    // tab the reader came from and a way back is furniture for a journey nobody took.
-    // Owner ruling 2026-08-14, after seeing the bar in place.
+    // ⚖ A computer: no chrome at all — the guide opens in its own tab, so the portal is still sitting in the tab the reader
+    // came from and a way back is furniture for a journey nobody took (owner ruling 2026-08-14, after seeing the bar in place).
+    // ⚖ A phone: the portal's frame (One app C1-C, P5 + ask 6, 2026-12-19) — the guide opens in place there, so it takes the
+    // title bar with the arrow back to where it was opened (or the portal's first page) and the portal's bottom bar. Both
+    // draw nothing above 900px, so the computer's page is the one the 08-14 ruling saw.
     return (
       <div className={styles.coachesShellFocused}>
-        <main className={styles.coachesMainFocused}>{children}</main>
+        <FocusedPageBar name="Help" fallback={{ href: `/${orgSlug}/coaches`, label: 'your Coaches Portal' }} />
+        <main className={`${styles.coachesMainFocused} ${styles.coachesMainFramed}`}>{children}</main>
+        <CoachesBottomNav notifUnread={notif.count} />
       </div>
     );
   }

@@ -28,7 +28,7 @@ import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import ck from './ClubKit.module.css';
 import styles from './ClubSetup.module.css';
 import LoadingState from '@/components/shared/LoadingState';
-import { STEP_COPY, handoutAsk, type SetupStepKey } from '@/lib/club-setup-words';
+import { CLUB_CHECKLIST_NAME, STEP_COPY, handoutAsk, type SetupStepKey } from '@/lib/club-setup-words';
 import { CLAIM_WORDS } from '@/lib/preview-claim';
 
 type Step = { key: SetupStepKey; done: boolean; href: string; detail: Record<string, unknown> };
@@ -96,7 +96,7 @@ function stepFact(step: Step): string | null {
 
 export default function ClubSetupKit() {
   const { currentOrg, userRole, loading } = useOrg();
-  usePageTitle('Set up your club');
+  usePageTitle(CLUB_CHECKLIST_NAME);
   const slug = currentOrg?.slug ?? '';
   const base = `/${slug}/admin`;
   const [state, setState] = useState<{ status: 'loading' | 'ready' | 'error'; data: Checklist | null }>({ status: 'loading', data: null });
@@ -138,7 +138,7 @@ export default function ClubSetupKit() {
 
   return (
     <div className={`${ck.page} ${styles.page}`}>
-      <AdminPageHeader eyebrow="Set up your club" title={`Get ${currentOrg.name} ready for the season`} />
+      <AdminPageHeader eyebrow={CLUB_CHECKLIST_NAME} title={`Get ${currentOrg.name} ready for the season`} />
 
       {status === 'error' ? (
         <div className={`${ck.notice} ${ck.noticeBad}`} role="alert">

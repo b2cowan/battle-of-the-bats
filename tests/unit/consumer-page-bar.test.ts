@@ -70,20 +70,25 @@ describe('C1-A — the level shows in the corner (P1, P2)', () => {
 
   const bar = readCode('components/consumer/ConsumerPageBar.tsx');
   const css = readSource('components/consumer/ConsumerPageBar.module.css');
+  // ⚖ Moved deliberately (One app C1-C, 2026-12-19): the recipe became ONE shared part, `components/shared/PageBar`, so Help
+  // inside a workspace, the free coach portal and the volunteer screens draw the same bar. The app's bar draws through it.
+  const shared = readCode('components/shared/PageBar.tsx');
+  const sharedCss = readSource('components/shared/PageBar.module.css');
   it('the arrow is a 44px target with an 18px glyph and the rule beside it (the coach bar\'s recipe)', () => {
-    assert.match(bar, /className=\{styles\.back\}[^>]*aria-label=\{`Back to [^>]*>\s*<ArrowLeft size=\{18\}/);
-    assert.match(bar, /className=\{styles\.backRule\}/);
-    const rule = cssRule(css, '.back,\n.action');
+    assert.match(bar, /<PageBar\b/);
+    assert.match(shared, /className=\{styles\.back\}[^>]*aria-label=\{`Back to [^>]*>\s*<ArrowLeft size=\{18\}/);
+    assert.match(shared, /className=\{styles\.backRule\}/);
+    const rule = cssRule(sharedCss, '.back,\n.action');
     assert.match(rule, /width:\s*var\(--tap-min, 44px\)/, 'the arrow and the page button are 44px wide');
     assert.match(rule, /height:\s*var\(--tap-min, 44px\)/, 'the arrow and the page button are 44px tall');
   });
   it('the first level wears the bare mark; a visitor keeps the name outside the app (ask 1)', () => {
-    assert.match(bar, /signedIn \? <BrandLockup bare \/> : <BrandLockup bare="in-app"/);
+    assert.match(bar, /lead=\{signedIn \? <BrandLockup bare \/> : <BrandLockup bare="in-app"/);
     const lockupCss = readSource('components/shared/BrandLockup.module.css');
     assert.match(lockupCss, /:global\(html\[data-app-shell\]\) \.lockup\[data-bare="in-app"\] \.name \{ display: none; \}/);
   });
   it('phone only: above 900px the bar is not drawn, and the shell\'s bar height follows the 53px floor at 900 and under', () => {
-    assert.match(css, /^\.bar \{ display: none; \}/m);
+    assert.match(css, /@media \(min-width: 901px\) \{\s*\.bar\[data-shared-page-bar\] \{ display: none; \}/);
     const shell = readSource('components/consumer/ConsumerShell.module.css');
     assert.match(shell, /\.shell\[data-page-bar\] \{ --consumer-top-h: calc\(53px \+ env/);
     assert.match(readCode('app/(consumer)/layout.tsx'), /className=\{styles\.shell\} data-consumer-shell data-page-bar>/);

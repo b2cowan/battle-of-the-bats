@@ -26,6 +26,7 @@ import { useParams } from 'next/navigation';
 import { AlertCircle, Info, MapPin, RefreshCw, Search, SlidersHorizontal, Trophy } from 'lucide-react';
 import { createClient } from '@/lib/supabase-browser';
 import { useScorekeeperFlip } from '@/components/volunteer/ScorekeeperFlip';
+import { usePublishDayOfEvent } from '@/components/volunteer/DayOfPageBar';
 import { DayOfFilterBar, DayOfFilterButton } from '@/components/volunteer/DayOfBottomBars';
 import SheetFrame from '@/components/coaches/SheetFrame';
 import { useDialogFloor } from '@/components/coaches/useDialogFloor';
@@ -258,6 +259,10 @@ export default function ScorekeeperPage() {
 
   // "The Flip" P3: publish the board's publicly-visible tournaments to the header pill.
   const setFlipTournaments = useScorekeeperFlip();
+  // One app C1-C (ruling A3): the shell's phone bar names the event under "Field scores" when this person scores exactly ONE
+  // (else it names the organization). Known only here, so it is published up to the header — null until the first read lands.
+  const [soleEventName, setSoleEventName] = useState<string | null>(null);
+  usePublishDayOfEvent(soleEventName);
 
   const loadGames = useCallback(async () => {
     setLoading(true);
@@ -278,6 +283,7 @@ export default function ScorekeeperPage() {
         setTournamentIds([]);
         setScorePolicies({});
         setFlipTournaments([]); // pill falls back to the org public site
+        setSoleEventName(null);
 
         if (response.status === 401) {
           // J8-002: a session that lapses mid-shift must offer a way back in, not a dead end.
@@ -316,6 +322,12 @@ export default function ScorekeeperPage() {
       setTournamentIds(Array.isArray(data.tournamentIds) ? data.tournamentIds : []);
       setScorePolicies(data.scorePolicyByTournamentId ?? {});
       setFlipTournaments(Array.isArray(data.publicTournaments) ? data.publicTournaments : []);
+      // The event's name: the public set's when it has it (it exists even on a day with no games), else a game's.
+      setSoleEventName(
+        Array.isArray(data.tournamentIds) && data.tournamentIds.length === 1
+          ? (data.publicTournaments?.[0]?.name ?? data.cards?.find(c => c.tournamentName)?.tournamentName ?? null)
+          : null,
+      );
       setEmptyState(isEmptyState(data.emptyState) ? data.emptyState : null);
     } catch (error) {
       setCards([]);
@@ -324,6 +336,7 @@ export default function ScorekeeperPage() {
       setTournamentIds([]);
       setScorePolicies({});
       setFlipTournaments([]);
+      setSoleEventName(null);
       setNotice({
         kind: 'danger',
         title: 'Unable to load assignments',
@@ -791,7 +804,8 @@ export default function ScorekeeperPage() {
       {/* The title band: "Field scores" at the 20px every page title takes, Refresh on its line. No
           eyebrow — the tab under the thumb and the title already name the job. */}
       <section className={styles.header}>
-        <h1 className={styles.title}>{SCOREKEEPER_WORDS.title}</h1>
+        {/* At phone width the shell's top bar carries this name (One app C1-C, ruling A3): `data-dayof-named` hides it there. */}
+        <h1 className={styles.title} data-dayof-named="">{SCOREKEEPER_WORDS.title}</h1>
         <button type="button" className={`btn btn-outline ${styles.iconButton}`} onClick={loadGames} aria-label="Refresh games">
           <RefreshCw size={18} aria-hidden />
         </button>

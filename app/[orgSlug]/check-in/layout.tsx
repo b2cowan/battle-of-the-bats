@@ -8,7 +8,8 @@ import { getOrganizationBySlug } from '@/lib/db';
 import { canGate as holdsGate, canScore as holdsScoring } from '@/lib/volunteer-jobs';
 import { hasPlanFeature } from '@/lib/plan-features';
 import { INVITE_REFUSALS } from '@/lib/invite-only-words';
-import { VOLUNTEER_DUTY, VOLUNTEER_HOP, VOLUNTEER_WALL } from '@/lib/volunteer-words';
+import { GATE_WORDS, VOLUNTEER_DUTY, VOLUNTEER_HOP, VOLUNTEER_WALL } from '@/lib/volunteer-words';
+import DayOfPageBar, { DayOfEventProvider } from '@/components/volunteer/DayOfPageBar';
 import VolunteerWall from '@/components/volunteer/VolunteerWall';
 import { suspendedOrgWall } from '@/components/billing/SubscriptionEndedWall';
 import InstallAppPrompt from '@/components/InstallAppPrompt';
@@ -96,9 +97,14 @@ export default async function CheckInVolunteerLayout({
     {/* The sign-in screen (GST/HST Stage 6 step 6.3) replaces the working shell for someone who still needs to agree to the
         Terms — Warm, as this portal is in every theme. The walls above are dead ends with a way out, and stay as they are. */}
     <TermsAcceptGate user={authCtx.user} fixedWarm>
+    <DayOfEventProvider>
     {/* Day-of volunteer shell — a RULED EXCEPTION to the nav grammar (top-nav audit §3):
        the wordmark is deliberately INERT text, not a door. Do not "unify" this header into a
        platform strip.
+       ⚖ One app C1-C, owner ruling A3 (2026-12-19) replaced the STACKED mark-over-organization header AT PHONE WIDTH with
+       the shared bar (page name, the event under it — `DayOfPageBar`) at the common 53px: the LOOK only. The mark is still
+       never a link, there is still no account door, workspace pill, back arrow or door to Today. Above 640px this header is
+       today's, exactly.
 
        ⚠ The ⇄ FLIP DOOR: this shell carries none, and the note that used to sit here claimed that
        was "considered and declined, 2026-08-01". It was not. The top-nav audit (D9, same day)
@@ -116,6 +122,8 @@ export default async function CheckInVolunteerLayout({
           <BrandLockup href={null} tone="warm" size={16} className={shell.wordmark} />
           <div className={shell.orgName}>{authCtx.org.name}</div>
         </div>
+        {/* At phone width the lockup above stands down for this: the page's name, and the event (else the organization) under it. */}
+        <DayOfPageBar name={GATE_WORDS.title} orgName={authCtx.org.name} />
         {/* On a phone both of these live in the tab bar instead — marked `deskOnly`, not deleted.
             Shared with the scorekeeper twin (DayOfShell.module.css). */}
         <div className={shell.doors}>
@@ -163,6 +171,7 @@ export default async function CheckInVolunteerLayout({
         orgName={authCtx.org.name}
       />
     </div>
+    </DayOfEventProvider>
     </TermsAcceptGate>
     </GuestKitRoot>
   );

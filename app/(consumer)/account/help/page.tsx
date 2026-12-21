@@ -41,7 +41,7 @@ export default async function AccountHelpPage() {
         </a>
         {isCoach && (
           <>
-            <Link href="/coaches/help" className={styles.row}>
+            <Link href="/coaches/help?back=%2Faccount%2Fhelp" className={styles.row}>
               <span className={styles.rowIcon}><HelpCircle size={19} aria-hidden /></span>
               <span className={styles.rowLabel}>Coaches Portal help</span>
               <ChevronRight size={18} className={styles.rowChevron} aria-hidden />

@@ -320,7 +320,8 @@ describe('the admin kit nav — one model, two navs', () => {
     // ⚰ The phone's "In <program>" row (`AdminKitProgramRow`) retired with Club Tier Stage 13i (A6): its pages are tabs now.
     for (const file of ['components/admin/kit/AdminKitRail.tsx', 'components/admin/kit/AdminKitBottomNav.tsx']) {
       const code = readCode(file);
-      assert.match(code, /useAdminKitNav\(\)/, `${file} must read the shared nav`);
+      // ⚖ Moved deliberately (One app C1-C, P5, 2026-12-19): the phone bar passes where a guide was opened from.
+      assert.match(code, /useAdminKitNav\((\{ helpBack: .* \})?\)/, `${file} must read the shared nav`);
       assert.doesNotMatch(code, /['"]\/rep-teams\/(allocations|documents|past)['"]/, `${file} hand-writes a program page`);
     }
   });

@@ -4,6 +4,12 @@
  *
  * These two shells are a ruled exception to the platform nav grammar (top-nav audit §3): single-purpose
  * gloved-hands tools, an inert wordmark, the doors in the tab bar on a phone and in the header above 640.
+ * ⚖ ONE APP C1-C, OWNER RULING A3 (2026-12-19) changed only the LOOK of that exception at phone width: the stacked
+ * mark-over-organization header is replaced there by the shared bar recipe (`components/shared/PageBar`, drawn by
+ * DayOfPageBar — the page's name, the event under it), at the common 53px, and the tab bar takes the common bar's 72px and
+ * highlight. What of the exception STILL BINDS: the mark is never a link, there is no account door and no workspace pill, no
+ * back arrow and no door to Today ("a gloved volunteer is never one mis-tap from the consumer app"), Score · Gate · Account
+ * stay, and a computer (above 640px) keeps today's header exactly.
  * This module is SHARED so the twins cannot drift. They already drifted once on colour (§D9): a volunteer
  * who does both jobs watched the whole screen change shade crossing between them.
  *
@@ -51,9 +57,13 @@
 
 @media (max-width: 640px) {
   .shell {
-    --dayof-tabbar-h: 62px;
+    /* The common bottom bar's 72px (One app C1-C, A3) — `--bottom-nav-height` composes from it above. */
+    --dayof-tabbar-h: 72px;
     /* 46px buckets (the tap floor) + the bar's padding (0.35rem × 2) + its top edge. */
     --dayof-filterbar-h: 58px;
+    /* The common top bar's 53px floor at phone width (the 36px bar row + 0.45rem × 2 + the hairline). Above 640 the header
+       keeps `globals.css`'s 52px. The header is the only reader of this token. */
+    --dayof-bar-h: 53px;
   }
 }
 
@@ -146,6 +156,30 @@
   .deskOnly {
     display: none;
   }
+}
+
+/* ── The header at phone width: the shared bar (One app C1-C, ruling A3, 2026-12-19) ────────────────
+   The page's name over a small line (the event, else the organization), at the 53px floor every top bar takes
+   (`--dayof-bar-h`, above): 0.45rem × 1rem around the 36px row. The stacked mark-over-organization is the
+   computer's face and stands down here; the flip pill (scorekeeper) stays as the bar's right-end action, overhanging
+   the padding 4px top and bottom like every bar's action so the bar keeps its height. The bar never changes under scroll. */
+.phoneBar { flex: 1 1 auto; }
+
+@media (min-width: 641px) {
+  .phoneBar[data-shared-page-bar] { display: none; }
+}
+
+@media (max-width: 640px) {
+  .header {
+    gap: 0.5rem;
+    padding: 0.45rem 1rem;
+  }
+  .identity { display: none; }
+  .doors { gap: 0; margin-block: -4px; }
+
+  /* The page's own title (and, at the gate, the event line under it) would repeat what the bar says: hidden here, kept above
+     640. The bar's name is the page's one <h1> at this width; the page's is the one above. */
+  .shell [data-dayof-named] { display: none; }
 }
 
 /* ── The filter sub-bar ──────────────────────────────────────────────────────────────────── */
@@ -273,47 +307,77 @@
     right: 0;
     bottom: 0;
     z-index: 46;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
     /* OPAQUE — the page's paper (F59; it was 92% with no blur). */
     background: var(--home-paper);
     border-top: 1px solid var(--home-line);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    /* The common bottom bar, measure for measure (`CoachesBottomNav.module.css`): 72px (`--dayof-tabbar-h`) plus the home
+       indicator, padded 0.4rem top and bottom, the tabs sharing the row. One app C1-C, ruling A3, 2026-12-19. */
+    min-height: calc(var(--dayof-tabbar-h) + env(safe-area-inset-bottom, 0px));
+    padding: 0.4rem 0 calc(0.4rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
-/* The coaches portal's bar: the quiet tier for a tab you are not on, olive for where you are. */
+/* The common bar's tab: the quiet tier for a tab you are not on; where you are is the icon's pill + a dot + the name in olive
+   (`CoachesBottomNav`'s `.tab.active .iconWrap` and `.activeDot`, in the warm tokens — these shells are always Warm). */
 .tab {
-  min-height: var(--dayof-tabbar-h);
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 0.25rem;
-  padding: 0.35rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0.25rem;
   border: 0;
-  border-top: 2px solid transparent;
-  margin-top: -1px;
   background: transparent;
   color: var(--text-tertiary);
   font-family: var(--font-sans, system-ui, sans-serif);
   font-size: var(--type-label);
   font-weight: 700;
   letter-spacing: 0.01em;
+  line-height: inherit; /* the Account tab is a <button>, whose line height the UA resets — as the common bar says */
   text-decoration: none;
   cursor: pointer;
+  transition: color 0.18s ease;
 }
+.tab:active { opacity: 0.65; }
 
 .tab[aria-current='page'],
 .tab[aria-expanded='true'] {
   color: var(--home-olive);
-  border-top-color: var(--home-olive);
-  background: var(--home-olive-soft);
 }
 
 .tab:focus-visible {
   outline: 2px solid var(--home-olive);
   outline-offset: -2px;
+}
+
+/* The icon's pill (46 × 30, fully rounded) — filled olive-soft on the tab you are on, with the dot at its foot. */
+.iconWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 30px;
+  border-radius: 999px;
+  transition: background 0.18s ease;
+}
+.tab[aria-current='page'] .iconWrap,
+.tab[aria-expanded='true'] .iconWrap {
+  background: var(--home-olive-soft);
+}
+.activeDot {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--home-olive);
 }
 
 /* ── The Account sheet's contents (the Sheet Frame's MENU — Stage 6 V4, A30) ──────────────────

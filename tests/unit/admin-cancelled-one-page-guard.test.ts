@@ -20,7 +20,10 @@ const adminCss = readFileSync('app/[orgSlug]/admin/admin.module.css', 'utf8');
 test('the cancelled shell draws no rail, no phone bar and no push banner', () => {
   assert.match(chrome, /const suspended = isCanceled;/);
   assert.match(chrome, /!isFocused && !suspended && <AdminKitRail \/>/);
-  assert.match(chrome, /!isFocused && !suspended && <AdminKitBottomNav/);
+  // ⚖ Moved deliberately (One app C1-C, P5 + ask 1, owner 2026-12-19): Help and the club's checklist are focused pages that
+  // now wear the bottom bar on a phone (`phoneFramed`); a cancelled account still draws none.
+  assert.match(chrome, /\(!isFocused \|\| phoneFramed\) && !suspended && <AdminKitBottomNav/);
+  assert.match(chrome, /\{phoneFramed && !suspended && currentOrg\?\.slug && \(/, 'nor the focused page\'s title bar');
   assert.doesNotMatch(chrome, /AdminKitProgramRow/);
   assert.match(chrome, /!suspended && <EnablePushBanner/);
 });

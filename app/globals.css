@@ -255,10 +255,13 @@
 
   /* Day-of volunteer shells (/{org}/scorekeeper + /{org}/check-in) — a RULED EXCEPTION to
      the grammar above, not an oversight. Those two screens are single-purpose gloved-hands
-     tools with no wordmark door, no account door and no workspace pill; their header is
-     taller than platform chrome because it stacks the FieldLogicHQ mark over the org name.
-     52px was already the height BOTH shells used — this token just stops it being two
-     hand-copied literals that agree by luck (top-nav audit §D9, 2026-08-01). */
+     tools with no wordmark door, no account door and no workspace pill; above 640px their
+     header is taller than platform chrome because it stacks the FieldLogicHQ mark over the
+     org name. 52px was already the height BOTH shells used — this token just stops it being
+     two hand-copied literals that agree by luck (top-nav audit §D9, 2026-08-01).
+     One app C1-C, owner ruling A3 (2026-12-19): at phone width the shells take the shared top
+     bar (page name, the event under it) at the common 53px — `DayOfShell.module.css` sets this
+     token to 53px at ≤640px. The exception's substance still binds: no door to the consumer app. */
   --dayof-bar-h:      52px;
 
   /* Desktop content column for the consumer app screens (Desktop Public UX Phase 1,

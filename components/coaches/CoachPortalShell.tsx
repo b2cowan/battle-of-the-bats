@@ -12,7 +12,10 @@ import {
   isCoachPortalShellPath,
 } from '@/lib/coaches-portal-routes';
 import { COACH_TEAM_TOOLS, coachTeamToolSub } from '@/lib/coach-team-tools';
-import { freeRecordId, freeSectionActive, pathNamesFreeTeam, resolveCurrentFreeTeam, resolveFreeBarTeam } from '@/lib/coach-free-nav';
+import FocusedPageBar from '@/components/shared/FocusedPageBar';
+import { TODAY_BACK, useArrowToToday } from '@/lib/from-today';
+import { freeCoachBarAt, freeRecordId, freeSectionActive, pathNamesFreeTeam, resolveCurrentFreeTeam, resolveFreeBarTeam } from '@/lib/coach-free-nav';
+import PageBar from '@/components/shared/PageBar';
 import { COACH_SETUP_SKIPPED_ATTR } from './useCoachNudgeDismiss';
 import { resolveFlip } from '@/lib/flip-twins';
 import FlipPill from '@/components/shared/FlipPill';
@@ -170,6 +173,10 @@ export default function CoachPortalShell({
   const [contextsLoading, setContextsLoading] = useState(true);
   const [switchOpen, setSwitchOpen] = useState(false);
   const switchBtnRef = useRef<HTMLButtonElement>(null);
+  // One app C1-C (ruling E1): the phone bar's own switch button — the computer's header and the phone's bar each carry one,
+  // and the CSS shows one of them; the menu below opens under whichever is showing.
+  const switchBtnPhoneRef = useRef<HTMLButtonElement>(null);
+  const switchWrapPhoneRef = useRef<HTMLDivElement>(null);
 
   const [lastPath, setLastPath] = useState(pathname);
   const closeSwitch = useCallback(() => setSwitchOpen(false), []);
@@ -196,7 +203,8 @@ export default function CoachPortalShell({
   // writes immediately (the catalog's "Turn on" navigates the coach, which triggers this).
   // The fetch is lightweight + `no-store`; gated on `showShell` so non-portal routes skip it.
   useEffect(() => {
-    if (!showShell || isHelp) return;
+    // Help reads the teams too since its phone frame carries the team bar (One app C1-C, P5).
+    if (!showShell) return;
     let cancelled = false;
     (async () => {
       try {
@@ -214,11 +222,11 @@ export default function CoachPortalShell({
     return () => {
       cancelled = true;
     };
-  }, [showShell, pathname, isHelp]);
+  }, [showShell, pathname]);
 
   // Chat — the left menu's row and the phone bar's tab, one answer (owner A1, 2026-10-13; P2, 2026-10-15):
   // only when the coach has a chat, or one is coming.
-  const chatDoorEnabled = showShell && !isHelp && signedIn;
+  const chatDoorEnabled = showShell && signedIn;
   const { show: showChat, unread: chatUnread, ready: chatDoorReady } = useChatDoor(chatDoorEnabled);
   // The phone bar holds its tabs until the team context is in AND the chat answer is (or its short wait is
   // over — useChatDoor caps it), so they arrive together rather than shifting when Chat lands.
@@ -231,19 +239,21 @@ export default function CoachPortalShell({
   const switchWrapRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!switchOpen) return;
-    const btn = switchBtnRef.current;
+    const btns = [switchBtnRef.current, switchBtnPhoneRef.current];
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeSwitch();
     };
     const onDown = (e: MouseEvent) => {
-      if (switchWrapRef.current && !switchWrapRef.current.contains(e.target as Node)) closeSwitch();
+      const inside = [switchWrapRef.current, switchWrapPhoneRef.current].some(w => w?.contains(e.target as Node));
+      if (!inside) closeSwitch();
     };
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('mousedown', onDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('mousedown', onDown);
-      btn?.focus();
+      // Focus goes home to the button that is showing (the other one is display:none).
+      btns.find(b => b && b.offsetParent !== null)?.focus();
     };
   }, [switchOpen, closeSwitch]);
 
@@ -267,6 +277,7 @@ export default function CoachPortalShell({
   }, [addressTeamId]);
   const rememberedTeamId = useSyncExternalStore(noSubscribe, readStoredTeamId, () => null);
   const barTeam = resolveFreeBarTeam(pathname, teamContexts, rememberedTeamId);
+  const toToday = useArrowToToday(pathname);
 
   // The strip: the name bubble and the team tile's list hang beside the rail.
   const railRef = useRef<HTMLElement>(null);
@@ -319,11 +330,6 @@ export default function CoachPortalShell({
 
   if (!showShell) return <>{children}</>;
 
-  // Focused full-page help guide: no header/rail/tabs — just the guide, padded so the
-  // shared HelpPageLayout gets the breathing room it relies on (mirrors admin focused help).
-  // The focused help page returns BEFORE the shell div that carries the warm marker —
-  // it needs its own {...coachWarmAttr} or it stays dark under a warm preference.
-  if (isHelp) return <main className={styles.helpFocused} {...coachWarmAttr}>{children}</main>;
 
   // ── Header composition (both states, per the approved mockups) ──
   //   Team-only:  eyebrow "Coaches Portal" · title = team name · meta = team chip + next event.
@@ -368,6 +374,65 @@ export default function CoachPortalShell({
 
   const showHeaderSkeleton = contextsLoading && !currentTeam;
 
+  // The multi-team switch menu — ONE element of JSX, drawn under the computer's title and under the phone bar's line; whichever
+  // header is hidden by CSS hides its copy too.
+  const switchMenu = switchOpen && multiTeam && currentTeam ? (
+    <div className={styles.switchMenu} role="menu" aria-label="Your teams">
+      <p className={styles.switchLabel}>Your teams</p>
+      {teamContexts.map(t => (
+        <button
+          key={t.id}
+          type="button"
+          role="menuitem"
+          className={`${styles.switchRow}${t.id === currentTeam.id ? ` ${styles.switchRowCurrent}` : ` ${styles.switchRowPad}`}`}
+          onClick={() => {
+            closeSwitch();
+            if (t.id !== currentTeam.id) router.push(coachTeamPath(t.id));
+          }}
+        >
+          {t.id === currentTeam.id && <Check size={16} aria-hidden />}
+          <span>{t.name}</span>
+        </button>
+      ))}
+      <p className={styles.switchFoot}>All your workspaces live on Today</p>
+    </div>
+  ) : null;
+
+  // ── The phone's bar (≤900px; One app C1-C, ruling E1, 2026-12-19) ──
+  // The paid portal's header: THE PAGE'S NAME in the bar, THE TEAM under it, an arrow one level down (the tournament record),
+  // the Flip at the right end. The words come from one map (`freeCoachBarAt`) — the pages' own headings fold away under the bar
+  // (`data-bar-named`), so no screen names itself twice. A computer keeps the header above exactly as it was (the "Coaches
+  // Portal" eyebrow, the title, the chip and next-event line live there only).
+  const recordTeam = regMatchId ? teamContexts.find(t => t.registrationIds.includes(regMatchId)) ?? null : null;
+  const phoneBarAt = freeCoachBarAt(pathname, recordTeam?.id ?? null);
+  const phoneName = currentReg?.tournamentName ?? phoneBarAt?.name ?? currentTeam?.name ?? 'Coaches Portal';
+  // A tournament's own name (typed by an organizer) wraps; a page's name is one short word.
+  const phoneNameWraps = Boolean(phoneBarAt?.record && currentReg?.tournamentName);
+  const recordDates = currentReg ? formatEventRange(currentReg.startDate, currentReg.endDate, false) : null;
+  const canSwitchOnPhone = Boolean(currentTeam && multiTeam && !currentReg);
+  const phoneLine = canSwitchOnPhone && currentTeam ? (
+    // ONE 44px target over the name and the line (the paid bar's R4): the button's box reaches up over the name and 4px below
+    // the line, so the bar keeps its height. The name stays outside the button.
+    <button
+      ref={switchBtnPhoneRef}
+      type="button"
+      className={styles.barSwitch}
+      onClick={() => setSwitchOpen(o => !o)}
+      aria-haspopup="menu"
+      aria-expanded={switchOpen}
+      aria-label={`Switch team — current team ${currentTeam.name}`}
+    >
+      <span className={styles.barSwitchText}>{currentTeam.name}</span>
+      <ChevronDown size={14} aria-hidden />
+    </button>
+  ) : currentTeam
+    // dot-join-ok: the bar's quiet small line, two items at most (the team, then the record's dates)
+    ? [currentTeam.name, recordDates].filter(Boolean).join(' · ')
+    : null;
+
+  // The Flip to the record's public page: header-right on a computer, the phone bar's action on a phone.
+  const flipPill = flipCtx ? <FlipPill resolution={resolveFlip({ direction: 'to-public', hat: 'coach', ctx: flipCtx })} /> : null;
+
   const header = (
     <header
       ref={mheadRef}
@@ -396,36 +461,30 @@ export default function CoachPortalShell({
               </div>
             )}
             {/* Multi-team switcher menu — anchored under the title (the name IS the trigger). */}
-            {switchOpen && multiTeam && currentTeam && (
-              <div className={styles.switchMenu} role="menu" aria-label="Your teams">
-                <p className={styles.switchLabel}>Your teams</p>
-                {teamContexts.map(t => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="menuitem"
-                    className={`${styles.switchRow}${t.id === currentTeam.id ? ` ${styles.switchRowCurrent}` : ` ${styles.switchRowPad}`}`}
-                    onClick={() => {
-                      closeSwitch();
-                      if (t.id !== currentTeam.id) router.push(coachTeamPath(t.id));
-                    }}
-                  >
-                    {t.id === currentTeam.id && <Check size={16} aria-hidden />}
-                    <span>{t.name}</span>
-                  </button>
-                ))}
-                <p className={styles.switchFoot}>All your workspaces live on Today</p>
-              </div>
-            )}
+            {switchMenu}
           </div>
         )}
         {/* The Flip stays header-right at every width (owner-ratified 2026-07-25) — event
             context only; a basic team has no public page outside a tournament. */}
-        {flipCtx && (
-          <div className={styles.mhFlip}>
-            <FlipPill resolution={resolveFlip({ direction: 'to-public', hat: 'coach', ctx: flipCtx })} />
-          </div>
-        )}
+        {flipPill && <div className={styles.mhFlip}>{flipPill}</div>}
+      </div>
+
+      {/* THE PHONE'S BAR (≤900px only — the computer's header above hides there, this hides above): the shared recipe
+          (`components/shared/PageBar`) in this portal's tokens. The Flip is its right-end action on a public record. */}
+      <div className={`${styles.phoneBar}${canSwitchOnPhone ? ` ${styles.switchWrap}` : ''}`} ref={switchWrapPhoneRef}>
+        <PageBar
+          marker="data-free-coach-page-bar"
+          name={phoneName}
+          nameAs="h1"
+          nameWraps={phoneNameWraps}
+          line={phoneLine}
+          lineOpen={canSwitchOnPhone}
+          // ⚖ Arrived from Today: the landing screen's arrow back there (One app C1-C, A2 + ask 4; lib/from-today.ts). One level
+          // down the record's own way back wins.
+          back={phoneBarAt?.back ?? (toToday ? TODAY_BACK : null)}
+          action={flipPill ? <div className={styles.barFlip}>{flipPill}</div> : null}
+        />
+        {switchMenu}
       </div>
 
       {/* The phone's section-tab row RETIRED with the team bar (owner, 2026-10-15): the bar carries
@@ -461,6 +520,22 @@ export default function CoachPortalShell({
       />
     )
     : <CoachFreeBottomNav team={barReady ? barTeam : null} showChat={showChat} chatUnread={chatUnread} />;
+
+  // Focused full-page help guide: no header/rail/tabs — just the guide, padded so the shared HelpPageLayout gets the
+  // breathing room it relies on (mirrors admin focused help). It carries its own {...coachWarmAttr} (it is not inside the shell
+  // div that carries the warm marker) or it stays dark under a warm preference.
+  // ⚖ On a phone it wears the portal's frame (One app C1-C, P5 + ask 6, 2026-12-19): the guide opens in place there, so it
+  // takes the title bar with the arrow back to where it was opened (or the portal's front page) and the portal's bottom bar.
+  // Both draw nothing above 900px: a computer keeps the focused guide of the 2026-08-14 ruling.
+  if (isHelp) {
+    return (
+      <div {...coachWarmAttr}>
+        <FocusedPageBar name="Help" fallback={{ href: COACHES_HOME_PATH, label: 'your Coaches Portal' }} within={['/coaches', '/account']} />
+        <main className={styles.helpFocused}>{children}</main>
+        {phoneBar}
+      </div>
+    );
+  }
 
   return (
     // {...coachWarmAttr} adds the [data-coach-warm-enabled] marker (always, post-release); the

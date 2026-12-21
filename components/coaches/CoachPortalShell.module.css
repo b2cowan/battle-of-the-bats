@@ -65,6 +65,8 @@
 @media (max-width: 900px) {
   .helpFocused {
     padding: 1rem;
+    /* It wears the bottom bar on a phone (One app C1-C, P5): its end clears the bar. */
+    padding-bottom: calc(var(--bottom-nav-height, 72px) + env(safe-area-inset-bottom, 0px) + 1rem);
   }
 }
 
@@ -589,4 +591,78 @@
   .content {
     padding-left: var(--coach-rail-w);
   }
+}
+
+/* ── THE PHONE'S BAR (≤900px; One app C1-C, owner ruling E1, 2026-12-19) ─────────────────────────────────────────────────────
+   "The free coach portal takes the paid portal's header: the name in the bar, the team under it." The header's phone face is the
+   shared recipe (`components/shared/PageBar`) in this portal's tokens — the PAID bar's (`.teamHeader`, coaches.module.css) measure
+   for measure: sticky, opaque `--pitch-black` + `--card-bg` ground, one hairline under it, 0.45rem 1rem of padding, a 53px floor,
+   the page's name over the team's small line, a 44px arrow one level down (the tournament record), the Flip at the right end.
+   ⚠ THE BAR NEVER CHANGES SHAPE UNDER SCROLL (the standing bar rule). The "Coaches Portal" eyebrow, the title with its chip and
+   the next-event line are the COMPUTER's header (`.mhTop`) and are hidden here; a computer keeps them exactly. The 2+ team
+   switcher is the small line itself, one 44px button (`.barSwitch`), opening the same menu. */
+.phoneBar { display: none; }
+
+@media (max-width: 900px) {
+  .mhTop { display: none; }
+  .mhead {
+    min-height: 53px;
+    background-color: var(--pitch-black);
+    background-image: linear-gradient(var(--card-bg), var(--card-bg));
+    border-bottom-color: var(--home-line, rgba(255, 255, 255, 0.08));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* The warm gate's frosted paper (line ~104) outweighs `.mhead`; the same selector, later, takes the paid bar's ground back. */
+  :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .mhead {
+    background-color: var(--pitch-black);
+    background-image: linear-gradient(var(--card-bg), var(--card-bg));
+  }
+  .phoneBar {
+    --page-bar-ink: var(--text-primary);
+    --page-bar-dim: var(--text-secondary);
+    --page-bar-faint: var(--text-tertiary);
+    --page-bar-rule: var(--home-line-strong, rgba(255, 255, 255, 0.14));
+    --page-bar-soft: var(--home-olive-soft);
+    --page-bar-focus: var(--home-olive, var(--primary-light));
+    display: flex;
+    align-items: center;
+    padding: 0.45rem 1rem;
+    min-height: 52px; /* + the hairline = the paid bar's 53px floor */
+    box-sizing: border-box;
+  }
+  /* The Flip: icon-only and 44px at this width (FlipPill's own rule), overhanging the row so the bar keeps its height. */
+  .barFlip { flex: none; display: grid; margin: -4px -0.75rem -4px 0; }
+  /* The pages' own headings fold under the bar so no screen names itself twice (`data-bar-named`; globals.css holds the same
+     rule for the consumer shell). The record's own "← Tournaments" link goes the same way — the arrow is the way back. */
+  .shell [data-bar-named] { display: none !important; }
+
+  /* The team switch: the small line AS a 44px button — its box reaches up over the name (a top padding the size of the name's
+     line, given back by a negative margin) and 4px below the line (the paid bar's `.teamHeaderSwitch`), so one line of name
+     and one of team keep the bar's 53px and a tap on either opens Your teams. */
+  .barSwitch {
+    position: relative;
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    width: 100%;
+    margin: -1.65rem 0 -4px;
+    padding: 1.65rem 0 4px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .barSwitch svg { flex: none; color: var(--text-tertiary); }
+  .barSwitchText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barSwitch:focus-visible { outline: 2px solid var(--home-olive, var(--primary-light)); outline-offset: 2px; }
+  .barSwitch:active { background: color-mix(in srgb, var(--home-olive, var(--primary-light)) 10%, transparent); }
+  @media (hover: hover) {
+    .barSwitch:hover svg { color: var(--text-primary); }
+  }
+  .phoneBar .switchMenu { left: 1rem; top: calc(100% - 0.15rem); }
 }

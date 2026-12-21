@@ -1,0 +1,104 @@
+/**
+ * PageBar — the one top bar recipe at phone width (One app Track C, A1, 2026-12-19). See PageBar.tsx.
+ *
+ * ⚖ THE COACH PORTAL'S BAR, MEASURE FOR MEASURE (`app/[orgSlug]/coaches/coaches.module.css`, navigation Phase 5): the page's
+ * name at the heading step, 700, over the 11px data-face small line; one level down a 44px arrow overhanging the row 4px top
+ * and bottom, with the hairline beside it. The row is 36px; the host's padding makes the 53px floor.
+ * ⚠ THE BAR NEVER CHANGES SHAPE UNDER SCROLL (desktop 2026-08-19, phone 2026-09-21): no collapse, no shrink.
+ *
+ * Colours are the host's, through five properties (defaults: the warm bar's `--home-*`, which Dark repaints):
+ *   --page-bar-ink    the name, and a control under the thumb
+ *   --page-bar-dim    the arrow and the page's button at rest
+ *   --page-bar-faint  the small line
+ *   --page-bar-rule   the hairline beside the arrow
+ *   --page-bar-soft   a control's pressed and hovered ground
+ *   --page-bar-focus  the focus ring
+ */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+}
+
+/* First level: the mark (or nothing) where the arrow would be, so the corner shows the level (P1). Never a link here. */
+.lead {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.15rem;
+}
+
+/* One level down: the arrow alone (`.teamBarBack`). The page's own button at the right end is the same square, overhanging
+   the other side, so the bar keeps its height. */
+.back,
+.action {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap-min, 44px);
+  height: var(--tap-min, 44px);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--page-bar-dim, var(--home-dim));
+  text-decoration: none;
+  cursor: pointer;
+}
+.back { margin: -4px 0 -4px -0.75rem; }
+.action { margin: -4px -0.75rem -4px 0; }
+@media (hover: hover) {
+  .back:hover, .action:hover { color: var(--page-bar-ink, var(--home-ink)); background: var(--page-bar-soft, var(--home-olive-soft)); }
+}
+.back:active, .back:focus-visible, .action:active, .action:focus-visible {
+  color: var(--page-bar-ink, var(--home-ink));
+  background: var(--page-bar-soft, var(--home-olive-soft));
+}
+.back:focus-visible, .action:focus-visible { outline: 2px solid var(--page-bar-focus, var(--home-olive)); outline-offset: -2px; }
+/* The hairline that says "chrome, not the title" (`.teamBarBackRule`). */
+.backRule { flex: none; width: 1px; align-self: stretch; margin-block: 2px; background: var(--page-bar-rule, var(--home-line-strong)); }
+
+.identity { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+
+/* The page's name (`.teamBarName`): a short page word, one line. A record's name never sits here — it stays the page's own
+   heading, where it wraps. */
+.name {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--page-bar-ink, var(--home-ink));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ⚖ A RECORD'S NAME WRAPS, NEVER CUT (the paid bar's rule, `.teamBarSlot > .teamBarName`; One app C1-C, free coach record): the
+   bar grows a line instead. Only a record opts in (`nameWraps`); a page's name is a short word and keeps its one line. */
+.nameWraps { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+
+/* The small line (`.teamBarLine`): the data face at the label step — where you are. */
+.line {
+  margin-top: 0.12rem;
+  min-width: 0;
+  font-family: var(--font-data); /* type-ok: eyebrow */
+  font-size: var(--type-label);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--page-bar-faint, var(--home-dim));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The line holds a 44px button (a team switch, `lineOpen`) whose box reaches up over the name: it must not clip it. The button
+   does its own ellipsis. After `.line`, so it wins at equal weight. */
+.lineOpen { overflow: visible; text-overflow: clip; }

@@ -9,7 +9,8 @@ import { getOrganizationBySlug } from '@/lib/db';
 import { canGate as holdsGate, canScore as holdsScoring } from '@/lib/volunteer-jobs';
 import { volunteerShut } from '@/lib/invite-only-event';
 import { INVITE_REFUSALS } from '@/lib/invite-only-words';
-import { VOLUNTEER_DUTY, VOLUNTEER_HOP, VOLUNTEER_WALL } from '@/lib/volunteer-words';
+import { SCOREKEEPER_WORDS, VOLUNTEER_DUTY, VOLUNTEER_HOP, VOLUNTEER_WALL } from '@/lib/volunteer-words';
+import DayOfPageBar, { DayOfEventProvider } from '@/components/volunteer/DayOfPageBar';
 import VolunteerWall from '@/components/volunteer/VolunteerWall';
 import { suspendedOrgWall } from '@/components/billing/SubscriptionEndedWall';
 import InstallAppPrompt from '@/components/InstallAppPrompt';
@@ -107,10 +108,15 @@ export default async function ScorekeeperLayout({
     {/* "The Flip" P3: the provider bridges the page's score fetch (which knows the day's
         tournaments) to the header pill — see components/volunteer/ScorekeeperFlip.tsx. */}
     <ScorekeeperFlipProvider>
+    <DayOfEventProvider>
     {/* Day-of volunteer shell — a RULED EXCEPTION to the nav grammar (top-nav audit §3):
         the wordmark here is deliberately INERT text, not a door. A gloved volunteer mid-game
-        should not be one mis-tap from the consumer app.
-        Do not "unify" this header into a platform strip.
+        should not be one mis-tap from the consumer app. Do not "unify" this header into a platform strip.
+        ⚖ One app C1-C, owner ruling A3 (2026-12-19) replaced the STACKED mark-over-organization header AT PHONE WIDTH
+        with the shared bar (page name, the event under it — `DayOfPageBar`), at the common 53px. It changed the LOOK only:
+        the mark is still never a link (and is not drawn on the phone bar at all), there is still no account door, no
+        workspace pill, no back arrow and no door to Today — so a gloved volunteer is still never one mis-tap from the
+        consumer app. Above 640px the header below is today's, exactly.
         `shell` declares the bottom-furniture budget every consumer below composes from — see
         DayOfShell.module.css before adding anything that reaches the bottom of this screen. */}
     <div className={shell.shell} style={{ minHeight: '100vh' }}>
@@ -120,6 +126,8 @@ export default async function ScorekeeperLayout({
           <BrandLockup href={null} tone="warm" size={16} className={shell.wordmark} />
           <div className={shell.orgName}>{authCtx.org.name}</div>
         </div>
+        {/* At phone width the bar above stands down for this one: the page's name, and the event (else the organization) under it. */}
+        <DayOfPageBar name={SCOREKEEPER_WORDS.title} orgName={authCtx.org.name} />
         {/* On a phone the gate hop and Sign out live in the tab bar instead — they are marked
             `deskOnly`, not deleted. Above 640px there is no tab bar and this row has the room. */}
         <div className={shell.doors}>
@@ -173,6 +181,7 @@ export default async function ScorekeeperLayout({
         orgName={authCtx.org.name}
       />
     </div>
+    </DayOfEventProvider>
     </ScorekeeperFlipProvider>
     </TermsAcceptGate>
     </GuestKitRoot>

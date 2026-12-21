@@ -10,6 +10,7 @@ import { formatTime } from '@/lib/utils';
 import { attendanceLine } from '@/lib/my-schedule-view';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
 import { fireConsumerEvent } from '@/lib/consumer-events-client';
+import { clearTripFromToday, markTripFromTodayOnClick } from '@/lib/from-today';
 import PendingInvitationsCard from '@/components/home/PendingInvitationsCard';
 import {
   useHideWorkspace, PastFollows, HiddenWorkspaces, HideRow, LapsedCard, WorkspaceCard, WaitingWorkspaceCard, FollowCard, OrgCard,
@@ -62,6 +63,9 @@ export default function TodayClient() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+  // ⚖ The way back to Today (One app C1-C, A2 + ask 4, 2026-12-19): Today showing ends any earlier trip; a tap on a workspace
+  // door below marks a new one (`onClickCapture` on the screen), which the workspace's bar claims for the screen it lands on.
+  useEffect(() => { clearTripFromToday(); }, []);
 
   // Today re-reads after a Hide / Show, so what shows is what the server says.
   const { busyOrg, hideError, setWorkspaceHidden } = useHideWorkspace(load);
@@ -86,7 +90,7 @@ export default function TodayClient() {
   const [lead, ...rest] = next;
 
   return (
-    <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr}>
+    <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr} onClickCapture={markTripFromTodayOnClick}>
       <div className={styles.page}>
         {/* At phone width the app's top bar carries the name, the date and the search (One app C1-A). */}
         <div className={styles.titleRow} data-bar-named="">

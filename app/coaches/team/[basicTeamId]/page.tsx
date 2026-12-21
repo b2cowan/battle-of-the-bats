@@ -182,7 +182,7 @@ export default async function CoachTeamHomePage({ params }: RouteParams) {
           retired — stated once, by the chrome). This slim head keeps the page h1 + "?" help —
           ONE row at every width (A3 QA: the stacked mobile "?" row read as wasted space). */}
       <div className={`${shared.sectionHeader} ${styles.headRow}`}>
-        <h1 className={shared.sectionTitle}>Overview</h1>
+        <h1 className={shared.sectionTitle} data-bar-named="">Overview</h1>
         <div className={styles.sectionHeadEnd}>
           <span className={styles.sectionHelp}>
             <HelpButton

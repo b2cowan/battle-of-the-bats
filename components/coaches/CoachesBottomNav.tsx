@@ -165,7 +165,9 @@ export default function CoachesBottomNav({ notifUnread }: {
   // every arrow in the portal goes UP to a page it names, and this page has none above it.
   const isOnNotifications = pathname === `${base}/notifications`;
   const isOnBilling = pathname === `${base}/billing`;
-  const isOnTeamMore = isOnNotifications || isOnBilling || (teamBase
+  // The guide lights More too (One app C1-C, P5, 2026-12-19): its phone door is the sheet's Help row, and it now wears this bar.
+  const isOnHelp = pathname === `${base}/help`;
+  const isOnTeamMore = isOnNotifications || isOnBilling || isOnHelp || (teamBase
     ? MORE_ONLY_KEYS.some(key => pathname.startsWith(`${teamBase}${key}`))
     : false);
 

@@ -24,7 +24,7 @@ export default async function CoachesTeamWorkspacesPage() {
     <div className={styles.page}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Team workspaces</h1>
+          <h1 className={styles.title} data-bar-named="">Team workspaces</h1>
           <p className={styles.sub}>
             Year-round team workspaces linked to <strong>{user.email}</strong>.
           </p>

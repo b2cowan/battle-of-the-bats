@@ -30,7 +30,7 @@ export default function TeamSectionShell({
     <div className={`${shared.page} ${styles.pageWide}`}>
       <section className={shared.section}>
         <div className={shared.sectionHeader}>
-          <h1 className={shared.sectionTitle}>{title}</h1>
+          <h1 className={shared.sectionTitle} data-bar-named="">{title}</h1>
           <div className={styles.sectionHeadEnd}>
             {meta}
             {help && <span className={styles.sectionHelp}><HelpButton help={help} label={title} iconOnly /></span>}

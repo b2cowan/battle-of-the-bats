@@ -1,6 +1,9 @@
 import {
+  COACHES_HELP_PATH,
+  COACHES_HOME_PATH,
   COACHES_NOTIFICATIONS_PATH,
   COACHES_TEAM_PATH,
+  COACHES_TEAMS_PATH,
   COACHES_TOURNAMENTS_PATH,
 } from './coaches-portal-routes';
 import { COACH_TEAM_TOOLS, coachTeamToolSub } from './coach-team-tools';
@@ -63,7 +66,8 @@ export function resolveFreeBarTeam<T extends FreeNavTeam>(
 ): T | null {
   const team = resolveCurrentFreeTeam(pathname, teams);
   if (team) return team;
-  if (pathname !== COACHES_NOTIFICATIONS_PATH) return null;
+  // Help wears the team bar too (One app C1-C, P5, 2026-12-19): on a phone it opens in place, in this portal's frame.
+  if (pathname !== COACHES_NOTIFICATIONS_PATH && pathname !== COACHES_HELP_PATH) return null;
   return teams.find(t => t.id === rememberedTeamId) ?? teams[0] ?? null;
 }
 
@@ -87,6 +91,59 @@ export function freeSectionActive(pathname: string, team: FreeNavTeam, sub: stri
   return pathname.startsWith(`${base}${sub}`);
 }
 
+/**
+ * THE FREE PORTAL'S PHONE BAR NAMES THE PAGE (One app C1-C, owner ruling E1, 2026-12-19: "the free coach portal takes the paid
+ * portal's header — the name in the bar, the team under it"). ONE map from the address to the page's name, in the pages' own words
+ * (the headings the bar replaces at phone width — `data-bar-named`), so the bar and the page can never name two things. One level
+ * down — only the tournament record — it also names the page's way back: the team's Tournaments list (the account-wide list for a
+ * coach whose entry has no free team of its own). Back is an arrow only; `label` is its spoken name.
+ *
+ * `record` marks the one page whose name is a typed name (a tournament's): the shell swaps the stand-in `name` for it, and the
+ * bar lets it wrap. Null = an address this map does not know (the shell then falls back to the team's name). The Help guide is
+ * not here: it draws its own focused page.
+ *
+ * `recordTeamId` is the free team whose entries include this record (the shell finds it from the team context); null sends the
+ * arrow to the account-wide list, as the record page's own old "← Tournaments" did (app/coaches/tournaments/[teamId]/page.tsx).
+ */
+export type FreeCoachBar = {
+  name: string;
+  back: { href: string; label: string } | null;
+  record: boolean;
+};
+
+const FREE_SECTION_NAMES: Record<string, string> = {
+  '': 'Overview',
+  tournaments: 'Tournaments',
+  chat: 'Chat',
+  explore: 'Explore',
+  ...Object.fromEntries(COACH_TEAM_TOOLS.map(t => [t.key, t.label])),
+};
+
+export function freeCoachBarAt(pathname: string, recordTeamId: string | null = null): FreeCoachBar | null {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  if (path === COACHES_HOME_PATH) return { name: 'Your Coaches Portal', back: null, record: false };
+  if (path === COACHES_TEAMS_PATH) return { name: 'Team workspaces', back: null, record: false };
+  if (path === COACHES_NOTIFICATIONS_PATH) return { name: 'Notifications', back: null, record: false };
+  if (path === COACHES_TOURNAMENTS_PATH) return { name: 'Tournaments', back: null, record: false };
+  const recordId = path.match(RECORD_RE)?.[1];
+  if (recordId && path === `${COACHES_TOURNAMENTS_PATH}/${recordId}`) {
+    return {
+      name: 'Tournament',
+      back: {
+        href: recordTeamId ? `${COACHES_TEAM_PATH}/${recordTeamId}/tournaments` : COACHES_TOURNAMENTS_PATH,
+        label: 'Tournaments',
+      },
+      record: true,
+    };
+  }
+  const section = path.match(/^\/coaches\/team\/[^/]+(?:\/([^/]+))?$/);
+  if (section) {
+    const key = section[1] ?? '';
+    if (Object.hasOwn(FREE_SECTION_NAMES, key)) return { name: FREE_SECTION_NAMES[key], back: null, record: false };
+  }
+  return null;
+}
+
 /** The team's turned-on tools, in the tools' own order (Roster · Schedule · Fees · Announcements). */
 export function freeTeamTools(team: FreeNavTeam) {
   return COACH_TEAM_TOOLS.filter(t => team.activatedFeatures.includes(t.key));
@@ -95,6 +152,8 @@ export function freeTeamTools(team: FreeNavTeam) {
 /** More is lit on every page it leads to: Notifications, a turned-on tool, and Explore. */
 export function freeMoreActive(pathname: string, team: FreeNavTeam): boolean {
   if (pathname === COACHES_NOTIFICATIONS_PATH) return true;
+  // Help's phone door is the sheet's Help row (One app C1-C, P5).
+  if (pathname === COACHES_HELP_PATH) return true;
   if (freeSectionActive(pathname, team, '/explore')) return true;
   return freeTeamTools(team).some(t => freeSectionActive(pathname, team, coachTeamToolSub(t.key)));
 }

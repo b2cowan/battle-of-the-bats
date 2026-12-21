@@ -15,6 +15,7 @@ import { useCoachBarSlotRef, useCoachDeskTitle } from '@/components/coaches/Coac
 import CoachTeamSwitchSheet from '@/components/coaches/CoachTeamSwitchSheet';
 import { useIsPhoneNav } from '@/lib/hooks/useIsPhoneNav';
 import { useHubBandSlot } from '@/components/shared/HubBandSlot';
+import { TODAY_BACK, useArrowToToday } from '@/lib/from-today';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
 /**
@@ -92,6 +93,9 @@ function CoachTeamHeaderInner({
   const pathname = usePathname() ?? '';
   const onOverview = /\/coaches\/teams\/[^/]+\/?$/.test(pathname);
   const onChat = /\/coaches\/teams\/[^/]+\/chat(?:\/|$)/.test(pathname);
+  // ⚖ Arrived from Today: the screen you landed on carries an arrow back there (One app C1-C, A2 + ask 4, 2026-12-19;
+  // lib/from-today.ts). One level down the page's own arrow wins — that screen was not the landing.
+  const toToday = useArrowToToday(pathname);
   // The switcher: offered only when there is somewhere to switch TO. `useIsPhoneNav` defaults to true so the server renders
   // the button; the whole bar is display:none above 900, so a computer's swap to plain text moves nothing. The sheet frame
   // answers the sheet's keys (a tap outside, its dim, Escape, the phone's Back), and focus goes home to the line. The sheet
@@ -174,6 +178,7 @@ function CoachTeamHeaderInner({
   // The name: the page's (an <h1>), the way back's (one level down), or — on an address no row lights, which today is only
   // a redirect on its way — the team's own name, with the line then starting at the club.
   const back = desk?.kind === 'back' ? desk : null;
+  const arrow = back ?? (toToday ? TODAY_BACK : null);
   const named = desk?.kind === 'name' ? desk.name : null;
   // ⚖ ONE LEVEL DOWN THE NAME IS THE RECORD'S (owner, 2026-11-12: the arrow is the only back; the bar always names the place you are
   // in): an empty slot the page's header portals its title into (`CoachBarName`), and — until a page fills it — the KIND of place
@@ -232,9 +237,9 @@ function CoachTeamHeaderInner({
       className={`${styles.teamHeader}${onChat ? ` ${styles.teamHeaderPhoneChat}` : ''}`}
     >
       <div className={styles.teamHeaderRow}>
-        {back && (
+        {arrow && (
           <>
-            <Link href={back.href} className={styles.teamBarBack} aria-label={`Back to ${back.label}`}>
+            <Link href={arrow.href} className={styles.teamBarBack} aria-label={`Back to ${arrow.label}`}>
               <ArrowLeft size={18} aria-hidden />
             </Link>
             <span className={styles.teamBarBackRule} aria-hidden />

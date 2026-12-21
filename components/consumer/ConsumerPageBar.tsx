@@ -7,9 +7,8 @@
  *
  *   - FIRST LEVEL (P1): the bare olive mark at the left, then the page's name. A signed-out visitor in a phone browser keeps
  *     the name beside the mark (`bare="in-app"`, ask 1); inside the store app everyone sees the bare mark.
- *   - ONE LEVEL DOWN (P2): a 44px back arrow (18px glyph) and the rule beside it, then the page's name — the coach portal's
- *     bar, measure for measure (`app/[orgSlug]/coaches/coaches.module.css` `.teamBarBack`, `.teamBarBackRule`,
- *     `.teamBarName`, `.teamBarLine`, the 53px floor).
+ *   - ONE LEVEL DOWN (P2): a 44px back arrow (18px glyph) and the rule beside it, then the page's name — the shared recipe,
+ *     `components/shared/PageBar` (C1-C made it one part; it is the coach portal's bar, measure for measure).
  *   - THE SMALL LINE: Today's date only (a real fact; any other page gets one only on the owner's word).
  *   - THE PAGE'S OWN BUTTON at the right end: Today's search, Inbox's alert settings — moved up out of their heading rows.
  *   - The page's own heading, its "← Home" and the account pages' "Back to your …" carry `data-bar-named` and fold away at
@@ -21,10 +20,10 @@
  */
 
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, Search, Settings } from 'lucide-react';
+import { Search, Settings } from 'lucide-react';
 import BrandLockup from '@/components/shared/BrandLockup';
+import PageBar, { PageBarAction } from '@/components/shared/PageBar';
 import { useBarParent } from './ConsumerBarParent';
 import { BAR_ACTIONS, consumerBarBack, todayDateLabel, type BarAction, type ConsumerBar } from '@/lib/consumer-page-bar';
 import styles from './ConsumerPageBar.module.css';
@@ -37,36 +36,26 @@ function BarBody({ bar, pathname, signedIn, rawBack }: Props & { rawBack: string
   // A page that knows its own way back better than its address (ConsumerBarParent) moves the arrow; a recorded ?back= still wins.
   const pageParent = useBarParent(pathname);
   const back = consumerBarBack(pageParent ? { ...bar, parent: pageParent } : bar, rawBack, pathname, signedIn);
-  // The page's name is the screen's <h1> wherever the page's own heading folded away; where the page keeps its heading (a
-  // record's name, a sign-in card) the bar's name is plain text, so a phone never reads two headings.
-  const Name = bar.heading === 'page' ? 'span' : 'h1';
   const action = bar.action ? BAR_ACTIONS[bar.action] : null;
   const ActionIcon = bar.action ? ACTION_ICON[bar.action] : null;
   return (
-    <div className={styles.bar} data-consumer-page-bar="">
-      {back ? (
-        <>
-          <Link href={back.href} className={styles.back} aria-label={`Back to ${back.label}`}>
-            <ArrowLeft size={18} aria-hidden />
-          </Link>
-          <span className={styles.backRule} aria-hidden />
-        </>
-      ) : (
-        <span className={styles.mark}>
-          {signedIn ? <BrandLockup bare /> : <BrandLockup bare="in-app" size={17} />}
-        </span>
-      )}
-      <div className={styles.identity}>
-        <Name className={styles.name}>{bar.name}</Name>
-        {/* The date Today's page used to carry under its name, from the same helper its computer heading reads. */}
-        {bar.line === 'date' && <span className={styles.line} suppressHydrationWarning>{todayDateLabel()}</span>}
-      </div>
-      {action && ActionIcon && (
-        <Link href={action.href} className={styles.action} aria-label={action.label} title={action.title}>
+    <PageBar
+      className={styles.bar}
+      marker="data-consumer-page-bar"
+      name={bar.name}
+      // The page's name is the screen's <h1> wherever the page's own heading folded away; where the page keeps its heading (a
+      // record's name, a sign-in card) the bar's name is plain text, so a phone never reads two headings.
+      nameAs={bar.heading === 'page' ? 'span' : 'h1'}
+      back={back}
+      lead={signedIn ? <BrandLockup bare /> : <BrandLockup bare="in-app" size={17} />}
+      // The date Today's page used to carry under its name, from the same helper its computer heading reads.
+      line={bar.line === 'date' ? todayDateLabel() : null}
+      action={action && ActionIcon ? (
+        <PageBarAction href={action.href} label={action.label} title={action.title}>
           <ActionIcon size={20} aria-hidden />
-        </Link>
-      )}
-    </div>
+        </PageBarAction>
+      ) : null}
+    />
   );
 }
 

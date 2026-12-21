@@ -6,6 +6,7 @@
  * signed-in person, the org, the tournament and the page, ONCE, so the navs cannot disagree.
  */
 import { usePathname } from 'next/navigation';
+import { helpOpenedFrom, isHelpPath } from '@/lib/help-door';
 import { useOrg } from '@/lib/org-context';
 import { useTournament } from '@/lib/tournament-context';
 import { hasCapability, type Capability } from '@/lib/roles';
@@ -17,7 +18,7 @@ import { canReadVenueLibrary } from '@/lib/venue-library';
 import { isTournamentTier, orgSettingsOnTournamentSide } from '@/lib/billing-urls';
 import { adminListsOrgPages } from '@/lib/premium-org-pages';
 import { useCurrentOrgCoachAccess, coachDoorFor } from '@/lib/use-current-org-coach-access';
-import { kitPrograms, kitOrgLinks, kitBillingLink, adminHelpHref, clubProgramOrder, clubTournamentsDoor, kitPortalDoors, personClubShape, personOnlyProgram, kitCalendarLink, kitSchedulesLink, kitPermitsLink, kitCommunicationsLink, kitSponsorshipsLink, kitPeopleLink, kitTournamentSponsorsLink, kitEventsLink, kitOrgPlace, litClubPlace, clubPlaceGroups, orgTabs, showsOrgBoard, isTournamentEventShell, tournamentSettingsTabs, canOpenPdfSettings, type KitLink, type PlaceTab } from '@/lib/admin-kit-nav';
+import { kitPrograms, kitOrgLinks, kitBillingLink, adminHelpHref, clubProgramOrder, clubTournamentsDoor, kitPortalDoors, personClubShape, personOnlyProgram, kitCalendarLink, kitSchedulesLink, kitPermitsLink, kitCommunicationsLink, kitSponsorshipsLink, kitPeopleLink, kitTournamentSponsorsLink, kitEventsLink, kitOrgPlace, litClubPlace, clubPlaceGroups, orgTabs, showsOrgBoard, isTournamentEventShell, isTournamentPhoneBarPath, tournamentSettingsTabs, canOpenPdfSettings, type KitLink, type PlaceTab } from '@/lib/admin-kit-nav';
 import { deskTournamentGroups, kitTournamentGroups } from './kit-tournament-groups';
 import type { TourGroup } from '../admin-nav-config';
 import { briefPlaceCount, useClubBrief, useSitePhotos } from './club/ClubBriefProvider';
@@ -146,7 +147,11 @@ export function useEventsLink() {
   return kitEventsLink({ base, opens, isCanceled, tournamentTier: isTournamentTier(currentOrg?.planId) });
 }
 
-export function useAdminKitNav() {
+/**
+ * `helpBack`: the recorded `?back=` of the page, passed only by the phone's bottom bar (the one reader of the phone flag on
+ * Help), so no other caller re-renders when the query changes.
+ */
+export function useAdminKitNav({ helpBack = null }: { helpBack?: string | null } = {}) {
   const pathname = usePathname();
   const { currentOrg, userRole, userCapabilities, canOpen } = useOrg();
   const { currentTournament } = useTournament();
@@ -236,7 +241,12 @@ export function useAdminKitNav() {
   const permitsCount = club.outside?.count ?? 0;
   const placeCount = (key: string): number => (key === 'permits' ? permitsCount : briefPlaceCount(club.brief, key));
   const litPlace = litClubPlace(pathname, base, billingLink);
-  const onTournaments = pathname.startsWith(`${base}/tournaments`);
+  // The PHONE's flag (bar + More's You doors): every tournament address EXCEPT a club's Tournaments list, which wears the club's
+  // bar (One app C1-C ask 5, owner 2026-12-19) — `isTournamentPhoneBarPath`. The computer reads `inEvent` below, unchanged.
+  // ⚖ Help wears the bar of the place it was opened from (One app C1-C, P5, 2026-12-19): a guide opened from an event's page
+  // (its recorded `?back=`, inside this organization's admin) wears the event's bar; any other guide reads its own address.
+  const openedFrom = isHelpPath(pathname) ? helpOpenedFrom(helpBack, [base]) : null;
+  const onTournaments = isTournamentPhoneBarPath(openedFrom?.split(/[?#]/)[0] ?? pathname, base, { tournamentOnly });
   // ⚖ An organization's tournament screens (Settings & access and its tabs, Plan & billing) wear the ORGANIZATION's sidebar,
   // never the event's (navigation Phase 2 Part B; E3): `isTournamentOrgScreen`, the one list. The Tournaments LIST is the
   // exception in a club that has an event: it wears the event's (owner 2026-11-10, amending T1) — `isTournamentEventShell`.

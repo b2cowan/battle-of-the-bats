@@ -658,6 +658,8 @@
 
 @media (max-width: 900px) {
   .coachesMainFocused { padding: 1rem 1rem 2rem; }
+  /* Help wears the bottom bar on a phone (One app C1-C, P5): its end clears the bar. */
+  .coachesMainFocused.coachesMainFramed { padding-bottom: calc(var(--bottom-nav-height, 72px) + env(safe-area-inset-bottom, 0px) + 1rem); }
 }
 
 /* ── Pinned team masthead (D2 Option A, owner-picked 2026-08-02) ────────────
