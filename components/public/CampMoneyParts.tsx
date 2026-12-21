@@ -26,21 +26,17 @@ export function CampPayBlock({ m, clubName, reference, busy, onPay }: {
   const clearing = m.clearingCents > 0 && <p className={css.small}>{P.clearing(m.clearingCents)}</p>;
   if (!choice) return clearing ? <div className={`${kit.card} ${cc.payCard}`}>{clearing}</div> : null;
   const label = (c: typeof choice) => (c.what === 'deposits' ? (c.whole ? P.now : P.deposits(c.rows.length)) : m.dueNow ? P.everything : P.rest);
-  // Several: the drawn pair of choices, each with what it covers. One: the line on its own.
-  const line = (c: typeof choice) => (
-    <>
-      {P.covers(c.accepted, c.offered)}
-      {c.restCents > 0 && m.restDueOn && ` ${P.restBy(c.restCents, m.restDueOn)}`}
-      {c.restCents === 0 && !m.dueNow && m.restDueOn && ` ${P.restDue(m.restDueOn)}`}
-    </>
-  );
+  // Several: the drawn pair of choices, each with what it covers. One: the line on its own. A later choice that covers the same
+  // sessions as an earlier one leaves its covers line out: it would only repeat it (owner 2026-12-21).
+  const covers = (c: typeof choice) => P.covers(c.accepted, c.offered);
+  const line = (c: typeof choice) => [
+    m.choices.findIndex(x => covers(x) === covers(c)) < m.choices.indexOf(c) ? '' : covers(c),
+    c.restCents > 0 && m.restDueOn ? P.restBy(c.restCents, m.restDueOn) : '',
+    c.restCents === 0 && !m.dueNow && m.restDueOn ? P.restDue(m.restDueOn) : '',
+  ].filter(Boolean).join(' ');
   const online = m.how.kind === 'online';
-  const facts = (c: typeof choice) => (
-    <dl className={css.facts}>
-      <dt>{label(c)}</dt><dd>{money(c.cents)}</dd>
-      {online && c.card.feeCents > 0 && <><dt>{P.fee('card')}</dt><dd>{money(c.card.feeCents)}</dd></>}
-    </dl>
-  );
+  // The fee and the tax belong to the button that charges them, so they sit under it (as on every family pay screen).
+  const includes = (p: { feeCents: number; taxCents: number }) => P.includes(p.feeCents, p.taxCents, m.taxName);
   return (
     <section className={`${kit.card} ${cc.payCard}`} aria-labelledby="camp-pay">
       <h2 id="camp-pay" className={cc.payTitle}>{m.dueNow ? P.title : P.laterTitle}</h2>
@@ -51,14 +47,19 @@ export function CampPayBlock({ m, clubName, reference, busy, onPay }: {
               <input type="radio" name="camp-pay-what" checked={c.what === choice.what} disabled={busy} onChange={() => setPicked(c.what)} />
               <span className={cc.sessionText}>
                 <span className={cc.sessionName}>{P.amount(label(c), c.cents)}</span>
-                <span className={cc.sessionLine}>{line(c)}</span>
+                {line(c) && <span className={cc.sessionLine}>{line(c)}</span>}
               </span>
             </label>
           ))}
         </div>
-      ) : <p className={cc.stateLine}>{line(choice)}</p>}
-      {facts(choice)}
-      {m.taxName && choice.card.taxCents > 0 && <p className={css.small}>{P.tax(choice.card.taxCents, m.taxName)}</p>}
+      ) : (
+        <>
+          <p className={cc.stateLine}>{line(choice)}</p>
+          {/* One choice has no radio to carry its amount, so the amount stands here. */}
+          <dl className={css.facts}><dt>{label(choice)}</dt><dd>{money(choice.cents)}</dd></dl>
+        </>
+      )}
+      {!online && m.taxName && choice.card.taxCents > 0 && <p className={css.small}>{P.includes(0, choice.card.taxCents, m.taxName)}</p>}
       <Policy m={m} clubName={clubName} />
       {online && (
         <div className={css.payWays}>
@@ -66,13 +67,14 @@ export function CampPayBlock({ m, clubName, reference, busy, onPay }: {
             <button type="button" className={formKit.submitBtn} disabled={busy} onClick={() => onPay(choice.what, 'card', choice.card.chargeCents)}>
               {busy ? P.opening : P.go(choice.card.chargeCents, 'card')}
             </button>
+            {includes(choice.card) && <p className={css.small}>{includes(choice.card)}</p>}
           </div>
           {choice.bank && (
             <div className={css.payWay}>
               <button type="button" className={formKit.submitBtn} disabled={busy} onClick={() => onPay(choice.what, 'bank_debit', choice.bank!.chargeCents)}>
                 {busy ? P.opening : P.go(choice.bank.chargeCents, 'bank_debit')}
               </button>
-              {choice.bank.feeCents > 0 && <p className={css.small}>{P.amount(P.fee('bank_debit'), choice.bank.feeCents)}</p>}
+              {includes(choice.bank) && <p className={css.small}>{includes(choice.bank)}</p>}
               <p className={css.small}>{P.bankHow}</p>
             </div>
           )}

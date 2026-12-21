@@ -72,7 +72,8 @@
 .askTitle { margin: 0 0 6px; font: 600 1rem/1.35 var(--club-text-face); color: var(--club-text); }
 .askBody { margin: 0 0 10px; font: 400 0.9375rem/1.5 var(--club-text-face); color: var(--club-text); }
 .askDoors { display: flex; flex-wrap: wrap; gap: 8px; }
-.withdrawDoor { margin-top: 10px; }
+/* Your sign-up: every way off for this child in one quiet row at the card's foot (owner 2026-12-21). */
+.cardDoors { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; padding-top: 2px; border-top: 1px solid var(--club-line); }
 
 @media (max-width: 480px) {
   .sessionState { grid-template-columns: minmax(0, 1fr); }

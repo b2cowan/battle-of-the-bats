@@ -63,8 +63,13 @@ export const CAMP_MONEY_WORDS = {
     },
     restBy: (cents: number, by: string) => `The rest, ${money(cents)}, by ${day(by)}.`,
     restDue: (by: string) => `Due by ${day(by)}.`, // (not drawn)
-    fee: (r: Rail) => (r === 'card' ? 'Card fee, paid by you' : 'Bank debit fee, paid by you'),
-    tax: (cents: number, name: string) => `Includes ${money(cents)} ${name}`,
+    /** The note under each pay button (owner 2026-12-21): what that button's own total holds, as every other family pay
+     *  screen says it ("Includes a $X processing fee."). Each rail has its own fee and so its own tax figure. */
+    includes: (feeCents: number, taxCents: number, taxName: string | null) => {
+      const fee = feeCents > 0 ? `a ${money(feeCents)} processing fee` : '';
+      const tax = taxCents > 0 && taxName ? `${money(taxCents)} ${taxName}` : '';
+      return fee && tax ? `Includes ${fee} and ${tax}.` : fee || tax ? `Includes ${fee || tax}.` : '';
+    },
     go: (cents: number, r: Rail) => `Pay ${money(cents)} by ${byRail(r)}`,
     other: (r: Rail) => `Pay by ${byRail(r)}`,
     otherHint: (r: Rail) => (r === 'bank_debit' ? 'The bank debit fee shows before you pay.' : 'The card fee shows before you pay.'),
@@ -78,7 +83,7 @@ export const CAMP_MONEY_WORDS = {
     howAsk: (club: string) => `Ask ${club} how to pay.`, // (not drawn) the club wrote no How families pay
     reference: (ref: string) => `Put your reference, ${ref}, with it.`, // (not drawn)
     keepOffer: 'Choose Keep the spot first, then pay.', // (not drawn)
-    keepByPaying: 'Pay for this spot to keep it. What’s due is on this page.', // (not drawn)
+    keepByPaying: 'Pay for this spot to keep it. What’s due is below.', // (not drawn)
     clearing: (cents: number) => `${money(cents)} by bank debit is on its way. Banks take up to 5 business days.`, // (not drawn)
     elsewhere: 'A payment page is open for this sign-up. Finish there, or wait until it closes and try again.', // (not drawn)
     changed: 'What’s owed changed. Here it is as it is now.', // (not drawn)

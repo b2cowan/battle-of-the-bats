@@ -19,8 +19,8 @@ type Ask = { kind: 'give_up' | 'off'; row: string } | { kind: 'withdraw' | 'ask'
 /**
  * A FAMILY'S OWN CAMP SIGN-UP (Board Ready Stage 7 Session 3; drawing tab 5; C9, C11, C16, C22). Each child, each session with
  * its state ("Received", "Accepted", "Waitlist · 2nd", "Spot offered until Sun, Jun 6"), and the doors that act at once:
- * Keep the spot · Give up {child}'s spot in {session} · Take {child} off {session} · Join the waitlist again · Withdraw {child}
- * from the camp. Session 4: To pay now, each child's money and receipt, and Ask to withdraw once money was received for a child
+ * Keep the spot · Give up {child}'s spot in {session} · Take {child} off {session} · Join the waitlist again · Take {child}
+ * off every session. Session 4: To pay now, each child's money and receipt, and Ask to withdraw once money was received for a child
  * (tab 6; the club answers). Every door but Keep asks once, in place (the drawn inline card). First names only; no year, no answer.
  */
 export default function YourCampSignup(p: {
@@ -104,15 +104,23 @@ export default function YourCampSignup(p: {
   );
 
   const askedRows = p.mine.children.flatMap(c => c.sessions.filter(s => m?.asked?.includes(s.row)).map(s => ({ child: c.firstName, session: s.name })));
+  // A session's own way off, when it has one: give up an offer, or take the child off. It sits in the card's one row of doors.
+  const offDoor = (s: MyCampSession): 'give_up' | 'off' | null => {
+    if (s.cancelled || s.started) return null;
+    const own = m?.rows[s.row];
+    // Money was received for it: the club answers (Ask to withdraw), so no door here ends it at once.
+    if (s.state === 'offered') return 'give_up';
+    return (s.state === 'review' || s.state === 'accepted' || s.state === 'waitlist') && !(own && own.heldCents > 0) ? 'off' : null;
+  };
 
   const sessionRow = (c: MyCampChild, s: MyCampSession) => {
     const shut = s.cancelled || s.started;
     const own = m?.rows[s.row];
-    // Money was received for it: the club answers (Ask to withdraw), so no door here ends it at once.
-    const live = (s.state === 'review' || s.state === 'accepted' || s.state === 'waitlist') && !(own && own.heldCents > 0);
     const keepByPaying = m?.how.kind === 'online' && m.choices.length > 0 && !!own && own.state !== 'free';
     const words = s.state !== 'accepted' || !own ? s.stateWords
       : own.state === 'paid' ? MW.state.paid : own.state === 'clearing' ? MW.state.clearing : own.state === 'part' ? MW.state.part(own.paidCents) : s.stateWords;
+    const keep = s.state === 'offered' && !shut && !keepByPaying;
+    const rejoin = s.state === 'lapsed' && !shut;
     return (
       <div key={s.row} className={cc.sessionState}>
         <span>{s.name}<span className={cc.stateLine} style={{ display: 'block' }}>{s.when}</span></span>
@@ -120,36 +128,70 @@ export default function YourCampSignup(p: {
         {s.cancelled && <p className={cc.stateLine}>{W.mine.cancelledLine(s.name)}</p>}
         {s.state === 'declined' && <p className={cc.stateLine}>{W.mine.declinedLine(p.clubName, c.firstName, s.name)}</p>}
         {s.state === 'offered' && !shut && own && own.state !== 'free' && <p className={cc.stateLine}>{keepByPaying ? MW.pay.keepByPaying : W.mine.keepSpotHint(p.clubName)}</p>}
-        {s.state === 'lapsed' && !shut && <p className={cc.stateLine}>{W.mine.rejoinHint}</p>}
-        {!shut && (
+        {rejoin && <p className={cc.stateLine}>{W.mine.rejoinHint}</p>}
+        {/* The session's own step forward stays on its row; every way off is in the card's row of doors below. */}
+        {(keep || rejoin) && (
           <div className={cc.doors}>
-            {s.state === 'offered' && (
-              <>
-                {!keepByPaying && (
-                  <button type="button" className={`${kit.btn} ${kit.btnPrimary}`} disabled={busy}
-                    onClick={() => void act({ action: 'keep', row: s.row }, W.mine.done.keep)}>{W.mine.keepSpot}</button>
-                )}
-                <button type="button" className={reg.linkButton} disabled={busy}
-                  onClick={() => setAsk({ kind: 'give_up', row: s.row })}>{W.mine.giveUpDoor(c.firstName, s.name)}</button>
-              </>
+            {keep && (
+              <button type="button" className={`${kit.btn} ${kit.btnPrimary}`} disabled={busy}
+                onClick={() => void act({ action: 'keep', row: s.row }, W.mine.done.keep)}>{W.mine.keepSpot}</button>
             )}
-            {live && (
-              <button type="button" className={reg.linkButton} disabled={busy}
-                onClick={() => setAsk({ kind: 'off', row: s.row })}>{W.mine.takeOffDoor(c.firstName, s.name)}</button>
-            )}
-            {s.state === 'lapsed' && (
+            {rejoin && (
               <button type="button" className={reg.linkButton} disabled={busy}
                 onClick={() => void act({ action: 'rejoin', row: s.row }, W.mine.done.rejoin)}>{W.mine.rejoin}</button>
             )}
           </div>
         )}
-        {ask?.kind === 'give_up' && ask.row === s.row && askCard(
-          W.mine.giveUpTitle(c.firstName, s.name), withLast(W.mine.giveUpBody(c.firstName, s.name, otherSessions(c, s)), c, s),
-          W.mine.keepSpot, W.mine.giveUp, () => void act({ action: 'give_up', row: s.row }, W.mine.done.giveUp))}
-        {ask?.kind === 'off' && ask.row === s.row && askCard(
-          W.mine.takeOffTitle(c.firstName, s.name), withLast(W.mine.takeOffBody(c.firstName, p.clubName), c, s),
-          W.mine.keepSignup, W.mine.takeOff, () => void act({ action: 'off', row: s.row }, W.mine.done.off))}
       </div>
+    );
+  };
+
+  /**
+   * The card's one row of doors (owner 2026-12-21): each session's way off, then "Take {child} off every session" only while
+   * the child has two or more sessions to come off (with one, it would do exactly what that session's own door does), then
+   * Ask to withdraw once money was received. The open question card sits under the row.
+   */
+  const childDoors = (c: MyCampChild) => {
+    const holds = c.sessions.some(s => (m?.rows[s.row]?.heldCents ?? 0) > 0);
+    const canAsk = !!m && c.sessions.some(s => m.rows[s.row]?.canAsk && !m.asked?.includes(s.row));
+    const leavable = c.withdrawn || holds ? [] : c.sessions.filter(s => !s.started && !s.cancelled && (CAMP_LIVE.includes(s.state) || s.state === 'lapsed'));
+    const own = c.withdrawn ? [] : c.sessions.filter(s => offDoor(s));
+    // Two or more to come off: the whole-camp door. One with no door of its own (an ended offer): that one, by name.
+    const lone = leavable.length === 1 && !offDoor(leavable[0]) ? leavable[0] : null;
+    const showWhole = leavable.length >= 2 || !!lone;
+    if (!own.length && !showWhole && !canAsk) return null;
+    const underWay = c.sessions.some(s => s.started && s.state === 'accepted');
+    const open = ask && ('row' in ask ? own.find(s => s.row === ask.row) : ask.child === c.id ? c : null);
+    return (
+      <>
+        <div className={cc.cardDoors}>
+          {own.map(s => (
+            <button key={s.row} type="button" className={reg.linkButton} disabled={busy} onClick={() => setAsk({ kind: offDoor(s)!, row: s.row })}>
+              {offDoor(s) === 'give_up' ? W.mine.giveUpDoor(c.firstName, s.name) : W.mine.takeOffDoor(c.firstName, s.name)}
+            </button>
+          ))}
+          {showWhole && (
+            <button type="button" className={reg.linkButton} disabled={busy} onClick={() => setAsk({ kind: 'withdraw', child: c.id })}>
+              {lone ? W.mine.takeOffDoor(c.firstName, lone.name) : W.mine.withdrawDoor(c.firstName)}
+            </button>
+          )}
+          {canAsk && <button type="button" className={reg.linkButton} disabled={busy} onClick={() => setAsk({ kind: 'ask', child: c.id })}>{MW.ask.door(c.firstName)}</button>}
+        </div>
+        {open && ask?.kind === 'give_up' && 'row' in ask && (() => { const s = own.find(x => x.row === ask.row)!; return askCard(
+          W.mine.giveUpTitle(c.firstName, s.name), withLast(W.mine.giveUpBody(c.firstName, s.name, otherSessions(c, s)), c, s),
+          W.mine.keepSpot, W.mine.giveUp, () => void act({ action: 'give_up', row: s.row }, W.mine.done.giveUp)); })()}
+        {open && ask?.kind === 'off' && 'row' in ask && (() => { const s = own.find(x => x.row === ask.row)!; return askCard(
+          W.mine.takeOffTitle(c.firstName, s.name), withLast(W.mine.takeOffBody(c.firstName, p.clubName), c, s),
+          W.mine.keepSignup, W.mine.takeOff, () => void act({ action: 'off', row: s.row }, W.mine.done.off)); })()}
+        {open && ask?.kind === 'withdraw' && askCard(
+          lone ? W.mine.takeOffTitle(c.firstName, lone.name) : W.mine.withdrawTitle(c.firstName),
+          lone ? W.mine.onlyBody(c.firstName, lone.name) : (underWay ? W.mine.withdrawStartedBody : W.mine.withdrawBody)(c.firstName),
+          W.mine.keepSignup, lone ? W.mine.takeOff : W.mine.withdraw, () => void act({ action: 'withdraw', child: c.id }, W.mine.done.withdraw))}
+        {open && ask?.kind === 'ask' && m && (
+          <CampAskCard m={m} mine={p.mine} clubName={p.clubName} first={c.id} busy={busy} onKeep={() => setAsk(null)}
+            onAsk={rows => void act({ action: 'ask', rows }, MW.ask.asked)} />
+        )}
+      </>
     );
   };
 
@@ -166,43 +208,27 @@ export default function YourCampSignup(p: {
       {m?.asked && <p className={css.state}>{MW.ask.open(p.clubName, askedRows)}{' '}
         <button type="button" className={reg.linkButton} disabled={busy} onClick={() => void act({ action: 'drop' }, MW.ask.dropped)}>{MW.ask.drop}</button></p>}
       {m?.declined && !m.asked && <p className={css.state}>{MW.ask.declined(p.clubName, m.declined.note)}</p>}
-      {m && <CampPayBlock m={m} clubName={p.clubName} reference={p.mine.ref} busy={busy} onPay={(what, rail, cents) => void pay(what, rail, cents)} />}
+      {/* Who is in which session first, then what is owed for it (the drawing's order, owner 2026-12-21). */}
       <div className={css.people}>
-        {p.mine.children.map(c => {
-          const holds = c.sessions.some(s => (m?.rows[s.row]?.heldCents ?? 0) > 0);
-          const canAsk = c.sessions.some(s => m?.rows[s.row]?.canAsk && !m.asked?.includes(s.row));
-          const canWithdraw = !c.withdrawn && !holds && c.sessions.some(s => !s.started && !s.cancelled && (CAMP_LIVE.includes(s.state) || s.state === 'lapsed'));
-          const underWay = c.sessions.some(s => s.started && s.state === 'accepted');
-          return (
-            <div key={c.id} className={`${kit.card} ${cc.childCard}`}>
-              <p className={cc.childName}>{c.firstName}</p>
-              {c.withdrawn
-                ? <p className={cc.stateLine}>{W.mine.withdrawnAll(c.firstName)}</p>
-                : c.sessions.map(s => sessionRow(c, s))}
-              {m && <CampChildMoney child={c} m={m} clubName={p.clubName} receiptUrl={`${p.apiUrl}/receipt`} />}
-              {m && canAsk && (
-                <div className={cc.withdrawDoor}>
-                  <button type="button" className={reg.linkButton} disabled={busy} onClick={() => setAsk({ kind: 'ask', child: c.id })}>{MW.ask.door(c.firstName)}</button>
-                  {ask?.kind === 'ask' && ask.child === c.id && (
-                    <CampAskCard m={m} mine={p.mine} clubName={p.clubName} first={c.id} busy={busy} onKeep={() => setAsk(null)}
-                      onAsk={rows => void act({ action: 'ask', rows }, MW.ask.asked)} />
-                  )}
-                </div>
-              )}
-              {canWithdraw && (
-                <div className={cc.withdrawDoor}>
-                  <button type="button" className={reg.linkButton} disabled={busy}
-                    onClick={() => setAsk({ kind: 'withdraw', child: c.id })}>{W.mine.withdrawDoor(c.firstName)}</button>
-                  {ask?.kind === 'withdraw' && ask.child === c.id && askCard(
-                    W.mine.withdrawTitle(c.firstName), (underWay ? W.mine.withdrawStartedBody : W.mine.withdrawBody)(c.firstName),
-                    W.mine.keepSignup, W.mine.withdraw(c.firstName), () => void act({ action: 'withdraw', child: c.id }, W.mine.done.withdraw))}
-                </div>
-              )}
-            </div>
-          );
-        })}
+        {p.mine.children.map(c => (
+          <div key={c.id} className={`${kit.card} ${cc.childCard}`}>
+            <p className={cc.childName}>{c.firstName}</p>
+            {c.withdrawn
+              ? <p className={cc.stateLine}>{W.mine.withdrawnAll(c.firstName)}</p>
+              : c.sessions.map(s => sessionRow(c, s))}
+            {m && <CampChildMoney child={c} m={m} clubName={p.clubName} receiptUrl={`${p.apiUrl}/receipt`} />}
+            {childDoors(c)}
+          </div>
+        ))}
       </div>
-      {p.signUpHref && <Link href={p.signUpHref} className={`${kit.btn} ${kit.btnSecondary}`}>{W.box.signUp}</Link>}
+      {m && <CampPayBlock m={m} clubName={p.clubName} reference={p.mine.ref} busy={busy} onPay={(what, rail, cents) => void pay(what, rail, cents)} />}
+      {/* Another child or session is a separate sign-up: a quiet door, never this page's next step (owner 2026-12-21). */}
+      {p.signUpHref && (
+        <div>
+          <Link href={p.signUpHref} className={css.linkDoor}>{W.mine.another}</Link>
+          <p className={css.small}>{W.mine.anotherHint}</p>
+        </div>
+      )}
       <p className={formKit.hint}>{W.mine.linkLine}</p>
     </>
   );

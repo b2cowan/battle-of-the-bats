@@ -427,24 +427,30 @@ export const CAMP_SIGNUP_WORDS = {
     /** Added to Take off and Give up when it is the child's last session: they are out of the camp, so their answers go. */
     lastSessionLine: (child: string) => `This is ${possessive(child)} only session, so ${possessive(child)} answers are removed too.`, // (not drawn)
     takeOff: 'Take off', // (not drawn)
-    withdrawDoor: (child: string) => `Withdraw ${child} from the camp`,
-    withdrawTitle: (child: string) => `Withdraw ${child} from the camp?`, // (not drawn: the Give up card's pattern)
+    /** Take off's verb at the whole camp's size (owner 2026-12-21): shown only while the child has two or more sessions to come off. */
+    withdrawDoor: (child: string) => `Take ${child} off every session`,
+    withdrawTitle: (child: string) => `Take ${child} off every session?`, // (not drawn: the Give up card's pattern)
     withdrawBody: (child: string) => `${child} comes off every session now, and ${possessive(child)} answers are removed. To come back, sign up again.`, // (not drawn)
     /** The same once a session is under way: that one stays on the camp's record, with the answers. */
     withdrawStartedBody: (child: string) => `${child} comes off every session that hasn’t started. A session already under way stays, with ${possessive(child)} answers. To come back, sign up again.`, // (not drawn)
-    withdraw: (child: string) => `Withdraw ${child}`, // (not drawn)
+    withdraw: 'Take off every session', // (not drawn)
+    /** The whole-camp door when the child's one session has no door of its own (an ended offer): it names the session. */
+    onlyBody: (child: string, session: string) => `${child} comes off ${session}, and ${possessive(child)} answers are removed. To come back, sign up again.`, // (not drawn)
     keepSignup: 'Keep the sign-up',
     rejoin: 'Join the waitlist again',
     rejoinHint: 'At the back of the line.', // (not drawn)
     declinedLine: (club: string, child: string, session: string) => `${club} couldn’t take ${child} in ${session}.`,
     cancelledLine: (session: string) => `${session} is cancelled.`, // (not drawn)
     withdrawnAll: (child: string) => `${child} is withdrawn from the camp.`, // (not drawn)
+    /** A second sign-up, never this page's next step (owner 2026-12-21): a quiet link, and what it starts. */
+    another: 'Sign up another child or session',
+    anotherHint: 'It’s a separate sign-up, with its own link.',
     linkLine: 'Anyone with this link can open this page. It stops working 30 days after the camp.',
     noLonger: 'This link no longer works.',
     noLongerTitle: 'This link no longer works',
     noLongerBody: 'Check that you opened the whole link from your email, or ask the club for help.',
     changed: 'This sign-up changed. Here it is as it is now.', // (not drawn)
-    done: { keep: 'The spot is yours.', giveUp: 'The spot is given up.', off: 'Done. The change is saved.', rejoin: 'You’re back on the waitlist.', withdraw: 'Withdrawn.' }, // (not drawn)
+    done: { keep: 'The spot is yours.', giveUp: 'The spot is given up.', off: 'Done. The change is saved.', rejoin: 'You’re back on the waitlist.', withdraw: 'Done. The change is saved.' }, // (not drawn)
   },
   /** Every email: an account notice in the club's band, the Your sign-up link only, no child's name (/legal MUST 1). */
   email: {

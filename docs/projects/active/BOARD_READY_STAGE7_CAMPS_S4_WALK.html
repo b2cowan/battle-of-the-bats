@@ -82,12 +82,13 @@ textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;borde
 {
 const S = [
  { h: 'A · The family’s page before paying', lede: 'Private window, the Chen family’s link.', steps: [
-  ['Open the Chen family’s link.', '<q>Your sign-up</q>, then a <q>To pay now</q> box with two choices: <q>What’s due now, $400.00</q> (<q>Week 1 and Week 2. The rest, $150.00, by Tue, Jun 1.</q>) chosen, and <q>Everything, $550.00</q>.'],
-  ['Read the lines under the choices.', '<q>What’s due now</q> $400.00, <q>Card fee, paid by you</q> $15.50, <q>Includes $47.80 HST</q>.'],
-  ['Read on, down to the buttons.', '<q>Dev Club Org’s refund policy</q> with the policy, ABOVE the buttons. Then <q>Pay $415.50 by card</q> and <q>Pay $411.00 by bank debit</q>, with <q>Bank debit fee, paid by you, $11.00</q>.'],
+  ['Open the Chen family’s link.', '<q>Your sign-up</q>, then Maya’s and Leo’s cards, then a <q>To pay now</q> box with two choices: <q>What’s due now, $400.00</q> (<q>Week 1 and Week 2. The rest, $150.00, by Tue, Jun 1.</q>) chosen, and <q>Everything, $550.00</q> with no line under it.'],
+  ['Read the lines under the choices.', 'No list of figures under the two choices: the chosen one already says its amount. No <q>Card fee</q> line.'],
+  ['Read on, down to the buttons.', '<q>Dev Club Org’s refund policy</q> with the policy, ABOVE the buttons. Then <q>Pay $415.50 by card</q> with <q>Includes a $15.50 processing fee and $47.80 HST.</q> under it, and <q>Pay $411.00 by bank debit</q> with <q>Includes a $11.00 processing fee and $47.28 HST.</q> under it.'],
   ['Read the small print at the bottom of the box.', '<q>All amounts are in Canadian dollars. Sold by Dev Club Org, 250 Lakeshore Road East, Oakville ON L6J 1H8. FieldLogicHQ provides this page and is not part of the sale.</q>'],
   ['Choose <q>Everything, $550.00</q>, then choose <q>What’s due now</q> again.', 'The amounts and both buttons change with the choice, then go back to $415.50 by card.'],
-  ['Read Maya’s and Leo’s cards.', 'Each reads <q>Accepted</q>, with <q>Take Maya off Week 1</q> and <q>Withdraw Maya from the camp</q> (the same for Leo). Nothing is paid yet, so no receipt.'],
+  ['Read Maya’s and Leo’s cards.', 'Each reads <q>Accepted</q>, with ONE quiet link at the foot of the card: <q>Take Maya off Week 1</q> (Leo: <q>Take Leo off Week 2</q>). No <q>every session</q> link: each child is in one session. Nothing is paid yet, so no receipt.'],
+  ['Scroll below the payment box.', 'A quiet link <q>Sign up another child or session</q>, with <q>It’s a separate sign-up, with its own link.</q> under it. No wide <q>Sign up</q> button.'],
  ]},
  { h: 'B · The family pays by card', lede: 'Still the Chen family’s link.', steps: [
   ['Press <q>Pay $415.50 by card</q>.', 'Stripe’s test payment page opens for Dev Club Org, $415.50.'],

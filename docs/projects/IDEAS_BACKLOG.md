@@ -282,3 +282,11 @@ has a date or a go.
   tryout list "not decided: draw it, checked against the tryout page, before building". The owner moved it here on 2026-12-18
   rather than build it ahead of Session 9D, since the tryout poster passed its walk as it is (§690 C, D, E). Needs its own
   drawing first.
+
+## Camps: one sign-up per family (2026-12-21)
+
+- **Add a child or a session to a sign-up the family already has.** Today "Sign up another child or session" on a family's
+  camp sign-up page starts a second, separate sign-up: its own reference, its own link, its own payment. A family adding a
+  sibling then has two pages and two payments for one camp. The better end state adds to the sign-up they have, so one page
+  shows every child and one payment covers it. It touches spots, waitlists, offers and what is owed, so it is a project, not
+  a page polish. Raised in the 2026-12-21 page review; the owner had the link made quiet and honest about being separate first.
