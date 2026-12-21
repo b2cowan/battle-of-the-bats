@@ -245,14 +245,17 @@ describe('Session C — the help says what the product does now', () => {
     assert.doesNotMatch(tour(), /FieldLogicHQ has switched them on for your organization/);
   });
 
-  it('the refund policy article lists Club events, and the Payouts line names events', () => {
-    assert.match(org(), /<strong>Club events<\/strong> that your plan includes/);
-    assert.match(org(), /families paying for paid event tickets/);
+  // Club seats Stage 2 (2B/2C): the refund policy and online payments left Organization › Settings for Accounting › Setup, so
+  // their help moved from org.tsx to accounting.tsx (section `accounting-setup`).
+  it('the refund policy article lists Club events, and the Online payments line names events', () => {
+    const acc = readCode('lib/help-content/accounting.tsx');
+    assert.match(acc, /<strong>Club events<\/strong> that your plan includes/);
+    assert.match(acc, /families paying for paid event tickets/);
   });
 
-  it('the treasurer can read Payouts, and the help no longer says they cannot open it', () => {
+  it('the treasurer can read Online payments, and the help no longer says they cannot open it', () => {
     assert.doesNotMatch(tour(), /The treasurer doesn&rsquo;t open Payouts/);
-    assert.match(tour(), /The treasurer can read Payouts but never connects or changes it/);
+    assert.match(tour(), /The treasurer can read Online payments but never turns it on or changes it/);
   });
 
   it('the old record words are gone from the tournament record help', () => {

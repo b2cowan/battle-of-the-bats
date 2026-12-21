@@ -94,8 +94,8 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'accounting/payment-requests': acc(['payment-requests'], 'Payment requests'),
   'accounting/budget-vs-actual': acc(['budget-vs-actual'], 'Budget vs. Actual'),
   'accounting/payouts': acc(['payouts-tab'], 'Online payments'),
-  // Club seats Stage 2 (2B): the money settings. Session 2C rewrites the help (via /docs); until then it opens the fiscal year's.
-  'accounting/setup': acc(['fiscal-year'], 'Setup', 'fiscal-year-set'),
+  // Club seats Stage 2 (2B): the money settings (fiscal year, refund policy, GST/HST, online payments), as rows that open windows.
+  'accounting/setup': acc(['accounting-setup'], 'Setup'),
   // ── Families (two tabs) and a child's page ──
   'families/families': fam(['families-worklist'], 'Families'),
   // A family's record: over Families (its address lights Families).
@@ -111,6 +111,8 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   // ── Permits & venues (two tabs since Club seats Stage 1: the Venues tab left Organization) ──
   'permits/permits': org(['permits'], 'Permits'),
   'permits/venues': org(['venue-library'], 'Venues'),
+  // Club seats Stage 2C (ruling 9): the place's own settings, "Booking on the club’s time" (moved from Settings).
+  'permits/setup': org(['permits'], 'Setup', 'permits-t-club-time'),
   // Club seats 1B: a venue's own page (a record one level down, "← Venues").
   venue: org(['venue-library'], 'Venue', 'venue-library-t-page'),
   // ── The screens with no tab row ──
@@ -128,6 +130,8 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'people/documents': org(['club-people'], 'Documents', 'club-people-t-chasing'),
   'people/document-types': org(['club-people'], 'Document types', 'club-people-t-documents'),
   'people/duplicates': org(['club-people'], 'Duplicates', 'club-people-t-add'),
+  // Club seats Stage 2C: the club's document rules (moved from Settings): due soon, reminders, how long files are kept.
+  'people/setup': org(['club-people'], 'Setup', 'club-people-t-keeping'),
   person: org(['club-people'], 'A person', 'club-people-t-add'),
   'events/events': org(['club-events'], 'Events', 'club-events-t-add'),
   // Board Ready Stage 7 Session 3: camp sign-ups, a tab once a camp or clinic exists, and the same screen named on its own before.

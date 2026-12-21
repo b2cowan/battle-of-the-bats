@@ -6,6 +6,7 @@ import { peopleTabs, peoplePersonId } from '../../lib/admin-kit-nav.ts';
 import { PEOPLE_WORDS as W } from '../../lib/club-people-words.ts';
 import { auditChangeSentence } from '../../lib/member-audit.ts';
 import { DUE_SOON_CHOICES, FILE_CLOCKS } from '../../lib/club-people-documents.ts';
+import { peopleSetupShows } from '../../lib/place-setup.ts';
 
 /**
  * Board Ready Stage 3, Session 2, second half: THE DOCUMENTS TAB, SETTINGS, DELETE A PERSON, WHAT THE CLUB HOLDS, and the
@@ -17,7 +18,7 @@ const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url),
 describe('the tabs', () => {
   it('People · Documents · Document types · Duplicates, and none of them is a person', () => {
     assert.deepEqual(peopleTabs('/x/admin').map(t => t.label), ['People', 'Documents', 'Document types', 'Duplicates']);
-    for (const seg of ['documents', 'document-types', 'duplicates']) assert.equal(peoplePersonId(`/x/admin/people/${seg}`, '/x/admin'), null);
+    for (const seg of ['documents', 'document-types', 'duplicates', 'setup']) assert.equal(peoplePersonId(`/x/admin/people/${seg}`, '/x/admin'), null);
     assert.equal(peoplePersonId('/x/admin/people/abc', '/x/admin'), 'abc');
   });
 });
@@ -109,10 +110,15 @@ describe('Settings › People and documents (ruling 7)', () => {
     assert.deepEqual([...DUE_SOON_CHOICES], [30, 60, 90]);
     assert.deepEqual([...FILE_CLOCKS], Object.keys(W.settings.clock), 'every clock the server accepts has a word, and the other way round');
   });
-  it('the card shows on both Settings pages, where the club has People', () => {
-    const src = read('components/admin/kit/club/SettingsKit.tsx');
-    assert.equal((src.match(/<PeopleSettingsCard/g) ?? []).length, 2);
-    assert.equal((src.match(/hasModuleEntitlement\(currentOrg, 'module_people'\) && <PeopleSettingsCard/g) ?? []).length, 2);
+  it('lives in People › Setup since Club seats Stage 2C, for the owner and admins; Settings no longer holds it', () => {
+    assert.doesNotMatch(read('components/admin/kit/club/SettingsKit.tsx'), /PeopleSettings|PeopleSetup/);
+    assert.deepEqual(peopleTabs('/x/admin', { setup: true }).map(t => t.label), ['People', 'Documents', 'Document types', 'Duplicates', 'Setup']);
+    assert.match(read('app/[orgSlug]/admin/people/setup/page.tsx'), /if \(!ctx \|\| isOrgBillingSuspended\(ctx\.org\) \|\| !peopleSetupShows\(ctx\.role\)\) redirect\(`\/\$\{encodeURIComponent\(orgSlug\)\}\/admin\/people`\);/);
+    assert.match(read('components/admin/AdminBarPlace.tsx'), /peopleSetup: peopleSetupShows\(userRole\),/);
+    assert.equal(peopleSetupShows('owner'), true);
+    assert.equal(peopleSetupShows('admin'), true);
+    assert.equal(peopleSetupShows('treasurer'), false);
+    assert.equal(peopleSetupShows('registrar'), false);
   });
 });
 
@@ -125,10 +131,9 @@ describe('after the review of 8e1a9ab2b (2026-12-12): the defects it found stay 
     const src = read('components/admin/kit/club/people/PeopleDocumentsBoard.tsx');
     assert.match(src, /generateCSV\(formulaSafeRow\(serializeHeaders\(EXPORT_COLS\)\), serializeRows\(exportRows\(\), EXPORT_COLS\)\.map\(formulaSafeRow\)\)/);
   });
-  it('the Settings card shows nothing to an admin who does not open People, never an error a refresh cannot fix', () => {
-    const src = read('components/admin/kit/club/PeopleSettingsCard.tsx');
-    assert.match(src, /r\.status === 403 \? null/);
-    assert.match(src, /if \(notYours\) return null;/);
+  it('an admin who does not open People never reaches People › Setup: the place\'s layout answers first', () => {
+    // Since Club seats Stage 2C the settings sit inside People, whose layout sends anyone it is not open to the "not yours" screen.
+    assert.match(read('app/[orgSlug]/admin/people/layout.tsx'), /if \(!opensPeople\(/);
   });
   it('a renewal looks under every row joined into the person, and a late-filed older paper never displaces a newer one', () => {
     const src = read('lib/club-people-documents-server.ts');

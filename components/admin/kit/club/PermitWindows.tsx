@@ -28,6 +28,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { AlertTriangle, Check, ChevronDown, ChevronRight, Download, FileText, RotateCw, Upload } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import KitDialog, { type KitStep } from './KitDialog';
 import { useOrg } from '@/lib/org-context';
@@ -76,6 +77,7 @@ import { facilityWordAt } from '@/lib/sports';
 import type { FacilityType } from '@/lib/types';
 import { ClubTimeLine } from '@/components/venue/ClubTimeLine';
 import { CLUB_TIME_WORDS } from '@/lib/club-time-words';
+import { permitsSetupHref } from '@/lib/admin-kit-nav';
 import whereStyles from '@/components/venue/WhereField.module.css';
 
 /** The club's first permit's one-time pointer (the add route's answer): whether this reader may change the setting. */
@@ -918,7 +920,8 @@ export function PermitWindow({
               <ClubTimeLine
                 line={{ tone: 'quiet', text: CLUB_TIME_WORDS.pointer, permitId: null, offer: null }}
                 doors={clubTimePointer.canChange
-                  ? <a className={whereStyles.lineDoor} href={`/${encodeURIComponent(orgSlug)}/admin/org/settings#booking-on-club-time`}>{CLUB_TIME_WORDS.pointerDoor}</a>
+                  // Club seats Stage 2C (ruling 8): the switch's own place, Permits & venues › Setup; no old address is kept.
+                  ? <Link className={whereStyles.lineDoor} href={permitsSetupHref(`/${encodeURIComponent(orgSlug)}/admin`)}>{CLUB_TIME_WORDS.pointerDoor}</Link>
                   : undefined} />
             )}
             {/* Keyed on the record's last change: a save reads the notice again with the window. */}

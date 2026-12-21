@@ -30,9 +30,9 @@ const accountingHelp: HelpPageContent = {
       id: 'accounting-tabs',
       group: 'Getting started',
       heading: 'Finding your way: one page, its tabs across the top',
-      summary: 'Overview, Budget, Teams, Ledger, Bank, Allocations, Payment requests, Budget vs. Actual and Online payments — tabs across the top of one page.',
-      keywords: ['tabs', 'overview', 'board summary', 'teams tab', 'ledger tab', 'bank tab', 'allocations tab', 'payment requests tab', 'budget', 'budget vs actual', 'navigation', 'where is', 'online payments', 'online payments tab', 'payouts tab', 'payouts', 'bank statement'],
-      searchText: 'bank tab check the bank statement against the books online payments tab payments and payouts views the tab that was called payouts payouts tab payouts match a payout to the bank statement stripe payouts only for a club that has connected payouts accounting tabs overview teams ledger bank allocations payment requests budget budget vs actual one page tab bar rail where is the ledger where are the teams where are allocations where are payment requests team account inside the teams tab team dropdown payees payees window allocation window opens over the tab where did the payees page go where did the allocation page go where did the back arrow go',
+      summary: 'Overview, Budget, Teams, Ledger, Bank, Allocations, Payment requests, Budget vs. Actual, Online payments and Setup — tabs across the top of one page.',
+      keywords: ['tabs', 'overview', 'board summary', 'teams tab', 'ledger tab', 'bank tab', 'allocations tab', 'payment requests tab', 'budget', 'budget vs actual', 'navigation', 'where is', 'online payments', 'online payments tab', 'payouts tab', 'payouts', 'bank statement', 'setup', 'setup tab', 'where did refund policy go', 'where did gst/hst go'],
+      searchText: 'setup tab last tab fiscal year refund policy gst/hst online payments rows bank tab check the bank statement against the books online payments tab payments and payouts views the tab that was called payouts payouts tab payouts match a payout to the bank statement stripe payouts only for a club that has connected payouts accounting tabs overview teams ledger bank allocations payment requests budget budget vs actual one page tab bar rail where is the ledger where are the teams where are allocations where are payment requests team account inside the teams tab team dropdown payees payees window allocation window opens over the tab where did the payees page go where did the allocation page go where did the back arrow go',
       content: (
         <>
           <p>Accounting is one page, and its tabs run across the top:</p>
@@ -45,9 +45,10 @@ const accountingHelp: HelpPageContent = {
             <HelpDef term="Allocations">What the club bills its teams, and what is coming due.</HelpDef>
             <HelpDef term="Payment requests">What the teams ask of the club, waiting for your answer.</HelpDef>
             <HelpDef term="Budget vs. Actual">The year’s plan against what the club’s books actually moved.</HelpDef>
-            <HelpDef term="Online payments">The last tab (it used to be called Payouts). Its <strong>Payments</strong> view lists every online payment with its fee and any refund; its <strong>Payouts</strong> view lists each Stripe payout to the club’s bank account and what is inside it. See <a href="#payouts-tab">Online payments and payouts</a>.</HelpDef>
+            <HelpDef term="Online payments">The tab before Setup (it used to be called Payouts). Its <strong>Payments</strong> view lists every online payment with its fee and any refund; its <strong>Payouts</strong> view lists each Stripe payout to the club’s bank account and what is inside it. See <a href="#payouts-tab">Online payments and payouts</a>.</HelpDef>
+            <HelpDef term="Setup">The last tab, for everyone who opens Accounting: the fiscal year, the refund policy, GST/HST and online payments, as rows that open windows. See <a href="#accounting-setup">Setup</a>.</HelpDef>
           </HelpDefs>
-          <p><strong>Teams</strong>, <strong>Allocations</strong> and <strong>Payment requests</strong> appear only when your club runs rep teams. <strong>Online payments</strong> appears only once the club has connected payouts for online payments; a club that never did has no such tab. <strong>Payees</strong> and an <strong>allocation</strong> open as windows over the tab you are on, and closing one puts you back where you were. A <a href="#team-account">team’s account</a> opens inside the Teams tab: the tabs stay, and a <strong>Team</strong> dropdown moves you to another team.</p>
+          <p><strong>Teams</strong>, <strong>Allocations</strong> and <strong>Payment requests</strong> appear only when your club runs rep teams. <strong>Online payments</strong> appears only once the club has turned on online payments; a club that never did has no such tab. <strong>Payees</strong> and an <strong>allocation</strong> open as windows over the tab you are on, and closing one puts you back where you were. A <a href="#team-account">team’s account</a> opens inside the Teams tab: the tabs stay, and a <strong>Team</strong> dropdown moves you to another team.</p>
         </>
       ),
     },
@@ -109,7 +110,7 @@ const accountingHelp: HelpPageContent = {
           title: 'Card payments on the Overview',
           content: (
             <>
-          <p>Where the club takes card payments from tournament teams, one line under the year line gives the treasurer the state of <strong>Payouts</strong>: <em>Taking payments</em>, <em>Needs attention</em> (Stripe needs something from the owner, who fixes it in Settings &rsaquo; Payouts, or the club has no refund policy yet, which the owner writes in Settings &rsaquo; Refund policy) or <em>Online payments are off</em>. A processing fee the club pays shows in the tournament’s own book as <strong>Payment processing</strong>, and so does anything more Stripe takes on a payment (a card from outside your country, a dispute fee, a returned debit&rsquo;s fee), whoever paid the fee; and a refund as <strong>Refunds</strong>, which lowers what the club <a href="#budget-vs-actual">collected</a> and is not counted as spending. See <em>Let teams pay online</em> in the Tournaments guide. House-league families pay by card the same way once payouts are set up; the season&rsquo;s Money page shows what came by card and any <strong>Payment processing</strong> cost (see the House league guide).</p>
+          <p>Where the club takes card payments from tournament teams, one line under the year line gives the treasurer the state of <strong>Online payments</strong>: <em>Taking payments</em>, <em>Needs attention</em> (Stripe needs something from the owner, who fixes it in Accounting &rsaquo; Setup &rsaquo; Online payments, or the club has no refund policy yet, which the owner writes in Accounting &rsaquo; Setup &rsaquo; Refund policy) or <em>Online payments are off</em>. A processing fee the club pays shows in the tournament’s own book as <strong>Payment processing</strong>, and so does anything more Stripe takes on a payment (a card from outside your country, a dispute fee, a returned debit&rsquo;s fee), whoever paid the fee; and a refund as <strong>Refunds</strong>, which lowers what the club <a href="#budget-vs-actual">collected</a> and is not counted as spending. See <em>Let teams pay online</em> in the Tournaments guide. House-league families pay by card the same way once online payments are on; the season&rsquo;s Money page shows what came by card and any <strong>Payment processing</strong> cost (see the House league guide).</p>
             </>
           ),
         },
@@ -833,14 +834,14 @@ const accountingHelp: HelpPageContent = {
       heading: 'Online payments and payouts',
       summary: 'Every online payment with its fee and any refund, and each Stripe payout to the club’s bank account with what is inside it, so a deposit can be matched to the payments behind it.',
       keywords: ['online payments tab', 'payments list', 'payment window', 'processing fees', 'net to the club', 'export payments', 'who paid the fee', 'receipt', 'matching a payout', 'payouts', 'payout', 'payouts tab', 'bank statement', 'reconcile', 'reconciliation', 'match a deposit', 'deposit', 'stripe payout', 'on its way', 'didn’t arrive', 'payout failed', 'manual payout', 'find an amount', 'export payouts', 'online payments', 'treasurer'],
-      searchText: 'online payments tab the tab that was payouts payments view every online payment tournaments house league events sponsorships received refunded processing fees net to the club search payments program status date paid on payer for amount refunded fee status receipt sign-up never a name paid clearing partly refunded refunded refund on its way disputed bank asking returned by the bank taken back by the bank refund didn’t reach the card couldn’t be recorded open the payment in payouts in the books not in a book open the team open the registration open the sign-up open the deal payouts tab match a stripe payout to the bank statement reconcile deposit what is inside a payout sent arrives status amount on its way paid 9 payments 1 refund didn’t arrive who fixes it in stripe amber pill open stripe clears itself next payout working account find an amount a name or a receipt number 1284.50 export excel csv one row per line payout beside it stripe lists what’s inside automatic payouts only manual payout pressed in stripe lists nothing stripe is still listing what’s inside look again in a few minutes not from fieldlogichq payment made in stripe directly refund to the card refund to the bank account returned by the bank fieldlogichq’s fee returned our fee given back dispute dispute won stripe fee charged on its own later failed bank debit answering a dispute from a payout that didn’t arrive amounts are what reached the club after the processing fee when the club pays it read only treasurer never refunds house league families tournament teams card bank debit a club without accounting payouts to your bank settings payouts card closed disclosure on its way last paid paid out to the bank account ending test mode only for a club that has connected payouts',
+      searchText: 'online payments tab the tab that was payouts payments view every online payment tournaments house league events sponsorships received refunded processing fees net to the club search payments program status date paid on payer for amount refunded fee status receipt sign-up never a name paid clearing partly refunded refunded refund on its way disputed bank asking returned by the bank taken back by the bank refund didn’t reach the card couldn’t be recorded open the payment in payouts in the books not in a book open the team open the registration open the sign-up open the deal payouts tab match a stripe payout to the bank statement reconcile deposit what is inside a payout sent arrives status amount on its way paid 9 payments 1 refund didn’t arrive who fixes it in stripe amber pill open stripe clears itself next payout working account find an amount a name or a receipt number 1284.50 export excel csv one row per line payout beside it stripe lists what’s inside automatic payouts only manual payout pressed in stripe lists nothing stripe is still listing what’s inside look again in a few minutes not from fieldlogichq payment made in stripe directly refund to the card refund to the bank account returned by the bank fieldlogichq’s fee returned our fee given back dispute dispute won stripe fee charged on its own later failed bank debit answering a dispute from a payout that didn’t arrive amounts are what reached the club after the processing fee when the club pays it read only treasurer never refunds house league families tournament teams card bank debit a club without accounting payouts to your bank accounting setup online payments row league plus settings money group payouts to your bank closed disclosure on its way last paid paid out to the bank account ending test mode only for a club that has turned on online payments',
       links: [
-        { label: 'Settings', href: '../org/settings' },
+        { label: 'Setup', href: '../accounting/setup' },
       ],
       content: (
         <>
           <p>The <strong>Online payments</strong> tab has two views, picked at its top. <strong>Payments</strong> lists every online payment with its fee and any refund. <strong>Payouts</strong> is where you match a line on the bank statement to the payments behind it. Both are read only: nothing here moves money, and no one refunds from here.</p>
-          <p>Everyone who can read Accounting can open it. It appears only once the club has connected payouts. Pick a question below.</p>
+          <p>Everyone who can read Accounting can open it. It appears only once the club has turned on online payments. Turning them on, and who pays the fee, is in <a href="#accounting-setup-t-online-payments">Setup</a>. Pick a question below.</p>
         </>
       ),
       subtopics: [
@@ -931,7 +932,7 @@ const accountingHelp: HelpPageContent = {
               <HelpDefs>
                 <HelpDef term="A manual payout">A payout someone pressed in Stripe lists nothing. It reads <em>Stripe lists what&rsquo;s inside automatic payouts only.</em> That is Stripe&rsquo;s own limit.</HelpDef>
                 <HelpDef term="Still matching">A recent payout can read <em>Stripe is still listing what&rsquo;s inside this payout. Look again in a few minutes.</em></HelpDef>
-                <HelpDef term="Didn&rsquo;t arrive">The bank account didn&rsquo;t take the payout, sometimes with a reason such as <em>the bank account is closed</em> or <em>the bank account details aren&rsquo;t valid</em>. The money stays in the club&rsquo;s Stripe balance. The treasurer sees <em>Didn&rsquo;t arrive</em> with the name of the person who fixes it in Stripe, the person who set up payouts. That person sees an amber <strong>Didn&rsquo;t arrive</strong> pill that opens Stripe.</HelpDef>
+                <HelpDef term="Didn&rsquo;t arrive">The bank account didn&rsquo;t take the payout, sometimes with a reason such as <em>the bank account is closed</em> or <em>the bank account details aren&rsquo;t valid</em>. The money stays in the club&rsquo;s Stripe balance. The treasurer sees <em>Didn&rsquo;t arrive</em> with the name of the person who fixes it in Stripe, the person who turned on online payments. That person sees an amber <strong>Didn&rsquo;t arrive</strong> pill that opens Stripe.</HelpDef>
               </HelpDefs>
               <HelpNote variant="info" title="It clears itself">A payout that didn&rsquo;t arrive clears itself when Stripe&rsquo;s next payout to a working account goes through and carries the money. That payout lists the money as <em>From a payout that didn&rsquo;t arrive</em>.</HelpNote>
             </>
@@ -941,7 +942,128 @@ const accountingHelp: HelpPageContent = {
           id: 'payouts-tab-no-accounting',
           title: 'A club without Accounting',
           content: (
-            <p>A club that doesn&rsquo;t have Accounting has no Online payments tab, so the owner reads the payouts list, without the Payments view, on <strong>Settings &rsaquo; Payouts</strong>. The card has a line, <strong>Payouts to your bank</strong>, closed every time the card opens. Its summary answers whether money is coming, for example <em>$600.00 on its way &middot; last paid $1,284.50 on Oct 20</em>, and opening it shows the same list, with the same Find and Export.</p>
+            // dot-join-ok: quotes the closed line's own summary
+            <p>A club that doesn&rsquo;t have Accounting has no Online payments tab, so the owner reads the payouts list, without the Payments view, in the <strong>Online payments</strong> window on <strong>Organization &rsaquo; Settings</strong> (the <strong>Money</strong> group). The window has a line, <strong>Payouts to your bank</strong>, closed every time it opens. Its summary answers whether money is coming, for example <em>$600.00 on its way &middot; last paid $1,284.50 on Oct 20</em>, and opening it shows the same list, with the same Find and Export.</p>
+          ),
+        },
+      ],
+    },
+    {
+      group: 'How accounting works',
+      id: 'accounting-setup',
+      heading: 'Setup: the fiscal year, refund policy, GST/HST and online payments',
+      summary: 'Accounting’s last tab holds the club’s money settings as rows, each opening a window that reads first: the fiscal year, the refund policy, GST/HST and online payments. On League Plus, which has no Accounting, three of them sit on Organization › Settings.',
+      keywords: [
+        'setup', 'setup tab', 'accounting setup', 'money settings', 'where did refund policy go', 'where did payouts go', 'where did gst/hst go', 'where did online payments go', 'moved from settings', 'settings money group', 'money group', 'league plus', 'league plus has no accounting',
+        'who can change the refund policy', 'who turns on online payments', 'who changes gst/hst', 'row opens a window', 'pencil', 'saves as you go', 'no save button',
+        'fiscal year', 'fiscal year row', 'starts in',
+        'refund policy', 'club policy', 'different words', 'write different words', 'use the club policy instead', 'uses your club policy', 'refund words', 'refund policy not applied', 'fieldlogichq shows your policy to payers', 'you decide each refund', 'changed its refund policy', 'by paying you accept', 'no policy yet', 'needed before you take payments',
+        'gst/hst', 'gst hst', 'registered', 'registered since', 'not registered', 'gst/hst number', 'took effect', 'tax is charged on a sale on or after this day', 'your club is registered for hst', 'sponsorships and events gst', 'taxable exempt',
+        'online payments', 'turn on online payments', 'turn on online payments again', 'payouts', 'payouts card', 'online payments card', 'families pay by card', 'house league pay by card', 'families and teams pay it', 'stripe', 'processing fee', 'processing fee on sponsorships', 'processing fee on registrations', 'the sponsor pays it', 'bank debit', 'bank debit rate', 'card rate', 'returned bank debit', 'card dispute fee', 'foreign card', 'stripe balance', 'receive less', 'payments terms', 'new payments terms', 'read and agree', 'disconnect online payments', 'who does what', 'who does what on the online payments card', 'payouts tab', 'bank statement', 'leaving online payments', 'quebec', 'québec',
+      ],
+      searchText: 'accounting setup last tab setup money settings four rows fiscal year refund policy gst/hst online payments each row shows its answer and opens a window that reads first the pencil turns it into its form saves as you go no save or done button anyone who opens accounting reads the refund policy and the online payments row only the owner changes the refund policy and turns on online payments the owner an admin and the treasurer read and change gst/hst shown whenever the club has sponsorships or paid events a club on league plus has no accounting so refund policy gst/hst and online payments sit on organization settings in a money group never both tournament plus keeps its own online payments page in settings and access fiscal year starts in what the year starts refund policy written no policy yet needed before you take payments club policy required a blank is refused different words tournaments house league sponsorships club events uses your club policy write different words use the club policy instead saves when you leave the box payers read this before they pay by paying you accept the refund policy above changed its refund policy read it then press pay again each payment keeps the words receipt email only the owner the club’s owner changes the refund policy gst/hst registered number took effect tax is charged on a sale on or after this day add your gst/hst number and the day it took effect to save event tickets camps team bills and sponsorships can be charged gst/hst each one says whether it applies sponsorships invoice details shows it as a read line your club is registered for hst since taxable exempt online payments on off setting up needs attention only the club’s owner turns it on turn on online payments let families and teams pay online stripe connect processing fee who pays it families and teams pay it the club pays it processing fee on registrations processing fee on sponsorships the sponsor pays it payouts go to receipts say refund policy payments terms read the terms read and agree edit online payments pencil disconnect online payments who does what both rates per card payment per bank debit bank debits still clearing returned bank debit fee card dispute fee card issued outside your country card from another country foreign card extra fee comes out of your stripe balance you may receive less on those payments quebec billing address payouts to your bank payouts tab leaving online payments',
+      links: [
+        { label: 'Setup', href: '../accounting/setup' },
+        { label: 'Settings (League Plus)', href: '../org/settings' },
+      ],
+      content: (
+        <>
+          <p><strong>Setup</strong> is Accounting&rsquo;s last tab, for everyone who opens Accounting. It holds the club&rsquo;s money settings as rows. Each row shows its answer; press it and its window reads first, and the pencil turns it into its form. Changes save as you go, so there is no Save or Done button.</p>
+          <HelpDefs>
+            <HelpDef term="Fiscal year">When the club&rsquo;s plan and books start each year, such as <em>Starts in September</em>. Anyone who opens Accounting can open it.</HelpDef>
+            <HelpDef term="Refund policy">What payers read before they pay, answering <em>Written</em> or <em>No policy yet</em>. Anyone who opens Accounting reads it; only the owner changes it.</HelpDef>
+            <HelpDef term="GST/HST">Whether the club charges it, and since when. The owner, an admin and the treasurer read and change it. It shows whenever the club has Sponsorships or paid events.</HelpDef>
+            <HelpDef term="Online payments">Whether families and teams can pay by card or bank debit. Anyone who opens Accounting reads it; only the owner turns it on.</HelpDef>
+          </HelpDefs>
+          <p>On <strong>League Plus</strong>, which has no Accounting, the refund policy, GST/HST and online payments sit on <strong>Organization &rsaquo; Settings</strong>, in a <strong>Money</strong> group (there is no fiscal year row, because the fiscal year is Accounting&rsquo;s). A club has one home for them, never both. A Tournament Plus organization keeps its own <strong>Online payments</strong> page in <strong>Settings &amp; access</strong>, and has no refund policy or GST/HST row.</p>
+        </>
+      ),
+      subtopics: [
+        {
+          id: 'accounting-setup-t-fiscal-year',
+          title: 'Fiscal year',
+          content: (
+            <>
+              <p>The <strong>Fiscal year</strong> row opens the same window as <strong>Budget &rarr; Tools &rarr; Fiscal year</strong> and the <strong>Set the fiscal year</strong> line on a new club&rsquo;s first budget: when the year starts, and the names of this year and next. How it works, and closing and reopening a year, is in <a href="#fiscal-year-set">Setting when the year starts, and its name</a>.</p>
+            </>
+          ),
+        },
+        {
+          id: 'accounting-setup-t-refund-policy',
+          title: 'Refund policy: your club policy and different words',
+          content: (
+            <>
+              <p>On League Plus and Club, press <strong>Refund policy</strong> to read the words payers see before they pay. The owner presses the pencil to write them.</p>
+              <HelpDefs>
+                <HelpDef term="Club policy">Your club&rsquo;s one refund policy. It is required: a blank is refused and your saved words come back. A change is for sign-ups and payments made after it.</HelpDef>
+                <HelpDef term="Different words (optional)">A row for each of <strong>Tournaments</strong>, <strong>House league</strong>, <strong>Sponsorships</strong> and <strong>Club events</strong> that your plan includes (<strong>Club events</strong> shows once paid events are open, and its hint also asks you to say what happens if you move an event). A row reads <em>Uses your club policy</em> until you press <strong>Write different words</strong>. Your words then replace the club policy for that program, so a payer never sees both. <strong>Use the club policy instead</strong>, or clearing the box, goes back.</HelpDef>
+                <HelpDef term="What FieldLogicHQ does with it">FieldLogicHQ shows your policy to payers. It doesn&rsquo;t apply it: you decide each refund. With Events open, the window adds one exception: a cancelled event, a move where you chose <em>Refund anyone who asks, in full, until the new day</em> (or a sign-up paid under the old <em>cancels or moves</em> line), and a payment that arrives after its spots are gone are refunded whatever your policy says.</HelpDef>
+                <HelpDef term="Saving">Each box saves when you leave it.</HelpDef>
+                <HelpDef term="Who can">Only the owner changes it. Anyone else who opens Accounting reads the same window, with <em>Only [name], the club&rsquo;s owner, changes the refund policy.</em> On League Plus, an admin reads it on Settings; the treasurer doesn&rsquo;t see it there.</HelpDef>
+                <HelpDef term="What payers see">On a team&rsquo;s pay page, a family&rsquo;s house-league pay block and a sponsor&rsquo;s page, the words for what is being paid are open above the pay buttons, headed <em>[Club]&rsquo;s refund policy</em>, then <em>By paying, you accept [Club]&rsquo;s refund policy above.</em> If you change the words while someone has the page open, pressing Pay shows the new words and <em>[Club] changed its refund policy. Read it, then press Pay again.</em> Nothing is charged.</HelpDef>
+                <HelpDef term="What a payment keeps">Each online payment keeps the words the payer was shown. Tournament and house-league payment receipt emails include them, and so does a sponsor&rsquo;s <strong>Paid in full</strong> receipt for a card payment.</HelpDef>
+              </HelpDefs>
+              <p>Tournament Plus has no Refund policy row: it keeps one policy, edited on its Online payments card (<strong>Settings &amp; access &rsaquo; Online payments</strong>).</p>
+            </>
+          ),
+        },
+        {
+          id: 'accounting-setup-t-gst-hst',
+          title: 'GST/HST: asked once, here',
+          content: (
+            <>
+              <p>The <strong>GST/HST</strong> row answers <em>Registered since</em> a date, or <em>Not registered</em>. Event tickets, camps, team bills and sponsorships can be charged GST/HST, and each one says whether it applies, so the club says here, once, whether it is registered. The row shows whenever the club has Sponsorships or paid events.</p>
+              <HelpDefs>
+                <HelpDef term="Registered">Yes or No.</HelpDef>
+                <HelpDef term="GST/HST number">The club&rsquo;s number, checked for its form.</HelpDef>
+                <HelpDef term="Took effect">The day tax starts: it is charged on a sale on or after this day.</HelpDef>
+                <HelpDef term="Saving">Press the pencil to edit; each change saves as you make it. Registered waits for its number and day: <em>Add your GST/HST number and the day it took effect to save.</em></HelpDef>
+                <HelpDef term="Who">The owner, an admin and the treasurer read and change it. Anyone else who opens Sponsorships or an event reads <em>Set by whoever manages the club&rsquo;s money.</em></HelpDef>
+              </HelpDefs>
+              <p>Nothing else asks. <strong>Sponsorships &rsaquo; Setup &rsaquo; Invoice details</strong> only shows the answer, with <em>Set in Accounting &rsaquo; Setup</em> beside it. An event&rsquo;s or a camp&rsquo;s price shows <em>Your club is registered for HST since&hellip;</em> above <strong>Taxable</strong> and <strong>Exempt</strong>, for a registered club. On League Plus the row is on <strong>Organization &rsaquo; Settings</strong>, in the <strong>Money</strong> group.</p>
+            </>
+          ),
+        },
+        {
+          id: 'accounting-setup-t-online-payments',
+          title: 'Online payments: let families and teams pay online',
+          content: (
+            <>
+              <p>Press <strong>Online payments</strong> (on League Plus, in Organization &rsaquo; Settings). It answers <em>On</em>, <em>Off</em>, <em>Setting up</em> or <em>Needs attention</em>. The window reads first; the owner turns on the club&rsquo;s own Stripe account there with <strong>Turn on online payments</strong>, chooses who pays the processing fee (<strong>Families and teams pay it</strong> or <strong>The club pays it</strong>; on Tournament Plus the first reads <strong>Teams pay it</strong>), writes the organization&rsquo;s refund policy in <em>Before you turn on online payments</em> (one or two sentences, required: no pay page opens without one), and can <strong>Disconnect online payments</strong>. Online payments can&rsquo;t be turned on with a Québec billing address: they aren&rsquo;t offered in Québec yet.</p>
+              {/* dot-join-ok: quotes the Online payments window's own printed rate line */}
+              <p>Once payments are on, the window reads as a short list of rows: <strong>Payouts go to</strong>, <strong>Receipts say</strong>, <strong>Processing fee</strong> (on a club with Sponsorships, <strong>Processing fee on registrations</strong>, with <strong>Processing fee on sponsorships</strong> below it), <strong>Refund policy</strong> and <strong>Payments terms</strong>. It prints both rates, <em>&hellip; per card payment &middot; &hellip; per bank debit</em>, under the <strong>Processing fee</strong> row (before you turn it on, as <em>Processing fee: &hellip; per card payment, &hellip; per bank debit</em>), from the current rates; an account that doesn&rsquo;t take bank debit shows the card rate alone. The processing fee covers Stripe&rsquo;s charge and FieldLogicHQ&rsquo;s. <strong>Before you turn on online payments</strong> says the same under <em>What it costs</em>, with a worked line for an example fee by card and by bank debit.</p>
+              <p>The choice is one setting for the whole organization. It covers teams paying tournament entry fees, families paying house-league registration fees by card, and families paying for paid event tickets, and house-league families see <strong>Pay now</strong> only once online payments are on. Only the owner turns it on. A treasurer reads the state as a line on the Accounting Overview and on a season&rsquo;s Money page, and can open <strong>Accounting &rsaquo; Online payments</strong> to see each payment and match each payout to the bank statement; they never change it. Bank debit is offered to families and teams only once Stripe has approved your account for it. In <em>Before you turn on online payments</em>, a line under <strong>Who pays the processing fee</strong> says <em>This choice covers registrations, team fees and tournament entries.</em> With Sponsorships, it adds that sponsorships have their own setting in the window, and who pays that fee now.</p>
+              <p>The window&rsquo;s <strong>Refund policy</strong> row is read only. When some programs have their own words, the row says so, such as <em>House league and Sponsorships have their own words.</em>, with <strong>See Refund policy</strong>, which opens the Refund policy window. With the pencil open it says <em>Change it under Refund policy</em>, and the pencil changes only the fee choices. A club paused for want of a policy has a <strong>Write the refund policy</strong> button, which takes the owner to the Refund policy window.</p>
+            </>
+          ),
+        },
+        {
+          id: 'accounting-setup-t-who-does-what',
+          title: 'Online payments: who does what',
+          content: (
+            <>
+              <p>Below the record, the window has a closed <strong>Who does what</strong> list of four lines. <strong>The owner</strong> turns on online payments, chooses who pays the processing fee, writes the refund policy and answers disputes in Stripe; only the person who turned on online payments can sign in to Stripe. <strong>Refunds</strong> belong to the owner and whoever runs the program the payment was for: tournament staff for tournaments, the registration desk for house league, whoever has Events for events. The treasurer can refund events only if the club has given them Events, and never tournaments or house league. <strong>Seeing the state</strong> is for the treasurer and anyone with Accounting, who see the state and the payouts list; anyone who takes payments sees one line on their own screen when cards are off. <strong>Alerts</strong>: Stripe asking for something goes to the owner and the treasurer, except the reminder to write a refund policy, which goes to the owner alone; a payment or refund that needs a hand goes to the owner and whoever runs the program it was for. Tournament Plus shows a shorter list: the treasurer never refunds, and without Accounting only the owner sees the payouts list.</p>
+              <p>Someone who reads the window but can&rsquo;t turn it on sees <em>Only [name], the club&rsquo;s owner, can turn this on. Ask them to open Accounting › Setup.</em> and, on the row, <em>Only the club&rsquo;s owner turns it on</em>.</p>
+            </>
+          ),
+        },
+        {
+          id: 'accounting-setup-t-sponsor-fee',
+          title: 'The processing fee on sponsorships',
+          content: (
+            <>
+              <p>A club with <strong>Sponsorships</strong> has a second row in the Online payments window, <strong>Processing fee on sponsorships</strong>, and the first is named <strong>Processing fee on registrations</strong>. The sponsorship row has its own choice, <strong>The sponsor pays it</strong> or <strong>The club pays it</strong>, and the club pays it unless you change it. It applies once sponsors can pay by card; a cheque or an e-transfer never carries a fee.</p>
+              <p>The choice only counts before an invoice exists: on an invoice already issued the club pays the fee, and an invoice never gains a fee line afterwards. A refund from the deal never includes the processing fee the business paid (see <a href="../help/org#club-sponsorships-t-refund">Refunding a card payment</a>). To give that back too, refund everything they paid in your Stripe dashboard, then <a href="../help/org#club-sponsorships-t-refund-stripe">finish it on the deal</a>; only the person who turned on online payments can sign in to Stripe. Neither part of the processing fee ever comes back to the club. Both rows carry a note that card networks limit what a business or organization may add to a card payment (2.4% in Canada, and none in Qu&eacute;bec), that the fee can be more than that, and that choosing to pass it on is your decision and your responsibility.</p>
+            </>
+          ),
+        },
+        {
+          id: 'accounting-setup-t-online-payments-related',
+          title: 'Online payments: terms, the payouts list and Stripe’s extra fees',
+          content: (
+            <>
+              <p><strong>Disconnect online payments?</strong> counts what is still outstanding before you confirm; see <a href="../help/org#leaving-online-payments">Leaving online payments</a>. The window&rsquo;s record also shows <strong>Payments terms</strong>: who agreed, when and to which version, and it asks you to agree again if FieldLogicHQ&rsquo;s terms change (see <a href="../help/tournaments#online-payments-terms">The payments terms</a>). The owner agrees to them in this window, with <strong>Read and agree</strong>. To match a payout to a line on the bank statement, use the <strong>Payouts</strong> view on Accounting&rsquo;s <strong>Online payments</strong> tab (see <a href="#payouts-tab">Online payments and payouts</a>); a club without Accounting finds the same list in the window under <strong>Payouts to your bank</strong>. Stripe takes more on some payments: a card issued outside your country, a currency conversion, a dispute, or a bank debit that comes back. The window says so in a note under its rows: <em>The processing fee covers Stripe&rsquo;s charge and FieldLogicHQ&rsquo;s. Stripe takes more for a card issued outside your country, a currency conversion, a dispute or a returned bank debit. That comes out of your Stripe balance, so you may receive less on those payments.</em> FieldLogicHQ doesn&rsquo;t bill you for them and sends no invoice for them; the family or team pays the ordinary price. It needs a plan that includes online payments, and the row isn&rsquo;t shown where they&rsquo;re not offered. The full guide, including what teams see and how refunds work, is <a href="../help/tournaments#online-payments">Let teams pay online</a> in the Tournaments guide.</p>
+            </>
           ),
         },
       ],
@@ -951,7 +1073,7 @@ const accountingHelp: HelpPageContent = {
       id: 'fiscal-year',
       heading: 'The fiscal year: setting it, closing it, and the year that opens',
       summary: 'The club’s year — when it starts and its name; closing a year so its figures stop moving; reading a closed year; reopening it.',
-      keywords: ['fiscal year', 'fiscal year pill', 'first month', 'starts in', 'short year', 'close the year', 'close 2025–26', 'year-end', 'reopen', 'closed year', 'locked', 'year-end report', 'still open', 'carried', 'carries into', 'closing balance', 'opening balance locked'],
+      keywords: ['fiscal year', 'fiscal year row', 'accounting setup fiscal year', 'fiscal year pill', 'first month', 'starts in', 'short year', 'close the year', 'close 2025–26', 'year-end', 'reopen', 'closed year', 'locked', 'year-end report', 'still open', 'carried', 'carries into', 'closing balance', 'opening balance locked'],
       searchText: 'fiscal year club year when does the year start first month starts in september august year name rename the year next year’s name name next year short year 8 months the year that changes plan lines move ledger lines never move set the fiscal year new club budget tools fiscal year close the year close 2025–26 ended and still open close question still open installments owed requests waiting lines not filed lines not cleared warns never blocks what it locks what carries locks closing balance carries into opening balance locked since last close same as last close reopened by year-end report annual meeting papers board closed year read in place locked lock on the pill writes absent date refused reopen the latest closed year reason why kept with the year from 2025–26 still open last year’s bills paid this year',
       content: (
         <p>The club’s <strong>fiscal year</strong> is the period its plan and its books are read in: twelve months from a first month you choose, named from its months (<em>2026</em>, or <em>2026–27</em> when it crosses a New Year). Every money tab reads one fiscal year at a time, on the <strong>Fiscal year</strong> pill.</p>
@@ -962,7 +1084,7 @@ const accountingHelp: HelpPageContent = {
           title: 'Setting when the year starts, and its name',
           content: (
             <>
-              <p>Open <strong>Budget → Tools → Fiscal year</strong>. It reads first: when the year starts, this year’s dates, next year, and the closed years. The pencil, for the owner, treasurer or an admin with Accounting, turns it into a form.</p>
+              <p>Open <strong>Accounting → Setup → Fiscal year</strong>, or <strong>Budget → Tools → Fiscal year</strong>: both open the same window. It reads first: when the year starts, this year’s dates, next year, and the closed years. The pencil, for the owner, treasurer or an admin with Accounting, turns it into a form.</p>
               <ul>
                 <li><strong>Starts in</strong> — the month each year begins. Changing it asks first, and shows what changes before anything saves: a year that has begun keeps its months, and the year after it is the short one. Plan lines dated past the short year’s end move to the next year’s plan with their dates; ledger lines never move. You can change it until the first year is closed.</li>
                 <li><strong>This year’s name</strong> — saves as you type, while the year is open. A closed year’s name is part of its papers.</li>

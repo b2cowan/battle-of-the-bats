@@ -59,8 +59,19 @@ export const CLUB_TIME_WORDS = {
   /** House league's two doors under its told line (tab 4). */
   openTimes: (division: string) => `See ${possessive(division)} open times there`,
   askForTime: 'Ask the club for this time',
-  /** Organization › Settings (tab 6). */
+  /** Permits & venues › Setup (tab 6; moved from Organization › Settings in Club seats Stage 2C, ruling 9). */
   settingTitle: 'Booking on the club’s time',
+  /** The Setup row's caption and its one-fact answer, and the record window's eyebrow and pencil. */
+  settingCaption: 'Coaches and house league booking time you haven’t given them',
+  settingAnswer: (on: boolean) => (on ? 'On' : 'Off'),
+  /** The fact's name in the window's reading view (the switch's own name is the form's). */
+  settingReadName: 'Coaches and house league',
+  // dot-join-ok: a window eyebrow names its place in two parts, as every kit window does
+  settingEyebrow: 'Permits & venues · Setup',
+  settingEdit: 'Edit booking on the club’s time',
+  settingDone: 'Done editing booking on the club’s time',
+  settingLoading: 'Loading the setup…',
+  settingLoadFailed: 'Didn’t load',
   settingLabel: 'Let coaches and house league book club time you haven’t given them',
   settingHint: 'On a field you hold a permit for, inside its hours. They’re told it isn’t their time, and your calendar marks the booking. The club’s owner and admins can always book.',
   settingSaved: (on: boolean) => on
@@ -69,7 +80,7 @@ export const CLUB_TIME_WORDS = {
   settingFailed: 'That didn’t save. Try again.',
   /** The one-time pointer on the club's first permit (tab 6). The door's words are `pointerDoor`. */
   pointer: 'Permit added. Coaches and house league can still book this time, and are told it isn’t theirs.',
-  pointerDoor: 'Change this in Settings ›',
+  pointerDoor: 'Change this in Permits & venues › Setup ›',
 } as const;
 
 /** The place as a reader says it: "Field 1" in the sport's word, or the venue's name when no field was picked. */

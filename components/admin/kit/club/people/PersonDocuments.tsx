@@ -16,6 +16,8 @@ import ck from '../ClubKit.module.css';
 import DateInput from '@/components/shared/DateInput';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { useOrg } from '@/lib/org-context';
+import { peopleSetupShows } from '@/lib/place-setup';
 import { tournamentToday, formatStoredDate } from '@/lib/timezone';
 import { fileSizeWords } from '@/lib/permit-words';
 import { PEOPLE_WORDS as W, firstWord } from '@/lib/club-people-words';
@@ -54,6 +56,8 @@ function AddDocumentWindow({ slug, person, read, typeId: startType, onClose, onD
 }) {
   const today = tournamentToday(new Date());
   const first = firstWord(person.name);
+  // The notice names People › Setup only to someone who can open it (Club seats Stage 2C, ruling 8).
+  const { userRole } = useOrg();
   const [typeId, setTypeId] = useState(startType ?? '');
   const [file, setFile] = useState<File | null>(null);
   const [received, setReceived] = useState(today);
@@ -121,7 +125,7 @@ function AddDocumentWindow({ slug, person, read, typeId: startType, onClose, onD
                 <button type="button" className={css.nudgeUndo} onClick={() => setFile(null)}>{D.removeFile}</button>
               )}
               {/* /legal's notice, under the picker every time; never a tick box (the club, not us, collected the file). */}
-              <p className={css.legalNotice}>{D.notice(first, read.settings.fileClock)}</p>
+              <p className={css.legalNotice}>{D.notice(first, read.settings.fileClock, peopleSetupShows(userRole))}</p>
             </div>
             <div className={css.pair}>
               <div className={ck.field}>

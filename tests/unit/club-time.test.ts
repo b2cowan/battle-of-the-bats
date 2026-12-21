@@ -206,8 +206,9 @@ describe('the words', () => {
     const src = readFileSync('lib/club-time-words.ts', 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
     const said = [...src.matchAll(/[`'](?:[^`'\\]|\\.)*[`']/g)].map(m => m[0]).filter(s => /permit/i.test(s));
     // The one string that says it is the Permits reader's own door, and the setting's hint the owner and admins read.
-    // (An import path is not a sentence.)
-    assert.deepEqual(said.filter(s => !/^'\.\/|^'See the permit'$|^'On a field you hold a permit for|^'Permit added\.|^'On permitted time/.test(s)), []);
+    // (An import path is not a sentence.) Since Club seats Stage 2C the setting's own place names Permits & venues: its window's
+    // eyebrow and the first permit's door, both read only by the owner and admins, inside Permits.
+    assert.deepEqual(said.filter(s => !/^'\.\/|^'See the permit'$|^'On a field you hold a permit for|^'Permit added\.|^'On permitted time|^'Change this in Permits & venues › Setup ›'$|^'Permits & venues · Setup'$/.test(s)), []);
   });
 });
 
@@ -276,8 +277,18 @@ describe('the switch, on and off', () => {
     assert.match(route, /if \(!isScheduleBuilder\(ctx\.role\)\) return NextResponse\.json\(\{ error: 'Only the owner or an admin changes this\.' \}, \{ status: 403 \}\);/);
     assert.match(route, /\.eq\('is_club_time_open', !on\)/);
     assert.match(route, /if \(written\?\.length\) await writeOrgAudit\(/);
-    // Shown only once the club has a permit.
-    assert.match(readCode('components/admin/kit/club/ClubTimeCard.tsx'), /if \(!data\?\.hasPermit\) return null;/);
+    // Shown only once the club has a permit: Permits & venues › Setup (Club seats Stage 2C, ruling 9), owner and admins.
+    assert.match(readCode('app/[orgSlug]/admin/permits/setup/page.tsx'), /permitsSetupMayShow\(\{ role: ctx\.role, planId: ctx\.org\.planId \}\)\s*&& await clubHoldsPermit\(ctx\.org\.id\)/);
+    // ⚖ Never inside the brief (the measured gate, club-stage13c-b-guard): the provider's own read, only while in Permits & venues.
+    const provider = readCode('components/admin/kit/club/ClubBriefProvider.tsx');
+    assert.match(provider, /permitsSetupMayShow\(\{ role: userRole, planId: currentOrg\.planId \}\)/);
+    assert.match(provider, /if \(!asksHeld \|\| !onPermits \|\| !orgSlug\) return;/);
+    assert.match(provider, /\/api\/admin\/org-settings\/club-time\?orgSlug=/);
+    assert.match(readCode('lib/admin-kit-nav.ts'), /permitsTabs\(base, \{ setup: permitsSetup \}\)/);
+    assert.doesNotMatch(readCode('components/admin/kit/club/SettingsKit.tsx'), /ClubTime/);
+    // The first permit's pointer goes to the switch's own place; no old address is kept.
+    assert.match(readCode('components/admin/kit/club/PermitWindows.tsx'), /href=\{permitsSetupHref\(/);
+    assert.doesNotMatch(readCode('components/admin/kit/club/PermitWindows.tsx'), /booking-on-club-time/);
   });
   it('the pointer: spent only on the owner or an admin, the switch on, said once per club ever', () => {
     const body = functionBody(readCode('lib/club-time-server.ts'), 'firstPermitPointer');

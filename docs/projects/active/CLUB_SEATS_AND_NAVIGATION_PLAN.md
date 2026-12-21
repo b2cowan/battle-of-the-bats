@@ -185,6 +185,12 @@ the owner it was changing an earlier ruling of his.
 | The Look autosaves; no draft (Public site builder A6, 2026-10-21) | G1 item 9 | Reopened. The shape is decided at that item's drawing (§6) | Yes |
 | "Open or click tracking … send later" must not ship (the legal review of Club Communications Stage 1, item 11); the Privacy policy promises no third-party analytics and no tracking cookies | G1 items 10 and 11 | Reopened, each behind its own legal review (§6) | **In part.** The page gave a privacy warning for item 11; it did not cite the legal review's list, and said nothing of it for item 10 |
 
+**Stage 2 corrected the O1 and O2 rows' written records as it built them** (2026-12-19 to 2026-12-21: Session 2A
+committed `4bd62b2c1`, 2B `a417132ad`, 2C built 2026-12-21): Organization's tabs and The board in `NAV_STANDARD.md` N11;
+the refund policy, GST/HST, the fiscal year and the online payments card in Accounting › Setup (design decisions
+2026-12-19); People and documents in People › Setup, and Booking on the club’s time in Permits & venues › Setup (design
+decisions 2026-12-21). The two O1 rows marked "No" and "In part" were put back at the Stage 2 drawing and ruled there.
+
 **The three marked "No" or "In part" go back to the owner squarely, each at its stage's drawing, with the earlier
 ruling quoted beside the ask.** They are recorded here as ruled on 2026-12-18; a past ruling is reference, not
 authority, and the owner decides which stands.
@@ -351,9 +357,10 @@ screens; it does not change what a club or a family is charged (the GST/HST ques
   change each moved setting (kept as today unless ruled), and one way of saving (today one page mixes a page-wide Save,
   a card's own Save, and switches that save at once).
 - [x] **Owner rulings during the drawing (2026-12-19), binding for the build:** (1) Settings carries no pointer lines between its groups: no club is live, so nobody needs to be told a setting moved; the one Public site line lives inside the Club details window (O1's "one line in the club's details"). (2) A club can no longer change its FieldLogicHQ web address: it connects its own in Public site, or asks support (platform staff can already change it, with a logged reason). **Amended the same day, after seeing it built:** a change by us is the exception and the product never offers it, so no club screen or refusal says "ask us" about the address. The address is made from the name at sign-up, so the paid start page's "you can change it later" comes out for clubs, and Public site's own-address panel stops pointing to Settings. Whether tournament organizers and coaches' team workspaces keep changing theirs is the drawing's ask 10 (recommended: they keep it; neither can connect its own address). With no club live, old addresses are rewritten, not forwarded (ask 8).
-- [ ] The renamed Members tab and the existing read-only "The board" tab are drawn together: the placeholder "Board
+- [x] The renamed Members tab and the existing read-only "The board" tab are drawn together: the placeholder "Board
   and access" would sit beside a tab already called "The board". The stage also gives that tab an entrance for someone
-  with no other Organization tab, or says why not.
+  with no other Organization tab, or says why not. **Resolved at the drawing (2026-12-19):** one tab, The board, for both
+  views (ask 2), and no new entrance (ask 5); built in Session 2A.
 - [x] **The owner ruled all ten asks of the Stage 2 drawing as recommended (2026-12-19, "i agree with all of your recommendations")**, plus his two own rulings above; the build prompt is [CLUB_SEATS_STAGE2_BUILD_PROMPT.md](CLUB_SEATS_STAGE2_BUILD_PROMPT.md) (three sessions, 2A to 2C), whose "What the owner ruled" holds each in words: the card moves and Setup is last (ask 1); The board for both views, Setup / Settings, Online payments with "Turn on online payments" (ask 2); changes as today, reads widen to anyone who opens Accounting, the Admin-without-Accounting edge accepted (ask 3); rows with the answer in its own column opening record windows, no Done (ask 4); no new entrance for The board (ask 5); GST/HST a read line in Sponsorships and Events, shown in Setup with Sponsorships or paid events (ask 6); the fiscal year window opened in place from Budget too (ask 7); links rewritten, not forwarded (ask 8); a Setup tab on Permits & venues (ask 9); the web address read only for clubs, tournaments and team workspaces keep theirs (ask 10).
 - [x] `/marketing` (words ruled with ask 2): the new name for Members (O2), "Setup" against "Settings", one name for online payments (today
   "Payouts", "Online payments" and "Let families and teams pay online").
@@ -387,11 +394,28 @@ screens; it does not change what a club or a family is charged (the GST/HST ques
   Sponsorships no longer writes or audits GST/HST; the route answers with Sponsorships or paid events (`gstHstShows`); an
   event's and a camp's Taxable / Exempt choice gain the one line for a registered club, a link only for someone who can open
   where it is set.
-- [ ] People › Setup (`peopleTabs`, `PeopleSettingsCard.tsx`). "Booking on the club's time" moves to Permits & venues
-  (`ClubTimeCard.tsx`).
-- [ ] Old addresses redirect. Help pages via `/docs`. The design decisions log records the Online payments tab as
-  second-last.
-- [ ] `npm run check:layout -- --changed`. `/review`.
+- [x] People › Setup (`peopleTabs`, `PeopleSettingsCard.tsx`). "Booking on the club's time" moves to Permits & venues
+  (`ClubTimeCard.tsx`). **Built 2026-12-21 (Session 2C):** People › Setup, People's last tab for the owner and Admins,
+  holds one row, People and documents, opening a record window (Due soon, Send reminders, Keep saved files); Permits &
+  venues › Setup, its third tab for the owner and Admins once the club holds a permit, holds Booking on the club’s time the
+  same way (`lib/place-setup.ts` decides both; the page's own server gate sends anyone else to the place's front page).
+  ⚖ The permit fact is read beside the brief, never inside it (the 13c measured gate), and only while the reader is in
+  Permits & venues; the first permit grows the tab and the last takes it away. Settings lost both cards; the two card
+  files are deleted. The add-document note and the first permit's pointer name the new places.
+- [x] Old addresses redirect. Help pages via `/docs`. The design decisions log records the Online payments tab as
+  second-last. **Ruled otherwise at the drawing (ask 8): links are rewritten, not forwarded,** so no old address is kept.
+  Done 2026-12-21: every link to a moved setting opens its new place, the two birthday links open Settings' window with
+  `?open=birthdays` (the Session 2A anchor they pointed at no longer existed), and help names the new places in every
+  guide (`/docs`: Organization's Settings article rewritten, a new Accounting › Setup article, the club-time answer moved
+  to Permits & venues, the Members-page lines for a club now The board). The decisions log recorded the Online payments
+  tab as second-last in 2B (2026-12-19) and the Setup rule in 2C (2026-12-21).
+- [x] Payments Terms follow-up: recorded in the `/legal` index (2026-12-21) — the next version names no screen; no version
+  is published for this alone.
+- [x] `npm run check:layout -- --changed`. `/review`. **Layout done 2026-12-21:** the four new Setup screens (each page and its
+  window) joined the sweep's list and passed at 361, 768, 1366 and 1440 with the Settings, People and Permits screens; no
+  new findings. `/review` of 2C (2A and 2B were reviewed in their sessions), 2026-12-21: three lenses; one Medium (a direct load of Permits & venues › Setup drew the tab row without its Setup tab until a second read) and four Low fixed, no Critical or High.
+- [ ] **Stage 2 walk** (the whole stage, 2C in full): the Claude Artifact "Club seats Stage 2 walk",
+  https://claude.ai/artifact/Jx5X913VWhxxGQPWj6W1wW ([CLUB_SEATS_STAGE2_WALK.html](CLUB_SEATS_STAGE2_WALK.html)), 44 steps.
 
 ### Stage 3 — Seats
 

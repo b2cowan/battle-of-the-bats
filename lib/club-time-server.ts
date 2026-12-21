@@ -59,6 +59,13 @@ export async function clubTimeOpen(orgId: string): Promise<boolean> {
   return (data as { is_club_time_open?: boolean } | null)?.is_club_time_open !== false;
 }
 
+/** Does the club hold a permit? (Permits & venues › Setup shows only then: Club seats Stage 2C, ruling 9.) A failed read THROWS. */
+export async function clubHoldsPermit(orgId: string): Promise<boolean> {
+  const { count, error } = await supabaseAdmin.from('org_permits').select('id', { count: 'exact', head: true }).eq('org_id', orgId);
+  if (error) throw error;
+  return (count ?? 0) > 0;
+}
+
 /** The audit line that says the club has been told about its switch (stage 2's one-time pointer). */
 const POINTER_ACTION = 'club_time_pointer_shown';
 

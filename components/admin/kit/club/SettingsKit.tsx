@@ -26,9 +26,8 @@
  *   - A TREASURER: no Settings tab (2B) — except without Accounting, the Money group (GST/HST; online payments read).
  *   - Anyone else: the ONE "not yours" screen (Ask 6 = A, Club Tier Stage 13a).
  *
- * ⏳ STAGE 2 IN THREE SESSIONS: the people-and-documents and booking-on-the-club's-time cards are NOT moved until 2C (People ›
- * Setup, Permits & venues › Setup) — so no setting is ever unreachable between sessions. 2C deletes them from this page in the
- * same commit that their new home gains them.
+ * ⚖ EVERY OTHER SETTING LIVES IN ITS PLACE'S SETUP TAB (Session 2C, ruling 9): the club's document rules in People › Setup, and
+ * "Booking on the club's time" in Permits & venues › Setup. Nothing here points to them (ruling 11).
  */
 import { Suspense, useEffect, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
@@ -47,8 +46,6 @@ import ClubDetailsWindow from './settings/ClubDetailsWindow';
 import TwoStepWindow, { loadTwoStepSwitches, type TwoStepSwitches } from './settings/TwoStepWindow';
 import PrivacyPolicyWindow, { loadPrivacyPolicy, type PrivacyPolicyView } from './settings/PrivacyPolicyWindow';
 import BirthdaysWindow, { birthdaysAnswer, loadBirthdayCutoffs, type CardData } from './settings/BirthdaysWindow';
-import ClubTimeCard, { loadClubTimeSetting, type ClubTimeSetting } from './ClubTimeCard';
-import PeopleSettingsCard from './PeopleSettingsCard';
 import MoneySettings from './money-setup/MoneySettings';
 import { gstHstShows, moneySetupHome } from '@/lib/money-setup';
 import ck from './ClubKit.module.css';
@@ -77,9 +74,6 @@ export default function SettingsKit() {
   // shared window (/legal v0.2); once sent, the row says so (mig 514) and opens nothing.
   const deletion = useDeletionRequest(userRole === 'owner' ? slug : '');
 
-  // ⏳ Not moved until 2C (see the header): read and drawn as before.
-  /** "Booking on the club’s time" (Scheduling simplicity pass, Session A): the owner's and the admins' switch. */
-  const [clubTime, setClubTime] = useState<ClubTimeSetting | null>(null);
   // The Money group, on a plan without Accounting only (ask 2B-1): it reads its own rows (`MoneySettings`).
   const moneyHere = !!currentOrg && moneySetupHome(currentOrg) === 'settings';
 
@@ -87,8 +81,8 @@ export default function SettingsKit() {
     if (!orgQuery || !userRole) return;
     let stale = false;
     if (userRole === 'admin') {
-      Promise.all([loadTwoStepSwitches(orgQuery), loadPrivacyPolicy(orgQuery), loadClubTimeSetting(orgQuery)])
-        .then(([t, p, c]) => { if (!stale) { setTwoStep(t); setPrivacy(p); setClubTime(c); setLoaded(true); } });
+      Promise.all([loadTwoStepSwitches(orgQuery), loadPrivacyPolicy(orgQuery)])
+        .then(([t, p]) => { if (!stale) { setTwoStep(t); setPrivacy(p); setLoaded(true); } });
       return () => { stale = true; };
     }
     if (userRole !== 'owner') return;
@@ -97,14 +91,26 @@ export default function SettingsKit() {
       loadBirthdayCutoffs(orgQuery),
       loadTwoStepSwitches(orgQuery),
       loadPrivacyPolicy(orgQuery),
-      loadClubTimeSetting(orgQuery),
     ])
-      .then(([d, cutoffs, twoStepView, privacyView, clubTimeView]) => {
-        if (!stale) { setClubName(d.name); setCutoffData(cutoffs); setTwoStep(twoStepView); setPrivacy(privacyView); setClubTime(clubTimeView); setLoaded(true); }
+      .then(([d, cutoffs, twoStepView, privacyView]) => {
+        if (!stale) { setClubName(d.name); setCutoffData(cutoffs); setTwoStep(twoStepView); setPrivacy(privacyView); setLoaded(true); }
       })
       .catch(() => { if (!stale) setLoadFailed(true); });
     return () => { stale = true; };
   }, [orgQuery, slug, userRole]);
+
+  // `?open=birthdays` (`settingsWindowHref`, Club seats Stage 2C): a link lands on its window, once the row is there for this
+  // seat; the address loses the parameter so a refresh does not open it again. Read from the address once the page has read
+  // (no `useSearchParams`, so the page needs no boundary of its own). The Money group reads its own `?open=` values.
+  const birthdaysThere = !!cutoffData?.applies;
+  useEffect(() => {
+    if (!loaded) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('open') !== 'birthdays') return;
+    if (birthdaysThere) setOpen('birthdays');
+    params.delete('open');
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${params.toString() ? `?${params}` : ''}`);
+  }, [loaded, birthdaysThere]);
 
   // Two-step Part 4 (tab 8): the owner's one-time Overview card closes for good once they open Settings. Best effort, once a visit.
   const ownerReadsTwoStep = !!twoStep?.canChange;
@@ -160,8 +166,7 @@ export default function SettingsKit() {
   // A boundary: the rows read `?open=` (useSearchParams).
   const moneyGroup = moneyHere ? <Suspense fallback={null}><MoneySettings home="settings" embedded /></Suspense> : null;
 
-  // ⚖ An ADMIN: Sign-in and privacy (Board Ready Part 3 and 4.P); without Accounting, the Money group; and — until 2C moves
-  // them — the cards they had here.
+  // ⚖ An ADMIN: Sign-in and privacy (Board Ready Part 3 and 4.P), and without Accounting, the Money group.
   if (userRole === 'admin') {
     return (
       <div className={`${ck.page} ${styles.narrow}`}>
@@ -170,10 +175,6 @@ export default function SettingsKit() {
           <div className={styles.groups}>
             {signInGroup}
             {moneyGroup}
-            {/* ⏳ Not moved until 2C: booking on the club's time (an admin changes it, once the club has a permit); people and
-                documents. */}
-            <ClubTimeCard orgQuery={orgQuery} initial={clubTime} />
-            {hasModuleEntitlement(currentOrg, 'module_people') && <PeopleSettingsCard orgQuery={orgQuery} />}
           </div>
         )}
         {windows}
@@ -224,11 +225,6 @@ export default function SettingsKit() {
 
           {/* Without Accounting (League Plus, ask 2B-1): the refund policy, GST/HST and online payments, as rows. */}
           {moneyGroup}
-
-          {/* ⏳ Not moved until 2C (see the header): booking on the club's time (once the club has a permit), people and
-              documents — as they were. */}
-          <ClubTimeCard orgQuery={orgQuery} initial={clubTime} />
-          {hasModuleEntitlement(currentOrg, 'module_people') && <PeopleSettingsCard orgQuery={orgQuery} />}
 
           {/* Delete organization: the ONE shared window, confirmed by email (owner 2026-11-20). Once a request is sent the row
               says when and to whom we reply, and opens nothing. */}

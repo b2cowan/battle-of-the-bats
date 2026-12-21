@@ -391,12 +391,27 @@ export function venuePageHref(base: string, venueId: string, day?: string | null
   return day ? `${page}?week=${encodeURIComponent(day)}` : page;
 }
 
-/** Permits & venues' two tabs (ask 1): Permits, the place's front page, then Venues. Both are for everyone the place is for
- *  (`kitPermitsLink`'s one gate, `canReadVenueLibrary`), so neither is ever taken away from one person. */
-export function permitsTabs(base: string): PlaceTab[] {
+/** Organization › Settings with one of its windows open on arrival (Club seats Stage 2C, ruling 8: a link lands on the right
+ *  window, never an anchor on a page of rows). Only Settings' own windows; the Money group reads its own (`moneySetupHref`). */
+export type SettingsWindow = 'birthdays';
+export function settingsWindowHref(base: string, open: SettingsWindow): string {
+  return `${base}/org/settings?open=${open}`;
+}
+
+/** Permits & venues' Setup tab (Club seats Stage 2C, ruling 9): "Booking on the club's time". */
+export function permitsSetupHref(base: string): string {
+  return `${base}/permits/setup`;
+}
+
+/** Permits & venues' tabs (ask 1): Permits, the place's front page, then Venues. Both are for everyone the place is for
+ *  (`kitPermitsLink`'s one gate, `canReadVenueLibrary`), so neither is ever taken away from one person.
+ *  ⚖ Setup, third and last (Club seats Stage 2C, ruling 9): only for the owner and admins once the club holds a permit — the
+ *  brief provider's own `permitsSetup` read (`permitsSetupMayShow`), the same rule the card it replaced followed. */
+export function permitsTabs(base: string, { setup = false }: { setup?: boolean } = {}): PlaceTab[] {
   return [
     { id: 'permits', label: 'Permits', href: `${base}/permits` },
     { id: 'venues', label: VENUES_TAB_LABEL, href: venuesHref(base) },
+    ...(setup ? [{ id: 'setup', label: 'Setup', href: permitsSetupHref(base) }] : []),
   ];
 }
 
@@ -434,21 +449,28 @@ export function kitPeopleLink({ base, opens, isCanceled, tournamentTier }: {
   return { key: PEOPLE_SEGMENT, label: 'People', href: `${base}/${PEOPLE_SEGMENT}`, icon: UserCheck };
 }
 
-export type PeopleTabId = 'people' | 'documents' | 'document-types' | 'duplicates';
+export type PeopleTabId = 'people' | 'documents' | 'document-types' | 'duplicates' | 'setup';
+/** People › Setup (Club seats Stage 2C): "People and documents". */
+export function peopleSetupHref(base: string): string {
+  return `${base}/${PEOPLE_SEGMENT}/setup`;
+}
 /** People's tabs. A person is a RECORD page (`/people/{id}`, "← People │ name", no tab row — `peoplePersonId`). Duplicates is
- *  listed here always; the place's frame shows it only while a question is open (ruling 3) or while it is the page on screen. */
-export function peopleTabs(base: string): (PlaceTab & { id: PeopleTabId })[] {
+ *  listed here always; the place's frame shows it only while a question is open (ruling 3) or while it is the page on screen.
+ *  ⚖ Setup is last (Club seats Stage 2C, ruling 9), for the owner and admins only — who read and change the club's document
+ *  rules today (`peopleSetupShows`). */
+export function peopleTabs(base: string, { setup = false }: { setup?: boolean } = {}): (PlaceTab & { id: PeopleTabId })[] {
   const p = `${base}/${PEOPLE_SEGMENT}`;
   return [
     { id: 'people', label: 'People', href: p },
     { id: 'documents', label: 'Documents', href: `${p}/documents` },
     { id: 'document-types', label: 'Document types', href: `${p}/document-types` },
     { id: 'duplicates', label: 'Duplicates', href: `${p}/duplicates` },
+    ...(setup ? [{ id: 'setup' as const, label: 'Setup', href: peopleSetupHref(base) }] : []),
   ];
 }
 
 /** The address segments that are tabs, never a person's id: every tab but the first (the list itself, at the bare address). */
-const PEOPLE_TAB_SEGMENTS = peopleTabs('').slice(1).map(t => t.href.slice(`/${PEOPLE_SEGMENT}/`.length));
+const PEOPLE_TAB_SEGMENTS = peopleTabs('', { setup: true }).slice(1).map(t => t.href.slice(`/${PEOPLE_SEGMENT}/`.length));
 
 /** One person's address (`/people/{personId}`): their id, or null for any other address (a tab). */
 export function peoplePersonId(pathname: string, base: string): string | null {
@@ -1062,6 +1084,11 @@ export type ClubPlaceAccess = {
   eventsSignups?: boolean;
   /** People's own gate (`kitPeopleLink`, Board Ready Stage 3): the bar names it where the sidebar lists it. */
   opensPeople?: boolean;
+  /** People › Setup (Club seats Stage 2C): the owner and admins (`peopleSetupShows`). */
+  peopleSetup?: boolean;
+  /** Permits & venues › Setup (Club seats Stage 2C, ruling 9): the owner and admins once the club holds a permit (the brief
+   *  provider's own read, never inside the brief). */
+  permitsSetup?: boolean;
   /* Phase 3's named screens, each its page's own refusal rule (absent = no, so the screen keeps the club's name): */
   /** Calendar: not a Tournament-tier org, and at least one of its programs is this person's (`calendarPrograms`, the API's). */
   opensCalendar?: boolean;
@@ -1095,7 +1122,7 @@ const flatPlace = (key: string, title: string, tabs: readonly PlaceTab[], active
 
 export function clubPlaceAt(pathname: string, base: string, {
   canUse, seasonAccess, orgTabs, runsRepTeams, hasPayouts, opensFamilies, limitedToLevels = false, opensPermits = false, opensCommunications = false, opensSponsorships = false,
-  opensEvents = false, eventsSignups = false, opensPeople = false, opensCalendar = false, opensSchedules = false, opensPublicSite = false, opensSitePhotos = false, opensTrophyCase = false, opensBilling = false,
+  opensEvents = false, eventsSignups = false, opensPeople = false, peopleSetup = false, permitsSetup = false, opensCalendar = false, opensSchedules = false, opensPublicSite = false, opensSitePhotos = false, opensTrophyCase = false, opensBilling = false,
   tournamentSettingsTabs = null,
 }: ClubPlaceAccess): ClubPlaceAt | null {
   // ⚖ A TOURNAMENT-ONLY ORGANIZATION'S SETTINGS & ACCESS IS A PLACE (navigation Phase 2 Part B, E3 + P1, owner 2026-11-09 /
@@ -1121,7 +1148,7 @@ export function clubPlaceAt(pathname: string, base: string, {
     if (pathname.startsWith(`${venues}/`)) {
       return namedScreen(`venue:${pathname.slice(venues.length + 1).split('/')[0]}`, 'Venue', { back: { href: venues, label: VENUES_TAB_LABEL } });
     }
-    const tabs = permitsTabs(base);
+    const tabs = permitsTabs(base, { setup: permitsSetup });
     return flatPlace('permits', PERMITS_PLACE_TITLE, tabs, placeTabFor(tabs, pathname));
   }
   // Communications (Club Communications Stage 1): one page, so no tab row (N11), as Permits. Not its place = the club's name.
@@ -1138,7 +1165,7 @@ export function clubPlaceAt(pathname: string, base: string, {
     if (!opensPeople) return null;
     const personId = peoplePersonId(pathname, base);
     if (personId) return namedScreen(`person:${personId}`, 'Person', { back: { href: pe, label: 'People' }, facts: ['People'] });
-    const tabs = peopleTabs(base);
+    const tabs = peopleTabs(base, { setup: peopleSetup });
     return flatPlace(PEOPLE_SEGMENT, 'People', tabs, placeTabFor(tabs, pathname));
   }
   // Sponsorships (Board Ready Stage 6, ask 12): five tabs (Report since Club Website Stage 5C). Not its place = the club's name.

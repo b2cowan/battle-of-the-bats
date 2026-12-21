@@ -12,6 +12,7 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { settingsWindowHref } from '@/lib/admin-kit-nav';
 import { Plus } from 'lucide-react';
 import { arrayMove } from '@dnd-kit/sortable';
 import KitDialog, { DialogReason } from '../KitDialog';
@@ -139,7 +140,8 @@ export default function LevelsAgeGroupsWindow({
 
   const cutoffNote = clubSports(setup).map(sp => cutoffSentence(sportLabel(sp), cutoffFor(setup.cutoffs, sp))).join(' ')
     || cutoffSentence(sportLabel(null), cutoffFor(setup.cutoffs, null));
-  const settingsHref = `/${orgSlug}/admin/org/settings#settings-birthdays`;
+  // The birthdays window, open on arrival (Club seats Stage 2C: Settings is rows that open windows, so no anchor lands).
+  const settingsHref = settingsWindowHref(`/${orgSlug}/admin`, 'birthdays');
 
   // ── The top: three sections ──────────────────────────────────────────────────────────────────────────────────────
   const firstView = (

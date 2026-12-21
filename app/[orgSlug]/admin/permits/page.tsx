@@ -62,6 +62,7 @@ import { buildFilename, downloadXLSX } from '@/lib/export';
 import type { PermitListRow, PermitsYearRead } from '@/lib/permit-server';
 import LoadingState from '@/components/shared/LoadingState';
 import VenueName from '@/components/admin/kit/club/VenueName';
+import { useClubBrief } from '@/components/admin/kit/club/ClubBriefProvider';
 
 /** A window over the page, and the windows opened from it (3d's door rule: each × goes back one level). */
 type Level =
@@ -103,6 +104,9 @@ export default function PermitsPage() {
   const slug = currentOrg?.slug ?? '';
   const q = `orgSlug=${encodeURIComponent(slug)}`;
   const planAllowed = hasOrgVenueLibrary(currentOrg?.planId);
+  // The club's first permit grows the place's Setup tab, its last one takes it away (Club seats Stage 2C, ruling 9): the
+  // provider's own read (`permitsSetup`, beside the brief) asks again on every add and delete.
+  const { reload: reloadBrief } = useClubBrief();
 
   const [permits, setPermits] = useState<PermitsYearRead | null>(null);
   const [failed, setFailed] = useState(false);
@@ -426,7 +430,7 @@ export default function PermitsPage() {
             void load();
             swapTop({ kind: 'permit', id, edit: true, said: PW.renewed(name) });
           }}
-          onDeleted={name => { setStack([]); setSaid(PW.deleted(name)); void load(); }}
+          onDeleted={name => { setStack([]); setSaid(PW.deleted(name)); void load(); reloadBrief(); }}
           onClose={stack.length > 1 ? pop : close}
         />
       )}
@@ -443,6 +447,7 @@ export default function PermitsPage() {
           onAdded={(id, name, startsOn, note, clubTimePointer) => {
             setAdding(false);
             setSaid(PW.added(name));
+            reloadBrief();
             // The new permit may start in another fiscal year: the list follows it to the year it starts in.
             const yearOf = [...(permits?.years ?? [])].map(y => y.key).filter(k => k <= startsOn).sort().pop() ?? null;
             // A narrowed list would hide the permit just added behind its window: the search and the Venue pill clear.

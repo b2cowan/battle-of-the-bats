@@ -23,6 +23,7 @@ import { useTournament } from '@/lib/tournament-context';
 import { isTournamentOnlyWorkspace } from '@/lib/module-entitlements';
 import { hasBillingAccess } from '@/lib/roles';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
+import { permitsSetupMayShow } from '@/lib/place-setup';
 import type { ClubTaken } from '@/lib/permit-dates-off-view';
 import { EVENTS_SEGMENT, isAdminProgramKey, repTeamsTabs, type AdminProgramKey, type ClubShape } from '@/lib/admin-kit-nav';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
@@ -72,6 +73,12 @@ type ClubBriefValue = {
    * small read for a club with no date off ahead, about sixteen for one with) — so it never holds up the brief's counts.
    */
   outside: ClubTaken | null;
+  /**
+   * Permits & venues' Setup tab (Club seats Stage 2C, ruling 9): the owner or an admin, on a plan with permits, once the club
+   * holds one. ⚖ ITS OWN READ, never inside the brief (the measured gate above), and asked only while the reader is in Permits &
+   * venues, the one place the tab shows; it keeps its last answer after leaving. False before it answers and when it fails.
+   */
+  permitsSetup: boolean;
   reload: () => void;
 };
 
@@ -152,6 +159,25 @@ export function ClubBriefProvider({ children, seedShape }: { children: ReactNode
     return () => { stale = true; };
   }, [asksOutside, orgSlug, briefAnswer, permitsLeft]);
   const outsideNow = asksOutside && outside.orgSlug === orgSlug ? outside.value : null;
+  // Does the club hold a permit? The club-time route answers it for exactly the people who may change the setting (the
+  // owner and any admin, `permitsSetupMayShow`). Asked on arriving in Permits & venues and on a reload (the Permits page
+  // reloads on every add and delete, so the first permit grows the tab).
+  const asksHeld = enabled && !!currentOrg && !isTournamentOnlyWorkspace(currentOrg)
+    && permitsSetupMayShow({ role: userRole, planId: currentOrg.planId });
+  const [held, setHeld] = useState<{ orgSlug: string | null; value: boolean }>({ orgSlug: null, value: false });
+  useEffect(() => {
+    if (!asksHeld || !onPermits || !orgSlug) return;
+    let stale = false;
+    fetch(`/api/admin/org-settings/club-time?orgSlug=${encodeURIComponent(orgSlug)}`, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((r: { hasPermit?: boolean }) => { if (!stale) setHeld({ orgSlug, value: r.hasPermit === true }); })
+      // A failed read keeps the last answer for this club (never a wrong "no" mid-visit); for a new club it stays false.
+      .catch(() => {});
+    return () => { stale = true; };
+  }, [asksHeld, onPermits, orgSlug, nonce]);
+  // On the Setup page itself its server gate has already proven the permit, so the tab is lit on the first paint (/review 2C).
+  const onPermitsSetup = !!base && pathname === `${base}/permits/setup`;
+  const permitsSetup = asksHeld && (onPermitsSetup || (held.orgSlug === orgSlug && held.value));
   const initialShape = useMemo<ClubShape>(() => seedShape ?? ({
     runsHouseLeague: currentOrg?.planId === 'league',
     hostsTournaments: tournaments.some(t => t.status !== 'archived'),
@@ -162,8 +188,9 @@ export function ClubBriefProvider({ children, seedShape }: { children: ReactNode
     brief: current.brief,
     shape: current.brief?.shape ?? initialShape,
     outside: outsideNow,
+    permitsSetup,
     reload,
-  }), [current.status, current.brief, initialShape, outsideNow, reload]);
+  }), [current.status, current.brief, initialShape, outsideNow, permitsSetup, reload]);
 
   return <ClubBriefContext.Provider value={value}>{children}</ClubBriefContext.Provider>;
 }
@@ -178,6 +205,7 @@ export function useClubBrief(): ClubBriefValue {
     brief: null,
     shape: { runsHouseLeague: false, hostsTournaments: false },
     outside: null,
+    permitsSetup: false,
     reload: () => {},
   };
 }
@@ -191,6 +219,11 @@ export function useSitePhotos(): boolean {
 /** Events' Sign-ups tab (Board Ready Stage 7 Session 3, ruling 1): the club has a camp or clinic, and this person opens Events. */
 export function useEventsSignups(): boolean {
   return useClubBrief().brief?.camps === true;
+}
+
+/** Permits & venues' Setup tab (Club seats Stage 2C, ruling 9): the owner or an admin, once the club holds a permit. */
+export function usePermitsSetup(): boolean {
+  return useClubBrief().permitsSetup;
 }
 
 /**

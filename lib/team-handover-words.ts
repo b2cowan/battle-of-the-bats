@@ -16,7 +16,7 @@ const CANNOT_TAKE_OVER = 'They can’t take this team over right now. Choose som
 
 export const HANDOVER_REFUSAL: Record<HandoverRefusal, string> = {
   owner_only: 'Only the team’s owner can hand it over.',
-  not_a_team: 'Only a coach’s own team can be handed over here. A club makes a co-owner on its Members page.',
+  not_a_team: 'Only a coach’s own team can be handed over here. A club makes a co-owner on The board.',
   not_this_team: 'That team isn’t this portal’s team.',
   self: 'You already own this team.',
   not_on_team: 'That person isn’t on this team’s staff.',

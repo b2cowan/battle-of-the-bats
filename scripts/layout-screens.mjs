@@ -1713,6 +1713,10 @@ export const SCREENS = [
     interact: (page) => openKitDialogBy(page, page.locator('table button:visible, [data-row-list] button:visible')), scope: '[data-kit-dialog]' },
   { id: 'admin-org-permit-add',        area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/permits`,
     interact: (page) => openKitDialogBy(page, page.locator('#org-permit-add-btn:visible')), scope: '[data-kit-dialog]' },
+  // Club seats Stage 2C: Permits & venues › Setup (the club holds permits), its one row and the record window it opens.
+  { id: 'admin-org-permits-setup',        area: 'org', session: 'repClubOwner', ready: '[data-row-list]', path: (c) => `/${c.clubSlug}/admin/permits/setup` },
+  { id: 'admin-org-permits-setup-window', area: 'org', session: 'repClubOwner', ready: '[data-row-list]', path: (c) => `/${c.clubSlug}/admin/permits/setup`,
+    interact: (page) => openKitDialogBy(page, page.locator('[data-row-list] button:visible')), scope: '[data-kit-dialog]' },
   { id: 'admin-calendar',              area: 'org', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/calendar` },
   // Club Tier Stage 10a: a booking's read window (the permit's one line sits under Clashes with / Busy then).
   // A booking is a button wearing its owner's colour edge (an inline style) — never the toolbar's sheets; the calendar
@@ -1940,6 +1944,10 @@ export const SCREENS = [
   { id: 'admin-people',                area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/people` },
   { id: 'admin-people-documents',      area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/people/documents` },
   { id: 'admin-people-document-types', area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/people/document-types` },
+  // Club seats Stage 2C: People › Setup, its one row and the record window it opens.
+  { id: 'admin-people-setup',          area: 'families', session: 'repClubOwner', ready: '[data-row-list]', path: (c) => `/${c.clubSlug}/admin/people/setup` },
+  { id: 'admin-people-setup-window',   area: 'families', session: 'repClubOwner', ready: '[data-row-list]', path: (c) => `/${c.clubSlug}/admin/people/setup`,
+    interact: (page) => openKitDialogBy(page, page.locator('[data-row-list] button:visible')), scope: '[data-kit-dialog]' },
   // Board Ready Stage 5, Part 1: the Events place — its list and the Add an event window. ⚠ HELD until Part 3
   // (lib/events-open.ts): it opens only on `next dev` against the dev database, so on staging or any production build these two
   // redirect to the admin home. Sweep them with `check:layout --changed` on the dev server until the hold lifts.

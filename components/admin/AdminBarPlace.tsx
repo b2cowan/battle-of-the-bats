@@ -25,7 +25,8 @@ import { isTournamentTier } from '@/lib/billing-urls';
 import { canOpenClubSchedules } from '@/lib/club-schedule-gate';
 import { canOpenCalendar, clubPlaceAt, type ClubPlaceAt, type PlaceTab } from '@/lib/admin-kit-nav';
 import { useHouseLeagueAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
-import { useEventsSignups, useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
+import { useEventsSignups, usePermitsSetup, useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
+import { peopleSetupShows } from '@/lib/place-setup';
 import { useCommunicationsLink, useEventsLink, usePeopleLink, useSponsorshipsLink, useOrgTabs, usePermitsLink, useTournamentSettingsTabs } from '@/components/admin/kit/useAdminKitNav';
 import { mayKeepTrophyCase } from '@/lib/club-trophies-rules';
 
@@ -60,6 +61,8 @@ export function useClubPlaceAt(at?: string): ClubPlaceAt | null {
   const opensSitePhotos = useSitePhotos();
   // Events' Sign-ups tab (Board Ready Stage 7 Session 3, ruling 1): the brief says the club has a camp or clinic.
   const eventsSignups = useEventsSignups();
+  // Permits & venues' Setup tab (Club seats Stage 2C, ruling 9): the brief provider's own read says the club holds a permit.
+  const permitsSetup = usePermitsSetup();
   // A Tournament plan's Settings & access tabs (navigation Phase 2 Part B, E3 + P1): the sidebar's row reads the same list.
   const tournamentSettingsTabs = useTournamentSettingsTabs();
   // A cancelled account has one page and no place (`AdminChrome`'s `suspended`): its bar names the organization and its strip
@@ -86,6 +89,9 @@ export function useClubPlaceAt(at?: string): ClubPlaceAt | null {
     eventsSignups,
     // People's row's own gate (Board Ready Stage 3), so the bar names it exactly where the sidebar lists it.
     opensPeople: !!peopleLink,
+    // Each place's own Setup tab (Club seats Stage 2C): the seats its settings had on Settings, as today (ask 3).
+    peopleSetup: peopleSetupShows(userRole),
+    permitsSetup,
     // Phase 3 (round 5): each named screen's OWN refusal rule, so the header never names a screen over its refusal (Q5).
     // Calendar: the API's `calendarPrograms` (a program the reader opens) on a club-side plan.
     opensCalendar: canOpenCalendar({ canUse: canOpen, tournamentTier: isTournamentTier(currentOrg.planId) }),

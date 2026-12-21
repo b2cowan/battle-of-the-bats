@@ -13,7 +13,7 @@ import type { FileClock } from './club-people-documents';
 export const PEOPLE_WORDS = {
   place: 'People',
   loading: 'Loading people…',
-  tabs: { people: 'People', documents: 'Documents', 'document-types': 'Document types', duplicates: 'Duplicates' },
+  tabs: { people: 'People', documents: 'Documents', 'document-types': 'Document types', duplicates: 'Duplicates', setup: 'Setup' },
 
   // ── Document types (Session 2, tab 4; rulings 4 and 5; words record: "Lasts", "Needed by", "On file", "Retire this type") ──
   types: {
@@ -120,11 +120,13 @@ export const PEOPLE_WORDS = {
     submit: 'Add the document',
     // /legal's add-file notice, word for word ("and {Name} when signed in": /legal re-check 2026-12-14, since "Your documents").
     // {Name} is the person's first name; the clock is the club's own setting.
-    notice: (name: string, clock: FileClock) =>
+    // Club seats Stage 2C (ruling 8): the clock is set in People › Setup, named only to someone who can open it (`setsClock`);
+    // anyone else reads who sets it.
+    notice: (name: string, clock: FileClock, setsClock = true) =>
       `${name} should know the club keeps this file. Only people you give document access to, and ${name} when signed in, can open it, and each time it is opened FieldLogicHQ records who and when. ${
         clock === 'until_deleted' ? 'It stays until you delete it.'
-          : clock === 'when_stopped' ? `It is deleted 30 days after ${name} stops helping the club, unless you change that in Settings.`
-          : `It is deleted ${clock === '12_months' ? '12' : '36'} months after ${name} stops helping the club, unless you change that in Settings.`
+          : `It is deleted ${clock === 'when_stopped' ? '30 days' : `${clock === '12_months' ? '12' : '36'} months`} after ${name} stops helping the club, ${
+            setsClock ? 'unless you change that in People › Setup.' : 'unless the club’s owner or an admin changes that.'}`
       } You can delete it yourself at any time.`,
     // A renewal.
     renewalTitle: (name: string, type: string) => `${possessive(name)} new ${type}`,
@@ -165,9 +167,21 @@ export const PEOPLE_WORDS = {
     exportUnrecorded: 'The list wasn’t exported, because the club’s Audit log couldn’t record it. Try again.',
   },
 
-  // ── Settings › People and documents (Session 2; ruling 7) ──
+  // ── People › Setup › People and documents (Session 2; ruling 7; moved from Settings in Club seats Stage 2C) ──
   settings: {
     title: 'People and documents',
+    /** The Setup row (Club seats Stage 2C, the drawing's People tab): its caption, and its one-fact answer. */
+    caption: 'When a document is due soon, reminders, and how long saved files are kept',
+    answer: (days: number) => `Due soon ${days} days before it expires`,
+    // dot-join-ok: a window eyebrow names its place in two parts, as every kit window does
+    eyebrow: 'People · Setup',
+    edit: 'Edit People and documents',
+    done: 'Done editing People and documents',
+    remindersOn: 'On',
+    remindersOff: 'Off',
+    remindersRead: 'Email each person when a document becomes Due soon and on the day it expires.',
+    loading: 'Loading the setup…',
+    answerFailed: 'Didn’t load',
     dueSoonLabel: 'Due soon',
     dueSoonHint: 'A document shows as Due soon this many days before it expires.',
     dueSoon: (days: number) => `${days} days before it expires`,

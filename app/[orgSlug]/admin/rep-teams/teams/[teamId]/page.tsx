@@ -20,6 +20,7 @@
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { settingsWindowHref } from '@/lib/admin-kit-nav';
 import { AlertTriangle, Book, Building2, CalendarCheck, CalendarPlus, ExternalLink, Lock, RotateCcw } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { WHAT_THE_CLUB_SEES_3B } from '@/lib/club-money-words';
@@ -816,7 +817,7 @@ function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrit
               <span className={ck.hint}>
                 {cutoffSentence(sportLabel, cutoff)}
                 {isOwner && (
-                  <>{' '}<Link href={`/${orgSlug}/admin/org/settings`} className={repKit.inlineLink}>Change in Settings</Link></>
+                  <>{' '}<Link href={settingsWindowHref(`/${orgSlug}/admin`, 'birthdays')} className={repKit.inlineLink}>Change in Settings</Link></>
                 )}
               </span>
               {ageLine && <span className={ageLine.why ? `${ck.hint} ${ts.why}` : ck.hint}>{ageLine.text}</span>}
