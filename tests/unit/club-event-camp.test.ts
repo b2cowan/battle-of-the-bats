@@ -79,15 +79,19 @@ describe('the words a family and the club read', () => {
     assert.equal(sessionPricePublic({ priceCents: null, earlyPriceCents: null }, settings, '2027-05-01'), 'Free');
   });
   it('who it is for (C16): "For children born 2015–2019 · day camp"', () => {
-    const settings = { bornFrom: 2015, bornTo: 2019, overnight: false, earlyBirdUntil: null, depositCents: null, restDueOn: null, autoAccept: false, offerDays: 3 };
+    const settings = { bornFrom: 2015, bornTo: 2019, overnight: false, earlyBirdUntil: null, restDueOn: null, autoAccept: false, offerDays: 3 };
     assert.equal(campPublicWho('camp', settings), 'For children born 2015–2019 · day camp');
     assert.equal(campWhoLine('camp', settings), 'Born 2015–2019 · day camp');
     assert.equal(campPublicWho('clinic', { ...settings, bornFrom: null, bornTo: null }), null, 'a clinic for any age says nothing');
   });
   it('paying: a deposit and its day, or all of it; nothing on a free camp', () => {
-    const settings = { bornFrom: null, bornTo: null, overnight: false, earlyBirdUntil: null, depositCents: 5000, restDueOn: '2027-06-28', autoAccept: false, offerDays: 3 };
-    assert.equal(campPayingLine({ settings, sessions: [W1] }), '$50.00 deposit a session · the rest by Mon, Jun 28');
-    assert.equal(campPayingLine({ settings: { ...settings, depositCents: null, restDueOn: null }, sessions: [W1] }), CAMP_WORDS.page.allOfIt);
+    const settings = { bornFrom: null, bornTo: null, overnight: false, earlyBirdUntil: null, restDueOn: '2027-06-28', autoAccept: false, offerDays: 3 };
+    const D1 = { ...W1, depositCents: 5000 };
+    assert.equal(campPayingLine({ settings, sessions: [D1] }), '$50.00 deposit a session · the rest by Mon, Jun 28');
+    // Owner 2026-12-21: each session has its own deposit, so two that differ are said on their rows, never as one figure.
+    assert.equal(campPayingLine({ settings, sessions: [D1, { ...W1, id: W2.id, depositCents: 7500 }] }), CAMP_WORDS.page.deposits('Mon, Jun 28'));
+    assert.equal(sessionPriceAdmin(D1, settings, [D1, { ...W1, id: W2.id, depositCents: 7500 }]), CAMP_WORDS.page.withDeposit('$225.00', '$50.00'));
+    assert.equal(campPayingLine({ settings: { ...settings, restDueOn: null }, sessions: [W1] }), CAMP_WORDS.page.allOfIt);
     assert.equal(campPayingLine({ settings, sessions: [{ ...W1, priceCents: null, earlyPriceCents: null }] }), null);
   });
 });
@@ -120,11 +124,11 @@ describe('the camp\'s own settings', () => {
     assert.ok(checkCampSettings({ earlyBirdUntil: '2027-05-31' }, [W1, W2], 2026).ok);
   });
   it('a deposit needs the day the rest is due; a free camp drops both rather than refusing', () => {
-    const r = checkCampSettings({ earlyBirdUntil: '2027-05-31', deposit: '50' }, [W1], 2026);
+    const r = checkCampSettings({ earlyBirdUntil: '2027-05-31' }, [{ ...W1, depositCents: 5000 }], 2026);
     assert.ok(!r.ok && r.errors.restDueOn === CAMP_WORDS.check.restDueNeeded);
-    const free = { ...W1, priceCents: null, earlyPriceCents: null };
-    const f = checkCampSettings({ deposit: '50', earlyBirdUntil: '2027-05-31' }, [free], 2026);
-    assert.ok(f.ok && f.value.depositCents === null && f.value.earlyBirdUntil === null);
+    const free = { ...W1, priceCents: null, earlyPriceCents: null, depositCents: null };
+    const f = checkCampSettings({ restDueOn: '2027-06-28', earlyBirdUntil: '2027-05-31' }, [free], 2026);
+    assert.ok(f.ok && f.value.restDueOn === null && f.value.earlyBirdUntil === null);
   });
 });
 

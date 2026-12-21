@@ -40,7 +40,7 @@ interface WindowRead {
 
 /** A record's day, with its year (a record carries the year). */
 const FEE_PAYER: Record<OnlinePaymentRow['program'], keyof typeof W.window.feeBy> = {
-  tournaments: 'team', house_league: 'family', events: 'family', sponsorships: 'sponsor',
+  tournaments: 'team', house_league: 'family', events: 'family', camps: 'family', sponsorships: 'sponsor',
 };
 
 /** The door to one payout in the Payouts view: its arrival day on screen, the payout opened. */

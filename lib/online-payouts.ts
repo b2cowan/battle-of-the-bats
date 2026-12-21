@@ -103,7 +103,7 @@ function sourceOf(bt: Stripe.BalanceTransaction): { sourceId: string | null; sou
 }
 
 type PaymentRowForEntries = {
-  id: string; flow: 'tournament_team' | 'league_signup' | 'sponsorship' | 'event'; rail: 'card' | 'bank_debit'; status: string; processing_cost_entry_id: string | null;
+  id: string; flow: 'tournament_team' | 'league_signup' | 'sponsorship' | 'event' | 'camp'; rail: 'card' | 'bank_debit'; status: string; processing_cost_entry_id: string | null;
   // Stripe-owned pricing Stage 3 (mig 501).
   stripe_extra_entry_id: string | null; dispute_fee_entry_id: string | null; reversal_fee_entry_id: string | null;
 };
@@ -189,6 +189,18 @@ async function entryIndex(orgId: string, payments: readonly PaymentRowForEntries
         .eq('org_id', orgId).in('stripe_refund_id', c).order('stripe_refund_id').range(a, b)),
   ]);
   for (const r of eventRows) for (const id of [r.tickets_entry_id, r.fee_entry_id, r.tax_entry_id]) push(pay, r.online_payment_id, id);
+  // Board Ready Stage 7 Session 4 (mig 668): a camp's payment keeps its fees, passed-on fee and tax lines on its row, its refund
+  // parts theirs (mig 669), a payment taken back its `reversal_entry_ids` and a lost dispute won again its `won_entry_ids`.
+  const campIds = payments.filter(p => p.flow === 'camp').map(p => p.id);
+  const [campRows, campRefundRows] = await Promise.all([
+    fetchAllIn<{ online_payment_id: string; fees_entry_id: string | null; fee_entry_id: string | null; tax_entry_id: string | null; reversal_entry_ids: string[] | null; won_entry_ids: string[] | null }>(campIds, (c, a, b) =>
+      supabaseAdmin.from('club_camp_payments').select('online_payment_id, fees_entry_id, fee_entry_id, tax_entry_id, reversal_entry_ids, won_entry_ids')
+        .eq('org_id', orgId).in('online_payment_id', c).order('id').range(a, b)),
+    fetchAllIn<{ stripe_refund_id: string; cost_entry_id: string | null; fees_entry_id: string | null; fee_entry_id: string | null; tax_entry_id: string | null }>(refundIds, (c, a, b) =>
+      supabaseAdmin.from('club_camp_refund_parts').select('stripe_refund_id, cost_entry_id, fees_entry_id, fee_entry_id, tax_entry_id')
+        .eq('org_id', orgId).in('stripe_refund_id', c).order('stripe_refund_id').range(a, b)),
+  ]);
+  for (const r of campRows) for (const id of [r.fees_entry_id, r.fee_entry_id, r.tax_entry_id]) push(pay, r.online_payment_id, id);
   // The card-fee cost line is the payment's `processing_cost_entry_id` (mig 530), pushed once just below.
   for (const p of payments) { push(pay, p.id, p.processing_cost_entry_id); push(pay, p.id, p.stripe_extra_entry_id); }
   // Stage 3: a dispute's fee and a family-paid fee taken back with the payment leave with the dispute's withdrawal.
@@ -204,17 +216,22 @@ async function entryIndex(orgId: string, payments: readonly PaymentRowForEntries
   for (const r of refundRows) { push(refunds, r.stripe_refund_id, r.refund_entry_id); push(refunds, r.stripe_refund_id, r.processing_cost_entry_id); }
   for (const r of sponsorRefundRows) { push(refunds, r.stripe_refund_id, r.income_entry_id); push(refunds, r.stripe_refund_id, r.tax_entry_id); push(refunds, r.stripe_refund_id, r.fee_refund_entry_id); }
   for (const r of eventRefundRows) for (const id of [r.tickets_entry_id, r.fee_entry_id, r.tax_entry_id, r.cost_entry_id]) push(refunds, r.stripe_refund_id, id);
+  for (const r of campRefundRows) for (const id of [r.fees_entry_id, r.fee_entry_id, r.tax_entry_id, r.cost_entry_id]) push(refunds, r.stripe_refund_id, id);
   const reversals: Record<string, string[]> = {};
   for (const e of teamReturned) push(reversals, e.source_entity_id, e.id);
   for (const e of leagueReturned) { const op = regOf.get(e.source_entity_id); if (op) push(reversals, op, e.id); }
   const eventTaken = new Map(eventRows.filter(r => r.reversal_entry_ids?.length).map(r => [r.online_payment_id, r.reversal_entry_ids as string[]] as const));
   for (const [op, ids] of eventTaken) for (const id of ids) push(reversals, op, id);
+  const campTaken = new Map(campRows.filter(r => r.reversal_entry_ids?.length).map(r => [r.online_payment_id, r.reversal_entry_ids as string[]] as const));
+  for (const [op, ids] of campTaken) for (const id of ids) push(reversals, op, id);
+  // A won dispute puts back every line (the fees and the tax), though the dispute's own record names only the first.
+  const campWon = new Map(campRows.filter(r => r.won_entry_ids?.length).map(r => [r.online_payment_id, r.won_entry_ids as string[]] as const));
   const disputes: Record<string, DisputeFacts> = {};
   for (const d of disputeRows) {
     // An event's lost dispute names only its tickets line on the dispute; its tax line is on the payment (B9).
-    const lost = [...new Set([d.taken_back?.entryId, ...(d.taken_back?.children ?? []).map(c => c.entryId), ...(eventTaken.get(d.online_payment_id) ?? [])]
+    const lost = [...new Set([d.taken_back?.entryId, ...(d.taken_back?.children ?? []).map(c => c.entryId), ...(eventTaken.get(d.online_payment_id) ?? []), ...(campTaken.get(d.online_payment_id) ?? [])]
       .filter((x): x is string => !!x))];
-    const won = (d.won_back?.back ?? []).map(b => b.entryId).filter((x): x is string => !!x);
+    const won = [...new Set([...(d.won_back?.back ?? []).map(b => b.entryId), ...(campWon.get(d.online_payment_id) ?? [])].filter((x): x is string => !!x))];
     disputes[d.stripe_dispute_id] = { amountCents: toCents(d.amount), feeCents: toCents(d.stripe_fee), lostEntryIds: lost, wonEntryIds: won };
   }
   return { payments: pay, refunds, reversals, disputes, fees, standalone, unbooked };
@@ -288,14 +305,15 @@ export async function paymentEntryIds(orgId: string, paymentId: string): Promise
   if (error) throw error;
   if (!row) return [];
   const p = row as PaymentRowForEntries & { stripe_dispute_id: string | null };
-  const [refunds, sponsorRefunds, eventRefunds, disputes] = await Promise.all([
+  const [refunds, sponsorRefunds, eventRefunds, campRefunds, disputes] = await Promise.all([
     supabaseAdmin.from('online_payment_refunds').select('stripe_refund_id').eq('org_id', orgId).eq('online_payment_id', paymentId),
     supabaseAdmin.from('club_sponsor_deal_refunds').select('stripe_refund_id').eq('org_id', orgId).eq('online_payment_id', paymentId),
     supabaseAdmin.from('club_event_refunds').select('stripe_refund_id').eq('org_id', orgId).eq('online_payment_id', paymentId),
+    supabaseAdmin.from('club_camp_refund_parts').select('stripe_refund_id').eq('org_id', orgId).eq('online_payment_id', paymentId),
     supabaseAdmin.from('online_payment_disputes').select('stripe_dispute_id').eq('org_id', orgId).eq('online_payment_id', paymentId),
   ]);
-  for (const r of [refunds, sponsorRefunds, eventRefunds, disputes]) if (r.error) throw r.error;
-  const refundIds = [...refunds.data ?? [], ...sponsorRefunds.data ?? [], ...eventRefunds.data ?? []]
+  for (const r of [refunds, sponsorRefunds, eventRefunds, campRefunds, disputes]) if (r.error) throw r.error;
+  const refundIds = [...refunds.data ?? [], ...sponsorRefunds.data ?? [], ...eventRefunds.data ?? [], ...campRefunds.data ?? []]
     .map(r => r.stripe_refund_id as string | null).filter((x): x is string => !!x);
   const disputeIds = [...new Set([...(disputes.data ?? []).map(d => d.stripe_dispute_id as string), ...(p.stripe_dispute_id ? [p.stripe_dispute_id] : [])])];
   const ix = await entryIndex(orgId, [p], refundIds, disputeIds, []);

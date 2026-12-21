@@ -31,7 +31,7 @@ import {
 import type { Organization } from './types';
 
 type NoteRow = Parameters<typeof creditNoteHtml>[0];
-type PdfOrg = Pick<Organization, 'id' | 'name' | 'planId' | 'logoUrl'>;
+export type PdfOrg = Pick<Organization, 'id' | 'name' | 'planId' | 'logoUrl'>;
 
 /** "Mon, Apr 12, 2027": the receipt is a document, so its days carry the year. */
 function receiptDay(value: string): string {
@@ -200,7 +200,7 @@ export async function readEventReceipt(orgId: string, paymentId: string, version
 }
 
 /** A receipt-shaped layout (the receipt, or a team's bill) as a PDF in the club's own look: its colour, crest and footer. */
-async function layoutPdf(org: PdfOrg, layout: ReceiptLayout, filename: string): Promise<{ bytes: ArrayBuffer; filename: string }> {
+export async function layoutPdf(org: PdfOrg, layout: ReceiptLayout, filename: string): Promise<{ bytes: ArrayBuffer; filename: string }> {
   const { data, error } = await supabaseAdmin.from('organizations').select('pdf_settings').eq('id', org.id).maybeSingle();
   if (error) throw error;
   const settings = await resolveOrgPdfSettings({

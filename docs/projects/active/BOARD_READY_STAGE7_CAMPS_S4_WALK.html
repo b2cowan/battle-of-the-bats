@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camps Session 4 walk</title>
+<meta name="claude:search" content="A checkable walk-through for camps and clinics, Session 4: a family pays a camp by card, the club marks a part payment received, a family asks to withdraw a paid child and is refunded, a request is turned down, and a clinic paid to the club directly is refunded by hand. Tick each step as it passes, add a note where it doesn't, and copy a summary at the end. A QA checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#12201c,#e8f1ec);--soft:light-dark(#55635e,#a7b8b0);--line:light-dark(#dde5e1,#25352f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f5f8f6,#14211c);--ok:light-dark(#0b7a4b,#6fdca5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px}
+header p{margin:4px 0;color:var(--lime);max-width:70ch}
+.login{margin-top:16px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.login b{color:#fff}.login code{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.meter{flex:1 1 200px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{margin-top:28px}
+h2{font:700 22px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+li.done{border-color:var(--ok)}
+li.fail{border-color:var(--coral)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.n{font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;width:2.2em}
+.do{font-weight:600;overflow-wrap:anywhere}
+.see{color:var(--soft);margin-top:2px}
+q{quotes:"“" "”"}q{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button{min-height:36px;font-size:14px;padding:0 12px}
+.fail .tools .no{border-color:var(--coral);color:var(--coral)}
+textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+.fail textarea,.noted textarea{display:block}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:12px 14px;border-radius:6px;margin-top:12px}
+.proven{border-left-color:var(--ok)}
+.links{display:grid;gap:4px;margin-top:6px}.links code{overflow-wrap:anywhere;font-size:14px}
+#copied{color:var(--ok);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Camps and clinics, Session 4</h1>
+  <p>Camps take money. A family pays part of what’s due by card, the club marks a cheque received, a family asks to withdraw a paid child and gets part of it back, another request is turned down, and a clinic paid to the club directly is refunded by hand. Every child gets a receipt.</p>
+  <p>On dev (your own computer, the dev server). Two clubs: the camp is in <b>Dev Club Org</b> (takes cards online, and for this walk the family pays the card fee); the clinic is in <b>UAT Rep Club</b> (families pay the club directly).</p>
+  <div class="login">
+    <div><b>Dev Club Org owner:</b> <code>owner@dev.local</code> · <code>devpass123</code></div>
+    <div><b>UAT Rep Club owner:</b> <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Families:</b> no sign-in. Open their links in a private (incognito) window.</div>
+    <div><b>Sign in at:</b> <code>http://localhost:3000/auth/login</code></div>
+  </div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="count">0 of 0</span><span class="meter"><i id="fill"></i></span>
+  <button class="main" id="copy" type="button">Copy summary</button><span id="copied" aria-live="polite"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="note proven"><b>Already proven, no need to walk:</b> with camps switched off, no camp payment page, refund, receipt or email answers (tests). Paid events, house league, sponsorships and tournament payments pass their tests unchanged. A throwaway camp on dev passed the end-to-end probe, 49 of 49: a bank debit, the club cancelling a camp (card money and the card fee go back, cash waits for the club to send it), the clean-up 90 days after the camp keeping the paid record with the children’s names, the names going six years after the camp’s year while the receipt still opens, the receipts-only page, and <q>Email me my link</q>.</div>
+  <div class="note"><b>Before you start:</b> the walk uses these four family links, made fresh for it. If you want to start over, ask for the walk’s data to be made again (the links change).
+    <div class="links">
+      <div>Chen family (Maya and Leo): <code>http://localhost:3000/dev-club-org/events/summer-skills-camp-2027-4/your-sign-up/Oo14sblzRMuiVp03SMAQwQ.39y8T_8pJZJ5rgX36Hg46A</code></div>
+      <div>Park family (Ava): <code>http://localhost:3000/dev-club-org/events/summer-skills-camp-2027-4/your-sign-up/Env2yXbdSWG0Wsfn8XZXcg.CvwpmKGlcgJqh_lykCaslQ</code></div>
+      <div>Lee family (Kai, the clinic): <code>http://localhost:3000/uat-rep-club/events/walk-pitching-clinic-2027-3/your-sign-up/mSp3p2FsSJ21S9sbUxcLKg.UPSvIZg7rTEbVVsI6d4E3w</code></div>
+    </div>
+    Card payments use Stripe’s test mode: card <code>4242 4242 4242 4242</code>, any future date, any three digits. Dates below are the day you walk; the screenshots were taken on Dec 21.</div>
+  <div id="list"></div>
+</div></main>
+<script>
+{
+const S = [
+ { h: 'A · The family’s page before paying', lede: 'Private window, the Chen family’s link.', steps: [
+  ['Open the Chen family’s link.', '<q>Your sign-up</q>, then a <q>To pay now</q> box with two choices: <q>What’s due now, $400.00</q> (<q>Week 1 and Week 2. The rest, $150.00, by Tue, Jun 1.</q>) chosen, and <q>Everything, $550.00</q>.'],
+  ['Read the lines under the choices.', '<q>What’s due now</q> $400.00, <q>Card fee, paid by you</q> $15.50, <q>Includes $47.80 HST</q>.'],
+  ['Read on, down to the buttons.', '<q>Dev Club Org’s refund policy</q> with the policy, ABOVE the buttons. Then <q>Pay $415.50 by card</q> and <q>Pay $411.00 by bank debit</q>, with <q>Bank debit fee, paid by you, $11.00</q>.'],
+  ['Read the small print at the bottom of the box.', '<q>All amounts are in Canadian dollars. Sold by Dev Club Org, 250 Lakeshore Road East, Oakville ON L6J 1H8. FieldLogicHQ provides this page and is not part of the sale.</q>'],
+  ['Choose <q>Everything, $550.00</q>, then choose <q>What’s due now</q> again.', 'The amounts and both buttons change with the choice, then go back to $415.50 by card.'],
+  ['Read Maya’s and Leo’s cards.', 'Each reads <q>Accepted</q>, with <q>Take Maya off Week 1</q> and <q>Withdraw Maya from the camp</q> (the same for Leo). Nothing is paid yet, so no receipt.'],
+ ]},
+ { h: 'B · The family pays by card', lede: 'Still the Chen family’s link.', steps: [
+  ['Press <q>Pay $415.50 by card</q>.', 'Stripe’s test payment page opens for Dev Club Org, $415.50.'],
+  ['Pay with card 4242 4242 4242 4242, any future date, any three digits.', 'You’re back on Your sign-up with <q>Your payment of $415.50 went through.</q>'],
+  ['Read Maya’s card.', '<q>Accepted · $100.00 paid</q>. Under it <q>Receipt for camp fees · Maya</q>: <q>Camp fees</q> $250.00, <q>Paid Dec 21, card</q> $100.00, <q>Still to pay</q> $150.00, and <q>Open the receipt</q>. The link under the card is now <q>Ask to withdraw Maya</q>.'],
+  ['Read Leo’s card.', '<q>Accepted · paid</q>. His receipt: <q>Camp fees</q> $300.00, <q>Paid Dec 21, card</q> $300.00, <q>Still to pay</q> $0.00.'],
+  ['Read the box at the top.', 'It is now <q>To pay</q>: <q>Week 1. Due by Tue, Jun 1.</q>, <q>The rest</q> $150.00, the card fee, the HST inside, and a <q>Pay … by card</q> button for it.'],
+  ['Press <q>Open the receipt</q> under Maya.', 'A PDF <q>Receipt for camp fees</q> from Dev Club Org with its address: <q>Paid by</q> Ana Chen, <q>Child</q> Maya Chen, <q>Camp</q> Summer skills camp, day camp, Week 1 $100.00. Under it <q>Includes HST (13%)</q> and a card fee line that reads <q>Card fee, paid by Ana Chen, includes $… HST</q>. No year of birth, no age.'],
+ ]},
+ { h: 'C · The club sees the money', lede: 'Normal window, signed in as the Dev Club Org owner.', steps: [
+  ['Open http://localhost:3000/dev-club-org/admin/events/sign-ups.', 'The Accepted view has a <q>Fee</q> column. Leo: <q>$300.00</q> <q>Paid</q>. Maya: <q>$100.00 of $250.00</q> <q>$150.00 owed</q>. Ava: <q>$250.00</q> <q>$250.00 owed</q>, with <q>Mark received</q>.'],
+  ['Open Events, then the Summer skills camp.', 'The band has a fourth figure: <q>Collected</q> <q>$400.00</q> with <q>$400.00 still owed</q> under it.'],
+  ['Back on Sign-ups, press Maya’s name.', 'The sign-up window has a <q>Money</q> part: <q>Camp fees</q> $550.00, <q>Received</q> $400.00, <q>Still owing</q> $150.00. A payment <q>Mon, Dec 21. Online, card</q> with <q>$15.50 fee, paid by the family</q>, <q>Receipts</q> (Maya’s and Leo’s names) and <q>Refund policy they read</q>.'],
+  ['Open Accounting, then the ledger, at today.', 'Three lines name <q>Summer skills camp · Week 1, Week 2</q> and the Chens’ reference: the camp fees, <q>HST on …</q> and <q>Processing fee charged · …</q>, dated today.'],
+ ]},
+ { h: 'D · The club marks a cheque received', lede: 'Dev Club Org owner, Events › Sign-ups.', steps: [
+  ['On Ava Park’s row press <q>Mark received</q>.', 'A window <q>Mark received · Dan Park</q>, with <q>… · camp fees $250.00 · received $0.00</q> under it, and three choices: <q>All of it, $250.00</q>, <q>The deposit, $100.00</q>, <q>Another amount</q>.'],
+  ['Choose <q>Another amount</q> and type 50. Leave <q>Date received</q> at today; set <q>How</q> to Cheque.', 'The line at the bottom reads <q>Records $50.00 under Camps and clinics › Camp and clinic fees. $200.00 is still owed.</q> and <q>Ava gets a receipt.</q>'],
+  ['Press <q>Mark $50.00 received</q>.', '<q>Marked received.</q> Ava’s row reads <q>$50.00 of $250.00</q> <q>$200.00 owed</q>.'],
+  ['Press Ava’s name.', 'A payment <q>Mon, Dec 21, cheque</q>, <q>Marked received by</q> your name, with <q>Undo</q>. Under <q>Receipts</q>, Ava’s name.'],
+  ['Press <q>Undo</q>.', '<q>Undo Mark received?</q> with <q>Undo it</q> and <q>Keep it</q>. Press <q>Keep it</q>: nothing changes.'],
+  ['In the Park family’s window, open their link.', 'Ava: <q>Accepted · $50.00 paid</q>, a receipt with <q>Paid Dec 21, cheque</q> $50.00, and <q>Still to pay</q> $200.00.'],
+ ]},
+ { h: 'E · A paid child is withdrawn, part refunded', lede: 'Chen family’s link in the private window, then the club.', steps: [
+  ['Press <q>Ask to withdraw Leo</q>.', 'A window <q>Who do you want to withdraw?</q> with <q>Leo, Week 2</q> already ticked (Maya’s Week 1 is there unticked), <q>Dev Club Org’s refund policy</q>, and <q>Dev Club Org decides under its refund policy and emails you its answer. Leo stays in Week 2 until then.</q> The button reads <q>Ask to withdraw Leo from Week 2</q>.'],
+  ['Press <q>Ask to withdraw Leo from Week 2</q>.', 'At the top: <q>You asked to withdraw Leo from Week 2. Dev Club Org will email you its answer.</q> with <q>Take back the request</q>. Leo still reads Accepted.'],
+  ['In the club window, reload Sign-ups.', 'A callout <q>1 family asks to withdraw</q> <q>Open the sign-up to answer.</q> Leo’s row has an <q>Asks to withdraw</q> tag and <q>Answer the request</q>.'],
+  ['Press <q>Answer the request</q>.', 'A window <q>Withdraw · Ana Chen</q>, <q>Asked Mon, Dec 21 to withdraw Leo, Week 2.</q>, <q>Amount to refund</q>: <q>Everything received, $300.00</q>, <q>Another amount</q>, <q>Nothing back</q> (<q>Your refund policy lets you keep it.</q>). Then <q>$300.00 goes back the way they paid, newest payment first. FieldLogicHQ’s fee and the card fee aren’t returned.</q> and <q>The refund policy they read</q>.'],
+  ['Choose <q>Another amount</q> and type 200.', 'The button reads <q>Withdraw and refund $200.00</q>. <q>Say no</q> sits on the left.'],
+  ['Press <q>Withdraw and refund $200.00</q>.', '<q>Refund started.</q> Leo leaves the Accepted view; the callout is gone.'],
+  ['Press Maya’s name (the same family).', 'Under <q>Refunds</q>: $200.00 <q>Refunded Mon, Dec 21</q> (reload once if it still reads <q>Refund on its way</q>). <q>Received</q> is now $200.00, and under Receipts Leo’s name reads <q>… version 2</q>.'],
+  ['In the family’s window, reload.', 'The request line is gone. Leo reads <q>Withdrawn</q>, and his receipt has a <q>Refunded Dec 21</q> line.'],
+  ['Open Leo’s receipt.', 'Stamped <q>Version 2</q>, <q>This replaces version 1 of …</q>, a <q>Refunded …, card</q> line of −$200.00, $100.00 received to date, and under <q>Credit notes</q> one credit note for $200.00 that names the HST inside it.'],
+ ]},
+ { h: 'F · A request is turned down', lede: 'Park family’s link, then the club.', steps: [
+  ['On the Park family’s page press <q>Ask to withdraw Ava</q>, tick Ava, and press <q>Ask to withdraw Ava from Week 1</q>.', '<q>You asked to withdraw Ava from Week 1. Dev Club Org will email you its answer.</q>'],
+  ['In the club window, reload Sign-ups and press <q>Answer the request</q> on Ava.', 'The <q>Withdraw · Dan Park</q> window, with Everything received $50.00.'],
+  ['Press <q>Say no</q>.', '<q>Say no to this request?</q> with <q>Why, for the family</q> and the hint <q>Optional. It goes in their email. Don’t type a child’s name.</q>'],
+  ['Type <q>Our policy keeps the deposit after June 1.</q> and press <q>Say no</q>.', '<q>Answered. The family is emailed.</q> Ava stays on the list with her $50.00.'],
+  ['In the Park family’s window, reload.', '<q>Dev Club Org said no to your request. “Our policy keeps the deposit after June 1.”</q> Ava still reads <q>Accepted · $50.00 paid</q>.'],
+ ]},
+ { h: 'G · A clinic paid to the club directly', lede: 'UAT Rep Club isn’t connected to online payments. Lee family’s link first, then sign in as the UAT Rep Club owner.', steps: [
+  ['Open the Lee family’s link.', '<q>To pay now</q>: <q>Deposit, $40.00</q> (<q>Clinic. The rest, $80.00, by Sat, May 1.</q>) and <q>Everything, $120.00</q>. No pay buttons: <q>How to pay</q> shows the club’s own words, <q>Payable to UAT Rep Club</q> and <q>Put your reference, 0F156577, with it.</q> The small print ends with the club’s address.'],
+  ['As the UAT Rep Club owner, open http://localhost:3000/uat-rep-club/admin/events/sign-ups and press <q>Mark received</q> on Kai Lee.', 'Choices <q>All of it, $120.00</q>, <q>The deposit, $40.00</q>, <q>Another amount</q>.'],
+  ['Choose <q>The deposit, $40.00</q>, How E-transfer, Reference CA1234, and press <q>Mark $40.00 received</q>.', 'Kai’s row reads <q>$40.00 of $120.00</q> <q>$80.00 owed</q>.'],
+  ['On Kai’s row open ⋯ and choose <q>Refund</q>.', 'A window <q>Refund · Kim Lee</q> with Everything received $40.00, and <q>$40.00 was paid to you directly. Send it yourself, then mark it refunded.</q> Press <q>Refund $40.00</q>.'],
+  ['Press Kai’s name.', 'Under <q>Refunds</q>: $40.00 <q>To send yourself</q>, with <q>Mark refunded</q>.'],
+  ['Press <q>Mark refunded</q>. Set <q>Sent on</q> to YESTERDAY, <q>How you sent it</q> E-transfer, and press the button.', 'Refused: <q>Choose a date from the day the money was received to today, and how it was sent.</q>'],
+  ['Set <q>Sent on</q> to today and press it again.', 'It reads <q>Refunded Mon, Dec 21</q>. The clinic isn’t taxed, so no credit note.'],
+  ['In the family’s window, reload the Lee link.', 'Kai’s receipt shows <q>Paid Dec 21, e-transfer</q> $40.00 and a <q>Refunded Dec 21</q> line.'],
+ ]},
+ { h: 'H · On a phone', lede: 'Set the browser to 390 wide.', steps: [
+  ['Open the Park family’s link.', 'The pay box, the refund policy and both pay buttons stack, full width, nothing running off the side.'],
+  ['As the Dev Club Org owner, open Events › Sign-ups and press Ava’s name.', 'The window fills the screen with the Money part, and its buttons sit at the bottom.'],
+ ]},
+];
+const KEY = 'camps-s4-walk-v1';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+let n = 0;
+const all = [];
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
+  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h });
+  return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button><button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
+}).join('')}</ol></section>`).join('');
+const paint = () => {
+  let done = 0;
+  for (const s of all) {
+    const v = st[s.id] || {}; const li = document.getElementById(s.id);
+    document.getElementById(s.id + 'c').checked = !!v.ok;
+    const t = document.getElementById(s.id + 't'); if (document.activeElement !== t) t.value = v.note || '';
+    li.classList.toggle('done', !!v.ok); li.classList.toggle('fail', !!v.fail); li.classList.toggle('noted', !!v.open || !!v.note);
+    if (v.ok) done++;
+  }
+  document.getElementById('count').textContent = `${done} of ${all.length}`;
+  document.getElementById('fill').style.width = (100 * done / all.length) + '%';
+};
+document.addEventListener('change', e => { const id = e.target.id; if (id.endsWith('c')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), ok: e.target.checked, fail: e.target.checked ? false : (st[k] || {}).fail }; save(); paint(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id.endsWith('t')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), note: e.target.value }; save(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return; const k = b.dataset.id; const v = st[k] || {};
+  if (b.classList.contains('no')) st[k] = { ...v, fail: !v.fail, ok: false }; else st[k] = { ...v, open: !v.open };
+  save(); paint(); if (st[k].fail || st[k].open) document.getElementById(k + 't').focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const pass = all.filter(s => (st[s.id] || {}).ok).length;
+  const fails = all.filter(s => (st[s.id] || {}).fail);
+  const notes = all.filter(s => (st[s.id] || {}).note && !(st[s.id] || {}).fail);
+  const open = all.filter(s => !(st[s.id] || {}).ok && !(st[s.id] || {}).fail);
+  const line = s => `  ${s.n}. ${plain(s.d).slice(0, 90)}${(st[s.id] || {}).note ? `\n     Note: ${(st[s.id] || {}).note}` : ''}`;
+  const text = [`Camps Session 4 walk: ${pass} of ${all.length} passed.`,
+    fails.length ? `Didn't pass (${fails.length}):\n${fails.map(line).join('\n')}` : 'Didn\'t pass: none.',
+    notes.length ? `Notes on passed steps:\n${notes.map(line).join('\n')}` : '',
+    open.length ? `Not walked: ${open.map(s => s.n).join(', ')}` : 'Every step walked.'].filter(Boolean).join('\n\n');
+  const say = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; } catch (e) { say.textContent = 'Copy was blocked. Select the steps by hand.'; }
+  setTimeout(() => { say.textContent = ''; }, 3000);
+});
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(s => ({ Step: s.n, Section: s.sec, Do: plain(s.d), Passed: (st[s.id] || {}).ok ? 'yes' : (st[s.id] || {}).fail ? 'no' : '', Note: (st[s.id] || {}).note || '' }))));
+paint();
+}
+</script>
+</body>
+</html>

@@ -126,3 +126,8 @@ export function eventNoticeHref(orgSlug: string, eventId: string | null | undefi
   if (!eventId) return `/${orgSlug}/admin/events`;
   return signupId ? `/${orgSlug}/admin/events/${eventId}?signup=${signupId}` : `/${orgSlug}/admin/events/${eventId}`;
 }
+/** The same for a camp or clinic (Board Ready Stage 7 Session 4): its sign-up on the Sign-ups list, else its page, else the list. */
+export function campNoticeHref(orgSlug: string, eventId: string | null | undefined, signupId?: string | null): string {
+  if (!eventId) return `/${orgSlug}/admin/events`;
+  return signupId ? `/${orgSlug}/admin/events/sign-ups?camp=${eventId}&signup=${signupId}` : `/${orgSlug}/admin/events/${eventId}`;
+}

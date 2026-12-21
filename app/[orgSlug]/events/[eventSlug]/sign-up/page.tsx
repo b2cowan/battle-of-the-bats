@@ -19,6 +19,7 @@ import css from '@/components/public/ClubEventSignup.module.css';
 import ClubCampSignupForm from '@/components/public/ClubCampSignupForm';
 import { campIsPriced, campPublicWho, isCampKind, sessionDaysLine, sessionPricePublic, sessionTimeLine, sortSessions } from '@/lib/club-event-camp';
 import { CAMP_SIGNUP_WORDS as CS, bornWords } from '@/lib/club-camp-signup';
+import { readCampTerms } from '@/lib/club-camp-terms-server';
 import { getClubSiteContent } from '@/lib/club-page-meta';
 import { photoQuestionContact } from '@/lib/club-photos';
 import { tournamentToday } from '@/lib/timezone';
@@ -110,16 +111,20 @@ async function CampSignupPage({ orgSlug, eventSlug, org, event, box, form }: {
     );
   }
   const today = tournamentToday();
-  const [site, photoContact] = await Promise.all([getClubSiteContent(org.id), photoQuestionContact(org.id).catch(() => null)]);
+  const [site, photoContact, terms] = await Promise.all([
+    getClubSiteContent(org.id), photoQuestionContact(org.id).catch(() => null), readCampTerms(org, event),
+  ]);
+  // Stage 7 Session 4: a priced camp's refund policy, read on the check step before the press; the sign-up keeps these words.
+  const policy = terms && terms !== 'shut' ? { text: String(terms.refundPolicy), fixed: String(terms.refundFixedLine) } : null;
   return (
     <PublicPage frame="club" width="form">
       <ClubCampSignupForm
         clubName={org.name} campName={event.name} whenLine={eventWhenLine(event)} forWhom={campPublicWho(event.kind, camp.settings)}
         bornFrom={camp.settings.bornFrom} bornTo={camp.settings.bornTo} born={bornWords(camp.settings)}
-        offerDays={camp.settings.offerDays} autoAccept={camp.settings.autoAccept} priced={campIsPriced(camp.sessions)}
+        offerDays={camp.settings.offerDays} autoAccept={camp.settings.autoAccept} priced={campIsPriced(camp.sessions)} policy={policy}
         sessions={sortSessions(camp.sessions).flatMap(s => {
           const b = box.sessions[s.id];
-          return b ? [{ id: s.id, name: s.name, days: sessionDaysLine(s), time: sessionTimeLine(s), price: sessionPricePublic(s, camp.settings, today), box: b }] : [];
+          return b ? [{ id: s.id, name: s.name, days: sessionDaysLine(s), time: sessionTimeLine(s), price: sessionPricePublic(s, camp.settings, today, camp.sessions), box: b }] : [];
         })}
         questions={form.questions} documents={form.documents} stamp={form.stamp}
         contactEmail={site?.contactEmail ?? null} photoContact={photoContact}

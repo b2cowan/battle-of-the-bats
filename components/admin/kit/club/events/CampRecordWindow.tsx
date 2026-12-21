@@ -9,6 +9,9 @@
  * row's next step (lime) with Decline beside it, or an offer's two answers; at the left the rarer presses, in a More menu when
  * there are two or more. No Close (the × and ← close). Where only a rare press is left (a session started or cancelled) it ends
  * the body instead of taking a foot row of its own.
+ *
+ * Session 4: the sign-up's money sits under the guardian (CampMoneyBlock), read by itself. Undo and Mark refunded open in this
+ * window's place; Mark received, Refund and the answer to a request are the row's presses, in the foot.
  */
 import { useEffect, useState } from 'react';
 import { Mail } from 'lucide-react';
@@ -18,7 +21,10 @@ import ck from '../ClubKit.module.css';
 import { LoadFailed, PageLoading, RecordAction, RepChip, repKit } from '../RepKit';
 import { formatStoredDate } from '@/lib/timezone';
 import { CAMP_SIGNUP_WORDS as W, type CampAdminRow, type CampRecord, type CampRecordAnswer, type CampRowAct } from '@/lib/club-camp-signup';
-import { openCampAnswerFile, readCampRecordOnce } from './campApi';
+import { openCampAnswerFile, readCampRecordOnce, useCampMoney } from './campApi';
+import CampMoneyBlock from './CampMoneyBlock';
+import { CampMarkRefunded, CampUndoReceived } from './CampMoneyWindows';
+import type { CampClubPayment, CampClubRefundPart } from '@/lib/club-camp-money';
 import { STAFF_FORM_WORDS as FW } from '@/lib/club-form-staff-words';
 import { sizeLine } from '@/lib/club-form-signup';
 import css from './CampSignups.module.css';
@@ -45,15 +51,20 @@ function FileAnswer({ file, open }: { file: NonNullable<CampRecordAnswer['file']
   );
 }
 
-export default function CampRecordWindow({ slug, row, sessionName, acts, actLabel, onAct, onClose }: {
+export default function CampRecordWindow({ slug, row, sessionName, acts, actLabel, onAct, onClose, onMoney }: {
   slug: string; row: CampAdminRow; sessionName: string;
   acts: { primary: CampRowAct | null; menu: readonly CampRowAct[] };
   actLabel: (a: CampRowAct) => string; onAct: (a: CampRowAct) => void; onClose: () => void;
+  /** A press on this sign-up's money saved: the list says it and reads again. */
+  onMoney: (said: string) => void;
 }) {
   const R = W.record;
   const [read, setRead] = useState<{ record: CampRecord; health: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
+  const paid = useCampMoney(slug, row.eventId, row.signup.id);
+  const [undoing, setUndoing] = useState<CampClubPayment | null>(null);
+  const [marking, setMarking] = useState<CampClubRefundPart | null>(null);
   useEffect(() => {
     let live = true;
     void readCampRecordOnce(slug, row.eventId, row.signup.id).then(r => {
@@ -82,6 +93,12 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
   const press = (a: CampRowAct, lime = false) => (
     <button key={a} type="button" className={`btn ${lime ? 'btn-lime' : 'btn-outline'}`} onClick={() => onAct(a)}>{actLabel(a)}</button>
   );
+  const done = (said: string) => { setUndoing(null); setMarking(null); void paid.reload(); onMoney(said); };
+  if (undoing) return <CampUndoReceived slug={slug} eventId={row.eventId} signupId={row.signup.id} payment={undoing} onClose={() => setUndoing(null)} onDone={done} />;
+  if (marking && paid.read?.money) {
+    return <CampMarkRefunded slug={slug} eventId={row.eventId} signupId={row.signup.id} camp={paid.read.money.camp} part={marking} taxable={paid.read.money.taxable}
+      onClose={() => setMarking(null)} onDone={done} />;
+  }
   return (
     <KitDialog kind="form" size="medium" record title={`${row.child.firstName} ${row.child.lastName}`} eyebrow={sessionName} onClose={onClose}
       footer={shown.length > 0 ? <>{shown.map(a => press(a, a === acts.primary))}</> : undefined}
@@ -103,6 +120,8 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
             <dt>{R.reference}</dt><dd>{r.ref}</dd>
             <dt>{R.guardianLine}</dt><dd>{r.guardianAt ? R.guardianTicked(formatStoredDate(r.guardianAt)) : R.byHand}</dd>
           </dl>
+          <CampMoneyBlock slug={slug} eventId={row.eventId} read={paid.read} failed={paid.failed} onRetry={() => void paid.reload()}
+            onAnswer={() => onAct('answer')} onUndo={setUndoing} onMark={setMarking} />
           {r.children.map(c => (
             <div key={c.id}>
               <h3 className={`${css.formSection} ${css.childSection}`}>{`${c.firstName} ${c.lastName}`}</h3>

@@ -137,6 +137,8 @@ export const PAYOUT_LINE_WORDS = {
   sponsorship: 'Sponsorship',
   // Part 4 Session 3, owed to /marketing: a paid club event's payment (its event and counts are the "who").
   event: 'Club event',
+  // Board Ready Stage 7 Session 4, owed to /marketing: a camp or clinic's payment (the camp is the "who").
+  camp: 'Camp or clinic',
   dispute: 'Dispute',
   disputeWon: 'Dispute won',
   // Derived, owed to /marketing: a Stripe fee taken from the club's own balance (12d-1 ruling 5).

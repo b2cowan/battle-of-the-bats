@@ -52,16 +52,16 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 const paidOrStarted = (p: { paid_at: string | null; clearing_at: string | null; created_at: string }) => p.paid_at ?? p.clearing_at ?? p.created_at;
 
-/** An event refund's own states (mig 584): it can wait (a dispute or a clearing debit), be put back, or move to by hand. */
+/** An event refund's own states (mig 584, and a camp refund part's, mig 668): it can wait (a dispute or a clearing debit), be put back, or move to by hand. */
 type EventRefundStatus = RefundFact['status'] | 'waiting' | 'void' | 'by_hand';
 /** Read as the other programs' states: waiting is on its way, put back is called off, by hand is a refund Stripe didn't make. */
 const EVENT_STATUS: Record<EventRefundStatus, RefundFact['status']> = {
   pending: 'pending', succeeded: 'succeeded', failed: 'failed', canceled: 'canceled', waiting: 'pending', void: 'canceled', by_hand: 'failed',
 };
 
-/** Every refund of these payments, all three tables (tournament and house league; events; sponsorships). */
+/** Every refund of these payments, all four tables (tournament and house league; events; sponsorships; camps). */
 async function refundsOf(orgId: string, ids: readonly string[]): Promise<RefundFact[]> {
-  const [opr, ev, sp] = await Promise.all([
+  const [opr, ev, sp, camp] = await Promise.all([
     fetchAllIn<{ online_payment_id: string; amount: number | string; fee_refunded: number | string; status: RefundFact['status']; created_at: string; succeeded_at: string | null; created_by: string | null; origin: string | null }>(ids, (c, a, b) =>
       supabaseAdmin.from('online_payment_refunds').select('online_payment_id, amount, fee_refunded, status, created_at, succeeded_at, created_by, origin')
         .eq('org_id', orgId).in('online_payment_id', c).order('id').range(a, b)),
@@ -70,6 +70,11 @@ async function refundsOf(orgId: string, ids: readonly string[]): Promise<RefundF
         .eq('org_id', orgId).in('online_payment_id', c).order('id').range(a, b)),
     fetchAllIn<{ online_payment_id: string; amount: number | string; fee_part: number | string | null; fee_tax_part: number | string | null; status: RefundFact['status']; created_at: string; succeeded_at: string | null; created_by_name: string | null; origin: string | null }>(ids, (c, a, b) =>
       supabaseAdmin.from('club_sponsor_deal_refunds').select('online_payment_id, amount, fee_part, fee_tax_part, status, created_at, succeeded_at, created_by_name, origin')
+        .eq('org_id', orgId).in('online_payment_id', c).order('id').range(a, b)),
+    // A camp refund is one act with a part per payment (mig 669): only a part that goes back the way it came carries an online
+    // payment; one the club sends itself (by_hand) has none and so is no part of any online payment's list.
+    fetchAllIn<{ online_payment_id: string; amount_cents: number; fee_cents: number; status: EventRefundStatus; created_at: string; settled_at: string | null; method: string | null; club_camp_refunds: { by_user: string | null; by_name: string | null; reason: string } | { by_user: string | null; by_name: string | null; reason: string }[] | null }>(ids, (c, a, b) =>
+      supabaseAdmin.from('club_camp_refund_parts').select('online_payment_id, amount_cents, fee_cents, status, created_at, settled_at, method, club_camp_refunds(by_user, by_name, reason)')
         .eq('org_id', orgId).in('online_payment_id', c).order('id').range(a, b)),
   ]);
   // Made in Stripe's dashboard, so no member pressed it: `stripe_dashboard` on a tournament or league refund, `stripe` on a sponsor's.
@@ -84,6 +89,16 @@ async function refundsOf(orgId: string, ids: readonly string[]): Promise<RefundF
       paymentId: r.online_payment_id, base: (r.amount_cents - (r.fee_back_cents ?? 0)) / 100, feeBack: (r.fee_back_cents ?? 0) / 100, status: EVENT_STATUS[r.status] ?? 'pending', at: r.succeeded_at ?? r.created_at,
       by: r.started_by, byName: null, rail: r.rail, auto: r.reason === 'late_payment',
     })),
+    // A camp part's amount is the camp's money given back; the family's card fee that goes back with it is its own column.
+    ...camp.map(r => {
+      const act = Array.isArray(r.club_camp_refunds) ? r.club_camp_refunds[0] : r.club_camp_refunds;
+      return {
+        paymentId: r.online_payment_id, base: r.amount_cents / 100, feeBack: r.fee_cents / 100, status: EVENT_STATUS[r.status] ?? 'pending', at: r.settled_at ?? r.created_at,
+        // Made in Stripe's own dashboard: nobody here pressed it.
+        by: act?.reason === 'stripe_dashboard' ? null : act?.by_user ?? null, byName: act?.reason === 'stripe_dashboard' ? null : act?.by_name ?? null,
+        rail: r.method === 'card' || r.method === 'bank_debit' ? r.method : null, auto: false,
+      } satisfies RefundFact;
+    }),
     // A sponsor's refund can carry the passed-on card fee (`fee_part`, mig 542: a refund made in Stripe); the payment's own amount
     // holds that fee's tax (`sponsor_fee_tax`), so the payment's money given back is the amount less the fee, plus its tax.
     ...sp.map(r => ({

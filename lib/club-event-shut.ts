@@ -33,6 +33,8 @@ export function paidShutReason(
 
 export const PAID_SHUT_WORDS = {
   eventTitle: 'Families can’t sign up for this event',
+  campTitle: 'Families can’t sign up for this camp', // Board Ready Stage 7 Session 4 (not drawn)
+  clinicTitle: 'Families can’t sign up for this clinic', // (not drawn)
   listTitle: 'Families can’t sign up for your paid events',
   /** The Overview's Needs someone line (desk, then the phone's short form). */
   line: (reason: ClubShutReason, isOwner: boolean) => `Paid event sign-ups are closed: ${({

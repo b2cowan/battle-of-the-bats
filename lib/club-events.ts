@@ -139,7 +139,7 @@ export type ClubEventDraft = {
 
 export type EventField = 'name' | 'kind' | 'startsOn' | 'endsOn' | 'startTime' | 'endTime' | 'venueId' | 'shownTo' | 'about' | 'fieldTime'
   | 'signupSpots' | 'signupClosesOn' | 'signupWho' | 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'holdDays' | 'howToPay' | 'teamsPayBy'
-  | 'sessions' | CampSettingsField;
+  | 'sessions' | 'taxClass' | CampSettingsField;
 export type EventFieldErrors = Partial<Record<EventField, string>>;
 
 /** The proved shape, before the server adds the venue's words. A camp's `camp` holds its proved settings and sessions. */

@@ -4,10 +4,12 @@
  * Clinic swaps the window's Day and Time for these:
  *   · `CampSessionsField` — the Sessions list (a row each: name, days and time; spots and price in their own column) with
  *     "＋ Add a session", and the line saying the span the camp runs. Each session opens `SessionWindow`, raised over the event
- *     window (KitDialog `raised`): Name, A run of days or Chosen dates, Time each day, Spots, Price and Early-bird price.
+ *     window (KitDialog `raised`): Name, A run of days or Chosen dates, Time each day, Spots, Price, Early-bird price and Deposit.
  *   · `CampWhoFields` — Who it's for (birth years, the shipped boxes) and Overnight.
- *   · `CampPayingFields` — Early bird until, Deposit a session and The rest is due by, on a priced camp only (C10).
- *   · `CampTaxField` — GST/HST, to a registered club only, starting on Exempt (C14), with /accounting's warnings while Exempt is
+ *   · `CampPayingFields` — on a priced camp only (C10): Early bird until, The rest is due by once a session has a deposit, how
+ *     families pay (Session 4: the club's own words, or by card on their sign-up page), and the club's refund policy they read.
+ *   · `CampTaxField` — GST/HST, to a registered club only, starting on Exempt (C14), at the rate of the venue's province (else the
+ *     club's own, said), locked once anyone has paid, with /accounting's warnings while Exempt is
  *     chosen. A warning never blocks and the choice never flips by itself.
  *   · `CampSignupFields` (Session 3) — the Sign-up block: Take sign-ups on the camp's page, Accept sign-ups while there are
  *     spots (off by default, C8), Sign up by, and Offer a freed spot for N days (C9).
@@ -24,6 +26,8 @@ import { endFollowingStart, endMinFor } from '@/lib/date-field';
 import { JAN_1 } from '@/lib/born-years';
 import { formatEventDateRange, formatShortWeekdayDate, isCalendarDate, tournamentToday } from '@/lib/timezone';
 import { ratePct } from '@/lib/club-event-price';
+import { campShutReason, campTaxRate } from '@/lib/club-camp-money';
+import { provinceName } from '@/lib/canadian-provinces';
 import {
   SESSION_NAME_MAX, campIsPriced, campSpan, campTaxWarnings, checkSessionDraft, newSessionDraft, sessionPriceAdmin, sessionWhenLine,
   sortSessions, type CampSession, type SessionDraft, type SessionField, type SessionFieldErrors,
@@ -31,7 +35,11 @@ import {
 import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
 import type { ClubEventDraft, ClubEventKind, EventField } from '@/lib/club-events';
 import type { PaidSetup } from '@/lib/club-event-money-server';
-import { GstSetLine } from './PriceBlock';
+import { HOW_TO_PAY_MAX } from '@/lib/club-event-price';
+import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
+import { CAMP_MONEY_WORDS as MW, campFixedRefundLine } from '@/lib/club-camp-money-words';
+import { joinWithAnd } from '@/lib/utils';
+import { GstSetLine, PolicyRead } from './PriceBlock';
 import evCss from './Events.module.css';
 import css from './Camp.module.css';
 
@@ -84,7 +92,7 @@ export function CampSessionsField({ kind, campName, draft, onChange, errLine }: 
               </span>
               <span className={css.trail}>
                 {s.ok && <span>{CW.spots(s.value.spots)}</span>}
-                {s.ok && <span>{sessionPriceAdmin(s.value, settings)}</span>}
+                {s.ok && <span>{sessionPriceAdmin(s.value, settings, provedSessions(drafts))}</span>}
               </span>
               <button type="button" className={evCss.editButton} aria-label={`Edit ${d.name}`} onClick={() => setOpen({ draft: d, isNew: false })}>
                 <Pencil size={15} aria-hidden />
@@ -243,6 +251,18 @@ function SessionWindow({ campName, initial, isNew, onSave, onRemove, onClose }: 
             {err('earlyPrice')}
           </div>
         </div>
+        {/* C10, owner 2026-12-21: each session's own deposit; only a priced session asks for one. */}
+        {d.price.trim() && (
+          <div className={evCss.twoCol}>
+            <div className={ck.field}>
+              <label className={ck.label} htmlFor="cs-deposit">{CW.session.deposit}</label>
+              <input id="cs-deposit" className={ck.input} inputMode="decimal" value={d.deposit ?? ''} placeholder="$0.00" {...aria('deposit')}
+                aria-describedby={errors.deposit ? 'cs-deposit-hint cs-deposit-err' : 'cs-deposit-hint'} onChange={e => change({ deposit: e.target.value })} />
+              <p className={ck.hint} id="cs-deposit-hint">{CW.session.depositHint}</p>
+              {err('deposit')}
+            </div>
+          </div>
+        )}
       </div>
     </KitDialog>
   );
@@ -331,10 +351,28 @@ export function CampSignupFields({ draft, change, errLine, aria }: {
   );
 }
 
-/** Early bird until, Deposit a session and The rest is due by: a priced camp only (C10). */
-export function CampPayingFields({ draft, change, errLine, aria }: {
+/** What a priced camp still needs before families can sign up (the window's foot; not drawn). Null when ready, free or not taking any. */
+export function campNotReady(draft: ClubEventDraft, setup: PaidSetup | null, venue: { province?: string | null } | null): string | null {
+  if (!setup || draft.shownTo !== 'everyone' || !draft.signupsOn || !campIsPriced(provedSessions(draft.sessions))) return null;
+  const facts = {
+    policy: setup.policy, address: setup.hasAddress ? 'set' : null, registered: setup.tax.registered, taxable: draft.taxClass === 'taxable',
+    rate: campTaxRate(venue?.province, setup.tax.registered ? setup.tax.rate : null, tournamentToday()),
+  };
+  const missing = [
+    ...(!facts.policy ? [PW.window.notReady.policy] : []), ...(!facts.address ? [PW.window.notReady.address] : []),
+    ...(campShutReason({ ...facts, policy: 'set', address: 'set' }) === 'tax' ? [PW.window.notReady.tax] : []),
+  ];
+  return missing.length ? `${MW.window.closedUntil} ${joinWithAnd(missing)}.` : null;
+}
+
+/** Early bird until (a session has an early-bird price) and The rest is due by (a session has a deposit), then how families pay and
+ *  the refund policy they read (Session 4): a priced camp only (C10). */
+export function CampPayingFields({ slug, draft, setup, change, onPolicySaved, errLine, aria }: {
+  slug: string;
   draft: ClubEventDraft;
+  setup: PaidSetup | null;
   change: (patch: Partial<ClubEventDraft>) => void;
+  onPolicySaved: () => void;
   errLine: ErrLine;
   aria: Aria;
 }) {
@@ -342,6 +380,8 @@ export function CampPayingFields({ draft, change, errLine, aria }: {
   if (!campIsPriced(sessions)) return null;
   const first = campSpan(sessions)?.first;
   const early = sessions.some(s => s.earlyPriceCents != null);
+  const deposit = sessions.some(s => s.depositCents != null);
+  const card = setup?.way?.kind === 'card' ? setup.way : null;
   return (
     <fieldset className={`${evCss.choices} ${evCss.signupBlock}`}>
       <legend className={evCss.sectionHead}>{CW.window.paying}</legend>
@@ -356,15 +396,8 @@ export function CampPayingFields({ draft, change, errLine, aria }: {
           </div>
         </div>
       )}
-      <div className={evCss.twoCol}>
-        <div className={ck.field}>
-          <label className={ck.label} htmlFor="ev-deposit">{`${CW.window.deposit} (${CW.window.depositUnit})`}</label>
-          <input id="ev-deposit" className={`${ck.input} ${evCss.priceInput}`} inputMode="decimal" placeholder="$0.00" value={draft.deposit ?? ''}
-            {...aria('deposit')} onChange={e => change({ deposit: e.target.value })} />
-          <p className={ck.hint}>{CW.window.depositHint}</p>
-          {errLine('deposit')}
-        </div>
-        {(draft.deposit ?? '').trim() && (
+      {deposit && (
+        <div className={evCss.twoCol}>
           <div className={ck.field}>
             <label className={ck.label} htmlFor="ev-rest-due">{CW.window.restDue}</label>
             <DateInput id="ev-rest-due" className={ck.input} value={draft.restDueOn ?? ''} max={first} {...aria('restDueOn')}
@@ -372,22 +405,47 @@ export function CampPayingFields({ draft, change, errLine, aria }: {
             <p className={ck.hint}>{CW.window.restDueHint}</p>
             {errLine('restDueOn')}
           </div>
-        )}
-      </div>
+        </div>
+      )}
+      {card ? (
+        <div className={ck.field}>
+          <span className={ck.label}>{MW.window.how}</span>
+          <p className={ck.hint} style={{ marginTop: 0 }}>
+            {card.bank ? MW.window.howOnline : MW.window.howOnlineCardOnly}{' '}
+            {card.feePayer === 'family' ? PW.online.window.feeFamily : PW.online.window.feeClub}
+          </p>
+        </div>
+      ) : (
+        <div className={ck.field}>
+          <label className={ck.label} htmlFor="ev-camp-how">{MW.window.how}</label>
+          <textarea id="ev-camp-how" className={ck.textarea} rows={2} maxLength={HOW_TO_PAY_MAX} value={draft.howToPay} placeholder={MW.window.howPlaceholder}
+            aria-describedby="ev-camp-how-hint" {...aria('howToPay')} onChange={e => change({ howToPay: e.target.value })} />
+          <p className={ck.hint} id="ev-camp-how-hint">{MW.window.howHint}</p>
+          {errLine('howToPay')}
+        </div>
+      )}
+      {setup && <PolicyRead slug={slug} setup={setup} onSaved={onPolicySaved} />}
+      {setup?.policy && <p className={ck.hint}>{campFixedRefundLine(setup.clubName)}</p>}
     </fieldset>
   );
 }
 
 
 /** GST/HST (C14): a registered club only; Exempt to start; /accounting's warnings while Exempt is chosen. */
-export function CampTaxField({ kind, draft, setup, change }: {
+export function CampTaxField({ kind, draft, setup, venue, locked, change, errLine }: {
   kind: ClubEventKind;
   draft: ClubEventDraft;
   setup: PaidSetup | null;
+  /** The venue picked in Where: its province sets the rate. Null: none picked yet. */
+  venue: { name: string; province?: string | null } | null;
+  /** Someone has paid (or a payment is clearing): the choice can't change for this camp (C14; the database holds it, mig 668). */
+  locked: boolean;
   change: (patch: Partial<ClubEventDraft>) => void;
+  errLine: ErrLine;
 }) {
   if (!setup?.tax.registered) return null;
-  const rate = setup.tax.rate;
+  const rate = campTaxRate(venue?.province, setup.tax.rate, tournamentToday());
+  const taxableHint = venue?.province && rate ? CW.tax.taxableHint(provinceName(venue.province) ?? venue.province, venue.name) : CW.tax.taxableHintClub(venue?.name ?? null);
   const sessions = provedSessions(draft.sessions);
   const first = campSpan(sessions)?.first;
   const year = Number((first ?? tournamentToday()).slice(0, 4));
@@ -401,13 +459,15 @@ export function CampTaxField({ kind, draft, setup, change }: {
       <GstSetLine setup={setup} />
       {(['exempt', 'taxable'] as const).map(t => (
         <label key={t} className={`${evCss.tick} ${evCss.tickWithHint}`}>
-          <input type="radio" name="ev-camp-tax" checked={(draft.taxClass === 'taxable' ? 'taxable' : 'exempt') === t} onChange={() => change({ taxClass: t })} />
+          <input type="radio" name="ev-camp-tax" disabled={locked} checked={(draft.taxClass === 'taxable' ? 'taxable' : 'exempt') === t} onChange={() => change({ taxClass: t })} />
           <span>
             <span className={evCss.choiceName}>{t === 'exempt' ? CW.tax.exempt : rate ? CW.tax.taxable(rate.name, ratePct(rate.bp)) : CW.tax.taxableNoRate}</span>
-            <span className={ck.hint}>{t === 'exempt' ? CW.tax.exemptHint : CW.tax.taxableHint}</span>
+            <span className={ck.hint}>{t === 'exempt' ? CW.tax.exemptHint : taxableHint}</span>
           </span>
         </label>
       ))}
+      {locked && <p className={ck.hint}>{CW.tax.locked}</p>}
+      {!locked && errLine('taxClass')}
       {warnings.map(w => <p key={w} className={css.warn} role="status">{w}</p>)}
     </fieldset>
   );

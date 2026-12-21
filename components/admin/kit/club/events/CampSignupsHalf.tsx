@@ -16,6 +16,9 @@ import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
 import { EVENTS_WORDS as EW } from '@/lib/club-events-words';
 import { CAMP_LIVE, CAMP_SIGNUP_WORDS as W, campWaitingCount, type CampAdminRow, type CampSignupsRead } from '@/lib/club-camp-signup';
 import { useClubBrief } from '../ClubBriefProvider';
+import { campCollected } from '@/lib/club-camp-money';
+import { CAMP_MONEY_WORDS as MW } from '@/lib/club-camp-money-words';
+import { money } from '@/lib/club-event-price';
 import { sendSessionCancel } from './campApi';
 import ev from './Events.module.css';
 import css from './CampSignups.module.css';
@@ -55,7 +58,7 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
         <ClubRowList inset label={CW.sessions}>
           {sortSessions(facts.sessions).map(x => (
             <ClubRow key={x.id} title={x.name}
-              caption={<><span className={ev.rowLine}>{sessionWhenLine(x)}</span><span className={ev.rowLine}>{sessionPriceAdmin(x, facts.settings)}</span></>}
+              caption={<><span className={ev.rowLine}>{sessionWhenLine(x)}</span><span className={ev.rowLine}>{sessionPriceAdmin(x, facts.settings, facts.sessions)}</span></>}
               trail={CW.spots(x.spots)} />
           ))}
         </ClubRowList>
@@ -71,6 +74,10 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
   const waiting = live.reduce((n, s) => n + s.waiting, 0);
   const waitingIn = live.filter(s => s.waiting > 0);
   const factOf = new Map(facts.sessions.map(s => [s.id, s]));
+  // Session 4 (drawing tab 2): what came in and is kept, and what accepted children still owe. A free camp has no money tile.
+  const priced = rows.some(r => r.money) || facts.sessions.some(s => (s.priceCents ?? 0) > 0);
+  const got = campCollected(rows);
+  const asks = new Set(rows.filter(r => r.money?.asks).map(r => r.signup.id)).size;
 
   async function go() {
     if (!asking || busy) return;
@@ -92,12 +99,19 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
           { key: 'spots', label: P.spotsTaken, figure: P.spotsTakenValue(taken, spots), caption: full.map(s => P.full(s.name)).join(', ') },
           { key: 'review', label: P.toReview, figure: toReview },
           { key: 'waitlist', label: P.waitlist, figure: waiting, caption: waitingIn.map(s => s.name).join(', ') },
+          ...(priced ? [{ key: 'collected', label: MW.list.collected, figure: money(got.collectedCents), caption: got.owedCents > 0 ? MW.list.stillOwed(got.owedCents) : '' }] : []),
         ]}
       />
       {toReview > 0 && (
         <Callout tone="warn" role="status" action={<Link className="btn btn-outline" href={`${base}&view=review`}>{P.review}</Link>}>
           <b>{P.reviewHead(toReview)}</b>
           <span className={repKit.calloutSub}>{P.reviewBody}</span>
+        </Callout>
+      )}
+      {asks > 0 && (
+        <Callout tone="warn" role="status" action={<Link className="btn btn-outline" href={`${base}&view=accepted`}>{MW.list.open}</Link>}>
+          <b>{MW.list.askHead(asks)}</b>
+          <span className={repKit.calloutSub}>{MW.list.askBody}</span>
         </Callout>
       )}
       <ClubSection title={CW.sessions}>
@@ -109,7 +123,7 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
                 caption={(
                   <>
                     <span className={ev.rowLine}>{f ? sessionWhenLine(f) : s.when}</span>
-                    {f && <span className={ev.rowLine}>{sessionPriceAdmin(f, facts.settings)}</span>}
+                    {f && <span className={ev.rowLine}>{sessionPriceAdmin(f, facts.settings, facts.sessions)}</span>}
                   </>
                 )}
                 trail={s.cancelled ? <RepChip tone="bad">{P.cancelledPill}</RepChip> : <RepChip>{P.sessionTaken(s.held, s.spots, s.waiting)}</RepChip>}
@@ -151,7 +165,7 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
                 <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void go()}>{asking.cancel ? P.cancelSession : P.putBack}</button>
               </>
             )}>
-            <p className={ev.askBody}>{asking.cancel ? P.cancelBody(n) : P.putBackBody(n)}</p>
+            <p className={ev.askBody}>{asking.cancel ? P.cancelBody(n, rows.filter(r => r.sessionId === asking.id).reduce((t, r) => t + (r.money?.heldCents ?? 0), 0)) : P.putBackBody(n)}</p>
             {error && <p className={ev.fieldError} role="alert">{error}</p>}
           </KitDialog>
         );

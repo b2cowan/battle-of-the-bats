@@ -47,7 +47,7 @@ import { paidEventsOpen } from '@/lib/paid-events-open';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
 import VenueName from '../VenueName';
 import css from './Events.module.css';
-import { CampPayingFields, CampSessionsField, CampSignupFields, CampTaxField, CampWhoFields, provedSessions } from './CampBlock';
+import { CampPayingFields, CampSessionsField, CampSignupFields, CampTaxField, CampWhoFields, campNotReady, provedSessions } from './CampBlock';
 import { campSpan, isCampKind } from '@/lib/club-event-camp';
 import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
 
@@ -62,13 +62,15 @@ const BLANK: ClubEventDraft = {
   ...FREE_PRICE_DRAFT,
 };
 
-export default function EventWindow({ slug, event, venues, standing = 0, onMove, onVenueAdded, onAdded, onSaved, onClose }: {
+export default function EventWindow({ slug, event, venues, standing = 0, taxLocked = false, onMove, onVenueAdded, onAdded, onSaved, onClose }: {
   slug: string;
   event: ClubEvent | null;
   venues: readonly EventVenue[];
   /** Session 4B Session 2 (ruling 1; drawing tab 1): the sign-ups paid or held. Above 0, the day, start time and venue read as
    *  plain values with the notice and its Move this event button; the end time still changes here, silently (/legal S9). */
   standing?: number;
+  /** Stage 7 Session 4 (C14): someone has paid for this camp, so its GST/HST choice reads and can't change. */
+  taxLocked?: boolean;
   onMove?: () => void;
   /** A venue added from "＋ Add a venue": the host keeps it in its list. */
   onVenueAdded: (venue: EventVenue) => void;
@@ -255,6 +257,9 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
   // A camp's GST/HST reads the same setup (C14: a registered club only).
   const { setup: paidSetup, reload: reloadPaidSetup } = usePaidSetup(slug, saved?.id ?? null, pricing || (paidOn && camp));
   // Stage 7 (drawing tab 2): "2 sessions, 48 spots" beside Add event.
+  // Session 4: the venue's province sets a taxable camp's rate; the choice is held once anyone has paid (C14).
+  const campVenue = venues.find(v => v.id === draft.venueId) ?? null;
+  const campGap = camp ? campNotReady(draft, paidSetup, campVenue) : null;
   const campLine = creating && camp && campSessions.length ? CW.window.foot(campSessions.length, campSessions.reduce((n, x) => n + x.spots, 0)) : null;
   const notReady = pricing ? paidNotReady(draft, paidSetup) : null;
   const priceLine = signupLine && pricing && draft.priceKind !== 'free'
@@ -458,8 +463,9 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
       {/* Stage 7: a camp's own Sign-up block (Session 3, drawing tab 2), then its Paying and GST/HST (Session 2). */}
       {camp && (<>
         <CampSignupFields draft={draft} change={change} errLine={errLine} aria={aria} />
-        <CampPayingFields draft={draft} change={change} errLine={errLine} aria={aria} />
-        <CampTaxField kind={draft.kind as 'camp' | 'clinic'} draft={draft} setup={paidSetup} change={change} />
+        <CampPayingFields slug={slug} draft={draft} setup={paidSetup} change={change} onPolicySaved={reloadPaidSetup} errLine={errLine} aria={aria} />
+        <CampTaxField kind={draft.kind as 'camp' | 'clinic'} draft={draft} setup={paidSetup} venue={campVenue} locked={taxLocked} change={change} errLine={errLine} />
+        {campGap && !creating && <p className={ck.hint} role="status">{campGap}</p>}
       </>)}
       {!camp && (draft.shownTo === 'everyone' || staffEvent) && (
         <fieldset className={`${css.choices} ${css.signupBlock}`}>
@@ -602,13 +608,14 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
         onClose={() => void leave()}
         edit={creating ? undefined : { editing: true, label: W.window.doneEditing, disabled: saving, onToggle: () => void leave() }}
         status={creating ? undefined : <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} />}
-        footerStart={creating && (takes || listedLine || signupLine || campLine) ? (
+        footerStart={creating && (takes || listedLine || signupLine || campLine || campGap) ? (
           // Up to two quiet lines, each saying one thing, never joined (ruling 13): what it takes, then where it is listed;
           // the sign-up's line (Part 3, drawing tab 7) only while there is room for it.
           <span className={css.footLines}>
             {takes && <span className={css.footLine}>{takes}</span>}
             {listedLine && <span className={css.footLine}>{listedLine}</span>}
-            {campLine && !(takes && listedLine) && <span className={css.footLine}>{campLine}</span>}
+            {campGap && <span className={css.footLine}>{campGap}</span>}
+            {campLine && !campGap && !(takes && listedLine) && <span className={css.footLine}>{campLine}</span>}
             {signupLine && !notReady && !(takes && listedLine) && <span className={css.footLine}>{signupLine}</span>}
             {priceLine && !takes && !listedLine && <span className={css.footLine}>{priceLine}</span>}
           </span>

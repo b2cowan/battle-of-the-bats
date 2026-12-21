@@ -437,6 +437,7 @@ const own = new Set(['org', 'tournament', 'league_season']);
 const isFeeRefundN = l => l.entryType === 'expense' && (l.sourceModule === 'league_registration'
   || (l.sourceModule === 'sponsorship_deal' && l.category === 'club_sponsorship')
   || (l.sourceModule === 'club_event' && l.category === 'event_tickets')
+  || (l.sourceModule === 'club_camp' && l.category === 'camp_fees')
   || (l.sourceModule === 'online_payment' && (l.category === 'tournament_refund' || l.category === 'tournament_returned'))
   || (l.sourceModule === 'tournament_hand_refund' && l.category === 'tournament_refund'));
 const counted = bookLines.filter(l => l.status === 'posted' && CLUB_BOOKS.includes(l.bookKind)

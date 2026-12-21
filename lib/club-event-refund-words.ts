@@ -21,12 +21,12 @@ import { PAY_STATE_WORDS as STATE } from './pay-state-words';
 export type Rail = 'card' | 'bank_debit';
 
 /** "card" / "bank account": where a refund goes. "card company" / "bank": who took a payment back. */
-const railPlace = (rail: Rail) => (rail === 'card' ? 'card' : 'bank account');
+export const railPlace = (rail: Rail) => (rail === 'card' ? 'card' : 'bank account');
 const railCompany = (rail: Rail) => (rail === 'card' ? 'card company' : 'bank');
 const CLEARING_LINE = 'This bank payment is still clearing. You can refund it once it clears.';
 
 /** The back-the-way-you-paid clause (a refund Stripe accepted). */
-const backTo = (rail: Rail) => (rail === 'card'
+export const backTo = (rail: Rail) => (rail === 'card'
   ? 'back to the card you paid with. Your card company decides when it shows.'
   : 'back to the bank account you paid from. It takes about 3 business days, and your bank decides when it shows.');
 /** {ASK}: write to the club's contact, or contact the club by name (ruling i, 2026-12-12: with no contact the email has no

@@ -56,13 +56,21 @@ const LAND_RPCS = ['online_payment_land', 'online_payment_league_land', 'online_
   // Online payments Stage 5 C10: an event's landing side (Board Ready Stage 5 Part 4, migs 581 onward) and the record of a refund
   // made in Stripe that names no payment yet (Stage 6 fixes Part A).
   'club_event_online_land', 'club_event_online_refund_unrecorded', 'club_event_online_clearing', 'club_event_online_returned',
-  'club_event_dispute_won', 'online_payment_refund_record_dashboard'];
+  'club_event_dispute_won', 'online_payment_refund_record_dashboard',
+  // Board Ready Stage 7 Session 4 (mig 668): a camp's landing side, the same four steps as an event's plus the page left unpaid.
+  'club_camp_online_land'];
 /** Stage 5 C10: two money functions with ONE caller of their own outside the landing, each the module that owns that step. */
 const OWN_CALLER: Record<string, string> = {
   // An event refund the club made in Stripe, booked on the sign-up (the landing's applyRefundEvent routes it here).
   club_event_refund_from_stripe: 'lib/club-event-refund-server.ts',
   // A late event payment's whole refund, settled by the events' own late-refund code (when it is sent, and on Stripe's answer).
   club_event_late_refund_settle: 'lib/club-event-card-server.ts',
+  // A camp refund the club made in Stripe, booked as a part on the camp payment (mig 669; the landing's applyRefundEvent routes it here).
+  // The rest of a camp's online steps (mig 668), each called by the landing through the camps' own money code.
+  club_camp_online_clearing: 'lib/club-camp-money-server.ts',
+  club_camp_online_returned: 'lib/club-camp-money-server.ts',
+  club_camp_online_expired: 'lib/club-camp-money-server.ts',
+  club_camp_refund_from_stripe: 'lib/club-camp-refund-server.ts',
 };
 const MIG_12B_REFUNDS = 'supabase/migrations/375_a_house_league_refund_goes_back_to_the_card.sql';
 const fnBody = (sql: string, fn: string) => new RegExp(`FUNCTION public\\.${fn}\\([\\s\\S]*?\\nEND \\$\\$;`).exec(sql)?.[0] ?? '';

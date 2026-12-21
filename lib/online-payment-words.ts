@@ -1405,8 +1405,8 @@ export const DISPUTE_WORDS = {
   lostSub: (day: string, receiptNo: string) => `Taken back by the bank ${day} · receipt ${receiptNo}`,
   teamRowLost: (day: string) => `${PAY_STATE_WORDS.takenBack}, ${day}`,
   // Stage 3 Session B3 (/marketing 2026-12-13): an event's money sits in the club's books ("It’s reversed in your books").
-  tip: (held: string, book: 'season' | 'tournament' | 'event') =>
-    `The cardholder’s bank is disputing this payment. Stripe is holding ${held} from the club’s Stripe balance until the bank decides. ${book === 'event' ? 'The payment stays in your books until then.' : `The payment stays in the ${book === 'season' ? 'season’s' : 'tournament’s'} book.`}`,
+  tip: (held: string, book: 'season' | 'tournament' | 'event' | 'camp') =>
+    `The cardholder’s bank is disputing this payment. Stripe is holding ${held} from the club’s Stripe balance until the bank decides. ${book === 'event' || book === 'camp' ? 'The payment stays in your books until then.' : `The payment stays in the ${book === 'season' ? 'season’s' : 'tournament’s'} book.`}`,
   tipAnswered: 'The cardholder’s bank is disputing this payment. Nothing is left for the club to do; the bank decides, and this can take weeks.',
   // Derived (the item's inquiry words, §1.4) for the chip's tap on an inquiry, where nothing is held: owed to /marketing.
   tipInquiry: 'The cardholder’s bank is asking about this payment. Nothing has been taken.',
@@ -1586,7 +1586,7 @@ export function eventDisputeFactsText(f: {
 /** The dispute chip's tap sentence (words §1.1), one for every path: an inquiry took nothing; a dispute names what Stripe holds
  *  and the book the payment stays in (an event's: the club's own books). `fmt` is the path's own amount format (house league's
  *  Fee cell writes whole dollars, /review 2026-12-13), dollars in. */
-export function disputeTip(d: { status: string; answered: boolean; held: number; amount: number; book: 'season' | 'tournament' | 'event' },
+export function disputeTip(d: { status: string; answered: boolean; held: number; amount: number; book: 'season' | 'tournament' | 'event' | 'camp' },
   fmt: (dollars: number) => string = money): string {
   const D = DISPUTE_WORDS;
   if (isInquiry(d.status)) return d.answered ? D.tipInquiryAnswered : D.tipInquiry;
@@ -1747,7 +1747,7 @@ export const ONLINE_PAYMENTS_WORDS = {
     netPhone: 'after refunds and fees',
   },
   search: 'Search payments…',
-  program: { label: 'Program', tournaments: 'Tournaments', house_league: 'House league', events: 'Events', sponsorships: 'Sponsorships' },
+  program: { label: 'Program', tournaments: 'Tournaments', house_league: 'House league', events: 'Events', camps: 'Camps and clinics', sponsorships: 'Sponsorships' },
   statusLabel: 'Status',
   // The pills' "every" word, as the Ledger's ("Every type", "Every category").
   programAll: 'Every program',
@@ -1824,6 +1824,7 @@ export const ONLINE_PAYMENTS_WORDS = {
       tournaments: 'Refunds are made from the team’s record by tournament staff.',
       house_league: 'Refunds are made from the child’s registration by the registration desk.',
       events: 'Refunds are made from the sign-up by whoever has Events.',
+      camps: 'Refunds are made from the sign-up by whoever has Events.',
       sponsorships: 'Refunds are made from the deal by whoever has Sponsorships.',
     },
     close: 'Close',

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import kit from './ClubKit.module.css';
 import parts from './PublicParts.module.css';
 import styles from './ClubEventPage.module.css';
+import signupCss from './ClubEventSignup.module.css';
 import PublicPage from './PublicPage';
 import DirectionsLink from './DirectionsLink';
 import TryoutQuestionsLine from './TryoutQuestionsLine';
@@ -15,8 +16,9 @@ import EventEmailMyLinkForm from './EventEmailMyLinkForm';
 import { ClubSponsoredBy } from './ClubSponsors';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import type { PublicSponsor } from '@/lib/club-sponsorships';
-import { campPublicWho, sessionDaysLine, sessionPricePublic, sessionTimeLine, sortSessions } from '@/lib/club-event-camp';
+import { campOwedLine, campPublicWho, sessionDaysLine, sessionPricePublic, sessionTimeLine, sortSessions } from '@/lib/club-event-camp';
 import { CAMP_WORDS } from '@/lib/club-event-camp-words';
+import { CAMP_MONEY_WORDS as MW } from '@/lib/club-camp-money-words';
 import { CAMP_SIGNUP_WORDS as CS, joinsWaitlist, type CampBox } from '@/lib/club-camp-signup';
 
 /**
@@ -37,7 +39,7 @@ import { CAMP_SIGNUP_WORDS as CS, joinsWaitlist, type CampBox } from '@/lib/club
  *
  * A CAMP OR CLINIC (Board Ready Stage 7 Session 2, C16; drawing tab 3): the span over the name, "For children born 2015–2019 ·
  * day camp" under it, and a Sessions list in place of one time — each session's days, its time and its price ("$200.00 until May
- * 31, then $225.00" while the early bird runs). No sign-up yet (Session 3), so no spots left and no money line; never an
+ * 31, then $225.00" while the early bird runs). The sign-up box says who accepts, the last day, what is owed and when, and "Tax included." when it is; never an
  * instructor, a helper or a child.
  */
 export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, campBox = null, signUpHref, linkApiUrl = null, sponsors = [], orgSlug, today }: {
@@ -61,6 +63,7 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
   today: string;
 }) {
   const camp = e.camp ?? null;
+  const owedLine = camp ? campOwedLine(camp) : null;
   const forWhom = camp ? campPublicWho(e.kind, camp.settings) : null;
   const directions = directionsHref(e.locationAddress);
   const questions = <TryoutQuestionsLine email={contactEmail} lead="Questions? Email the club at" copyLabel={COPY_CLUB_EMAIL} />;
@@ -85,7 +88,7 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
                 <span className={styles.sessionName}>{x.name}</span>
                 <span className={styles.sessionLine}>{sessionDaysLine(x)}</span>
                 <span className={styles.sessionLine}>{sessionTimeLine(x)}</span>
-                <span className={styles.sessionPrice}>{sessionPricePublic(x, camp.settings, today)}</span>
+                <span className={styles.sessionPrice}>{sessionPricePublic(x, camp.settings, today, camp.sessions)}</span>
                 {/* Session 3 (C16; /legal: counted now, never the line's length): "17 spots left" or "Full · waitlist open". */}
                 {(() => {
                   const b = sessionBox(x.id);
@@ -127,6 +130,9 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
           {campBox.allFull && <p className={styles.boxBig}>{CS.box.allFull}</p>}
           <p className={styles.boxLine}>{camp?.settings.autoAccept ? CS.box.auto : CS.box.accepts(clubName)}</p>
           {campBox.byDay && <p className={styles.boxLine}>{CS.box.by(campBox.byDay)}</p>}
+          {/* Session 4 (C16): what is owed and when, and "Tax included." on a camp whose prices hold tax (as paid events). */}
+          {owedLine && <p className={styles.boxLine}>{owedLine}</p>}
+          {owedLine && campBox.taxed && <p className={styles.boxLine}>{PAID_WORDS.box.taxIncluded}</p>}
           <Link href={signUpHref} className={`${kit.btn} ${kit.btnPrimary} ${styles.boxGo}`}>{CS.box.signUp}</Link>
         </div>
       )}
@@ -148,14 +154,24 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
   );
 }
 
-/** The ended page (drawing tab 3, "AS DRAWN" from the club website drawing's tab 4): nothing of the event, one door. */
-export function ClubEventEndedView({ clubName, homeHref }: { clubName: string; homeHref: string }) {
+/** The ended page (drawing tab 3, "AS DRAWN" from the club website drawing's tab 4): nothing of the event, one door. A paid camp's
+ *  (Stage 7 Session 4, C13; the camps drawing's tab 9) also names itself and offers its receipts. */
+export function ClubEventEndedView({ clubName, homeHref, receipts = null }: {
+  clubName: string; homeHref: string; receipts?: { apiUrl: string; name: string; endedOn: string } | null;
+}) {
   return (
     <PublicPage frame="club">
       <div className={kit.nameBlock}>
-        <h1 className={kit.pageName}>{W.endedTitle}</h1>
-        <p className={`${kit.body} ${parts.prose}`} style={{ margin: 0 }}>{W.endedLine(clubName)}</p>
+        <h1 className={kit.pageName}>{receipts ? receipts.name : W.endedTitle}</h1>
+        <p className={`${kit.body} ${parts.prose}`} style={{ margin: 0 }}>{receipts ? MW.ended.line(receipts.endedOn) : W.endedLine(clubName)}</p>
       </div>
+      {receipts && (
+        <div className={kit.nameBlock}>
+          <h2 className={signupCss.askTitle}>{MW.ended.need}</h2>
+          <EventEmailMyLinkForm variant="dead" apiUrl={receipts.apiUrl} eventName={receipts.name} clubName={clubName} />
+          <p className={signupCss.small}>{MW.ended.hint}</p>
+        </div>
+      )}
       <div className={kit.list}>
         <Link href={homeHref} className={kit.row}>
           <span className={kit.rowMain}><span className={kit.rowName}>{W.home(clubName)}</span></span>

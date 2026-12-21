@@ -24,7 +24,7 @@ export async function settleOverdueDebits(at: { teamId: string } | { registratio
     let q = supabaseAdmin.from('online_payments').select('stripe_account_id, stripe_checkout_session_id')
       .eq('status', 'clearing').lt('clearing_at', cutoff);
     if ('all' in at) {
-      // every flow: tournament teams, house league sign-ups, club events (a sponsor's page takes no bank debit)
+      // every flow: tournament teams, house league sign-ups, club events, camps (a sponsor's page takes no bank debit)
     } else if ('teamId' in at) {
       q = q.eq('team_id', at.teamId);
     } else if ('eventId' in at) {

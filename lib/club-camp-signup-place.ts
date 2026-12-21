@@ -23,11 +23,13 @@ import { CAMP_CHILDREN_MAX, CAMP_SIGNUP_WORDS as W, GUARDIAN_LINE, GUARDIAN_LINE
 import { appendFamilyPhotoAnswers, photoPickIn } from './club-photo-answers';
 import { campsOpen } from './camps-open';
 import { readCampSignupForm, sendCampConfirmation } from './club-camp-signup-server';
+import { readCampTerms } from './club-camp-terms-server';
+import type { EntitlementOrg } from './module-entitlements';
 import type { ClubEvent } from './club-events';
 
-type Org = { id: string; name: string; slug: string };
+type Org = EntitlementOrg & { id: string; name: string; slug: string };
 
-export type CampPlaceBody = { children?: unknown; contact?: unknown; guardian?: unknown; answers?: unknown; photos?: unknown; documents?: unknown; stamp?: unknown };
+export type CampPlaceBody = { children?: unknown; contact?: unknown; guardian?: unknown; answers?: unknown; photos?: unknown; documents?: unknown; stamp?: unknown; refundWords?: unknown };
 
 /** Reads one cookie by name (Next's own parser: `(await cookies()).get(name)?.value`): the hand-over receipts a PDF's open left. */
 export type CookieReader = (name: string) => string | undefined;
@@ -46,7 +48,7 @@ function ticksSent(v: unknown): Map<string, string> {
 export type CampPlacedSession = { name: string; state: 'review' | 'accepted' | 'waitlist'; position: number | null };
 export type CampPlaceResult =
   | { ok: true; ref: string; email: string; token: string | null; emailSent: boolean; children: { firstName: string; sessions: CampPlacedSession[] }[] }
-  | { ok: false; status: number; error: string; errors?: Record<string, string | Record<string, string>>; form?: Pick<SignupFormView, 'questions' | 'documents' | 'stamp'> };
+  | { ok: false; status: number; error: string; errors?: Record<string, string | Record<string, string>>; form?: Pick<SignupFormView, 'questions' | 'documents' | 'stamp'>; policy?: { text: string; fixed: string } };
 
 /**
  * A family's camp sign-up (the form's press). Proves the children, the contact, the guardian tick and the club's questions;
@@ -88,15 +90,22 @@ export async function placeCampSignup(org: Org, event: ClubEvent, body: CampPlac
   }
   const limited = limit(proved.contact.email);
   if (limited) return { ok: 'limited', response: limited };
+  // Session 4: a priced camp's terms are kept with the sign-up as they are at this press (mig 668).
+  const terms = await readCampTerms(org, event);
+  if (terms === 'shut') return { ok: false, status: 409, error: W.form.nowClosed };
+  // The policy kept with a sign-up is the one the family read (paid events' rule): one the club changed meanwhile is shown first.
+  if (terms && body.refundWords !== terms.refundPolicy) {
+    return { ok: false, status: 409, error: 'policy_changed', policy: { text: String(terms.refundPolicy), fixed: String(terms.refundFixedLine) } };
+  }
   const ref = newSignupReference();
-  const { data, error } = await supabaseAdmin.rpc('club_camp_signup_place', {
+  const { data, error } = await supabaseAdmin.rpc('club_camp_signup_on_terms', {
     p_org: org.id, p_event: event.id, p_ref: ref,
     p_contact: proved.contact,
     p_guardian: { words: GUARDIAN_LINE, version: GUARDIAN_LINE_VERSION },
     p_children: proved.children,
     // One tick per document, for each child placed (mig 666 inserts them inside the camp's row lock, CF002 if a document went).
     p_form: { answers: answers.answers, ticks: form.documents.map(d => ({ documentId: d.id, versionId: d.versionId, sentence: d.sentence, handedOverAt: handedOver.get(d.id)?.toISOString() ?? null })) },
-    p_club: null,
+    p_club: null, p_terms: terms,
   });
   if (error) return placeRefusal(error, event, proved.children, form);
   const out = data as { signup: string; children: { id: string; position: number; sessions: { session: string; state: CampPlacedSession['state']; position: number | null }[] }[] };

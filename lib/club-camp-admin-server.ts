@@ -31,6 +31,11 @@ import {
   cancelCampSession, readCampSignupForm, sendCampDecision, sendCampLinkAgain, sendCampOffersQuietly, sessionStartsAt, tallyCampSessions, type CampSessionLive,
 } from './club-camp-signup-server';
 import { readClubEvent, readClubEvents } from './club-events-server';
+import { readCampTerms } from './club-camp-terms-server';
+import { CAMP_MONEY_WORDS as MW } from './club-camp-money-words';
+import { readCampListMoney } from './club-camp-money-club-server';
+import { campRecordOfSignup, closeCampPageOf } from './club-camp-money-server';
+import type { EntitlementOrg } from './module-entitlements';
 import type { ClubEvent } from './club-events';
 import { tournamentToday } from './timezone';
 import { FILE_OPENED_ACTION } from './member-audit';
@@ -86,7 +91,9 @@ export async function readCampSignups(orgId: string, eventId?: string, today = t
   ]);
   const live = tallyCampSessions(sessions, rows);
   const now = new Date().toISOString();
-  const camps = events.map(e => campOf(e, live, now)).filter((c): c is CampAdminCamp => !!c);  const year = thisYear(today);
+  const camps = events.map(e => campOf(e, live, now)).filter((c): c is CampAdminCamp => !!c);
+  const year = thisYear(today);
+  const money = await readCampListMoney(orgId, events.map(e => ({ id: e.id, restDueOn: e.camp!.settings.restDueOn })), rows, today);
   return {
     camps, today,
     rows: rows.filter(r => r.child && r.signup).map(r => ({
@@ -96,6 +103,7 @@ export async function readCampSignups(orgId: string, eventId?: string, today = t
       endedBy: r.ended_by, endedAt: r.ended_at, signedUpOn: r.signed_up_on, priceCents: r.price_cents, earlyBird: r.early_bird,
       child: { id: r.child!.id, firstName: r.child!.first_name, lastName: r.child!.last_name, age: yearsThisYear(r.child!.birth_year, year), byHand: r.child!.added_by_club },
       signup: { id: r.signup!.id, ref: r.signup!.ref, name: r.signup!.contact_name, email: r.signup!.contact_email, byHand: r.signup!.added_by_club },
+      money: money.get(r.id) ?? null,
     })),
   };
 }
@@ -211,12 +219,12 @@ export async function openCampFile(input: { orgId: string; actorId: string; even
 export type CampClubResult = { ok: true } | { ok: false; status: number; error: string };
 
 /** The row is this club's, of this camp: its child's first name and its session's name, for a refusal's words. */
-async function readRowOf(orgId: string, eventId: string, rowId: string): Promise<{ sessionId: string; child: string } | null> {
+async function readRowOf(orgId: string, eventId: string, rowId: string): Promise<{ sessionId: string; signupId: string; child: string } | null> {
   const { data, error } = await supabaseAdmin.from('club_camp_child_sessions')
-    .select('id, event_id, session_id, child:club_camp_children(first_name)').eq('id', rowId).eq('org_id', orgId).maybeSingle();
+    .select('id, event_id, session_id, signup_id, child:club_camp_children(first_name)').eq('id', rowId).eq('org_id', orgId).maybeSingle();
   if (error) throw error;
-  const r = data as { event_id: string; session_id: string; child: { first_name: string } | null } | null;
-  return r && r.event_id === eventId ? { sessionId: r.session_id, child: r.child?.first_name ?? '' } : null;
+  const r = data as { event_id: string; session_id: string; signup_id: string; child: { first_name: string } | null } | null;
+  return r && r.event_id === eventId ? { sessionId: r.session_id, signupId: r.signup_id, child: r.child?.first_name ?? '' } : null;
 }
 
 function clubRefusal(error: { code?: string; details?: string }, event: ClubEvent, child: string): CampClubResult {
@@ -226,7 +234,18 @@ function clubRefusal(error: { code?: string; details?: string }, event: ClubEven
   if (error.code === 'ES094') return { ok: false, status: 409, error: W.check.notFirst };
   if (error.code === 'ES095') return { ok: false, status: 409, error: W.check.alreadyIn(child, sessionName(error.details)) };
   if (error.code === 'ES091') return { ok: false, status: 409, error: W.check.sessionClosed(sessionName(error.details)) };
+  // Session 4 (mig 668): a child whose money the club holds leaves by Refund, and nobody moves while the family pays.
+  if (error.code === 'ES096') {
+    return { ok: false, status: 409, error: error.details === 'open' ? MW.check.childPaying(child) : error.details === 'full' ? MW.check.moveFull : MW.check.childPaid(child) };
+  }
   throw error;
+}
+
+/** Before a child comes off or moves: a payment page the family left open is closed, so it never blocks the club for half an hour.
+ *  A family paying right now keeps it, and the press is refused in words (mig 668 ES096). */
+async function closeOpenCampPage(orgId: string, signupId: string): Promise<void> {
+  const record = await campRecordOfSignup(orgId, signupId);
+  if (record) await closeCampPageOf(record.id);
 }
 
 /**
@@ -238,6 +257,7 @@ export async function campClubDecide(org: Org, event: ClubEvent, rowId: string, 
   if (!campsOpen()) return { ok: false, status: 404, error: W.check.wrongState };
   const row = await readRowOf(org.id, event.id, rowId);
   if (!row) return { ok: false, status: 404, error: W.check.wrongState };
+  if (act === 'decline' || act === 'waitlist' || act === 'take_back') await closeOpenCampPage(org.id, row.signupId);
   const { data, error } = await supabaseAdmin.rpc('club_camp_decide', { p_org: org.id, p_row: rowId, p_act: act, p_user: userId });
   if (error) return clubRefusal(error, event, row.child);
   const offered = ((data as { offered?: string[] } | null)?.offered) ?? [];
@@ -257,6 +277,7 @@ export async function campClubMove(org: Org, event: ClubEvent, rowId: string, se
   if (!campsOpen()) return { ok: false, status: 404, error: W.check.wrongState };
   const row = await readRowOf(org.id, event.id, rowId);
   if (!row || !event.camp?.sessions.some(s => s.id === sessionId)) return { ok: false, status: 404, error: W.check.wrongState };
+  await closeOpenCampPage(org.id, row.signupId);
   const { data, error } = await supabaseAdmin.rpc('club_camp_move_child', { p_org: org.id, p_row: rowId, p_session: sessionId, p_user: userId });
   if (error) return clubRefusal(error, event, row.child);
   await writeOrgAudit(org.id, userId, null, 'camp_signup_move', { eventId: event.id, row: rowId, session: sessionId });
@@ -268,20 +289,23 @@ export async function campClubMove(org: Org, event: ClubEvent, rowId: string, se
  * "+ Add a sign-up" (C5: the club adds a child by hand): no born-years check, no guardian tick, the phone optional, closed
  * sign-ups allowed (mig 666 `p_club`). Nothing is emailed unless the club asks for the link to go (`sendLink`).
  */
-export async function campClubAdd(org: Org, event: ClubEvent, body: { children?: unknown; contact?: unknown; sendLink?: unknown }, userId: string):
+export async function campClubAdd(org: Org & EntitlementOrg, event: ClubEvent, body: { children?: unknown; contact?: unknown; sendLink?: unknown }, userId: string):
   Promise<{ ok: true; sent: boolean | null } | { ok: false; status: number; error?: string; errors?: CampSignupErrors }> {
   if (!campsOpen() || !event.camp) return { ok: false, status: 404 };
   if (event.cancelledAt) return { ok: false, status: 409, error: W.check.wrongState };
   const sessionIds = event.camp.sessions.map(s => s.id);
   const checked = checkCampSignup({ children: body.children, contact: body.contact }, { settings: event.camp.settings, sessionIds }, true);
   if (!checked.ok) return { ok: false, status: 400, errors: checked.errors };
+  // Session 4: a priced camp keeps its terms with every sign-up, the club's own included (the refunds and receipts read them).
+  const terms = await readCampTerms(org, event);
+  if (terms === 'shut') return { ok: false, status: 409, error: MW.check.noTerms };
   let placed: { signup: string } | null = null;
   for (let attempt = 0; attempt < 3 && !placed; attempt++) {
-    const { data, error } = await supabaseAdmin.rpc('club_camp_signup_place', {
+    const { data, error } = await supabaseAdmin.rpc('club_camp_signup_on_terms', {
       p_org: org.id, p_event: event.id, p_ref: newSignupReference(),
       p_contact: checked.contact, p_guardian: null,
       p_children: checked.children.map(c => ({ firstName: c.firstName, lastName: c.lastName, birthYear: c.birthYear, sessions: c.sessions })),
-      p_form: { answers: [], ticks: [] }, p_club: { userId },
+      p_form: { answers: [], ticks: [] }, p_club: { userId }, p_terms: terms,
     });
     if (!error) { placed = data as { signup: string }; break; }
     if (error.code === '23505') continue; // two references alike: try another

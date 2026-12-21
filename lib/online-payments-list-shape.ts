@@ -13,13 +13,13 @@
  *    share is the caption. Net to the club = Received − Refunded − the club's fees. It is not Cash on hand: that is the books'.
  */
 
-export type PaymentFlow = 'tournament_team' | 'league_signup' | 'sponsorship' | 'event';
-export type ListProgram = 'tournaments' | 'house_league' | 'events' | 'sponsorships';
+export type PaymentFlow = 'tournament_team' | 'league_signup' | 'sponsorship' | 'event' | 'camp';
+export type ListProgram = 'tournaments' | 'house_league' | 'events' | 'camps' | 'sponsorships';
 
 export const PROGRAM_OF: Record<PaymentFlow, ListProgram> = {
-  tournament_team: 'tournaments', league_signup: 'house_league', event: 'events', sponsorship: 'sponsorships',
+  tournament_team: 'tournaments', league_signup: 'house_league', event: 'events', camp: 'camps', sponsorship: 'sponsorships',
 };
-export const PROGRAMS: readonly ListProgram[] = ['tournaments', 'house_league', 'events', 'sponsorships'];
+export const PROGRAMS: readonly ListProgram[] = ['tournaments', 'house_league', 'events', 'camps', 'sponsorships'];
 
 /** The Status pill's order: the order the chips are decided in. */
 export const STATUS_ORDER = [

@@ -74,7 +74,7 @@ const STATUS_ORDER: LineStatus[] = ['posted', 'pending', 'void'];
 /** "All" on Status — every line, voided ones included (Filter Counts D5, 2026-10-05). */
 const STATUS_ALL: ReadonlySet<string> = new Set(STATUS_ORDER);
 const STATUS_WORD: Record<LineStatus, string> = { posted: 'Posted', pending: 'Pending', void: 'Void' };
-const TYPE_ORDER: LineType[] = ['expense', 'income', 'team_allocations', 'team_support', 'transfer', 'house_league_fees', 'tournament_fees', 'event_tickets', 'sponsorships'];
+const TYPE_ORDER: LineType[] = ['expense', 'income', 'team_allocations', 'team_support', 'transfer', 'house_league_fees', 'tournament_fees', 'event_tickets', 'camp_fees', 'sponsorships'];
 /** The club's book is not one season deep: its "Whole season" preset reads "All time". */
 const DATE_LABELS = { season: 'All time' } as const;
 

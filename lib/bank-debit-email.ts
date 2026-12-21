@@ -56,8 +56,9 @@ async function debitContext(onlinePaymentId: string): Promise<DebitContext | nul
   const op = data as DebitRow | null;
   if (!op?.payer_email) return null;
   // A paid club event's debit has its own emails (lib/club-event-card-server.ts, Part 4 Session 3; /legal MUST 1): never this
-  // file's "Pay now" / "receipt" / "owes again" words, and never the league branch below.
-  if ((op.flow as string) === 'event') return null;
+  // file's "Pay now" / "receipt" / "owes again" words, and never the league branch below. A camp's debit the same (Board
+  // Ready Stage 7 Session 4): its family is emailed by the camp's own money functions, so it returns null here too.
+  if ((op.flow as string) === 'event' || (op.flow as string) === 'camp') return null;
   if (op.flow === 'tournament_team' && op.team_id) {
     const facts = await loadTeamPayFacts(op.team_id);
     if (!facts) return null;

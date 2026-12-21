@@ -13,15 +13,7 @@ import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { readEventShut } from '@/lib/club-event-shut-server';
 import { readMoveStanding } from '@/lib/club-event-move-server';
-import { gstRegisteredOn, readClubGstHst, readClubTaxRate, type ClubTaxRate } from '@/lib/club-money-settings-server';
-import { tournamentToday } from '@/lib/timezone';
-
-/** Board Ready Stage 7 (C14): a camp's GST/HST fact, said only to a club registered today (null otherwise, and on every other kind). */
-async function readCampTax(orgId: string): Promise<{ rate: ClubTaxRate | null } | null> {
-  const today = tournamentToday();
-  if (!gstRegisteredOn(await readClubGstHst(orgId), today)) return null;
-  return { rate: await readClubTaxRate(orgId, today) };
-}
+import { readCampTaxFacts } from '@/lib/club-camp-terms-server';
 
 /**
  * ONE EVENT (Board Ready Stage 5, Part 1). Anyone who opens Events.
@@ -29,7 +21,7 @@ async function readCampTax(orgId: string): Promise<{ rate: ClubTaxRate | null } 
  *          each with its schedule, and ruling 12's amber line while a closure of its place lasts (null otherwise); Session 3: `listedOn`, the page's Listed on lines.
  *          Part 3: `publicPath`, the event's page inside the club's site (null for a Club staff event that was never Everyone).
  *          Part 3 Session 3: `signupQuestions`, the Sign-up card's question names (label, asked, health), never an answer.
- *          Stage 7: `campTax`, a camp's GST/HST fact (the club's rate), only while the club is registered.
+ *          Stage 7: `campTax`, a camp's GST/HST fact (its venue's province's rate, else the club's; held once anyone has paid), only while the club is registered.
  * PATCH  — the window's change, saved as you go (ask 3): the whole draft, proved whole; a refused field comes back keyed by
  *          field and nothing is written. Part 2 ruling 7: a new day or venue lets go of the field time it no longer fits (mig
  *          562's trigger); `letGo` is the window's one line saying which. A new time keeps it.
@@ -59,7 +51,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
       // Part 4: a team-only event (team lists, no public page) is counted too: its team bills lock the day the same way.
       paidEventsOpen() && (event.shownTo === 'everyone' || teamsSignUp(event.signup)) ? readMoveStanding(event.id) : Promise.resolve(null),
       readEventShut(orgId, event).catch(() => null),
-      event.camp ? readCampTax(orgId).catch(() => null) : Promise.resolve(null),
+      event.camp ? readCampTaxFacts(orgId, event).catch(() => null) : Promise.resolve(null),
     ]);
     // Part 4 (drawing tab 2): the offered teams that haven't sent a list, named in the Move window.
     if (standing && standing.priced > 0) standing.teamsNotAnswered = await readMoveTeams(orgId, event);

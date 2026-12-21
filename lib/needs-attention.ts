@@ -405,6 +405,13 @@ const assistantApproval: Resolver = async rows => {
 /** A family asked to withdraw from a paid club event (Board Ready 4B, mig 589): waits while the request is open; the club's yes
  *  or no answers it; a cancel or a take-off that refunded everything first closes it. */
 const eventWithdrawRequest: Resolver = async rows => {
+  // Board Ready Stage 7 Session 4: a camp's own request (mig 668), by its own key.
+  const camps = rows.filter(r => meta(r, 'campRequestId'));
+  if (camps.length) {
+    const rest = rows.filter(r => !meta(r, 'campRequestId'));
+    const [a, b] = await Promise.all([campWithdrawRequest(camps), rest.length ? eventWithdrawRequest(rest) : Promise.resolve(new Map<string, Verdict>())]);
+    return new Map([...a, ...b]);
+  }
   const out = new Map<string, Verdict>();
   const ids = uniq(rows.map(r => meta(r, 'requestId')));
   if (!ids.length) return out;
@@ -417,6 +424,33 @@ const eventWithdrawRequest: Resolver = async rows => {
     if (!q) { out.set(r.id, said(W.eventWithdrawClosed)); continue; } // the request is gone (its record was cleaned up): nothing left to answer
     if (q.state === 'open') { out.set(r.id, 'waiting'); continue; }
     out.set(r.id, said(q.state === 'closed' ? W.eventWithdrawClosed : W.eventWithdrawAnswered, { at: q.answered_at }));
+  }
+  return out;
+};
+
+/** A family asked to withdraw a child from a camp's session (Stage 7 Session 4, mig 668): waits while it is open; the club's yes or no
+ *  answers it, and the family taking it back closes it. */
+const campWithdrawRequest: Resolver = async rows => {
+  const out = new Map<string, Verdict>();
+  const ids = uniq(rows.map(r => meta(r, 'campRequestId')));
+  const byId = new Map((await rowsIn<{ id: string; state: string; answered_at: string | null }>('club_camp_withdraw_requests', 'id, state, answered_at', 'id', ids)).map(q => [q.id, q]));
+  for (const r of rows) {
+    const q = byId.get(meta(r, 'campRequestId') ?? '');
+    if (!q || q.state === 'dropped') out.set(r.id, said(W.eventWithdrawClosed));
+    else out.set(r.id, q.state === 'open' ? 'waiting' : said(W.eventWithdrawAnswered, { at: q.answered_at }));
+  }
+  return out;
+};
+
+/** A camp refund that couldn't go back online (mig 669): the club sends it, then marks it refunded on the sign-up. */
+const campRefundFailed: Resolver = async rows => {
+  const out = new Map<string, Verdict>();
+  const ids = uniq(rows.map(r => meta(r, 'campRefundPartId')));
+  const byId = new Map((await rowsIn<{ id: string; status: string; settled_at: string | null }>('club_camp_refund_parts', 'id, status, settled_at', 'id', ids)).map(t => [t.id, t]));
+  for (const r of rows) {
+    const t = byId.get(meta(r, 'campRefundPartId') ?? '');
+    if (!t || t.status === 'void') out.set(r.id, said(W.eventRefundGone));
+    else out.set(r.id, t.status === 'succeeded' ? said(W.eventRefundSettled, { at: t.settled_at }) : 'waiting');
   }
   return out;
 };
@@ -669,6 +703,12 @@ const onlinePaymentNotRecorded: Resolver = async rows => {
  *  A house-league one (12b, `refundId`) waits on ITS refund: booked when Stripe accepted it, done once sent another way.
  *  A club event's (Online payments Stage 1, D3, `clubEventRefundId`) waits on its refund too (`eventRefundFailed`). */
 const cardRefundFailed: Resolver = async rows => {
+  const camps = rows.filter(r => meta(r, 'campRefundPartId'));
+  if (camps.length) {
+    const rest = rows.filter(r => !meta(r, 'campRefundPartId'));
+    const [a, b] = await Promise.all([campRefundFailed(camps), rest.length ? cardRefundFailed(rest) : Promise.resolve(new Map<string, Verdict>())]);
+    return new Map([...a, ...b]);
+  }
   const events = rows.filter(r => meta(r, 'clubEventRefundId'));
   if (events.length) {
     const rest = rows.filter(r => !meta(r, 'clubEventRefundId'));
@@ -844,28 +884,32 @@ const paymentsEnding: Resolver = async rows => {
 const cardRefundUnmatched: Resolver = async rows => {
   const out = new Map<string, Verdict>();
   const ids = uniq(rows.map(r => meta(r, 'unmatchedStripeRefundId')));
-  const recorded = new Set(ids.length
-    ? (await rowsIn<{ stripe_refund_id: string }>('online_payment_refunds', 'stripe_refund_id', 'stripe_refund_id', ids)).map(f => f.stripe_refund_id)
-    : []);
-  const waiting = new Set(ids.length
-    ? (await rowsIn<{ stripe_refund_id: string }>('online_refunds_unassigned', 'stripe_refund_id', 'stripe_refund_id', ids)).map(f => f.stripe_refund_id)
-    : []);
-  // A sponsor's refund made in Stripe (mig 542, Stage 6 fixes Part A) is recorded on its deal by itself: an older notice about it
-  // (raised before its payment landed, or before 542) is done, and the deal's own notice (`sponsor_refund_to_finish`) takes over.
-  const onDeal = new Set(ids.length
-    ? (await rowsIn<{ stripe_refund_id: string; status: string }>('club_sponsor_deal_refunds', 'stripe_refund_id, status', 'stripe_refund_id', ids))
-      .filter(f => f.status === 'succeeded').map(f => f.stripe_refund_id)
-    : []);
-  // A club event's refund made in Stripe before its payment landed is booked on the event payment once it lands (Stage 5 B1,
-  // `reconcileDashboardRefunds`): the event's own record then carries it, so this notice is done.
-  const onEvent = new Set(ids.length
-    ? (await rowsIn<{ stripe_refund_id: string; status: string }>('club_event_refunds', 'stripe_refund_id, status', 'stripe_refund_id', ids))
-      .filter(f => f.status !== 'void').map(f => f.stripe_refund_id)
-    : []);
+  // Five reads, each alone of the others: asked together, one round trip.
+  type Id = { stripe_refund_id: string };
+  type IdState = Id & { status: string };
+  const ask = <T,>(table: string, cols: string) => (ids.length ? rowsIn<T>(table, cols, 'stripe_refund_id', ids) : Promise.resolve([] as T[]));
+  const [recordedRows, waitingRows, dealRows, eventRows, campRows] = await Promise.all([
+    ask<Id>('online_payment_refunds', 'stripe_refund_id'),
+    ask<Id>('online_refunds_unassigned', 'stripe_refund_id'),
+    // A sponsor's refund made in Stripe (mig 542, Stage 6 fixes Part A) is recorded on its deal by itself: an older notice about it
+    // (raised before its payment landed, or before 542) is done, and the deal's own notice (`sponsor_refund_to_finish`) takes over.
+    ask<IdState>('club_sponsor_deal_refunds', 'stripe_refund_id, status'),
+    // A club event's refund made in Stripe before its payment landed is booked on the event payment once it lands (Stage 5 B1,
+    // `reconcileDashboardRefunds`): the event's own record then carries it, so this notice is done.
+    ask<IdState>('club_event_refunds', 'stripe_refund_id, status'),
+    // A camp's refund made in Stripe before its payment landed is booked as a part on the camp payment once it lands (Board Ready Stage 7
+    // Session 4, `club_camp_refund_from_stripe`): the camp's own record then carries it, so this notice is done.
+    ask<IdState>('club_camp_refund_parts', 'stripe_refund_id, status'),
+  ]);
+  const recorded = new Set(recordedRows.map(f => f.stripe_refund_id));
+  const waiting = new Set(waitingRows.map(f => f.stripe_refund_id));
+  const onDeal = new Set(dealRows.filter(f => f.status === 'succeeded').map(f => f.stripe_refund_id));
+  const onEvent = new Set(eventRows.filter(f => f.status !== 'void').map(f => f.stripe_refund_id));
+  const onCamp = new Set(campRows.filter(f => f.status !== 'void').map(f => f.stripe_refund_id));
   for (const r of rows) {
     const id = meta(r, 'unmatchedStripeRefundId');
     if (!id) continue;
-    if (onDeal.has(id) || onEvent.has(id)) { out.set(r.id, said(W.refundRecorded)); continue; }
+    if (onDeal.has(id) || onEvent.has(id) || onCamp.has(id)) { out.set(r.id, said(W.refundRecorded)); continue; }
     out.set(r.id, recorded.has(id) || waiting.has(id) ? said(W.refundRecorded, { words: () => ({ outcome: W.refundRecorded, then: W.onlineItemRecorded }) }) : 'waiting');
   }
   return out;

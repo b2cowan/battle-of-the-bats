@@ -8,6 +8,9 @@ import { readClubEventPage } from '@/lib/club-event-public-server';
 import { sendEventLinks } from '@/lib/club-event-signup-server';
 import { EVENT_LINK_WORDS as LW } from '@/lib/club-event-move-words';
 import { paidEventsOpen } from '@/lib/paid-events-open';
+import { campsOpen } from '@/lib/camps-open';
+import { isCampKind } from '@/lib/club-event-camp';
+import { sendCampLinks } from '@/lib/club-camp-receipt-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,16 +22,18 @@ type Params = { params: Promise<{ orgSlug: string; eventSlug: string }> };
  * typed is sent its SAME link, to that address only (`sendEventLinks`); nothing about any sign-up is ever in the response. The
  * answer is the same body, status and (by the floor) time whether or not anything matched; only a malformed address and a throttle
  * differ, and neither depends on who is signed up. Throttled three ways: per device, per inbox, and the durable rail. Built for
- * every sign-up, free ones included, and behind the paid events switch (the 2026-12-10 Privacy version covers it, §5).
+ * every sign-up, free ones included, and behind the paid events switch (the 2026-12-10 Privacy version covers it, §5). A camp's
+ * (Stage 7 Session 4, C13) sends its sign-ups' links, or its receipts' link once those have stopped, behind the camps hold.
  */
 export const POST = withObservability(async (req: Request, { params }: Params) => {
-  if (!paidEventsOpen()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  if (!paidEventsOpen() && !campsOpen()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const started = Date.now();
   const throttled = throttlePublicForm(req);
   if (throttled) return throttled;
   const { orgSlug, eventSlug } = await params;
   const found = await readClubEventPage(orgSlug, eventSlug);
-  if (!found) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  const camp = !!found && isCampKind(found.event.kind);
+  if (!found || !(camp ? campsOpen() : paidEventsOpen())) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
   let body: { email?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: LW.errEmail }, { status: 400 }); }
@@ -43,7 +48,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   }
 
   try {
-    await sendEventLinks(found.org, found.event, email);
+    await (camp ? sendCampLinks : sendEventLinks)(found.org, found.event, email);
   } catch (e) {
     // A failed send answers the same as a sent one: the screen tells the family to ask the club when nothing arrives.
     console.error('[event-email-my-link] send failed:', e instanceof Error ? e.message : String(e));

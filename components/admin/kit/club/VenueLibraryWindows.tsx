@@ -59,24 +59,39 @@ import { PERMIT_WORDS as PW, facilityListWords, weekdaysShort } from '@/lib/perm
 import type { VenuePermitRow } from '@/lib/permit-server';
 import cr from './money/ClubReport.module.css';
 import own from './VenueLibrary.module.css';
+import { CANADIAN_PROVINCES, provinceName } from '@/lib/canadian-provinces';
 // The club's record windows read their fields one way — quiet labels in plain case (the Payees window's list).
 import fy from './money/FiscalYear.module.css';
 
 type FacilityDraft = { key: string; id: string | null; name: string; facilityType: string; sections: FieldSections };
-type VenueDraft = { name: string; address: string; notes: string; bookingsEmail: string; facilities: FacilityDraft[] };
+type VenueDraft = { name: string; address: string; province: string; notes: string; bookingsEmail: string; facilities: FacilityDraft[] };
 
 let nextKey = 0;
 const newKey = () => `new-${++nextKey}`;
 
 function draftOf(v: LibraryVenue): VenueDraft {
   return {
-    name: v.name, address: v.address ?? '', notes: v.notes ?? '', bookingsEmail: v.bookingsEmail ?? '',
+    name: v.name, address: v.address ?? '', province: v.province ?? '', notes: v.notes ?? '', bookingsEmail: v.bookingsEmail ?? '',
     facilities: [...v.facilities].sort((a, b) => a.displayOrder - b.displayOrder)
       .map(f => ({ key: f.id, id: f.id, name: f.name, facilityType: f.facilityType, sections: sectionsOf(f.sections) })),
   };
 }
 
 const kindWord = (k: string) => FACILITY_TYPE_LABELS[k as keyof typeof FACILITY_TYPE_LABELS] ?? 'Other';
+
+/** The venue's province or territory, optional (mig 667): a taxable camp held here takes its GST/HST rate. */
+function ProvinceField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className={ck.field}>
+      <label className={ck.label} htmlFor={id}>{W.province}</label>
+      <select id={id} className={ck.select} value={value} aria-describedby={`${id}-hint`} onChange={e => onChange(e.target.value)}>
+        <option value="">{W.provinceNone}</option>
+        {CANADIAN_PROVINCES.map(p => <option key={p.code} value={p.code}>{p.name}</option>)}
+      </select>
+      <p className={ck.hint} id={`${id}-hint`}>{W.provinceHint}</p>
+    </div>
+  );
+}
 
 /** Why the record's save is held right now, or null — the pill says it, nothing typed is lost. */
 function heldReason(d: VenueDraft): string | null {
@@ -220,7 +235,7 @@ export function VenueWindow({ q, venue, usage, permits = [], onOpenPermit, canSa
     const body = {
       action: 'update-venue', id: venue.id,
       data: {
-        name: draft.name.trim(), address: draft.address.trim() || null, notes: draft.notes.trim() || null,
+        name: draft.name.trim(), address: draft.address.trim() || null, province: draft.province || null, notes: draft.notes.trim() || null,
         bookingsEmail: draft.bookingsEmail.trim() || null,
         facilities: draft.facilities.map(f => ({ id: f.id ?? savedIds.current.get(f.key) ?? null, key: f.key, name: f.name.trim(), facilityType: f.facilityType, sections: f.sections })),
       },
@@ -288,6 +303,7 @@ export function VenueWindow({ q, venue, usage, permits = [], onOpenPermit, canSa
           <TextField id="venue-name" label="Name" required value={draft.name} maxLength={120} onChange={v => change({ ...draft, name: v })} />
           <TextField id="venue-address" label="Address" value={draft.address} maxLength={200} hint={W.addressHint}
             onChange={v => change({ ...draft, address: v })} />
+          <ProvinceField id="venue-province" value={draft.province} onChange={v => change({ ...draft, province: v })} />
           <TextField id="venue-bookings" label={PW.bookingsContact} value={draft.bookingsEmail} maxLength={254} placeholder="bookings@example.org"
             hint={PW.bookingsContactHint} onChange={v => change({ ...draft, bookingsEmail: v })} />
           <label className={ck.field} htmlFor="venue-notes">
@@ -308,6 +324,7 @@ export function VenueWindow({ q, venue, usage, permits = [], onOpenPermit, canSa
               {venue.address ?? <span className={own.quiet}>No address</span>}
               {venue.address && <a className={own.maps} href={getMapsUrl(venue.address)} target="_blank" rel="noopener noreferrer">Open in Maps</a>}
             </dd>
+            {venue.province && <><dt>{W.province}</dt><dd>{provinceName(venue.province)}</dd></>}
             {venue.bookingsEmail && <><dt>{PW.bookingsContact}</dt><dd>{venue.bookingsEmail}</dd></>}
             {venue.notes && <><dt>Notes</dt><dd>{venue.notes}</dd></>}
           </dl>
@@ -366,7 +383,7 @@ export function AddVenueWindow<V extends { id: string; name: string } = LibraryV
   /** Opened over another window (the event window), as Payees over an entry. */
   raised?: boolean;
 }) {
-  const [draft, setDraft] = useState<VenueDraft>({ name: '', address: '', notes: '', bookingsEmail: '', facilities: [] });
+  const [draft, setDraft] = useState<VenueDraft>({ name: '', address: '', province: '', notes: '', bookingsEmail: '', facilities: [] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function add() {
@@ -380,7 +397,7 @@ export function AddVenueWindow<V extends { id: string; name: string } = LibraryV
       const r = await moneyFetch<{ venue?: V }>(`${endpoint}?${q}`, jsonInit('POST', {
         action: 'save-venue',
         data: {
-          name: draft.name.trim(), address: draft.address.trim() || null, notes: draft.notes.trim() || null,
+          name: draft.name.trim(), address: draft.address.trim() || null, province: draft.province || null, notes: draft.notes.trim() || null,
           facilities: draft.facilities.filter(f => f.name.trim()).map(f => ({ name: f.name.trim(), facilityType: f.facilityType, sections: f.sections })),
         },
       }));
@@ -413,6 +430,7 @@ export function AddVenueWindow<V extends { id: string; name: string } = LibraryV
         onChange={v => setDraft(d => ({ ...d, name: v }))} />
       <TextField id="new-venue-address" label="Address" value={draft.address} maxLength={200} hint={W.addressHint}
         onChange={v => setDraft(d => ({ ...d, address: v }))} />
+      <ProvinceField id="new-venue-province" value={draft.province} onChange={v => setDraft(d => ({ ...d, province: v }))} />
       <h3 className={own.sectionHead}>{W.facilitiesHeading}</h3>
       <FacilityFields idPrefix="new-venue" rows={draft.facilities} onChange={rows => setDraft(d => ({ ...d, facilities: rows }))} inUse={() => false} />
       <label className={ck.field} htmlFor="new-venue-notes" style={{ marginTop: '1rem' }}>

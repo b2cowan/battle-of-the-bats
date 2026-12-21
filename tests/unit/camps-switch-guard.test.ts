@@ -84,6 +84,17 @@ describe('every camp door asks the one question (source holds)', () => {
       'app/api/public/events/[orgSlug]/[eventSlug]/form/documents/[documentId]/open/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/form/files/[fileId]/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/form/files/route.ts',
+      // Session 4: a camp's money. The family's receipt and link doors, the ended page's receipts, and the club's two money routes.
+      'app/[orgSlug]/events/[eventSlug]/page.tsx',
+      'app/api/admin/events/[eventId]/camp-signups/signups/[signupId]/money/route.ts',
+      'app/api/admin/events/[eventId]/camp-signups/signups/[signupId]/receipt/route.ts',
+      'app/api/public/events/[orgSlug]/[eventSlug]/email-my-link/route.ts',
+      'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/receipt/route.ts',
+      'lib/club-camp-money-club-server.ts',
+      'lib/club-camp-money-server.ts',
+      'lib/club-camp-receipt-server.ts',
+      'lib/club-camp-refund-server.ts',
+      'lib/club-event-shut-server.ts',
       'lib/club-camp-admin-server.ts',
       'lib/club-camp-form-admin.ts',
       'lib/club-camp-form-family.ts',
@@ -129,6 +140,23 @@ describe('every camp door asks the one question (source holds)', () => {
     for (const f of walk('app/api/admin/events').filter(f => /camp-signups|sessions\//.test(f))) {
       assert.doesNotMatch(code(f), /supabaseAdmin|club_camp_/, `${f} reads through the held doors only`);
     }
+  });
+  it('Session 4: every door that takes, marks or gives back a camp\'s money asks it first; money that already arrived still lands', () => {
+    const src = code('lib/club-camp-money-server.ts') + '\n' + code('lib/club-camp-refund-server.ts') + '\n' + code('lib/club-camp-receipt-server.ts') + '\n' + code('lib/club-camp-money-club-server.ts');
+    const first = (name: string) => {
+      const at = src.indexOf(`export async function ${name}(`);
+      assert.ok(at >= 0, `${name} is found`);
+      return src.slice(src.indexOf('> {\n', at), at + 1600).split('\n').slice(1, 3).join('\n');
+    };
+    for (const door of ['openCampPage', 'markCampReceived', 'undoCampReceived', 'refundCampSignup', 'declineCampWithdraw', 'markCampRefunded', 'askCampWithdraw',
+      'dropCampWithdraw', 'readCampClubMoney', 'readCampReceiptsPage', 'campHasReceipts', 'sendCampLinks']) {
+      assert.match(first(door), /campsOpen\(\)/, `${door} asks the hold first`);
+    }
+    // Stripe's answers are taken whatever the switch says: a paid page, a cleared or returned debit and a refund are never lost.
+    for (const landed of ['campDebitStarted', 'campDebitReturned', 'sendCampPaidOnce', 'applyCampRefundEvent', 'runCampRefundSweep']) {
+      assert.doesNotMatch(first(landed), /campsOpen\(\)/, `${landed} never asks the hold`);
+    }
+    assert.doesNotMatch(code('lib/online-payment-landing.ts'), /campsOpen/);
   });
   it('the help is held with it', () => {
     assert.match(read('lib/help-content/held.ts'), /\.\.\.\(campsOpen\(\) \? \[\] : \['club-events-camps'\]\)/);

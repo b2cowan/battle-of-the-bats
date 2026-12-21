@@ -33,6 +33,9 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   if (op.flow === 'tournament_team') {
     const { data: team } = op.team_id ? await supabaseAdmin.from('teams').select('name').eq('id', op.team_id as string).maybeSingle() : { data: null };
     names = [(team?.name as string | undefined) ?? (op.description as string)];
+  } else if (op.flow === 'camp') {
+    // A camp's payment names no child (Board Ready Stage 7 Session 4; /legal B3 MUST 2): its children live on the record's lines, never read here.
+    names = [];
   } else {
     const { data: items } = await supabaseAdmin.from('online_payment_items').select('registration_id, description').eq('online_payment_id', op.id);
     const regIds = (items ?? []).map(i => i.registration_id as string | null).filter((x): x is string => !!x);

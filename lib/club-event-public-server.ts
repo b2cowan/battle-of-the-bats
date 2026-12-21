@@ -42,7 +42,7 @@ export const readEventPageBox = (event: ClubEvent, orgId: string): Promise<Signu
 
 /** A camp's box (Board Ready Stage 7 Session 3; drawing tab 3): each session's spots counted now, for the camp this door
  *  already read (so the hold, a Club staff camp and a plan without Events never get one). */
-export const readEventPageCampBox = (event: ClubEvent): Promise<CampBox> => readCampBox(event);
+export const readEventPageCampBox = (event: ClubEvent, orgId: string): Promise<CampBox> => readCampBox(orgId, event);
 
 /**
  * Open now's events (Session 3B; club website E5): the club's Everyone events whose sign-up box is OPEN at this request —
@@ -57,7 +57,7 @@ export async function readOpenNowEvents(org: Organization, today: string): Promi
   const counted = await readPeopleComingMany(events.map(({ event }) => event.id));
   const boxes = await Promise.all(events.map(({ event }) => readSignupBox(event, org.id, now, counted)));
   // A camp (Stage 7 Session 3) is open while its own box is: by its sign-up day, or its first session's.
-  const camps = await Promise.all(events.map(({ event }) => (isCampKind(event.kind) ? readCampBox(event, now) : Promise.resolve(null))));
+  const camps = await Promise.all(events.map(({ event }) => (isCampKind(event.kind) ? readCampBox(org.id, event, now) : Promise.resolve(null))));
   return events.flatMap(({ event, slug }, i) => {
     const box = boxes[i];
     const camp = camps[i];
@@ -141,7 +141,7 @@ export async function readCampSignupPage(orgSlug: string, eventSlug: string):
   Promise<{ org: Organization; event: ClubEvent; box: CampBox; form: SignupFormView } | null> {
   const found = await readClubEventPage(orgSlug, eventSlug);
   if (!found || !isCampKind(found.event.kind)) return null;
-  const [box, form] = await Promise.all([readCampBox(found.event), readCampSignupForm(found.event.id)]);
+  const [box, form] = await Promise.all([readCampBox(found.org.id, found.event), readCampSignupForm(found.event.id)]);
   return { ...found, box, form };
 }
 
@@ -150,6 +150,6 @@ export async function readCampSignupMine(orgSlug: string, eventSlug: string, tok
   Promise<{ org: Organization; event: ClubEvent; mine: { ok: true; signup: MyCampSignup } | { ok: false }; box: CampBox } | null> {
   const found = await readClubEventPage(orgSlug, eventSlug);
   if (!found || !isCampKind(found.event.kind)) return null;
-  const [mine, box] = await Promise.all([openCampSignup(token, { orgId: found.org.id, event: found.event }), readCampBox(found.event)]);
+  const [mine, box] = await Promise.all([openCampSignup(token, { orgId: found.org.id, event: found.event }), readCampBox(found.org.id, found.event)]);
   return { ...found, mine, box };
 }

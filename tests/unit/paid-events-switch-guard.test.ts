@@ -185,7 +185,9 @@ describe('every paid door asks the one question (source holds)', () => {
       const src = code(r);
       const handlers = src.match(/export (?:async function|const) (?:GET|POST|PATCH|DELETE)\b/g) ?? [];
       assert.ok(handlers.length > 0, r);
-      assert.equal((src.match(/if \(!paidEventsOpen\(\)\) return /g) ?? []).length >= handlers.length, true, `${r}: every handler asks`);
+      // Email me my link is a camp's too (Stage 7 Session 4): which switch it asks follows what the page is.
+      const asks = /if \(!paidEventsOpen\(\)\) return |if \(!found \|\| !\(camp \? campsOpen\(\) : paidEventsOpen\(\)\)\) return /g;
+      assert.equal((src.match(asks) ?? []).length >= handlers.length, true, `${r}: every handler asks`);
     }
     // The family's Ask to withdraw rides the shipped Your sign-up route, behind the same question.
     assert.match(code('app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts'), /'withdraw'[\s\S]*?if \(!paidEventsOpen\(\)\) return /);
@@ -193,7 +195,7 @@ describe('every paid door asks the one question (source holds)', () => {
     // Session 4B Session 2: the Move door reads who it would tell only while open (null otherwise: no door, the window unlocked);
     // "Already signed up?" and the dead-link page's form ride the same question.
     assert.match(code('app/api/admin/events/[eventId]/route.ts'), /paidEventsOpen\(\) && \(event\.shownTo === 'everyone' \|\| teamsSignUp\(event\.signup\)\) \? readMoveStanding/);
-    assert.match(code('app/[orgSlug]/events/[eventSlug]/page.tsx'), /const linkApiUrl = paidEventsOpen\(\) \?/);
+    assert.match(code('app/[orgSlug]/events/[eventSlug]/page.tsx'), /const linkApiUrl = \(event\.camp \? campsOpen\(\) : paidEventsOpen\(\)\) \? linkPath : null;/);
     assert.match(code('app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx'), /const linkAgain = paidEventsOpen\(\) && !!found;/);
     assert.match(code('components/public/YourEventSignup.tsx'), /const moveShown = p\.withdrawOpen && !!m\.money;/);
   });

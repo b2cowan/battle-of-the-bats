@@ -827,7 +827,7 @@ describe('Stage 6 fixes Part A — a refund made in Stripe', () => {
     assert.match(na, /sponsor_refund_to_finish: sponsorStripeRefund\('finish'\),/);
     assert.match(na, /sponsor_refund_twice: sponsorStripeRefund\('twice'\),/);
     // An older notice about a refund now on its deal clears itself.
-    assert.match(na, /if \(onDeal\.has\(id\) \|\| onEvent\.has\(id\)\) \{ out\.set\(r\.id, said\(W\.refundRecorded\)\); continue; \}/);
+    assert.match(na, /if \(onDeal\.has\(id\) \|\| onEvent\.has\(id\) \|\| onCamp\.has\(id\)\) \{ out\.set\(r\.id, said\(W\.refundRecorded\)\); continue; \}/);
     // Their own kinds, keyed on the refund row (mig 542 §8), raised once ever per refund and kind.
     assert.match(readCode(LANDING), /hasRecentNotification\(orgId, kind, \{ sponsorRefundId: refundId \}, '1970-01-01T00:00:00Z'\)/);
     assert.match(readCode(LANDING), /eventType: kind, subjectKey: 'sponsorRefundId', subjectId: refundId,/);

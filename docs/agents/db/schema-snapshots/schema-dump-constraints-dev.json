@@ -1300,6 +1300,556 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_camp_money_words",
+    "constraint_name": "club_camp_money_words_category_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "category_id",
+    "foreign_table": "budget_categories",
+    "foreign_column": "id",
+    "delete_rule": "NO ACTION",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_money_words",
+    "constraint_name": "club_camp_money_words_fees_item_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "fees_item_id",
+    "foreign_table": "budget_items",
+    "foreign_column": "id",
+    "delete_rule": "NO ACTION",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_money_words",
+    "constraint_name": "club_camp_money_words_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_money_words",
+    "constraint_name": "club_camp_money_words_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "org_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_money_words",
+    "constraint_name": "club_camp_money_words_processing_item_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "processing_item_id",
+    "foreign_table": "budget_items",
+    "foreign_column": "id",
+    "delete_rule": "NO ACTION",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_payment_shares",
+    "constraint_name": "club_camp_payment_shares_line_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "line_id",
+    "foreign_table": "club_camp_record_lines",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_payment_shares",
+    "constraint_name": "club_camp_payment_shares_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_payment_shares",
+    "constraint_name": "club_camp_payment_shares_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "payment_id",
+    "foreign_table": "club_camp_payments",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_payment_shares",
+    "constraint_name": "club_camp_payment_shares_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "payment_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_payment_shares",
+    "constraint_name": "club_camp_payment_shares_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "line_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_payments",
+    "constraint_name": "club_camp_payments_by_user_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "by_user",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_payments",
+    "constraint_name": "club_camp_payments_cost_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "cost_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_payments",
+    "constraint_name": "club_camp_payments_fee_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "fee_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_payments",
+    "constraint_name": "club_camp_payments_fees_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "fees_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_payments",
+    "constraint_name": "club_camp_payments_online_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "online_payment_id",
+    "foreign_table": "online_payments",
+    "foreign_column": "id",
+    "delete_rule": "NO ACTION",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_payments",
+    "constraint_name": "club_camp_payments_online_payment_id_key",
+    "constraint_type": "UNIQUE",
+    "column_name": "online_payment_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_payments",
+    "constraint_name": "club_camp_payments_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_payments",
+    "constraint_name": "club_camp_payments_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_payments",
+    "constraint_name": "club_camp_payments_record_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "record_id",
+    "foreign_table": "club_camp_records",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_payments",
+    "constraint_name": "club_camp_payments_tax_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "tax_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_receipts",
+    "constraint_name": "club_camp_receipts_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_receipts",
+    "constraint_name": "club_camp_receipts_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_receipts",
+    "constraint_name": "club_camp_receipts_record_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "record_id",
+    "foreign_table": "club_camp_records",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_receipts",
+    "constraint_name": "club_camp_receipts_version_uniq",
+    "constraint_type": "UNIQUE",
+    "column_name": "record_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_receipts",
+    "constraint_name": "club_camp_receipts_version_uniq",
+    "constraint_type": "UNIQUE",
+    "column_name": "child_key",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_receipts",
+    "constraint_name": "club_camp_receipts_version_uniq",
+    "constraint_type": "UNIQUE",
+    "column_name": "version",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_record_lines",
+    "constraint_name": "club_camp_record_lines_child_session_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "child_session_id",
+    "foreign_table": "club_camp_child_sessions",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_record_lines",
+    "constraint_name": "club_camp_record_lines_child_session_id_key",
+    "constraint_type": "UNIQUE",
+    "column_name": "child_session_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_record_lines",
+    "constraint_name": "club_camp_record_lines_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_record_lines",
+    "constraint_name": "club_camp_record_lines_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_record_lines",
+    "constraint_name": "club_camp_record_lines_record_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "record_id",
+    "foreign_table": "club_camp_records",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_records",
+    "constraint_name": "club_camp_records_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "event_id",
+    "foreign_table": "club_events",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_records",
+    "constraint_name": "club_camp_records_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_records",
+    "constraint_name": "club_camp_records_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_records",
+    "constraint_name": "club_camp_records_signup_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "signup_id",
+    "foreign_table": "club_camp_signups",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_records",
+    "constraint_name": "club_camp_records_signup_id_key",
+    "constraint_type": "UNIQUE",
+    "column_name": "signup_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_refund_parts",
+    "constraint_name": "club_camp_refund_parts_cost_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "cost_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refund_parts",
+    "constraint_name": "club_camp_refund_parts_fee_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "fee_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refund_parts",
+    "constraint_name": "club_camp_refund_parts_fees_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "fees_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refund_parts",
+    "constraint_name": "club_camp_refund_parts_online_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "online_payment_id",
+    "foreign_table": "online_payments",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refund_parts",
+    "constraint_name": "club_camp_refund_parts_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refund_parts",
+    "constraint_name": "club_camp_refund_parts_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "payment_id",
+    "foreign_table": "club_camp_payments",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refund_parts",
+    "constraint_name": "club_camp_refund_parts_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_refund_parts",
+    "constraint_name": "club_camp_refund_parts_refund_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "refund_id",
+    "foreign_table": "club_camp_refunds",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refund_parts",
+    "constraint_name": "club_camp_refund_parts_tax_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "tax_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refund_shares",
+    "constraint_name": "club_camp_refund_shares_line_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "line_id",
+    "foreign_table": "club_camp_record_lines",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refund_shares",
+    "constraint_name": "club_camp_refund_shares_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refund_shares",
+    "constraint_name": "club_camp_refund_shares_part_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "part_id",
+    "foreign_table": "club_camp_refund_parts",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refund_shares",
+    "constraint_name": "club_camp_refund_shares_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "part_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_refund_shares",
+    "constraint_name": "club_camp_refund_shares_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "line_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_refunds",
+    "constraint_name": "club_camp_refunds_by_user_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "by_user",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refunds",
+    "constraint_name": "club_camp_refunds_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refunds",
+    "constraint_name": "club_camp_refunds_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_refunds",
+    "constraint_name": "club_camp_refunds_record_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "record_id",
+    "foreign_table": "club_camp_records",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_refunds",
+    "constraint_name": "club_camp_refunds_request_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "request_id",
+    "foreign_table": "club_camp_withdraw_requests",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "club_camp_signups",
     "constraint_name": "club_camp_signups_added_by_user_id_fkey",
     "constraint_type": "FOREIGN KEY",
@@ -1367,6 +1917,46 @@
     "foreign_table": "club_form_submissions",
     "foreign_column": "id",
     "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_withdraw_requests",
+    "constraint_name": "club_camp_withdraw_requests_answered_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "answered_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_withdraw_requests",
+    "constraint_name": "club_camp_withdraw_requests_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_withdraw_requests",
+    "constraint_name": "club_camp_withdraw_requests_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_withdraw_requests",
+    "constraint_name": "club_camp_withdraw_requests_record_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "record_id",
+    "foreign_table": "club_camp_records",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
     "update_rule": "NO ACTION"
   },
   {
@@ -8998,6 +9588,16 @@
     "foreign_column": null,
     "delete_rule": null,
     "update_rule": null
+  },
+  {
+    "table_name": "online_payments",
+    "constraint_name": "online_payments_club_camp_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "club_camp_payment_id",
+    "foreign_table": "club_camp_payments",
+    "foreign_column": "id",
+    "delete_rule": "NO ACTION",
+    "update_rule": "NO ACTION"
   },
   {
     "table_name": "online_payments",

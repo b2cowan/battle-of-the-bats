@@ -73,9 +73,9 @@ describe('the shared payment code never takes an event payment for a team or a c
     assert.match(landing, /if \(op\.landed_at && op\.flow === 'event'\) \{ await afterEventLanding\(op\.id, null\); return 'already'; \}/);
   });
   it('a debit that clears or fails: the event record’s own steps and emails, never the house-league ones', () => {
-    assert.match(landing, /if \(await isEventPayment\(opId\)\) \{\s+const \{ data: step, error: stepError \} = await supabaseAdmin\.rpc\('club_event_online_clearing'/);
-    assert.match(landing, /if \(await isEventPayment\(opId\)\) \{\s+const \{ data: released, error: relError \} = await supabaseAdmin\.rpc\('club_event_online_returned'/);
-    assert.match(code('lib/bank-debit-email.ts'), /if \(\(op\.flow as string\) === 'event'\) return null;/);
+    assert.match(landing, /if \(flow === 'event'\) \{\s+const \{ data: step, error: stepError \} = await supabaseAdmin\.rpc\('club_event_online_clearing'/);
+    assert.match(landing, /if \(flow === 'event'\) \{\s+const \{ data: released, error: relError \} = await supabaseAdmin\.rpc\('club_event_online_returned'/);
+    assert.match(code('lib/bank-debit-email.ts'), /if \(\(op\.flow as string\) === 'event' \|\| \(op\.flow as string\) === 'camp'\) return null;/);
   });
   it('the shipped receipt email never claims an event payment (a claim with no send reads "sent")', () => {
     assert.match(code('lib/online-payment-receipt.ts'), /\.neq\('flow', 'event'\)/);
@@ -83,9 +83,9 @@ describe('the shared payment code never takes an event payment for a team or a c
   it('refunds, disputes and the page’s end take the event branch', () => {
     // Session 4A: the late-payment door still answers first; what it declines goes to the club's own refund door (never a team's).
     assert.match(landing, /if \(op\.flow === 'event'\) \{\s+if \(await settleEventRefundEvent\(refund\)\) return;/);
-    assert.match(landing, /if \(op\.flow === 'event'\) \{ await afterEventDispute\(org, op, d\); return; \}/);
+    assert.match(landing, /if \(op\.flow === 'event' \|\| op\.flow === 'camp'\) \{ await afterEventDispute\(org, op, d\); return; \}/);
     // Online payments Stage 1 (B14/D4): a club event's dispute is reminded in its own words; only a sponsor's is skipped.
-    assert.match(landing, /if \(op\.flow === 'sponsorship'\) continue;\s+const ev = op\.flow === 'event' \? await eventDisputeFacts\(org, op\) : null;/);
+    assert.match(landing, /if \(op\.flow === 'sponsorship'\) continue;\s+const ev = op\.flow === 'event' \|\| op\.flow === 'camp' \? await eventDisputeFacts\(org, op\) : null;/);
     assert.match(landing, /if \(row\.flow === 'event'\) await eventPageExpired\(row\.id\);/);
   });
   it('the books: the cost line, its lock and the reversal each have an event arm (an unknown flow wrote nothing)', () => {

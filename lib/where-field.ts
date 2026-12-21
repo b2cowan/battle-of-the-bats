@@ -172,7 +172,7 @@ export function matchClubVenue(
 
 /** A library venue as either read hands it over (the tournament's `OrgVenue`, the library page's `LibraryVenue`). */
 type LibrarySource = {
-  id: string; name: string; address?: string | null; isActive?: boolean;
+  id: string; name: string; address?: string | null; province?: string | null; isActive?: boolean;
   /** `facilityType`: the library page's read types it as plain text. */
   facilities?: readonly { id: string; name: string; displayOrder: number; facilityType: string }[];
 };
@@ -185,6 +185,7 @@ export function clubVenueOptions(venues: readonly LibrarySource[]): ClubVenueOpt
       id: v.id,
       name: v.name,
       address: v.address ?? null,
+      ...(v.province !== undefined ? { province: v.province } : {}),
       facilities: [...(v.facilities ?? [])].sort((a, b) => a.displayOrder - b.displayOrder)
         .map(f => ({ id: f.id, name: f.name, kind: f.facilityType as FacilityType })),
     }));

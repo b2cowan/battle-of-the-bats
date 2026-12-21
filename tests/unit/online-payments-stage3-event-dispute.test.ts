@@ -141,7 +141,7 @@ describe('the block on a disputed sign-up', () => {
     // Marked received again after the loss: no pill, and the line never says "no longer marked paid" beside "Paid again".
     assert.match(DISPUTE_WORDS.lostLineEvent('Dec 9', '$95.00', 'EV-4821'), /no longer marked paid\.$/);
     assert.match(DISPUTE_WORDS.lostLineEvent('Dec 9', '$95.00', 'EV-4821', true), /reversed in your books\.$/);
-    assert.match(lost, /!\(d\.book === 'event' && paidAgain\)/);
+    assert.match(lost, /!\(\(d\.book === 'event' \|\| d\.book === 'camp'\) && paidAgain\)/);
     assert.match(readCode(WHOS), /paidAgain=\{!!m\?\.reversedAt && !!m\.receivedAgainAt\}/);
   });
 });

@@ -43,6 +43,13 @@ describe('A2 · the figure rule, per path (a refund nets only the income that wa
     assert.equal(isFeeRefund(line({ sourceModule: 'club_event', category: 'event_tickets' })), false, 'income is never a refund');
   });
 
+  it('a camp refund nets: every club_camp line out filed Camp and clinic fees (a refund part, a passed-on fee back, a reversal); its tax back and processing do not', () => {
+    assert.equal(isFeeRefund(out({ sourceModule: 'club_camp', category: 'camp_fees' })), true);
+    assert.equal(isFeeRefund(out({ sourceModule: 'club_camp', category: null })), false, 'Payment processing stays spending');
+    assert.equal(isFeeRefund(out({ sourceModule: 'club_camp', category: 'gst_hst_collected' })), false, 'tax back is never netted (counted nowhere)');
+    assert.equal(isFeeRefund(line({ sourceModule: 'club_camp', category: 'camp_fees' })), false, 'income is never a refund');
+  });
+
   it('a tournament refund nets by its marker (mig 646); its processing and fee-back lines stay spending', () => {
     assert.deepEqual([...TOURNAMENT_REFUND_KEYS], ['tournament_refund', 'tournament_returned']);
     for (const k of TOURNAMENT_REFUND_KEYS) assert.equal(isFeeRefund(out({ sourceModule: 'online_payment', bookKind: 'tournament', category: k })), true, k);
@@ -105,7 +112,7 @@ describe('A2 · over a fixture year, Collected and Spent move by the refunds; Ca
 
   it('the independent arithmetic check carries the same rule (/accounting S-A2)', () => {
     const chk = readCode('scripts/check-club-money-arithmetic.mjs');
-    for (const want of ["l.sourceModule === 'club_event' && l.category === 'event_tickets'", "l.category === 'tournament_refund'", "l.category === 'tournament_returned'", "l.category === 'club_sponsorship'"]) {
+    for (const want of ["l.sourceModule === 'club_event' && l.category === 'event_tickets'", "l.sourceModule === 'club_camp' && l.category === 'camp_fees'", "l.category === 'tournament_refund'", "l.category === 'tournament_returned'", "l.category === 'club_sponsorship'"]) {
       assert.ok(chk.includes(want), want);
     }
   });
@@ -117,9 +124,10 @@ describe('A3 · the Type rule, per line kind (a program\'s type holds everything
   it('the two new types have words, and the program types are offered only when they hold lines', () => {
     assert.equal(LINE_TYPE_WORD.event_tickets, 'Event tickets');
     assert.equal(LINE_TYPE_WORD.sponsorships, 'Sponsorships');
-    assert.deepEqual([...PROGRAM_LINE_TYPES], ['house_league_fees', 'tournament_fees', 'event_tickets', 'sponsorships']);
+    assert.equal(LINE_TYPE_WORD.camp_fees, 'Camp and clinic fees');
+    assert.deepEqual([...PROGRAM_LINE_TYPES], ['house_league_fees', 'tournament_fees', 'event_tickets', 'camp_fees', 'sponsorships']);
     const page = readCode('app/[orgSlug]/admin/accounting/ledger/page.tsx');
-    assert.match(page, /'event_tickets', 'sponsorships'\]/);
+    assert.match(page, /'event_tickets', 'camp_fees', 'sponsorships'\]/);
     assert.match(page, /\.filter\(t => !PROGRAM_LINE_TYPES\.includes\(t\) \|\| \(view\.typeCensus\[t\] \?\? 0\) > 0\)/);
   });
 
@@ -139,6 +147,12 @@ describe('A3 · the Type rule, per line kind (a program\'s type holds everything
   it('an event: tickets, a refund, processing and its GST/HST lines are Event tickets', () => {
     for (const [entryType, category] of [['income', 'event_tickets'], ['income', 'gst_hst_collected'], ['expense', 'event_tickets'], ['expense', 'gst_hst_collected'], ['expense', null]] as const) {
       assert.equal(t({ entryType, sourceModule: SOURCE_MODULE.clubEvent, category }), 'event_tickets', `${entryType} ${category}`);
+    }
+  });
+
+  it('a camp: the fees, a refund, the passed-on fee, processing and its GST/HST lines are Camp and clinic fees', () => {
+    for (const [entryType, category] of [['income', 'camp_fees'], ['income', 'gst_hst_collected'], ['expense', 'camp_fees'], ['expense', 'gst_hst_collected'], ['expense', null]] as const) {
+      assert.equal(t({ entryType, sourceModule: SOURCE_MODULE.clubCamp, category }), 'camp_fees', `${entryType} ${category}`);
     }
   });
 
@@ -164,7 +178,7 @@ describe('A3 · the Type rule, per line kind (a program\'s type holds everything
     assert.match(ledger, /export function fileLine\(l: FilingFacts,[^\n]*\n  const type = lineType\(l\);/);
     assert.match(ledger, /category: lineType\(l\) === 'house_league_fees' && !filing/);
     const types: LineType[] = Object.keys(LINE_TYPE_WORD) as LineType[];
-    assert.equal(types.length, 9);
+    assert.equal(types.length, 10);
   });
 });
 

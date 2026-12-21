@@ -23,7 +23,7 @@ const TOKEN = /^([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{22})(?:\.([1-9][0-9]{0,5}))?
 export const newSignupReference = (): string => randomBytes(4).toString('hex').toUpperCase();
 
 /** One signed sign-up link scheme per kind of sign-up: the message prefix is what keeps one kind's token from opening another's. */
-export function signedSignupLink(prefix: 'event-signup' | 'camp-signup') {
+export function signedSignupLink(prefix: 'event-signup' | 'camp-signup' | 'camp-receipts') {
   const signature = (signupId: string, version: number, secret: string): Buffer => {
     const message = `${prefix}:${signupId.toLowerCase()}${version > 0 ? `:v${version}` : ''}`;
     return createHmac('sha256', secret).update(message).digest().subarray(0, 16);

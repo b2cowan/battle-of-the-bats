@@ -130,8 +130,8 @@ export type DisputeRecord = DisputeView & {
   /** The lost sentence's `{owesAgain}` ("Henry owes $150.00 again"). */
   owesAgain: string;
   /** Stage 3 Session B3: a club event's payment reads its own words (a sign-up reference, never a receipt; no "Owing again"). */
-  book: 'season' | 'tournament' | 'event';
-  /** A club event's sign-up reference (its lost line names it); absent on the other paths. */
+  book: 'season' | 'tournament' | 'event' | 'camp';
+  /** A club event's or camp's sign-up reference (its lost line names it); absent on the other paths. */
   signupRef?: string;
 };
 

@@ -247,7 +247,7 @@ export function GstSetLine({ setup }: { setup: PaidSetup }) {
 }
 
 /** The refund words that apply to club events, read-only (ruling 4); the owner writes the first club policy here (23). */
-function PolicyRead({ slug, setup, onSaved }: { slug: string; setup: PaidSetup; onSaved: () => void }) {
+export function PolicyRead({ slug, setup, onSaved }: { slug: string; setup: PaidSetup; onSaved: () => void }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

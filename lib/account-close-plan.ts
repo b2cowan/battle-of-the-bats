@@ -123,7 +123,11 @@ export const CLASSIFIED_LINKS: Readonly<Record<LinkKey, Exclude<CloseVerdict, 'k
   'chat_rooms.created_by_user_id': 'blank',
   'child_match_rejections.rejected_by': 'blank',
   'club_camp_child_sessions.decided_by': 'blank',
+  // Board Ready Stage 7 Session 4 (mig 668): who recorded or refunded a camp payment is the money record's, as a club event's is.
+  'club_camp_payments.by_user': 'keeps-account',
+  'club_camp_refunds.by_user': 'keeps-account',
   'club_camp_signups.added_by_user_id': 'blank',
+  'club_camp_withdraw_requests.answered_by': 'blank',
   'club_document_types.created_by': 'blank',
   'club_event_moves.moved_by': 'blank',
   'club_event_payment_marks.by_user': 'keeps-account',

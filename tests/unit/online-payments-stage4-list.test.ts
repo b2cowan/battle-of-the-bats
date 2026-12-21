@@ -123,8 +123,8 @@ describe('B3 · Search finds a payer, an item, a whole receipt number or an amou
 });
 
 describe('B2 · the read: every program, behind the tab’s gate, never a person on an event', () => {
-  it('four programs, and the listed states are the ones that took (or are taking) money', () => {
-    assert.deepEqual(Object.keys(PROGRAM_OF).sort(), ['event', 'league_signup', 'sponsorship', 'tournament_team']);
+  it('five programs, and the listed states are the ones that took (or are taking) money', () => {
+    assert.deepEqual(Object.keys(PROGRAM_OF).sort(), ['camp', 'event', 'league_signup', 'sponsorship', 'tournament_team']);
     assert.deepEqual([...LISTED_STATES], ['clearing', 'paid', 'partly_refunded', 'refunded', 'reversed']);
     const read = readCode('lib/online-payments-list.ts');
     assert.doesNotMatch(read, /\.eq\('flow'/, 'no program is left out of the read');
@@ -144,6 +144,15 @@ describe('B2 · the read: every program, behind the tab’s gate, never a person
     assert.match(names, /payer = ONLINE_PAYMENTS_WORDS\.eventPayer\(e \? eventPeople\(e\.adult_count, e\.child_count, e\.price_kind === 'one'\) : null\);/);
     assert.doesNotMatch(names, /club_event_payments'\)\.select\('[^']*contact_(name|email)/);
     assert.doesNotMatch(readCode('lib/online-payments-list.ts'), /payer_email|contact_name|contact_email/);
+  });
+  it('a camp payment is named by its camp and its payer is "Sign-up", never a child or a contact (the read never reaches the record\'s lines or contact)', () => {
+    assert.equal(W.eventPayer(null), 'Sign-up');
+    assert.equal(W.program.camps, 'Camps and clinics');
+    const names = readCode('lib/online-payment-names.ts');
+    assert.match(names, /\} else if \(r\.flow === 'camp'\) \{[\s\S]*?payer = ONLINE_PAYMENTS_WORDS\.eventPayer\(null\);[\s\S]*?forName = c\?\.camp_name \|\| r\.description;/);
+    assert.match(names, /select\('id, club_camp_records\(event_id, signup_id, camp_name\)'\)/);
+    assert.doesNotMatch(names, /club_camp_(records|record_lines)[^\n]*(contact_|child_name)/);
+    assert.doesNotMatch(names, /club_camp_record_lines/);
   });
   it('one "who" rule: the Payouts list and the Payments list both name through `namePayments`', () => {
     const src = readCode('lib/online-payouts.ts');

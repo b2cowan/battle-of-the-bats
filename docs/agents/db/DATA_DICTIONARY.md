@@ -1946,7 +1946,10 @@ the studio and mirrored to the platform audit log.
 **`is_active`** (bool, NOT NULL, default true) — **false = archived** (gotcha 3): out of every picker, kept by every booking, back with Bring back. Written by the route's `archive-venue` / `restore-venue` only.
 
 <!-- dict:col:org_venues.bookings_email -->
+<!-- dict:col:org_venues.province -->
 **`bookings_email`** (text, nullable; **mig 322**, Club Tier 10a — Ask 7) — the venue's booking office, one email (CHECK `org_venues_bookings_email_shape`: ≤ 254 characters, an address shape; `bookingsEmailProblem` in `lib/venue-library.ts` is the form's and the route's twin). Read and edited on the venue's window (the pencil). **A contact the club keeps, read by nothing that sends** — ⚖ owner 2026-10-12 (walk §300 W7, amends Ask 7): the schedule send tells the club's coaches only, never the venue ("this is between clubs and their coaches"); kept as the venue's contact on the owner's pick. A club hands a venue the schedule through Export. ⚠ Never on the pickers' list (`GET /api/admin/org/venues` without `library=1` strips it — a coaching-staff login reads that list): a coach never sees it. ⚠ Nor a member's own session: mig 094's read policy lets any member read `org_venues`, so mig 322 grants the signed-in role every column BUT this one (a column-list SELECT grant) — a new `org_venues` column a member's session should read joins that list (/review 10a). The product reads venues with the service role.
+
+**`province`** (text, nullable; **mig 667**, owner 2026-12-21, /accounting S2: a camp is taxed where it is held; CHECK `org_venues_province_code`: one of the thirteen two-letter province and territory codes) — the province or territory the venue is in. A Taxable camp held here takes THIS province's GST/HST rate; null = the club's own billing province, and the camp window says so, never a block. **Read by the server only:** like `bookings_email`, it is not in the signed-in role's column grant (mig 322).
 
 **`org_venue_facilities` fields** (boilerplate `id`, `created_at` omitted):
 
@@ -8891,7 +8894,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_events.rest_due_on -->
 <!-- dict:col:club_events.camp_auto_accept -->
 <!-- dict:col:club_events.camp_offer_days -->
-**A camp or clinic's own settings (Board Ready Stage 7 Session 2, mig 660; C2, C10, C12, C14 ruled 2026-12-17):** **`born_from_year`** / **`born_to_year`** (smallint, nullable, 1900–2100; Who it's for, birth years counted from January 1; null = no limit on that side; CHECK `club_events_born_years`: from ≤ to) / **`overnight`** (bool NOT NULL, default false; "Children sleep at the camp", which adds /accounting's GST/HST warning) / **`early_bird_until`** (date, nullable; the last day a session's `early_price_cents` applies, on or before the first day) / **`deposit_cents`** (int, nullable, 1–1,000,000; "Deposit a session") / **`rest_due_on`** (date, nullable; "The rest is due by"; CHECK `club_events_rest_due_with_deposit`: only with a deposit). All null/false on every other kind. **Gotchas:** (1) the app checks the dates against the first session day and drops the deposit, due day and early-bird date on a free camp; the database holds only the shapes above. (2) **`tax_class`** on a camp or clinic starts `exempt` in the window (C14, /accounting), with warnings, never a block; the rate is the club's billing province (owner 2026-12-18). (3) **The event row follows its sessions** (`club_event_sessions_follow`): for a camp or clinic `starts_on` / `ends_on` are the sessions' first and last day, `all_day` false, and `start_time` / `end_time` the earliest session's; nothing writes them after that (the app's first insert of a camp only seeds them from its sessions, and the sessions step corrects them in the same transaction, mig 663). (4) Changing `kind` into or out of `camp | clinic` is refused while the event has any sign-up or payment row (trigger `club_events_kind_guard`, ES081); into one needs a session first (ES080); out of one deletes its sessions (`club_events_kind_changed`). Session 2 takes no sign-ups for a camp (`signups_on` stays false).
+**A camp or clinic's own settings (Board Ready Stage 7 Session 2, mig 660; C2, C10, C12, C14 ruled 2026-12-17):** **`born_from_year`** / **`born_to_year`** (smallint, nullable, 1900–2100; Who it's for, birth years counted from January 1; null = no limit on that side; CHECK `club_events_born_years`: from ≤ to) / **`overnight`** (bool NOT NULL, default false; "Children sleep at the camp", which adds /accounting's GST/HST warning) / **`early_bird_until`** (date, nullable; the last day a session's `early_price_cents` applies, on or before the first day) / **`deposit_cents`** (int, nullable; ⚠ **NOT USED since mig 667 and always null**: the deposit is per session, `club_event_sessions.deposit_cents`; the column is kept only because the code on production still selects it, and a later migration drops it once this code is live) / **`rest_due_on`** (date, nullable; "The rest is due by", the camp's ONE date, set when any of its sessions has a deposit; since mig 667 the app asks for it then and the database no longer ties it to the event's deposit: the CHECK `club_events_rest_due_with_deposit` was dropped). All null/false on every other kind. **Gotchas:** (1) the app checks the dates against the first session day and drops the deposit, due day and early-bird date on a free camp; the database holds only the shapes above. (2) **`tax_class`** on a camp or clinic starts `exempt` in the window (C14, /accounting), with warnings, never a block; the rate is the club's billing province (owner 2026-12-18). (3) **The event row follows its sessions** (`club_event_sessions_follow`): for a camp or clinic `starts_on` / `ends_on` are the sessions' first and last day, `all_day` false, and `start_time` / `end_time` the earliest session's; nothing writes them after that (the app's first insert of a camp only seeds them from its sessions, and the sessions step corrects them in the same transaction, mig 663). (4) Changing `kind` into or out of `camp | clinic` is refused while the event has any sign-up or payment row (trigger `club_events_kind_guard`, ES081); into one needs a session first (ES080); out of one deletes its sessions (`club_events_kind_changed`). Session 2 takes no sign-ups for a camp (`signups_on` stays false).
 
 **A camp's sign-up (Board Ready Stage 7 Session 3, mig 666; C8, C9 ruled 2026-12-17):** **`camp_auto_accept`** (bool NOT NULL, default false; "Accept sign-ups while there are spots": off, the club approves each child on Sign-ups and presses Offer the spot when one frees; on, a child is accepted while their session has a spot left and a freed spot is offered by itself) / **`camp_offer_days`** (smallint NOT NULL, default 3, CHECK 1–14; "Offer a freed spot for N days": an offer lasts to the end of its last day in Toronto, never past the session's first day). A camp's sign-up uses the event's own `signups_on` ("Take sign-ups on the camp's page") and `signup_closes_on` ("Sign up by"); CHECK `club_events_camp_family_only`: a camp or clinic is `who_signs_up = 'family'` with `signup_spots` null (spots are per session). A camp never takes a `club_event_signups` row (trigger `club_event_signups_not_a_camp`, ES001, for families and team lists alike); its sign-ups are `club_camp_signups`. The kind lock (`club_events_kind_guard`, ES081) counts camp sign-ups, and a camp whose form asks for a file stays a camp. Club staff is refused while a camp has anyone on it (`club_events_camp_staff_guard`, ES010).
 
@@ -8917,10 +8920,13 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_event_sessions.spots -->
 <!-- dict:col:club_event_sessions.price_cents -->
 <!-- dict:col:club_event_sessions.early_price_cents -->
+<!-- dict:col:club_event_sessions.deposit_cents -->
 <!-- dict:col:club_event_sessions.created_at -->
 <!-- dict:col:club_event_sessions.updated_at -->
 <!-- dict:col:club_event_sessions.cancelled_at -->
 **`id`** (uuid PK; made by the window for a new session) / **`event_id`** (FK → `club_events.id` ON DELETE CASCADE; index) / **`org_id`** (FK → `organizations.id` ON DELETE CASCADE; index) / **`name`** (text, 1–60; families see it) / **`day_mode`** (`run | dates`: "A run of days" or "Chosen dates") / **`days`** (date[], 1–120, sorted, each once) / **`start_time`** / **`end_time`** (time NOT NULL, club-zone wall clock; end after start) / **`spots`** (int, 1–5000) / **`price_cents`** (int, nullable, 0–1,000,000; null = free) / **`early_price_cents`** (int, nullable; less than `price_cents`; applies until the event's `early_bird_until`) / **`created_at`** / **`updated_at`**.
+
+**`deposit_cents`** (int, nullable; **mig 667**, C10 ruled A 2026-12-17: the deposit is PER SESSION, tax included as the price is; CHECK `club_event_sessions_deposit`: 1–1,000,000, needs a `price_cents`, never above it; null = all of it is asked once the child is accepted. A family may pay it first, then the rest by the camp's `rest_due_on`. Mig 660's one deposit on the camp was copied to each priced session, never above its price, and `club_events.deposit_cents` emptied. `club_event_sessions_set` takes it as `deposit` in each session object (mig 667).)
 
 **`cancelled_at`** (timestamptz, nullable; mig 666, C3: "Cancel this session" sets it and "Put it back" clears it through `club_camp_session_cancel`; a cancelled session takes no sign-up and offers no spot, its children keep their states, and its families are told with no child named). **Since mig 666, `club_event_sessions_set` refuses to remove a session with anyone on it (`has_signups`, detail the session's name) and to set spots below the children holding one (`spots_below`, detail `name|held`); after a save with the switch on, a session that grew offers its new spots; it answers `{ok, offered: [ids]}`.**
 
@@ -8977,11 +8983,11 @@ is read as stopped after the grace period (gotcha 4).
 ## `club_camp_child_sessions`
 <!-- dict:table:club_camp_child_sessions -->
 
-**Purpose:** **One child's state in one session** (mig 666; C1, C8, C9, C11, C22). `review` / `accepted` / `offered` **hold a spot**; `waitlist` holds its place in line; `declined` / `withdrawn` / `lapsed` are ended. The price is frozen on the sign-up day for Session 4's money.
+**Purpose:** **One child's state in one session** (mig 666; C1, C8, C9, C11, C22). `review` / `accepted` / `offered` **hold a spot**; `waitlist` holds its place in line; `declined` / `withdrawn` / `lapsed` are ended. The price AND the session's deposit are frozen on the sign-up day (mig 668); the money is on the camp's money record (`club_camp_records` and the tables after it).
 
 **Who reads, who writes:** server-only — RLS on, no policies, `service_role` only. Written ONLY by the `club_camp_*` functions of mig 666 (each takes the EVENT's row lock first): `club_camp_signup_place` (the family's press and the club's "+ Add a sign-up"), `club_camp_decide` (Approve, Decline, Put on the waitlist, Offer the spot, Give more time, Take the offer back), `club_camp_move_child`, `club_camp_family_act` (Keep the spot, Give up, Take Maya off Week 2, Join the waitlist again), `club_camp_withdraw`, `club_camp_session_cancel`, `club_camp_offer_open` (the switch turned on, or a camp put back), `club_camp_offers_lapse` and `club_camp_sweep` (both in the six-hourly club-form-files-sweep job). Read by `lib/club-camp-signup-server.ts` (the one door).
 
-**Gotchas:** (1) **Spots left = `spots` − holding** (`club_camp_session_held`); a child waiting for review holds a spot (Session 3 call, 2026-12-19, as house league). (2) **Nobody jumps the line:** while anyone waits, a new child joins the back. (3) **The offer:** the first in line only; by itself with `camp_auto_accept`, by the club's Offer the spot without; a lapse, a Give up and a Take the offer back always offer the next child. `offer_until` is the midnight AFTER the offer's last day (Toronto), never past the session's start. An offer on a cancelled session or camp does not lapse; put back, it gets a fresh window. A lapse by the job keeps `offer_until` (its email names that day). A child the family has taken off everything, with nothing to rejoin, has their answers, files, ticks and photo answer deleted at once; a session already under way that they were accepted in keeps them. (4) `session_id` is ON DELETE NO ACTION: a session with anyone on it is never removed (the event's own delete still cascades). (5) The clean-up: a decline 30 days after it; `waitlist` / `lapsed` 30 days after the camp's last day; everything with the sign-up at 90. (6) `offer_emailed_at` / `lapse_emailed_at` claim each email once.
+**Gotchas:** (1) **Spots left = `spots` − holding** (`club_camp_session_held`); a child waiting for review holds a spot (Session 3 call, 2026-12-19, as house league). (2) **Nobody jumps the line:** while anyone waits, a new child joins the back. (3) **The offer:** the first in line only; by itself with `camp_auto_accept`, by the club's Offer the spot without; a lapse, a Give up and a Take the offer back always offer the next child. `offer_until` is the midnight AFTER the offer's last day (Toronto), never past the session's start. An offer on a cancelled session or camp does not lapse; put back, it gets a fresh window. A lapse by the job keeps `offer_until` (its email names that day). A child the family has taken off everything, with nothing to rejoin, has their answers, files, ticks and photo answer deleted at once; a session already under way that they were accepted in keeps them. (4) `session_id` is ON DELETE NO ACTION: a session with anyone on it is never removed (the event's own delete still cascades). (5) The clean-up: a decline 30 days after it; `waitlist` / `lapsed` 30 days after the camp's last day; everything with the sign-up at 90. (6) `offer_emailed_at` / `lapse_emailed_at` claim each email once. (7) **A row holding money can't be ended or waitlisted by any door (mig 668, trigger `club_camp_child_sessions_money_guard`, ES096):** paid, clearing, or a payment page open now (detail `paid` / `open`) — it goes through a refund (`club_camp_refund_open`, mig 669, which sets the transaction flag `flhq.camp_child_off` for its own change of state). (8) **A move carries the money (`club_camp_move_child`, mig 668):** the child's money line follows them and their receipt names the new session; a child who has paid moves only where there is a spot (never into a waiting line) and never while a pay page is open (ES096, detail `full` / `open`). (9) `club_camp_offers_lapse` never lapses an offer whose payment is clearing or whose pay page is still open.
 
 <!-- dict:col:club_camp_child_sessions.id -->
 <!-- dict:col:club_camp_child_sessions.org_id -->
@@ -9005,7 +9011,261 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_camp_child_sessions.ended_by -->
 <!-- dict:col:club_camp_child_sessions.created_at -->
 <!-- dict:col:club_camp_child_sessions.updated_at -->
-**`id`** (uuid PK) / **`org_id`** / **`event_id`** (FK CASCADE; index with state) / **`session_id`** (FK → `club_event_sessions`, NO ACTION; index with state and position) / **`signup_id`** (FK CASCADE; index) / **`child_id`** (FK → `club_camp_children` CASCADE; UNIQUE with session_id) / **`state`** (`review | accepted | waitlist | offered | declined | withdrawn | lapsed`) / **`waitlist_position`** (int ≥ 1, only while `waitlist`) / **`waitlist_since`** ("on the waitlist since") / **`offered_at`** / **`offer_until`** (set while `offered`, and kept on a row the job lapsed; partial index) / **`offer_emailed_at`** / **`lapse_emailed_at`** / **`price_cents`** (0–1,000,000 or null = free; the early or full price on the sign-up day) / **`early_bird`** (bool) / **`signed_up_on`** (date, the club's day) / **`decided_at`** / **`decided_by`** (FK → `auth.users` SET NULL) / **`ended_at`** (set exactly when ended) / **`ended_by`** (`family | club | lapse`) / **`created_at`** / **`updated_at`**.
+<!-- dict:col:club_camp_child_sessions.deposit_cents -->
+**`id`** (uuid PK) / **`org_id`** / **`event_id`** (FK CASCADE; index with state) / **`session_id`** (FK → `club_event_sessions`, NO ACTION; index with state and position) / **`signup_id`** (FK CASCADE; index) / **`child_id`** (FK → `club_camp_children` CASCADE; UNIQUE with session_id) / **`state`** (`review | accepted | waitlist | offered | declined | withdrawn | lapsed`) / **`waitlist_position`** (int ≥ 1, only while `waitlist`) / **`waitlist_since`** ("on the waitlist since") / **`offered_at`** / **`offer_until`** (set while `offered`, and kept on a row the job lapsed; partial index) / **`offer_emailed_at`** / **`lapse_emailed_at`** / **`price_cents`** (0–1,000,000 or null = free; the early or full price on the sign-up day) / **`early_bird`** (bool) / **`signed_up_on`** (date, the club's day) / **`decided_at`** / **`decided_by`** (FK → `auth.users` SET NULL) / **`ended_at`** (set exactly when ended) / **`ended_by`** (`family | club | lapse`) / **`created_at`** / **`updated_at`** / **`deposit_cents`** (int 1–1,000,000 or null; mig 668: the session's deposit as it stood when this row was made, never above `price_cents`, null = no deposit so all of it is asked; set by the trigger `club_camp_child_sessions_deposit` on insert, so a later change to the session's deposit does not touch a child already signed up).
+
+## `club_camp_records`
+<!-- dict:table:club_camp_records -->
+
+**Purpose:** **A priced camp sign-up's money record** (Board Ready Stage 7 Session 4, **mig 668**; C10, C13, C14, C15 ruled 2026-12-21; /accounting S1 MUST 3). ONE per priced sign-up, written with the sign-up and holding the terms it was made on: the tax class, rate and GST/HST number, the seller, the refund policy as the page showed them. It outlives the sign-up's 90-day clean-up when money moved (C13); the children's names on it go six years after the camp's year. A free camp writes none.
+
+**Who reads, who writes:** server-only — RLS on, no policies; `service_role` has SELECT only, plus column UPDATE on `link_version` and `updated_at` (the "Email me my link" bump). Every other write is a SECURITY DEFINER `club_camp_*` function: `club_camp_signup_on_terms` (666's `club_camp_signup_place` plus the record, when any session has a price; `p_terms` as the page showed them; a priced sign-up without terms is refused ES001), `club_camp_lines_refresh` (the lines as the sign-up reads now), `club_camp_signup_leaves_record` (trigger, BEFORE DELETE on `club_camp_signups`), `club_camp_names_clear` (in `club_camp_sweep`).
+
+**Gotchas:** (1) **Lock order, always: event → sign-up → record** (`club_camp_record_lock`); every camp money writer takes it. (2) **What is owed is worked, never stored** (`club_camp_money`, `club_camp_due`): an accepted child owes the price fixed at their sign-up, less what is paid and what is clearing; the deposit first, then the rest by the camp's `rest_due_on`, after that day all of it. A child in a cancelled session or camp owes nothing (`club_camp_money` says 0, as `club_camp_due` leaves the row out); put back, it owes again. (3) **When the sign-up goes** (the clean-up, the camp's delete): a record with no payment is deleted; one with a payment that never settled loses the contact and keeps the rest; one with money paid, clearing or reversed stays (`signup_id` set NULL, `signup_gone_on` stamped) and every child with no such money has their name cleared. (4) **Names go six years after the camp's year:** from January 1 of the seventh year `club_camp_names_clear` clears the names from the lines, the receipts and the credit notes and stamps `names_cleared_at`; the money stays. (5) **A camp's tax class locks once money is in or on its way** (trigger `club_events_camp_money_guard`, ES099) and a camp with a record stays a camp (ES081); the camp is never deleted once a payment is open, clearing, paid or reversed (ES021).
+
+<!-- dict:col:club_camp_records.id -->
+<!-- dict:col:club_camp_records.org_id -->
+<!-- dict:col:club_camp_records.event_id -->
+<!-- dict:col:club_camp_records.signup_id -->
+<!-- dict:col:club_camp_records.ref -->
+<!-- dict:col:club_camp_records.camp_name -->
+<!-- dict:col:club_camp_records.camp_kind -->
+<!-- dict:col:club_camp_records.overnight -->
+<!-- dict:col:club_camp_records.camp_starts_on -->
+<!-- dict:col:club_camp_records.camp_ends_on -->
+<!-- dict:col:club_camp_records.contact_name -->
+<!-- dict:col:club_camp_records.contact_email -->
+<!-- dict:col:club_camp_records.seller_name -->
+<!-- dict:col:club_camp_records.seller_address -->
+<!-- dict:col:club_camp_records.tax_class -->
+<!-- dict:col:club_camp_records.tax_name -->
+<!-- dict:col:club_camp_records.tax_rate_bp -->
+<!-- dict:col:club_camp_records.tax_number -->
+<!-- dict:col:club_camp_records.refund_policy -->
+<!-- dict:col:club_camp_records.refund_fixed_line -->
+<!-- dict:col:club_camp_records.link_version -->
+<!-- dict:col:club_camp_records.names_cleared_at -->
+<!-- dict:col:club_camp_records.signup_gone_on -->
+<!-- dict:col:club_camp_records.created_at -->
+<!-- dict:col:club_camp_records.updated_at -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE; index) / **`event_id`** (FK → `club_events` SET NULL; indexes, one with lower(`contact_email`)) / **`signup_id`** (FK → `club_camp_signups` SET NULL, UNIQUE; null once the clean-up took the sign-up, the record staying) / **`ref`** (text, `^[A-Z0-9-]{6,14}$`; the sign-up's reference) / **`camp_name`** (1–200) / **`camp_kind`** (`camp | clinic`) / **`overnight`** / **`camp_starts_on`** / **`camp_ends_on`** (the camp's days as they stood) / **`contact_name`** / **`contact_email`** (copied from the sign-up; nulled when the sign-up goes with no money settled) / **`seller_name`** (1–200) / **`seller_address`** (≤ 400) / **`tax_class`** (`taxable | exempt | none`) / **`tax_name`** (`GST | HST`) / **`tax_rate_bp`** (1–3000 basis points) / **`tax_number`** (the GST/HST number shown; ≤ 40) (CHECK `club_camp_records_tax`: a rate and a name exist exactly when the class is `taxable`) / **`refund_policy`** (1–300, as the page showed it) / **`refund_fixed_line`** (≤ 300; the fixed line shown beside it) / **`link_version`** (int, default 0; the receipts-only link's version, "Email me my link" after the clean-up, C13) / **`names_cleared_at`** / **`signup_gone_on`** (the club's day the sign-up went) / **`created_at`** / **`updated_at`**.
+
+## `club_camp_record_lines`
+<!-- dict:table:club_camp_record_lines -->
+
+**Purpose:** **One child in one session on a camp's money record** (mig 668), written when money first touches it: the child's name, the session and its days, which a receipt needs after the sign-up is gone. A LINE is the unit every payment, refund and receipt share is cut by.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` SELECT only. Written by `club_camp_lines_refresh` (the lines as the sign-up reads now: a corrected name, a moved session, a renamed camp), `club_camp_move_child` (the line follows the child), the money functions of mig 668 and 669, `club_camp_signup_leaves_record` and `club_camp_names_clear`.
+
+**Gotchas:** (1) **`child_session_id` is the live row while the sign-up stands** (UNIQUE, SET NULL); a move carries it on to the new row (`club_camp_move_child`, mig 668), so the child's money goes with them. (2) **`child_key` is the child's id kept WITHOUT a key**: it groups one child's lines after the sign-up went, and a receipt is per `child_key`. (3) **`closed_at`** (`club_camp_refund_open`, mig 669, stamps it): the club took the child off this session and settled what goes back; what the line still holds afterwards is kept. (4) The name is cleared when the sign-up goes for a child with no money, and six years after the camp's year for the rest (C13).
+
+<!-- dict:col:club_camp_record_lines.id -->
+<!-- dict:col:club_camp_record_lines.org_id -->
+<!-- dict:col:club_camp_record_lines.record_id -->
+<!-- dict:col:club_camp_record_lines.child_session_id -->
+<!-- dict:col:club_camp_record_lines.child_key -->
+<!-- dict:col:club_camp_record_lines.child_name -->
+<!-- dict:col:club_camp_record_lines.child_position -->
+<!-- dict:col:club_camp_record_lines.session_name -->
+<!-- dict:col:club_camp_record_lines.session_first -->
+<!-- dict:col:club_camp_record_lines.session_last -->
+<!-- dict:col:club_camp_record_lines.closed_at -->
+<!-- dict:col:club_camp_record_lines.created_at -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE; index) / **`record_id`** (FK → `club_camp_records` CASCADE; index with `child_position`) / **`child_session_id`** (FK → `club_camp_child_sessions` SET NULL, UNIQUE; the live row) / **`child_key`** (uuid NOT NULL) / **`child_name`** (1–125, nullable once cleared) / **`child_position`** (int; the child's order on the sign-up) / **`session_name`** (1–200) / **`session_first`** / **`session_last`** (dates, the session's first and last day) / **`closed_at`** (timestamptz, nullable) / **`created_at`**.
+
+## `club_camp_payments`
+<!-- dict:table:club_camp_payments -->
+
+**Purpose:** **One payment on a camp sign-up** (mig 668; C10, C14): a card or bank debit through the `camp` online-payment flow, or one the club recorded (e-transfer, cash, cheque, other) for any amount up to what is owed. `amount_cents` is camp fees with the tax inside; the card fee sits beside it.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` SELECT only plus column UPDATE on `copy_emailed_at`. Written ONLY by the `club_camp_*` functions: `club_camp_payment_make` (the row and its shares; raises ES097 when more is asked than is owed now), `club_camp_online_open` / `_expired` / `_clearing` / `_land` / `_returned` (the camp arm of the online payment's life), `club_camp_payment_received` (the club's Mark received), `club_camp_payment_undo`, `club_camp_payment_reversed` (a dispute lost or a card payment taken back; `club_camp_payment_restored` when it is won), `club_camp_payment_book` (its lines in the club's books).
+
+**Gotchas:** (1) **`state`:** `open` the pay page is up · `clearing` a bank debit on its way · `paid` · `expired` the page was left · `returned` the debit bounced before it settled · `undone` the club undid its own Mark received · `reversed` taken back after it was paid. **One open payment per sign-up** (unique index `club_camp_payments_one_open`, ES098 when a second page is asked for). (2) **`what`:** `deposits` / `all` is what the family pressed, `all` / `part` what the club recorded. (3) **A card or bank payment has a `fee_payer`, a recorded one has none** (CHECK `club_camp_payments_online`); `paid` needs `paid_on` (CHECK `club_camp_payments_paid`). (4) **The deposits are covered first, then the rest**, each across the children by what is owing (`club_camp_split`, the last share taking the cents); a payment covering an offered child's spot keeps it (C9, `club_camp_payment_keeps`). (5) **The ledger lines it posted** are kept by id (`fees_entry_id`, `fee_entry_id`, `tax_entry_id`, `cost_entry_id`; `reversal_entry_ids` and `won_entry_ids` for a dispute) so an undo or reversal books the opposite lines under the same item, never a void.
+
+<!-- dict:col:club_camp_payments.id -->
+<!-- dict:col:club_camp_payments.org_id -->
+<!-- dict:col:club_camp_payments.record_id -->
+<!-- dict:col:club_camp_payments.state -->
+<!-- dict:col:club_camp_payments.method -->
+<!-- dict:col:club_camp_payments.what -->
+<!-- dict:col:club_camp_payments.amount_cents -->
+<!-- dict:col:club_camp_payments.tax_cents -->
+<!-- dict:col:club_camp_payments.fee_payer -->
+<!-- dict:col:club_camp_payments.fee_cents -->
+<!-- dict:col:club_camp_payments.fee_tax_cents -->
+<!-- dict:col:club_camp_payments.reference -->
+<!-- dict:col:club_camp_payments.paid_on -->
+<!-- dict:col:club_camp_payments.open_until -->
+<!-- dict:col:club_camp_payments.online_payment_id -->
+<!-- dict:col:club_camp_payments.fees_entry_id -->
+<!-- dict:col:club_camp_payments.fee_entry_id -->
+<!-- dict:col:club_camp_payments.tax_entry_id -->
+<!-- dict:col:club_camp_payments.cost_entry_id -->
+<!-- dict:col:club_camp_payments.reversal_entry_ids -->
+<!-- dict:col:club_camp_payments.won_entry_ids -->
+<!-- dict:col:club_camp_payments.by_user -->
+<!-- dict:col:club_camp_payments.by_name -->
+<!-- dict:col:club_camp_payments.undone_at -->
+<!-- dict:col:club_camp_payments.undone_by_name -->
+<!-- dict:col:club_camp_payments.copy_emailed_at -->
+<!-- dict:col:club_camp_payments.created_at -->
+<!-- dict:col:club_camp_payments.updated_at -->
+**`id`** (uuid PK) / **`org_id`** (FK CASCADE; index) / **`record_id`** (FK → `club_camp_records` CASCADE; index with `state`) / **`state`** (see gotcha 1) / **`method`** (`card | bank_debit | etransfer | cash | cheque | other`) / **`what`** (`deposits | all | part`) / **`amount_cents`** (int > 0; camp fees, tax inside) / **`tax_cents`** (0 to the amount; the tax inside) / **`fee_payer`** (`family | club`, null on a recorded payment) / **`fee_cents`** / **`fee_tax_cents`** (the card fee and the tax in it; the family-paid fee is shown apart on the receipt) / **`reference`** (≤ 120; a cheque number, an e-transfer note) / **`paid_on`** (date; the booked day) / **`open_until`** (timestamptz; when an open page lapses) / **`online_payment_id`** (FK → `online_payments`, UNIQUE; the Checkout, null on a recorded payment) / **`fees_entry_id`** / **`fee_entry_id`** / **`tax_entry_id`** / **`cost_entry_id`** (FK → `accounting_entries` SET NULL: the camp-fees line, a passed-on fee line when it carries tax, the tax line, the club's own card-fee line) / **`reversal_entry_ids`** / **`won_entry_ids`** (uuid[], default empty) / **`by_user`** (FK → `auth.users` SET NULL; index) / **`by_name`** (≤ 120) / **`undone_at`** / **`undone_by_name`** / **`copy_emailed_at`** (the family's copy sent once) / **`created_at`** / **`updated_at`**.
+
+## `club_camp_payment_shares`
+<!-- dict:table:club_camp_payment_shares -->
+
+**Purpose:** **What of a camp payment each child-and-session line holds** (mig 668; C15) — each session's deposit first, then the rest, by what is owing; the last share takes the cents. It is what lets a receipt be one child's and a refund come off the right line.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` SELECT only. Written ONLY by `club_camp_payment_make`. Read by `club_camp_money`, `club_camp_held_by_payment` (mig 669), `club_camp_receipt_issue`.
+
+**Gotchas:** (1) Primary key `(payment_id, line_id)`; both ends CASCADE. (2) `amount_cents` is camp fees with tax inside; `tax_cents` and `fee_cents` are the share of the payment's tax and family-paid card fee, split the same way (/accounting MUST 5); `fee_tax_cents` is the tax inside that card-fee share, split by the fee shares, so a child's receipt can state the fee's tax (/accounting S4 finding 1). (3) A share stands while its payment is `paid`, `clearing` or `reversed`; what a line still holds is the share less its refund shares (`club_camp_held_by_payment`).
+
+<!-- dict:col:club_camp_payment_shares.payment_id -->
+<!-- dict:col:club_camp_payment_shares.line_id -->
+<!-- dict:col:club_camp_payment_shares.org_id -->
+<!-- dict:col:club_camp_payment_shares.amount_cents -->
+<!-- dict:col:club_camp_payment_shares.tax_cents -->
+<!-- dict:col:club_camp_payment_shares.fee_cents -->
+<!-- dict:col:club_camp_payment_shares.fee_tax_cents -->
+**`payment_id`** (FK → `club_camp_payments` CASCADE) / **`line_id`** (FK → `club_camp_record_lines` CASCADE; index) / **`org_id`** (FK CASCADE; index) / **`amount_cents`** (int > 0) / **`tax_cents`** / **`fee_cents`** / **`fee_tax_cents`** (≥ 0).
+
+## `club_camp_withdraw_requests`
+<!-- dict:table:club_camp_withdraw_requests -->
+
+**Purpose:** **A family's "Ask to withdraw"** (C11; mig 668 table, mig 669 functions): once a child has paid, the family asks per session and the club answers; a child with nothing paid still leaves at once (666's `club_camp_family_act`). The request names the record lines asked for.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` SELECT only plus column UPDATE on `club_told_at` and `family_told_at` (the email stamps). Written ONLY by `club_camp_withdraw_ask` (asking again adds to the open one; until a session starts; ES003 when the link no longer opens it, ES092 for a row that can't be asked for) and `club_camp_withdraw_close` (the club says no with its own words, or the family drops it; ES092 when already answered); the club's yes is a refund (`club_camp_refund_open`, which sets the request `done`).
+
+**Gotchas:** (1) **One open request per sign-up** (unique index `club_camp_withdraw_requests_one_open` on `record_id` where `state = 'open'`). (2) **`state`:** `open | done | declined | dropped`; CHECK `club_camp_withdraw_requests_answered`: open exactly when `answered_at` is null. (3) `answer_note` is the club's own words to the family (≤ 500).
+
+<!-- dict:col:club_camp_withdraw_requests.id -->
+<!-- dict:col:club_camp_withdraw_requests.org_id -->
+<!-- dict:col:club_camp_withdraw_requests.record_id -->
+<!-- dict:col:club_camp_withdraw_requests.line_ids -->
+<!-- dict:col:club_camp_withdraw_requests.state -->
+<!-- dict:col:club_camp_withdraw_requests.asked_at -->
+<!-- dict:col:club_camp_withdraw_requests.answered_at -->
+<!-- dict:col:club_camp_withdraw_requests.answered_by -->
+<!-- dict:col:club_camp_withdraw_requests.answered_by_name -->
+<!-- dict:col:club_camp_withdraw_requests.answer_note -->
+<!-- dict:col:club_camp_withdraw_requests.club_told_at -->
+<!-- dict:col:club_camp_withdraw_requests.family_told_at -->
+**`id`** (uuid PK) / **`org_id`** (FK CASCADE; index with `state`) / **`record_id`** (FK → `club_camp_records` CASCADE; index) / **`line_ids`** (uuid[], 1–200; the lines asked for) / **`state`** / **`asked_at`** / **`answered_at`** / **`answered_by`** (FK → `auth.users` SET NULL) / **`answered_by_name`** (≤ 120) / **`answer_note`** / **`club_told_at`** (the club's "asked to withdraw" email sent once) / **`family_told_at`** (the family told of the answer, once).
+
+## `club_camp_refunds`
+<!-- dict:table:club_camp_refunds -->
+
+**Purpose:** **One refund of a camp sign-up's money is one act** (mig 668 table, mig 669 functions; C11, C13, C15): the amount, the reason and, for a taxable camp, its one credit note. Its parts are the payments it comes off.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` SELECT only plus column UPDATE on `family_told_at`. Written ONLY by mig 669's functions: `club_camp_refund_open` (an amount off the chosen lines, spread over their payments newest first, each capped at what it still holds; takes the child off in the same step when the answer was withdraw or take-off; refuses ES003, ES097 when more than they hold, ES098 while the family is on the pay page), `club_camp_refund_finish` (when the last part settles: the credit note), `club_camp_refund_from_stripe` (a refund made in the club's own Stripe dashboard).
+
+**Gotchas:** (1) **`reason`:** `withdraw` a family's request · `take_off` the club took the child off · `part` money back, the child stays · `cancel` the club cancelled the session or camp · `stripe_dashboard` made in the club's own Stripe. (2) **`owed_again`:** a cancel's refund, put back, makes the child owe again; no other refund does. (3) **The credit note** (`note_number`, `note_issued_on`, `note_body`) is written when the last part is settled, and only for a taxable camp; a number is never given twice: a part that fails after settling empties `note_issued_on` and `note_body` but KEEPS `note_number`, which the reissued note uses again, and a new number is the next after the highest on the record (/accounting S4 finding 3). The note shows only while `note_body` is set; its children's names are removed six years after the camp's year. (4) A refund's tax is the payment's tax before it less the tax after it (a running total), so a payment refunded whole gives back exactly the tax it held. (5) FieldLogicHQ's fee is kept; the family's card fee goes back only when the club cancelled.
+
+<!-- dict:col:club_camp_refunds.id -->
+<!-- dict:col:club_camp_refunds.org_id -->
+<!-- dict:col:club_camp_refunds.record_id -->
+<!-- dict:col:club_camp_refunds.request_id -->
+<!-- dict:col:club_camp_refunds.reason -->
+<!-- dict:col:club_camp_refunds.amount_cents -->
+<!-- dict:col:club_camp_refunds.fee_cents -->
+<!-- dict:col:club_camp_refunds.owed_again -->
+<!-- dict:col:club_camp_refunds.by_user -->
+<!-- dict:col:club_camp_refunds.by_name -->
+<!-- dict:col:club_camp_refunds.note_number -->
+<!-- dict:col:club_camp_refunds.note_issued_on -->
+<!-- dict:col:club_camp_refunds.note_body -->
+<!-- dict:col:club_camp_refunds.settled_at -->
+<!-- dict:col:club_camp_refunds.family_told_at -->
+<!-- dict:col:club_camp_refunds.created_at -->
+**`id`** (uuid PK) / **`org_id`** (FK CASCADE; index) / **`record_id`** (FK → `club_camp_records` CASCADE; index) / **`request_id`** (FK → `club_camp_withdraw_requests` SET NULL; partial index) / **`reason`** (see gotcha 1) / **`amount_cents`** (int > 0; camp fees with tax inside) / **`fee_cents`** (the family's card fee going back too) / **`owed_again`** / **`by_user`** (FK → `auth.users` SET NULL) / **`by_name`** (≤ 120) / **`note_number`** (≤ 24) / **`note_issued_on`** / **`note_body`** (jsonb object) / **`settled_at`** / **`family_told_at`** / **`created_at`**.
+
+## `club_camp_refund_parts`
+<!-- dict:table:club_camp_refund_parts -->
+
+**Purpose:** **The part of a camp refund that comes off ONE payment** (mig 668 table, mig 669 functions), newest payment first: back through Stripe the way it was paid, or sent by the club itself (`by_hand` until the club marks it).
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` SELECT only plus column UPDATE on `stripe_refund_id` and `failure_told_at`. Written ONLY by mig 669's functions: `club_camp_refund_part_make` (called by `club_camp_refund_open`), `club_camp_refund_part_done` (a part went back: its lines in the club's books, the online payment's status, the receipts; once, a second call changes nothing), `club_camp_refund_part_failed` (Stripe refused or took it back: the club sends that part itself), `club_camp_refund_marked` ("Mark refunded", ES041 / ES037), `club_camp_refund_parts_release` (a waiting part whose dispute closed goes out now).
+
+**Gotchas:** (1) **`status`:** `pending` asked of Stripe · `waiting` held while its payment is still clearing or in dispute · `by_hand` the club sends it · `succeeded` · `void`; CHECK `club_camp_refund_parts_settled`: `succeeded` exactly when `refunded_on` is set. (2) **`online_payment_id` is set while the part goes back the way it came** (card or bank), null for one the club sends. (3) **A part books when it is SETTLED**: a visible money-out line under the same item, never a void; the lines of a part Stripe later refused are voided and written again when it is settled by hand. (4) `stripe_refund_id` is UNIQUE where set.
+
+<!-- dict:col:club_camp_refund_parts.id -->
+<!-- dict:col:club_camp_refund_parts.org_id -->
+<!-- dict:col:club_camp_refund_parts.refund_id -->
+<!-- dict:col:club_camp_refund_parts.payment_id -->
+<!-- dict:col:club_camp_refund_parts.online_payment_id -->
+<!-- dict:col:club_camp_refund_parts.amount_cents -->
+<!-- dict:col:club_camp_refund_parts.tax_cents -->
+<!-- dict:col:club_camp_refund_parts.fee_cents -->
+<!-- dict:col:club_camp_refund_parts.fee_tax_cents -->
+<!-- dict:col:club_camp_refund_parts.status -->
+<!-- dict:col:club_camp_refund_parts.stripe_refund_id -->
+<!-- dict:col:club_camp_refund_parts.refunded_on -->
+<!-- dict:col:club_camp_refund_parts.method -->
+<!-- dict:col:club_camp_refund_parts.failure_reason -->
+<!-- dict:col:club_camp_refund_parts.fees_entry_id -->
+<!-- dict:col:club_camp_refund_parts.fee_entry_id -->
+<!-- dict:col:club_camp_refund_parts.tax_entry_id -->
+<!-- dict:col:club_camp_refund_parts.cost_entry_id -->
+<!-- dict:col:club_camp_refund_parts.failure_told_at -->
+<!-- dict:col:club_camp_refund_parts.livemode -->
+<!-- dict:col:club_camp_refund_parts.created_at -->
+<!-- dict:col:club_camp_refund_parts.settled_at -->
+**`id`** (uuid PK) / **`org_id`** (FK CASCADE; index with `status`) / **`refund_id`** (FK → `club_camp_refunds` CASCADE; index) / **`payment_id`** (FK → `club_camp_payments` CASCADE; index) / **`online_payment_id`** (FK → `online_payments` CASCADE; partial index) / **`amount_cents`** (int > 0) / **`tax_cents`** / **`fee_cents`** / **`fee_tax_cents`** (≥ 0: the tax in the amount, the family's card fee going back, the tax in that fee) / **`status`** / **`stripe_refund_id`** / **`refunded_on`** (date; the booked day) / **`method`** (`card | bank_debit | etransfer | cash | cheque | other`; how a by-hand part was sent) / **`failure_reason`** (≤ 300) / **`fees_entry_id`** / **`fee_entry_id`** / **`tax_entry_id`** / **`cost_entry_id`** (FK → `accounting_entries` SET NULL; the money-out lines this part booked) / **`failure_told_at`** (the club told once that Stripe could not send it) / **`livemode`** (bool, default false; Stripe's mode) / **`created_at`** / **`settled_at`**.
+
+## `club_camp_refund_shares`
+<!-- dict:table:club_camp_refund_shares -->
+
+**Purpose:** **What of a refund part each child-and-session line gives back** (mig 668 table, mig 669 functions). Subtracted from the line's payment share to find what it still holds.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` SELECT only. Written ONLY by `club_camp_refund_part_make` (mig 669). Read by `club_camp_held_by_payment`, `club_camp_money` and `club_camp_receipt_issue`.
+
+**Gotchas:** Primary key `(part_id, line_id)`, both ends CASCADE. A share counts as gone-back or going unless its part is `void`. `fee_tax_cents` is the part's card-fee tax (a running total over the payment's parts, so the parts of one fee give back exactly its tax) split by the fee shares.
+
+<!-- dict:col:club_camp_refund_shares.part_id -->
+<!-- dict:col:club_camp_refund_shares.line_id -->
+<!-- dict:col:club_camp_refund_shares.org_id -->
+<!-- dict:col:club_camp_refund_shares.amount_cents -->
+<!-- dict:col:club_camp_refund_shares.tax_cents -->
+<!-- dict:col:club_camp_refund_shares.fee_cents -->
+<!-- dict:col:club_camp_refund_shares.fee_tax_cents -->
+**`part_id`** (FK → `club_camp_refund_parts` CASCADE) / **`line_id`** (FK → `club_camp_record_lines` CASCADE; index) / **`org_id`** (FK CASCADE; index) / **`amount_cents`** (int > 0) / **`tax_cents`** / **`fee_cents`** / **`fee_tax_cents`** (≥ 0).
+
+## `club_camp_receipts`
+<!-- dict:table:club_camp_receipts -->
+
+**Purpose:** **A child's "Receipt for camp fees"** (C15, mig 668): one per child, a new version each time money moves for them. It states amounts received less refunded, never prices, each payment and refund on its day, with the family-paid card fee apart.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` SELECT only. Written ONLY by `club_camp_receipt_issue(p_record, p_child)` in the step that moved the money (nothing is written when the child never had a payment or nothing on it changed); read through `club_camp_receipts_for_payment` and the receipts-only link.
+
+**Gotchas:** (1) **The newest version replaces the ones before** for the family; every version is kept. UNIQUE `(record_id, child_key, version)`. (2) **The child's name lives only in `body`** and is removed with the record's names six years after the camp's year (C13); when the sign-up goes with no money settled, the receipts are deleted.
+
+<!-- dict:col:club_camp_receipts.id -->
+<!-- dict:col:club_camp_receipts.org_id -->
+<!-- dict:col:club_camp_receipts.record_id -->
+<!-- dict:col:club_camp_receipts.child_key -->
+<!-- dict:col:club_camp_receipts.version -->
+<!-- dict:col:club_camp_receipts.issued_on -->
+<!-- dict:col:club_camp_receipts.total_cents -->
+<!-- dict:col:club_camp_receipts.body -->
+<!-- dict:col:club_camp_receipts.created_at -->
+**`id`** (uuid PK) / **`org_id`** (FK CASCADE; index) / **`record_id`** (FK → `club_camp_records` CASCADE) / **`child_key`** (uuid; the same key the record lines carry) / **`version`** (int ≥ 1) / **`issued_on`** (date) / **`total_cents`** (int ≥ 0; what the child's money comes to on this version, received less refunded) / **`body`** (jsonb object; the whole receipt as issued) / **`created_at`**.
+
+## `club_camp_money_words`
+<!-- dict:table:club_camp_money_words -->
+
+**Purpose:** **The club's books heading "Camps and clinics"** (C14, mig 668): the budget category and its two items, **Camp and clinic fees** (money in) and **Payment processing** (money out), where a camp's payments, refunds and card fees are booked. One row per club, made at the club's first priced camp.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` SELECT only. Written ONLY by `club_camp_money_word(p_org)` (SECURITY DEFINER, service role; takes an advisory lock per club): it reuses a category, or item, the club already has with those words, else creates it in `budget_categories` / `budget_items` (typed actuals, not a default).
+
+**Gotchas:** The category and items are the club's to rename or hide in Budget like any other; the row keeps pointing at them by id (`club_camp_money_words_*_idx` cover the FKs, none cascading).
+
+<!-- dict:col:club_camp_money_words.org_id -->
+<!-- dict:col:club_camp_money_words.category_id -->
+<!-- dict:col:club_camp_money_words.fees_item_id -->
+<!-- dict:col:club_camp_money_words.processing_item_id -->
+<!-- dict:col:club_camp_money_words.created_at -->
+**`org_id`** (PK; FK → `organizations` CASCADE) / **`category_id`** (FK → `budget_categories`) / **`fees_item_id`** / **`processing_item_id`** (FK → `budget_items`) / **`created_at`**.
 
 ## `club_helpers`
 <!-- dict:table:club_helpers -->
@@ -11535,7 +11795,7 @@ one test-mode invoice was voided in Stripe before the drop. Historical tax recor
 **`stripe_account_id`** (text, NOT NULL) — the connected account the Checkout was opened on. **Not an FK** to `org_payment_accounts`: the account row may be gone after a disconnect, and the payment keeps the id it was taken on.
 
 <!-- dict:col:online_payments.flow -->
-**`flow`** (text, NOT NULL, CHECK `tournament_team` | `league_signup` | `sponsorship` | `event`) — what kind of thing is being paid: a tournament team's entry (12a), a house-league sign-up's fees (mig 374, gotcha 12), a sponsorship deal (mig 530) or a paid club event's sign-up (mig 581: `club_event_payment_id` set, scope `full`, card or bank debit; opened only by `club_event_online_open`, landed only by `club_event_online_land`; every shared step — the cost line, its lock, the reversal, the receipt email, refunds, disputes, the page's end, the payout lines — takes its own event branch). The shape of each is `online_payments_flow_shape_chk`.
+**`flow`** (text, NOT NULL, CHECK `tournament_team` | `league_signup` | `sponsorship` | `event` | `camp`) — what kind of thing is being paid: a tournament team's entry (12a), a house-league sign-up's fees (mig 374, gotcha 12), a sponsorship deal (mig 530) or a paid club event's sign-up (mig 581: `club_event_payment_id` set, scope `full`, card or bank debit; opened only by `club_event_online_open`, landed only by `club_event_online_land`; every shared step — the cost line, its lock, the reversal, the receipt email, refunds, disputes, the page's end, the payout lines — takes its own event branch). **`camp`** (mig 668): a priced camp sign-up's deposits or all that is owed — `club_camp_payment_id` set, `scope` `deposit` or `full`, card or bank debit; opened by `club_camp_online_open`, landed by `club_camp_online_land` (clearing, expiry and return have their own `club_camp_online_*` function), and mig 668 gives each shared function (`online_payments_guard`, `online_payment_cost_out`, `online_payment_lock_for_cost`, `online_payment_reverse`, `online_payment_dispute_apply`) a camp arm, the other flows left as they were. The shape of each is `online_payments_flow_shape_chk`.
 
 <!-- dict:col:online_payments.tournament_id -->
 <!-- dict:col:online_payments.team_id -->
@@ -11558,7 +11818,7 @@ one test-mode invoice was voided in Stripe before the drop. Historical tax recor
 **`description`** (text, NOT NULL) — the frozen line (event, team, what it paid) shown on the receipt, the Stripe line and the ledger lines, so they survive a deleted team.
 
 <!-- dict:col:online_payments.payer_email -->
-**`payer_email`** (text, nullable) — the email Checkout collected; the receipt goes here. **A club event payment that never took money (flow `event`, status `open` or `expired`, no `paid_at`, no payment intent) has it emptied 90 days after the page opened (`created_at`) by `club_event_unpaid_email_sweep()` (mig 606), run as its own step of the six-hourly `club-form-files-sweep` job; a paid, clearing, returned or refunded record keeps its payer, and so does every other flow.** **Exception (mig 640):** a tournament team's "Clear personal details" sets it NULL on every one of that team's payments, whatever their status (see `teams.contact_cleared_*`). The row, its ids and amounts stay.
+**`payer_email`** (text, nullable) — the email Checkout collected; the receipt goes here. **A club event payment that never took money (flow `event`, status `open` or `expired`, no `paid_at`, no payment intent) has it emptied 90 days after the page opened (`created_at`) by `club_event_unpaid_email_sweep()` (mig 606), run as its own step of the six-hourly `club-form-files-sweep` job; a paid, clearing, returned or refunded record keeps its payer, and so does every other flow.** **Camps (mig 668):** a camp sign-up that goes (the clean-up, the camp's delete) with no money moved empties it on that sign-up's camp payment pages that never took money (`club_camp_signup_leaves_record`). **Exception (mig 640):** a tournament team's "Clear personal details" sets it NULL on every one of that team's payments, whatever their status (see `teams.contact_cleared_*`). The row, its ids and amounts stay.
 
 <!-- dict:col:online_payments.base_amount -->
 <!-- dict:col:online_payments.fee_amount -->
@@ -11588,6 +11848,9 @@ one test-mode invoice was voided in Stripe before the drop. Historical tax recor
 
 <!-- dict:col:online_payments.club_event_payment_id -->
 **`club_event_payment_id`** (uuid, FK → `club_event_payments` NO ACTION, partial UNIQUE `online_payments_one_per_event_record`; migration 581) — the paid club event sign-up's money record a `flow = 'event'` payment pays; NULL on every other flow (the shape CHECK). Frozen by `online_payments_guard` (▶ 581). Its refund words are the record's own (`refund_policy` copied at the open). A late one (landed after its spots were gone) stays `landed_at` NULL with `land_error 'late_payment: …'`, is refunded in full by `club_event_refunds`, and reads `refunded` once Stripe says so.
+<!-- dict:col:online_payments.club_camp_payment_id -->
+**`club_camp_payment_id`** (uuid, FK → `club_camp_payments` NO ACTION, partial UNIQUE `online_payments_one_per_camp_payment`; migration 668) — the camp payment row a `flow = 'camp'` payment pays (a sign-up may have several over time); NULL on every other flow (the shape CHECK). Frozen by `online_payments_guard` (▶ 668).
+
 <!-- dict:col:online_payments.refund_policy -->
 **`refund_policy`** (text, nullable, 1–300 `online_payments_refund_policy_len`; migration 580, refund wording per source) — **the refund words this payer was shown on the pay page before paying** (the source's own, else the club policy; `lib/refund-words.ts`), written when the Checkout record is made (the team route's insert, `online_payment_league_open`'s `p_refund_policy`, the sponsor opener) from the SERVER's own text after the press matched what the page showed. **Frozen** by `online_payments_guard` (▶ 580): never updated, never backfilled. An open page is handed back only when it keeps the words that apply now. The receipt email carries it and "Copy the facts" quotes it ("shown on the pay page before payment"), never today's policy. **NULL** on a payment opened before mig 580 or by older code: no line is quoted, and the dispute screen says the words weren't kept.
 

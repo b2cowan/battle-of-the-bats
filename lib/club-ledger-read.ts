@@ -88,6 +88,8 @@ export interface BookRowOut {
     | { kind: 'sponsorship_deal'; dealId: string | null }
     /** Board Ready Stage 5 Part 4 (mig 578): a paid event sign-up marked received on Who's coming. */
     | { kind: 'club_event'; paymentId: string | null }
+    /** Board Ready Stage 7 Session 4 (mig 668): a camp sign-up's payment, refund or reversal; the id is the camp's money record. */
+    | { kind: 'club_camp'; recordId: string | null }
     | { kind: 'transfer'; partnerLedgerId: string | null; partnerLedgerName: string | null }
     | { kind: 'hand' };
   /** What the ledger lets you do with it: edit + void a hand line, void both halves of a club
@@ -350,6 +352,11 @@ function shapeLine(
     // dot-join-ok: the line's quiet caption, two items at most (the table standard's own exception).
     detail = [storedHow(l.paymentMethod), l.notes].filter(Boolean).join(' · ') || null;
     source = { kind: 'club_event', paymentId: l.sourceEntityId };
+  } else if (l.sourceModule === SOURCE_MODULE.clubCamp) {
+    // A camp sign-up's payment, refund or reversal: how it came and its reference ("E-transfer · Reference AB12CD34").
+    // dot-join-ok: the line's quiet caption, two items at most (the table standard's own exception).
+    detail = [storedHow(l.paymentMethod), l.notes].filter(Boolean).join(' · ') || null;
+    source = { kind: 'club_camp', recordId: l.sourceEntityId };
   } else if (type === 'transfer') {
     const other = partner?.name ?? 'another book';
     what = moneyIn ? `From ${other}` : `To ${other}`;

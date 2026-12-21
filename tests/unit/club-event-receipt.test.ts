@@ -238,7 +238,11 @@ describe('source rules', () => {
       const src = code(p);
       const handlers = src.split(/export const (?=GET|POST)/).slice(1);
       assert.ok(handlers.length >= 1, p);
-      for (const h of handlers) assert.match(h, /if \(!paidEventsOpen\(\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/);
+      // The family's door is a camp's too (Stage 7 Session 4): it closes with both, then an event's part asks its own switch.
+      for (const h of handlers) {
+        assert.match(h, /if \(!paidEventsOpen\(\)(?: && !campsOpen\(\))?\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/);
+        if (h.includes('campsOpen()')) assert.match(h, /if \(!paidEventsOpen\(\)\) return gone\(\);\s+const mine = found \? await openEventSignup\(/);
+      }
     }
   });
   it('the family\'s door opens through Your sign-up\'s one door', () => {

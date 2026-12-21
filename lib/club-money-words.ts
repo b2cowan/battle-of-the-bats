@@ -121,6 +121,8 @@ const CATEGORY_WORD: Record<string, string> = {
   club_sponsorship: 'Club sponsorship',
   // Board Ready Stage 5 Part 4 (mig 578, ruling 30): a paid event sign-up marked received, written by Who's coming.
   event_tickets: 'Event tickets',
+  // Board Ready Stage 7 Session 4 (mig 668): a camp or clinic's fees and passed-on card fee.
+  camp_fees: 'Camp and clinic fees',
   gst_hst_collected: 'GST/HST collected',
   // Online payments Stage 4 (mig 646): a tournament's refund and bank-return lines, marked so the figures net them. The words are
   // the items those lines are filed under, for the rare line written with no item.

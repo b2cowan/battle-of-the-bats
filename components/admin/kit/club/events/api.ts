@@ -61,7 +61,7 @@ export type EventRead = {
   /** Session 4B Session 2 (ruling 1): the sign-ups a move would tell (paid events open, a live Everyone event), or null. */
   standing?: { signups: number; priced: number; familyFee: boolean; payingNow: number; teams: number; teamsNotAnswered: string[]; promised: number; teamsPromised: number } | null;
   /** Board Ready Stage 7 (C14): a camp's GST/HST fact while the club is registered (null otherwise, and on every other kind). */
-  campTax?: { rate: { name: 'GST' | 'HST'; bp: number } | null } | null;
+  campTax?: { rate: { name: 'GST' | 'HST'; bp: number } | null; /** Session 4: someone has paid, so the choice is held. */ locked: boolean } | null;
 };
 
 /** One event's read. `missing` = not this club's, or deleted. */

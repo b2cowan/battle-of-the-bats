@@ -451,6 +451,8 @@ export interface ClubVenueOption {
   id: string;
   name: string;
   address: string | null;
+  /** The venue's province or territory (two letters; mig 667): only the Events reads carry it (a camp's GST/HST rate). */
+  province?: string | null;
   /** `kind` = what the club recorded the facility as — the venue's word follows it (`facilityWordAt`). */
   facilities: { id: string; name: string; kind?: FacilityType }[];
 }

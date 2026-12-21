@@ -108,6 +108,8 @@ export interface LibraryVenue {
   id: string;
   name: string;
   address: string | null;
+  /** The province or territory (two letters), optional (mig 667): a taxable camp held here takes its GST/HST rate. */
+  province: string | null;
   notes: string | null;
   /** The venue's booking office (Club Tier 10a, Ask 7) — optional; 11a's schedule send offers it. */
   bookingsEmail: string | null;
@@ -236,6 +238,9 @@ export const VENUE_LIBRARY_WORDS = {
   nothingBooked: 'Nothing booked this season',
   noFacilities: 'No facilities',
   addressHint: 'Used for the map link on every schedule and family calendar.',
+  province: 'Province',
+  provinceNone: 'Not set',
+  provinceHint: 'Optional. A taxable camp held here uses its GST/HST rate.',
   /** A facility a booking holds, in the form where its ✕ would be. */
   inUse: 'In use',
   /** The window's sections. */

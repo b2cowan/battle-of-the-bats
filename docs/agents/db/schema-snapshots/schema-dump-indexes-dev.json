@@ -655,6 +655,201 @@
     "indexdef": "CREATE UNIQUE INDEX club_camp_children_position_uniq ON public.club_camp_children USING btree (signup_id, \"position\")"
   },
   {
+    "tablename": "club_camp_money_words",
+    "indexname": "club_camp_money_words_category_idx",
+    "indexdef": "CREATE INDEX club_camp_money_words_category_idx ON public.club_camp_money_words USING btree (category_id)"
+  },
+  {
+    "tablename": "club_camp_money_words",
+    "indexname": "club_camp_money_words_fees_idx",
+    "indexdef": "CREATE INDEX club_camp_money_words_fees_idx ON public.club_camp_money_words USING btree (fees_item_id)"
+  },
+  {
+    "tablename": "club_camp_money_words",
+    "indexname": "club_camp_money_words_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_money_words_pkey ON public.club_camp_money_words USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_money_words",
+    "indexname": "club_camp_money_words_processing_idx",
+    "indexdef": "CREATE INDEX club_camp_money_words_processing_idx ON public.club_camp_money_words USING btree (processing_item_id)"
+  },
+  {
+    "tablename": "club_camp_payment_shares",
+    "indexname": "club_camp_payment_shares_line_idx",
+    "indexdef": "CREATE INDEX club_camp_payment_shares_line_idx ON public.club_camp_payment_shares USING btree (line_id)"
+  },
+  {
+    "tablename": "club_camp_payment_shares",
+    "indexname": "club_camp_payment_shares_org_idx",
+    "indexdef": "CREATE INDEX club_camp_payment_shares_org_idx ON public.club_camp_payment_shares USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_payment_shares",
+    "indexname": "club_camp_payment_shares_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_payment_shares_pkey ON public.club_camp_payment_shares USING btree (payment_id, line_id)"
+  },
+  {
+    "tablename": "club_camp_payments",
+    "indexname": "club_camp_payments_by_user_idx",
+    "indexdef": "CREATE INDEX club_camp_payments_by_user_idx ON public.club_camp_payments USING btree (by_user) WHERE (by_user IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_payments",
+    "indexname": "club_camp_payments_one_open",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_payments_one_open ON public.club_camp_payments USING btree (record_id) WHERE (state = 'open'::text)"
+  },
+  {
+    "tablename": "club_camp_payments",
+    "indexname": "club_camp_payments_online_payment_id_key",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_payments_online_payment_id_key ON public.club_camp_payments USING btree (online_payment_id)"
+  },
+  {
+    "tablename": "club_camp_payments",
+    "indexname": "club_camp_payments_org_idx",
+    "indexdef": "CREATE INDEX club_camp_payments_org_idx ON public.club_camp_payments USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_payments",
+    "indexname": "club_camp_payments_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_payments_pkey ON public.club_camp_payments USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_payments",
+    "indexname": "club_camp_payments_record_idx",
+    "indexdef": "CREATE INDEX club_camp_payments_record_idx ON public.club_camp_payments USING btree (record_id, state)"
+  },
+  {
+    "tablename": "club_camp_receipts",
+    "indexname": "club_camp_receipts_org_idx",
+    "indexdef": "CREATE INDEX club_camp_receipts_org_idx ON public.club_camp_receipts USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_receipts",
+    "indexname": "club_camp_receipts_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_receipts_pkey ON public.club_camp_receipts USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_receipts",
+    "indexname": "club_camp_receipts_version_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_receipts_version_uniq ON public.club_camp_receipts USING btree (record_id, child_key, version)"
+  },
+  {
+    "tablename": "club_camp_record_lines",
+    "indexname": "club_camp_record_lines_child_session_id_key",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_record_lines_child_session_id_key ON public.club_camp_record_lines USING btree (child_session_id)"
+  },
+  {
+    "tablename": "club_camp_record_lines",
+    "indexname": "club_camp_record_lines_org_idx",
+    "indexdef": "CREATE INDEX club_camp_record_lines_org_idx ON public.club_camp_record_lines USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_record_lines",
+    "indexname": "club_camp_record_lines_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_record_lines_pkey ON public.club_camp_record_lines USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_record_lines",
+    "indexname": "club_camp_record_lines_record_idx",
+    "indexdef": "CREATE INDEX club_camp_record_lines_record_idx ON public.club_camp_record_lines USING btree (record_id, child_position)"
+  },
+  {
+    "tablename": "club_camp_records",
+    "indexname": "club_camp_records_email_idx",
+    "indexdef": "CREATE INDEX club_camp_records_email_idx ON public.club_camp_records USING btree (event_id, lower(contact_email)) WHERE (contact_email IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_records",
+    "indexname": "club_camp_records_event_idx",
+    "indexdef": "CREATE INDEX club_camp_records_event_idx ON public.club_camp_records USING btree (event_id) WHERE (event_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_records",
+    "indexname": "club_camp_records_org_idx",
+    "indexdef": "CREATE INDEX club_camp_records_org_idx ON public.club_camp_records USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_records",
+    "indexname": "club_camp_records_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_records_pkey ON public.club_camp_records USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_records",
+    "indexname": "club_camp_records_signup_id_key",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_records_signup_id_key ON public.club_camp_records USING btree (signup_id)"
+  },
+  {
+    "tablename": "club_camp_refund_parts",
+    "indexname": "club_camp_refund_parts_online_idx",
+    "indexdef": "CREATE INDEX club_camp_refund_parts_online_idx ON public.club_camp_refund_parts USING btree (online_payment_id) WHERE (online_payment_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_refund_parts",
+    "indexname": "club_camp_refund_parts_org_idx",
+    "indexdef": "CREATE INDEX club_camp_refund_parts_org_idx ON public.club_camp_refund_parts USING btree (org_id, status)"
+  },
+  {
+    "tablename": "club_camp_refund_parts",
+    "indexname": "club_camp_refund_parts_payment_idx",
+    "indexdef": "CREATE INDEX club_camp_refund_parts_payment_idx ON public.club_camp_refund_parts USING btree (payment_id)"
+  },
+  {
+    "tablename": "club_camp_refund_parts",
+    "indexname": "club_camp_refund_parts_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_refund_parts_pkey ON public.club_camp_refund_parts USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_refund_parts",
+    "indexname": "club_camp_refund_parts_refund_idx",
+    "indexdef": "CREATE INDEX club_camp_refund_parts_refund_idx ON public.club_camp_refund_parts USING btree (refund_id)"
+  },
+  {
+    "tablename": "club_camp_refund_parts",
+    "indexname": "club_camp_refund_parts_stripe_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_refund_parts_stripe_uniq ON public.club_camp_refund_parts USING btree (stripe_refund_id) WHERE (stripe_refund_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_refund_shares",
+    "indexname": "club_camp_refund_shares_line_idx",
+    "indexdef": "CREATE INDEX club_camp_refund_shares_line_idx ON public.club_camp_refund_shares USING btree (line_id)"
+  },
+  {
+    "tablename": "club_camp_refund_shares",
+    "indexname": "club_camp_refund_shares_org_idx",
+    "indexdef": "CREATE INDEX club_camp_refund_shares_org_idx ON public.club_camp_refund_shares USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_refund_shares",
+    "indexname": "club_camp_refund_shares_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_refund_shares_pkey ON public.club_camp_refund_shares USING btree (part_id, line_id)"
+  },
+  {
+    "tablename": "club_camp_refunds",
+    "indexname": "club_camp_refunds_by_idx",
+    "indexdef": "CREATE INDEX club_camp_refunds_by_idx ON public.club_camp_refunds USING btree (by_user) WHERE (by_user IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_refunds",
+    "indexname": "club_camp_refunds_org_idx",
+    "indexdef": "CREATE INDEX club_camp_refunds_org_idx ON public.club_camp_refunds USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_refunds",
+    "indexname": "club_camp_refunds_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_refunds_pkey ON public.club_camp_refunds USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_refunds",
+    "indexname": "club_camp_refunds_record_idx",
+    "indexdef": "CREATE INDEX club_camp_refunds_record_idx ON public.club_camp_refunds USING btree (record_id)"
+  },
+  {
+    "tablename": "club_camp_refunds",
+    "indexname": "club_camp_refunds_request_idx",
+    "indexdef": "CREATE INDEX club_camp_refunds_request_idx ON public.club_camp_refunds USING btree (request_id) WHERE (request_id IS NOT NULL)"
+  },
+  {
     "tablename": "club_camp_signups",
     "indexname": "club_camp_signups_added_by_idx",
     "indexdef": "CREATE INDEX club_camp_signups_added_by_idx ON public.club_camp_signups USING btree (added_by_user_id) WHERE (added_by_user_id IS NOT NULL)"
@@ -683,6 +878,31 @@
     "tablename": "club_camp_signups",
     "indexname": "club_camp_signups_submission_idx",
     "indexdef": "CREATE INDEX club_camp_signups_submission_idx ON public.club_camp_signups USING btree (submission_id) WHERE (submission_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_withdraw_requests",
+    "indexname": "club_camp_withdraw_requests_by_idx",
+    "indexdef": "CREATE INDEX club_camp_withdraw_requests_by_idx ON public.club_camp_withdraw_requests USING btree (answered_by) WHERE (answered_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_withdraw_requests",
+    "indexname": "club_camp_withdraw_requests_one_open",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_withdraw_requests_one_open ON public.club_camp_withdraw_requests USING btree (record_id) WHERE (state = 'open'::text)"
+  },
+  {
+    "tablename": "club_camp_withdraw_requests",
+    "indexname": "club_camp_withdraw_requests_org_idx",
+    "indexdef": "CREATE INDEX club_camp_withdraw_requests_org_idx ON public.club_camp_withdraw_requests USING btree (org_id, state)"
+  },
+  {
+    "tablename": "club_camp_withdraw_requests",
+    "indexname": "club_camp_withdraw_requests_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_withdraw_requests_pkey ON public.club_camp_withdraw_requests USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_withdraw_requests",
+    "indexname": "club_camp_withdraw_requests_record_idx",
+    "indexdef": "CREATE INDEX club_camp_withdraw_requests_record_idx ON public.club_camp_withdraw_requests USING btree (record_id)"
   },
   {
     "tablename": "club_document_types",
@@ -4158,6 +4378,11 @@
     "tablename": "online_payments",
     "indexname": "online_payments_one_open_per_team",
     "indexdef": "CREATE UNIQUE INDEX online_payments_one_open_per_team ON public.online_payments USING btree (team_id) WHERE ((status = ANY (ARRAY['open'::text, 'clearing'::text])) AND (team_id IS NOT NULL))"
+  },
+  {
+    "tablename": "online_payments",
+    "indexname": "online_payments_one_per_camp_payment",
+    "indexdef": "CREATE UNIQUE INDEX online_payments_one_per_camp_payment ON public.online_payments USING btree (club_camp_payment_id) WHERE (club_camp_payment_id IS NOT NULL)"
   },
   {
     "tablename": "online_payments",

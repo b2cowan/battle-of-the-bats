@@ -21,11 +21,15 @@ const STRIPE_DOORS = [
   'components/public/TeamPayContent.tsx',        // tournament team fee
   'components/public/LeaguePayBlock.tsx',        // house-league fee
   'components/public/ClubEventSignupForm.tsx',   // paid event sign-up (closing the tab lands on the family's own page)
+  'components/public/YourCampSignup.tsx',        // a camp's deposits and fees (closing the tab lands on the same page)
   'components/public/SponsorDealContent.tsx',    // sponsorship, by card (two doors)
   'components/admin/kit/club/PayoutsCard.tsx',   // payouts: connect, continue, the Express dashboard
   'components/admin/kit/club/money/PayoutsList.tsx', // a failed payout, open in Stripe
   'components/admin/kit/club/DisputeBlock.tsx',  // answer a dispute in Stripe
 ];
+
+/** Doors whose tab closing moves the page to the family's own sign-up page. */
+const OWN_PAGE_BACK = /(?:ClubEventSignupForm|YourCampSignup)\.tsx$/;
 
 /** Our own plans' Stripe pages: never shown in the app. [file, how many script moves, the proof the app never gets there]. */
 const STORE_HIDDEN_STRIPE: [file: string, count: number, proof: RegExp, why: string][] = [
@@ -75,8 +79,8 @@ describe('Stripe pages open through lib/leave-for-stripe.ts (One app, Android se
       const code = readCodeOnly(file);
       assert.match(code, /from '@\/lib\/leave-for-stripe'/, `${file} must import lib/leave-for-stripe`);
       assert.match(code, /leaveForStripe\(/, `${file} must open Stripe with leaveForStripe`);
-      // The event form's only script move is the family's own sign-up page after the tab closes (onBack).
-      const allowed = file.endsWith('ClubEventSignupForm.tsx') ? 1 : 0;
+      // The event form's (and a camp's Your sign-up's) only script move is the family's own page after the tab closes (onBack).
+      const allowed = OWN_PAGE_BACK.test(file) ? 1 : 0;
       assert.equal(moves(file), allowed, `${file} moves the page by script outside leaveForStripe`);
     }
   });
@@ -96,7 +100,7 @@ describe('Stripe pages open through lib/leave-for-stripe.ts (One app, Android se
 
   it('every other script move is named (a new one is a decision)', () => {
     const named = new Map<string, number>([
-      ...STRIPE_DOORS.map(f => [f, f.endsWith('ClubEventSignupForm.tsx') ? 1 : 0] as [string, number]),
+      ...STRIPE_DOORS.map(f => [f, OWN_PAGE_BACK.test(f) ? 1 : 0] as [string, number]),
       ...STORE_HIDDEN_STRIPE.map(([f, n]) => [f, n] as [string, number]),
       ...NOT_STRIPE.map(([f, n]) => [f, n] as [string, number]),
     ]);

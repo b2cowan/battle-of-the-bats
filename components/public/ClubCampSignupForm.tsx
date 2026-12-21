@@ -16,6 +16,7 @@ import { FAMILY_FORM_WORDS as FW } from '@/lib/club-form-family-words';
 import {
   CAMP_CHILDREN_MAX, CAMP_SIGNUP_WORDS as W, GUARDIAN_LINE, bornFits, checkCampSignup, familyStateWords, joinsWaitlist, type CampSessionBox,
 } from '@/lib/club-camp-signup';
+import { CAMP_MONEY_WORDS as MW } from '@/lib/club-camp-money-words';
 import kit from './ClubKit.module.css';
 import css from './ClubEventSignup.module.css';
 import cc from './ClubCampSignup.module.css';
@@ -43,6 +44,8 @@ export default function ClubCampSignupForm(p: {
   clubName: string; campName: string; whenLine: string; forWhom: string | null;
   bornFrom: number | null; bornTo: number | null; born: string | null;
   offerDays: number; autoAccept: boolean; priced: boolean;
+  /** A priced camp's refund policy and the line about a cancelled or moved one (Session 4), read before the press; null: nothing to pay. */
+  policy: { text: string; fixed: string } | null;
   sessions: CampFormSession[];
   questions: SignupQuestion[]; documents: SignupDocument[]; stamp: string;
   /** The camp's form doors, `/api/public/events/{club}/{camp}/form`: `/files` uploads and removes a file, `/documents/{id}/open` opens a PDF. */
@@ -65,6 +68,7 @@ export default function ClubCampSignupForm(p: {
   const [photos, setPhotos] = useState<Record<number, PhotoPick>>({});
   const [contact, setContact] = useState({ name: '', email: '', phone: '' });
   const [guardian, setGuardian] = useState(false);
+  const [policy, setPolicy] = useState(p.policy);
   const [trap, setTrap] = useState('');
   const [step, setStep] = useState<'form' | 'check'>('form');
   const [busy, setBusy] = useState(false);
@@ -149,7 +153,7 @@ export default function ClubCampSignupForm(p: {
       // One tick per document, with the version the family read (a PDF only once it was opened).
       documents: form.documents.filter(d => ticked[d.id] && (d.source === 'text' || opened[d.id])).map(d => ({ id: d.id, versionId: d.versionId })),
       photos: Object.fromEntries(Object.entries(photos).filter(([, v]) => v === 'yes' || v === 'no')),
-      stamp: form.stamp, website: trap,
+      stamp: form.stamp, website: trap, refundWords: policy?.text ?? null,
     };
     try {
       const res = await fetch(p.postUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -161,6 +165,13 @@ export default function ClubCampSignupForm(p: {
           children: Array.isArray(data.children) ? data.children as Placed[] : [],
         });
         window.scrollTo({ top: 0 });
+        return;
+      }
+      const fresh = data.policy as { text?: unknown; fixed?: unknown } | undefined;
+      if (data.error === 'policy_changed' && typeof fresh?.text === 'string') {
+        // The check step stays, with the club's new words in it: nothing the family typed changed.
+        setPolicy({ text: fresh.text, fixed: typeof fresh.fixed === 'string' ? fresh.fixed : '' });
+        setTop(MW.form.policyChanged(p.clubName));
         return;
       }
       setStep('form');
@@ -232,6 +243,13 @@ export default function ClubCampSignupForm(p: {
             <dt>{W.form.email}</dt><dd>{contact.email}</dd>
             <dt>{W.form.phone}</dt><dd>{contact.phone}</dd>
           </dl>
+          {policy && (
+            <div className={cc.policy}>
+              <p className={cc.askTitle}>{MW.form.policy(p.clubName)}</p>
+              <p className={css.policyText}>{policy.text}</p>
+              {policy.fixed && <p className={css.policyText}>{policy.fixed}</p>}
+            </div>
+          )}
           {p.priced && <p className={formKit.hint}>{W.form.nothingToPay(p.clubName)}</p>}
           <button type="button" className={formKit.submitBtn} disabled={busy} onClick={() => void submit()}>
             {busy ? W.form.busy : W.form.go}

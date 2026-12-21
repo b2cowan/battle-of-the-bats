@@ -13,7 +13,8 @@
  *   the callout — "A spot is free in Week 1": a spot left, someone waiting, and the club offers by hand (the switch off).
  *
  * Who may: anyone who opens Events (the routes' one gate). The child's name opens their sign-up (the guardian, the answers; a
- * health answer only for staff who may read it). Nothing here decides a state: every press is the database's, and a refusal is
+ * health answer only for staff who may read it). Session 4: the Fee column says what is paid and owed, Mark received and Refund are the
+ * row's presses, and a notice's link (`?signup=`) opens its sign-up. Nothing here decides a state: every press is the database's, and a refusal is
  * the server's sentence.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -36,7 +37,7 @@ import { screenParts } from '@/components/admin/tournament/ScreenParts';
 import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import frame from '@/components/admin/kit/AdminKitFrame.module.css';
 import ck from '../ClubKit.module.css';
-import { Callout, ClubRow, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, RowAction, repKit } from '../RepKit';
+import { Callout, ClubRow, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, RepChip, RowAction, repKit } from '../RepKit';
 import { QuietCount } from '../money/MoneyKit';
 import { useClubBrief } from '../ClubBriefProvider';
 import ConfirmWindow from '../league/registrations/ConfirmWindow';
@@ -47,6 +48,9 @@ import { sendCampDecide, sendCampLink, useCampSignups } from './campApi';
 import CampAddWindow from './CampAddWindow';
 import CampMoveWindow from './CampMoveWindow';
 import CampRecordWindow from './CampRecordWindow';
+import { CampReceiveWindow, CampRefundWindow } from './CampMoneyWindows';
+import { CAMP_MONEY_WORDS as MW } from '@/lib/club-camp-money-words';
+import { campPaidState } from '@/lib/club-camp-money';
 import css from './CampSignups.module.css';
 
 const day = (d: string) => formatShortWeekdayDate(d);
@@ -56,9 +60,10 @@ const L = W.list;
 const ACT_LABELS: Record<CampRowAct, string> = {
   approve: L.approve, offer: L.offerSpot, decline: L.menu.decline, move: L.menu.move, waitlist: L.menu.waitlist,
   send_link: L.menu.sendAgain, more_time: L.menu.moreTime, take_back: L.menu.takeBack,
+  received: MW.list.markReceived, refund: MW.list.refund, answer: MW.record.answer,
 };
 
-type Ask = { kind: Exclude<CampRowAct, 'move' | 'send_link' | 'offer'>; row: CampAdminRow } | { kind: 'bulk'; rows: CampAdminRow[] };
+type Ask = { kind: Exclude<CampRowAct, 'move' | 'send_link' | 'offer' | 'received' | 'refund' | 'answer'>; row: CampAdminRow } | { kind: 'bulk'; rows: CampAdminRow[] };
 
 export default function CampSignupsScreen() {
   const isPhone = useIsPhone();
@@ -80,6 +85,7 @@ export default function CampSignupsScreen() {
   const [moving, setMoving] = useState<CampAdminRow | null>(null);
   const [adding, setAdding] = useState(false);
   const [opened, setOpened] = useState<CampAdminRow | null>(null);
+  const [paying, setPaying] = useState<{ act: 'received' | 'refund' | 'answer'; row: CampAdminRow } | null>(null);
   const searchField = useToolbarSearch({ value: query, onChange: q => { setQuery(q); setSelected(new Set()); }, label: L.search });
 
   const camps = useMemo(() => data?.camps ?? [], [data]);
@@ -109,6 +115,21 @@ export default function CampSignupsScreen() {
   const counts = campViewCounts(matched);
   const rows = useMemo(() => sortCampRows(matched.filter(r => viewOfState(r.state) === view)), [matched, view]);
 
+  // A notice's link names its sign-up: it opens once, on the row that needs the club first, and leaves the address.
+  const signupParam = search.get('signup');
+  const linked = useRef<string | null>(null);
+  useEffect(() => {
+    if (!data || !signupParam || linked.current === signupParam) return;
+    linked.current = signupParam;
+    const own = data.rows.filter(r => r.signup.id === signupParam);
+    const row = own.find(r => r.money?.asks) ?? own.find(r => (r.money?.giveBackCents ?? 0) > 0) ?? own.find(r => CAMP_LIVE.includes(r.state)) ?? own[0];
+    const p = new URLSearchParams(search.toString());
+    p.delete('signup');
+    if (row) p.set('view', viewOfState(row.state));
+    router.replace(`${pathname}${p.toString() ? `?${p}` : ''}`, { scroll: false });
+    if (row) requestAnimationFrame(() => setOpened(row));
+  }, [data, signupParam, search, router, pathname]);
+
   const go = (patch: Partial<Record<'camp' | 'session' | 'view', string>>) => {
     const p = new URLSearchParams(search.toString());
     for (const [k, v] of Object.entries(patch)) { if (v) p.set(k, v); else p.delete(k); }
@@ -129,6 +150,7 @@ export default function CampSignupsScreen() {
   async function press(r: CampAdminRow, a: CampRowAct) {
     setRowError(null);
     if (a === 'move') { setMoving(r); return; }
+    if (a === 'received' || a === 'refund' || a === 'answer') { setPaying({ act: a, row: r }); return; }
     if (a === 'approve' || a === 'decline' || a === 'waitlist' || a === 'more_time' || a === 'take_back') { setAsk({ kind: a, row: r }); return; }
     setBusyId(r.id);
     const res = a === 'send_link' ? await sendCampLink(slug, r.eventId, r.signup.id) : await sendCampDecide(slug, r.eventId, r.id, a);
@@ -159,6 +181,14 @@ export default function CampSignupsScreen() {
   }
 
   // The free spots the club offers by hand (switch off): one callout a session, in the camp and session picked.
+  // Requests to answer and refunds to send, over the list in every view: they are the club's, whichever view is open.
+  const asking = new Set(scoped.filter(r => r.money?.asks).map(r => r.signup.id)), sending = new Map(scoped.flatMap(r => (r.money?.toSend ? [[r.signup.id, r.money.toSend] as const] : [])));
+  const firstOf = (test: (r: CampAdminRow) => boolean) => scoped.find(test);
+  const moneyCallouts = [
+    ...(asking.size ? [{ key: 'asks', head: MW.list.askHead(asking.size), body: MW.list.askBody, row: firstOf(r => !!r.money?.asks)! }] : []),
+    ...(sending.size ? [{ key: 'sends', head: MW.list.byHandHead([...sending.values()].reduce((a, b) => a + b, 0)), body: MW.list.byHandBody, row: firstOf(r => !!r.money?.toSend)! }] : []),
+  ];
+
   const freeSessions = camps.filter(c => !c.cancelled && (!campId || c.id === campId)).flatMap(c => c.sessions
     .filter(s => (!sessionId || s.id === sessionId) && sessionOffersByHand(s, c.autoAccept))
     .map(s => ({ camp: c, session: s, first: nextInLine(data.rows, s.id) })))
@@ -194,11 +224,30 @@ export default function CampSignupsScreen() {
       : r.endedBy === 'club' ? L.endedWords.lapsedByClub : L.endedWords.lapsed;
     return <>{what}{r.endedAt && <span className={repKit.cellSub}>{day(orgDayKey(r.endedAt))}</span>}</>;
   };
-  const fee = (r: CampAdminRow) => <>{campFeeWords(r.priceCents)}{r.earlyBird && <span className={repKit.cellSub}>{L.earlyBird}</span>}</>;
+  // The Fee column (C10, C21): the price, and once a child is accepted what is paid and what is owed. Late is a line, never a charge.
+  const feeLines = (r: CampAdminRow): { main: string; subs: string[] } => {
+    const m = r.money, ML = MW.list;
+    const early = r.earlyBird ? [L.earlyBird] : [];
+    if (!m) return { main: campFeeWords(r.priceCents), subs: early };
+    if (m.giveBackCents > 0 && r.state !== 'accepted') return { main: campFeeWords(r.priceCents), subs: [ML.giveBack(m.giveBackCents)] };
+    if (r.state !== 'accepted') return { main: campFeeWords(r.priceCents), subs: early };
+    const state = campPaidState(m);
+    const owed = m.lateSince ? ML.late(m.owedCents, m.lateSince) : ML.owed(m.owedCents);
+    return {
+      main: state === 'part' ? ML.paidOf(m.heldCents, m.priceCents) : campFeeWords(r.priceCents),
+      subs: [
+        ...early, ...(state === 'paid' ? [ML.paid] : state === 'clearing' ? [ML.clearing] : state === 'free' ? [] : [owed]),
+        ...(state === 'part' && m.clearingCents > 0 ? [ML.clearing] : []), ...(m.paying ? [ML.paying] : []), ...(m.giveBackCents > 0 ? [ML.giveBack(m.giveBackCents)] : []),
+      ],
+    };
+  };
+  const fee = (r: CampAdminRow) => { const f = feeLines(r); return <>{f.main}{f.subs.map(t => <span key={t} className={repKit.cellSub}>{t}</span>)}</>; };
+  const asksChip = (r: CampAdminRow) => r.money?.asks ? <RepChip tone="warn">{MW.list.asksOff}</RepChip> : null;
   const childCell = (r: CampAdminRow) => (
     <>
       <span className={repKit.nameCell}>
         <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog" onClick={() => setOpened(r)}>{name(r)}</button>
+        {asksChip(r)}
       </span>
       <span className={repKit.cellSub}>{childSub(r)}</span>
       {rowError?.id === r.id && <span className={rg.rowNote} role="status">{rowError.text}</span>}
@@ -247,6 +296,9 @@ export default function CampSignupsScreen() {
                 <>
                   <span className={repKit.cellSub}>{view === 'waitlist' && r.waitlistPosition ? `${r.waitlistPosition}. ${sessionName(r)}` : sessionName(r)}</span>
                   <span className={repKit.cellSub}>{view === 'ended' ? endedCell(r) : r.state === 'offered' ? stateCell(r) : r.signup.name}</span>
+                  {/* A phone has no Fee column: the money is its own line on a row that owes, is owed or asks. */}
+                  {r.money && (view === 'accepted' || r.money.giveBackCents > 0) && <span className={repKit.cellSub}>{[feeLines(r).main, ...feeLines(r).subs].join(', ')}</span>}
+                  {asksChip(r)}
                   {rowError?.id === r.id && <span className={rg.rowNote} role="status">{rowError.text}</span>}
                 </>
               )}
@@ -344,6 +396,16 @@ export default function CampSignupsScreen() {
         {searchField.row}
       </div>
 
+      {moneyCallouts.length > 0 && (
+        <div className={css.callouts}>
+          {moneyCallouts.map(c => (
+            <Callout key={c.key} tone="warn" role="status" action={<button type="button" className="btn btn-outline" onClick={() => setOpened(c.row)}>{MW.list.open}</button>}>
+              <b>{c.head}</b>
+              <span className={repKit.calloutSub}>{c.body}</span>
+            </Callout>
+          ))}
+        </div>
+      )}
       {freeSessions.length > 0 && (view === 'waitlist' || view === 'review') && (
         <div className={css.callouts}>
           {freeSessions.map(({ camp: c, session: s, first }) => (
@@ -371,7 +433,7 @@ export default function CampSignupsScreen() {
         const r = ask.row;
         const C = W.confirm;
         const s = sessionName(r);
-        const words = ask.kind === 'approve' ? { title: C.approveOne.title(r.child.firstName, s), body: C.approveOne.body, go: C.approveOne.go }
+        const words = ask.kind === 'approve' ? { title: C.approveOne.title(r.child.firstName, s), body: r.money ? C.approveOne.bodyPriced : C.approveOne.body, go: C.approveOne.go }
           : ask.kind === 'decline' ? { title: C.decline.title(r.child.firstName, s), body: C.decline.body, go: C.decline.go }
           : ask.kind === 'waitlist' ? { title: C.waitlist.title(r.child.firstName), body: C.waitlist.body(r.child.firstName, s), go: C.waitlist.go }
           : ask.kind === 'more_time' ? {
@@ -394,8 +456,14 @@ export default function CampSignupsScreen() {
       {opened && (
         <CampRecordWindow slug={slug} row={opened} sessionName={sessionName(opened)} onClose={() => setOpened(null)}
           acts={acts(opened)}
-          actLabel={actLabel} onAct={a => { const r = opened; setOpened(null); void press(r, a); }} />
+          actLabel={actLabel} onAct={a => { const r = opened; setOpened(null); void press(r, a); }}
+          onMoney={said => { setNotice(said); void reload(); }} />
       )}
+      {paying && (paying.act === 'received'
+        ? <CampReceiveWindow slug={slug} eventId={paying.row.eventId} signupId={paying.row.signup.id} name={paying.row.signup.name} onClose={() => setPaying(null)}
+          onDone={said => { setPaying(null); setNotice(said); void reload(); }} />
+        : <CampRefundWindow slug={slug} eventId={paying.row.eventId} signupId={paying.row.signup.id} name={paying.row.signup.name} row={paying.row.id} answer={paying.act === 'answer'}
+          onClose={() => setPaying(null)} onDone={said => { setPaying(null); setNotice(said); void reload(); }} />)}
       {notice && <NoticePill key={notice} message={notice} onDone={() => setNotice(null)} />}
     </div>
   );

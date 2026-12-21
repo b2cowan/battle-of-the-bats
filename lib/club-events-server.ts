@@ -19,7 +19,7 @@ import type { EventMove } from './club-event-move';
 import type { EventPriceKind, EventTaxClass } from './club-event-price';
 import { paidEventsOpen } from './paid-events-open';
 import { campsOpen } from './camps-open';
-import { NO_CAMP_SETTINGS, OFFER_DAYS_DEFAULT, campDays, isCampKind, sessionsForDatabase, sortSessions, type CampFacts, type CampSession, type CampSettings } from './club-event-camp';
+import { NO_CAMP_SETTINGS, OFFER_DAYS_DEFAULT, campDays, campIsPriced, isCampKind, sessionsForDatabase, sortSessions, type CampFacts, type CampSession, type CampSettings } from './club-event-camp';
 import { CAMP_WORDS as CW } from './club-event-camp-words';
 import { NO_LISTING, listingFactLines, listingWithin, type EventListing, type ListingOptions } from './club-event-listing';
 import { eventReaches, type TeamClubEvent, type TeamScheduleAudience } from './club-event-team-row';
@@ -45,22 +45,22 @@ type Row = {
   moved_from_starts_on: string | null;
   /** Stage 7 (mig 660): a camp or clinic's own settings. */
   born_from_year: number | null; born_to_year: number | null; overnight: boolean | null; early_bird_until: string | null;
-  deposit_cents: number | null; rest_due_on: string | null;
+  rest_due_on: string | null;
   /** Stage 7 Session 3 (mig 666): the camp's sign-up switch and offer length. */
   camp_auto_accept: boolean | null; camp_offer_days: number | null;
 };
-const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, who_signs_up, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, hold_manual, how_to_pay, teams_pay_by, moved_from_starts_on, born_from_year, born_to_year, overnight, early_bird_until, deposit_cents, rest_due_on, camp_auto_accept, camp_offer_days';
+const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, who_signs_up, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, hold_manual, how_to_pay, teams_pay_by, moved_from_starts_on, born_from_year, born_to_year, overnight, early_bird_until, rest_due_on, camp_auto_accept, camp_offer_days';
 
 /** A camp's settings as stored (mig 660); its sessions are read apart (`withCamps`). */
 const campSettingsOf = (r: Row): CampSettings => ({
   bornFrom: r.born_from_year ?? null, bornTo: r.born_to_year ?? null, overnight: r.overnight === true,
-  earlyBirdUntil: r.early_bird_until ?? null, depositCents: r.deposit_cents ?? null, restDueOn: r.rest_due_on ?? null,
+  earlyBirdUntil: r.early_bird_until ?? null, restDueOn: r.rest_due_on ?? null,
   autoAccept: r.camp_auto_accept === true, offerDays: r.camp_offer_days ?? OFFER_DAYS_DEFAULT,
 });
 
 type SessionRow = { id: string; event_id: string; name: string; day_mode: 'run' | 'dates'; days: string[]; start_time: string; end_time: string;
-  spots: number; price_cents: number | null; early_price_cents: number | null };
-const SESSION_COLUMNS = 'id, event_id, name, day_mode, days, start_time, end_time, spots, price_cents, early_price_cents';
+  spots: number; price_cents: number | null; early_price_cents: number | null; deposit_cents: number | null };
+const SESSION_COLUMNS = 'id, event_id, name, day_mode, days, start_time, end_time, spots, price_cents, early_price_cents, deposit_cents';
 
 /**
  * Stage 7 (mig 660): each camp or clinic among these events with its sessions (one read for all of them). Every other kind is
@@ -77,7 +77,7 @@ export async function withCamps(orgId: string, events: ClubEvent[]): Promise<Clu
     const s: CampSession = {
       id: r.id, name: r.name, mode: r.day_mode === 'dates' ? 'dates' : 'run', days: [...r.days].sort(),
       startTime: clockOf(r.start_time) ?? r.start_time, endTime: clockOf(r.end_time) ?? r.end_time, spots: r.spots,
-      priceCents: r.price_cents ?? null, earlyPriceCents: r.early_price_cents ?? null,
+      priceCents: r.price_cents ?? null, earlyPriceCents: r.early_price_cents ?? null, depositCents: r.deposit_cents ?? null,
     };
     (byEvent.get(r.event_id) ?? byEvent.set(r.event_id, []).get(r.event_id)!).push(s);
   }
@@ -125,10 +125,17 @@ async function headingOnFirstPrice(orgId: string, written: Row | null): Promise<
   if (error) console.error('[club-events] the Club events books heading was not made (the first Mark received or payment makes it):', error.message);
 }
 
+/** The same for a camp (Board Ready Stage 7 Session 4, C14; mig 668): "Camps and clinics" is made when a club first prices a session. */
+async function campHeadingOnFirstPrice(orgId: string, camp: CampFacts): Promise<void> {
+  if (!campsOpen() || !campIsPriced(camp.sessions)) return;
+  const { error } = await supabaseAdmin.rpc('club_camp_money_word', { p_org: orgId });
+  if (error) console.error('[club-events] the Camps and clinics books heading was not made (the first priced sign-up makes it):', error.message);
+}
+
 /** Stage 7 (mig 660): a camp's own settings as a save writes them; every other kind writes them empty (null / false). */
 const campColumns = (camp: CampFacts | null) => ({
   born_from_year: camp?.settings.bornFrom ?? null, born_to_year: camp?.settings.bornTo ?? null, overnight: camp?.settings.overnight ?? false,
-  early_bird_until: camp?.settings.earlyBirdUntil ?? null, deposit_cents: camp?.settings.depositCents ?? null, rest_due_on: camp?.settings.restDueOn ?? null,
+  early_bird_until: camp?.settings.earlyBirdUntil ?? null, rest_due_on: camp?.settings.restDueOn ?? null,
   camp_auto_accept: camp?.settings.autoAccept ?? false, camp_offer_days: camp?.settings.offerDays ?? OFFER_DAYS_DEFAULT,
 });
 
@@ -206,6 +213,8 @@ function signupRefusal(error: { code?: string; details?: string | null }): Event
   // Stage 7 (mig 660): an event with sign-ups or money stays a camp, or stays not one; a camp keeps a session.
   if (error.code === 'ES081') return { kind: CW.check.kindLocked };
   if (error.code === 'ES080') return { sessions: CW.check.needsASession };
+  // Session 4 (C14, mig 668): once anyone has paid, a camp keeps its GST/HST choice.
+  if (error.code === 'ES099') return { taxClass: CW.tax.locked };
   if (error.code === 'ES010') return { shownTo: W.check.peopleSignedUp(Number(error.details) || 0) };
   if (error.code === 'ES011') return { signupSpots: W.check.spotsBelow(Number(error.details) || 0) };
   // Part 5 (mig 625): Each team while families are coming; families on a Club staff event.
@@ -304,6 +313,7 @@ export async function addClubEvent(orgId: string, userId: string | null, draft: 
     }
     const out = made as { ok: boolean; code?: string; event?: Row };
     if (!out.ok || !out.event) return { ok: false, errors: { sessions: CW.check.sessionFix } };
+    await campHeadingOnFirstPrice(orgId, v.camp);
     const [camp] = await withCamps(orgId, [mapRow(out.event)]);
     return { ok: true, event: camp };
   }
@@ -377,6 +387,7 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
   }
   await headingOnFirstPrice(orgId, (data as Row | null) ?? null);
   if (!data) return { ok: false, notFound: true };
+  if (v.camp) await campHeadingOnFirstPrice(orgId, v.camp);
   // A camp's dates are the database's, set by its sessions AFTER the update's own row was read (mig 660 follows them): read it
   // again, so the answer carries the days the sessions gave it (a banquet made a camp says its first session's day at once).
   if (v.camp) {
@@ -406,17 +417,17 @@ export async function deleteClubEvent(orgId: string, id: string): Promise<boolea
  *  `venueId`: that one venue alone (the one just added). */
 export async function readEventVenues(orgId: string, venueId?: string): Promise<ClubVenueOption[]> {
   type VenueRow = {
-    id: string; name: string; address: string | null;
+    id: string; name: string; address: string | null; province: string | null;
     org_venue_facilities: { id: string; name: string; facility_type: FacilityType; display_order: number }[] | null;
   };
   const rows = await fetchAll<VenueRow>((a, b) => {
     const q = supabaseAdmin.from('org_venues')
-      .select('id, name, address, org_venue_facilities(id, name, facility_type, display_order)')
+      .select('id, name, address, province, org_venue_facilities(id, name, facility_type, display_order)')
       .eq('org_id', orgId).eq('is_active', true);
     return (venueId ? q.eq('id', venueId) : q).order('name').order('id').range(a, b);
   });
   return clubVenueOptions(rows.map(r => ({
-    id: r.id, name: r.name, address: r.address,
+    id: r.id, name: r.name, address: r.address, province: r.province,
     facilities: (r.org_venue_facilities ?? []).map(f => ({ id: f.id, name: f.name, facilityType: f.facility_type, displayOrder: f.display_order })),
   })));
 }

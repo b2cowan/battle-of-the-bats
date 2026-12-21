@@ -28,14 +28,17 @@ import { formatPartLocation, formatVenueLocation } from './venue-label';
 import { legalMasks, sectionsOf, type FieldSections } from './field-parts';
 import { bookingsEmailProblem, duplicateFacilityName, type VenueHold, type VenueUsage } from './venue-library';
 import { FACILITY_TYPES, type FacilityType } from './types';
+import { isProvinceCode } from './canadian-provinces';
 
 /** A typed value, trimmed, or null when blank or not a string. */
 export const libraryText = (v: unknown): string | null => (typeof v === 'string' ? v.trim() || null : null);
+/** A province's two letters, or null for anything else (mig 667: optional, never refused). */
+export const libraryProvince = (v: unknown): string | null => (isProvinceCode(v) ? v : null);
 /** A facility kind the library knows, or 'other'. */
 export const libraryFacilityKind = (v: unknown): FacilityType => (FACILITY_TYPES.includes(v as FacilityType) ? (v as FacilityType) : 'other');
 
 export type LibraryVenueDraft = {
-  name?: unknown; address?: unknown; notes?: unknown; bookingsEmail?: unknown;
+  name?: unknown; address?: unknown; province?: unknown; notes?: unknown; bookingsEmail?: unknown;
   facilities?: { name?: unknown; facilityType?: unknown; sections?: unknown }[] | unknown;
 };
 
@@ -72,7 +75,7 @@ export const isVenueNameTaken = (e: { code?: string; message?: string } | null |
  * is taken back. The caller has proved `orgId` is the signed-in person's club.
  */
 export async function addLibraryVenue(orgId: string, data: LibraryVenueDraft | null | undefined):
-  Promise<{ ok: true; id: string; name: string; address: string | null } | { ok: false; status: number; code: string; error: string }> {
+  Promise<{ ok: true; id: string; name: string; address: string | null; province: string | null } | { ok: false; status: number; code: string; error: string }> {
   const name = libraryText(data?.name);
   if (!name) return { ok: false, status: 400, code: 'name_required', error: 'Give the venue a name.' };
   const facilities = (Array.isArray(data?.facilities) ? data.facilities as { name?: unknown; facilityType?: unknown; sections?: unknown }[] : [])
@@ -86,8 +89,8 @@ export async function addLibraryVenue(orgId: string, data: LibraryVenueDraft | n
   const taken = await venueNameRefusal(orgId, name);
   if (taken) return { ok: false, status: 409, code: 'venue_name_taken', error: taken };
   const { data: venue, error } = await supabaseAdmin.from('org_venues').insert({
-    org_id: orgId, name, address: libraryText(data?.address), notes: libraryText(data?.notes), bookings_email: bookingsEmail, is_active: true,
-  }).select('id, name, address').single();
+    org_id: orgId, name, address: libraryText(data?.address), province: libraryProvince(data?.province), notes: libraryText(data?.notes), bookings_email: bookingsEmail, is_active: true,
+  }).select('id, name, address, province').single();
   if (isVenueNameTaken(error)) return { ok: false, status: 409, code: 'venue_name_taken', error: VENUE_NAME_WORDS.taken(name) };
   if (error) throw error;
   if (facilities.length) {
@@ -100,7 +103,7 @@ export async function addLibraryVenue(orgId: string, data: LibraryVenueDraft | n
       throw fErr;
     }
   }
-  return { ok: true, id: venue.id as string, name: venue.name as string, address: (venue.address as string | null) ?? null };
+  return { ok: true, id: venue.id as string, name: venue.name as string, address: (venue.address as string | null) ?? null, province: (venue.province as string | null) ?? null };
 }
 
 /** A season or tournament that has finished no longer books "this season". */

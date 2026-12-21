@@ -57,3 +57,14 @@
   .facts { grid-template-columns: minmax(0, 1fr); }
   .facts dt { margin-top: 0.35rem; }
 }
+
+/* A sign-up's money (Session 4): a payment or a refund a row, its figure in one column, its one press at the end. */
+.moneyRows { margin: 0.25rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+.moneyRows li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; gap: 0 0.75rem; }
+.moneyWhat { display: block; }
+.moneyFigure { font-variant-numeric: tabular-nums; }
+.spaced { margin-top: 1rem; }
+.amountBox { max-width: 12rem; margin-top: 0.5rem; }
+/* A money window's choices: even rows at a computer, the 44px target kept on a phone. */
+@media (min-width: 769px) { .choices .tick { min-height: 0; } .choices { gap: 0.6rem; } }
+.notice { margin-top: 1rem; }

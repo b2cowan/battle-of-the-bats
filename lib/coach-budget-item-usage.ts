@@ -144,6 +144,10 @@ export const BUDGET_ITEM_REFERENCES: readonly BudgetItemReference[] = [
   /* Part 4 Session 3 (mig 581): the same heading's Payment processing word, which the card fee, Stripe's extras and a refund's
      cost file under — counted, kept and re-pointed on a merge the same way. */
   { table: 'club_event_money_words', column: 'processing_item_id', categoryColumn: 'category_id', label: 'club event payment processing settings' },
+  /* Board Ready Stage 7 Session 4 (mig 668): the club's "Camps and clinics" heading and its two words, the same durable setting with
+     the same NO ACTION keys: a camp's money files under them, so a word in use can't be deleted. */
+  { table: 'club_camp_money_words', column: 'fees_item_id', categoryColumn: 'category_id', label: 'camp and clinic settings' },
+  { table: 'club_camp_money_words', column: 'processing_item_id', categoryColumn: 'category_id', label: 'camp and clinic payment processing settings' },
   /* Board Ready Stage 5 Part 5, Session 3 part 2b (mig 633): a club event bill a team owes, filed by the team's money people
      under one of the team's words, the way an allocation split is. Every coach figure reads the word from HERE.
      ⚠ The received mark copies the word onto the team book's transfer line (ask 70). That copy is not re-pointed by a fold

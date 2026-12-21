@@ -64,7 +64,7 @@ export function bookLedgerHref(accountingBase: string, ledgerId: string, kind: s
 
 export type LineType =
   | 'expense' | 'income' | 'team_allocations' | 'team_support' | 'transfer' | 'house_league_fees' | 'tournament_fees'
-  | 'event_tickets' | 'sponsorships';
+  | 'event_tickets' | 'camp_fees' | 'sponsorships';
 
 /** A line's status on the book. Void is off the book until a Status filter asks for it. */
 export type LineStatus = 'posted' | 'pending' | 'void';
@@ -78,11 +78,13 @@ export const LINE_TYPE_WORD: Record<LineType, string> = {
   house_league_fees: 'House league fees',
   tournament_fees: 'Tournament fees',
   event_tickets: 'Event tickets',
+  // Board Ready Stage 7 Session 4 (mig 668): a camp or clinic's money, under its own heading "Camps and clinics" in the books.
+  camp_fees: 'Camp and clinic fees',
   sponsorships: 'Sponsorships',
 };
 
 /** The program types, offered by the Ledger's Type filter only when the dates on screen hold one of their lines. */
-export const PROGRAM_LINE_TYPES: readonly LineType[] = ['house_league_fees', 'tournament_fees', 'event_tickets', 'sponsorships'];
+export const PROGRAM_LINE_TYPES: readonly LineType[] = ['house_league_fees', 'tournament_fees', 'event_tickets', 'camp_fees', 'sponsorships'];
 
 /** Where a line came from (`accounting_entries.source_module`). The loop's two from mig 315 on. */
 export const SOURCE_MODULE = {
@@ -94,6 +96,8 @@ export const SOURCE_MODULE = {
   sponsorshipDeal: 'sponsorship_deal',
   /** Board Ready Stage 5 Part 4 (mig 578): a paid event sign-up marked received, under Club events. */
   clubEvent: 'club_event',
+  /** Board Ready Stage 7 Session 4 (mig 668): a camp sign-up's payment, refund part or taken-back lines (source id = the camp's money record). */
+  clubCamp: 'club_camp',
   /** Board Ready Stage 5 Part 5 (mig 629): a team's bill for event tickets confirmed received — the ONE line in the team's book. */
   clubEventTeamBill: 'club_event_team_bill',
   /** A tournament's or a house-league season's online money out (processing, refunds, Stripe's extras; migs 358, 374, 382). */
@@ -130,6 +134,7 @@ export const isTransfer = (l: Pick<LineFacts, 'entryType'>) => l.entryType === '
  *   · `league_registration` → House league fees; `tournament_fee_receipt` and `tournament_hand_refund` (mig 647) → Tournament fees;
  *   · `club_event` → Event tickets (on the club's book; a team bill's one line in a TEAM's book, `club_event_team_bill`, is
  *     the team's own money and stays Income or Expenses);
+ *   · `club_camp` → Camp and clinic fees (the fees, the passed-on fee, a refund, a reversal and the camp's GST/HST line);
  *   · `sponsorship_deal` → Sponsorships;
  *   · `online_payment` carries no program of its own (category NULL but for a tournament refund's marker): the BOOK it sits on
  *     says it — a tournament's book → Tournament fees, a house-league season's → House league fees. That is a fact of the
@@ -143,6 +148,7 @@ export function lineType(l: LineFacts, bookKind?: string | null): LineType {
   if (l.sourceModule === SOURCE_MODULE.leagueFee) return 'house_league_fees';
   if (l.sourceModule === SOURCE_MODULE.tournamentFee || l.sourceModule === SOURCE_MODULE.tournamentHandRefund) return 'tournament_fees';
   if (l.sourceModule === SOURCE_MODULE.clubEvent) return 'event_tickets';
+  if (l.sourceModule === SOURCE_MODULE.clubCamp) return 'camp_fees';
   if (l.sourceModule === SOURCE_MODULE.sponsorshipDeal) return 'sponsorships';
   if (l.sourceModule === SOURCE_MODULE.onlinePayment) {
     if (bookKind === 'tournament') return 'tournament_fees';
@@ -246,7 +252,7 @@ export function fileLine(l: FilingFacts, allocationOf?: () => { id: string; desc
     return {
       categoryId: l.budgetCategoryId, categoryName: l.budgetCategoryName ?? NOT_FILED_WORD,
       itemId: l.budgetItemId, itemName: l.budgetItemName,
-      byItsSource: l.sourceModule === SOURCE_MODULE.sponsorshipDeal || l.sourceModule === SOURCE_MODULE.clubEvent,
+      byItsSource: l.sourceModule === SOURCE_MODULE.sponsorshipDeal || l.sourceModule === SOURCE_MODULE.clubEvent || l.sourceModule === SOURCE_MODULE.clubCamp,
     };
   }
   return NOT_FILED_FILING;

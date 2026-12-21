@@ -192,13 +192,16 @@ describe('B1 — an event payment reads back the refunds made in Stripe before i
   });
   it('reads them oldest first, as the sponsor\'s, so each is booked against what was left before it', () => {
     assert.match(functionBody(LANDING, 'reconcileDashboardRefunds'),
-      /data\?\.flow === 'sponsorship' \|\| data\?\.flow === 'event' \? \[\.\.\.refunds\]\.sort\(\(a, b\) => a\.created - b\.created\)/);
+      /data\?\.flow === 'sponsorship' \|\| data\?\.flow === 'event' \|\| data\?\.flow === 'camp' \? \[\.\.\.refunds\]\.sort\(\(a, b\) => a\.created - b\.created\)/);
   });
   it('the unmatched notice it raised is done once the event payment carries the refund', () => {
     const resolver = readCode('lib/needs-attention.ts');
     const at = resolver.indexOf('const cardRefundUnmatched');
     const own = resolver.slice(at, resolver.indexOf('\n};', at));
-    assert.match(own, /rowsIn<[^>]*>\('club_event_refunds', 'stripe_refund_id, status', 'stripe_refund_id', ids\)/);
+    // Asked by `stripe_refund_id` through the resolver's one `ask` (camps Session 4 put the five reads in one Promise.all).
+    assert.match(own, /const ask = <T,>\(table: string, cols: string\) => \(ids\.length \? rowsIn<T>\(table, cols, 'stripe_refund_id', ids\)/);
+    assert.match(own, /ask<IdState>\('club_event_refunds', 'stripe_refund_id, status'\)/);
+    assert.match(own, /const onEvent = new Set\(eventRows\.filter\(f => f\.status !== 'void'\)/);
     assert.match(own, /onDeal\.has\(id\) \|\| onEvent\.has\(id\)/);
   });
 });
@@ -259,7 +262,7 @@ describe('C4 (L3) — a completed page we opened, with no record, is reported to
     assert.equal(paidPageWithNoRecord({ id: 'cs_1', metadata: null }, 'acct_1'), null);
     assert.equal(paidPageWithNoRecord({ id: 'cs_1', metadata: { online_payment_id: 'order-42' } }, 'acct_1'), null, 'not our id');
     const flows: [Record<string, string>, string][] = [
-      [{ team_id: 't' }, 'tournament_team'], [{ signup_key: 'k' }, 'league_signup'], [{ sponsor_deal_id: 'd' }, 'sponsorship'], [{ flow: 'event' }, 'event'], [{}, 'unknown'],
+      [{ team_id: 't' }, 'tournament_team'], [{ signup_key: 'k' }, 'league_signup'], [{ sponsor_deal_id: 'd' }, 'sponsorship'], [{ flow: 'event' }, 'event'], [{ flow: 'camp' }, 'camp'], [{}, 'unknown'],
       // The metadata lives on the club's own account: a flow it typed is never copied as text (review 2026-12-16).
       [{ flow: 'Pat Smith, 555-0100' }, 'unknown'],
     ];

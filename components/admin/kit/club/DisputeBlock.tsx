@@ -141,16 +141,17 @@ export default function DisputeBlock({ d, orgSlug, team, isPhone = false, paidAg
   }
   if (outcome === 'lost') {
     // An event sign-up owes no balance: it wears the event's own taken-back pill, and its line names the sign-up's reference.
+    // A camp sign-up reads the same way (Board Ready Stage 7 Session 4).
     const saysLoss = disputeSaysLoss(d);
     return (
       <section className={css.block} aria-label={D.headingLost}>
         <h4 className={css.head}>
           <span>{D.headingLost}</span>
-          {saysLoss && !(d.book === 'event' && paidAgain) && <RepChip tone="warn">{d.book === 'event' ? EVENT_REFUND_WORDS.club.pills.takenBack('card') : D.pillOwingAgain}</RepChip>}
+          {saysLoss && !((d.book === 'event' || d.book === 'camp') && paidAgain) && <RepChip tone="warn">{d.book === 'event' || d.book === 'camp' ? EVENT_REFUND_WORDS.club.pills.takenBack('card') : D.pillOwingAgain}</RepChip>}
         </h4>
         {saysLoss && (
           <p className={css.line}>
-            {d.book === 'event'
+            {d.book === 'event' || d.book === 'camp'
               ? D.lostLineEvent(day(d.lostBookedAt), money(d.amount), d.signupRef ?? '', paidAgain)
               : D.lostLine(day(d.lostBookedAt), String(d.receiptNo ?? ''), d.book, d.owesAgain)}
           </p>

@@ -25,7 +25,7 @@ type Row = {
   won_back: { refused?: Array<{ registrationId: string }> } | null;
 };
 type Pay = {
-  id: string; flow: 'tournament_team' | 'league_signup' | 'event'; team_id: string | null; tournament_id: string | null; season_id: string | null;
+  id: string; flow: 'tournament_team' | 'league_signup' | 'event' | 'camp'; team_id: string | null; tournament_id: string | null; season_id: string | null;
   receipt_no: number | null; total_amount: number; paid_on: string | null; card_last4: string | null; payer_email: string | null;
   receipt_emailed_at: string | null; livemode: boolean; scope: 'deposit' | 'balance' | 'full' | null; status: string;
   /** The refund words this payer was shown, kept with the payment (mig 580); null on one that kept none. */
@@ -73,6 +73,51 @@ async function readEventPays(orgId: string, onlinePaymentIds: readonly string[])
     refunds,
   };
 }
+/**
+ * Board Ready Stage 7 Session 4: a camp's payment, the facts its dispute names. One sign-up may have several camp payments (a
+ * deposit, then the rest), so this is the PAYMENT's own online payment that is looked up, and the record's kept words and
+ * contact are joined on. It names the camp, the contact and the sign-up reference, never a child (the lines carry them; this
+ * read does not touch them). A camp's refunds are parts (club_camp_refund_parts), never `online_payment_refunds`.
+ */
+type CampPay = {
+  id: string; online_payment_id: string; copy_emailed_at: string | null;
+  record: {
+    ref: string; camp_name: string; camp_starts_on: string | null; contact_name: string | null; contact_email: string | null;
+    refund_policy: string | null; refund_fixed_line: string | null;
+    /** The sign-up's own day: the record is written with it, so its day is the day signed up. */
+    created_at: string;
+  };
+};
+type CampRefund = { payment_id: string; amount_cents: number; refunded_on: string | null; created_at: string; online_payment_id: string | null };
+async function readCampPays(orgId: string, onlinePaymentIds: readonly string[]): Promise<{ byPay: Map<string, CampPay>; refunds: Map<string, CampRefund[]> }> {
+  const empty = { byPay: new Map<string, CampPay>(), refunds: new Map<string, CampRefund[]>() };
+  if (!onlinePaymentIds.length) return empty;
+  const { data, error } = await supabaseAdmin.from('club_camp_payments')
+    .select('id, online_payment_id, copy_emailed_at, record_id')
+    .eq('org_id', orgId).in('online_payment_id', [...onlinePaymentIds]);
+  if (error) throw error;
+  const pays = (data ?? []) as Array<{ id: string; online_payment_id: string; copy_emailed_at: string | null; record_id: string }>;
+  if (!pays.length) return empty;
+  const [{ data: recData, error: recErr }, { data: refundData, error: rErr }] = await Promise.all([
+    supabaseAdmin.from('club_camp_records')
+      .select('id, ref, camp_name, camp_starts_on, contact_name, contact_email, refund_policy, refund_fixed_line, created_at')
+      .eq('org_id', orgId).in('id', [...new Set(pays.map(p => p.record_id))]),
+    supabaseAdmin.from('club_camp_refund_parts')
+      .select('payment_id, amount_cents, refunded_on, created_at, online_payment_id')
+      .eq('org_id', orgId).in('payment_id', pays.map(p => p.id)).eq('status', 'succeeded').order('created_at'),
+  ]);
+  if (recErr) throw recErr;
+  if (rErr) throw rErr;
+  const records = new Map(((recData ?? []) as Array<CampPay['record'] & { id: string }>).map(r => [r.id, r]));
+  const refunds = new Map<string, CampRefund[]>();
+  for (const r of (refundData ?? []) as CampRefund[]) refunds.set(r.payment_id, [...(refunds.get(r.payment_id) ?? []), r]);
+  const byPay = new Map<string, CampPay>();
+  for (const p of pays) {
+    const record = records.get(p.record_id);
+    if (record) byPay.set(p.online_payment_id, { id: p.id, online_payment_id: p.online_payment_id, copy_emailed_at: p.copy_emailed_at, record });
+  }
+  return { byPay, refunds };
+}
 const name = (first: string | null | undefined, last: string | null | undefined) => [first, last].filter(Boolean).join(' ').trim();
 
 export async function readDisputes(p: {
@@ -112,13 +157,15 @@ export async function readDisputes(p: {
   const regIds = [...new Set([...regIdsOf.values()].flat())];
   const teamIds = [...new Set([...pays.values()].map(o => o.team_id).filter((x): x is string => !!x))];
   const eventPayIds = [...pays.values()].filter(o => o.flow === 'event').map(o => o.id);
-  const [{ data: regData }, { data: teamData }, events] = await Promise.all([
+  const campPayIds = [...pays.values()].filter(o => o.flow === 'camp').map(o => o.id);
+  const [{ data: regData }, { data: teamData }, events, camps] = await Promise.all([
     regIds.length
       ? supabaseAdmin.from('league_registrations')
         .select('id, player_first_name, player_last_name, guardian_first_name, guardian_last_name, registered_at, division_id, season_id').in('id', regIds)
       : Promise.resolve({ data: [] }),
     teamIds.length ? supabaseAdmin.from('teams').select('id, name, coach, registered_at, tournaments(name)').in('id', teamIds) : Promise.resolve({ data: [] }),
     readEventPays(p.orgId, eventPayIds),
+    readCampPays(p.orgId, campPayIds),
   ]);
   const regs = new Map(((regData ?? []) as Reg[]).map(r => [r.id, r]));
   const divIds = [...new Set([...regs.values()].map(r => r.division_id).filter((x): x is string => !!x))];
@@ -188,6 +235,38 @@ export async function readDisputes(p: {
       const last = refunds[refunds.length - 1];
       refundedOnDay = op.status === 'refunded' && last ? last.refunded_on ?? last.created_at : null;
       signupRef = ref;
+    } else if (op.flow === 'camp') {
+      // Board Ready Stage 7 Session 4: the camp's own record, event-shaped (the sign-up's reference, the words it kept, the
+      // contact as who signed up) but naming the camp and never a child (/legal B3 MUST 2 carries over).
+      const cp = camps.byPay.get(op.id);
+      if (!cp) continue;
+      const rec = cp.record;
+      const contactName = rec.contact_name?.trim() || null;
+      const contactEmail = rec.contact_email?.trim() || null;
+      // ⚖ The words this sign-up kept (mig 668), never today's.
+      const policy = rec.refund_policy?.trim() || null;
+      const fixed = rec.refund_fixed_line?.trim() || null;
+      const refunds = camps.refunds.get(cp.id) ?? [];
+      facts = [
+        contactName ? D.factSignup(day(rec.created_at)!, contactName) : null,
+        policy && fixed ? D.factPolicyEvent : policy || fixed ? D.factPolicy : null,
+        cp.copy_emailed_at && contactEmail ? D.factCopy(contactEmail, day(cp.copy_emailed_at)!) : null,
+        refunds.length ? D.factRefunds(refunds.length) : null,
+      ].filter((x): x is string => !!x);
+      wordsKept = !!(policy || fixed);
+      text = () => eventDisputeFactsText({
+        test: !op.livemode, ref: rec.ref, amount, paidDay: day(op.paid_on, true) ?? '', cardLast4: op.card_last4, inquiry: isInquiry(view.status),
+        signedUpDay: day(rec.created_at, true), contactName, contactEmail,
+        eventName: rec.camp_name, eventDay: day(rec.camp_starts_on, true), people: '', club,
+        refundPolicy: policy, refundFixedLine: fixed, copyEmailedDay: day(cp.copy_emailed_at, true),
+        // A part the club sent itself (no online payment under it) is "by hand"; one that went back through Stripe is not.
+        refunds: refunds.map(r => ({ amount: money(r.amount_cents / 100), day: day(r.refunded_on ?? r.created_at, true)!, byHand: !r.online_payment_id })),
+        clubEmail: contact,
+      });
+      // A camp's refunds are its own parts. The payment reads refunded once they reach the charge (the newest part's day).
+      const last = refunds[refunds.length - 1];
+      refundedOnDay = op.status === 'refunded' && last ? last.refunded_on ?? last.created_at : null;
+      signupRef = rec.ref;
     } else {
       // ⚖ The words THIS payment kept, never today's policy and never backfilled (/legal M3, ruled 2026-11-30).
       const policy = op.refund_policy?.trim() || null;
@@ -251,7 +330,7 @@ export async function readDisputes(p: {
       children,
       paidAgain: firstNames((row.won_back?.refused ?? []).map(r => r.registrationId)),
       owesAgain,
-      book: op.flow === 'tournament_team' ? 'tournament' : op.flow === 'event' ? 'event' : 'season',
+      book: op.flow === 'tournament_team' ? 'tournament' : op.flow === 'event' ? 'event' : op.flow === 'camp' ? 'camp' : 'season',
       ...(signupRef ? { signupRef } : {}),
     });
   }
@@ -311,6 +390,36 @@ export async function readSignupDisputes(p: {
   for (const r of recs) {
     const d = byPay.get(r.online_payment_id);
     if (d) out[r.signup_id] = d;
+  }
+  return out;
+}
+
+/**
+ * Camps (Board Ready Stage 7 Session 4): one camp's disputes by sign-up, for the camp's sign-ups. A sign-up may have several card
+ * payments (a deposit, then the rest), so the open dispute wins, else the newest; the camp's own id narrows the club's few disputes.
+ */
+export async function readCampSignupDisputes(p: {
+  orgId: string; eventId: string; viewer: { userId: string; canCopy: boolean };
+}): Promise<Record<string, DisputeRecord>> {
+  const payIds = await orgDisputedPayIds(p.orgId);
+  if (!payIds.length) return {};
+  const { data: recData, error: recErr } = await supabaseAdmin.from('club_camp_records').select('id, signup_id')
+    .eq('org_id', p.orgId).eq('event_id', p.eventId).not('signup_id', 'is', null);
+  if (recErr) throw recErr;
+  const signupOf = new Map(((recData ?? []) as Array<{ id: string; signup_id: string }>).map(r => [r.id, r.signup_id]));
+  if (!signupOf.size) return {};
+  const { data, error } = await supabaseAdmin.from('club_camp_payments').select('record_id, online_payment_id')
+    .eq('org_id', p.orgId).in('record_id', [...signupOf.keys()]).in('online_payment_id', payIds);
+  if (error) throw error;
+  const recs = ((data ?? []) as Array<{ record_id: string; online_payment_id: string }>);
+  const byPay = await readDisputes({ orgId: p.orgId, onlinePaymentIds: recs.map(r => r.online_payment_id), viewer: p.viewer });
+  const out: Record<string, DisputeRecord> = {};
+  for (const r of recs) {
+    const d = byPay.get(r.online_payment_id);
+    const signupId = signupOf.get(r.record_id);
+    if (!d || !signupId) continue;
+    const had = out[signupId];
+    if (!had || (!isDisputeOpen(had.status) && isDisputeOpen(d.status)) || (isDisputeOpen(had.status) === isDisputeOpen(d.status) && d.openedAt > had.openedAt)) out[signupId] = d;
   }
   return out;
 }

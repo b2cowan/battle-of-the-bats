@@ -24,7 +24,13 @@ import { landCheckoutSession } from '@/lib/online-payment-landing';
 import { retrieveCheckout } from '@/lib/stripe-connect';
 import { sameSignupLink, signupOfLink } from '@/lib/club-event-signup-link';
 import YourCampSignup from '@/components/public/YourCampSignup';
-import { CAMP_SIGNUP_WORDS as CS } from '@/lib/club-camp-signup';
+import { CAMP_SIGNUP_WORDS as CS, type MyCampSignup } from '@/lib/club-camp-signup';
+import { openCampSignup } from '@/lib/club-camp-signup-server';
+import { campOfPayment } from '@/lib/club-camp-money-server';
+import { readCampFamilyMoney } from '@/lib/club-camp-money-view-server';
+import { readCampReceiptsPage } from '@/lib/club-camp-receipt-server';
+import { CAMP_MONEY_WORDS as CM } from '@/lib/club-camp-money-words';
+import CampReceiptsPageView from '@/components/public/CampReceiptsPageView';
 
 type EventReturn =
   | { kind: 'mine'; signupId: string; email: string; copySent: boolean }
@@ -76,6 +82,22 @@ async function readEventReturn(sp: Record<string, string | string[] | undefined>
   return m?.contact_email && m.signup_id ? { kind: 'mine', signupId: m.signup_id as string, email: m.contact_email as string, copySent: !!m.copy_emailed_at } : null;
 }
 
+/**
+ * A camp's `?paid={session}` (Stage 7 Session 4): only a payment made from THIS sign-up is landed (the webhook's own idempotent
+ * landing) and said; a session id from anywhere else reads nothing. The record's state after it decides the line.
+ */
+async function readCampReturn(sp: Record<string, string | string[] | undefined>, mine: MyCampSignup): Promise<{ line: string } | null> {
+  const session = typeof sp.paid === 'string' && /^cs_[A-Za-z0-9_]{6,200}$/.test(sp.paid) ? sp.paid : null;
+  if (!session) return null;
+  const { data: op } = await supabaseAdmin.from('online_payments').select('id, stripe_account_id, flow').eq('stripe_checkout_session_id', session).maybeSingle();
+  if (!op || op.flow !== 'camp' || (await campOfPayment(op.id as string))?.signupId !== mine.id) return null;
+  await landCheckoutSession(op.stripe_account_id as string, session).catch(e =>
+    console.error('[your-sign-up] the return could not land the camp payment (the webhook will):', e instanceof Error ? e.message : String(e)));
+  const { data: pay } = await supabaseAdmin.from('club_camp_payments').select('state, amount_cents, fee_cents, fee_payer').eq('online_payment_id', op.id as string).maybeSingle();
+  if (pay?.state === 'paid') return { line: CM.back.paid((pay.amount_cents as number) + (pay.fee_payer === 'family' ? pay.fee_cents as number : 0)) };
+  return pay?.state === 'clearing' ? { line: CM.back.bank } : pay?.state === 'open' ? { line: CM.back.confirming } : null;
+}
+
 export const dynamic = 'force-dynamic';
 
 type Params = { params: Promise<{ orgSlug: string; eventSlug: string; token: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -100,7 +122,11 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
   // Board Ready Stage 7 Session 3 (C16): a camp's sign-up opens by its own link, behind the camps hold.
   const camp = await readCampSignupMine(orgSlug, eventSlug, token);
   if (camp) {
+    const apiUrl = `/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/your-sign-up/${encodeURIComponent(token)}`;
     if (!camp.mine.ok) {
+      // Session 4 (C13): the receipts link "Email me my link" sends once the sign-up's own link has stopped.
+      const kept = await readCampReceiptsPage(camp.org.id, camp.event.id, token);
+      if (kept) return <PublicPage frame="club" width="form"><CampReceiptsPageView page={kept} receiptUrl={`${apiUrl}/receipt`} /></PublicPage>;
       return (
         <PublicPage frame="club" width="form">
           <div className={kit.nameBlock}>
@@ -111,12 +137,17 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
       );
     }
     const href = await orgLinks(orgSlug);
+    // Session 4: a payment that just finished is recorded first, so the sign-up is read as it stands after it (an offer it kept).
+    const back = await readCampReturn(sp, camp.mine.signup);
+    const again = back ? await openCampSignup(token, { orgId: camp.org.id, event: camp.event }) : camp.mine;
+    const mine = again.ok ? again.signup : camp.mine.signup;
+    const money = await readCampFamilyMoney(camp.org, camp.event, mine);
     return (
       <PublicPage frame="club" width="form">
-        <YourCampSignup clubName={camp.org.name} campName={camp.event.name} mine={camp.mine.signup}
+        <YourCampSignup clubName={camp.org.name} campName={camp.event.name} mine={mine} money={money} back={back ?? (sp.left === '1' ? 'left' : null)}
           campHref={href(eventPagePath(eventSlug))}
           signUpHref={camp.box.kind === 'open' ? href(`${eventPagePath(eventSlug)}/sign-up`) : null}
-          apiUrl={`/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/your-sign-up/${encodeURIComponent(token)}`} />
+          apiUrl={apiUrl} />
       </PublicPage>
     );
   }

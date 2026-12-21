@@ -78,3 +78,13 @@
   .sessionState { grid-template-columns: minmax(0, 1fr); }
   .stateWords { text-align: left; }
 }
+
+/* Session 4: To pay now, a child's money, the policy a family read. */
+.payCard { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.payTitle { margin: 0; font: 700 1.0625rem/1.3 var(--club-text-face); color: var(--club-text); }
+.howToPay { display: flex; flex-direction: column; gap: 4px; }
+.howToPay .askTitle { margin: 0; }
+.childMoney { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--club-line); }
+.childMoney .askTitle { margin: 0; }
+.factRow { display: contents; }
+.policy { margin: 12px 0; }

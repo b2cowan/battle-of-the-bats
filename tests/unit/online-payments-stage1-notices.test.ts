@@ -90,7 +90,7 @@ describe('the event alerts (N1’s table)', () => {
     assert.match(fn, /userIds: group\.filter\(id => !answerer\.ids\.includes\(id\)\), eventType: 'card_disputed'[\s\S]*?words\(answerer\.name \?\? 'The owner'\)/);
     assert.match(fn, /if \(!d\.opened_emailed_at\) await sendDisputeOpenedEmail\(org, op, d\);/);
     assert.match(fn, /userIds: \[\.\.\.new Set\(\[\.\.\.answerer\.ids, \.\.\.group\]\)\], eventType: 'card_dispute_lost'/);
-    assert.match(between(LANDING, 'async function sendDisputeOpenedEmail', 'export async function sendDisputeReminders'), /const ev = op\.flow === 'event' \? await eventDisputeFacts\(org, op\) : null;/);
+    assert.match(between(LANDING, 'async function sendDisputeOpenedEmail', 'export async function sendDisputeReminders'), /const ev = op\.flow === 'event' \|\| op\.flow === 'camp' \? await eventDisputeFacts\(org, op\) : null;/);
   });
 
   it('the event dispute emails name the event and the reference, never anyone coming or a receipt', () => {

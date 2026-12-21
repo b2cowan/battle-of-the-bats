@@ -14,6 +14,8 @@ import { retryEventCopies } from '@/lib/club-event-card-server';
 import { settleOverdueDebits } from '@/lib/bank-debit-overdue';
 import { sweepClubRefunds } from '@/lib/club-event-refund-server';
 import { remindMovedRequests } from '@/lib/club-event-move-server';
+import { retryCampPaidEmails } from '@/lib/club-camp-money-server';
+import { runCampRefundSweep } from '@/lib/club-camp-refund-server';
 import { remindMovedTeamRequests } from '@/lib/club-event-team-list-server';
 
 /**
@@ -114,6 +116,10 @@ export const POST = withObservability(async (req: Request) => {
   // Board Ready Stage 5 Part 5 Session 3 part 4 (mig 641): a team's take-off request on a list the club moved after it was sent,
   // still open 7 days after the move, puts ONE reminder in Needs attention for the people who can answer that team.
   await run('event_team_take_off_reminders', () => remindMovedTeamRequests(now));
+  // Board Ready Stage 7 Session 4: a camp payment's email that didn't send, and every camp refund a press, a webhook or a landing
+  // left unasked, unfinished or untold (a cancelled session's refunds too).
+  await run('camp_payment_emails', () => retryCampPaidEmails(now));
+  await run('camp_refunds', () => runCampRefundSweep(now));
   // Stripe-owned pricing Stage 3: Stripe's own fee on a payment it wasn't ready for at the landing (and a dispute fee whose
   // event came before the landing), and Stripe's stand-alone fees (a failed debit's $5, an answered dispute's $15) matched
   // to their payment and booked (owner ruling (d), 2026-11-18). LAST (hardening, owner 2026-11-18): they read Stripe per

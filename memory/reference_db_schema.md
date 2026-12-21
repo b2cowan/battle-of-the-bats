@@ -36,7 +36,7 @@ id (uuid), org_venue_id (uuid) → org_venues.id NOT NULL, org_id (uuid) → org
 - Indexes: org_venue_facilities_org_id_idx, org_venue_facilities_org_venue_id_idx
 
 ### org_venues
-id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, address, notes, is_active (boolean), created_at, updated_at, bookings_email
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, address, notes, is_active (boolean), created_at, updated_at, bookings_email, province
 - Indexes: org_venues_name_once, org_venues_org_id_idx
 
 ### pool_slots
@@ -855,16 +855,56 @@ id (uuid), child_a_id (uuid) → org_children.id NOT NULL, child_b_id (uuid) →
 - Indexes: child_match_rejections_child_b_idx, child_match_rejections_pair_uniq
 
 ### club_camp_child_sessions
-id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, session_id (uuid) → club_event_sessions.id NOT NULL, signup_id (uuid) → club_camp_signups.id NOT NULL, child_id (uuid) → club_camp_children.id NOT NULL, state NOT NULL, waitlist_position (integer), waitlist_since, offered_at, offer_until, offer_emailed_at, lapse_emailed_at, price_cents (integer), early_bird (boolean), signed_up_on NOT NULL, decided_at, decided_by (uuid), ended_at, ended_by, created_at, updated_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, session_id (uuid) → club_event_sessions.id NOT NULL, signup_id (uuid) → club_camp_signups.id NOT NULL, child_id (uuid) → club_camp_children.id NOT NULL, state NOT NULL, waitlist_position (integer), waitlist_since, offered_at, offer_until, offer_emailed_at, lapse_emailed_at, price_cents (integer), early_bird (boolean), signed_up_on NOT NULL, decided_at, decided_by (uuid), ended_at, ended_by, created_at, updated_at, deposit_cents (integer)
 - Indexes: club_camp_child_sessions_decided_by_idx, club_camp_child_sessions_event_idx, club_camp_child_sessions_offer_idx, club_camp_child_sessions_once, club_camp_child_sessions_org_idx, club_camp_child_sessions_session_idx, club_camp_child_sessions_signup_idx
 
 ### club_camp_children
 id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, signup_id (uuid) → club_camp_signups.id NOT NULL, first_name NOT NULL, last_name NOT NULL, birth_year NOT NULL, position (integer) NOT NULL, added_by_club (boolean), answers_cleared_at, created_at, updated_at
 - Indexes: club_camp_children_event_idx, club_camp_children_org_idx, club_camp_children_position_uniq
 
+### club_camp_money_words
+org_id (uuid) → organizations.id NOT NULL, category_id (uuid) → budget_categories.id NOT NULL, fees_item_id (uuid) → budget_items.id NOT NULL, processing_item_id (uuid) → budget_items.id NOT NULL, created_at
+- Indexes: club_camp_money_words_category_idx, club_camp_money_words_fees_idx, club_camp_money_words_processing_idx
+
+### club_camp_payment_shares
+payment_id (uuid) → club_camp_payments.id NOT NULL, line_id (uuid) → club_camp_record_lines.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, amount_cents (integer) NOT NULL, tax_cents (integer), fee_cents (integer), fee_tax_cents (integer)
+- Indexes: club_camp_payment_shares_line_idx, club_camp_payment_shares_org_idx
+
+### club_camp_payments
+id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → club_camp_records.id NOT NULL, state NOT NULL, method NOT NULL, what NOT NULL, amount_cents (integer) NOT NULL, tax_cents (integer), fee_payer, fee_cents (integer), fee_tax_cents (integer), reference, paid_on, open_until, online_payment_id (uuid) → online_payments.id, fees_entry_id (uuid) → accounting_entries.id, fee_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, cost_entry_id (uuid) → accounting_entries.id, reversal_entry_ids, won_entry_ids, by_user (uuid), by_name, undone_at, undone_by_name, copy_emailed_at, created_at, updated_at
+- Indexes: club_camp_payments_by_user_idx, club_camp_payments_one_open, club_camp_payments_online_payment_id_key, club_camp_payments_org_idx, club_camp_payments_record_idx
+
+### club_camp_receipts
+id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → club_camp_records.id NOT NULL, child_key (uuid) NOT NULL, version (integer) NOT NULL, issued_on NOT NULL, total_cents (integer) NOT NULL, body (jsonb) NOT NULL, created_at
+- Indexes: club_camp_receipts_org_idx, club_camp_receipts_version_uniq
+
+### club_camp_record_lines
+id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → club_camp_records.id NOT NULL, child_session_id (uuid) → club_camp_child_sessions.id, child_key (uuid) NOT NULL, child_name, child_position (integer) NOT NULL, session_name NOT NULL, session_first NOT NULL, session_last NOT NULL, created_at, closed_at
+- Indexes: club_camp_record_lines_child_session_id_key, club_camp_record_lines_org_idx, club_camp_record_lines_record_idx
+
+### club_camp_records
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id, signup_id (uuid) → club_camp_signups.id, ref NOT NULL, camp_name NOT NULL, camp_kind NOT NULL, overnight (boolean), camp_starts_on NOT NULL, camp_ends_on NOT NULL, contact_name, contact_email, seller_name NOT NULL, seller_address, tax_class NOT NULL, tax_name, tax_rate_bp (integer), tax_number, refund_policy NOT NULL, refund_fixed_line, link_version (integer), names_cleared_at, signup_gone_on, created_at, updated_at
+- Indexes: club_camp_records_email_idx, club_camp_records_event_idx, club_camp_records_org_idx, club_camp_records_signup_id_key
+
+### club_camp_refund_parts
+id (uuid), org_id (uuid) → organizations.id NOT NULL, refund_id (uuid) → club_camp_refunds.id NOT NULL, payment_id (uuid) → club_camp_payments.id NOT NULL, online_payment_id (uuid) → online_payments.id, amount_cents (integer) NOT NULL, tax_cents (integer), fee_cents (integer), fee_tax_cents (integer), status NOT NULL, stripe_refund_id, refunded_on, method, failure_reason, fees_entry_id (uuid) → accounting_entries.id, fee_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, cost_entry_id (uuid) → accounting_entries.id, failure_told_at, livemode (boolean), created_at, settled_at
+- Indexes: club_camp_refund_parts_online_idx, club_camp_refund_parts_org_idx, club_camp_refund_parts_payment_idx, club_camp_refund_parts_refund_idx, club_camp_refund_parts_stripe_uniq
+
+### club_camp_refund_shares
+part_id (uuid) → club_camp_refund_parts.id NOT NULL, line_id (uuid) → club_camp_record_lines.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, amount_cents (integer) NOT NULL, tax_cents (integer), fee_cents (integer), fee_tax_cents (integer)
+- Indexes: club_camp_refund_shares_line_idx, club_camp_refund_shares_org_idx
+
+### club_camp_refunds
+id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → club_camp_records.id NOT NULL, request_id (uuid) → club_camp_withdraw_requests.id, reason NOT NULL, amount_cents (integer) NOT NULL, fee_cents (integer), owed_again (boolean), by_user (uuid), by_name, note_number, note_issued_on, note_body (jsonb), settled_at, family_told_at, created_at
+- Indexes: club_camp_refunds_by_idx, club_camp_refunds_org_idx, club_camp_refunds_record_idx, club_camp_refunds_request_idx
+
 ### club_camp_signups
 id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, submission_id (uuid) → club_form_submissions.id, ref NOT NULL, contact_name NOT NULL, contact_email NOT NULL, guardian_phone, guardian_words, guardian_version, guardian_at, added_by_club (boolean), added_by_user_id (uuid), link_version (integer), created_at, updated_at
 - Indexes: club_camp_signups_added_by_idx, club_camp_signups_event_idx, club_camp_signups_org_idx, club_camp_signups_ref_uniq, club_camp_signups_submission_idx
+
+### club_camp_withdraw_requests
+id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → club_camp_records.id NOT NULL, line_ids NOT NULL, state, asked_at, answered_at, answered_by (uuid), answered_by_name, answer_note, club_told_at, family_told_at
+- Indexes: club_camp_withdraw_requests_by_idx, club_camp_withdraw_requests_one_open, club_camp_withdraw_requests_org_idx, club_camp_withdraw_requests_record_idx
 
 ### club_document_types
 id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, lasts_months (integer), needed_by, retired_at, created_by (uuid), created_at, updated_at
@@ -906,7 +946,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → cl
 - Indexes: club_event_refunds_club_uniq, club_event_refunds_late_uniq, club_event_refunds_open_idx, club_event_refunds_org_idx, club_event_refunds_payment_idx, club_event_refunds_stripe_uniq, club_event_refunds_withdraw_uniq
 
 ### club_event_sessions
-id (uuid), event_id (uuid) → club_events.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, name NOT NULL, day_mode NOT NULL, days NOT NULL, start_time (time without time zone) NOT NULL, end_time (time without time zone) NOT NULL, spots (integer) NOT NULL, price_cents (integer), early_price_cents (integer), created_at, updated_at, cancelled_at
+id (uuid), event_id (uuid) → club_events.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, name NOT NULL, day_mode NOT NULL, days NOT NULL, start_time (time without time zone) NOT NULL, end_time (time without time zone) NOT NULL, spots (integer) NOT NULL, price_cents (integer), early_price_cents (integer), created_at, updated_at, cancelled_at, deposit_cents (integer)
 - Indexes: club_event_sessions_event_idx, club_event_sessions_org_idx
 
 ### club_event_signup_people
@@ -1312,8 +1352,8 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, stripe_account_id NOT NU
 - Indexes: online_payment_stripe_fee_lines_entry_idx, online_payment_stripe_fee_lines_org_idx, online_payment_stripe_fee_lines_payment_idx, online_payment_stripe_fee_lines_txn_key
 
 ### online_payments
-id (uuid), org_id (uuid) → organizations.id NOT NULL, stripe_account_id NOT NULL, flow NOT NULL, tournament_id (uuid) → tournaments.id, team_id (uuid) → teams.id, scope NOT NULL, description NOT NULL, payer_email, base_amount (numeric) NOT NULL, fee_amount (numeric) NOT NULL, total_amount (numeric) NOT NULL, fee_payer NOT NULL, fee_pct (numeric) NOT NULL, fee_flat (numeric) NOT NULL, currency, rail, status, livemode (boolean), stripe_checkout_session_id, stripe_payment_intent_id, stripe_charge_id, card_brand, card_last4, receipt_no (bigint), paid_on, paid_at, landed_at, land_error, processing_cost_entry_id (uuid) → accounting_entries.id, receipt_emailed_at, created_at, updated_at, season_id (uuid) → league_seasons.id, signup_key, bank_last4, clearing_at, returned_at, return_reason, return_detail, reversed_at, stripe_dispute_id, card_country, over_amount (numeric), over_whole (boolean), over_kept_reason, over_kept_by (uuid), over_kept_at, application_fee_amount (numeric) NOT NULL, stripe_fee_amount (numeric), stripe_extra_entry_id (uuid) → accounting_entries.id, dispute_fee_entry_id (uuid) → accounting_entries.id, reversal_fee_entry_id (uuid) → accounting_entries.id, sponsor_deal_id (uuid) → club_sponsor_deals.id, sponsor_fee_tax (numeric), sponsor_invoice (jsonb), refund_policy, club_event_payment_id (uuid) → club_event_payments.id
-- Indexes: online_payments_clearing_idx, online_payments_cost_entry_idx, online_payments_dispute_fee_entry_idx, online_payments_dispute_key, online_payments_extra_entry_idx, online_payments_intent_key, online_payments_one_open_per_deal, online_payments_one_open_per_signup, online_payments_one_open_per_team, online_payments_one_per_event_record, online_payments_open_idx, online_payments_org_idx, online_payments_over_idx, online_payments_over_kept_by_idx, online_payments_receipt_key, online_payments_reversal_fee_entry_idx, online_payments_season_idx, online_payments_session_key, online_payments_team_idx, online_payments_tournament_idx
+id (uuid), org_id (uuid) → organizations.id NOT NULL, stripe_account_id NOT NULL, flow NOT NULL, tournament_id (uuid) → tournaments.id, team_id (uuid) → teams.id, scope NOT NULL, description NOT NULL, payer_email, base_amount (numeric) NOT NULL, fee_amount (numeric) NOT NULL, total_amount (numeric) NOT NULL, fee_payer NOT NULL, fee_pct (numeric) NOT NULL, fee_flat (numeric) NOT NULL, currency, rail, status, livemode (boolean), stripe_checkout_session_id, stripe_payment_intent_id, stripe_charge_id, card_brand, card_last4, receipt_no (bigint), paid_on, paid_at, landed_at, land_error, processing_cost_entry_id (uuid) → accounting_entries.id, receipt_emailed_at, created_at, updated_at, season_id (uuid) → league_seasons.id, signup_key, bank_last4, clearing_at, returned_at, return_reason, return_detail, reversed_at, stripe_dispute_id, card_country, over_amount (numeric), over_whole (boolean), over_kept_reason, over_kept_by (uuid), over_kept_at, application_fee_amount (numeric) NOT NULL, stripe_fee_amount (numeric), stripe_extra_entry_id (uuid) → accounting_entries.id, dispute_fee_entry_id (uuid) → accounting_entries.id, reversal_fee_entry_id (uuid) → accounting_entries.id, sponsor_deal_id (uuid) → club_sponsor_deals.id, sponsor_fee_tax (numeric), sponsor_invoice (jsonb), refund_policy, club_event_payment_id (uuid) → club_event_payments.id, club_camp_payment_id (uuid) → club_camp_payments.id
+- Indexes: online_payments_clearing_idx, online_payments_cost_entry_idx, online_payments_dispute_fee_entry_idx, online_payments_dispute_key, online_payments_extra_entry_idx, online_payments_intent_key, online_payments_one_open_per_deal, online_payments_one_open_per_signup, online_payments_one_open_per_team, online_payments_one_per_camp_payment, online_payments_one_per_event_record, online_payments_open_idx, online_payments_org_idx, online_payments_over_idx, online_payments_over_kept_by_idx, online_payments_receipt_key, online_payments_reversal_fee_entry_idx, online_payments_season_idx, online_payments_session_key, online_payments_team_idx, online_payments_tournament_idx
 
 ### online_refunds_unassigned
 id (uuid), org_id (uuid) → organizations.id NOT NULL, online_payment_id (uuid) → online_payments.id NOT NULL, stripe_refund_id NOT NULL, amount (numeric) NOT NULL, stripe_created_at, created_at, assigned_at, assigned_by (uuid)
@@ -1531,7 +1571,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **380 tables** across 10 modules.
+Total: **390 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1542,4 +1582,4 @@ Total: **380 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 193 tables
+- Other: 203 tables

@@ -10,6 +10,8 @@ import { isPriced } from './club-event-price';
 import { signupTakesChanges } from './club-event-signup';
 import { paidShutReason, type ClubShutReason, type PaidShutReason } from './club-event-shut';
 import { familiesSignUp, type ClubEvent } from './club-events';
+import { readCampPriceFacts } from './club-camp-terms-server';
+import { campsOpen } from './camps-open';
 import { paidEventsOpen } from './paid-events-open';
 import { tournamentToday } from './timezone';
 
@@ -18,6 +20,8 @@ const meantOpen = (e: ClubEvent): boolean => isPriced(e.paid) && familiesSignUp(
 
 /** Why this event refuses a family now; null when it doesn't (or isn't meant to take one). */
 export async function readEventShut(orgId: string, event: ClubEvent, today = tournamentToday()): Promise<PaidShutReason | null> {
+  // Board Ready Stage 7 Session 4: a priced camp's own reasons (its box asks the same facts).
+  if (event.camp) return campsOpen() && signupTakesChanges(event) ? (await readCampPriceFacts(orgId, event, today))?.shut ?? null : null;
   if (!paidEventsOpen() || !meantOpen(event)) return null;
   const [way, club] = await Promise.all([readEventCardClub(orgId), readClubPaidFacts(orgId, today)]);
   return paidShutReason(event, way, club);

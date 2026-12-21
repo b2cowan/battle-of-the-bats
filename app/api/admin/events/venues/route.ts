@@ -36,5 +36,5 @@ export const POST = withObservability(async (req: Request) => {
     console.error('[events/venues] the added venue could not be read back', err);
     return [];
   });
-  return NextResponse.json({ success: true, venue: saved ?? { id: added.id, name: added.name, address: added.address, facilities: [] } });
+  return NextResponse.json({ success: true, venue: saved ?? { id: added.id, name: added.name, address: added.address, province: added.province, facilities: [] } });
 }, { route: '/api/admin/events/venues' });

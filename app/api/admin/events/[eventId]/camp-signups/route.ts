@@ -28,7 +28,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   try {
     const event = await readClubEvent(ctx.org.id, eventId);
     if (!event || !isCampKind(event.kind)) return notFound();
-    const r = await campClubAdd({ id: ctx.org.id, name: ctx.org.name, slug: ctx.org.slug }, event, body, ctx.user.id);
+    const r = await campClubAdd(ctx.org, event, body, ctx.user.id);
     if (r.ok) return NextResponse.json({ ok: true, sent: r.sent });
     if (r.status === 404) return notFound();
     return NextResponse.json(r.errors ? { errors: r.errors, error: W.say.failed } : { error: r.error ?? W.say.failed }, { status: r.status });

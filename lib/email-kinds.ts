@@ -211,6 +211,16 @@ export const EMAIL_KINDS = {
   club_camp_cancelled:                  { klass: 'family', label: 'Camp cancelled' },
   club_camp_back_on:                    { klass: 'family', label: 'Camp back on' },
   club_camp_signup_link:                { klass: 'family', label: 'Camp sign-up link' },
+  // Session 4: a camp's money.
+  club_camp_payment_received:           { klass: 'family', label: 'Camp payment received' },
+  club_camp_payment_clearing:           { klass: 'family', label: 'Camp bank payment clearing' },
+  club_camp_payment_returned:           { klass: 'family', label: 'Camp bank payment didn’t go through' },
+  club_camp_payment_taken_back:         { klass: 'family', label: 'Camp bank payment returned after it cleared' },
+  club_camp_refund:                     { klass: 'family', label: 'Camp refund' },
+  club_camp_refund_didnt_reach:         { klass: 'family', label: 'Camp refund didn’t reach the family' },
+  club_camp_refund_recorded:            { klass: 'family', label: 'Camp refund sent by the club' },
+  club_camp_withdraw_answer:            { klass: 'family', label: 'Answer to a camp withdrawal request' },
+  club_camp_receipts_link:              { klass: 'family', label: 'Camp receipts link' },
   // Board Ready Stage 5 Part 4 Session 2 (rulings 7 and 27): a paid sign-up's spots held (the family's copy, standing alone), and
   // the one email when unpaid spots are released.
   club_event_spots_held:                { klass: 'family', label: 'Club event spots held' },

@@ -9,6 +9,9 @@ import { useOrg } from '@/lib/org-context';
 import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import type { CampSignupsRead, CampRecord, CampDecideAct, CampSignupErrors } from '@/lib/club-camp-signup';
+import type { CampClubMoney } from '@/lib/club-camp-money';
+import type { DisputeRecord } from '@/lib/online-payment-dispute';
+import { useDeferredLoad } from '../RepKit';
 import { eventsApi } from './api';
 import { openSignedFile } from '../openSignedFile';
 
@@ -37,12 +40,13 @@ export function useCampSignups(eventId?: string, enabled = true) {
   return { slug, data, error, reload };
 }
 
-type Sent = { ok: true } | { ok: false; error: string };
+/** `stale`: the server answered 409, the sign-up's money moved since the window read it (read it again). */
+type Sent = { ok: true } | { ok: false; error: string; stale?: boolean };
 
 async function send(url: string, body: unknown): Promise<Sent> {
   try {
     const r = await moneyFetch<{ ok?: true; error?: string }>(url, jsonInit('POST', body));
-    return r.ok ? { ok: true } : { ok: false, error: refusalText(r.data, W.say.failed) };
+    return r.ok ? { ok: true } : { ok: false, error: refusalText(r.data, W.say.failed), stale: r.status === 409 };
   } catch {
     return { ok: false, error: W.say.failed };
   }
@@ -95,3 +99,31 @@ export async function readCampRecordOnce(slug: string, eventId: string, signupId
     return null;
   }
 }
+
+// ─── One sign-up's money (Session 4) ───────────────────────────────────────────────────────────────────────────────
+
+const moneyPath = (slug: string, eventId: string, signupId: string) => eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}/money`);
+
+export type CampMoneyRead = { money: CampClubMoney | null; dispute: DisputeRecord | null };
+/** One sign-up's money, read when the window opens and again after a press. */
+export function useCampMoney(slug: string, eventId: string, signupId: string) {
+  const [read, setRead] = useState<CampMoneyRead | null>(null);
+  const [failed, setFailed] = useState(false);
+  const reload = useCallback(async () => {
+    try {
+      const r = await moneyFetch<CampMoneyRead>(moneyPath(slug, eventId, signupId));
+      if (r.ok) { setRead(r.data); setFailed(false); } else setFailed(true);
+    } catch {
+      setFailed(true);
+    }
+  }, [slug, eventId, signupId]);
+  useDeferredLoad(true, reload);
+  return { read, failed, reload };
+}
+
+/** Mark received · undo it · refund · say no · mark refunded. */
+export const sendCampMoney = (slug: string, eventId: string, signupId: string, body: Record<string, unknown>) => send(moneyPath(slug, eventId, signupId), body);
+
+/** One child's receipt, as the club opens it. */
+export const campReceiptHref = (slug: string, eventId: string, signupId: string, childKey: string) =>
+  `${eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}/receipt`)}&child=${childKey}`;

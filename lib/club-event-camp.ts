@@ -10,7 +10,8 @@
  *     price. A new session starts with the last one's. A camp needs at least one. The event's first and last day are READ from
  *     its sessions (the database keeps the event row in step, mig 660).
  *   · ruling 12 — Who it's for is birth years (January 1), either side open; Overnight yes or no.
- *   · C10 — a deposit a session and "The rest is due by" (with a deposit), and an early-bird date, on a priced camp only.
+ *   · C10 — a deposit on each session that has one (mig 667; owner 2026-12-21) and the camp's "The rest is due by" (asked once any
+ *     session has a deposit), and an early-bird date, on a priced camp only.
  *   · C14 / ruling 17 — Camp and Clinic start Exempt; the 15-and-older, overnight and one-session-clinic warnings never block.
  */
 import { formatTimeRange, isUuid, joinWithAnd } from './utils';
@@ -48,6 +49,8 @@ export type CampSession = {
   /** Cents, or null for free. */
   priceCents: number | null;
   earlyPriceCents: number | null;
+  /** Cents a family may pay first (C10, mig 667), or null: all of it is asked. Never above the lowest price. */
+  depositCents: number | null;
 };
 
 /** A camp's own settings (mig 660's club_events columns). */
@@ -56,7 +59,6 @@ export type CampSettings = {
   bornTo: number | null;
   overnight: boolean;
   earlyBirdUntil: string | null;
-  depositCents: number | null;
   restDueOn: string | null;
   /** Session 3 (mig 666, C8): "Accept sign-ups while there are spots" — off by default. */
   autoAccept: boolean;
@@ -68,7 +70,7 @@ export const OFFER_DAYS_DEFAULT = 3;
 export const OFFER_DAYS_MAX = 14;
 
 export const NO_CAMP_SETTINGS: CampSettings = {
-  bornFrom: null, bornTo: null, overnight: false, earlyBirdUntil: null, depositCents: null, restDueOn: null,
+  bornFrom: null, bornTo: null, overnight: false, earlyBirdUntil: null, restDueOn: null,
   autoAccept: false, offerDays: OFFER_DAYS_DEFAULT,
 };
 
@@ -89,9 +91,11 @@ export type SessionDraft = {
   spots: string;
   price: string;
   earlyPrice: string;
+  /** Absent in a window opened before mig 667: read as none. */
+  deposit?: string;
 };
 
-export type SessionField = 'name' | 'firstDay' | 'lastDay' | 'dates' | 'startTime' | 'endTime' | 'spots' | 'price' | 'earlyPrice';
+export type SessionField = 'name' | 'firstDay' | 'lastDay' | 'dates' | 'startTime' | 'endTime' | 'spots' | 'price' | 'earlyPrice' | 'deposit';
 export type SessionFieldErrors = Partial<Record<SessionField, string>>;
 
 export const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -147,12 +151,17 @@ export function checkSessionDraft(draft: SessionDraft): { ok: true; value: CampS
   const early = earlyText ? parseMoney(earlyText) : null;
   if (earlyText && early == null) errors.earlyPrice = C.check.earlyPrice;
   else if (early != null && !(price != null && early < price)) errors.earlyPrice = C.check.earlyNotLower;
+  // A free session has no deposit: one left behind is dropped, never refused (the settings' own rule for a hidden field).
+  const depositText = price ? str(draft.deposit).trim() : '';
+  const deposit = depositText ? parseMoney(depositText) : null;
+  if (depositText && !deposit) errors.deposit = C.check.deposit;
+  else if (deposit != null && deposit > (early || price!)) errors.deposit = C.check.depositHigh;
 
   if (!isUuid(str(draft.id))) errors.name = errors.name ?? C.check.sessionFix;
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
-    value: { id: draft.id, name, mode, days, startTime, endTime, spots, priceCents: price, earlyPriceCents: early },
+    value: { id: draft.id, name, mode, days, startTime, endTime, spots, priceCents: price, earlyPriceCents: early, depositCents: deposit },
   };
 }
 
@@ -163,19 +172,19 @@ export function sessionDraftOf(s: CampSession): SessionDraft {
     firstDay: s.mode === 'run' ? s.days[0] ?? '' : '', lastDay: s.mode === 'run' ? s.days[s.days.length - 1] ?? '' : '',
     dates: s.mode === 'dates' ? [...s.days] : [],
     startTime: s.startTime, endTime: s.endTime, spots: String(s.spots),
-    price: moneyField(s.priceCents), earlyPrice: moneyField(s.earlyPriceCents),
+    price: moneyField(s.priceCents), earlyPrice: moneyField(s.earlyPriceCents), deposit: moneyField(s.depositCents),
   };
 }
 
 /**
- * A new session's draft (ruling 11: it starts with the last one's time, spots and price; C2: a camp's first starts on "A run of
+ * A new session's draft (ruling 11: it starts with the last one's time, spots, price and deposit; C2: a camp's first starts on "A run of
  * days", a clinic's on "Chosen dates"). The days start empty: the club picks them. `newId` is the window's id maker.
  */
 export function newSessionDraft(kind: string, last: SessionDraft | null, newId: string): SessionDraft {
   if (last) return { ...last, id: newId, name: '', firstDay: '', lastDay: '', dates: [] };
   return {
     id: newId, name: '', mode: kind === 'clinic' ? 'dates' : 'run', firstDay: '', lastDay: '', dates: [],
-    startTime: '', endTime: '', spots: '', price: '', earlyPrice: '',
+    startTime: '', endTime: '', spots: '', price: '', earlyPrice: '', deposit: '',
   };
 }
 
@@ -238,22 +247,31 @@ export const sessionWhenLine = (s: Pick<CampSession, 'mode' | 'days' | 'startTim
 const earlyBirdRunning = (settings: Pick<CampSettings, 'earlyBirdUntil'>, today: string): boolean =>
   !!settings.earlyBirdUntil && today <= settings.earlyBirdUntil;
 
-/** The admin's price words: "$225.00" · "$225.00, $200.00 until May 31" · "Free". */
-export function sessionPriceAdmin(s: Pick<CampSession, 'priceCents' | 'earlyPriceCents'>, settings: Pick<CampSettings, 'earlyBirdUntil'>): string {
+type Priced = Pick<CampSession, 'priceCents' | 'earlyPriceCents'> & { depositCents?: number | null };
+/** A session's own deposit, said on its row only when the camp's sessions ask different ones (one deposit is the money line's). */
+const rowDeposit = (s: Priced, all: readonly Priced[]): string | null => {
+  const priced = all.filter(x => (x.priceCents ?? 0) > 0);
+  return s.depositCents && priced.some(x => (x.depositCents ?? null) !== s.depositCents) ? money(s.depositCents) : null;
+};
+
+/** The admin's price words: "$225.00" · "$225.00, $200.00 until May 31" · "Free"; its deposit too where the sessions' (`all`) differ. */
+export function sessionPriceAdmin(s: Priced, settings: Pick<CampSettings, 'earlyBirdUntil'>, all: readonly Priced[] = []): string {
   if (!s.priceCents) return C.page.free;
-  if (s.earlyPriceCents != null && settings.earlyBirdUntil) {
-    return C.page.priceWithEarly(money(s.priceCents), money(s.earlyPriceCents), formatStoredDate(settings.earlyBirdUntil, { withYear: false }));
-  }
-  return money(s.priceCents);
+  const price = s.earlyPriceCents != null && settings.earlyBirdUntil
+    ? C.page.priceWithEarly(money(s.priceCents), money(s.earlyPriceCents), formatStoredDate(settings.earlyBirdUntil, { withYear: false }))
+    : money(s.priceCents);
+  const deposit = rowDeposit(s, all);
+  return deposit ? C.page.withDeposit(price, deposit) : price;
 }
 
 /** The family's price words (C16): "$225.00" · "$200.00 until May 31, then $225.00" while the early bird runs · "Free". */
-export function sessionPricePublic(s: Pick<CampSession, 'priceCents' | 'earlyPriceCents'>, settings: Pick<CampSettings, 'earlyBirdUntil'>, today: string): string {
+export function sessionPricePublic(s: Priced, settings: Pick<CampSettings, 'earlyBirdUntil'>, today: string, all: readonly Priced[] = []): string {
   if (!s.priceCents) return C.page.free;
-  if (s.earlyPriceCents != null && earlyBirdRunning(settings, today)) {
-    return C.public.earlyBird(money(s.earlyPriceCents), formatStoredDate(settings.earlyBirdUntil!, { withYear: false }), money(s.priceCents));
-  }
-  return money(s.priceCents);
+  const price = s.earlyPriceCents != null && earlyBirdRunning(settings, today)
+    ? C.public.earlyBird(money(s.earlyPriceCents), formatStoredDate(settings.earlyBirdUntil!, { withYear: false }), money(s.priceCents))
+    : money(s.priceCents);
+  const deposit = rowDeposit(s, all);
+  return deposit ? C.page.withDeposit(price, deposit) : price;
 }
 
 /** "born 2015–2019" (the shipped birth-years words, January 1), or null for any age. */
@@ -279,11 +297,28 @@ export function campPublicWho(kind: ClubEventKind, settings: CampSettings): stri
   return C.public.forWhom(campBornWords(settings), campDayWord(kind, settings.overnight)) || null;
 }
 
-/** The About card's Paying line: "$50.00 deposit a session · the rest by Mon, Jun 28"; null for a free camp. */
+/** The camp's deposits, read once for every line that says them: null when no session has one (or the due day is missing). `each`
+ *  is the one amount every priced session asks, or null when they differ. */
+export function campDeposits(sessions: readonly Pick<CampSession, 'priceCents' | 'depositCents'>[], restDueOn: string | null): { each: number | null; due: string } | null {
+  const priced = sessions.filter(s => (s.priceCents ?? 0) > 0);
+  if (!restDueOn || !priced.some(s => s.depositCents)) return null;
+  const first = priced[0].depositCents;
+  return { each: first && priced.every(s => s.depositCents === first) ? first : null, due: formatShortWeekdayDate(restDueOn) };
+}
+
+/** The About card's Paying line: "$50.00 deposit a session · the rest by Mon, Jun 28" ("Deposits by session · …" when they
+ *  differ, each on its own row); null for a free camp. */
 export function campPayingLine(facts: CampFacts): string | null {
   if (!campIsPriced(facts.sessions)) return null;
-  const { depositCents, restDueOn } = facts.settings;
-  return depositCents && restDueOn ? C.page.deposit(money(depositCents), formatShortWeekdayDate(restDueOn)) : C.page.allOfIt;
+  const d = campDeposits(facts.sessions, facts.settings.restDueOn);
+  return !d ? C.page.allOfIt : d.each ? C.page.deposit(money(d.each), d.due) : C.page.deposits(d.due);
+}
+
+/** The public page's money line (C16, drawing tab 3): what is owed, and when; null for a free camp. */
+export function campOwedLine(facts: CampFacts): string | null {
+  if (!campIsPriced(facts.sessions)) return null;
+  const d = campDeposits(facts.sessions, facts.settings.restDueOn);
+  return !d ? C.public.owedAll : d.each ? C.public.owedDeposit(money(d.each), d.due) : C.public.owedDeposits(d.due);
 }
 
 /**
@@ -302,24 +337,24 @@ export function campTaxWarnings(kind: ClubEventKind, settings: Pick<CampSettings
 
 /** The camp settings' fields as the window holds them (the draft's own keys). */
 export type CampSettingsDraft = {
-  bornFrom?: string; bornTo?: string; overnight?: boolean; earlyBirdUntil?: string; deposit?: string; restDueOn?: string;
+  bornFrom?: string; bornTo?: string; overnight?: boolean; earlyBirdUntil?: string; restDueOn?: string;
   autoAccept?: boolean; offerDays?: string;
 };
-export type CampSettingsField = 'bornFrom' | 'bornTo' | 'earlyBirdUntil' | 'deposit' | 'restDueOn' | 'offerDays';
+export type CampSettingsField = 'bornFrom' | 'bornTo' | 'earlyBirdUntil' | 'restDueOn' | 'offerDays';
 
 /** The draft of a stored camp's settings. */
 export function campSettingsDraftOf(s: CampSettings): Required<CampSettingsDraft> {
   return {
     bornFrom: s.bornFrom == null ? '' : String(s.bornFrom), bornTo: s.bornTo == null ? '' : String(s.bornTo), overnight: s.overnight,
-    earlyBirdUntil: s.earlyBirdUntil ?? '', deposit: moneyField(s.depositCents), restDueOn: s.restDueOn ?? '',
+    earlyBirdUntil: s.earlyBirdUntil ?? '', restDueOn: s.restDueOn ?? '',
     autoAccept: s.autoAccept, offerDays: String(s.offerDays),
   };
 }
 
 /**
- * Prove a camp's settings against its proved sessions. Birth years by January 1 (the shipped check). On a free camp the deposit,
- * due day and early-bird date are dropped, never refused (they show only on a priced camp, C10). An early-bird price needs the
- * date; a deposit needs the due day; both fall on or before the first day.
+ * Prove a camp's settings against its proved sessions. Birth years by January 1 (the shipped check). On a free camp the due day
+ * and early-bird date are dropped, never refused (they show only on a priced camp, C10). An early-bird price needs the date; a
+ * session's deposit needs the due day; both fall on or before the first day.
  */
 export function checkCampSettings(draft: CampSettingsDraft, sessions: readonly CampSession[], thisYear: number):
   { ok: true; value: CampSettings } | { ok: false; errors: Partial<Record<CampSettingsField, string>> } {
@@ -340,13 +375,8 @@ export function checkCampSettings(draft: CampSettingsDraft, sessions: readonly C
     else earlyBirdUntil = early;
   } else if (needsEarly) errors.earlyBirdUntil = C.check.earlyBirdNeeded;
 
-  let depositCents: number | null = null;
   let restDueOn: string | null = null;
-  const depositText = str(draft.deposit).trim();
-  if (priced && depositText) {
-    const cents = parseMoney(depositText);
-    if (!cents) errors.deposit = C.check.deposit;
-    else depositCents = cents;
+  if (sessions.some(s => s.depositCents)) {
     const due = str(draft.restDueOn).trim();
     if (!due) errors.restDueOn = C.check.restDueNeeded;
     else if (!isCalendarDate(due)) errors.restDueOn = C.check.day;
@@ -366,7 +396,7 @@ export function checkCampSettings(draft: CampSettingsDraft, sessions: readonly C
     ok: true,
     value: {
       bornFrom: born.ok ? born.years.from : null, bornTo: born.ok ? born.years.to : null, overnight: draft.overnight === true,
-      earlyBirdUntil, depositCents: depositCents && restDueOn ? depositCents : null, restDueOn: depositCents ? restDueOn : null,
+      earlyBirdUntil, restDueOn,
       autoAccept: draft.autoAccept === true, offerDays,
     },
   };
@@ -384,5 +414,5 @@ export const campDayList = (sessions: readonly CampSession[]): string[] => campD
 /** The session list as the sessions route and the database take it (mig 660 `club_event_sessions_set`). */
 export const sessionsForDatabase = (sessions: readonly CampSession[]) => sessions.map(s => ({
   id: s.id, name: s.name, mode: s.mode, days: s.days, start: s.startTime, end: s.endTime, spots: s.spots,
-  price: s.priceCents, earlyPrice: s.earlyPriceCents,
+  price: s.priceCents, earlyPrice: s.earlyPriceCents, deposit: s.depositCents,
 }));

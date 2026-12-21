@@ -212,7 +212,8 @@ describe('the walls the rulings put round Events (asks 4, 9, 10, 14; /legal)', (
   it('nothing public reads club_events in Part 1 (a Club staff event never reaches a public page)', () => {
     const readers = ['app', 'lib', 'components'].flatMap(d => walk(d))
       .filter(f => /\.(ts|tsx)$/.test(f) && /from\('club_events'\)/.test(read(f)));
-    assert.deepEqual(readers.sort(), ['lib/club-events-server.ts', 'lib/venue-library-server.ts']);
+    // Board Ready Stage 7 Session 4: a camp's money reads its own camp's name, days and rest-due day by id, off a sign-up already on it.
+    assert.deepEqual(readers.sort(), ['lib/club-camp-mail.ts', 'lib/club-camp-money-server.ts', 'lib/club-camp-refund-server.ts', 'lib/club-events-server.ts', 'lib/venue-library-server.ts']);
   });
   it('a venue an event uses is kept (Archive, never Delete), and a rename reaches an upcoming event', () => {
     const lib = code('lib/venue-library-server.ts');

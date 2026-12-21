@@ -108,7 +108,9 @@ describe('every email names no child and no year (/legal MUST 1)', () => {
       'A spot opened for a child on your sign-up: Week 1, Mon to Fri, Jul 5 to 9, 2027, at Lions Park.');
   });
   it('every camp email is built only, so a customised template can\'t add a name', () => {
-    assert.match(read('lib/club-camp-signup-server.ts'), /builtInOnly: true/);
+    assert.match(read('lib/club-camp-mail.ts'), /builtInOnly: true/);
+    // Session 4: one home for the send, so no camp email goes round it.
+    for (const f of ['signup', 'money', 'refund', 'receipt', 'admin']) assert.doesNotMatch(read(`lib/club-camp-${f}-server.ts`), /sendTemplateEmail|sendEmail\(/, f);
   });
 });
 
@@ -128,7 +130,7 @@ describe('the camp link (C16)', () => {
 describe('the doors (source holds)', () => {
   it('the public sign-up and Your sign-up routes send a camp through its own door', () => {
     assert.match(read('app/api/public/events/[orgSlug]/[eventSlug]/sign-up/route.ts'), /if \(isCampKind\(found\.event\.kind\)\) \{\n(?:\s+.*\n)*?\s+const camp = await placeCampSignup\(/);
-    assert.match(read('app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts'), /if \(door\.found && isCampKind\(door\.found\.event\.kind\)\) return campPost\(req, door\.found, door\.token\);/);
+    assert.match(read('app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts'), /if \(door\.found && isCampKind\(door\.found\.event\.kind\)\) return campPost\(req, door\.found, door\.token, \(await params\)\.eventSlug\);/);
   });
   it('a camp\'s sign-ups count wherever "anyone signed up or paid" is asked (C1)', () => {
     assert.match(read('lib/club-event-signup-server.ts'), /from\('club_camp_signups'\)\.select\('id', \{ count: 'exact', head: true \}\)\.eq\('event_id', eventId\)/);
@@ -154,7 +156,7 @@ const campOf = (o: Partial<CampAdminCamp> = {}): CampAdminCamp => ({
 });
 const row = (o: Partial<CampAdminRow> = {}): CampAdminRow => ({
   id: 'r1', eventId: 'e1', sessionId: 's1', state: 'review', waitlistPosition: null, waitlistSince: null, offerLastDay: null,
-  endedBy: null, endedAt: null, signedUpOn: '2027-05-20', priceCents: 20000, earlyBird: true,
+  endedBy: null, endedAt: null, signedUpOn: '2027-05-20', priceCents: 20000, earlyBird: true, money: null,
   child: { id: 'c1', firstName: 'Maya', lastName: 'Chen', age: '10 this year', byHand: false },
   signup: { id: 'u1', ref: 'AB12CD34', name: 'Ana Chen', email: 'ana.chen@example.com', byHand: false }, ...o,
 });

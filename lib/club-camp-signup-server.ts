@@ -16,25 +16,29 @@ import 'server-only';
  */
 import { supabaseAdmin } from './supabase-admin';
 import { chunked, fetchAll, fetchAllIn } from './supabase-paging';
-import { sendTransactionalEmail } from './platform-email-templates';
+import { inBatches } from './in-batches';
+import { money } from './club-event-price';
 import { readClubEmailOrg, systemMailFace } from './club-email-context';
-import { familySenderName } from './email-club-identity';
-import { sendFamilyServiceBatch } from './family-email';
 import type { UnloggedEmailKind } from './email-kinds';
-import { signupNoticeHtml } from './family-signup-mail';
+import { readEventCardClub } from './club-event-card-server';
+import { leaveCampPage, readCampDue } from './club-camp-money-server';
+import { CAMP_MONEY_WORDS as MW } from './club-camp-money-words';
+import { eventSlugOf, sendCampBatch, sendCampMail, type CampMail, type CampMailFrom, type CampMailKey, type MailSignup } from './club-camp-mail';
 import { emptySignupFormView, eventFormId, signupFormView } from './club-form-server';
 import type { SignupFormView } from './club-form-signup';
 import { signupClosesAt, signupLinkWorks } from './club-event-signup';
-import { campSignupPath, campSignupToken, payLinkSecret, readCampSignupToken } from './club-camp-link';
+import { payLinkSecret, readCampSignupToken } from './club-camp-link';
 import { isCampKind, sortSessions, sessionDaysLine, type CampSession } from './club-event-camp';
 import {
   CAMP_HOLDING, CAMP_LIVE, CAMP_SIGNUP_WORDS as W, familyStateWords, offerLastDay,
   type CampBox, type CampChildState, type MyCampChild, type MyCampSession, type MyCampSignup, type CampSessionBox,
 } from './club-camp-signup';
 import { campsOpen } from './camps-open';
-import { readClubEvent, readEventPagePaths } from './club-events-server';
+import { cancelledRefundLines, markCampRefundsTold, openCancelledCampRefunds, sendCampRefunds } from './club-camp-refund-server';
+import { campTaxed, readCampPriceFacts } from './club-camp-terms-server';
+import { readClubEvent } from './club-events-server';
 import { clockOf, type ClubEvent } from './club-events';
-import { addCalendarDays, formatShortWeekdayDate, orgDayKey, tournamentToday, zonedWallClockToUtc } from './timezone';
+import { formatShortWeekdayDate, tournamentToday, zonedWallClockToUtc } from './timezone';
 
 type Org = { id: string; name: string; slug: string };
 
@@ -107,15 +111,16 @@ const boxOf = (s: CampSession, live: CampSessionLive | undefined, now: string): 
  */
 export type { CampBox };
 
-export async function readCampBox(event: ClubEvent, now = new Date().toISOString()): Promise<CampBox> {
+export async function readCampBox(orgId: string, event: ClubEvent, now = new Date().toISOString()): Promise<CampBox> {
   if (!campsOpen() || !isCampKind(event.kind) || !event.camp || event.shownTo !== 'everyone' || event.cancelledAt || !event.signup.on) return { kind: 'none' };
-  const live = await readCampSessionLive(event.id);
+  const [live, price] = await Promise.all([readCampSessionLive(event.id), readCampPriceFacts(orgId, event)]);
   const sessions = Object.fromEntries(event.camp.sessions.map(s => [s.id, boxOf(s, live.get(s.id), now)]));
   const open = Object.values(sessions).filter(b => !b.closed);
-  const closed = now >= signupClosesAt(event) || open.length === 0;
+  // Session 4: a priced camp whose terms can't be kept yet takes no family (the club's own page says why).
+  const closed = now >= signupClosesAt(event) || open.length === 0 || !!price?.shut;
   return {
     kind: closed ? 'closed' : 'open', byDay: event.signup.closesOn, auto: event.camp.settings.autoAccept, sessions,
-    allFull: open.length > 0 && open.every(b => b.waiting || b.left <= 0),
+    allFull: open.length > 0 && open.every(b => b.waiting || b.left <= 0), taxed: campTaxed(event, price),
   };
 }
 
@@ -125,75 +130,10 @@ export async function readCampSignupForm(eventId: string): Promise<SignupFormVie
   return formId ? signupFormView(formId) : emptySignupFormView();
 }
 
-// ─── Every email about a camp sign-up ──────────────────────────────────────────────────────────────────────────────
+// ─── Every email about a camp sign-up (the sender: lib/club-camp-mail.ts) ───────────────────────────────────────────
 
-export type MailSignup = { id: string; ref: string; contactEmail: string; linkVersion: number };
-type CampMailKey = 'club_camp_signup' | 'club_camp_accepted' | 'club_camp_declined' | 'club_camp_offer' | 'club_camp_offer_lapsed'
-  | 'club_camp_session_moved' | 'club_camp_session_cancelled' | 'club_camp_session_back_on' | 'club_camp_cancelled' | 'club_camp_back_on'
-  | 'club_camp_signup_link';
+export type { MailSignup };
 
-/** The camp page's own address word ("summer-skills-camp-2027"), or null when it has none (then no link can be built). */
-async function eventSlugOf(orgId: string, eventId: string): Promise<string | null> {
-  const path = (await readEventPagePaths(orgId, [eventId])).get(eventId);
-  return path ? path.replace(/^\/events\//, '') : null;
-}
-
-type Face = Awaited<ReturnType<typeof systemMailFace>>;
-/** One camp email: whose, and its words. */
-type CampMail = { to: MailSignup; subject: string; heading: string; body: string; more?: string[] };
-/** What every email of one camp shares, read once: its club, its address and the club's band. */
-type CampMailFrom = { org: Org; slug: string | null; face: Face };
-
-const readMailFace = (orgId: string): Promise<Face> => readClubEmailOrg(orgId).then(systemMailFace);
-
-/**
- * An account notice in the club's band, the Your sign-up link only, no child's name, no year (/legal MUST 1; C5). Null when
- * no link can be built (no secret, no address): never an email with a dead button.
- */
-function campMailHtml(c: CampMailFrom, m: CampMail): string | null {
-  const token = campSignupToken(m.to.id, m.to.linkVersion);
-  if (!token || !c.slug) return null;
-  return signupNoticeHtml({
-    heading: m.heading, body: m.body, paragraphs: m.more, buttonLabel: W.email.button, path: campSignupPath(c.org.slug, c.slug, token),
-    small: W.email.small, reference: W.email.reference(m.to.ref), clubName: c.org.name, reason: W.email.because, face: c.face,
-  });
-}
-
-/** One email to one sign-up. Built only (`builtInOnly`): a customised template could add a name. False when it didn't go. */
-async function sendCampMail(org: Org, event: Pick<ClubEvent, 'id' | 'name'>, key: CampMailKey, m: CampMail, known?: CampMailFrom): Promise<boolean> {
-  let from = known;
-  if (!from) {
-    const [slug, face] = await Promise.all([eventSlugOf(org.id, event.id), readMailFace(org.id)]);
-    from = { org, slug, face };
-  }
-  const html = campMailHtml(from, m);
-  if (!html) return false;
-  const sent = await sendTransactionalEmail({
-    key, orgId: org.id, to: m.to.contactEmail, vars: { eventName: event.name },
-    defaultSubject: m.subject, defaultHtml: html,
-    family: from.face ? { face: from.face, reason: W.email.because } : undefined,
-    builtInOnly: true,
-  });
-  return !!sent && sent.status !== 'provider_error';
-}
-
-/**
- * A list of camp emails through the provider's batch door (a hundred to a request: one request each would meet its per-second
- * limit partway through a real list, the event notices' rule). Which went, in the list's order.
- */
-async function sendCampBatch(c: CampMailFrom, kind: CampMailKey & UnloggedEmailKind, mails: readonly CampMail[]): Promise<boolean[]> {
-  const going = mails.flatMap((m, i) => {
-    const html = campMailHtml(c, m);
-    return html ? [{ i, message: { to: m.to.contactEmail, subject: m.subject, html } }] : [];
-  });
-  const done = await sendFamilyServiceBatch({
-    kind, orgId: c.org.id, messages: going.map(g => g.message),
-    fromName: c.face ? familySenderName(c.face.club.name) : null, replyTo: c.face?.replyTo ?? null,
-  });
-  const went = mails.map(() => false);
-  going.forEach((g, n) => { went[g.i] = done[n]?.status !== 'provider_error'; });
-  return went;
-}
 /** The confirmation of a family's press (lib/club-camp-signup-place.ts): "This is your copy of your sign-up. Keep it." */
 export async function sendCampConfirmation(org: Org, event: Pick<ClubEvent, 'id' | 'name'>, s: MailSignup): Promise<boolean> {
   if (!campsOpen()) return false;
@@ -236,6 +176,9 @@ type CampOf = CampMailFrom & {
   event: { id: string; name: string; location: string | null; endsOn: string }; sessions: Map<string, CampSession>;
   /** The sessions no offer is emailed for: cancelled ones, or all of them when the camp is. */
   off: Set<string>;
+  /** Session 4: the club takes online payments now, so paying keeps a priced spot. */
+  online: boolean;
+  restDueOn: string | null;
 };
 
 /** The camps the rows belong to, read once each through the events' own door (the club, the camp's name, place, last day
@@ -244,8 +187,8 @@ async function readCampsOf(rows: readonly MailRow[]): Promise<Map<string, CampOf
   const out = new Map<string, CampOf>();
   for (const eventId of new Set(rows.map(r => r.event_id))) {
     const orgId = rows.find(r => r.event_id === eventId)!.org_id;
-    const [club, event, slug, live] = await Promise.all([
-      readClubEmailOrg(orgId), readClubEvent(orgId, eventId), eventSlugOf(orgId, eventId), readCampSessionLive(eventId),
+    const [club, event, slug, live, card] = await Promise.all([
+      readClubEmailOrg(orgId), readClubEvent(orgId, eventId), eventSlugOf(orgId, eventId), readCampSessionLive(eventId), readEventCardClub(orgId),
     ]);
     if (!club || !event?.camp) continue;
     out.set(eventId, {
@@ -254,6 +197,7 @@ async function readCampsOf(rows: readonly MailRow[]): Promise<Map<string, CampOf
       slug,
       face: await systemMailFace(club),
       sessions: new Map(event.camp.sessions.map(s => [s.id, s])),
+      online: card.kind === 'card' && card.ready, restDueOn: event.camp.settings.restDueOn,
       off: new Set(event.camp.sessions.filter(s => event.cancelledAt || live.get(s.id)?.cancelledAt).map(s => s.id)),
     });
   }
@@ -268,7 +212,7 @@ const mailSignup = (r: MailRow): MailSignup | null =>
  * caller send nothing; whatever didn't go gets its claim back, and the six-hourly job tries it again.
  */
 async function sendClaimedCampMail(ids: readonly string[], claim: { column: 'offer_emailed_at' | 'lapse_emailed_at'; state: 'offered' | 'lapsed' },
-  kind: CampMailKey & UnloggedEmailKind, words: (r: MailRow, s: CampSession, c: CampOf) => Omit<CampMail, 'to'> | null): Promise<number> {
+  kind: CampMailKey & UnloggedEmailKind, words: (r: MailRow, s: CampSession, c: CampOf) => Omit<CampMail, 'to'> | null | Promise<Omit<CampMail, 'to'> | null>): Promise<number> {
   if (ids.length === 0) return 0;
   const claimed: MailRow[] = [];
   for (const chunk of chunked([...new Set(ids)])) {
@@ -283,11 +227,12 @@ async function sendClaimedCampMail(ids: readonly string[], claim: { column: 'off
   const went = new Set<string>();
   try {
     for (const [eventId, c] of await readCampsOf(claimed)) {
-      const mails = claimed.filter(r => r.event_id === eventId).flatMap(r => {
+      const mails: { row: string; mail: CampMail }[] = [];
+      await inBatches(claimed.filter(r => r.event_id === eventId), 5, async r => {
         const s = c.sessions.get(r.session_id);
         const to = mailSignup(r);
-        const w = s ? words(r, s, c) : null;
-        return to && w ? [{ row: r.id, mail: { to, ...w } }] : [];
+        const w = s ? await words(r, s, c) : null;
+        if (to && w) mails.push({ row: r.id, mail: { to, ...w } });
       });
       const ok = await sendCampBatch(c, kind, mails.map(m => m.mail));
       mails.forEach((m, i) => { if (ok[i]) went.add(m.row); });
@@ -304,13 +249,19 @@ async function sendClaimedCampMail(ids: readonly string[], claim: { column: 'off
 /** The offer emails (C9, C22): one per offered row, once. */
 export async function sendCampOffers(ids: readonly string[]): Promise<number> {
   if (!campsOpen()) return 0;
-  return sendClaimedCampMail(ids, { column: 'offer_emailed_at', state: 'offered' }, 'club_camp_offer', (r, s, c) => {
+  // One read of what a sign-up owes, however many of its children are offered in this batch (a cancel can offer many).
+  const dueOf = new Map<string, ReturnType<typeof readCampDue>>();
+  const dueFor = (signupId: string) => { if (!dueOf.has(signupId)) dueOf.set(signupId, readCampDue(signupId)); return dueOf.get(signupId)!; };
+  return sendClaimedCampMail(ids, { column: 'offer_emailed_at', state: 'offered' }, 'club_camp_offer', async (r, s, c) => {
     if (!r.offer_until || c.off.has(r.session_id)) return null;
     const subject = W.email.offer.subject(s.name, c.event.name);
-    return {
-      subject, heading: subject, body: W.email.offer.body(s.name, sessionDaysLine(s), c.event.location ?? ''),
-      more: [W.email.offer.keep(day(offerLastDay(r.offer_until))), W.email.offer.giveUp],
-    };
+    // A session with a price: what keeping it costs, as this family was quoted it (the deposit only while the rest isn't due yet).
+    const O = W.email.offer, by = day(offerLastDay(r.offer_until));
+    const due = r.signup && (s.priceCents ?? 0) > 0 ? (await dueFor(r.signup.id)).find(d => d.row === r.id && d.owedCents > 0) : undefined;
+    const cost = !due ? [O.keep(by)]
+      : c.online ? [O.kept(by), O.keepOnline(s.name, money(due.owedCents), due.dueCents < due.owedCents ? money(due.dueCents) : null, by, c.restDueOn ? day(c.restDueOn) : null)]
+        : [O.kept(by), O.keepDirect(c.org.name, money(due.owedCents))];
+    return { subject, heading: subject, body: O.body(s.name, sessionDaysLine(s), c.event.location ?? ''), more: [...cost, O.giveUp] };
   });
 }
 
@@ -352,10 +303,11 @@ export async function sendCampDecision(rowId: string, kind: 'accepted' | 'declin
   const to = mailSignup(r);
   if (!c || !s || !to) return false;
   try {
+    const due = kind === 'accepted' && (s.priceCents ?? 0) > 0 ? (await readCampDue(to.id)).find(d => d.row === rowId) : undefined;
     return kind === 'accepted'
       ? await sendCampMail(c.org, c.event, 'club_camp_accepted', {
         to, subject: W.email.accepted.subject(s.name, c.event.name), heading: W.email.accepted.subject(s.name, c.event.name),
-        body: W.email.accepted.body(s.name, c.event.name, sessionDaysLine(s)), more: [W.email.accepted.after],
+        body: W.email.accepted.body(s.name, c.event.name, sessionDaysLine(s)), more: [due ? MW.email.owes(s.name, due.owedCents, due.dueCents, c.restDueOn) : W.email.accepted.after],
       }, c)
       : await sendCampMail(c.org, c.event, 'club_camp_declined', {
         to, subject: W.email.declined.subject(c.event.name), heading: W.email.declined.subject(c.event.name),
@@ -430,6 +382,10 @@ export async function campFamilyAct(org: Org, event: ClubEvent, mine: MyCampSign
   if (!campsOpen()) return { ok: false, status: 404, error: 'Not found' };
   const action = body.action;
   let offered: string[] = [];
+  // Session 4: a payment page open for this sign-up closes first; a payment that just finished is shown, never undone by a door.
+  if (action === 'withdraw' || action === 'off' || action === 'give_up') {
+    if (!(await leaveCampPage(org.id, mine.id))) return { ok: false, status: 409, error: MW.pay.elsewhere };
+  }
   if (action === 'withdraw') {
     const child = mine.children.find(c => c.id === body.child);
     if (!child || child.withdrawn) return { ok: false, status: 409, error: W.mine.changed };
@@ -440,6 +396,11 @@ export async function campFamilyAct(org: Org, event: ClubEvent, mine: MyCampSign
     const row = mine.children.flatMap(c => c.sessions).find(s => s.row === body.row);
     if (!row) return { ok: false, status: 409, error: W.mine.changed };
     if (row.cancelled || row.started) return { ok: false, status: 409, error: W.mine.changed };
+    // C9: where the club takes online payments, a priced spot is kept by paying.
+    if (action === 'keep' && (await readCampDue(mine.id)).some(d => d.row === row.row)) {
+      const card = await readEventCardClub(org.id);
+      if (card.kind === 'card' && card.ready) return { ok: false, status: 409, error: MW.pay.keepByPaying };
+    }
     const { data, error } = await supabaseAdmin.rpc('club_camp_family_act', { p_org: org.id, p_signup: mine.id, p_version: mine.version, p_row: row.row, p_act: action });
     if (error) return actRefusal(error, event);
     offered = ((data as { offered?: string[] } | null)?.offered) ?? [];
@@ -452,6 +413,7 @@ export async function campFamilyAct(org: Org, event: ClubEvent, mine: MyCampSign
 
 function actRefusal(error: { code?: string; details?: string }, event: ClubEvent): CampActResult {
   if (error.code === 'ES003') return { ok: false, status: 410, error: W.mine.noLonger };
+  if (error.code === 'ES096') return { ok: false, status: 409, error: error.details === 'open' ? MW.pay.elsewhere : MW.ask.paidFirst };
   if (error.code === 'ES092') return { ok: false, status: 409, error: W.mine.changed };
   if (error.code === 'ES091') {
     const s = event.camp?.sessions.find(x => x.id === error.details);
@@ -521,6 +483,7 @@ export async function sendCampSessionNotices(orgId: string, eventId: string, ses
   const c = (await readCampsOf(rows)).get(eventId);
   if (!c) return none;
   if (tournamentToday() > c.event.endsOn) return none;
+  const refunds = kind === 'cancelled' ? await cancelRefunds(c.org, eventId) : null;
   const seen = new Set<string>();
   const mails: CampMail[] = [];
   for (const r of rows) {
@@ -533,17 +496,44 @@ export async function sendCampSessionNotices(orgId: string, eventId: string, ses
     const w = kind === 'moved'
       ? { subject: E.moved.subject(s.name, c.event.name), body: E.moved.body(c.org.name, s.name, c.event.name, when), more: [E.moved.after] }
       : kind === 'cancelled'
-        ? { subject: E.cancelled.subject(s.name, c.event.name), body: E.cancelled.body(c.org.name, s.name, c.event.name, when) }
+        ? { subject: E.cancelled.subject(s.name, c.event.name), body: E.cancelled.body(c.org.name, s.name, c.event.name, when), more: refunds?.lines.get(to.id) }
         : { subject: E.backOn.subject(s.name, c.event.name), body: E.backOn.body(c.org.name, s.name, c.event.name, when) };
     mails.push({ to, heading: w.subject, ...w });
   }
-  return tallySent(await sendCampBatch(c, `club_camp_session_${kind}`, mails));
+  const went = await sendCampBatch(c, `club_camp_session_${kind}`, mails);
+  if (refunds) await finishCancelRefunds(refunds, new Set(mails.filter((_, i) => went[i]).map(m => m.to.id)));
+  return tallySent(went);
 }
 
 const tallySent = (went: readonly boolean[]) => {
   const sent = went.filter(Boolean).length;
   return { sent, failed: went.length - sent };
 };
+/**
+ * What a cancel gives back (Session 4): opened first, said in the cancel's own email, then asked of Stripe. A refund that couldn't be
+ * opened or sent never stops the cancel or its email: the daily job finishes it.
+ */
+async function cancelRefunds(org: Org, eventId: string): Promise<{ lines: Map<string, string[]>; ids: Map<string, string> }> {
+  const lines = new Map<string, string[]>();
+  let ids = new Map<string, string>();
+  try {
+    ids = await openCancelledCampRefunds(org.id, eventId);
+    for (const [signup, refund] of ids) lines.set(signup, await cancelledRefundLines(org, refund));
+  } catch (e) {
+    console.error('[camp-signup] a cancel’s refunds did not open (the daily job opens them):', e instanceof Error ? e.message : String(e));
+  }
+  return { lines, ids };
+}
+/** After the cancel's emails: the refunds they carried are told, and every refund goes out. */
+async function finishCancelRefunds(refunds: { ids: Map<string, string> }, told: ReadonlySet<string>): Promise<void> {
+  try {
+    await markCampRefundsTold([...refunds.ids].filter(([signup]) => told.has(signup)).map(([, id]) => id));
+    await sendCampRefunds([...refunds.ids.values()]);
+  } catch (e) {
+    console.error('[camp-signup] a cancel’s refunds were not all sent (the daily job sends them):', e instanceof Error ? e.message : String(e));
+  }
+}
+
 /** The whole camp cancelled or put back (the event window's Cancel): one email to each sign-up with a child still in it. */
 export async function sendCampNotices(orgId: string, eventId: string, kind: 'cancelled' | 'back_on', whenLine: string): Promise<{ sent: number; failed: number }> {
   const none = { sent: 0, failed: 0 };
@@ -555,15 +545,18 @@ export async function sendCampNotices(orgId: string, eventId: string, kind: 'can
   if (!c) return none;
   if (tournamentToday() > c.event.endsOn) return none;
   const E = kind === 'cancelled' ? W.email.campCancelled : W.email.campBackOn;
+  const refunds = kind === 'cancelled' ? await cancelRefunds(c.org, eventId) : null;
   const seen = new Set<string>();
   const mails: CampMail[] = [];
   for (const r of rows) {
     const to = mailSignup(r);
     if (!to || seen.has(to.id)) continue;
     seen.add(to.id);
-    mails.push({ to, subject: E.subject(c.event.name), heading: E.subject(c.event.name), body: E.body(c.org.name, c.event.name, whenLine) });
+    mails.push({ to, subject: E.subject(c.event.name), heading: E.subject(c.event.name), body: E.body(c.org.name, c.event.name, whenLine), more: refunds?.lines.get(to.id) });
   }
-  return tallySent(await sendCampBatch(c, `club_camp_${kind}`, mails));
+  const went = await sendCampBatch(c, `club_camp_${kind}`, mails);
+  if (refunds) await finishCancelRefunds(refunds, new Set(mails.filter((_, i) => went[i]).map(m => m.to.id)));
+  return tallySent(went);
 }
 /**
  * Cancel one session, or put it back (C3; the camp page's "Cancel this session" / "Put it back"). Cancelled, it takes no

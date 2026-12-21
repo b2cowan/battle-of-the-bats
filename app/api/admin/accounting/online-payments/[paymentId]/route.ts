@@ -40,6 +40,12 @@ async function doorFor(ctx: AuthContextWithRole, rec: PaymentRecord | null): Pro
     return { href: rec.registrationId ? `${base}?reg=${rec.registrationId}` : base, word: rec.children > 1 ? 'firstRegistration' : 'registration' };
   }
   if (rec.kind === 'signup') return opensEvents(member, ctx.org) ? { href: eventNoticeHref(slug, rec.eventId, rec.signupId), word: 'signup' } : null;
+  // A camp's payment opens the camp's Sign-ups tab on that sign-up (Board Ready Stage 7 Session 4), behind Events' own gate; once the
+  // clean-up took the sign-up it opens the camp.
+  if (rec.kind === 'camp') {
+    if (!opensEvents(member, ctx.org)) return null;
+    return { href: rec.signupId ? `/${slug}/admin/events/sign-ups?camp=${rec.eventId}&signup=${rec.signupId}` : `/${slug}/admin/events/${rec.eventId}`, word: 'signup' };
+  }
   return opensSponsorships({ ...member, limited: !!ctx.repGroupIds }, ctx.org) ? { href: `/${slug}/admin/sponsorships/${rec.dealId}`, word: 'deal' } : null;
 }
 

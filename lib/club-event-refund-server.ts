@@ -35,7 +35,7 @@ import { onlinePaymentsOn } from './online-payments-switch';
 import { disputedPayments } from './refund-guard';
 import type { RefundListRow } from './club-event-refund';
 import {
-  chargeOf, contactOf, orgOf, refundLatePayment, sendEventMail, settleEventRefundEvent, signupHref, stripeRefused,
+  chargeOf, contactOf, orgOf, refundLatePayment, refusalCode, sendEventMail, settleEventRefundEvent, signupHref, stripeRefused,
   type EventMailKey, type MailOrg,
 } from './club-event-card-server';
 import { eventMoneyPeople, eventNoticeHref } from './money-notice-people';
@@ -152,11 +152,6 @@ export async function readRefundList(orgId: string, eventId: string): Promise<Re
 }
 
 // ─── Stripe: make a club refund, and take its answer ──────────────────────────────────────────────────────────────────
-
-const refusalCode = (e: unknown): string => {
-  const x = e as { code?: string; decline_code?: string; raw?: { code?: string } } | null;
-  return (x?.decline_code ?? x?.code ?? x?.raw?.code ?? 'declined').slice(0, 60);
-};
 
 type Answer = { status: string; from: string; already?: boolean; undone?: boolean; ended?: boolean; creditNoteId?: string | null; twice?: boolean };
 

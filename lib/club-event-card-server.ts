@@ -455,6 +455,11 @@ type RefundRow = {
 /** An answer Stripe GAVE (a refusal), as opposed to a lost connection that may still have made the refund. */
 export const stripeRefused = (e: unknown): boolean =>
   ['StripeInvalidRequestError', 'StripeCardError', 'StripePermissionError'].includes((e as { type?: string } | null)?.type ?? '');
+/** The short reason a refusal is kept under (a club event's refund and a camp's). */
+export const refusalCode = (e: unknown): string => {
+  const x = e as { code?: string; decline_code?: string; raw?: { code?: string } } | null;
+  return (x?.decline_code ?? x?.code ?? x?.raw?.code ?? 'declined').slice(0, 60);
+};
 
 /**
  * Make the late payment's refund (idempotent on its row: Stripe's idempotency key is the row's id). Throws on a passing

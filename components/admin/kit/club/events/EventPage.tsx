@@ -55,6 +55,7 @@ import { TEAM_BILL_WORDS as TBW } from '@/lib/club-event-team-bill-words';
 import WhosComingCard, { useWhosComing } from './WhosComing';
 import CampSignupsHalf, { campFamilies } from './CampSignupsHalf';
 import { useCampSignups } from './campApi';
+import { CAMP_SIGNUP_WORDS } from '@/lib/club-camp-signup';
 import RefundByHandCard from './RefundByHand';
 import wc from './WhosComing.module.css';
 import { eventsApi, sendCancel, sendEvent, useClubEvent, withVenue, type CancelMoney, type EventRead } from './api';
@@ -154,6 +155,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
   const familiesComing = isCamp ? campFamilies((campRead.data?.rows ?? []).filter(r => r.eventId === eventId))
     : Math.max(0, peopleComing - (who.teams?.onTeamLists ?? 0));
   const mayEmail = eventStillEmails(e, today) && (familiesComing > 0 || uncounted);
+  const campHeld = isCamp ? (campRead.data?.rows ?? []).filter(r => r.eventId === eventId).reduce((n, r) => n + (r.money?.heldCents ?? 0), 0) : 0;
   const removedAfterCancel = !!(e.cancelledAt && e.signup.removedAt && e.signup.removedAt >= e.cancelledAt);
 
   /** Cancel, or put it back (ruling 11): one press, then the page reads again (its field time went with a cancel). The
@@ -282,7 +284,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
       )}
       {cancelError && !cancelAsking && <p className={css.fieldError} role="alert">{cancelError}</p>}
       {shut && (
-        <PaidShutCard slug={slug} reason={shut} title={PAID_SHUT_WORDS.eventTitle}
+        <PaidShutCard slug={slug} reason={shut} title={!camp ? PAID_SHUT_WORDS.eventTitle : e.kind === 'clinic' ? PAID_SHUT_WORDS.clinicTitle : PAID_SHUT_WORDS.campTitle}
           onFixed={() => { void reload(); }} onEdit={() => setEditing(true)} />
       )}
       {/* The layout of 2026-12-02 (ruling 1; drawing tabs 1 and 4): at a desk a grid, Who's coming the wide left column and the
@@ -352,7 +354,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
       )}
 
       {editing && (
-        <EventWindow slug={slug} event={e} venues={data?.venues ?? []} standing={data?.standing?.priced ?? 0}
+        <EventWindow slug={slug} event={e} venues={data?.venues ?? []} standing={data?.standing?.priced ?? 0} taxLocked={data?.campTax?.locked === true}
           onMove={() => { setEditing(false); void reread(); setMoving(true); }}
           onVenueAdded={v => setData(d => (d ? { ...d, venues: withVenue(d.venues, v) } : d))}
           onSaved={saved => setData(d => (d ? { ...d, event: saved } : d))}
@@ -414,6 +416,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
           <p className={css.askMeta}>{eventDayLine(e)}</p>
           <p className={css.askBody}>{fieldTime.length && !fieldOf ? W.page.cancelBodySeveral(mayEmail) : W.page.cancelBody(fieldOf, mayEmail)}</p>
           {mayEmail && <p className={css.askBody}>{uncounted ? W.page.cancelSignupsUncounted : W.page.cancelSignups(familiesComing)}</p>}
+          {campHeld > 0 && <p className={css.askBody}>{CAMP_SIGNUP_WORDS.page.cancelMoney(campHeld)}</p>}
           {cancelError && <p className={css.fieldError} role="alert">{cancelError}</p>}
         </KitDialog>
       )}

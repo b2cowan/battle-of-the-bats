@@ -55,11 +55,11 @@ describe('a lost dispute after a part refund (#1)', () => {
   });
 
   // 634 (Online payments Stage 1) re-creates it from 597's body and only adds: a lost dispute voids an event refund not sent.
-  it('no later migration re-creates the reversal over it, but 634, which keeps this fee block', () => {
-    const later = readdirSync('supabase/migrations').filter((f) => /^\d{3}_/.test(f) && f >= '598' && !f.startsWith('634_'));
+  it('no later migration re-creates the reversal over it, but 634 and 668 (a camp is paid), which keep this fee block', () => {
+    const later = readdirSync('supabase/migrations').filter((f) => /^\d{3}_/.test(f) && f >= '598' && !f.startsWith('634_') && !f.startsWith('668_'));
     for (const f of later) assert.doesNotMatch(readSource(`supabase/migrations/${f}`), /FUNCTION\s+(public\.)?online_payment_reverse\s*\(/i, f);
-    assert.match(readSource('supabase/migrations/634_a_lost_dispute_voids_an_event_refund_not_sent.sql'),
-      /IF v_op\.flow = 'event' THEN -- ▶ 597[^\n]*\n\s+SELECT v_op\.fee_amount - coalesce\(sum\(r\.fee_back_cents\), 0\) \/ 100\.0 INTO v_fee_left\s+FROM club_event_refunds r/);
+    for (const f of ['634_a_lost_dispute_voids_an_event_refund_not_sent.sql', '668_a_camp_is_paid.sql']) assert.match(readSource(`supabase/migrations/${f}`),
+      /IF v_op\.flow = 'event' THEN -- ▶ 597[^\n]*\n\s+SELECT v_op\.fee_amount - coalesce\(sum\(r\.fee_back_cents\), 0\) \/ 100\.0 INTO v_fee_left\s+FROM club_event_refunds r\s+WHERE r\.payment_id = v_op\.club_event_payment_id AND r\.status = 'succeeded' AND r\.reason <> 'late_p/, f);
   });
 });
 

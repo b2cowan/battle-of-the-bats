@@ -188,7 +188,7 @@ describe('B7, B8 — event refunds: no refund while the switch is off or the ban
     assert.match(cancel, /!heldForDispute\.has\(o\.signupId\)/, 'its refund email stays unclaimed, so a win tells the family "refunded"');
     const landing = readCode('lib/online-payment-landing.ts');
     const after = between(landing, 'async function afterEventDispute(', '\n}\n');
-    assert.match(after, /if \(!blocksRefund\(d\.status\) && d\.status !== 'lost'\) await sendWaitingRefunds\(op\.id\);/);
+    assert.match(after, /if \(!camp && !blocksRefund\(d\.status\) && d\.status !== 'lost'\) await sendWaitingRefunds\(op\.id\);/, 'an event\'s waiting refund goes once the bank decides (a camp\'s goes by its own door, Stage 7 Session 4)');
     // /review 2026-12-12: as the sweep does, a refusal after the win still owes the held family its email.
     const send = between(REFUND, 'export async function sendWaitingRefunds(', '\n}\n');
     assert.match(send, /if \(a\) \{ await afterAnswer\(id, a, false\); await emailIfOwed\(id\); \}/);

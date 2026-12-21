@@ -1,9 +1,9 @@
 # Board Ready · Stage 7: camps and clinics
 
-> **Written 2026-12-17** (owner: "yes, write the build prompt"); **Session 2 built on dev 2026-12-18; Session 3 built on dev 2026-12-19 (`2070443c4`; walk §703 passed 43 of 43, 2026-12-21); Session 4 written 2026-12-19.** Session 2 written 2026-12-17 (owner: "i agree with all
+> **Written 2026-12-17** (owner: "yes, write the build prompt"); **Session 2 built on dev 2026-12-18; Session 3 built on dev 2026-12-19 (`2070443c4`; walk §703 passed 43 of 43, 2026-12-21); Session 4 built on dev 2026-12-21 (walk §708 owed); Session 5 written 2026-12-21.** Session 2 written 2026-12-17 (owner: "i agree with all
 > of your recommendations, get me the build prompt"). Run it in a fresh `/clear` chat:
-> *"Read and follow `docs/projects/active/BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 4."* (§703 passed 2026-12-21; was: after the owner has walked §703
-> and said yes to Session 3's commit)
+> *"Read and follow `docs/projects/active/BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 5."* (after the owner has walked §708
+> and said yes to Session 4's commit, and after People stops filing a teen under their parent's email: see "Before Session 5")
 > Sessions 4 to 6 are sketched below and written after the one before lands, from what actually shipped
 > (`BOARD_READY_PROMPTS_INDEX.md`).
 > Plan of record: `BOARD_READY_PLAN.md` §5 "Stage 7 — Camps and clinics" (rulings 11 to 18, the Session 1 rulings of
@@ -231,7 +231,7 @@ event (drift); the tax province is the venue's (owed).
 
 ---
 
-## Session 4: money (still held)
+## Session 4: money — BUILT on dev 2026-12-21 (still held; walk §708 owed)
 
 Read first: `docs/agents/accounting/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md` and `..._S2_REVIEW.md` (the money and receipt rules
 and what S2 owes), `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S3_REVIEW.md` (A1 to A5, list B), the plan's §5 Stage 7 (C10 to
@@ -285,6 +285,104 @@ prompt; the code beats the plan.**
 - `npm run verify:changed`, `npm run typecheck`, `npm run check:layout -- --changed`; the probe extended; the walk as a checkable
   Artifact; the board line replaced; Session 5 written here.
 
+### What Session 4 built (2026-12-21; read before Session 5)
+
+- **Database steps 667, 668, 669 on dev** at the owner's yes; 668 and 669 re-run the same day for the `/accounting` findings
+  (the card fee's tax on each share and receipt; a credit note number never given twice; the fee tax back by running total;
+  Mark refunded refusing a day before the money; a sign-up gone with no money empties its pay page's email). Production order
+  before a promote carrying this code: 660, 663, 666, then 667, 668, 669.
+- **Owner rulings 2026-12-21:** deposit per session; a taxable camp's prices include the tax; a venue's optional Province sets
+  the rate, else the club's own billing province.
+- **Family:** Your sign-up's To pay now (What's due now, or Everything), card and bank debit as the "camp" online flow, the card
+  fee, the HST inside, the refund policy above the buttons and the club's name and address below; a club paid directly shows its
+  How to pay. Per child: the money, a "Receipt for camp fees" (versions; credit notes under it when taxable), Ask to withdraw once
+  paid (the club answers), the receipts-only page and Email me my link. The offer email names the price and deposit.
+- **Club:** a Fee column and the Mark received / Answer the request / Refund row doors on Sign-ups, Collected on the camp page,
+  a Money part in the sign-up window, Mark received with an amount and Undo, the refund window (everything, another amount,
+  nothing back; online back the way it came, direct money sent and marked refunded), Say no with a note, the cancel's refunds,
+  the books heading "Camps and clinics" (Camp and clinic fees, its own Payment processing), Needs attention lines for asks and
+  failed refunds.
+- **Machine-proven:** `.probe/camp-s4-probe.mjs` 49 of 49; walk data `.probe/camp-s4-walk.mjs` (`--clean` removes it and puts
+  Dev Club Org's card fee back on the club). Reviews: `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S4_REVIEW.md`,
+  `docs/agents/accounting/BOARD_READY_STAGE7_CAMPS_S4_REVIEW.md`.
+- **Owed before the flip (Session 6's policy version), from /legal S4:** the Privacy Policy, Data Terms and Payments Terms name
+  camps (the child's name kept six years on a paid record, the payer's name and email kept, the club's typed "Say no" note, the
+  receipts link reaching Stripe's page), and "camp or clinic fee (a deposit, then the balance)" in the Payments Terms so connected
+  clubs agree again. SHOULD: the clean-up stops while the hold is shut (S3 A5; it now also carries the six-year name clearing);
+  the health question's help says who reads it (S1 MUST 2).
+- **Ruled 2026-12-21 at Session 4's hand-off** (owner: "agree with your recommendations"): (1) camps are named in the Payments
+  Terms in Session 6's one policy version, so connected clubs agree again; (2) C21 goes into Session 5 (below).
+- **Ruled 2026-12-21, the second three** (owner: "agree", to the recommendations shown): (3) the payer's email stays on the paid
+  record for the life of the club, as paid events do, and Session 6's policy version says so; (4) the public camp page shows the
+  club's mailing address and the card-fee line (Session 5, item 8); (5) a Taxable camp held in Québec, BC, Manitoba or
+  Saskatchewan is allowed, with a warning in the camp window that only the 5% GST is collected and provincial sales tax is the
+  club's to handle (Session 5, item 8); never a refusal.
+- **Not built, assigned to no session until now: C21** (a Needs attention line 7 days before the rest is due, with Send a
+  reminder: one email to those still owing with the Your sign-up link). Carried into Session 5 below (owner 2026-12-21).
+
+### Session 4 close: /simplify, /review, commit (owner 2026-12-21)
+
+Run in a fresh chat: *"Read and follow `docs/projects/active/BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 4 close."*
+The owner's yes to commit Session 4 is given (2026-12-21), on the conditions below.
+
+1. **Find Session 4's files first, by content, never by `git add -A`.** Many sessions share this working folder. Session 4 owns:
+   migrations 667, 668, 669 and its `MANUAL_PROD_STEPS.json` entries for them; `lib/club-camp-*.ts` (new: `-mail`, `-money`,
+   `-money-words`, `-money-server`, `-money-view-server`, `-money-club-server`, `-refund-server`, `-receipt-server`,
+   `-terms-server`; changed: `-admin-server`, `-link`, `-signup`, `-signup-server`, `-signup-place`), `lib/club-event-camp*.ts`,
+   the camp arms in `lib/online-payment-landing.ts`, `lib/money-notice-people.ts`, `lib/needs-attention.ts`, `lib/email-kinds.ts`,
+   the venue Province (`lib/venue-library*.ts`, the venues routes, `VenueLibraryWindows.tsx`); routes under
+   `app/api/admin/events/[eventId]/camp-signups/` (new `signups/[signupId]/money` and `/receipt`) and the public sign-up,
+   your-sign-up, receipt and email-my-link routes; `components/admin/kit/club/events/{CampMoneyWindows,CampMoneyBlock,
+   CampRecordWindow,CampSignupsScreen,CampSignupsHalf,CampBlock,EventPage}.tsx`, `campApi.ts`, `CampSignups.module.css`;
+   `components/public/{CampMoneyParts,YourCampSignup,CampReceiptsPageView,ClubCampSignupForm,ClubEventPageView}.tsx` and their
+   css; the two pages under `app/[orgSlug]/events/[eventSlug]/`; `tests/unit/camp-money.test.ts` (new) and the pins it changed in
+   other tests (camps-switch-guard, camp-signup, team-move-coverage, board-ready-stage5-*, club-event-receipt,
+   online-payments-*, notification-facts, online-refund-pinning, paid-events-switch-guard, public-page-layout-guard,
+   leave-for-stripe-guard); the data dictionary's camp tables and the dev snapshots; the two S4 reviews and their index lines;
+   this prompt, `BOARD_READY_PLAN.md`, `BOARD_READY_PROMPTS_INDEX.md`, `BOARD_READY_STAGE7_CAMPS_S4_WALK.html`. Read
+   `git diff` of every other modified file before touching it: a file whose changes are not about camps (or the online
+   payments lists' camp flow) is another session's. Leave `.probe-camp-band.py`, `lib/bar-loading-words.ts`, `lib/tap-answer.ts`,
+   `lib/unsaved-forms.ts`, `components/coaches/useBackStep.ts`, `components/shared/*`, `app/[orgSlug]/admin/rep-teams/page.tsx`
+   and `docs/projects/active/ONE_APP_*.md` alone.
+2. **`/simplify`** on those files (reuse, duplication with the paid-event money code, altitude), then **`/review`** on the result.
+   Fix what they find; a finding that changes money behaviour or a ruling goes to the owner instead. A fix inside migrations 668
+   or 669 may be re-run on dev (the owner's yes for faults found in testing covers it); a NEW migration needs a new yes.
+3. Re-run after the fixes: `bash` the camp tests (camp-money, camp-signup, camps-switch-guard, camp-hardening), the full unit run in
+   parallel shards, `npm run typecheck`, `npm run check:spelling`, lint on the changed files, and the probe
+   (`node --env-file=.env.local --import ./.probe/p3b-register.mjs .probe/camp-s4-probe.mjs`, 49 of 49). If a fix changed what
+   the walk says, update `BOARD_READY_STAGE7_CAMPS_S4_WALK.html` and republish the SAME artifact
+   (https://claude.ai/artifact/PvunVVBj87ageEuaDhw7N8), never a twin.
+4. **Commit on `dev`** (check the branch first), explicit pathspecs only. Two shared files take PART of their changes:
+   `OWNER_QA_LEDGER.md` (only the §708 section) and `OWNER_BRIEF_PROJECTS.json` (only the `board-ready` line); stage those
+   hunks alone and read the staged blob back. No Co-Authored-By line. One message saying what a club and a family can now do.
+   Then `git show --stat HEAD` and confirm only Session 4's files landed. Push only if no release freeze is on (ask the release
+   session if unsure). Record the commit hash in §708, the plan's Session 4 entry, this prompt's header and the board line.
+
+### Session 4 close: what /simplify and /review did (2026-12-21)
+
+- **/simplify:** the daily refund sweep finds cancelled camps and sessions first (it read every camp record there was); the refusal code,
+  the "back to the card" words and the method list come from the paid-event code; one cents sum; independent reads run together (the
+  family's money, the terms, the receipt PDF, the unmatched-refund notice's five reads); one read of what a sign-up owes per offer batch.
+  Not done, for the next record flow: one "event or camp" predicate (8 parity pins name the flows' text on purpose), a landing dispatch
+  table, one claim-then-send helper.
+- **/review fixed:** a cancelled session or camp owes nothing in `club_camp_money` (the list, the family's "Still to pay" and the paid
+  email said owed; 668 function re-run on dev); a session with no deposit stores none (668 trigger); answering a request the family took
+  back refunds nothing (669 `club_camp_refund_open` raises ES092; re-run on dev); Stripe is asked for a camp refund only after the part is
+  read again; Mark refunded needs a method; a debit started or returned reads its flow BEFORE its step (a failed read could lose a house
+  league or tournament family's one email: a live path); the club's money windows read again after a 409; a camp's receipt asks the
+  camps hold first. Pinned in `camp-money.test.ts`.
+- **⚠ For the release (not the hold's to cover):** shared reads (payments list, payouts, the ledger's open-payment door, Needs attention,
+  the Events venue list, adding a venue) now name the camp tables and `org_venues.province`, so **667, 668, 669 must be on production
+  before this code, camps held or not**. 668 re-creates five shared online-payment functions from their dev bodies: compare
+  `pg_get_functiondef` on production first. Count production's priced camp sign-ups made before 668 (none expected: camps held).
+- **Owner calls /review raised (not changed):** (1) after the 90-day clean-up a hand-sent refund still to send, or an open request,
+  loses its door (the club can't press Mark refunded): hold the clean-up while money is owed back, or give the record its own door;
+  (2) anyone who opens Events may refund and mark received (as paid events; card refunds can't be undone); (3) the 30-day receipts link
+  can't be revoked and names the child in full; (4) an unpaid camp page keeps the payer's email until the sign-up goes (an event's 90
+  days from creation); (5) credit note numbers are the sign-up's 8-character reference plus C1, C2…, unique by the lock and the random
+  reference, with no database rule (as paid events): `/accounting` to say whether a rule is owed; (6) money tables' refund rows cascade
+  from the payment row (blocked today by the payment's own NO ACTION key).
+
 ### Still open from Session 3 (tell the owner; don't fix silently)
 
 - Families can't change answers on a camp's Your sign-up (the event page can); the owner hasn't ruled.
@@ -304,13 +402,63 @@ prompt; the code beats the plan.**
 
 ---
 
+## Session 5: the instructor and helpers (still held; its own release)
+
+**Before you start:** People must stop filing a teen under their parent's email (`/legal`, "Junior helpers"; see "Before
+Session 5" below). It is planned on its own. If it has not landed, stop and tell the owner: helpers are not built on top of it.
+
+Read first: the plan's §5 Stage 7 ruling 15 and C12a to C12d, C19, C20, C23, C24 in the Session 1 drawing's `ASKS` (each ruled
+A, full words there); `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md` (the instructor sections and the policy version
+that must be in force before the first instructor signs in) and `..._S3_REVIEW.md` (A1, A3, A5). Code: People (`club_helpers`,
+mig 626, and its roles), the house-league coach invite (no club membership), rep-team attendance (the only attendance today), the
+event health-answer gate, Session 3's `lib/club-camp-signup*.ts` and the fail-closed export audit. **The plan beats this
+prompt; the code beats the plan.**
+
+### What to build
+
+1. **Who (C12a):** an instructor is a club person, 18 or older, given sessions, chosen from People. A **Helper** of any age is a
+   name on a session: no invite, no sign-in, no children's information.
+2. **The sign-in (C12b, C23):** invite and sign-in to a phone view, and C23's answer for a lost or shared phone.
+3. **The phone roster:** only their sessions; each child's name and age, a yes-or-no health note, a Here tick for each day, the
+   guardian's phone behind one tap. No money, email, address, other sessions, download or print.
+4. **Health answers (C12c, C19, C20, C24):** a question marked "An instructor may see this answer" (off by default; C20: any
+   question may carry it) shows from the day before to the day after the session; each opening is recorded and nothing opens if
+   the record fails; the club's own openings of one sign-up's health answers are recorded the same way (C12c, which answers
+   /legal S3's "is reading health answers logged"); C24 says where that record lives and for how long; C19 what an instructor
+   sees for a health answer they can't open.
+5. **Screening documents (C12d):** instructors' and helpers' documents as their own group, with the warning.
+6. **C21, carried from Session 4 unless the owner moves it:** the Needs attention line 7 days before the rest is due ("5 families
+   still owe the rest") with Send a reminder, one email to those still owing with the Your sign-up link only.
+7. **Before camps open, here or in Session 6:** /legal S3 A1 (a staff door to a family's uploaded file: one-hour link, audit line,
+   the health readers' gate), A3 (the sign-up window shows the document ticks), A5 (the clean-up, the offer lapse and the six-year
+   name clearing keep running while the hold is shut).
+8. **Two small ones the owner ruled 2026-12-21:** the public camp page shows the club's mailing address and the card-fee line
+   (as Your sign-up's pay box does); a Taxable camp whose venue (or, with none, the club) is in Québec, BC, Manitoba or
+   Saskatchewan shows a warning in the camp window that only the 5% GST is collected and provincial sales tax is the club's to
+   handle. Words through `/accounting` and `/marketing`.
+
+Every new door asks `campsOpen()` first and joins the census in `tests/unit/camps-switch-guard.test.ts`.
+
+### Done when
+
+- On dev an instructor signs in on a phone, sees only their sessions, ticks Here, opens a marked health answer inside its window
+  (recorded) and is refused outside it; a helper shows by name; the club's own opening is recorded; nothing an instructor sees
+  carries money, an email or an address.
+- Migrations on dev at the owner's yes (dictionary, snapshots, `MANUAL_PROD_STEPS.json`); its own policy version drafted with
+  `/legal` (in force before the first instructor signs in); `/legal` and `/ux` at 390 before hand-off.
+- `npm run verify:changed`, `npm run typecheck`, `npm run check:layout -- --only=` its screens (`--changed` sweeps the whole
+  product when the tree holds another session's shared file); the probe; the walk as a checkable Artifact; the board line
+  replaced; Session 6 written here.
+
+---
+
 ## The sessions after (C18; each written when the one before lands)
 
 | Session | What | Policy |
 |---|---|---|
 | 3 | **Built on dev 2026-12-19; walk §703 passed 2026-12-21.** The family's sign-up: year of birth and its check, sessions per child, guardian phone, the camp form (guardian line, photo, files, documents), Sign-ups and Approve, "Accept sign-ups while there are spots", the waitlist and the offer, Your sign-up, withdraw before paying, move / cancel a session, the clean-up clock | Drafted |
-| 4 | **Written 2026-12-19, above.** Money: owed on acceptance, deposit or all, card and bank debit as the camp flow, Mark received with an amount, the Camps and clinics heading, the tax lock, Ask to withdraw and refunds, credit notes, receipts per child, the receipts-only page | Drafted |
-| 5 | The instructor and helpers: invite and sign-in, sessions given, helpers on a session, the phone roster, Here, the guardian tap, the recorded health window, the question switch, the documents warning. **Own release** | Its own version, in force before the first instructor signs in |
+| 4 | **Built on dev 2026-12-21; walk §708 owed.** Money: owed on acceptance, deposit or all, card and bank debit as the camp flow, Mark received with an amount, the Camps and clinics heading, the tax lock, Ask to withdraw and refunds, credit notes, receipts per child, the receipts-only page | Drafted |
+| 5 | **Written 2026-12-21, above.** The instructor and helpers: invite and sign-in, sessions given, helpers on a session, the phone roster, Here, the guardian tap, the recorded health window, the question switch, the documents warning. **Own release** | Its own version, in force before the first instructor signs in |
 | 6 | Help, the plan-facts rider, the release list for `/release`, the `/legal` close; the hold comes off and production opens 2 to 4 | One version dated the promote day |
 
 The policy sections owed are in `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md`; the money and receipt rules in

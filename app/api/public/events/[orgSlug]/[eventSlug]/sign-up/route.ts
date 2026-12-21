@@ -45,7 +45,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
     const jar = await cookies();
     const camp = await placeCampSignup(found.org, found.event, body, email => throttlePublicFormRecipient(email), name => jar.get(name)?.value);
     if (camp.ok === 'limited') return camp.response;
-    if (!camp.ok) return NextResponse.json({ error: camp.error, errors: camp.errors, form: camp.form }, { status: camp.status });
+    if (!camp.ok) return NextResponse.json({ error: camp.error, errors: camp.errors, form: camp.form, policy: camp.policy }, { status: camp.status });
     return NextResponse.json({ ok: true, ref: camp.ref, email: camp.email, token: camp.token, emailSent: camp.emailSent, children: camp.children });
   }
 

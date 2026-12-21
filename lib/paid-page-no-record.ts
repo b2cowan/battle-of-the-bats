@@ -17,7 +17,7 @@ export interface PaidPageNoRecord {
   accountId: string;
   onlinePaymentId: string;
   /** `online_payments.flow`'s own word, or 'unknown'. */
-  flow: 'tournament_team' | 'league_signup' | 'event' | 'sponsorship' | 'unknown';
+  flow: 'tournament_team' | 'league_signup' | 'event' | 'camp' | 'sponsorship' | 'unknown';
 }
 
 interface PageFacts { id: string; metadata?: Record<string, string> | null }
@@ -26,7 +26,8 @@ export function paidPageWithNoRecord(session: PageFacts, accountId: string): Pai
   const meta = session.metadata ?? {};
   const ours = meta.online_payment_id;
   if (!isUuid(ours)) return null;
-  const flow = meta.flow === 'event' ? 'event' : meta.team_id ? 'tournament_team' : meta.signup_key ? 'league_signup'
+  // A camp's page carries `flow: 'camp'` beside an event's own (Board Ready Stage 7 Session 4).
+  const flow = meta.flow === 'event' ? 'event' : meta.flow === 'camp' ? 'camp' : meta.team_id ? 'tournament_team' : meta.signup_key ? 'league_signup'
     : meta.sponsor_deal_id ? 'sponsorship' : 'unknown';
   return { sessionId: session.id, accountId, onlinePaymentId: ours, flow };
 }

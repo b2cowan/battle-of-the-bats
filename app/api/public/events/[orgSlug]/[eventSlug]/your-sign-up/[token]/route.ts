@@ -10,6 +10,9 @@ import { askToWithdraw } from '@/lib/club-event-refund-server';
 import { WITHDRAW_WORDS as WD } from '@/lib/club-event-refund-words';
 import { isCampKind } from '@/lib/club-event-camp';
 import { campFamilyAct, openCampSignup } from '@/lib/club-camp-signup-server';
+import { leaveCampPage, openCampPage } from '@/lib/club-camp-money-server';
+import { askCampWithdraw, dropCampWithdraw } from '@/lib/club-camp-refund-server';
+import { resolveTrustedAppOrigin } from '@/lib/app-origin';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,14 +41,25 @@ async function arrive(req: Request, params: Params['params']): Promise<{ failure
 
 /**
  * A CAMP'S Your sign-up (Board Ready Stage 7 Session 3; C9, C11, C22): POST { action: 'keep' | 'give_up' | 'off' | 'rejoin', row }
- * or { action: 'withdraw', child }, each at once (`campFamilyAct`, which asks the camps hold).
+ * or { action: 'withdraw', child }, each at once (`campFamilyAct`, which asks the camps hold). Session 4, the money:
+ *   { action: 'pay', what: 'deposits' | 'all', rail, cents } — opens the one payment page; answers { pay: its address, back }.
+ *   { action: 'left' } — back from it unpaid. · { action: 'ask', rows } — Ask to withdraw a child money was received for.
+ *   { action: 'drop' } — takes that request back.
  */
-async function campPost(req: Request, found: Found, token: string): Promise<Response> {
+async function campPost(req: Request, found: Found, token: string, eventSlug: string): Promise<Response> {
   const mine = await openCampSignup(token, { orgId: found.org.id, event: found.event });
   if (!mine.ok) return NextResponse.json({ error: SW.mine.noLonger }, { status: 410 });
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!body) return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
-  const r = await campFamilyAct(found.org, found.event, mine.signup, body);
+  const { id, version } = mine.signup;
+  if (body.action === 'pay') {
+    const r = await openCampPage({ org: found.org, eventSlug, origin: resolveTrustedAppOrigin(req), signup: { id, version }, what: body.what, rail: body.rail, centsShown: body.cents });
+    return r.ok ? NextResponse.json({ ok: true, pay: r.url }) : NextResponse.json({ error: r.error }, { status: r.status });
+  }
+  if (body.action === 'left') return NextResponse.json({ ok: true, left: await leaveCampPage(found.org.id, id) });
+  const r = body.action === 'ask' ? await askCampWithdraw(found.org, { id, version }, body.rows)
+    : body.action === 'drop' ? await dropCampWithdraw(found.org, id)
+      : await campFamilyAct(found.org, found.event, mine.signup, body);
   return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: r.error }, { status: r.status });
 }
 
@@ -73,7 +87,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
 export const POST = withObservability(async (req: Request, { params }: Params) => {
   const door = await arrive(req, params);
   if ('failure' in door) return door.failure;
-  if (door.found && isCampKind(door.found.event.kind)) return campPost(req, door.found, door.token);
+  if (door.found && isCampKind(door.found.event.kind)) return campPost(req, door.found, door.token, (await params).eventSlug);
   const at = await opened(door.found, door.token);
   if ('failure' in at) return at.failure;
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;

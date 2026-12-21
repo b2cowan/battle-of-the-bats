@@ -6,7 +6,7 @@ import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import type { FacilityType } from '@/lib/types';
 import { canSaveVenueLibrary, canReadVenueLibrary, duplicateFacilityName, splitLockedRefusal, VENUE_LIBRARY_WORDS } from '@/lib/venue-library';
 import {
-  addLibraryVenue, carryWordsForward, facilitiesBooked, facilitiesWithPartsBooked, facilityHolds, libraryFacilityKind, libraryText,
+  addLibraryVenue, carryWordsForward, facilitiesBooked, facilitiesWithPartsBooked, facilityHolds, libraryFacilityKind, libraryProvince, libraryText,
   readVenueUsage, venueHold, venueIsBooked, venueNameRefusal, isVenueNameTaken, VENUE_NAME_WORDS,
 } from '@/lib/venue-library-server';
 import { sectionsOf, type FieldSections } from '@/lib/field-parts';
@@ -54,7 +54,7 @@ import { MOVE_WORDS } from '@/lib/club-event-move-words';
 // ONLY writer (members' own sessions read; S6-10).
 // ---------------------------------------------------------------------------
 
-type VenueRow = { id: string; org_id: string; name: string; address: string | null; notes: string | null; is_active: boolean; bookings_email: string | null };
+type VenueRow = { id: string; org_id: string; name: string; address: string | null; province: string | null; notes: string | null; is_active: boolean; bookings_email: string | null };
 type FacilityRow = {
   id: string; org_venue_id: string; org_id: string; name: string; facility_type: string; display_order: number; notes: string | null;
   sections: number;
@@ -66,6 +66,7 @@ function mapOrgVenue(v: VenueRow, facilities: FacilityRow[]) {
     orgId:      v.org_id,
     name:       v.name,
     address:    v.address ?? null,
+    province:   v.province ?? null,
     notes:      v.notes ?? null,
     bookingsEmail: v.bookings_email ?? null,
     isActive:   v.is_active,
@@ -217,6 +218,7 @@ export const POST = withObservability(async (req: Request) => {
       // Absent from an older page's save = keep what is stored (never cleared by a save that didn't send it).
       const sendsEmail = !!data && typeof data === 'object' && 'bookingsEmail' in data;
       const bookingsEmail = sendsEmail ? text(data.bookingsEmail) : undefined;
+      const province = !!data && typeof data === 'object' && 'province' in data ? libraryProvince(data.province) : undefined;
       const emailProblem = bookingsEmailProblem(bookingsEmail ?? null);
       if (emailProblem) return venueRefusal(400, 'bookings_email', emailProblem);
       const drafts = Array.isArray(data?.facilities) ? data.facilities as FacilityDraft[] : null;
@@ -332,7 +334,7 @@ export const POST = withObservability(async (req: Request) => {
 
       // The venue's own row last: until it is written, a retry still sees the rename (and carries it again).
       const { error: uErr } = await supabaseAdmin.from('org_venues')
-        .update({ name, address, notes, ...(bookingsEmail !== undefined ? { bookings_email: bookingsEmail } : {}), updated_at: new Date().toISOString() })
+        .update({ name, address, notes, ...(bookingsEmail !== undefined ? { bookings_email: bookingsEmail } : {}), ...(province !== undefined ? { province } : {}), updated_at: new Date().toISOString() })
         .eq('id', id).eq('org_id', orgId);
       if (isVenueNameTaken(uErr)) return venueRefusal(409, 'venue_name_taken', VENUE_NAME_WORDS.taken(name));
       if (uErr) throw uErr;

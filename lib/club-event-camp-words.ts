@@ -9,6 +9,7 @@
  * Dates and times are the product's own formatters (formatEventDateRange, formatTimeRange), never the drawing's "to" spelling,
  * so a camp's days read as every other event's do (one spelling everywhere).
  */
+import { possessive } from './utils';
 import type { ClubEventKind } from './club-events';
 
 const count = (n: number) => n.toLocaleString('en-CA');
@@ -60,6 +61,8 @@ export const CAMP_WORDS = {
     priceHint: 'Leave blank for a free session.', // (not drawn)
     earlyPrice: 'Early-bird price',
     earlyPriceHint: 'Until the camp’s early-bird date. Leave blank for none.',
+    deposit: 'Deposit',
+    depositHint: 'Optional. Leave blank to ask for all of it.',
   },
 
   check: {
@@ -85,6 +88,7 @@ export const CAMP_WORDS = {
     earlyBirdNeeded: 'Choose the early-bird date: a session has an early-bird price.',
     earlyBirdAfter: 'The early-bird date has to be on or before the first day.',
     deposit: 'Enter a deposit like 50.00, or leave it blank.',
+    depositHigh: 'The deposit can’t be more than the price, or the early-bird price when there is one.', // (not drawn)
     restDueNeeded: 'Choose when the rest is due.',
     restDueAfter: 'The rest has to be due on or before the first day.',
     day: 'Use a real date.',
@@ -106,9 +110,6 @@ export const CAMP_WORDS = {
     paying: 'Paying',
     earlyBirdUntil: 'Early bird until',
     earlyBirdHint: 'Each session’s early-bird price is set on the session.',
-    deposit: 'Deposit',
-    depositUnit: 'a session',
-    depositHint: 'Optional. Leave blank to ask for all of it.',
     restDue: 'The rest is due by',
     restDueHint: 'A child accepted after this day pays all of it when accepted.',
     /** Session 3 (drawing tab 2's Sign-up block). */
@@ -132,8 +133,14 @@ export const CAMP_WORDS = {
     exemptHint: 'Camps and clinics for children 14 and under are usually exempt. Choose Taxable only if your accountant says this one is.',
     taxable: (name: string, pct: string) => `Taxable · ${name} ${pct}%`, // dot-join-ok: drawn (tab 2, the GST/HST choice)
     taxableNoRate: 'Taxable',
-    /** Owner ruling 2026-12-18 (Session 2 ask): the club's own province, as every event's rate; a venue has no province yet. */
-    taxableHint: 'Your club’s rate, from the address on your billing.', // (not drawn)
+    /** Owner rulings 2026-12-21: the venue's province sets the rate, and the prices include it (as paid events, their ruling 29). */
+    taxableHint: (province: string, venue: string) => `${possessive(province)} rate, where ${venue} is. Your prices include it.`, // the first sentence is drawn
+    /** Once a payment is in (paid, or clearing), the camp keeps its choice: the receipts and the books already say it. */
+    locked: 'Once anyone has paid, this can’t change for this camp.',
+    /** No province on the venue: the club's own, said, never a block. */
+    taxableHintClub: (venue: string | null) => venue
+      ? `Your club’s rate, from the address on your billing. If ${venue} is in another province, set the province on the venue. Your prices include it.`
+      : 'Your club’s rate, from the address on your billing. Your prices include it.', // (not drawn)
     // /accounting's warning words (drawing tab 2), verbatim. Never a block; the default never flips.
     olderYears: 'Some of these birth years are 15 or older. A camp mostly for children 15 and older is usually taxable. Ask your accountant.',
     overnight: 'Camps with sleepovers are usually taxable, at any age. If the children sleep over for much of the camp, choose Taxable. One overnight trip inside a day camp may not be; ask your accountant.',
@@ -150,6 +157,10 @@ export const CAMP_WORDS = {
     overnight: 'overnight',
     /** "$50.00 deposit a session · the rest by Mon, Jun 28" */
     deposit: (amount: string, due: string) => `${amount} deposit a session · the rest by ${due}`, // dot-join-ok: drawn (tab 2, About the camp)
+    /** Sessions that ask different deposits (or some none): each is on its session's row. */
+    deposits: (due: string) => `Deposits by session · the rest by ${due}`, // (not drawn) dot-join-ok: the drawn line's shape
+    /** A row's price where the sessions' deposits differ, the club's and the public page's: "$225.00, $50.00 deposit". */
+    withDeposit: (price: string, deposit: string) => `${price}, ${deposit} deposit`, // (not drawn)
     allOfIt: 'All of it once a child is accepted', // (not drawn)
     free: 'Free',
     /** "$225.00, $200.00 until May 31" (the admin row, drawn). */
@@ -163,6 +174,11 @@ export const CAMP_WORDS = {
       [born ? `For children ${born}` : null, day].filter(Boolean).join(' · '), // dot-join-ok: drawn (tab 3, the meta line)
     /** "$200.00 until May 31, then $225.00" (C16) */
     earlyBird: (early: string, until: string, price: string) => `${early} until ${until}, then ${price}`,
+    /** The money line (drawing tab 3): nothing is owed until a child is accepted. */
+    owedDeposit: (deposit: string, due: string) => `Nothing is owed until your child is accepted; then a ${deposit} deposit a session, and the rest by ${due}.`,
+    owedDeposits: (due: string) => `Nothing is owed until your child is accepted; then each session’s deposit, and the rest by ${due}.`, // (not drawn)
+    owedAll: 'Nothing is owed until your child is accepted.', // (not drawn)
+
   },
 
   /** The calendar's and a team schedule's title for one session day: "Summer skills camp · Week 1". */

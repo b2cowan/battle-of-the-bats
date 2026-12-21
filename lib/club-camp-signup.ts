@@ -15,6 +15,7 @@ import { ordinal } from './league-signup';
 import { bornMeta, JAN_1 } from './born-years';
 import { money } from './club-event-price';
 import type { CampSettings } from './club-event-camp';
+import type { CampAdminMoney } from './club-camp-money';
 
 /** One child's state in one session (mig 666 `club_camp_child_sessions.state`). */
 export type CampChildState = 'review' | 'accepted' | 'waitlist' | 'offered' | 'declined' | 'withdrawn' | 'lapsed';
@@ -73,7 +74,9 @@ export type CampSessionBox = {
  *  the camp takes a sign-up now. `none`: the page shows no box (the hold, Club staff, cancelled, sign-ups off). */
 export type CampBox =
   | { kind: 'none' }
-  | { kind: 'open' | 'closed'; byDay: string | null; auto: boolean; sessions: Record<string, CampSessionBox>; allFull: boolean };
+  | { kind: 'open' | 'closed'; byDay: string | null; auto: boolean; sessions: Record<string, CampSessionBox>; allFull: boolean;
+      /** Session 4: its prices hold tax ("Tax included."). */
+      taxed: boolean };
 
 /** Does a new child in this session join its waitlist? */
 export const joinsWaitlist = (b: CampSessionBox): boolean => b.waiting || b.left <= 0;
@@ -187,6 +190,8 @@ export type CampAdminRow = {
   /** "10 this year": the year itself never leaves the server (C5). */
   child: { id: string; firstName: string; lastName: string; age: string; byHand: boolean };
   signup: { id: string; ref: string; name: string; email: string; byHand: boolean };
+  /** Session 4: what was paid and what is owed for this session (null: it has no price). */
+  money: CampAdminMoney | null;
 };
 export type CampAdminSession = {
   id: string; name: string; when: string; spots: number; held: number; waiting: number; cancelled: boolean; started: boolean;
@@ -210,7 +215,7 @@ export type CampDecideAct = 'approve' | 'decline' | 'waitlist' | 'offer' | 'more
 export const CAMP_DECIDE_ACTS: readonly CampDecideAct[] = ['approve', 'decline', 'waitlist', 'offer', 'more_time', 'take_back'];
 
 /** A row's press: one of the decisions, a move, or the link again (the ⋯ menu's and the row's own button). */
-export type CampRowAct = CampDecideAct | 'move' | 'send_link';
+export type CampRowAct = CampDecideAct | 'move' | 'send_link' | 'received' | 'refund' | 'answer';
 
 /** The views' counts (C8), over the rows the camp and session filters leave. */
 export function campViewCounts(rows: readonly Pick<CampAdminRow, 'state'>[]): Record<CampSignupView, number> {
@@ -258,8 +263,30 @@ export function sortCampRows<T extends Pick<CampAdminRow, 'state' | 'waitlistPos
 /**
  * What one row can do (drawing tab 5): its own button (`primary`) and the ⋯ menu, in the drawn order. A cancelled or started
  * session takes no decision; an ended row takes none. Offer the spot is the first in line's, while a spot is free (switch off).
+ *
+ * Session 4 (C10, C11): money leads. A family asking to withdraw is answered first; an accepted child still owing has Mark received; a
+ * child whose money the club holds leaves by Refund, never by Decline or the waitlist (mig 668 refuses those). Money acts outlive the
+ * session: a late cheque and a refund after the camp are ordinary.
  */
-export function campRowActs(r: Pick<CampAdminRow, 'state' | 'waitlistPosition'>, s: Pick<CampAdminSession, 'spots' | 'held' | 'waiting' | 'cancelled' | 'started'> | undefined,
+export function campRowActs(r: Pick<CampAdminRow, 'state' | 'waitlistPosition'> & { money?: CampAdminMoney | null }, s: Pick<CampAdminSession, 'spots' | 'held' | 'waiting' | 'cancelled' | 'started'> | undefined,
+  camp: Pick<CampAdminCamp, 'autoAccept' | 'cancelled' | 'sessions'>): { primary: CampRowAct | null; menu: CampRowAct[] } {
+  const m = r.money ?? null;
+  const base = campDecisionActs(r, s, camp);
+  if (!m) return base;
+  const runs = !!s && !s.cancelled && !camp.cancelled;
+  const lead: CampRowAct | null = m.asks ? 'answer' : m.giveBackCents > 0 ? 'refund' : r.state === 'accepted' && m.owedCents > 0 && runs ? 'received' : null;
+  const more: CampRowAct[] = [
+    ...((r.state === 'offered' || (r.state === 'accepted' && m.owedCents > 0)) && runs ? ['received' as const] : []),
+    ...(m.heldCents > 0 && (!isCampEnded(r.state) || m.giveBackCents > 0) ? ['refund' as const] : []),
+  ];
+  const paid = m.heldCents > 0 || m.paying;
+  const rest = base.menu.filter(a => !(paid && (a === 'decline' || a === 'waitlist')));
+  const primary = lead ?? base.primary;
+  return { primary, menu: [...more, ...(lead && base.primary ? [base.primary] : []), ...rest].filter(a => a !== primary) };
+}
+
+/** The decisions a row takes, its money aside. */
+function campDecisionActs(r: Pick<CampAdminRow, 'state' | 'waitlistPosition'>, s: Pick<CampAdminSession, 'spots' | 'held' | 'waiting' | 'cancelled' | 'started'> | undefined,
   camp: Pick<CampAdminCamp, 'autoAccept' | 'cancelled' | 'sessions'>): { primary: CampRowAct | null; menu: CampRowAct[] } {
   if (isCampEnded(r.state)) return { primary: null, menu: [] };
   const live = !!s && !s.cancelled && !s.started && !camp.cancelled;
@@ -388,7 +415,7 @@ export const CAMP_SIGNUP_WORDS = {
     title: 'Your sign-up',
     meta: (camp: string, ref: string) => `${camp} · Reference ${ref} · quote it if you contact the club`, // dot-join-ok: drawn (tab 5)
     keepSpot: 'Keep the spot',
-    keepSpotHint: (club: string) => `Nothing to pay yet. ${club} shows what to pay on this page once paying opens.`, // (not drawn)
+    keepSpotHint: (club: string) => `It’s then yours, and its fee is owed to ${club}. This page shows how to pay.`, // (not drawn) Session 4: a club taking no online payments
     giveUpDoor: (child: string, session: string) => `Give up ${possessive(child)} spot in ${session}`,
     giveUpTitle: (child: string, session: string) => `Give up ${possessive(child)} spot in ${session}?`,
     giveUpBody: (child: string, session: string, others: string[]) =>
@@ -445,6 +472,13 @@ export const CAMP_SIGNUP_WORDS = {
       body: (session: string, when: string, place: string) => endSentence(`A spot opened for a child on your sign-up: ${session}, ${when}${place ? `, at ${place}` : ''}`),
       /** Session 3: nobody pays yet, so the drawn "no online payments, or a free camp" version. */
       keep: (d: string) => `It’s kept for your child until ${d}. To keep it, choose Keep the spot on your sign-up page.`,
+      /** A session with a price (/legal S4, CASL: the price they already read, one link, no pay button). `rest`: what's left after a
+       *  deposit is due by that day. Paying keeps it where the club takes online payments; elsewhere the press on the page does. */
+      kept: (d: string) => `It’s kept for your child until ${d}.`,
+      keepOnline: (session: string, price: string, deposit: string | null, d: string, rest: string | null) => (deposit
+        ? `${session} costs ${price}. To keep the spot, pay the deposit, ${deposit}, on your sign-up page by the end of ${d}.${rest ? ` The rest is due by ${rest}.` : ''}`
+        : `${session} costs ${price}. To keep the spot, pay it on your sign-up page by the end of ${d}.`),
+      keepDirect: (club: string, price: string) => `To keep it, choose Keep the spot on your sign-up page. Keeping the spot means ${price} is owed to ${club}. Your sign-up page shows how to pay.`,
       giveUp: 'If you don’t want it, give it up so the next child can have it.',
     },
     lapsed: {
@@ -518,7 +552,7 @@ export const CAMP_SIGNUP_WORDS = {
   },
   /** The club's confirms (drawing tab 5: "Approve with its confirm", "Approve 3 sign-ups?"). */
   confirm: {
-    approveOne: { title: (child: string, session: string) => `Approve ${child} for ${session}?`, body: 'The family is emailed that their child is accepted.', go: 'Approve' }, // (not drawn)
+    approveOne: { title: (child: string, session: string) => `Approve ${child} for ${session}?`, body: 'The family is emailed that their child is accepted.', bodyPriced: 'The family is emailed that their child is accepted, and what to pay.', go: 'Approve' }, // (not drawn)
     approveMany: { title: (n: number) => `Approve ${count(n)} sign-ups?`, body: 'Each family is emailed that their child is accepted.', go: (n: number) => `Approve ${count(n)}` },
     decline: { title: (child: string, session: string) => `Decline ${child} for ${session}?`, body: 'The family is emailed that their child wasn’t accepted, and a freed spot goes to the next child.', go: 'Decline' }, // (not drawn)
     waitlist: { title: (child: string) => `Put ${child} on the waitlist?`, body: (child: string, session: string) => `${child} goes to the back of ${possessive(session)} line, and a freed spot goes to the next child.`, go: 'Put on the waitlist' }, // (not drawn)
@@ -601,7 +635,9 @@ export const CAMP_SIGNUP_WORDS = {
     cancelSession: 'Cancel this session', // C3
     putBack: 'Put it back', // (not drawn)
     cancelTitle: (session: string) => `Cancel ${session}?`, // (not drawn)
-    cancelBody: (n: number) => (n ? `${count(n)} ${n === 1 ? 'family is' : 'families are'} emailed that it’s cancelled. Nobody is named.` : 'Nobody is signed up for it yet.'), // (not drawn)
+    /** The whole camp's cancel, when money was received (its own question is the event's). */
+    cancelMoney: (held: number) => `${money(held)} was received. Card and bank payments are refunded now, card fees included, and you send back what you were paid directly. Stripe’s fee and FieldLogicHQ’s fee on them aren’t returned to you, so you carry the card fees families paid.`, // (not drawn; the fee sentence matches a paid event's cancel, /accounting S4)
+    cancelBody: (n: number, held = 0) => (n ? `${count(n)} ${n === 1 ? 'family is' : 'families are'} emailed that it’s cancelled. Nobody is named.${held > 0 ? ` ${money(held)} was received for it. Card and bank payments are refunded now, and you send back what you were paid directly.` : ''}` : 'Nobody is signed up for it yet.'), // (not drawn)
     putBackTitle: (session: string) => `Put ${session} back on?`, // (not drawn)
     putBackBody: (n: number) => (n ? `${count(n)} ${n === 1 ? 'family is' : 'families are'} emailed that it’s back on.` : 'Nobody is signed up for it.'), // (not drawn)
     cancelledPill: 'Cancelled', // (not drawn)

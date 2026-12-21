@@ -13,7 +13,7 @@ import { onlinePaymentsOn } from './online-payments-switch';
  * so the Ledger's read never reaches the Stripe read.
  *
  * Not read here, by choice: a dispute's lost and won-back lines kept only in the dispute's JSON (the dispute's own window is
- * the door to them; an event's taken-back lines, which the payment row also keeps, ARE read). A line voided since still
+ * the door to them; an event's or a camp's taken-back lines, which the payment row also keeps, ARE read). A line voided since still
  * names its payment.
  *
  * Asked only while the payment window behind the door can open (online payments offered, the club's payouts connected —
@@ -22,7 +22,7 @@ import { onlinePaymentsOn } from './online-payments-switch';
  */
 
 /** The candidate lines: the sources an online payment writes under. A line typed in by hand is never asked. */
-const ONLINE_SOURCES = new Set(['tournament_fee_receipt', 'league_registration', 'online_payment', 'sponsorship_deal', 'club_event']);
+const ONLINE_SOURCES = new Set(['tournament_fee_receipt', 'league_registration', 'online_payment', 'sponsorship_deal', 'club_event', 'club_camp']);
 export const mayBeOnline = (sourceModule: string | null): boolean => !!sourceModule && ONLINE_SOURCES.has(sourceModule);
 
 export interface LineOnlinePayment { id: string; receiptNo: number | null }
@@ -65,11 +65,20 @@ async function readPaymentsOfLines(orgId: string, ids: string[], out: Map<string
       supabaseAdmin.from('club_event_payments').select('online_payment_id, reversal_entry_ids').overlaps('reversal_entry_ids', c)
         .not('online_payment_id', 'is', null).order('id').range(a, b))
       .then(rows => rows.flatMap(r => (r.reversal_entry_ids ?? []).map((entry): Pair => ({ entry, payment: r.online_payment_id })))),
+    // A camp's payment (Board Ready Stage 7 Session 4, mig 668): its fees, passed-on fee and tax lines, the lines of one taken back
+    // (a bank return, a lost dispute) and those of a lost dispute won again, which the payment row keeps.
+    by('club_camp_payments', ['fees_entry_id', 'fee_entry_id', 'tax_entry_id']),
+    ...(['reversal_entry_ids', 'won_entry_ids'] as const).map(col =>
+      fetchAllIn<{ online_payment_id: string | null; reversal_entry_ids?: string[] | null; won_entry_ids?: string[] | null }>(ids, (c, a, b) =>
+        supabaseAdmin.from('club_camp_payments').select(`online_payment_id, ${col}`).overlaps(col, c)
+          .not('online_payment_id', 'is', null).order('id').range(a, b))
+        .then(rows => rows.flatMap(r => (r[col] ?? []).map((entry): Pair => ({ entry, payment: r.online_payment_id }))))),
     leagueReturnedLines(ids),
     // The refunds' lines.
     by('online_payment_refunds', ['refund_entry_id', 'processing_cost_entry_id']),
     by('club_sponsor_deal_refunds', ['income_entry_id', 'tax_entry_id', 'fee_refund_entry_id']),
     by('club_event_refunds', ['tickets_entry_id', 'fee_entry_id', 'tax_entry_id', 'cost_entry_id']),
+    by('club_camp_refund_parts', ['fees_entry_id', 'fee_entry_id', 'tax_entry_id', 'cost_entry_id']),
     // A team's debit returned by the bank: its line names the payment itself (migrations 387/388 keep no id elsewhere).
     fetchAllIn<{ id: string; source_entity_id: string | null }>(ids, (c, a, b) =>
       supabaseAdmin.from('accounting_entries').select('id, source_entity_id').in('id', c).eq('source_module', 'online_payment')

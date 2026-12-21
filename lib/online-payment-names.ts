@@ -23,11 +23,11 @@ async function whereIn<T>(ids: readonly string[], read: (chunk: string[]) => Pro
 }
 
 /** The columns `namePayments` reads off an `online_payments` row. */
-export const NAMEABLE_COLS = 'flow, scope, tournament_id, team_id, sponsor_deal_id, season_id, club_event_payment_id, description';
+export const NAMEABLE_COLS = 'flow, scope, tournament_id, team_id, sponsor_deal_id, season_id, club_event_payment_id, club_camp_payment_id, description';
 export interface NameableRow {
   id: string; flow: PaymentFlow; scope: 'deposit' | 'balance' | 'full' | null;
   tournament_id: string | null; team_id: string | null; sponsor_deal_id: string | null; season_id: string | null;
-  club_event_payment_id: string | null; description: string;
+  club_event_payment_id: string | null; club_camp_payment_id: string | null; description: string;
 }
 
 /** The record a payment belongs to: where its program's staff refund it (the payment window's "Open the …" door). */
@@ -35,6 +35,8 @@ export type PaymentRecord =
   | { kind: 'team'; tournamentId: string; teamId: string | null }
   | { kind: 'registration'; seasonId: string; registrationId: string | null; children: number }
   | { kind: 'signup'; eventId: string; signupId: string | null }
+  /** A camp payment's door is the camp's Sign-ups tab on that sign-up (the sign-up is gone after the clean-up: the camp then). */
+  | { kind: 'camp'; eventId: string; signupId: string | null }
   | { kind: 'deal'; dealId: string };
 
 export interface PaymentNames {
@@ -42,7 +44,7 @@ export interface PaymentNames {
   who: string;
   /** A payout line's What: "{tournament} deposit", "House league", "Sponsorship", "Club event". */
   what: string;
-  /** The Payments list's Payer: as `who`, except an event, which is "Sign-up" with its count and never a person (/legal). */
+  /** The Payments list's Payer: as `who`, except an event, which is "Sign-up" with its count and never a person (/legal); a camp is "Sign-up" alone. */
   payer: string;
   /** The Payments list's For: the tournament, the season, the event, the sponsorship's package. */
   forName: string;
@@ -64,7 +66,8 @@ export async function namePayments(orgId: string, list: readonly NameableRow[]):
   const seasonIds = ids('league_signup', 'season_id');
   const dealIds = ids('sponsorship', 'sponsor_deal_id');
   const eventPayIds = ids('event', 'club_event_payment_id');
-  const [teams, tours, itemRows, deals, seasons, eventPays] = await Promise.all([
+  const campPayIds = ids('camp', 'club_camp_payment_id');
+  const [teams, tours, itemRows, deals, seasons, eventPays, campPays] = await Promise.all([
     whereIn<{ id: string; name: string }>(teamIds, c => supabaseAdmin.from('teams').select('id, name').in('id', c)),
     whereIn<{ id: string; name: string }>(tourIds, c => supabaseAdmin.from('tournaments').select('id, name').in('id', c)),
     whereIn<{ online_payment_id: string; registration_id: string | null; description: string }>(leagueIds, c =>
@@ -74,6 +77,9 @@ export async function namePayments(orgId: string, list: readonly NameableRow[]):
     whereIn<{ id: string; name: string }>(seasonIds, c => supabaseAdmin.from('league_seasons').select('id, name').eq('org_id', orgId).in('id', c)),
     whereIn<{ id: string; event_id: string | null; signup_id: string | null; event_name: string; adult_count: number; child_count: number; price_kind: string }>(eventPayIds, c =>
       supabaseAdmin.from('club_event_payments').select('id, event_id, signup_id, event_name, adult_count, child_count, price_kind').eq('org_id', orgId).in('id', c)),
+    // A camp payment is named by its record's camp, never by a child (the record's lines hold the children; this never reads them).
+    whereIn<{ id: string; club_camp_records: { event_id: string | null; signup_id: string | null; camp_name: string } | { event_id: string | null; signup_id: string | null; camp_name: string }[] | null }>(campPayIds, c =>
+      supabaseAdmin.from('club_camp_payments').select('id, club_camp_records(event_id, signup_id, camp_name)').eq('org_id', orgId).in('id', c)),
   ]);
   const deal = new Map(deals.map(d => {
     const s = Array.isArray(d.club_sponsors) ? d.club_sponsors[0] : d.club_sponsors;
@@ -83,6 +89,7 @@ export async function namePayments(orgId: string, list: readonly NameableRow[]):
   const tourName = new Map(tours.map(t => [t.id, t.name]));
   const seasonName = new Map(seasons.map(s => [s.id, s.name]));
   const eventPay = new Map(eventPays.map(e => [e.id, e]));
+  const campPay = new Map(campPays.map(c => [c.id, Array.isArray(c.club_camp_records) ? c.club_camp_records[0] ?? null : c.club_camp_records]));
   const itemsOf = new Map<string, typeof itemRows>();
   for (const i of itemRows) itemsOf.set(i.online_payment_id, [...(itemsOf.get(i.online_payment_id) ?? []), i]);
   const regIds = [...new Set(itemRows.map(i => i.registration_id).filter((x): x is string => !!x))];
@@ -117,6 +124,14 @@ export async function namePayments(orgId: string, list: readonly NameableRow[]):
       payer = ONLINE_PAYMENTS_WORDS.eventPayer(e ? eventPeople(e.adult_count, e.child_count, e.price_kind === 'one') : null);
       forName = e?.event_name || r.description;
       if (e?.event_id) record = { kind: 'signup', eventId: e.event_id, signupId: e.signup_id };
+    } else if (r.flow === 'camp') {
+      // Board Ready Stage 7 Session 4: the camp by its name, the payer "Sign-up", never a child's or a contact's name.
+      const c = r.club_camp_payment_id ? campPay.get(r.club_camp_payment_id) : undefined;
+      who = c?.camp_name || r.description;
+      what = PAYOUT_LINE_WORDS.camp;
+      payer = ONLINE_PAYMENTS_WORDS.eventPayer(null);
+      forName = c?.camp_name || r.description;
+      if (c?.event_id) record = { kind: 'camp', eventId: c.event_id, signupId: c.signup_id };
     } else {
       const items = itemsOf.get(r.id) ?? [];
       const kids = items.map(i => (i.registration_id && regName.get(i.registration_id)) || null)

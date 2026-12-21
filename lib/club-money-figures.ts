@@ -652,6 +652,8 @@ export function isClubBook(kind: string): boolean {
  * booked.** So these net:
  *   · house league — every `league_registration` line out (a refund, a bank reversal);
  *   · a sponsor — a `sponsorship_deal` line out filed Club sponsorship (Board Ready Stage 6 Part 3b, mig 530);
+ *   · a camp or clinic — a `club_camp` line out filed `camp_fees` (a refund part, a refund of the passed-on fee, a reversal; Board Ready
+ *     Stage 7 Session 4, mig 669); its GST/HST back is `gst_hst_collected`, which counts nowhere, and its processing cost has no category;
  *   · a club event — a `club_event` line out filed Event tickets: tickets back, a taxed fee given back that was booked as
  *     income, a team bill's refund on the club's book, a reversal;
  *   · a tournament — a line out marked `tournament_refund` (full, part, "refunded another way") or `tournament_returned`
@@ -668,6 +670,7 @@ export function isFeeRefund(l: { entryType: string; sourceModule?: string | null
     case 'league_registration': return true;
     case 'sponsorship_deal': return l.category === 'club_sponsorship';
     case 'club_event': return l.category === 'event_tickets';
+    case 'club_camp': return l.category === 'camp_fees';
     case 'online_payment': return l.category != null && TOURNAMENT_REFUND_KEYS.includes(l.category);
     // Stage 4 C4 (mig 647): a tournament team's hand refund, written only while its receipt line is in the book and posted.
     case 'tournament_hand_refund': return l.category === 'tournament_refund';

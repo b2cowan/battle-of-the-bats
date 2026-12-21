@@ -1,13 +1,1306 @@
 {
   "generated": "2026-12-21",
-  "total": 0,
+  "total": 323,
   "counts": {
-    "tables": 0,
-    "columns": 0,
-    "indexes": 0,
-    "constraints": 0,
-    "rls": 0,
+    "tables": 10,
+    "columns": 147,
+    "indexes": 45,
+    "constraints": 56,
+    "rls": 65,
     "policies": 0
   },
-  "items": []
+  "items": [
+    {
+      "key": "check:changed:online_payments.online_payments_flow_chk",
+      "sig": "(flow = ANY (ARRAY['tournament_team'::text, 'league_signup'::text, 'sponsorship'::text, 'event'::text, 'camp'::text])) :: (flow = ANY (ARRAY['tournament_team'::text, 'league_signup'::text, 'sponsorship'::text, 'event'::text]))"
+    },
+    {
+      "key": "check:changed:online_payments.online_payments_flow_shape_chk",
+      "sig": "(((flow = 'tournament_team'::text) AND (season_id IS NULL) AND (signup_key IS NULL) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL) AND (club_event_payment_id IS NULL) AND (club_camp_payment_id IS NULL)) OR ((flow = 'league_signup'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (signup_key IS NOT NULL) AND ((char_length(signup_key) >= 1) AND (char_length(signup_key) <= 64)) AND (scope = 'full'::text) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL) AND (club_event_payment_id IS NULL) AND (club_camp_payment_id IS NULL)) OR ((flow = 'sponsorship'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (season_id IS NULL) AND (signup_key IS NULL) AND (scope = 'full'::text) AND (rail = 'card'::text) AND (club_event_payment_id IS NULL) AND (club_camp_payment_id IS NULL) AND ((sponsor_fee_tax IS NULL) OR ((sponsor_fee_tax >= (0)::numeric) AND (fee_payer = 'family'::text))) AND ((sponsor_invoice IS NULL) OR (jsonb_typeof(sponsor_invoice) = 'object'::text))) OR ((flow = 'event'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (season_id IS NULL) AND (signup_key IS NULL) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL) AND (scope = 'full'::text) AND (club_event_payment_id IS NOT NULL) AND (club_camp_payment_id IS NULL)) OR ((flow = 'camp'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (season_id IS NULL) AND (signup_key IS NULL) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL) AND (scope = ANY (ARRAY['deposit'::text, 'full'::text])) AND (club_event_payment_id IS NULL) AND (club_camp_payment_id IS NOT NULL))) :: (((flow = 'tournament_team'::text) AND (season_id IS NULL) AND (signup_key IS NULL) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL) AND (club_event_payment_id IS NULL)) OR ((flow = 'league_signup'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (signup_key IS NOT NULL) AND ((char_length(signup_key) >= 1) AND (char_length(signup_key) <= 64)) AND (scope = 'full'::text) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL) AND (club_event_payment_id IS NULL)) OR ((flow = 'sponsorship'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (season_id IS NULL) AND (signup_key IS NULL) AND (scope = 'full'::text) AND (rail = 'card'::text) AND (club_event_payment_id IS NULL) AND ((sponsor_fee_tax IS NULL) OR ((sponsor_fee_tax >= (0)::numeric) AND (fee_payer = 'family'::text))) AND ((sponsor_invoice IS NULL) OR (jsonb_typeof(sponsor_invoice) = 'object'::text))) OR ((flow = 'event'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (season_id IS NULL) AND (signup_key IS NULL) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL) AND (scope = 'full'::text) AND (club_event_payment_id IS NOT NULL)))"
+    },
+    {
+      "key": "check:only-dev:club_camp_child_sessions.club_camp_child_sessions_deposit_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payment_shares.club_camp_payment_shares_amount_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payment_shares.club_camp_payment_shares_fee_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payment_shares.club_camp_payment_shares_fee_tax_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payment_shares.club_camp_payment_shares_tax_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_amount_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_by_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_check1",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_fee_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_fee_payer_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_method_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_online",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_paid",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_reference_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_state_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_undone_by_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_payments.club_camp_payments_what_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_receipts.club_camp_receipts_body_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_receipts.club_camp_receipts_total_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_receipts.club_camp_receipts_version_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_record_lines.club_camp_record_lines_child_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_record_lines.club_camp_record_lines_session_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_camp_kind_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_camp_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_contact_email_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_contact_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_ref_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_refund_fixed_line_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_refund_policy_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_seller_address_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_seller_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_tax",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_tax_class_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_tax_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_tax_number_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_records.club_camp_records_tax_rate_bp_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_parts.club_camp_refund_parts_amount_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_parts.club_camp_refund_parts_failure_reason_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_parts.club_camp_refund_parts_fee_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_parts.club_camp_refund_parts_fee_tax_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_parts.club_camp_refund_parts_method_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_parts.club_camp_refund_parts_settled",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_parts.club_camp_refund_parts_status_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_parts.club_camp_refund_parts_tax_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_shares.club_camp_refund_shares_amount_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_shares.club_camp_refund_shares_fee_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_shares.club_camp_refund_shares_fee_tax_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refund_shares.club_camp_refund_shares_tax_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refunds.club_camp_refunds_amount_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refunds.club_camp_refunds_by_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refunds.club_camp_refunds_fee_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refunds.club_camp_refunds_note_body_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refunds.club_camp_refunds_note_number_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_refunds.club_camp_refunds_reason_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_withdraw_requests.club_camp_withdraw_requests_answer_note_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_withdraw_requests.club_camp_withdraw_requests_answered",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_withdraw_requests.club_camp_withdraw_requests_answered_by_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_withdraw_requests.club_camp_withdraw_requests_line_ids_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_withdraw_requests.club_camp_withdraw_requests_state_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_sessions.club_event_sessions_deposit",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:org_venues.org_venues_province_code",
+      "sig": ""
+    },
+    {
+      "key": "check:only-prod:club_events.club_events_rest_due_with_deposit",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_child_sessions.deposit_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_money_words.category_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_money_words.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_money_words.fees_item_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_money_words.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_money_words.processing_item_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payment_shares.amount_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payment_shares.fee_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payment_shares.fee_tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payment_shares.line_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payment_shares.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payment_shares.payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payment_shares.tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.amount_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.by_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.by_user",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.copy_emailed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.cost_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.fee_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.fee_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.fee_payer",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.fee_tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.fees_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.method",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.online_payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.open_until",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.paid_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.record_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.reference",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.reversal_entry_ids",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.state",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.tax_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.undone_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.undone_by_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.updated_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.what",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_payments.won_entry_ids",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_receipts.body",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_receipts.child_key",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_receipts.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_receipts.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_receipts.issued_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_receipts.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_receipts.record_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_receipts.total_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_receipts.version",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.child_key",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.child_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.child_position",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.child_session_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.closed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.record_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.session_first",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.session_last",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_record_lines.session_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.camp_ends_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.camp_kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.camp_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.camp_starts_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.contact_email",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.contact_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.link_version",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.names_cleared_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.overnight",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.ref",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.refund_fixed_line",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.refund_policy",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.seller_address",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.seller_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.signup_gone_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.signup_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.tax_class",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.tax_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.tax_number",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.tax_rate_bp",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_records.updated_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.amount_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.cost_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.failure_reason",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.failure_told_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.fee_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.fee_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.fee_tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.fees_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.livemode",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.method",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.online_payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.refund_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.refunded_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.settled_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.status",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.stripe_refund_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_parts.tax_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_shares.amount_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_shares.fee_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_shares.fee_tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_shares.line_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_shares.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_shares.part_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refund_shares.tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.amount_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.by_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.by_user",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.family_told_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.fee_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.note_body",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.note_issued_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.note_number",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.owed_again",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.reason",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.record_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.request_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_refunds.settled_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.answer_note",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.answered_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.answered_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.answered_by_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.asked_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.club_told_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.family_told_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.line_ids",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.record_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_withdraw_requests.state",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.deposit_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payments.club_camp_payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:org_venues.province",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_money_words.club_camp_money_words_category_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_money_words.club_camp_money_words_fees_item_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_money_words.club_camp_money_words_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_money_words.club_camp_money_words_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_money_words.club_camp_money_words_processing_item_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payment_shares.club_camp_payment_shares_line_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payment_shares.club_camp_payment_shares_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payment_shares.club_camp_payment_shares_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payment_shares.club_camp_payment_shares_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payments.club_camp_payments_by_user_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payments.club_camp_payments_cost_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payments.club_camp_payments_fee_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payments.club_camp_payments_fees_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payments.club_camp_payments_online_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payments.club_camp_payments_online_payment_id_key",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payments.club_camp_payments_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payments.club_camp_payments_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payments.club_camp_payments_record_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_payments.club_camp_payments_tax_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_receipts.club_camp_receipts_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_receipts.club_camp_receipts_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_receipts.club_camp_receipts_record_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_receipts.club_camp_receipts_version_uniq",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_record_lines.club_camp_record_lines_child_session_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_record_lines.club_camp_record_lines_child_session_id_key",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_record_lines.club_camp_record_lines_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_record_lines.club_camp_record_lines_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_record_lines.club_camp_record_lines_record_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_records.club_camp_records_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_records.club_camp_records_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_records.club_camp_records_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_records.club_camp_records_signup_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_records.club_camp_records_signup_id_key",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_parts.club_camp_refund_parts_cost_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_parts.club_camp_refund_parts_fee_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_parts.club_camp_refund_parts_fees_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_parts.club_camp_refund_parts_online_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_parts.club_camp_refund_parts_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_parts.club_camp_refund_parts_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_parts.club_camp_refund_parts_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_parts.club_camp_refund_parts_refund_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_parts.club_camp_refund_parts_tax_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_shares.club_camp_refund_shares_line_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_shares.club_camp_refund_shares_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_shares.club_camp_refund_shares_part_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refund_shares.club_camp_refund_shares_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refunds.club_camp_refunds_by_user_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refunds.club_camp_refunds_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refunds.club_camp_refunds_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refunds.club_camp_refunds_record_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_refunds.club_camp_refunds_request_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_withdraw_requests.club_camp_withdraw_requests_answered_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_withdraw_requests.club_camp_withdraw_requests_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_withdraw_requests.club_camp_withdraw_requests_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_withdraw_requests.club_camp_withdraw_requests_record_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:online_payments.online_payments_club_camp_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_money_words_category_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_money_words_fees_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_money_words_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_money_words_processing_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_payment_shares_line_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_payment_shares_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_payment_shares_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_payments_by_user_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_payments_one_open",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_payments_online_payment_id_key",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_payments_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_payments_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_payments_record_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_receipts_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_receipts_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_receipts_version_uniq",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_record_lines_child_session_id_key",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_record_lines_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_record_lines_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_record_lines_record_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_records_email_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_records_event_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_records_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_records_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_records_signup_id_key",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refund_parts_online_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refund_parts_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refund_parts_payment_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refund_parts_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refund_parts_refund_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refund_parts_stripe_uniq",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refund_shares_line_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refund_shares_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refund_shares_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refunds_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refunds_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refunds_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refunds_record_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refunds_request_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_withdraw_requests_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_withdraw_requests_one_open",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_withdraw_requests_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_withdraw_requests_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_withdraw_requests_record_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payments_one_per_camp_payment",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_money_words",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_payment_shares",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_payments",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_receipts",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_record_lines",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_records",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_refund_parts",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_refund_shares",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_refunds",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_withdraw_requests",
+      "sig": ""
+    }
+  ]
 }
