@@ -16,8 +16,6 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-import { STAFF_WORDS } from './club-camp-staff-words';
-
 export type FormOwnerTable = 'league_seasons' | 'organizations' | 'club_events';
 export type FormSubjectKind = 'child_signup' | 'business' | 'event_person';
 
@@ -274,11 +272,9 @@ export function readQuestionInput(
   if (existing && opts.healthSwitch && existing.health && !health && isAnswered(existing)) {
     return { error: 'People have answered it, so it stays marked as health. To ask it without that mark, archive it and add a new question.' };
   }
-  // /legal S5 M2: a family answered under the form's line as it was, so an instructor can't be given an answered question
-  // afterwards (turning it OFF only narrows who reads, and is always fine). The owner's question O-5-1 holds this as recommended.
-  if (existing && opts.instructorSwitch && !existing.instructorSees && body.instructorSees === true && isAnswered(existing)) {
-    return { error: STAFF_WORDS.question.locked };
-  }
+  // "An instructor may see this answer" may be turned on or off at any time, answered or not (owner ruling 2026-12-22 on
+  // /legal's re-examination of S5 M2: the child's instructor is the reader who needs to know, for the same safety purpose).
+  // The editor asks the club first when answers already exist; that confirm is the club's decision, not a server refusal.
   const settled = settledQuestion({
     type,
     required: 'required' in body ? body.required === true : existing?.required ?? false,
@@ -288,8 +284,12 @@ export function readQuestionInput(
   });
   return { write: {
     question_type: type, label, help_text: help, choices, required: settled.required, asked, health, on_board: settled.onBoard,
-    // C20: any camp question may carry it, off by default; never written on another form.
-    ...(opts.instructorSwitch ? { instructor_sees: 'instructorSees' in body ? body.instructorSees === true : existing?.instructorSees ?? false } : {}),
+    // C20: any camp question may carry it; never written on another form. A new question marked health starts with it on
+    // (owner 2026-12-22), except a File question, which the instructor's list never shows; the editor sends it either way.
+    // A body that leaves it out keeps the saved value.
+    ...(opts.instructorSwitch ? {
+      instructor_sees: 'instructorSees' in body ? body.instructorSees === true : existing ? existing.instructorSees ?? false : health && type !== 'file',
+    } : {}),
   } };
 }
 

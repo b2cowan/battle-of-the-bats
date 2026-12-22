@@ -487,7 +487,7 @@ club's Audit log (written, never on `AUDIT_LOG_ACTIONS`); Session 5's four are l
 - Sessions 3 and 4's camp audit lines onto the club's log (`camp_signup_*`, `camp_session_*`, `camp_payment_*`, `camp_withdraw_*`,
   `camp_refund*`, written in `lib/club-camp-admin-server.ts`, `-money-server.ts`, `-refund-server.ts`): each with a sentence and a
   "To", the same pattern and test as Session 5's (`tests/unit/camp-staff.test.ts`, last describe).
-- /legal's owner questions, as answered in §717: O-5-1 (the switch's lock, built as recommended), O-5-2 (camp files to every
+- /legal's owner questions, as answered in §717: O-5-1 (RULED 2026-12-22: the lock came out; a confirm when answers exist; a camp question marked health starts with the switch on; built on dev the same day), O-5-2 (camp files to every
   Events opener, kept as built), O-5-3 (one policy version the day camps open, recommended: then Session 6 carries the draft).
 - Amend migration 671 and re-run it (ruling 4); the dictionary, snapshots and `MANUAL_PROD_STEPS.json` with it.
 - Left from /ux, deliberately: the accept page keeps the consumer shell's bottom bar (shared shell); the phone keeps nothing on

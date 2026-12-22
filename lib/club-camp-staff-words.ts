@@ -109,7 +109,12 @@ export const STAFF_WORDS = {
   question: {
     instructor: 'An instructor may see this answer',
     instructorHint: 'The child’s instructor sees it from the day before their session to the day after. A health answer shows as a Health button, and each opening is recorded; another answer shows when they tap the child’s name. The form tells families.',
-    locked: 'People have answered it, so an instructor can’t be given it now. To ask it so an instructor sees it, archive it and add a new question.',
+    // Turning it on for an answered question asks first (/legal 2026-12-22, owner ruling: the lock came out, the club decides).
+    // `count` is the editor's own answers figure: "Answers for 12 children" / "Answers from 5 sign-ups".
+    confirmTitle: 'Let instructors read the answers already given?',
+    confirmBody: (count: string) => `${count} were given before the form said an instructor can read them. From now on, each child’s instructor can read them too.`,
+    confirmCount: (n: number, once: boolean) => (once ? `Answers from ${n === 1 ? '1 sign-up' : `${n} sign-ups`}` : `Answers for ${n === 1 ? '1 child' : `${n} children`}`),
+    confirmAction: 'Turn on',
     chip: 'Instructor sees',
   },
 

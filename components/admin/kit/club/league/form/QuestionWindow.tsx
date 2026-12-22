@@ -112,13 +112,34 @@ export default function QuestionWindow({
     consumeChanged: () => { const was = changed.current; changed.current = false; return was; },
     onAfterSave: reread => { if (reread) setSeededFor(''); },
   });
+  // Whether instructors may already read this question's answers, as THIS window has left it: the saved value at first, off
+  // once the club turns the switch off (that autosaves; the `question` prop is only re-read on leave), on once they confirm.
+  const [sharedOk, setSharedOk] = useState(() => !!question?.instructorSees);
+  const [confirmInstructor, setConfirmInstructor] = useState(false);
   if (seededFor !== (question?.id ?? 'new')) {
     setSeededFor(question?.id ?? 'new');
     setEditing(false);
     setDraft(draftOf(question));
+    setSharedOk(!!question?.instructorSees);
+    setConfirmInstructor(false);
     resetRefused();
   }
   const change = (patch: Partial<Draft>) => { setDraft(d => ({ ...d, ...patch })); if (!creating) touch(); resetRefused(); };
+  // A camp question marked health starts with "An instructor may see this answer" on (owner 2026-12-22). Not on an answered
+  // question the instructor can't yet read (that turn-on goes through the switch's confirm, never as a side effect), and not
+  // on a File question: the instructor's list never shows a file, so the form must not tell families it does.
+  const readsAsNew = !answered || sharedOk;
+  const markHealth = (on: boolean) => change({
+    health: on, onBoard: on ? false : draft.onBoard,
+    ...(on && shape.instructorSwitch && readsAsNew && draft.type !== 'file' ? { instructorSees: true } : {}),
+  });
+  // Turning the instructor switch on for answers already given asks first (owner ruling 2026-12-22; the lock came out).
+  const setInstructor = (on: boolean) => {
+    if (on && !readsAsNew) { setConfirmInstructor(true); return; }
+    if (!on) setSharedOk(false);
+    change({ instructorSees: on });
+  };
+  const confirmShare = () => { setConfirmInstructor(false); setSharedOk(true); change({ instructorSees: true }); };
 
   // ── Add a question ──
   const [busy, setBusy] = useState(false);
@@ -209,14 +230,11 @@ export default function QuestionWindow({
         <Switch id="cq-required" name={W.required} hint={canBeRequired(draft.type) ? W.requiredHint : W.requiredFile}
           on={canBeRequired(draft.type) && draft.required} disabled={!canBeRequired(draft.type)} onChange={v => change({ required: v })} />
         {shape.healthSwitch && (
-          <Switch id="cq-health" name={W.health} hint={W.healthHint} on={draft.health}
-            onChange={v => change({ health: v, onBoard: v ? false : draft.onBoard })} />
+          <Switch id="cq-health" name={W.health} hint={W.healthHint} on={draft.health} onChange={markHealth} />
         )}
         {shape.instructorSwitch && (
-          // Off and answered: locked, as the health mark is (/legal S5 M2). On can always come off.
           <Switch id="cq-instructor" name={SW.question.instructor} on={draft.instructorSees}
-            hint={answered && !question?.instructorSees ? SW.question.locked : SW.question.instructorHint}
-            disabled={answered && !question?.instructorSees} onChange={v => change({ instructorSees: v })} />
+            hint={SW.question.instructorHint} onChange={setInstructor} />
         )}
         {shape.boardSwitch && (
           <Switch id="cq-board" name={W.board} hint={W.boardHint} on={!draft.health && draft.onBoard} disabled={draft.health}
@@ -228,7 +246,7 @@ export default function QuestionWindow({
       ) : suggestHealth ? (
         <div className={`${f.nudge} ${f.nudgeRow}`}>
           <span>{W.healthAsk}</span>
-          <button type="button" className="btn btn-outline" onClick={() => change({ health: true, onBoard: false })}>{W.healthTurnOn}</button>
+          <button type="button" className="btn btn-outline" onClick={() => markHealth(true)}>{W.healthTurnOn}</button>
         </div>
       ) : null}
     </>
@@ -329,6 +347,24 @@ export default function QuestionWindow({
         >
           <p>{ask.body}</p>
           {askError && <p className={screenParts.recordBefore} role="alert">{askError}</p>}
+        </KitDialog>
+      )}
+
+      {confirmInstructor && (
+        <KitDialog
+          kind="question"
+          title={SW.question.confirmTitle}
+          onClose={() => setConfirmInstructor(false)}
+          footer={(
+            <>
+              <button type="button" className="btn btn-outline" onClick={() => setConfirmInstructor(false)}>{W.cancel}</button>
+              <button type="button" className="btn btn-lime" onClick={confirmShare}>
+                {SW.question.confirmAction}
+              </button>
+            </>
+          )}
+        >
+          <p>{SW.question.confirmBody(SW.question.confirmCount(q.answers, q.asked === 'once'))}</p>
         </KitDialog>
       )}
     </>

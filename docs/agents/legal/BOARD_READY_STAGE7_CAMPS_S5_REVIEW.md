@@ -89,6 +89,27 @@ In `drafts/CAMPS_S5_INSTRUCTORS_POLICY_VERSION_DRAFT.md` (Privacy P-I1 to P-I5, 
 
 ## Owner questions
 - **O-5-1** Lock "An instructor may see this answer" once families have answered (recommended), or apply it only to later sign-ups?
+  - **RULED 2026-12-22 (owner): lift the lock with the confirm; a camp question marked health starts with the switch on. Built on dev the same day.**
+  - **Re-examined 2026-12-22 on the owner's challenge (walk §717 step 31): the lock is NOT necessary; recommendation reversed.**
+    The M2 reasoning leaned on the health-mark lock by analogy, and the analogy is weak. Taking the health mark off sends
+    an answer's words into list columns and onto a page opened from an emailed link: wide, unlogged. Turning the instructor
+    switch on gives one answer to the one adult supervising that child, on camp days only, opened by a tap that is logged.
+    Under PIPEDA s. 5(3) and Principle 4.3.5 (reasonable expectations), a parent who tells a camp about an allergy expects
+    the person supervising the child to know about it. That is the same purpose (keeping the child safe at camp) with a
+    reader who needs to know, not a new purpose. Québec's private-sector Act s. 20 limits access to staff who need it for their
+    duties, and the instructor is the clearest example of that. What remains is that the form said "Only the staff at {club}
+    who run sign-ups can read it", a statement about who reads the answer. That statement is the club's to stand behind (the
+    club is the organization, FieldLogicHQ the service provider), and our exposure is only that our product printed the words.
+    A confirm that puts the decision in front of the club covers that. The safety hazard runs the other way: the club's way
+    around the lock (archive and ask again) leaves the instructor with nothing until families re-answer.
+    **Recommended now:** (1) lift the lock; when a club turns the switch on for an answered question, confirm: "{n} families
+    answered when the form said only sign-up staff read it. Their child's instructor will be able to read their answers
+    from now on." Turn on / Cancel. (2) **Reject "later sign-ups only":** an instructor list where some children's answers
+    show and others don't reads a blank as "no allergy", which is the worst result for safety. (3) A product question for the
+    owner, not a legal must: should a camp question marked health start with the instructor switch ON, so the family reads
+    the instructor line from the first sign-up? Telling families who already answered (an email) is good practice but not
+    required. The policy draft's line "The sign-up form tells a family when an instructor may read an answer" stays true for
+    new sign-ups. Today's exposure is nil: camps are held off production (`CAMPS_OPEN`), so no real family has answered.
 - **O-5-2** Keep every camp file open to anyone who opens Events (as built, matches the event rule), or health readers only?
 - **O-5-3** One version at the flip (recommended) or a separate Session 5 version?
 
