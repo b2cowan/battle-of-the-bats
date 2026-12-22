@@ -188,8 +188,8 @@ frontend:
         # size of the SERVER FOLDER Amplify is about to package against its 230,686,720-byte cap, so the next squeeze shows
         # weeks ahead in the log instead of as a refused release.
         # What Amplify counts (proven 2026-12-21 against the packages it stores for each job, DEPLOY_SIZE_PLAN.md §12.1): only
-        # the server folder, which is `.next/standalone` as it stands at this point plus a fixed 0.8MB Amplify adds itself (4.2MB
-        # until Next's documentation was deleted above, 2026-12-21). The
+        # the server folder, which is `.next/standalone` as it stands at this point plus a fixed 0.7MB Amplify adds itself (4.2MB
+        # until Next's documentation was deleted above and .npmrc capped the store-folder names, 2026-12-21). The
         # browser files (`.next/static`, `public`) ship beside it and are NOT counted. The stored server folder of the refused
         # dev job 430 is the figure Amplify printed, to the byte. Until 2026-12-21 the reading added the browser files, which
         # over-counted by about 34MB.

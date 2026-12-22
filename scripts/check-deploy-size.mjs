@@ -50,8 +50,12 @@ export const AMPLIFY_CAP_BYTES = 230_686_720;
  * 829,313 since 2026-12-21: 4,215,411 less Next's documentation (`next/dist/docs`, 475 files, 3,386,098 bytes on dev job
  * 513), which amplify.yml now deletes before Amplify packages (owner ask A12; DEPLOY_SIZE_PLAN.md Stage 8). Keep the two
  * together: restoring the docs without restoring this number makes the reading 3.4 MB short.
+ * 738,488 since dev job 515 (2026-12-21): part of what Amplify adds is Next's four server-level trace lists, which
+ * standalone does not hold (`.next/next-server.js.nft.json`, `next-minimal-server`, `server/middleware`,
+ * `server/instrumentation`). They name Next's store folder, so .npmrc's 60-character cap (owner ask A13) shortened them
+ * by 90,801 bytes (job 514 -> 515). A change to how packages are installed can move this number; re-measure it then.
  */
-export const AMPLIFY_ADDS_BYTES = 829_313;
+export const AMPLIFY_ADDS_BYTES = 738_488;
 const EXCLUDED_TOP = new Set(['trace', 'types', 'dev']);
 
 const mb = (n) => (n / 1e6).toFixed(1);

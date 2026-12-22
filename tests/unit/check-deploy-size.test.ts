@@ -141,7 +141,7 @@ describe('the server folder Amplify holds to the cap (standalone/ + what Amplify
   it('the first line and --fail-under follow this rule where standalone/ exists, the older method where it does not', () => {
     const withSa = measureDeploySize(sa);
     assert.equal(headline(withSa).total, 275 + AMPLIFY_ADDS_BYTES);
-    assert.match(formatReading(withSa).split('\n')[0], /^Deployed size: 0\.8 MB .* bytes\) \[server folder: \.next\/standalone \+ what Amplify adds; browser files are not counted\]$/);
+    assert.match(formatReading(withSa).split('\n')[0], /^Deployed size: 0\.7 MB .* bytes\) \[server folder: \.next\/standalone \+ what Amplify adds; browser files are not counted\]$/);
     assert.equal(headline(measureDeploySize(tmp)).total, measureDeploySize(tmp).total);
     assert.match(formatReading(measureDeploySize(tmp)).split('\n')[0], /\[\.next \+ traced files \+ public;/);
   });
@@ -164,7 +164,7 @@ describe('the server folder Amplify holds to the cap (standalone/ + what Amplify
 
   it('prints what is counted and what is not, and says how to get it when there is no standalone/', () => {
     const out = formatReading(measureDeploySize(sa));
-    assert.match(out, /standalone 0\.0 · Amplify adds 0\.8 /);
+    assert.match(out, /standalone 0\.0 · Amplify adds 0\.7 /);
     assert.match(out, /Not counted, shipped beside it: static 0\.0 · public 0\.0 MB/);
     assert.match(out, /Top pieces inside standalone\/ \(MB\):/);
     assert.doesNotMatch(out, /Top traced packages/, 'the older estimate is not printed beside the true figure');
@@ -194,7 +194,7 @@ describe('exit codes (what amplify.yml relies on)', () => {
 
   it('--fail-under stops the build only when the room left is under the line', () => {
     assert.equal(run(`--root=${tmp}`, '--fail-under=10').status, 0);
-    // The line is measured on the server folder: 230.7 MB cap less the 0.8 MB Amplify adds leaves about 229.9.
+    // The line is measured on the server folder: 230.7 MB cap less the 0.7 MB Amplify adds leaves about 229.9.
     const big = fs.mkdtempSync(path.join(os.tmpdir(), 'deploy-size-big-'));
     try {
       fs.mkdirSync(path.join(big, '.next/standalone'), { recursive: true });
