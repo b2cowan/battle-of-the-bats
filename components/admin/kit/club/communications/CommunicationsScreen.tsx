@@ -19,7 +19,7 @@ import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { PLACE, type ColleagueKind } from '@/lib/club-group-email-words';
-import { familyDoor } from '@/lib/club-communications-place';
+import { clubWindowKinds, familyDoor } from '@/lib/club-communications-place';
 import { useCommunicationsFacts } from '../../useCommunicationsFacts';
 import { FINISHED_LEAGUE_SEASON_STATUSES } from '@/lib/house-league-access';
 import type { CommsPage, CommsRow } from '@/lib/club-communications-log';
@@ -137,13 +137,17 @@ export default function CommunicationsScreen() {
   // carries its second line for THIS seat (drawing tab 2): a league seat's families are its season, its coaches the
   // house league's; the owner's are the whole club's.
   interface Choice { key: string; writing: Writing; menu: string; sub: string; named: string }
-  const choices: Choice[] = door === 'level' ? (ledLevels ?? []).flatMap(l => [
+  // ⚖ Club seats Stage 3, ruling 4 (owner 2026-12-21): Website and announcements opens "Every family" in the club's window, beside
+  // a league seat's seasons or a lead's levels (the club's own door already carries it for an owner or admin).
+  const everyFamily: Choice[] = facts && clubWindowKinds(facts) === 'every'
+    ? [{ key: 'families', writing: { door: 'club' } as Writing, menu: PLACE.toFamilies, sub: PLACE.toFamiliesSubEvery, named: PLACE.emailFamilies }] : [];
+  const choices: Choice[] = door === 'level' ? [...everyFamily, ...(ledLevels ?? []).flatMap(l => [
     // A level lead (Stage 2b): their level's families and its coaches, two fixed choices per level they run.
     { key: `level:${l.id}`, writing: { door: 'level', id: l.id, name: l.name } as Writing, menu: PLACE.toLevelFamilies(l.name), sub: PLACE.toLevelFamiliesSub, named: PLACE.toLevelFamilies(l.name) },
     { key: `level-coaches:${l.id}`, writing: { door: 'coaches', level: l } as Writing, menu: PLACE.toLevelCoaches(l.name), sub: PLACE.toLevelCoachesSub, named: PLACE.toLevelCoaches(l.name) },
-  ]) : [
-    ...(door === 'club' ? [{ key: 'families', writing: { door: 'club' } as Writing, menu: PLACE.toFamilies, sub: PLACE.toFamiliesSub, named: PLACE.emailFamilies }]
-      : seasons.map(s => ({ key: `season:${s.id}`, writing: { door: 'season', id: s.id, name: s.name } as Writing, menu: PLACE.toFamilies, sub: s.name, named: PLACE.emailFamilies }))),
+  ])] : [
+    ...(door === 'club' ? [{ key: 'families', writing: { door: 'club' } as Writing, menu: PLACE.toFamilies, sub: everyFamily.length ? PLACE.toFamiliesSubEvery : PLACE.toFamiliesSub, named: PLACE.emailFamilies }]
+      : [...everyFamily, ...seasons.map(s => ({ key: `season:${s.id}`, writing: { door: 'season', id: s.id, name: s.name } as Writing, menu: PLACE.toFamilies, sub: s.name, named: PLACE.emailFamilies }))]),
     ...(seat?.coaches ? [{ key: 'coaches', writing: { door: 'coaches' } as Writing, menu: PLACE.toCoaches,
       sub: seat.coaches.rep ? PLACE.toCoachesSub : PLACE.toCoachesSubLeague, named: PLACE.emailCoaches }] : []),
     ...(seat?.board && boardOffered === true ? [{ key: 'board', writing: { door: 'board' } as Writing, menu: PLACE.toBoard, sub: PLACE.toBoardSub, named: PLACE.emailBoard }] : []),

@@ -6,6 +6,7 @@ import { withObservability, captureAndJson } from '@/lib/observability';
 import { isTournamentTier } from '@/lib/billing-urls';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { canReadVenueLibrary } from '@/lib/venue-library';
+import { fieldsMember } from '@/lib/club-fields-server';
 import { tournamentToday } from '@/lib/timezone';
 import { isUuid } from '@/lib/utils';
 import { readVenueWeek } from '@/lib/venue-week-server';
@@ -27,7 +28,9 @@ export const GET = withObservability(async (req: Request) => {
   const ctx = await getAuthContextWithScope({ orgSlug, requireOrgSlug: true });
   if (!ctx) return unauthorized();
   if (isTournamentTier(ctx.org.planId) || !hasOrgVenueLibrary(ctx.org.planId)) return forbidden();
-  const member = { role: ctx.role, capabilities: ctx.capabilities };
+  // ⚖ Club seats Stage 3, ruling 13: this scope read carries the STORED capabilities; `fieldsMember` reads the level limit for the
+  // Fields and permits holder by grant, whose stored grant is inert once limited.
+  const member = { role: ctx.role, capabilities: ctx.capabilities, limited: (await fieldsMember(ctx)).limited };
   if (!canReadVenueLibrary(member, ctx.org)) return forbidden();
 
   const venueId = url.searchParams.get('venue') ?? '';

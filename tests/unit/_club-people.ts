@@ -15,6 +15,8 @@ import { opensSponsorships } from '../../lib/club-sponsorships-place.ts';
 import { opensEvents } from '../../lib/club-events-place.ts';
 import { seatOf } from '../../lib/club-group-email-rules.ts';
 import { canReadVenueLibrary } from '../../lib/venue-library.ts';
+import { holdsFieldsByGrant } from '../../lib/club-switches.ts';
+import { holderHandsTime } from '../../lib/club-schedule-gate.ts';
 import type { EntitlementOrg } from '../../lib/module-entitlements.ts';
 
 export const CLUB_BASE = '/demo-club/admin';
@@ -42,8 +44,12 @@ export function clubNavFor(role: OrgRole, shape: ClubShape, extra: Record<string
   const tournamentsDoor = portalDoors.some(d => d.key === 'tournaments');
   const programs = kitPrograms({ base: CLUB_BASE, canUse, order: order.lead });
   const alsoOnPlan = kitPrograms({ base: CLUB_BASE, canUse, order: order.also });
-  const calendar = kitCalendarLink({ base: CLUB_BASE, canUse, isCanceled: false, tournamentTier: false });
-  const schedules = kitSchedulesLink({ base: CLUB_BASE, canUse, isCanceled: false, role, planId: 'club' });
+  // Club seats Stage 3, ruling 13: the Fields and permits holder (a stored grant in `extra`) opens the Calendar and Schedules, as the hook reads.
+  const fieldsHolder = holdsFieldsByGrant({ role, capabilities: extra });
+  const calendar = kitCalendarLink({ base: CLUB_BASE, canUse, isCanceled: false, tournamentTier: false, fieldsHolder });
+  const schedules = kitSchedulesLink({
+    base: CLUB_BASE, canUse, isCanceled: false, role, capabilities: extra, planId: 'club', holderHandsTime: holderHandsTime({ role, capabilities: extra }, CLUB_ORG),
+  });
   // Who reads the Venue library and permits (Board Ready trust close-out 2): the hook's own answer, on this Club plan.
   const readsLibrary = canReadVenueLibrary({ role, capabilities: extra }, CLUB_ORG);
   const permits = kitPermitsLink({ base: CLUB_BASE, readsLibrary, isCanceled: false, tournamentTier: false, hasVenueLibrary: true });

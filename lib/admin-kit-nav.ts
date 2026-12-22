@@ -310,22 +310,26 @@ export function kitPrograms({
  * cancelled one. Each reader sees only the programs they can open; the page says so by what it shows.
  */
 /** The Calendar's one gate, asked by its rail row (`kitCalendarLink`) and by the header that names it (`opensCalendar`). */
-export function canOpenCalendar({ canUse, tournamentTier }: {
+export function canOpenCalendar({ canUse, tournamentTier, fieldsHolder = false }: {
   canUse: (capability: Capability) => boolean;
   tournamentTier: boolean;
+  /** ⚖ Club seats Stage 3, ruling 13: the member who holds Fields and permits BY GRANT (`holdsFieldsByGrant`) reads every program the
+   *  plan carries (`calendarPrograms`, the API's), so the switch opens the Calendar with no program key of their own. */
+  fieldsHolder?: boolean;
 }): boolean {
   // Board Ready Stage 5 Part 2: club events are the Calendar's fourth program (held with Events, `canOpenModule`).
-  return !tournamentTier && (canUse('module_rep_teams') || canUse('module_house_league') || canUse('module_tournaments') || canUse('module_events'));
+  return !tournamentTier && (fieldsHolder || canUse('module_rep_teams') || canUse('module_house_league') || canUse('module_tournaments') || canUse('module_events'));
 }
 
-export function kitCalendarLink({ base, canUse, isCanceled, tournamentTier }: {
+export function kitCalendarLink({ base, canUse, isCanceled, tournamentTier, fieldsHolder }: {
   base: string;
   canUse: (capability: Capability) => boolean;
   isCanceled: boolean;
   tournamentTier: boolean;
+  fieldsHolder?: boolean;
 }): KitLink | null {
   if (isCanceled) return null;
-  return canOpenCalendar({ canUse, tournamentTier }) ? { key: 'calendar', label: 'Calendar', href: `${base}/calendar`, exact: true, icon: CalendarClock } : null;
+  return canOpenCalendar({ canUse, tournamentTier, fieldsHolder }) ? { key: 'calendar', label: 'Calendar', href: `${base}/calendar`, exact: true, icon: CalendarClock } : null;
 }
 
 /**
@@ -334,20 +338,25 @@ export function kitCalendarLink({ base, canUse, isCanceled, tournamentTier }: {
  * Schedules is where the club hands its time out (two jobs, two rows: the 2026-09-30 rule). Its glyph is a timeline of
  * booked slots (the nav standard's N5, 2026-10-17: the clipboard it first wore is Tryouts' in the coaches portal).
  * It shows only where the route answers (`resolveScheduler`, through the one rule `canOpenClubSchedules`):
- * the club's OWNER or an ADMIN, a plan carrying `club_scheduler` (League Plus and both Club bands), never cancelled — and ONLY where there is something to schedule:
+ * the club's OWNER, an ADMIN or the Fields and permits holder (ruling 13), a plan carrying `club_scheduler` (League Plus and both Club bands), never cancelled — and ONLY where there is something to schedule:
  * the rep teams program this person can open (`canUse('module_rep_teams')`), or house league (Stage 11b: the club gives
  * house league its time here, so a League Plus club with no rep teams has Schedules too). With neither the row is ABSENT
  * — an entry point that can't serve is the 404's politer face.
  */
-export function kitSchedulesLink({ base, canUse, isCanceled, role, planId }: {
+export function kitSchedulesLink({ base, canUse, isCanceled, role, capabilities, limited, planId, holderHandsTime = false }: {
   base: string;
   canUse: (capability: Capability) => boolean;
   isCanceled: boolean;
   role: string | null | undefined;
+  /** ⚖ Club seats Stage 3, ruling 13: the Fields and permits switch makes its holder a schedule builder (`isScheduleBuilder`). */
+  capabilities?: Record<string, boolean> | null;
+  limited?: boolean;
   planId: OrgPlan | null | undefined;
+  /** The holder BY GRANT on a plan with a program to hand time to (`holderHandsTime`): no program key of their own needed. */
+  holderHandsTime?: boolean;
 }): KitLink | null {
-  if (isCanceled || !canOpenClubSchedules({ planId, role })) return null;
-  return canUse('module_rep_teams') || canUse('module_house_league') ? { key: 'schedules', label: 'Schedules', href: `${base}/schedules`, icon: ChartGantt } : null;
+  if (isCanceled || !canOpenClubSchedules({ planId, role, capabilities, limited })) return null;
+  return holderHandsTime || canUse('module_rep_teams') || canUse('module_house_league') ? { key: 'schedules', label: 'Schedules', href: `${base}/schedules`, icon: ChartGantt } : null;
 }
 
 /** The Permits & venues place's name (Club seats Stage 1, ask 1, owner 2026-12-18): the sidebar row, the bar and the page. */

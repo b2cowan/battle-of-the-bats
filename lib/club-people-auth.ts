@@ -1,7 +1,8 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized, type AuthContextWithRole } from './api-auth';
-import { opensPeople, opensPeopleFiles } from './club-people-access';
+import { deletesInPeople, editsDocumentTypes, opensPeople, opensPeopleFiles } from './club-people-access';
+import { peopleScopeOf, type PeopleScope } from './club-people-scope';
 import { PEOPLE_WORDS as W } from './club-people-words';
 
 /**
@@ -9,7 +10,20 @@ import { PEOPLE_WORDS as W } from './club-people-words';
  * (`opensPeople`), so a hidden row never decides anything a route would not. `files` says whether this person may also open
  * saved files (Session 2 reads it). Every route sets `requireOrgSlug` (the J3-012 fail-closed rule for every admin route).
  */
-export interface PeopleGate { ctx: AuthContextWithRole; files: boolean }
+export interface PeopleGate {
+  ctx: AuthContextWithRole;
+  files: boolean;
+  /**
+   * Club seats Stage 3, ruling 2: `null` = every person; otherwise a member limited to some levels, who reads ONLY these
+   * people (`peopleScopeOf`). Every route narrows a list by it, answers a person or document outside it as gone (404), and
+   * refuses a club-wide write (import, merge, settings, document types, roles) while it is set.
+   */
+  scope: PeopleScope | null;
+  /** Deleting a file or a person (`deletesInPeople`): saved files AND no level limit. */
+  deletes: boolean;
+  /** Document types (`editsDocumentTypes`): the owner and admins only. */
+  editsTypes: boolean;
+}
 
 export async function requirePeople(req: Request): Promise<PeopleGate | { failure: Response }> {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
@@ -19,8 +33,21 @@ export async function requirePeople(req: Request): Promise<PeopleGate | { failur
   if (!opensPeople(member, ctx.org)) {
     return { failure: NextResponse.json({ error: W.say.noPlace, code: 'no_place' }, { status: 403 }) };
   }
-  return { ctx, files: opensPeopleFiles(member, ctx.org) };
+  // A failed scope read throws into the route's error answer (fails closed: never "every person").
+  const scope = await peopleScopeOf(ctx);
+  return {
+    ctx, files: opensPeopleFiles(member, ctx.org), scope,
+    deletes: deletesInPeople(member, ctx.org), editsTypes: editsDocumentTypes(member, ctx.org),
+  };
 }
+
+/** A person or document outside a level head's scope reads as gone (404), never "not yours": they must not learn it exists. */
+export const outOfScope = () => NextResponse.json({ error: W.say.gone, code: 'gone' }, { status: 404 });
+
+/** A club-wide People write a level head never makes (import, merge, settings, roles, adding a person), and the document types
+ *  only the owner and admins change. Plain words that stay true for a member who DOES hold People ("You don’t have access to
+ *  People" would not be). */
+export const scopedRefusal = () => NextResponse.json({ error: W.settings.ownerAdmin, code: 'no_place' }, { status: 403 });
 
 export const refused = (error: string, status = 400, code: string | null = null) =>
   NextResponse.json({ error, ...(code ? { code } : {}) }, { status });

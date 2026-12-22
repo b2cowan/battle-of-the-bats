@@ -202,6 +202,11 @@ export const WINDOW = {
   notToPromote: "Keep it to the club's own business. Don't use this to sell or promote anything, for you or for a sponsor.",
   /** The readers line, corrected per legal C7: it promises no names to a registrar. */
   readers: "The club's owner and admins can read this in Communications and see who it reached. League admins and registrars can read it too when it reaches house-league families or coaches.",
+  /** ⚖ Club seats Stage 3, ruling 4 (owner 2026-12-21): under the family window's readers line when the email goes to every family. */
+  readersEvery: 'Anyone with Website and announcements can read an every-family email there too, and sees how many families it reached, not who.',
+  /** The sub of "Replies come to me" for a sender who holds Website and announcements: said BEFORE Send, in the drawing's words
+   *  (docs/projects/active/CLUB_SEATS_STAGE3_DRAWING.html, "Email every family"). */
+  replyMeSeen: (address: string) => `${address}, your own address, goes to every family who replies.`,
   boardReaders: "Everyone you send this to, and the club's owner and admins, can read it afterwards. Leave out a child's or a family's details unless everyone on the board should see them.",
   coachFoot: (n: number) => `${pluralize(n, 'coach gets', 'coaches get')} it.`,
   boardFoot: (n: number) => `${pluralize(n, 'board member gets', 'board members get')} it. You aren't counted.`,
@@ -305,6 +310,12 @@ export const SAY = {
 // ── The record ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const RECORD = {
+  /** ⚖ Club seats Stage 3, ruling 4 (owner 2026-12-21): the unreached row for a reader who may not see names (the website's holder,
+   *  a level lead), in the drawing's words (docs/projects/active/CLUB_SEATS_STAGE3_DRAWING.html, "Email every family"). */
+  didntReach: 'Didn’t reach',
+  didntReachCount: (n: number) => (n === 1 ? '1 family' : `${n} families`),
+  didntReachWhy: 'Their address bounced or was refused.',
+  adminCanSee: 'An Admin can see who it missed and fix their addresses.',
   note: "Sent means the mail service accepted it. It can't tell whether it was read. People are named as they were when it went.",
   outsideRep: (n: number) => pluralize(n, 'rep coach', 'rep coaches'),
   outsideRepSub: 'Names are shown only to people who send to rep coaches',
@@ -369,6 +380,8 @@ export const PLACE = {
   emailFamilies: 'Email families',
   toFamilies: 'To families',
   toFamiliesSub: 'Every family, rep teams, a season or a list',
+  /** The same choice for a sender who holds Website and announcements: "Every family" is all their window offers. */
+  toFamiliesSubEvery: 'Every family',
   /** The other two choices (drawing tab 2), each with the second line for this seat. */
   emailCoaches: 'Email coaches',
   toCoaches: 'To coaches',

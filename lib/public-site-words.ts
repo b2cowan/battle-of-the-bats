@@ -142,7 +142,8 @@ export const PUBLIC_SITE_WORDS = {
   loading: 'Loading the public site…',
   loadFailed: "Couldn't load the public site.",
   noSiteOnPlan: "Your plan doesn't include a public site.",
-  readOnly: 'Only an owner or admin can change the public site.',
+  // Club seats Stage 3, ruling 3 (owner 2026-12-21): Website and announcements writes the site too.
+  readOnly: 'Only the owner, an admin or someone given Website and announcements can change the public site.',
 
   // Home page
   homePage: 'Home page',

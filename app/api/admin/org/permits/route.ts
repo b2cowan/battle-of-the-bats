@@ -13,6 +13,7 @@ import { fiscalYearOf, readFiscalYearParam } from '@/lib/club-fiscal-year';
 import { isClosedYearError, loadFiscalSetting, refuseIfClosed } from '@/lib/club-fiscal-year-server';
 import { moveRefused } from '@/lib/club-money-route';
 import { clubSchedulerOn, isScheduleBuilder } from '@/lib/club-schedule-gate';
+import { fieldsMember } from '@/lib/club-fields-server';
 import { firstPermitPointer } from '@/lib/club-time-server';
 import { readClubTeams, resolveScheduler } from '@/lib/club-schedule-server';
 import { readClubPlaces, readPermitTimes } from '@/lib/permit-lookup';
@@ -89,13 +90,17 @@ export const GET = withObservability(async (req: Request) => {
   if (!hasOrgVenueLibrary(ctx.org.planId)) return refusal(403, 'plan_lacks_permits', W.planLocked);
   // ⚖ Trust close-out 2 (owner 2026-11-18): permits read only for those who schedule, run tournaments or handle money
   // (`canReadVenueLibrary`; a coaching login never). Staff, a scorekeeper and a registrar are refused every branch.
-  if (!canReadVenueLibrary(ctx, ctx.org)) return forbidden();
+  // ⚖ Club seats Stage 3, ruling 13: this scope read carries the STORED capabilities, so the member's level limit is read
+  // for the one who holds the switch by grant (`fieldsMember`), and a limited member's stored grant reads as inert.
+  const me = await fieldsMember(ctx);
+  if (!canReadVenueLibrary({ role: ctx.role, capabilities: ctx.capabilities, limited: me.limited }, ctx.org)) return forbidden();
   const orgId = ctx.org.id;
   // ⚖ S6·5: the window's pencil, Add permit, Renew and Delete are an owner's or an admin's; the file opens for the library's
   // savers and the money seats, as before (a league admin reads permits, file included).
-  const canSave = canChangePermits(ctx.role);
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): and the member who holds Fields and permits (`looksAfterFields`).
+  const canSave = canChangePermits(me);
   const canMoney = canMoveClubMoney(ctx, ctx.org);
-  const canOpenFile = canOpenPermitDocument(canSaveVenueLibrary(ctx.role, ctx.capabilities), canMoney);
+  const canOpenFile = canOpenPermitDocument(canSaveVenueLibrary(ctx.role, ctx.capabilities, me.limited), canMoney);
   const today = tournamentToday();
   /** The reader's team-group limit (the scoped read above carries none): asked only for a role it can narrow; null = the
    *  member read failed. */
@@ -140,7 +145,7 @@ export const GET = withObservability(async (req: Request) => {
       if (!scoped) return forbidden();
       const repTeamIds = scoped.repGroupIds ? await teamIdsInScope(scoped as AuthContextWithRole) : null;
       const notice = await describeDatesOffTaken(
-        { org: ctx.org, member: { role: ctx.role, capabilities: ctx.capabilities }, userId: ctx.user.id, assignedTournamentIds: ctx.assignedTournamentIds, repTeamIds },
+        { org: ctx.org, member: { role: ctx.role, capabilities: ctx.capabilities, limited: me.limited }, userId: ctx.user.id, assignedTournamentIds: ctx.assignedTournamentIds, repTeamIds },
         taken.get(takenId) ?? [], times,
       );
       return NextResponse.json({ notice });
@@ -181,7 +186,7 @@ export const GET = withObservability(async (req: Request) => {
       // "Hand out this time in a schedule" is a door only where something can take the time (Scheduling end to end Stage 1,
       // W7): asked of those who build schedules alone, by the Schedules list's own test, and its failure draws the door as
       // before — never a failed window.
-      const nothingToSchedule = clubSchedulerOn(ctx.org.planId) && isScheduleBuilder(ctx.role)
+      const nothingToSchedule = clubSchedulerOn(ctx.org.planId) && isScheduleBuilder(me)
         ? await nothingToScheduleFor(req, orgId).catch(e => { console.error('[permits] the nothing-to-schedule read failed (the door stays):', e); return undefined; })
         : undefined;
       return NextResponse.json(nothingToSchedule === undefined ? read : { ...read, nothingToSchedule });
@@ -225,7 +230,8 @@ export const POST = withObservability(async (req: Request) => {
   if (!hasOrgVenueLibrary(ctx.org.planId)) return refusal(403, 'plan_lacks_permits', W.planLocked);
   // ⚖ S6·5 (owner 2026-11-30): only an owner or an admin changes a permit — every action here, the read-only count included
   // (it serves the permit form, which only they open).
-  if (!canChangePermits(ctx.role)) {
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits switch's holder changes permits too.
+  if (!canChangePermits(ctx)) {
     return refusal(403, 'no_venue_permission', 'Your role can’t change the club’s permits. Ask your club’s owner or an admin.');
   }
   const orgId = ctx.org.id;

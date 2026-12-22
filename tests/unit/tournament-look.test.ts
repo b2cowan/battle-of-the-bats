@@ -484,7 +484,8 @@ describe('Part 3: the Branding page and its route (source guards)', () => {
   });
 
   it('"Change the club\'s look" only for who may edit it; the Public site link only for who may open the editor', () => {
-    assert.match(page, /mayChangeClubLook=\{mayOpenEditor && mayWriteSite\(userRole \?\? ''\)\}/);
+    // Club seats Stage 3, ruling 3: the shared rule takes the member (Website and announcements writes the look too).
+    assert.match(page, /mayChangeClubLook=\{mayOpenEditor && mayWriteSite\(\{ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups \}\)\}/);
     assert.match(page, /const editorHref = mayOpenEditor \?/);
     assert.match(card, /\{mayChangeClubLook && editorHref && <Link href=\{editorHref\}/);
     assert.match(card, /\{editorHref \? <Link href=\{editorHref\}[^>]*>\{words\.follow\.door\}<\/Link> : words\.follow\.door\}/);

@@ -3,6 +3,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { fetchAll } from './supabase-paging';
 import { notify } from './notify';
 import { houseLeagueRunnerUserIds, orgOwnerUserIds } from './notify-recipients';
+import { fieldsGrantHolderUserIds } from './club-fields-server';
 import { boardNames } from './member-names';
 import { HOUSE_LEAGUE } from './club-schedule-holders';
 import { FINISHED_LEAGUE_SEASON_STATUSES } from './house-league-access';
@@ -242,10 +243,18 @@ export async function askForTime(p: {
   }
   const askedAt = (rows[0] as { asked_at: string }).asked_at;
   try {
-    const [owners, door] = await Promise.all([orgOwnerUserIds(p.orgId), readTimeAskDoor(p.orgId)]);
-    if (owners.length) {
+    // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the owners, and the members who hold Fields and permits BY GRANT (they hand
+    // the time out now). Admins are NOT added: only the switch's holders were ruled in, so an admin is told nothing new here.
+    // A failed read of the holders never costs the owners their bell (/review 2026-12-21).
+    const holdersRead = fieldsGrantHolderUserIds(p.orgId).catch(e => {
+      console.error('[league-time-handoff] the Fields and permits holders read failed (owners still told):', e);
+      return [] as string[];
+    });
+    const [owners, door, holders] = await Promise.all([orgOwnerUserIds(p.orgId), readTimeAskDoor(p.orgId), holdersRead]);
+    const told = [...new Set([...owners, ...holders])];
+    if (told.length) {
       await notify({
-        orgId: p.orgId, eventType: 'house_league_time_asked', userIds: owners, excludeUserIds: [p.actorId],
+        orgId: p.orgId, eventType: 'house_league_time_asked', userIds: told, excludeUserIds: [p.actorId],
         title: W.askBell.title, body: W.askBell.body(p.season.name),
         link: timeAskHref(`/${p.orgSlug}/admin`, door), metadata: { seasonId: p.season.id },
       });

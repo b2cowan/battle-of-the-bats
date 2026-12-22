@@ -7,7 +7,8 @@ import { canWriteMoney } from './coach-capabilities';
 import { sheetAddressFor } from './coach-schedule-sheet';
 import { notify } from './notify';
 import { canMoveClubMoney } from './member-access';
-import { canOpenClubSchedules, isScheduleBuilder } from './club-schedule-gate';
+import { canOpenClubSchedules } from './club-schedule-gate';
+import { fieldsHolderUserIds } from './club-fields-server';
 import { clubAccountingUserIds, clubMoneyLinks, tellTeamMoneyPeople } from './club-money-notify';
 import { clearSettled } from './needs-attention';
 import { refused, type Moved } from './club-money-route';
@@ -201,8 +202,12 @@ async function tellClubOfAsk(p: {
     if (mErr) throw mErr;
     const page = `/${p.org.slug}/admin/schedules/${p.scheduleId}`;
     const groups = new Map<string, { link: string; quiet: boolean; userIds: string[] }>();
-    for (const m of (members ?? []) as { user_id: string; role: OrgRole; capabilities: Record<string, boolean> | null }[]) {
-      const builder = named.includes(m.user_id) && isScheduleBuilder(m.role) && canOpenClubSchedules({ planId: p.org.planId, role: m.role });
+    const rows = (members ?? []) as { user_id: string; role: OrgRole; capabilities: Record<string, boolean> | null }[];
+    // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): a schedule builder is owner, admin or the Fields and permits holder (never
+    // one limited to some levels), so the named holder of a schedule is told as an owner or admin is.
+    const holders = await fieldsHolderUserIds(p.org.id, rows);
+    for (const m of rows) {
+      const builder = named.includes(m.user_id) && holders.has(m.user_id) && canOpenClubSchedules({ planId: p.org.planId, role: m.role, capabilities: m.capabilities });
       const mover = movers.includes(m.user_id) && canMoveClubMoney({ role: m.role, capabilities: m.capabilities }, p.org);
       if (!builder && !mover) continue;
       const link = builder

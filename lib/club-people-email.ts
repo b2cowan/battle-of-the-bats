@@ -34,6 +34,7 @@ import { PEOPLE_EMAILED_ACTION } from './member-audit';
 import { pickPrint } from './club-group-email-rules';
 import { canOpenModule } from './member-access';
 import type { DocLine } from './club-people-documents';
+import type { PeopleScope } from './club-people-scope';
 
 /** Walk §675 call 1: the People email follows the Communications switch, as every other group email does. Asked first by all
  *  four doors (the window's options, its count, its preview and the send), so a refused sender never reads a list. */
@@ -44,8 +45,10 @@ interface MailPerson { id: string; name: string; first: string; email: string; u
 
 /** Everyone helping now, with their lines (the Documents tab's own lines, so the list and the email agree). The window reads
  *  the stored rows; the send brings People up to date first, and its recount refuses if that changed anyone. */
-async function world(ctx: AuthContextWithRole, read: 'stored' | 'synced' = 'stored'): Promise<MailPerson[]> {
-  const { people } = await readLiveDocLines(ctx.org, read);
+async function world(ctx: AuthContextWithRole, scope: PeopleScope | null, read: 'stored' | 'synced' = 'stored'): Promise<MailPerson[]> {
+  // ⚖ A level head's list, count, preview and send reach THEIR LEVELS' coaches only: the scope narrows the read itself, so no
+  // door of this file can reach the whole club (Club seats Stage 3, ruling 2, owner 2026-12-21; /legal MUST 1).
+  const { people } = await readLiveDocLines(ctx.org, read, scope);
   // A person with nobody to remind (a person under 18 with no parent address) cannot be emailed: they are not in the send.
   return people.flatMap(({ person: p, lines }) => (p.reminderTo ? [{
     id: p.id, name: p.name, first: p.first, email: p.reminderTo, userId: p.userId, remindersOn: p.remindersOn, lines,
@@ -67,20 +70,20 @@ function groupOf(body: Record<string, unknown>): { group: PeopleGroup; keys: str
   return { group, keys };
 }
 
-async function audienceOf(ctx: AuthContextWithRole, body: Record<string, unknown>, read: 'stored' | 'synced' = 'stored') {
+async function audienceOf(ctx: AuthContextWithRole, scope: PeopleScope | null, body: Record<string, unknown>, read: 'stored' | 'synced' = 'stored') {
   const g = groupOf(body);
   if (isOut(g)) return g;
-  const chosen = choosePeople(await world(ctx, read), g.group, g.keys);
+  const chosen = choosePeople(await world(ctx, scope, read), g.group, g.keys);
   return { ...g, ...chosen };
 }
 
 // ── Options (GET): the Who rows with their live counts, the pick list, the reply choice, Last sent ─────────────────────────
 
-export async function peopleMailOptions(ctx: AuthContextWithRole): Promise<Out> {
+export async function peopleMailOptions(ctx: AuthContextWithRole, scope: PeopleScope | null): Promise<Out> {
   const off = commsOffFor(ctx);
   if (off) return off;
   const [people, clubContact, name, last] = await Promise.all([
-    world(ctx), clubPublicContact(ctx.org.id), senderNameOf(ctx.org.id, ctx.user), lastPeopleSend(ctx.org.id),
+    world(ctx, scope), clubPublicContact(ctx.org.id), senderNameOf(ctx.org.id, ctx.user), lastPeopleSend(ctx.org.id),
   ]);
   const attention = choosePeople(people, 'attention');
   const overdue = choosePeople(people, 'overdue');
@@ -100,10 +103,10 @@ export async function peopleMailOptions(ctx: AuthContextWithRole): Promise<Out> 
 
 // ── "See who gets it" and the count the Send button carries (POST action 'count') ───────────────────────────────────────
 
-export async function peopleMailCount(ctx: AuthContextWithRole, body: Record<string, unknown>): Promise<Out> {
+export async function peopleMailCount(ctx: AuthContextWithRole, scope: PeopleScope | null, body: Record<string, unknown>): Promise<Out> {
   const off = commsOffFor(ctx);
   if (off) return off;
-  const a = await audienceOf(ctx, body);
+  const a = await audienceOf(ctx, scope, body);
   if (isOut(a)) return a;
   return okay({
     kind: 'people', count: a.people.length, people: a.people.map(shown), noAddress: 0, invited: [], pending: 0, pendingNamed: null,
@@ -113,10 +116,10 @@ export async function peopleMailCount(ctx: AuthContextWithRole, body: Record<str
 
 // ── "See the email" (POST action 'preview'): the first person's own email, or the shape of one ─────────────────────────────
 
-export async function peopleMailPreview(ctx: AuthContextWithRole, body: Record<string, unknown>): Promise<Out> {
+export async function peopleMailPreview(ctx: AuthContextWithRole, scope: PeopleScope | null, body: Record<string, unknown>): Promise<Out> {
   const off = commsOffFor(ctx);
   if (off) return off;
-  const a = await audienceOf(ctx, body);
+  const a = await audienceOf(ctx, scope, body);
   if (isOut(a)) return a;
   const [clubContact, name] = await Promise.all([clubPublicContact(ctx.org.id), senderNameOf(ctx.org.id, ctx.user)]);
   const p = a.people[0] ?? null;
@@ -131,10 +134,10 @@ export async function peopleMailPreview(ctx: AuthContextWithRole, body: Record<s
 
 // ── The send (POST action 'send') ────────────────────────────────────────────────────────────────────────────────────────
 
-export async function sendPeopleEmail(ctx: AuthContextWithRole, body: Record<string, unknown>): Promise<Out> {
+export async function sendPeopleEmail(ctx: AuthContextWithRole, scope: PeopleScope | null, body: Record<string, unknown>): Promise<Out> {
   const off = commsOffFor(ctx);
   if (off) return off;
-  const a = await audienceOf(ctx, body, 'synced');
+  const a = await audienceOf(ctx, scope, body, 'synced');
   if (isOut(a)) return a;
   const [clubContact, senderName] = await Promise.all([clubPublicContact(ctx.org.id), senderNameOf(ctx.org.id, ctx.user)]);
   if (!senderName) return refuse(409, 'need_name', SAY.needName);

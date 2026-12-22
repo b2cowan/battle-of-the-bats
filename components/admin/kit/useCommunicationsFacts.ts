@@ -5,7 +5,7 @@
  * switch off = those buttons are ABSENT; each route refuses on its own too (`lib/club-communications-auth.ts`).
  */
 import { useOrg } from '@/lib/org-context';
-import { familyDoor, memberPlaceFacts, seasonDoorOpen, type PlaceFacts } from '@/lib/club-communications-place';
+import { clubWindowKinds, memberPlaceFacts, seasonDoorOpen, type PlaceFacts } from '@/lib/club-communications-place';
 
 /** The facts as the browser can build them — the routes' own builder (`memberPlaceFacts`), so a level lead (Team Structure
  *  Stage 2b) reads the same here. They only DRAW: every route asks the server's facts again (whose level it is included). */
@@ -21,8 +21,9 @@ export function useSeasonEmailOpen(): boolean {
   return !!f && seasonDoorOpen(f);
 }
 
-/** May this person use the club's family window (a Families list's "Email these families")? The owner and admins only. */
+/** May this person use the club's family window for a Families list ("Email these families")? The owner and admins only: a
+ *  Website and announcements holder's window is "Every family" and nothing else (Club seats Stage 3, ruling 4). */
 export function useClubFamilyEmailOpen(): boolean {
   const f = useCommunicationsFacts();
-  return !!f && familyDoor(f) === 'club';
+  return !!f && clubWindowKinds(f) === 'all';
 }

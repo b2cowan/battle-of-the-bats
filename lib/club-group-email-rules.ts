@@ -41,6 +41,19 @@ export interface SeatFacts {
   /** Board Ready Stage 3 Session 3: the person opens People (`opensPeople`), so reads the club's People emails ("Email
    *  everyone who needs a document") here. It adds no group and no place: a seat with none still reads nothing. */
   opensPeople?: boolean;
+  /**
+   * ⚖ Club seats Stage 3, ruling 11 (owner 2026-12-21): the member has NO level limit and RUNS EVERY LEVEL (`runsEveryLevel`,
+   * lib/club-team-access.ts). They write to every level's families and coaches as a level lead writes to their own (counts, not
+   * names; replies to the club). Only for a role with no seat of its own: owner and admin run every level by role, a league
+   * seat or the treasurer already has one. Optional so a caller that predates the ruling reads as no one.
+   */
+  runsEveryLevel?: boolean;
+  /**
+   * ⚖ Club seats Stage 3, ruling 4 (owner 2026-12-21): the member holds Website and announcements BY GRANT (`holdsWebsiteByGrant`,
+   * lib/club-switches.ts) and is not limited to some levels. The switch alone sends the every-family email (Public site off
+   * does not take it); it opens no coach group and no board email.
+   */
+  websiteHolder?: boolean;
 }
 
 /**
@@ -49,7 +62,7 @@ export interface SeatFacts {
  * switch on (call 1: both), the plan carrying Families and Rep teams; null for everyone else. `own` is the server's read of
  * their limit on this request; the browser's copy is empty and decides nothing.
  */
-export type SeatLevels = 'any' | { own: readonly string[] } | null;
+export type SeatLevels = 'any' | { own: readonly string[]; every?: true } | null;
 
 export interface Seat {
   role: OrgRole;
@@ -63,11 +76,15 @@ export interface Seat {
   any: boolean;
   /** Opens People: reads every People email (its sender reads their own whatever this says). Optional: absent = no. */
   people?: boolean;
+  /** Writes the every-family email by the Website and announcements switch (owner 2026-12-21, ruling 4): no group beyond
+   *  that, so `any` stays false for it. Optional: absent = no. */
+  website?: boolean;
 }
 
 /** May this seat email this level (its families or its coaches)? The one answer every level door asks, per request. */
 export function seatMayEmailLevel(seat: Pick<Seat, 'levels'>, levelId: string): boolean {
   if (seat.levels === 'any') return true;
+  if (seat.levels?.every) return !!levelId;
   return !!seat.levels && !!levelId && seat.levels.own.includes(levelId);
 }
 
@@ -77,23 +94,43 @@ export function seatMayEmailLevel(seat: Pick<Seat, 'levels'>, levelId: string): 
  * any. `hasTeams` says whether a level has a live team (each side reads its teams its own way).
  */
 export function offeredLevels<T extends { id: string }>(seat: Pick<Seat, 'levels'>, levels: readonly T[], hasTeams: (l: T) => boolean): T[] {
+  // A lead's levels all stay, an empty one too (the window says there is nobody to send to), a member who runs every level
+  // included (Club seats Stage 3, ruling 11): the club's levels are their list.
   if (seat.levels === 'any') return levels.filter(hasTeams);
   return levels.filter(l => seatMayEmailLevel(seat, l.id));
 }
 
-/** The seat is a level lead (their own levels only). */
-export const isLevelLead = (seat: Pick<Seat, 'levels'>): seat is Seat & { levels: { own: readonly string[] } } =>
+/**
+ * Which audiences the club's family window offers a sender (`clubWindowKinds`, lib/club-communications-place.ts): 'all' the owner
+ * and admins, 'every' the Website and announcements holder (Club seats Stage 3, ruling 4), null neither (a level lead's own
+ * level is their own door). May this sender send to this KIND of audience? The one answer the route and the send both ask.
+ */
+export type ClubWindowKinds = 'all' | 'every' | null | undefined;
+export function familyKindAllowed(seat: Pick<Seat, 'levels'>, kinds: ClubWindowKinds, kind: string): boolean {
+  if (kinds === 'all') return true;
+  const lead = isLevelLead(seat);
+  if (kinds === 'every') return kind === 'every' || (lead && kind === 'level');
+  return lead ? kind === 'level' : true;
+}
+
+/** The seat is a level lead (their own levels only, or every level for a member who runs them all). */
+export const isLevelLead = (seat: Pick<Seat, 'levels'>): seat is Seat & { levels: { own: readonly string[]; every?: true } } =>
   !!seat.levels && seat.levels !== 'any';
 
 const LEAGUE_SEATS: readonly OrgRole[] = ['league_admin', 'league_registrar'];
 const isBoardSeat = (role: string): role is BoardSeat => (BOARD_SEATS as readonly string[]).includes(role);
+
+/** Roles that already hold a seat of their own (the board's and the league's): a member who runs every level is a lead on top
+ *  of nothing, so they get no second kind of seat (`writesWithoutASeat`, lib/member-access.ts, asks the same list). */
+const HAS_OWN_SEAT: readonly OrgRole[] = ['owner', 'admin', 'league_admin', 'league_registrar', 'treasurer', 'coach'];
 
 /** Coach ask 1 + board ask 16 + legal §2c's common refusals (switch, limited, plan). */
 export function seatOf(f: SeatFacts): Seat {
   const none: Seat = { role: f.role, coaches: null, board: false, levels: null, any: false };
   if (!f.switchOn || f.tournamentOnly) return none;
   // A member limited to some levels: a LEVEL LEAD (a fourth kind of seat, not a widening of owner or admin) or nothing. They
-  // write to their own levels' families and coaches only — never a coach group, never the board.
+  // write to their own levels' families and coaches only — never a coach group, never the board, never the every-family email
+  // of Website and announcements (a limited member never holds it) and never People's club-wide email (`people` is absent).
   if (f.teamLimited) {
     const lead = !!f.runsLevel && f.planRep && !!f.planFamilies && !!f.repModule;
     return lead ? { ...none, levels: { own: f.ledLevelIds ?? [] }, any: true } : none;
@@ -103,8 +140,21 @@ export function seatOf(f: SeatFacts): Seat {
   else if (LEAGUE_SEATS.includes(f.role)) coaches = { rep: false, league: f.planLeague && f.leagueModule };
   if (coaches && !coaches.rep && !coaches.league) coaches = null;
   const board = isBoardSeat(f.role);
-  const levels: SeatLevels = (f.role === 'owner' || f.role === 'admin') && f.planRep ? 'any' : null;
-  return { role: f.role, coaches, board, levels, any: !!coaches || board, people: !!f.opensPeople };
+  let levels: SeatLevels = (f.role === 'owner' || f.role === 'admin') && f.planRep ? 'any' : null;
+  // ⚖ Club seats Stage 3, ruling 11 (owner 2026-12-21): whoever runs every level writes to every level's families and coaches,
+  // as a level lead writes to their own, under the same lead rules (counts, replies to the club). The plan needs Rep teams and
+  // Families and the person Rep teams, as a lead's does. Staff and volunteers otherwise still never open Communications.
+  if (f.runsEveryLevel && !HAS_OWN_SEAT.includes(f.role) && f.planRep && !!f.planFamilies && !!f.repModule) {
+    levels = { own: [], every: true };
+  }
+  // ⚖ Ruling 4 (owner 2026-12-21): Website and announcements sends the every-family email and nothing else here (no coach
+  // group, no board email), so it adds no group and `any` does not read it.
+  const website = !!f.websiteHolder && f.role !== 'owner' && f.role !== 'admin' && f.role !== 'coach';
+  return {
+    role: f.role, coaches, board, levels, any: !!coaches || board || (levels !== null && levels !== 'any'),
+    // People's club-wide emails need no level limit (a limited member returned above and is never offered them).
+    people: !!f.opensPeople && !f.teamLimited, ...(website ? { website: true } : {}),
+  };
 }
 
 // ── Groups ───────────────────────────────────────────────────────────────────────────────────────────────────────────────

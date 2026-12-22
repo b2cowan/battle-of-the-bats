@@ -98,7 +98,7 @@ describe('Hand out this time in a schedule is a door only where it works (W6, W7
   });
   it('the route answers it with the Schedules list\'s own test, for those who build schedules alone', () => {
     const route = read('app/api/admin/org/permits/route.ts');
-    assert.match(route, /clubSchedulerOn\(ctx\.org\.planId\) && isScheduleBuilder\(ctx\.role\)/);
+    assert.match(route, /clubSchedulerOn\(ctx\.org\.planId\) && isScheduleBuilder\(me\)/);
     assert.match(route, /return !teams\.some\(t => t\.season\);/);
     const list = read('app/api/admin/schedules/route.ts');
     assert.match(list, /const nothingToSchedule = !teams\.some\(t => t\.season\);/, 'the same test the list uses');

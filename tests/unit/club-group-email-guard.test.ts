@@ -281,6 +281,13 @@ describe('T10 · a group the seat was not offered is refused, also when posted b
     assert.deepEqual(REGISTRAR.coaches, { rep: false, league: true }); assert.ok(REGISTRAR.board);
     assert.equal(TREASURER.coaches, null); assert.ok(TREASURER.board);
     for (const role of ['staff', 'official', 'coach'] as const) assert.equal(seatOf(facts(role)).any, false, role);
+    // Club seats Stage 3 (owner 2026-12-21): the two facts that add a seat to Staff — and nothing else does. Website and announcements
+    // writes the every-family email only (no group, so `any` stays false); running every level is a lead of every level.
+    assert.equal(seatOf(facts('staff', { websiteHolder: true })).any, false, 'the website switch opens no coach or board group');
+    assert.equal(seatOf(facts('staff', { websiteHolder: true })).website, true);
+    assert.equal(seatOf(facts('staff', { runsEveryLevel: true, planFamilies: true, repModule: true })).any, true, 'runs every level, with Rep teams and Families');
+    assert.equal(seatOf(facts('staff', { runsEveryLevel: true })).any, false, 'but not without the plan’s Families and the person’s Rep teams');
+    assert.equal(seatOf(facts('staff', { runsEveryLevel: true, planFamilies: true, repModule: true, switchOn: false })).any, false);
     assert.equal(seatOf(facts('admin', { switchOn: false })).any, false, 'switch off: no group email, no place');
     assert.equal(seatOf(facts('league_admin', { teamLimited: true })).any, false, 'a member limited to some team groups');
     assert.equal(seatOf(facts('owner', { tournamentOnly: true })).any, false, 'a tournament-only plan');

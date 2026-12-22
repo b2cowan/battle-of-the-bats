@@ -77,7 +77,8 @@ export const POST = withObservability(async (req: Request) => {
     const g = await gate(req);
     if ('error' in g) return g.error;
     // ⚖ S6·5 (owner 2026-11-30): only an owner or an admin changes a permit, its file included.
-    if (!canChangePermits(g.ctx.role)) {
+    // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits switch's holder changes permits too.
+    if (!canChangePermits(g.ctx)) {
       return refusal(403, 'no_venue_permission', 'Your role can’t change the club’s permits. Ask your club’s owner or an admin.');
     }
     // Replacing the file changes the permit: the save's team-group rule (leftover call 1; the whole club's is outside a limit).

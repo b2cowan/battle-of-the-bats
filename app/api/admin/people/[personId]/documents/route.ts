@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
-import { refuseCode, requirePeople } from '@/lib/club-people-auth';
+import { outOfScope, refuseCode, requirePeople } from '@/lib/club-people-auth';
+import { inPeopleScope } from '@/lib/club-people-scope';
 import { actorOf } from '@/lib/club-people-server';
 import { addDocument, readPersonDocuments } from '@/lib/club-people-documents-server';
 import { MAX_FILE_BYTES } from '@/lib/club-people-documents';
@@ -20,6 +21,8 @@ export const GET = withObservability(async (req: Request, { params }: Ctx) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
   const { personId } = await params;
+  // ⚖ A level head reads and records for THEIR LEVELS' coaches only (Club seats Stage 3, ruling 2, owner 2026-12-21).
+  if (!inPeopleScope(gate.scope, personId)) return outOfScope();
   const read = await readPersonDocuments(gate.ctx.org, personId, gate.files);
   if (!read) return NextResponse.json({ error: W.person.notFound, code: 'gone' }, { status: 404 });
   return NextResponse.json(read);
@@ -29,6 +32,7 @@ export const POST = withObservability(async (req: Request, { params }: Ctx) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
   const { personId } = await params;
+  if (!inPeopleScope(gate.scope, personId)) return outOfScope();
   // Refuse a body that is plainly too big before reading it (the permit files' check); the form adds a little to the file.
   const length = Number(req.headers.get('content-length') ?? '0');
   if (length > MAX_FILE_BYTES + 64 * 1024) return NextResponse.json({ error: W.docs.fileOver, code: 'file_big' }, { status: 413 });

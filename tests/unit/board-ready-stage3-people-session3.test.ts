@@ -303,15 +303,16 @@ describe('walk §675 owner calls 1, 4 and 5 (2026-12-15)', () => {
   it('call 5: deleting a person needs Open saved files, in the route and on the page', () => {
     const route = read('app/api/admin/people/[personId]/route.ts');
     const del = route.slice(route.indexOf('export const DELETE'));
-    assert.match(del, /if \(!gate\.files\)[^\n]*no_files/);
-    assert.ok(del.indexOf('gate.files') < del.indexOf('liveRoleEnds('), 'refused before anything is read');
-    assert.match(route, /canOpenFiles: gate\.files/);
-    assert.match(read('components/admin/kit/club/people/PersonScreen.tsx'), /data\.canOpenFiles && \(\s*<div className=\{css\.rareDoor\}>/);
+    // Club seats Stage 3, ruling 2: `gate.deletes` = Open saved files AND no level limit (a level head never deletes).
+    assert.match(del, /if \(!gate\.deletes\)[^\n]*no_files/);
+    assert.ok(del.indexOf('gate.deletes') < del.indexOf('liveRoleEnds('), 'refused before anything is read');
+    assert.match(route, /canOpenFiles: gate\.files, canDelete: gate\.deletes/);
+    assert.match(read('components/admin/kit/club/people/PersonScreen.tsx'), /data\.canDelete && \(\s*<div className=\{css\.rareDoor\}>/);
   });
   it('call 5, widened 2026-12-15: deleting a saved file, or a document that holds one, needs Open saved files', () => {
     const route = read('app/api/admin/people/documents/[documentId]/route.ts');
-    assert.match(route, /deleteDocumentFile\(await actorOf\(gate\.ctx\), documentId, gate\.files\)/);
-    assert.match(route, /deleteDocument\(await actorOf\(gate\.ctx\), documentId, gate\.files\)/);
+    assert.match(route, /deleteDocumentFile\(await actorOf\(gate\.ctx\), documentId, gate\.deletes\)/);
+    assert.match(route, /deleteDocument\(await actorOf\(gate\.ctx\), documentId, gate\.deletes\)/);
     const srv = read('lib/club-people-documents-server.ts');
     const file = srv.slice(srv.indexOf('export async function deleteDocumentFile('), srv.indexOf('export async function deleteDocument('));
     assert.ok(file.indexOf("no(403, 'no_files')") > 0 && file.indexOf("no(403, 'no_files')") < file.indexOf('.update('), 'refused before the file is cleared');
@@ -319,7 +320,7 @@ describe('walk §675 owner calls 1, 4 and 5 (2026-12-15)', () => {
     assert.match(doc, /if \(cur\.file_path && !canOpenFiles\) return no\(403, 'no_files'\)/, 'only a document that holds a file needs the switch');
     assert.ok(doc.indexOf("'no_files'") < doc.indexOf('.delete()'), 'refused before the row goes');
     const ui = read('components/admin/kit/club/people/PersonDocuments.tsx');
-    assert.match(ui, /doc\.hasFile && canOpenFiles && <button/, 'the Delete file button');
-    assert.match(ui, /\(!doc\.hasFile \|\| canOpenFiles\) && \(/, 'the Delete document door');
+    assert.match(ui, /doc\.hasFile && canOpenFiles && !limitedToTeamGroups && <button/, 'the Delete file button');
+    assert.match(ui, /!limitedToTeamGroups && \(!doc\.hasFile \|\| canOpenFiles\) && \(/, 'the Delete document door');
   });
 });

@@ -103,7 +103,8 @@ export type HouseLeagueAction = Exclude<keyof HouseLeagueAccess, 'finished'>;
  * `can(..., action)` below. Never recompute a piece of it at a call site.
  */
 export function houseLeagueAccess(
-  member: MemberAccessInput,
+  /** `limited`: on a client, where the capabilities are the stored row (a limited member's Fields and permits grant is inert). */
+  member: MemberAccessInput & { limited?: boolean },
   org: EntitlementOrg,
   season?: { status: LeagueSeasonStatus | string } | null,
 ): HouseLeagueAccess {
@@ -117,9 +118,12 @@ export function houseLeagueAccess(
     read: opens,
     readMoney: opens || holdsBooks,
     run: runner && !finished,
-    placeAnywhere: runner && !finished && (!clubSchedulerOn(org.planId) || isScheduleBuilder(member.role)),
-    askForTime: runner && !finished && clubSchedulerOn(org.planId) && !isScheduleBuilder(member.role),
-    giveTime: opens && clubSchedulerOn(org.planId) && isScheduleBuilder(member.role),
+    // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): `isScheduleBuilder` is owner, admin and the Fields and permits holder, so
+    // a holder who also opens house league gives time rather than asks for it. (Placing anywhere stays a league runner's: a holder
+    // is staff, not a runner, and a league admin is never a builder.)
+    placeAnywhere: runner && !finished && (!clubSchedulerOn(org.planId) || isScheduleBuilder(member)),
+    askForTime: runner && !finished && clubSchedulerOn(org.planId) && !isScheduleBuilder(member),
+    giveTime: opens && clubSchedulerOn(org.planId) && isScheduleBuilder(member),
     changeStatus: runner,
     register: desk && !finished,
     takeFees: desk,

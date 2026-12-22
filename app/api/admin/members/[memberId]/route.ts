@@ -22,7 +22,7 @@ import { withObservability } from '@/lib/observability';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { discardClubWorkUnlessAllowed } from '@/lib/bank-check-work-server';
 import { FAMILIES_GRANT_REFUSAL } from '@/lib/families-words';
-import { PEOPLE_WORDS } from '@/lib/club-people-words';
+import { FIELDS_SWITCH_BARRED_ROLES } from '@/lib/club-switches';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import { requireFreshCode } from '@/lib/two-step-fresh';
 import { roleChangeStartsGrace, startTwoStepGrace } from '@/lib/two-step-grace';
@@ -65,15 +65,26 @@ async function groupIdsOf(memberId: string): Promise<string[]> {
   return (data ?? []).map(r => r.group_id as string);
 }
 
+const SWITCH_LIMITED_REFUSAL = 'Can’t be given to a member limited to some levels.';
+const FIELDS_LEAGUE_REFUSAL = 'Fields and permits can’t be given to a league admin or registrar: a permit limits where they place house league’s games.';
+const RUNS_EVERY_LEVEL_REFUSAL = 'Running the teams at every level can’t be set on a member limited to some levels, or on an owner, admin, treasurer or coach.';
+
+/** A copy of the stored overrides without some keys (null when none are left). */
+function withoutKeys(caps: Record<string, boolean> | null, keys: string[]): Record<string, boolean> | null {
+  const kept = Object.fromEntries(Object.entries(caps ?? {}).filter(([k]) => !keys.includes(k)));
+  return Object.keys(kept).length > 0 ? kept : null;
+}
+
 /** Each capability a limited member is never given, with its refusal (`LIMIT_BARRED_CAPS`). The codes are pinned. */
 const LIMIT_REFUSAL = {
   module_accounting: { error: LEVEL_LEAD_WORDS.accountingRefusal, code: 'accounting_team_limited' },
   module_sponsorships: { error: SPONSORSHIPS_WORDS.limitedRefusal, code: 'sponsorships_team_limited' },
   module_families: { error: FAMILIES_GRANT_REFUSAL, code: 'families_team_limited' },
   module_members: { error: LEVEL_LEAD_WORDS.membersRefusal, code: 'members_team_limited' },
-  // Board Ready Stage 3, ruling 2: People, and its saved files under it (one refusal).
-  module_people: { error: PEOPLE_WORDS.member.limitedRefusal, code: 'people_team_limited' },
-  people_files: { error: PEOPLE_WORDS.member.limitedRefusal, code: 'people_team_limited' },
+  // ⚖ Club seats Stage 3, ruling 3 (owner 2026-12-21): the two switches reach every venue, booking and family in the club.
+  // (People and its saved files LEFT this list at the same ruling 2: a limited member may hold them, scoped on the server.)
+  fields_permits: { error: SWITCH_LIMITED_REFUSAL, code: 'fields_team_limited' },
+  website_announcements: { error: SWITCH_LIMITED_REFUSAL, code: 'website_team_limited' },
   // The Members screen's own power (inviting, roles, access): the same refusal as Members.
   manage_members: { error: LEVEL_LEAD_WORDS.membersRefusal, code: 'members_team_limited' },
 } as const;
@@ -521,7 +532,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   // ⚖ P2 (owner, 2026-10-07): a volunteer always keeps one job. Switching off the last one is refused
   // in words — to end their access, remove them. (Checked before ANY write, the scope rows included.)
   const resultingRole = (update.role as OrgRole | undefined) ?? (target.role as OrgRole);
-  const resultingCaps = 'capabilities' in update
+  let resultingCaps = 'capabilities' in update
     ? (update.capabilities as Record<string, boolean> | null)
     : (target.capabilities as Record<string, boolean> | null);
   if (resultingRole === 'official' && (roleChanging || 'capabilities' in update) && !volunteerJobOf(resultingCaps)) {
@@ -538,6 +549,36 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   // Refused, not stored. A role change INTO one of them clears the limit and the Run choice below.
   if (bodyLimits && GROUP_UNSCOPED_ROLES.includes(resultingRole)) {
     return NextResponse.json({ error: LEVEL_LEAD_WORDS.limitForUnscopedRole, code: 'limit_for_unscoped_role' }, { status: 400 });
+  }
+
+  // ⚖ Club seats Stage 3 (owner 2026-12-21, 3A): two access keys that only some members can hold. A NEW grant that can't stand
+  // is refused; a stale one carried along (the editor sends the stored map back whole, or a role change moves the member out
+  // of reach) is dropped from the same write, so no inert grant lingers (as a volunteer's job keys leave with the role).
+  //   · Fields and permits is never a league admin's or a league registrar's (a permit limits where they place house league's
+  //     games, so the person it limits never changes it).
+  //   · Run the teams at every level (`runs_every_level`) means "no level limit" and a role a limit can narrow: it goes the
+  //     moment the member becomes limited or becomes an owner, admin, treasurer or coach (the limited member's Run is the row's).
+  const storedNow = (target.capabilities as Record<string, boolean> | null) ?? {};
+  const dropKeys: string[] = [];
+  if ((FIELDS_SWITCH_BARRED_ROLES as readonly string[]).includes(resultingRole) && resultingCaps?.fields_permits === true) {
+    if (storedNow.fields_permits !== true) {
+      return NextResponse.json({ error: FIELDS_LEAGUE_REFUSAL, code: 'fields_league_role' }, { status: 400 });
+    }
+    dropKeys.push('fields_permits');
+  }
+  if (resultingCaps?.runs_every_level === true) {
+    const cannotRunEveryLevel = GROUP_UNSCOPED_ROLES.includes(resultingRole) || resultingRole === 'coach' || resultingRole === 'official'
+      || (hasRepGroupIdsUpdate ? bodyLimits : await limitedToSomeGroups(memberId));
+    if (cannotRunEveryLevel) {
+      if (storedNow.runs_every_level !== true) {
+        return NextResponse.json({ error: RUNS_EVERY_LEVEL_REFUSAL, code: 'runs_every_level_barred' }, { status: 400 });
+      }
+      dropKeys.push('runs_every_level');
+    }
+  }
+  if (dropKeys.length > 0 && (roleChanging || hasCapabilitiesUpdate || hasRepGroupIdsUpdate)) {
+    resultingCaps = withoutKeys(resultingCaps, dropKeys);
+    update.capabilities = resultingCaps;
   }
 
   // ⚖ The programs NEVER given to a member limited to some teams, refused in either direction: granting one to a limited

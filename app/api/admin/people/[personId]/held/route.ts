@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
-import { requirePeople } from '@/lib/club-people-auth';
+import { outOfScope, requirePeople } from '@/lib/club-people-auth';
+import { inPeopleScope } from '@/lib/club-people-scope';
 import { actorOf } from '@/lib/club-people-server';
 import { personHeldPage } from '@/lib/club-people-documents-server';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
@@ -16,6 +17,8 @@ export const GET = withObservability(async (req: Request, { params }: { params: 
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
   const { personId } = await params;
+  // ⚖ Outside a level head's levels the page reads as gone, and no Audit log line is written (Club seats Stage 3, ruling 2).
+  if (!inPeopleScope(gate.scope, personId)) return outOfScope();
   const page = await personHeldPage(gate.ctx.org, gate.ctx.org.name, await actorOf(gate.ctx), personId);
   if (page === null) return NextResponse.json({ error: W.person.notFound, code: 'gone' }, { status: 404 });
   if (page === 'unrecorded') return NextResponse.json({ error: W.person.heldUnrecorded, code: 'unrecorded' }, { status: 503 });

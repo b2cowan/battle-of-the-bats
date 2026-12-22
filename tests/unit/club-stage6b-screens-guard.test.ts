@@ -179,7 +179,7 @@ describe('5. the Venue library — who saves, Archive vs Delete, archived out of
   const route = readCode(LIB_ROUTE);
   const post = route.slice(route.indexOf('export const POST'));
   it('the save rule is checked once, before any action, on every write', () => {
-    const rule = post.indexOf('canSaveVenueLibrary(ctx.role, ctx.capabilities)');
+    const rule = post.indexOf('canSaveVenueLibrary(ctx.role, ctx.capabilities, (await fieldsMember(ctx)).limited)');
     const firstAction = post.indexOf("action === 'save-venue'");
     assert.ok(rule > 0 && rule < firstAction);
   });

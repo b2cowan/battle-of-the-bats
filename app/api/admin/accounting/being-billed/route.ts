@@ -13,6 +13,8 @@ import { isUuid } from '@/lib/utils';
  * Schedules, so this is how the figures reach them); teams outside the reader's groups are counted, never named.
  * → 200 `{ bills: DraftBill[], opensSchedules }` — `opensSchedules` is the one Schedules rule (`canOpenClubSchedules`),
  * so "Open the schedule" is offered only to someone it opens for.
+ * ⚖ Club seats Stage 3, ruling 13: widened with the rule — the Fields and permits holder who also reads the books is offered the
+ *   link. It is a link, not a figure: the read above (the books) is unchanged.
  */
 export const GET = withObservability(async (req: Request) => {
   const gate = await resolveClubMoney(req, { scope: 'books', write: false });
@@ -21,5 +23,5 @@ export const GET = withObservability(async (req: Request) => {
   const line = new URL(req.url).searchParams.get('line');
   if (line && !isUuid(line)) return NextResponse.json({ error: 'Pick a budget line.' }, { status: 400 });
   const bills = await readDraftBills(ctx.org.id, { lineId: line, scope: await teamIdsInScope(ctx) });
-  return NextResponse.json({ bills, opensSchedules: canOpenClubSchedules({ planId: ctx.org.planId, role: ctx.role }) });
+  return NextResponse.json({ bills, opensSchedules: canOpenClubSchedules({ planId: ctx.org.planId, role: ctx.role, capabilities: ctx.capabilities }) });
 }, { route: '/api/admin/accounting/being-billed' });

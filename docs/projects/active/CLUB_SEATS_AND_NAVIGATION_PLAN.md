@@ -175,8 +175,8 @@ the owner it was changing an earlier ruling of his.
 | "People and documents" is a card in Settings (Board Ready Stage 3) | O1 | People › Setup | Yes |
 | "No Payouts card moves (a club sees one card)", in Organization › Settings (Online payments Stage 3, 2026-12-12; deep-dive plan U1 / D28) | O1 | The one card moves to Accounting › Setup. Still one card | **No.** The page showed the move, not that a ruling six days old kept the card where it was  **Put back squarely at the Stage 2 drawing (ask 1, the ruling quoted beside it) and ruled 2026-12-19: changed as drawn.** |
 | Online payments is the LAST tab of Accounting (12d-2 ask 5), and "one home for online money avoids a tenth tab" (design decisions, 2026-12-14) | O1 | Second-last; Setup is the tenth tab for a club with rep teams and online payments | **In part.** The page showed second-last and said ten tabs fit a 1366 laptop; it did not cite the 14 December reason  **Put back squarely at the Stage 2 drawing (ask 1, the ruling quoted beside it) and ruled 2026-12-19: changed as drawn.** |
-| The owner keeps "suspend, capability overrides, audit log, ownership"; Admins invite, change roles and remove (Admin role parity, 2026-06-09) | A2 | Admins too, below their own seat and within their own reach | Yes |
-| People, and its saved files, are "barred for a member limited to some teams" (Board Ready Stage 3 ruling 2, 2026-12-09) | A1, as drawn | A head of a level opens the documents of their own level's coaches | **No.** The page showed the wall and proposed opening it; it did not say the wall was a ruling nine days old |
+| The owner keeps "suspend, capability overrides, audit log, ownership"; Admins invite, change roles and remove (Admin role parity, 2026-06-09) | A2, then the owner's 2026-12-19 ruling (ledger §697) | Whoever manages members sets roles and access below the owner, Admin included, never their own row or an owner's | Yes. **A2's December 18 words were overtaken on December 19; put squarely at the Stage 3 drawing (ask 1) and ruled 2026-12-21: December 19 kept**, with an emailed code for anyone without two-step (ask 5) |
+| People, and its saved files, are "barred for a member limited to some teams" (Board Ready Stage 3 ruling 2, 2026-12-09) | A1, as drawn | A head of a level reads their own level's coaches and their document dates; saved files only when switched on in Manage; no delete | **No.** The page showed the wall and proposed opening it; it did not say the wall was a ruling nine days old. **Put back squarely at the Stage 3 drawing (ask 2, the ruling quoted beside it) and ruled 2026-12-21: B** |
 | Schedules is the owner's and Admins' alone; "a Schedules permission the owner can give a member" was ruled in principle and never drawn (ideas backlog) | A1 | The fields and permits switch | Yes |
 | Ownership "can't be changed here. Contact support" for an owner who wants out (the Manage window; ideas backlog "Change a club's owner without writing to us") | H1 | An owner steps down once another owner exists | Yes |
 | The sidebar's foot is "the last rows of the one scrolling list", not pinned, in the club, tournament and Premium Coaches Portal sidebars (navigation Phase 1, owner 2026-11-09; `NAV_STANDARD.md` N4; a guard pins "NOT pinned") | Stage 1 task "pin the foot" (not a ruling) | **Kept, not changed:** the owner ruled ask 15 "No" (2026-12-18). The foot stays the last rows of the scrolling list; the pinning task is struck | Found by the Stage 1 drawing session (2026-12-18); ruled there as ask 15 |
@@ -436,20 +436,65 @@ A2, H1. **Size:** large.
   information: a level head reading their coaches' documents, a website volunteer emailing every family, an Admin
   granting access. Check it against the Privacy policy and the Data Terms as published; a policy that promises what the
   product does not do is a defect to route, not wording to soften.
-- [ ] **Put the 2026-12-09 ruling beside this stage's asks** (§5): People and its saved files are barred for a member
-  limited to some teams. A1 as drawn opens a level head to their own level's coaches' documents. The drawing shows both
-  (barred as ruled; open for their own level, list only or files too) so the owner rules it once, with `/legal`'s
-  answer in view.
-- [ ] Held by earlier rulings and not reopened: a level head is never given Accounting or Members (Team Structure aa),
-  so A2's "Admins too" never reaches a level head; an Admin cannot demote or remove a co-owner; nobody changes their own
-  role.
-- [ ] Already in the ideas backlog, and answered or carried here: "a Schedules permission the owner can give a member"
-  (the fields and permits switch); "change a club's owner without writing to us" (H1, on top of the co-owner window
-  built for Close my account); "a reader-only Accounting seat for a board member" (an ask for this stage: is it a
-  seat?).
-- [ ] `/billing` check: each invite choice is a starting set of today's switches on an existing role, so it is counted
-  against the plan's member limit exactly as that role is today. Confirm, and say so in the stage's asks if not.
-- [x] **Drawn 2026-12-21, asks with the owner, not yet ruled:** the Claude Artifact "Club seats Stage 3 drawing",
+- [x] **Put the 2026-12-09 ruling beside this stage's asks** (§5): drawn as ask 2, the ruling quoted beside it; ruled
+  2026-12-21 (B, below).
+- [x] Held by earlier rulings and not reopened: a level head is never given Accounting or Members (Team Structure aa); an
+  Admin cannot demote or remove a co-owner; nobody changes their own role. (Who may make an Admin: ask 1, below.)
+- [x] Already in the ideas backlog, and answered or carried here: "a Schedules permission the owner can give a member"
+  (the fields and permits switch); "change a club's owner without writing to us" (H1, the step-down); "a reader-only
+  Accounting seat for a board member" (ask 8: not in this stage, stays in the ideas backlog).
+- [x] `/billing` check, 2026-12-21: each invite choice counts against the plan's member limit exactly as its role does
+  today; the four new choices count as Staff. Nothing to ask.
+- [x] **The owner ruled all 13 asks as recommended, 2026-12-21** ("i agree with all recommendations in the drawing"). In
+  words (the drawing's ask cards are the full text):
+  1. **Who may make an Admin: December 19 kept.** Whoever manages members sets roles and access below the owner, Admin
+     included, never on their own row or an owner's (ledger §697). A2's December 18 words ("the president still sets
+     Admins and the money seats") are superseded. The protection is ask 5's code.
+  2. **People for a head of a level: B.** Their level's coaches and those coaches' document dates and statuses; opening
+     saved files is off by default and switchable in Manage; a level head may change dates and add a renewal but never
+     deletes a file or a person. This changes the 2026-12-09 bar (§5).
+  3. **What each choice opens, as drawn.** Head of rep teams: Staff, Rep teams (every level, run the teams), People (rep
+     coaches, no saved files), Communications, Fields and permits; Tournaments off. Head of a level: Staff limited to one
+     level, run the teams, People (that level's coaches), Communications; Tournaments off. Fields and permits: Staff with
+     the fields switch; Tournaments off. Website and announcements: Staff with Public site, the website switch, News and
+     photos, Communications, Sponsorships; Tournaments off. "Its families" means emailing the rep families through
+     Communications, never the Families book. The fields and website switches are barred for a member limited to some
+     levels. Never with any choice: the Families book, Plan & billing, the club's settings, the site's web address and
+     on/off switch, recording a family's photo answer.
+  4. **News and photos on by default for Website and announcements**, and its Opens line says it includes every family's
+     answer about photos of their children. Recording an answer stays with the owner and Admins.
+  5. **An emailed code for anyone without two-step**, on all three steps that ask for a code: making an Admin, making a
+     co-owner, stepping down. With two-step on, nothing changes.
+  6. **When an owner steps down, every other owner gets an email**, and the one stepping down gets a copy.
+  7. **The payer on step-down: say it, move the email, warn.** The window says who the plan is billed to and that they
+     can't open Plan & billing afterwards, and offers Open Plan & billing; the billing email moves to the remaining owner,
+     as closing an account does. Never blocks.
+  8. **No reader-only Accounting seat in this stage** (ideas backlog).
+  9. **The four sidebars as drawn:** Head of rep teams gains Permits & venues; the fields switch opens the Calendar; the
+     website volunteer keeps Sponsorships (invoice details stay with owner, Admins and the treasurer).
+  10. **The words as `/marketing` proposed** (the drawing's blue underlines): the question as the field, the ten names,
+      "Which level?", "Title on the board", Opens / Doesn't open, Step down as owner; hints in the shipped short form.
+      "Seat" is never shown.
+  11. **Widen the level-lead rule:** whoever runs every level writes to every level's families and coaches; the website
+      switch opens Communications for its every-family email. No new switch. `/legal` re-reads it in the build.
+  12. **Title on the board is filled with the choice's name** ("Head of Select" for a level) unless the president types
+      another; the Role column shows the role underneath; Manage keeps today's six roles. Nothing new is stored.
+  13. **The fields switch adds its holder to all three rules** (permits; venues; close a place) and takes nothing away;
+      its holder also gets the "asked for time" notices.
+  Build prompt: [CLUB_SEATS_STAGE3_BUILD_PROMPT.md](CLUB_SEATS_STAGE3_BUILD_PROMPT.md) (written 2026-12-21).
+- [x] **Owner question found writing the build prompt, RULED 2026-12-21 (Session 3A start): not offered.** May a League
+  admin or League registrar be given the fields switch? Permits are owner-and-Admin only because "the person it limits
+  never changes it" (Scheduling end to end S6·5, 2026-11-30), and ruling 13 adds the switch's holder to permits. The owner
+  chose the recommendation: the fields switch is not offered to those two roles (Manage shows it barred with the reason;
+  the server refuses it and the gates ignore a stray grant).
+- [x] **Found at 3A, RULED 2026-12-21: "runs every level" lives in the person's access, no database change.** The code
+  had no way for anyone below Admin to RUN teams at every level: "Run the teams" exists only for a member limited to some
+  levels (`runs_rep_groups`, which the database refuses without a limit, mig 605's CHECK), and a Staff member with Rep
+  teams and no limit reads every level and changes none. Rulings 3 (Head of rep teams: every level, running the teams)
+  and 11 (whoever runs every level writes to every level's families) assumed it existed. The owner chose: a per-member
+  access key (`runs_every_level`, in `organization_members.capabilities`), shown in Manage as "Run the teams / Look only"
+  under "Every level"; the one rule for changing a club team (`mayChangeClubTeam`) reads it. No migration.
+- [x] **Drawn 2026-12-21:** the Claude Artifact "Club seats Stage 3 drawing",
   https://claude.ai/artifact/BmEQwhr1QhoxHMTH51Wb4z, saved copy [CLUB_SEATS_STAGE3_DRAWING.html](CLUB_SEATS_STAGE3_DRAWING.html);
   `/design`, `/ux` and `/marketing` applied; 13 asks. The census found four things the plan did not know, each now an
   ask: Staff never open Communications, so a head of rep teams over every level cannot email a rep family on today's
@@ -458,16 +503,13 @@ A2, H1. **Size:** large.
   first paying owner's card and email when they step down (ask 7). Also found: document types are editable by anyone who
   opens People (a build rule before a level head opens People), and the code check asks nothing of anyone without
   two-step (ask 5). `/billing`: each choice counts exactly as its role, the new four as Staff. `/dba`: no migration.
-- [ ] True-size drawing session (prompt written 2026-12-21: [CLUB_SEATS_STAGE3_DRAWING_PROMPT.md](CLUB_SEATS_STAGE3_DRAWING_PROMPT.md)): the invite window with the list open and with a level seat chosen; the Manage window
-  with the two new switches; the role guide; the step-down. `/design`. Asks include: what each seat opens by default,
-  line by line; whether "Head of rep teams" includes Schedules (the review's rows say yes) and what "its families"
-  means for that seat; the member title offered at invite (it exists today, §3); what an Admin may and may not grant (A2: never another Admin, never the
-  money seats, never beyond their own reach).
-- [ ] `/marketing`: the question in the invite window, every seat's name and one-line hint, the customer word for
-  "seat" (§3), the two "opens / does not open" lines.
-- [ ] If the stage adds a column or a stored value (decide from the schema snapshots, never from migration files): the
-  migration is the first task, with `docs/agents/db/DATA_DICTIONARY.md` and `npm run refresh:snapshots` in the same
-  unit of work.
+- [x] True-size drawing session (prompt [CLUB_SEATS_STAGE3_DRAWING_PROMPT.md](CLUB_SEATS_STAGE3_DRAWING_PROMPT.md)),
+  2026-12-21, `/design` applied: the invite window, the Manage window with the two new switches, the role guide, the
+  step-down, the four sidebars, People for a level head, the every-family email. What an Admin may grant: ask 1 (above).
+- [x] `/marketing`, 2026-12-21: the words of ask 10.
+- [x] No column or stored value (`/dba`, 2026-12-21): the two new switch keys live in the existing per-member access
+  overrides, which carry no database check. The data dictionary entry for those overrides names the two keys in the
+  build.
 - [ ] The two new switches in `lib/roles.ts` (`Capability`, `ROLE_DEFAULTS`, `hasCapability`), each paired with the
   entitlement its place already rides: **fields and permits** (change permits and venues, hand out time: today the
   owner and Admins only, `kitSchedulesLink` and the permits write rules) and **website and announcements** (edit the
@@ -475,10 +517,14 @@ A2, H1. **Size:** large.
   sidebar link: a read that is gated in one place and open in another is the defect this repo has met before.
 - [ ] Seats as starting sets (`lib/board-roles.ts`), the invite window (`InviteMemberDialog.tsx`), the Manage window
   (`ManageMemberDialog.tsx`), the role guide (`RoleGuide.tsx`) covering every place the sidebar now holds.
-- [ ] A level head opens the documents of their own level's coaches, and no one else's.
+- [ ] A level head reads their own level's coaches and those coaches' document dates and statuses, and no one else's, on
+  every door (list, person page, export, reminders, "needs a new one", the assignment warning); opening saved files only
+  when switched on in Manage, each open recorded first; no deleting a file or a person (ask 2).
 - [ ] House league seats can be invited before the club's first season exists (`orgRunsHouseLeague` is the gate today).
-- [ ] A2: an Admin sets access for seats below their own, never beyond what they can open themselves, never for another
-  Admin; the president still sets Admins and the money seats. Every change stays on the Audit log.
+- [ ] A2 as ruled 2026-12-19 and kept 2026-12-21 (ask 1): whoever manages members sets roles and access below the owner,
+  Admin included, never on their own row or an owner's; making an Admin asks for a code (an emailed one without
+  two-step, ask 5). Every change stays on the Audit log, written before the change takes effect or alarmed on failure
+  (`/legal` SHOULD).
 - [ ] H1: an owner steps down once another owner exists, with the same code check as today's owner changes; they become
   an Admin or leave the club. **No door may leave a club with no owner.**
 - [ ] `tests/unit/role-defaults-guard.test.ts` and the gate tests updated in the same change. Help pages via `/docs`.

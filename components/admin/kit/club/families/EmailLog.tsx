@@ -180,6 +180,9 @@ export function EmailRecord({ row, eyebrow, detailUrl, resend, finishLine, teams
   const missed = r.kind === 'notice' ? c?.failed ?? 0 : detail?.missed ?? 0;
   // Words the clock deleted can't be sent again (T25): no button to a refusal.
   const canResend = !!resend && r.state === 'stopped' && missed > 0 && !detail?.wordsCleared;
+  // A reader who may not see names (the website's holder, a level lead: the record carries no `missedNamed` at all) is told how
+  // many it missed and who can see which (Club seats Stage 3, ruling 4).
+  const countsOnly = !!detail && detail.missedNamed === undefined;
 
   async function sendMissed() {
     if (!resend || busy) return;
@@ -220,7 +223,9 @@ export function EmailRecord({ row, eyebrow, detailUrl, resend, finishLine, teams
             {r.kind === 'club' && (
               <>
                 <dt>{W.factOptedOut}</dt><dd className={c.optedOut ? undefined : fam.quiet}>{SW.namedFact(c.optedOut, c.optedOut ? detail?.optedOutNamed ?? null : null)}</dd>
-                <dt>{W.factFailed}</dt><dd className={c.failed ? undefined : fam.quiet}>{SW.namedFact(c.failed, c.failed ? detail?.missedNamed ?? null : null)}</dd>
+                {countsOnly && c.failed > 0
+                  ? <><dt>{RECORD.didntReach}</dt><dd>{RECORD.didntReachCount(c.failed)}</dd></>
+                  : <><dt>{W.factFailed}</dt><dd className={c.failed ? undefined : fam.quiet}>{SW.namedFact(c.failed, c.failed ? detail?.missedNamed ?? null : null)}</dd></>}
                 <dt>{W.factCoaches}</dt><dd className={c.coaches ? undefined : fam.quiet}>{c.coaches}</dd>
               </>
             )}
@@ -234,6 +239,7 @@ export function EmailRecord({ row, eyebrow, detailUrl, resend, finishLine, teams
             : body == null ? <LoadingState inline label="Loading the email…" />
             : detail?.wordsCleared ? <p className={`${ck.hint} ${fam.quiet}`}>{RECORD.wordsCleared}</p>
             : <p className={fam.emailBody}>{body}</p>}
+          {countsOnly && c && c.failed > 0 && <p className={ck.hint}>{RECORD.didntReachWhy} {RECORD.adminCanSee}</p>}
           <p className={ck.hint}>{r.state === 'stopped' && detail ? SW.stoppedNote(detail.missed) : W.reachedNote}</p>
         </>
       ) : r.kind === 'notice' && (r.noticeKind === 'schedule_published' || r.noticeKind === 'games_changed') ? (

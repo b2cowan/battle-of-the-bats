@@ -53,9 +53,11 @@ describe('who opens People and its saved files (ruling 2)', () => {
   });
   it('never a coach, never a member limited to some teams', () => {
     assert.ok(!opensPeople(member('coach', { module_people: true }), CLUB));
-    assert.ok(!opensPeople(member('admin', null, true), CLUB));
-    assert.ok(LIMIT_BARRED_PROGRAMS.includes('module_people'));
-    assert.ok(LIMIT_BARRED_CAPS.includes('people_files'));
+    // Club seats Stage 3, ruling 2 (owner 2026-12-21): a member limited to some levels who holds People opens it (scoped on the server).
+    assert.ok(opensPeople(member('staff', { module_people: true }, true), CLUB));
+    // Club seats Stage 3, ruling 2 (owner 2026-12-21): a limited member may hold People and its files (scoped to their levels' coaches).
+    assert.ok(!LIMIT_BARRED_PROGRAMS.includes('module_people'));
+    assert.ok(!LIMIT_BARRED_CAPS.includes('people_files'));
   });
   it('rides League Plus and both Club bands; absent below (ruling 14)', () => {
     for (const p of ['league', 'club', 'club_large'] as const) assert.ok(PLAN_CONFIG[p].moduleEntitlements.includes('module_people'), p);

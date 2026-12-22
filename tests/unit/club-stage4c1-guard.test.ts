@@ -24,7 +24,7 @@ describe('the editor saves through one checked patch', () => {
     assert.match(route, /\{ error: parsed\.error, field: parsed\.field \}, \{ status: 400 \}/);
     // Who may save: one rule for both editor routes (lib/public-site-access.ts) — owner or admin to write.
     assert.match(route, /publicSiteEditor\(req, \{ write: true \}\)/);
-    assert.match(read('lib/public-site-access.ts'), /write && !mayWriteSite\(ctx\.role\)/);
+    assert.match(read('lib/public-site-access.ts'), /write && !mayWriteSite\(\{ role: ctx\.role, capabilities: ctx\.capabilities, limited: !!ctx\.repGroupIds \}\)/);
     assert.doesNotMatch(route, /sanitizeUrl|URL_RE/, 'the silent null-on-bad-link is gone');
   });
   it('the save writes only the fields it is given (no full-row null-out)', () => {

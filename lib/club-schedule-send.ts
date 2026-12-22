@@ -10,6 +10,8 @@ import { notify } from './notify';
 import { houseLeagueRunnerUserIds } from './notify-recipients';
 import { clearSettled } from './needs-attention';
 import { isScheduleBuilder } from './club-schedule-gate';
+import { fieldsHolderUserIds } from './club-fields-server';
+import { holdsFieldsByGrant } from './club-switches';
 import type { NoticeFacts } from './notification-facts';
 import { hasCapability } from './roles';
 import { canMoveClubMoney } from './member-access';
@@ -1610,17 +1612,25 @@ export async function tellBuilders(p: {
     if (error) throw error;
     const named = new Set([data?.created_by, data?.sent_by, data?.finalized_by].filter((x): x is string => !!x));
     if (!named.size && !p.everyAdminIfNone) return;
+    // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the builders are the owners, the admins AND the members who hold Fields and
+    // permits by grant, so the read widens past `.in('role', ['owner', 'admin'])` to the stored grant; `fieldsHolderUserIds` then keeps
+    // only the holders the rule admits (a member limited to some levels has an inert grant).
     const { data: members, error: mErr } = await supabaseAdmin.from('organization_members').select('user_id, role, capabilities')
-      .eq('organization_id', p.orgId).eq('status', 'active').in('role', ['owner', 'admin']);
+      .eq('organization_id', p.orgId).eq('status', 'active').or('role.in.(owner,admin),capabilities->>fields_permits.eq.true');
     if (mErr) throw mErr;
     type Member = { user_id: string; role: OrgRole; capabilities: Record<string, boolean> | null };
-    // Only someone who still builds the club's schedules — an admin removed or demoted since is told nothing (/review).
+    const holders = await fieldsHolderUserIds(p.orgId, (members ?? []) as Member[]);
+    // Only someone who still builds the club's schedules — an admin removed or demoted since is told nothing (/review). The holder BY
+    // GRANT opens rep teams with the plan (as in the Calendar), so no Rep teams key of their own is asked of them.
     const admins = ((members ?? []) as Member[])
-      .filter(m => isScheduleBuilder(m.role) && (!p.opensRepTeams || hasCapability(m.role, m.capabilities, 'module_rep_teams')));
+      .filter(m => holders.has(m.user_id) && isScheduleBuilder(m)
+        && (!p.opensRepTeams || holdsFieldsByGrant(m) || hasCapability(m.role, m.capabilities, 'module_rep_teams')));
     // With the fallback, whoever acted is no builder to stop at: they are never told (`excludeUserIds` below), so a
     // coach who is the one builder left would leave the whole club unheard (/review, Session 4D).
     const builders = admins.filter(m => named.has(m.user_id) && !(p.everyAdminIfNone && m.user_id === p.actorUserId));
-    const told = builders.length || !p.everyAdminIfNone ? builders : admins;
+    // ⚖ Club seats Stage 3, ruling 13: the fallback stays the owners and admins — a holder is told when they built the schedule
+    // (named above), not as a stand-in for a builder who left.
+    const told = builders.length || !p.everyAdminIfNone ? builders : admins.filter(m => m.role === 'owner' || m.role === 'admin');
     if (!told.length) return;
     // Session 5D: the money rows only to a builder who can move the club's money (read the club's plan once, only then).
     let movers = new Set<string>();

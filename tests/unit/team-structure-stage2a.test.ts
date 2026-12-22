@@ -60,7 +60,12 @@ describe('the one rule: who may change this team', () => {
   });
   it('look only, unlimited Staff, and a treasurer change nothing', () => {
     assert.equal(mayChangeClubTeam(who('staff', [SELECT], false), SELECT), false, 'look only');
-    assert.equal(mayChangeClubTeam(who('staff', null, true), SELECT), false, 'unlimited Staff with a stray Run');
+    // ⚖ Club seats Stage 3 (owner 3A ruling 2026-12-21): an UNLIMITED member whose session says they run (the
+    // `runs_every_level` access key, folded in by the membership read) runs EVERY level's teams, ungrouped ones too. The row's
+    // `runs_rep_groups` can never set it for an unlimited member (the database refuses it without a limit).
+    assert.equal(mayChangeClubTeam(who('staff', null, true), SELECT), true, 'unlimited Staff who runs every level');
+    assert.equal(mayChangeClubTeam(who('staff', null, true), null), true, 'runs every level: a team in no level too');
+    assert.equal(mayChangeClubTeam(who('treasurer', null, true), SELECT), false, 'a treasurer never runs every level');
     assert.equal(mayChangeClubTeam(who('staff', null, false), SELECT), false, 'unlimited Staff with Rep teams');
     assert.equal(mayChangeClubTeam(who('treasurer', [SELECT], true), SELECT), false, 'a treasurer never writes (Club Tier Stage 2, Ask 1)');
     assert.equal(mayChangeClubTeam(who('staff', [], true), SELECT), false, 'no levels at all');
@@ -95,7 +100,8 @@ describe('the per-team routes ask the one rule; no inline owner-or-admin copy is
   it('the server write flags read the rule', () => {
     assert.match(readCode('app/api/admin/rep-teams/teams/[teamId]/coaches/route.ts'), /canWrite: mayChangeClubTeam\(ctx, team\.groupId\)/);
     const assistants = readCode('app/api/admin/rep-teams/assistant-coaches/route.ts');
-    assert.match(assistants, /canWrite: ctx!\.role === 'owner' \|\| ctx!\.role === 'admin' \|\| runsSomeLevel\(ctx!\)/);
+    // Club seats 3A: `writesSomeTeam` = owner, admin, a level lead, or someone who runs every level (as the POST's rule).
+    assert.match(assistants, /canWrite: writesSomeTeam\(ctx!\)/);
     assert.match(assistants, /canChangeSetting: ctx!\.role === 'owner' \|\| ctx!\.role === 'admin'/);
   });
   it('the screens read the same rule (useClubTeamAccess), never a role list, for a team’s doors', () => {
@@ -162,7 +168,9 @@ describe('what stays the owner’s and an admin’s', () => {
 
 describe('Manage member: the limit, Run or Look only, and the programs a limited member never has', () => {
   it('Accounting and Members join Families and Sponsorships (ruling aa)', () => {
-    assert.deepEqual([...LIMIT_BARRED_PROGRAMS].sort(), ['module_accounting', 'module_families', 'module_members', 'module_people', 'module_sponsorships']);
+    assert.deepEqual([...LIMIT_BARRED_PROGRAMS].sort(), ['fields_permits', 'module_accounting', 'module_families', 'module_members', 'module_sponsorships', 'website_announcements']);
+    // ⚖ Club seats Stage 3, rulings 2 and 3 (owner 2026-12-21): People left the list; the two switches joined it.
+    assert.ok(!LIMIT_BARRED_PROGRAMS.includes('module_people'));
     for (const m of LIMIT_BARRED_PROGRAMS) {
       assert.equal(programBarredFor(m, 'staff', true), true, `${m} barred for a limited Staff member`);
       assert.equal(programBarredFor(m, 'staff', false), false, `${m} open to an unlimited one`);
@@ -300,7 +308,7 @@ describe('a lead’s screens', () => {
   });
   it('Rep teams: their count, the club’s figure, no plan, no No level', () => {
     const src = readCode('app/[orgSlug]/admin/rep-teams/page.tsx');
-    assert.match(src, /const seesMoney = canOpen\('module_accounting'\) \|\| runsLevels;/);
+    assert.match(src, /const seesMoney = canOpen\('module_accounting'\) \|\| runsLevels \|\| runsEvery;/);
     // Team Structure Stage 3b: the season is said once in its own line (ruling e), so the count no longer carries it.
     assert.match(src, /: limited \? LL\.teamCount\(active\.length, levels\.map\(l => l\.name\)\)/);
     // No level reaches a lead's Level pill only through a team with no level, and the route never sends one to a lead:
@@ -357,7 +365,7 @@ describe('/review fixes (2026-12-04)', () => {
   it('whoever limits someone also turns off the programs a limited member can\u2019t hold, in the same save (owner 2026-12-19)', () => {
     const src = readCode('components/admin/kit/club/ManageMemberDialog.tsx');
     assert.match(src, /const canScopeGroups = canManage && !targetIsOwner && !isSelf/);
-    assert.match(src, /if \(!draftLimited \|\| !canChangeAccess\) return caps;/, 'the draft reads them Off for anyone who can change access');
+    assert.match(src, /if \(!canChangeAccess\) return caps;[\s\S]*?if \(draftLimited\) \{\s*for \(const m of LIMIT_BARRED_CAPS\)/, 'the draft reads them Off for anyone who can change access');
     assert.doesNotMatch(src, /limitNeedsOwner/, 'nobody is sent to the owner for it any more');
   });
   it('a member manager who doesn\u2019t open Rep teams still reads the levels list for the picker; writing levels keeps its gate', () => {

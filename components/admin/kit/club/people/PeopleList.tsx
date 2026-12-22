@@ -20,6 +20,7 @@ import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import LoadingState from '@/components/shared/LoadingState';
 import SearchField from '@/components/shared/SearchField';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { useOrg } from '@/lib/org-context';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
 import { roleFilterOptions, roleLine, type PersonView } from '@/lib/club-people-model';
 import { useClubBrief } from '../ClubBriefProvider';
@@ -62,6 +63,9 @@ export default function PeopleList() {
   const router = useRouter();
   const { slug, data, error, reload } = usePeople();
   const { brief, reload: reloadBrief } = useClubBrief();
+  // ⚖ A member limited to some levels reads their levels' coaches and adds no one, imports no file (Club seats Stage 3, ruling 2,
+  // owner 2026-12-21): the routes refuse both, and the buttons are not drawn.
+  const { limitedToTeamGroups } = useOrg();
   const [query, setQuery] = useState('');
   const [role, setRole] = useState(EVERYONE);
   const [notHelpingOpen, setNotHelpingOpen] = useState(false);
@@ -161,7 +165,7 @@ export default function PeopleList() {
     <>
       <CoachListToolbar
         filters={isPhone ? undefined : <SearchField value={query} onChange={setQuery} label={W.list.search} />}
-        actions={(
+        actions={limitedToTeamGroups ? undefined : (
           <>
             <CoachToolbarMenu label={W.list.tools} icon={<MoreHorizontal size={15} aria-hidden />} collapseOnPhone bareOnPhone drawerOnPhone drawerTitle={W.list.tools}>
               <CoachToolbarMenuItem label={W.list.importDoor} onSelect={() => setOpen('import')} />
@@ -184,11 +188,11 @@ export default function PeopleList() {
       ) : none ? (
         <ClubSection even><p className={ck.hint}>{W.list.noneFound}</p></ClubSection>
       ) : isPhone ? phone : desk}
-      {open === 'add' && (
+      {open === 'add' && !limitedToTeamGroups && (
         <AddPersonWindow slug={slug} read={data} onClose={() => setOpen(null)}
           onDone={(personId, line) => { setOpen(null); setSaid(line); void reload(); router.push(`${base}/${encodeURIComponent(personId)}`); }} />
       )}
-      {open === 'import' && (
+      {open === 'import' && !limitedToTeamGroups && (
         <ImportPeopleWindow slug={slug} onClose={() => setOpen(null)}
           onDone={line => { setOpen(null); setSaid(line); void reload(); }} />
       )}

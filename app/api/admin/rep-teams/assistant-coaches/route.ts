@@ -15,7 +15,7 @@ import { resolveCoachCapabilities, sanitizeStaffKind } from '@/lib/coach-capabil
 import { revokeStaleChatMembershipsForCoach } from '@/lib/chat-service';
 import { withObservability } from '@/lib/observability';
 import { clubTeamFor, refuseUnlessMayChangeTeam } from '@/lib/club-team-route';
-import { runsSomeLevel } from '@/lib/club-team-access';
+import { writesSomeTeam } from '@/lib/club-team-access';
 import { auditClubTeam } from '@/lib/club-team-audit';
 import { memberDisplayName } from '@/lib/member-names';
 
@@ -74,7 +74,8 @@ export const GET = withObservability(async (req: Request) => {
     // Team Structure Stage 2a: the rows are the member's own levels' teams, so someone who runs their levels acts on every
     // row shown (approve, decline, revoke, remove: ruling y). The club-wide approval switch stays the owner's and an
     // admin's (`canChangeSetting`, ruling y; its own route, org/coach-settings, refuses anyone else).
-    canWrite: ctx!.role === 'owner' || ctx!.role === 'admin' || runsSomeLevel(ctx!),
+    // Club Seats Stage 3A: someone who runs every level acts on every row too (the POST's `refuseUnlessMayChangeTeam` agrees).
+    canWrite: writesSomeTeam(ctx!),
     canChangeSetting: ctx!.role === 'owner' || ctx!.role === 'admin',
   });
 }, { route: '/api/admin/rep-teams/assistant-coaches' });

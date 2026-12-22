@@ -7,6 +7,7 @@ import { getAuthContextWithRole, unauthorized, type AuthContextWithRole } from '
 import { canMoveClubMoney, canOpenModule } from './member-access';
 import { hasModuleEntitlement } from './module-entitlements';
 import { clubSchedulerOn, isScheduleBuilder } from './club-schedule-gate';
+import { holdsFieldsByGrant } from './club-switches';
 import { resolvePersonNamer } from './db';
 import { liveSeasonOf } from './season-live';
 import { isUuid } from './utils';
@@ -163,8 +164,13 @@ export async function resolveScheduler(req: Request, opts: { write?: boolean } =
   if (!ctx) return { error: unauthorized() };
   // The one rule (lib/club-schedule-gate.ts), each half refused in its own words.
   if (!clubSchedulerOn(ctx.org.planId)) return { error: refusal(403, 'plan_lacks_scheduler', R.plan) };
-  if (!isScheduleBuilder(ctx.role)) return { error: refusal(403, 'not_a_builder', R.who) };
-  const repTeams = hasModuleEntitlement(ctx.org, 'module_rep_teams') && canOpenModule(ctx, ctx.org, 'module_rep_teams');
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the builder is the owner, an admin or the Fields and permits holder. This is
+  // `getAuthContextWithRole`'s context, so a limited member's capabilities already read the switch Off (inert).
+  if (!isScheduleBuilder(ctx)) return { error: refusal(403, 'not_a_builder', R.who) };
+  // The holder BY GRANT opens every program the plan carries (as in the Calendar), so a schedule of rep teams is theirs without a
+  // Rep teams key of their own — else their Schedules row would open onto `rep_teams_closed`.
+  const repTeams = hasModuleEntitlement(ctx.org, 'module_rep_teams')
+    && (canOpenModule(ctx, ctx.org, 'module_rep_teams') || holdsFieldsByGrant(ctx));
   const leaguePlan = hasModuleEntitlement(ctx.org, 'module_house_league');
   const houseLeague = leaguePlan && await houseLeagueRuns(ctx.org.id);
   const canSchedule = repTeams || houseLeague;

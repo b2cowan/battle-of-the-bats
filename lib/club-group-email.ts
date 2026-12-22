@@ -32,7 +32,8 @@ import {
   offeredLevels, parseColleagueGroup, pickable, recount, replyTarget, seatOf, seatSeesEveryMissed, unionCoaches, type BoardMember,
   type CoachGroup, type ColleagueGroup, type CoachPerson, type Seat, type Seen,
 } from './club-group-email-rules';
-import { runsSomeLevel } from './club-team-access';
+import { runsEveryLevel, runsSomeLevel } from './club-team-access';
+import { holdsWebsiteByGrant } from './club-switches';
 import { opensPeople } from './club-people-access';
 import { PEOPLE_MAIL } from './club-people-reminder-words';
 import { loadCoachRows, type CoachRows } from './club-group-email-people';
@@ -62,6 +63,9 @@ export function seatFor(ctx: AuthContextWithRole): Seat {
     repModule: canOpenModule(ctx, ctx.org, 'module_rep_teams'),
     ledLevelIds: ctx.repGroupIds ?? [],
     opensPeople: opensPeople({ role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds }, ctx.org),
+    // Club seats Stage 3 (owner 2026-12-21): the same two facts the place's builder passes (`placeFacts`).
+    runsEveryLevel: runsEveryLevel(ctx),
+    websiteHolder: holdsWebsiteByGrant({ role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds }),
   });
 }
 
@@ -104,7 +108,8 @@ async function coachWorld(ctx: AuthContextWithRole, seat: Seat): Promise<CoachWo
   // A seat that emails a level reads the rep staff (a level's coaches are rep staff), even with no coach group of its own; a
   // lead reads only their own levels' (nothing else is theirs to count).
   const rows = await loadCoachRows(ctx.org.id, {
-    rep: c.rep || seat.levels !== null, league: c.league, ...(isLevelLead(seat) ? { levelIds: seat.levels.own } : {}),
+    // A member who runs every level reads every level's staff (no list of levels narrows them, Stage 3 ruling 11).
+    rep: c.rep || seat.levels !== null, league: c.league, ...(isLevelLead(seat) && !seat.levels.every ? { levelIds: seat.levels.own } : {}),
   });
   return { rows, people: unionCoaches(rows.rep, rows.league) };
 }

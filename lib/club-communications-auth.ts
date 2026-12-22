@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized, type AuthContextWithRole } from './api-auth';
-import { familyDoor, familyReader, memberPlaceFacts, seasonDoorOpen, type PlaceFacts } from './club-communications-place';
+import { familyDoor, familyReader, memberPlaceFacts, seasonDoorOpen, websiteDoorOpen, type PlaceFacts } from './club-communications-place';
 import { levelLogReaderFor, type FamilyLogReader } from './families-emails-log';
 import type { Seat } from './club-group-email-rules';
 import { SAY } from './club-group-email-words';
@@ -30,14 +30,16 @@ async function contextOf(req: Request): Promise<AuthContextWithRole | null> {
 
 /**
  * The club's family window: the owner and admins (the `club` door), and since Team Structure Stage 2b a LEVEL LEAD (the
- * `level` door, `isLevelLead(facts.seat)`) — whom the route then holds to the `level` audience of a level they run.
+ * `level` door, `isLevelLead(facts.seat)`) — whom the route then holds to the `level` audience of a level they run. ⚖ Club seats
+ * Stage 3, ruling 4 (owner 2026-12-21): and whoever holds Website and announcements (`websiteDoorOpen`), whom the route then
+ * holds to "Every family" and nothing else, with counts and no names. The Public site's own switch is not asked.
  */
 export async function requireClubFamilyEmail(req: Request): Promise<{ ctx: AuthContextWithRole; facts: PlaceFacts } | { failure: Response }> {
   const ctx = await contextOf(req);
   if (!ctx) return { failure: unauthorized() };
   const facts = placeFactsFor(ctx);
   const door = familyDoor(facts);
-  if (door !== 'club' && door !== 'level') return { failure: refused() };
+  if (door !== 'club' && door !== 'level' && !websiteDoorOpen(facts)) return { failure: refused() };
   return { ctx, facts };
 }
 

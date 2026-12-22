@@ -26,7 +26,7 @@ import { usePageTitle } from '@/lib/usePageTitle';
 import { hasCapability, countsAsSeat } from '@/lib/roles';
 import { PLAN_CONFIG } from '@/lib/plan-config';
 import { hasModuleEntitlement, planCarriesModule, isClubPlan } from '@/lib/module-entitlements';
-import { roleLabel, membersLabel, TOURNAMENT_LIMIT_WORDS } from '@/lib/member-access';
+import { roleLabel, membersLabel, runsEveryLevelGrant, TOURNAMENT_LIMIT_WORDS } from '@/lib/member-access';
 import { getBillingHref, isTournamentTier } from '@/lib/billing-urls';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { formatStoredDate, orgDayKey, tournamentToday } from '@/lib/timezone';
@@ -252,6 +252,9 @@ export default function MembersKit() {
   /** "Runs Select" / "Sees Select" for a member limited to some levels (Stage 2a); null otherwise. */
   const levelLine = (m: KitMember): string | null => {
     const names = m.repGroupNames ?? [];
+    // ⚖ Club seats Stage 3, ruling 11: no level limit, "Run the teams" under Every level (the access key, not the row).
+    if (!(m.limitedToLevels ?? m.repGroupIds.length > 0) && !m.repGroupIds.length
+      && runsEveryLevelGrant(m.role, m.capabilities)) return LEVEL_LEAD_WORDS.runsEveryLevel;
     if (!m.repGroupIds.length || !names.length) return null;
     return m.runsRepGroups ? LEVEL_LEAD_WORDS.runsLevels(names) : LEVEL_LEAD_WORDS.seesLevels(names);
   };

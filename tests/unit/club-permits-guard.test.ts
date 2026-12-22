@@ -93,9 +93,9 @@ describe('permits ride the Venue library\'s plans, checked on the server (Ask 4)
 
 describe('who reads a permit, and who reads its money (owner, 10a build)', () => {
   it('only those who schedule, run tournaments or handle money read a permit or its document (trust close-out 2)', () => {
-    assert.match(readCode('app/api/admin/org/permits/route.ts'), /if \(!canReadVenueLibrary\(ctx, ctx\.org\)\) return forbidden\(\);/);
+    assert.match(readCode('app/api/admin/org/permits/route.ts'), /if \(!canReadVenueLibrary\(\{ role: ctx\.role, capabilities: ctx\.capabilities, limited: me\.limited \}, ctx\.org\)\) return forbidden\(\);/);
     assert.match(readCode('app/api/admin/org/permits/document/route.ts'), /if \(!canReadVenueLibrary\(ctx, ctx\.org\)\) return \{ error: forbidden\(\) \};/);
-    assert.match(readCode('app/api/admin/org/venues/route.ts'), /if \(!canReadVenueLibrary\(ctx, ctx\.org\)\) return forbidden\(\);\s*const venues = await readVenues\(ctx\.org\.id, \{ withArchived: true \}\);/);
+    assert.match(readCode('app/api/admin/org/venues/route.ts'), /if \(!canReadVenueLibrary\(\{ role: ctx\.role, capabilities: ctx\.capabilities, limited: me\.limited \}, ctx\.org\)\) return forbidden\(\);\s*const venues = await readVenues\(ctx\.org\.id, \{ withArchived: true \}\);/);
     // The place sends a non-reader away, never into a page whose every read is refused. Since Club seats Stage 1 the Venues tab
     // lives UNDER that layout (`permits/venues`), so one refusal covers both tabs; the old address only forwards.
     assert.match(readCode('app/[orgSlug]/admin/permits/layout.tsx'), /!canReadVenueLibrary\(authCtx, authCtx\.org\)\) redirect\(/);
@@ -108,7 +108,7 @@ describe('who reads a permit, and who reads its money (owner, 10a build)', () =>
     // And the window sends no name or size to anyone who cannot open it, whatever the read rule becomes.
     // Stage 6 (S6·5): who opens the file is its own answer (`canOpenFile`), apart from who changes the permit.
     assert.match(readCode('lib/permit-server.ts'), /opts\.canOpenFile && !fileShut\s*\? \{ name: p\.document\.name[^}]*\}\s*: \{ name: null, size: null/);
-    assert.match(readCode('app/api/admin/org/permits/route.ts'), /const canOpenFile = canOpenPermitDocument\(canSaveVenueLibrary\(ctx\.role, ctx\.capabilities\), canMoney\);/);
+    assert.match(readCode('app/api/admin/org/permits/route.ts'), /const canOpenFile = canOpenPermitDocument\(canSaveVenueLibrary\(ctx\.role, ctx\.capabilities, me\.limited\), canMoney\);/);
   });
   it('a member limited to some team groups (leftover calls 1 + 2, owner 2026-11-19)', () => {
     const scope = readCode('lib/permit-group-scope.ts');

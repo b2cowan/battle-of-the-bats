@@ -38,12 +38,15 @@ export function useReplyChoice(replies: ReplyChoices | null, openOn?: ReplyMode)
   };
 }
 
-export function ReplyChoice({ idBase, replies, state, offerCopy }: {
+export function ReplyChoice({ idBase, replies, state, offerCopy, meSeen }: {
   idBase: string;
   replies: ReplyChoices;
   state: ReplyState;
   /** The family and coach windows only. */
   offerCopy: boolean;
+  /** Club seats Stage 3, ruling 4: a sender who holds Website and announcements is told, under "Replies come to me" and before
+   *  Send, that their own address goes to every family who replies. */
+  meSeen?: boolean;
 }) {
   const club = replies.club;
   if (!club) return null;
@@ -56,7 +59,7 @@ export function ReplyChoice({ idBase, replies, state, offerCopy }: {
           <SendRows group={{ radio: true, labelledBy: `${idBase}-replies-label` }}>
             <SendRow title={WINDOW.replyClub(club.name)} sub={club.address}
               pick={{ checked: state.mode === 'club', onChange: on => on && state.setMode('club'), radio: `${idBase}-replies` }} />
-            <SendRow title={WINDOW.replyMe} sub={replies.me!.address}
+            <SendRow title={WINDOW.replyMe} sub={meSeen ? WINDOW.replyMeSeen(replies.me!.address) : replies.me!.address}
               pick={{ checked: state.mode === 'sender', onChange: on => on && state.setMode('sender'), radio: `${idBase}-replies` }} />
           </SendRows>
         </>

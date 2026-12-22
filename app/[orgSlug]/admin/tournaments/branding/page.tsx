@@ -105,7 +105,7 @@ function fileName(url: string | null): string {
 
 export default function TournamentBrandingPage() {
   const { currentTournament, loading: tournamentLoading, patchTournament } = useTournament();
-  const { currentOrg, userRole, userCapabilities } = useOrg();
+  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups } = useOrg();
   usePageTitle('Public site');
   const base = `/${currentOrg?.slug ?? 'admin'}/admin/tournaments`;
   const publicOrigin = useClubPublicOrigin(currentOrg?.slug);
@@ -349,7 +349,7 @@ export default function TournamentBrandingPage() {
           {/* ── Look: the colours and the type as one card, first after Pages (Stage 1a, drawing ask 6) ── */}
           {currentOrg && currentTournament && (
             <LookCard org={currentOrg} tournament={currentTournament} draft={d} logoUrl={logoUrl} facts={bandFacts}
-              inviteOnly={inviteOnly} editorHref={editorHref} mayChangeClubLook={mayOpenEditor && mayWriteSite(userRole ?? '')}
+              inviteOnly={inviteOnly} editorHref={editorHref} mayChangeClubLook={mayOpenEditor && mayWriteSite({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups })}
               onChange={change} />
           )}
 

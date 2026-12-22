@@ -26,7 +26,8 @@ export const GET = withObservability(async (req: Request) => {
 export const PATCH = withObservability(async (req: Request) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
-  if (gate.ctx.role !== 'owner' && gate.ctx.role !== 'admin') return refused(W.settings.ownerAdmin, 403, 'no_place');
+  // ⚖ Settings are club-wide: a level head never changes them (Club seats Stage 3, ruling 2, owner 2026-12-21).
+  if (gate.scope || (gate.ctx.role !== 'owner' && gate.ctx.role !== 'admin')) return refused(W.settings.ownerAdmin, 403, 'no_place');
   const b = (await req.json().catch(() => null) ?? {}) as Record<string, unknown>;
   const out = await savePeopleSettings(await actorOf(gate.ctx), { dueSoonDays: b.dueSoonDays, remindersOn: b.remindersOn, fileClock: b.fileClock });
   if (!out.ok) return refuseCode(out);

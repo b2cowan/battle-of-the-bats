@@ -32,7 +32,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import KitDialog, { type KitStep } from './KitDialog';
 import { useOrg } from '@/lib/org-context';
-import { canOpenClubSchedules } from '@/lib/club-schedule-gate';
+import { canOpenClubSchedules, holderHandsTime } from '@/lib/club-schedule-gate';
 import ck from './ClubKit.module.css';
 import { LoadFailed, NoticePill, RecordAction, RecordDelete, SavePill, repKit, useDeferredLoad, useLatestRead } from './RepKit';
 import { AddDoor, RowRemove } from './FieldRows';
@@ -559,7 +559,7 @@ function withRecordVenues(venues: readonly LibraryVenue[], view: PermitView | nu
   for (const b of view.blocks) {
     if (out.some(v => v.id === b.venueId)) continue;
     out.push({
-      id: b.venueId, name: b.venueName, address: null, notes: null, bookingsEmail: null, isActive: false,
+      id: b.venueId, name: b.venueName, address: null, province: null, notes: null, bookingsEmail: null, isActive: false,
       facilities: (b.facilityIds ?? []).map((id, i) => ({ id, name: b.facilityNames?.[i] ?? '', facilityType: 'other', displayOrder: i })),
     });
   }
@@ -685,8 +685,10 @@ export function PermitWindow({
   const isPhone = useIsPhone();
   // Who builds schedules (Club Tier 11a): the club's owner or an admin, the plan's scheduler, rep teams or house league to
   // hand time to (11b) — `kitSchedulesLink`'s own gate, so the door shows exactly where Schedules does.
-  const { currentOrg, userRole, canOpen } = useOrg();
-  const canBuild = canOpenClubSchedules({ planId: currentOrg?.planId, role: userRole }) && (canOpen('module_rep_teams') || canOpen('module_house_league'));
+  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups, canOpen } = useOrg();
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits holder builds schedules too (`holderHandsTime`).
+  const builder = { role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups };
+  const canBuild = canOpenClubSchedules({ planId: currentOrg?.planId, ...builder }) && (holderHandsTime(builder, currentOrg) || canOpen('module_rep_teams') || canOpen('module_house_league'));
   const beginRead = useLatestRead();
   const load = useCallback(async () => {
     const current = beginRead();

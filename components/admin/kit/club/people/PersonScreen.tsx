@@ -127,7 +127,10 @@ export default function PersonScreen({ personId }: { personId: string }) {
   const allEnded = !p.live;
   // An Ended column of its own whenever any role has ended, so the date is a fact in a column, not a line under "Where".
   const anyEnded = p.roles.some(r => !r.live);
-  const openRole = (r: RoleView) => (r.source === 'club' ? () => setOpen({ kind: 'role', role: r }) : undefined);
+  // ⚖ A member limited to some levels (`data.scoped`) adds, changes and ends no role, marks no one Under 18 and deletes no one
+  // (Club seats Stage 3, ruling 2, owner 2026-12-21): the routes refuse each, and the doors are not drawn.
+  const scoped = !!data.scoped;
+  const openRole = (r: RoleView) => (r.source === 'club' && !scoped ? () => setOpen({ kind: 'role', role: r }) : undefined);
 
   const desk = (
     <div className={repKit.tableFrame}>
@@ -186,7 +189,7 @@ export default function PersonScreen({ personId }: { personId: string }) {
       {isPhone && (p.email || p.parentEmail) && <p className={`${ck.hint} ${css.email}`}>{p.email || W.person.parentEmailLine(p.parentEmail!)}</p>}
       {allEnded && p.notHelpingSince && <p className={css.notHelping}>{W.person.notHelpingSince(p.notHelpingSince)}</p>}
       <ClubSection title={W.person.roles} list={isPhone}
-        actions={(
+        actions={scoped ? undefined : (
           <button type="button" className={`btn btn-outline ${ck.iconOnlyPhone}`} aria-haspopup="dialog" aria-label={W.person.addRole} onClick={() => setOpen({ kind: 'add' })}>
             <Plus size={14} aria-hidden /><span className={ck.btnWord}>{W.person.addRole}</span>
           </button>
@@ -195,7 +198,7 @@ export default function PersonScreen({ personId }: { personId: string }) {
       </ClubSection>
       <PersonDocuments person={p} slug={slug} />
       {/* Only a person the club typed in alone can be marked: one with an account, or from a member, team or invitation, is matched by an address. */}
-      {(p.under18 || (!p.userId && p.roles.every(r => r.source === 'club'))) && (
+      {!scoped && (p.under18 || (!p.userId && p.roles.every(r => r.source === 'club'))) && (
         <PersonUnder18 key={`${p.id}:${p.under18}`} slug={slug} personId={p.id} initial={p.under18} parentEmail={p.parentEmail}
           onChanged={line => { setSaid(line); void reload(); }} onRefused={() => void reload()} />
       )}
@@ -206,7 +209,7 @@ export default function PersonScreen({ personId }: { personId: string }) {
           <FileText size={14} aria-hidden /> {W.person.held(p.name)}
         </a>
         {/* Deleting a person deletes their saved files, so the door shows only to someone who may open them (§675 call 5). */}
-        {data.canOpenFiles && (
+        {data.canDelete && (
           <div className={css.rareDoor}>
             <RecordDelete onClick={() => setDeleting({ busy: false, error: null, left: 0 })}>{W.person.deleteDoor}</RecordDelete>
           </div>

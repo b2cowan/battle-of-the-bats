@@ -32,7 +32,9 @@ export function whereChoices(where: readonly WhereOption[], kept?: { value: stri
     ...repOptions,
   ];
 }
-export interface PersonRead extends PeopleRead { person: PersonView; canOpenFiles?: boolean }
+/** `canDelete`: may delete this person and their saved files (saved files on and no level limit); `scoped`: a member limited to some
+ *  levels, who adds no role, changes no role and deletes nothing (Club seats Stage 3, ruling 2). */
+export interface PersonRead extends PeopleRead { person: PersonView; canOpenFiles?: boolean; canDelete?: boolean; scoped?: boolean }
 
 export const peopleApi = (slug: string, path = '') => `/api/admin/people${path}?orgSlug=${encodeURIComponent(slug)}`;
 

@@ -30,7 +30,7 @@ export const GET = withObservability(async (req: Request) => {
   if (g.refused) return g.refused;
   const ids = idsOf(new URL(req.url).searchParams.get('ids'));
   if (!ids) return bad();
-  return NextResponse.json(await reopenPreview(g.ctx.org, g.ctx.role, ids));
+  return NextResponse.json(await reopenPreview(g.ctx.org, g.member, ids));
 }, { route: '/api/admin/org/place-closures/reopen' });
 
 export const POST = withObservability(async (req: Request) => {

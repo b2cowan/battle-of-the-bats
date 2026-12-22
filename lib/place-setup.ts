@@ -5,10 +5,9 @@
  *
  * ⚖ "As today" (ask 3, the drawing's "Who reads, who changes"): each setting stays with the seats its card had on Settings —
  *   People and documents: the owner and admins, where the club has People (the People gate itself is the place's layout).
- *   Booking on the club's time: the owner and admins (`isScheduleBuilder`), on a plan with the Venue library, once the club
+ *   Booking on the club's time: the owner and admins, on a plan with the Venue library, once the club
  *   holds a permit (ruling 9: "shown only once the club holds a permit", today's card rule).
  */
-import { isScheduleBuilder } from './club-schedule-gate';
 import { hasOrgVenueLibrary } from './plan-features';
 import type { OrgPlan } from './types';
 
@@ -17,4 +16,6 @@ export const peopleSetupShows = (role: string | null | undefined): boolean => ro
 
 /** Permits & venues › Setup, before the permit is known: may this seat ever have it? (The brief provider then asks for a permit, never the brief.) */
 export const permitsSetupMayShow = (p: { role: string | null | undefined; planId: OrgPlan | null | undefined }): boolean =>
-  isScheduleBuilder(p.role) && hasOrgVenueLibrary(p.planId);
+  // ⚖ Club seats Stage 3, ruling 13: owner and admin only — the club-time switch is a club setting, so the Fields and permits
+  // holder (a schedule builder) is not given its Setup tab.
+  (p.role === 'owner' || p.role === 'admin') && hasOrgVenueLibrary(p.planId);

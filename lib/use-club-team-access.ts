@@ -1,6 +1,6 @@
 'use client';
 import { useOrg } from './org-context';
-import { mayChangeClubTeam, runsSomeLevel, writesSomeTeam, type ClubTeamWriter } from './club-team-access';
+import { mayChangeClubTeam, runsEveryLevel, runsSomeLevel, writesSomeTeam, type ClubTeamWriter } from './club-team-access';
 
 /**
  * The club team rule, for a SCREEN (Team Structure Stage 2a). Every write door on the club's team screens asks this, which
@@ -22,5 +22,8 @@ export function useClubTeamAccess() {
     limited: limitedToTeamGroups,
     /** Runs at least one level (a level lead). */
     runsLevels: !!member && runsSomeLevel(member),
+    /** Club Seats Stage 3A: runs every level (unlimited, given "Every level" — `runsEveryLevel`). Reads what a level lead
+     *  reads, for every team; it is not `limited`, so no orientation line. */
+    runsEvery: !!member && runsEveryLevel(member),
   };
 }

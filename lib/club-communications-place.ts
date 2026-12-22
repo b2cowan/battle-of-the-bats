@@ -13,7 +13,8 @@
 import { canOpenModule } from './member-access';
 import { hasModuleEntitlement, isTournamentOnlyWorkspace, type EntitlementOrg } from './module-entitlements';
 import { isLevelLead, seatOf, type Seat, type StoredKind } from './club-group-email-rules';
-import { runsSomeLevel } from './club-team-access';
+import { runsEveryLevel, runsSomeLevel } from './club-team-access';
+import { holdsWebsiteByGrant } from './club-switches';
 import { opensPeople } from './club-people-access';
 import type { Capability } from './roles';
 import type { OrgRole } from './types';
@@ -59,7 +60,31 @@ export function familyDoor(f: PlaceFacts): FamilyDoor {
   if (!emailSwitchOn(f)) return null;
   if ((f.role === 'owner' || f.role === 'admin') && f.planFamilies) return 'club';
   if (LEAGUE_DESK.includes(f.role) && f.runsLeague) return 'season';
+  // ⚖ Website and announcements (Club seats Stage 3, ruling 4, owner 2026-12-21): the switch alone opens the club's window for the
+  // every-family email, on a plan that carries Families, whatever the Public site is set to. A league seat that runs the
+  // house league keeps its season door above and reaches the club's window through `websiteDoorOpen`.
+  if (websiteDoorOpen(f)) return 'club';
   return null;
+}
+
+/**
+ * ⚖ May this member send the EVERY-FAMILY email by the Website and announcements switch (Club seats Stage 3, ruling 4)? The
+ * Communications switch on, not tournament-only, the plan carries Families, and the switch held by grant (owner and admin pass
+ * by role at the club door and need no grant). It admits "Every family" and nothing else: the club's window refuses every other
+ * audience of them (`clubWindowKinds`), and what they read is counts, never names (`WebsiteLogReader`).
+ */
+export function websiteDoorOpen(f: PlaceFacts): boolean {
+  return emailSwitchOn(f) && !!f.seat.website && f.planFamilies && f.role !== 'owner' && f.role !== 'admin';
+}
+
+/**
+ * Which audiences the club's family window offers this person: every one for the owner and admins (the club door), "Every
+ * family" alone for a Website and announcements holder, and a level lead's own level is their own door (`level`). Null: not
+ * the club's window. The browser's buttons and the server's route ask this same answer.
+ */
+export function clubWindowKinds(f: PlaceFacts): 'all' | 'every' | null {
+  if (emailSwitchOn(f) && (f.role === 'owner' || f.role === 'admin') && f.planFamilies) return 'all';
+  return websiteDoorOpen(f) ? 'every' : null;
 }
 
 /** May this person email a season's families from the season's own screens (its tab, Registrations, its owing list)? */
@@ -77,15 +102,20 @@ export function opensCommunications(f: PlaceFacts): boolean {
  *   · 'all'    — owner and admins: every family email; a one-family message only with the book (ask 13);
  *   · 'league' — a league seat: every email to a house-league season, every "Every family" email (no names, ask 4), and a
  *                one-family message only when it was sent from a season.
+ *   · 'website' — a Website and announcements holder (Club seats Stage 3, ruling 4): the club's "Every family" emails, by anyone,
+ *                as counts with no family named; never a one-family message, never a season's, a team's or a list's.
  *   · 'level'  — a level lead (Stage 2b, call 2): the family emails to their own levels' teams, by anyone, as counts with
  *                no family named; never a one-family message. Which teams are "theirs" is the server's read (the log reader).
  */
-export type FamilyReader = { scope: 'all'; oneFamily: boolean } | { scope: 'league' } | { scope: 'level' };
+export type FamilyReader = { scope: 'all'; oneFamily: boolean } | { scope: 'league' } | { scope: 'level' } | { scope: 'website' };
 export function familyReader(f: PlaceFacts): FamilyReader | null {
   if (isLevelLead(f.seat)) return { scope: 'level' };
   if (!emailSwitchOn(f)) return null;
   if (f.role === 'owner' || f.role === 'admin') return { scope: 'all', oneFamily: f.holdsBook };
   if (LEAGUE_DESK.includes(f.role) && f.runsLeague) return { scope: 'league' };
+  // ⚖ Ruling 4: the website's holder reads the club's EVERY-FAMILY emails only, as counts with no family named, never a
+  // one-family message and never a coach or board email.
+  if (websiteDoorOpen(f)) return { scope: 'website' };
   return null;
 }
 
@@ -95,6 +125,8 @@ export function placeFacts(
     role: OrgRole; capabilities: Record<string, boolean> | null; limited: boolean;
     /** Stage 2b: runs the levels they are limited to (`runsSomeLevel`). */
     runsLevel?: boolean;
+    /** Club seats Stage 3, ruling 11: no level limit and runs every level (`runsEveryLevel`, lib/club-team-access.ts). */
+    runsEvery?: boolean;
     /** Their levels as read on this request. The browser's copy (from its own context) only draws; every route asks the
      *  server's read again before anything is counted or sent. */
     ledLevelIds?: readonly string[];
@@ -117,6 +149,10 @@ export function placeFacts(
       leagueModule: can('module_house_league'),
       runsLevel: !!member.runsLevel, planFamilies, repModule: can('module_rep_teams'), ledLevelIds: member.ledLevelIds ?? [],
       opensPeople: opensPeople(member, org),
+      // Club seats Stage 3 (owner 2026-12-21): runs every level (ruling 11) and the Website and announcements switch (ruling 4).
+      // The website rule never reads module_public_site: turning the Public site off does not take the every-family email.
+      runsEveryLevel: !!member.runsEvery,
+      websiteHolder: holdsWebsiteByGrant({ role: member.role, capabilities: member.capabilities, limited: member.limited }),
     }),
   };
 }
@@ -132,7 +168,7 @@ export function memberPlaceFacts(
 ): PlaceFacts {
   return placeFacts({
     role: member.role, capabilities: member.capabilities, limited: !!member.repGroupIds,
-    runsLevel: runsSomeLevel(member), ledLevelIds: member.repGroupIds ?? [],
+    runsLevel: runsSomeLevel(member), runsEvery: runsEveryLevel(member), ledLevelIds: member.repGroupIds ?? [],
   }, org);
 }
 

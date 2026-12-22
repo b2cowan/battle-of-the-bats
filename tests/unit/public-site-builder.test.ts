@@ -123,13 +123,13 @@ describe('Option A · the look is the owner\'s or an admin\'s; the switch, the l
   });
   it('the preview is the owner\'s and admins\' only, asked on the server, at an admin address the service worker never stores', () => {
     const page = read('app/[orgSlug]/admin/public-site/preview/page.tsx');
-    assert.match(page, /mayWriteSite\(ctx\.role\) \|\| !mayOpenSiteEditor\(ctx\)/);
+    assert.match(page, /mayWriteSite\(\{ role: ctx\.role, capabilities: ctx\.capabilities, limited: !!ctx\.repGroupIds \}\) \|\| !mayOpenSiteEditor\(ctx\)/);
     assert.match(read('app/[orgSlug]/admin/AdminChrome.tsx'), /isClubSitePreview/);
   });
   it('an admin changes the look only with the editor: the public-site capability on a plan that carries the module', () => {
     const access = read('lib/public-site-access.ts');
-    assert.match(access, /if \(ctx\.role === 'owner'\) return \{ ctx \};\r?\n  if \(ctx\.role !== 'admin' \|\| !mayOpenSiteEditor\(ctx\)\) return \{ error: forbidden\(\) \};/);
-    assert.match(access, /write && !mayWriteSite\(ctx\.role\)/, 'the words and lists use the same owner-or-admin rule');
+    assert.match(access, /if \(ctx\.role === 'owner'\) return \{ ctx \};\r?\n  if \(!mayWriteSite\(\{ role: ctx\.role, capabilities: ctx\.capabilities, limited: !!ctx\.repGroupIds \}\) \|\| !mayOpenSiteEditor\(ctx\)\) return \{ error: forbidden\(\) \};/);
+    assert.match(access, /write && !mayWriteSite\(\{ role: ctx\.role, capabilities: ctx\.capabilities, limited: !!ctx\.repGroupIds \}\)/, 'the words and lists use the same owner-or-admin rule');
   });
   it('the upload routes and the editor read one set of image limits', () => {
     for (const rel of ['app/api/admin/org-logo/route.ts', 'app/api/admin/org-hero-banner/route.ts', 'app/[orgSlug]/admin/public-site/LookPanel.tsx']) {

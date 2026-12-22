@@ -217,6 +217,8 @@ export async function describeDatesOffTaken(reader: CalendarReader, days: readon
   return buildDatesOffNotice(named, shown, {
     slug: reader.org.slug,
     seesCalendar,
-    canSchedules: canOpenClubSchedules({ planId: reader.org.planId, role: reader.member.role }),
+    canSchedules: canOpenClubSchedules({
+      planId: reader.org.planId, role: reader.member.role, capabilities: reader.member.capabilities, limited: reader.member.limited,
+    }),
   }, names.venueName);
 }

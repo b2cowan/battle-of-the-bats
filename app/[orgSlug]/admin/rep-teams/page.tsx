@@ -91,7 +91,7 @@ export default function RepTeamsBoardPage() {
   // The club-wide doors (Levels and age groups, Add team, Check your age groups): the owner and admins only. A team's own
   // doors are on its page, by the one rule (Team Structure Stage 2a).
   const canWrite = userRole === 'owner' || userRole === 'admin';
-  const { limited, runsLevels } = useClubTeamAccess();
+  const { limited, runsLevels, runsEvery } = useClubTeamAccess();
 
   const [teams, setTeams] = useState<BoardTeam[]>([]);
   /** The levels as Add team and Levels and age groups read them (the groups route). */
@@ -112,8 +112,8 @@ export default function RepTeamsBoardPage() {
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useNotice();
   // The club's one figure per team: Accounting, or someone who runs their levels (ruling j; the money read answers for
-  // their levels only). Read only — the cell links nowhere.
-  const seesMoney = canOpen('module_accounting') || runsLevels;
+  // their levels only). Read only — the cell links nowhere. Club Seats Stage 3A: someone who runs every level reads it too.
+  const seesMoney = canOpen('module_accounting') || runsLevels || runsEvery;
   const [money, setMoney] = useState<Map<string, TeamMoney> | null>(null);
 
   const beginRead = useLatestRead();

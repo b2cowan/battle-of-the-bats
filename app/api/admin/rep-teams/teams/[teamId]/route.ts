@@ -10,7 +10,7 @@ import { resolveClubTeam } from '@/lib/club-team-route';
 import { auditClubTeam } from '@/lib/club-team-audit';
 import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
 import { canMoveClubMoney } from '@/lib/member-access';
-import { mayChangeClubTeam, runsSomeLevel } from '@/lib/club-team-access';
+import { mayChangeClubTeam, runsEveryLevel, runsSomeLevel } from '@/lib/club-team-access';
 import { withTheClub } from '@/lib/club-money-reads';
 import { parseOptionalId } from '@/lib/team-age-group';
 import { loadAgeSetup, readTeamAge, refuseLabel } from '@/lib/team-age-group-server';
@@ -45,7 +45,8 @@ export const GET = withObservability(async (_req: Request,
   // never the account page that moves money (`opensAccount` false; the screen draws no link).
   const movesMoney = canMoveClubMoney(ctx!, ctx!.org);
   // (The team is in the member's levels: `resolveClubTeam` refused anything else.)
-  const withClubRead = movesMoney || runsSomeLevel(ctx!)
+  // Club Seats Stage 3A: someone who runs every level reads it as a level lead does.
+  const withClubRead = movesMoney || runsSomeLevel(ctx!) || runsEveryLevel(ctx!)
     ? withTheClub(ctx!.org.id, team.id).catch(e => {
         console.error('[rep-teams team GET] with-the-club read failed:', e);
         return null;

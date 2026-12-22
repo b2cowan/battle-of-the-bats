@@ -176,12 +176,13 @@ describe('the code (read as source)', () => {
     const lib = ['lib/club-hand-back.ts', 'lib/club-schedule-coach.ts', 'lib/club-schedule-send.ts', 'lib/club-schedule-trade-coach.ts'].map(readCode).join('\n');
     assert.equal((lib.match(/everyAdminIfNone: true/g) ?? []).length, 1);
     const send = span(readCode('lib/club-schedule-send.ts'), 'tellBuilders');
-    assert.match(send, /\.eq\('status', 'active'\)\.in\('role', \['owner', 'admin'\]\)[\s\S]*builders\.length \|\| !p\.everyAdminIfNone \? builders : admins/);
+    // Club seats Stage 3, ruling 13: the read widens to the Fields and permits holders; the fallback stays owners and admins.
+    assert.match(send, /\.eq\('status', 'active'\)\.or\('role\.in\.\(owner,admin\),capabilities->>fields_permits\.eq\.true'\)[\s\S]*builders\.length \|\| !p\.everyAdminIfNone \? builders : admins\.filter\(m => m\.role === 'owner' \|\| m\.role === 'admin'\)/);
     // Whoever acted is never told, so they can't be the one builder that stops the fallback.
     assert.match(send, /const builders = admins\.filter\(m => named\.has\(m\.user_id\) && !\(p\.everyAdminIfNone && m\.user_id === p\.actorUserId\)\);/);
   });
   it('the trade\'s notice reaches only someone who can open Rep Teams (/ux: the page refuses anyone else)', () => {
-    assert.match(span(readCode('lib/club-schedule-send.ts'), 'tellBuilders'), /!p\.opensRepTeams \|\| hasCapability\(m\.role, m\.capabilities, 'module_rep_teams'\)/);
+    assert.match(span(readCode('lib/club-schedule-send.ts'), 'tellBuilders'), /!p\.opensRepTeams \|\| holdsFieldsByGrant\(m\) \|\| hasCapability\(m\.role, m\.capabilities, 'module_rep_teams'\)/);
     assert.match(span(readCode('lib/club-schedule-trade-coach.ts'), 'tellClubOfTrade'), /opensRepTeams: true/);
   });
   it('the window: its own pill, a re-read after a failed save, and a level for each of its two faces', () => {

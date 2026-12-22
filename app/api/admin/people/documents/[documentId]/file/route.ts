@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
-import { requirePeople } from '@/lib/club-people-auth';
+import { outOfScope, requirePeople } from '@/lib/club-people-auth';
+import { inPeopleScope } from '@/lib/club-people-scope';
 import { actorOf } from '@/lib/club-people-server';
-import { openDocumentFile } from '@/lib/club-people-documents-server';
+import { openDocumentFile, readDoc } from '@/lib/club-people-documents-server';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
 
 /**
@@ -19,6 +20,12 @@ export const POST = withObservability(async (req: Request, { params }: Ctx) => {
   if ('failure' in gate) return gate.failure;
   if (!gate.files) return NextResponse.json({ error: W.docs.openFailed, code: 'no_files' }, { status: 403 });
   const { documentId } = await params;
+  // ⚖ A level head opens only THEIR LEVELS' coaches' files, and only when Manage switched Open saved files on (`gate.files`);
+  // the open stays audit-first inside `openDocumentFile` (Club seats Stage 3, ruling 2, owner 2026-12-21).
+  if (gate.scope) {
+    const doc = await readDoc(gate.ctx.org.id, documentId);
+    if (!doc || !inPeopleScope(gate.scope, doc.helper_id)) return outOfScope();
+  }
   const url = await openDocumentFile(await actorOf(gate.ctx), documentId);
   if (url === 'unrecorded') return NextResponse.json({ error: W.docs.notRecorded, code: 'unrecorded' }, { status: 503 });
   if (!url) return NextResponse.json({ error: W.docs.openFailed, code: 'doc_gone' }, { status: 404 });

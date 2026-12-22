@@ -146,7 +146,9 @@ describe('every entry point still asks the one question (source holds, in either
   it('the public site editor Sponsors door, the Manage member row and the role guide ask the plan question', () => {
     assert.match(code('app/[orgSlug]/admin/public-site/page.tsx'), /opensSponsorships\(/);
     assert.match(code('components/admin/kit/club/RoleGuide.tsx'), /carries\('module_sponsorships'\)/);
-    assert.match(code('lib/member-access.ts'), /\.filter\(p => planCarriesModule\(org, p\.module\)/);
+    // Club seats Stage 3: the Manage rows' filter also lists the two switches (no plan carries those keys), so every other row,
+    // Sponsorships included, still asks the plan question first.
+    assert.match(code('lib/member-access.ts'), /if \(!planCarriesModule\(org, p\.module\)\) return false;/);
   });
   it('the help hub link, the guide article and the cancellation lists ask the switch', () => {
     assert.match(code('app/[orgSlug]/admin/help/page.tsx'), /hasModuleEntitlement\(currentOrg, 'module_sponsorships'\)/);

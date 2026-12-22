@@ -14,6 +14,7 @@ import ck from '../ClubKit.module.css';
 import { CoachListToolbar, ViewSwitch } from '@/components/coaches/kit';
 import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { useOrg } from '@/lib/org-context';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
 import { GROUP_COACHES, NEEDED_BY_GROUPS, SEAT_HEAD_COACH, nameKey, orderKeys, peopleNeeding, readLasts } from '@/lib/club-document-types';
 import type { DocumentTypeView, DocumentTypesRead } from '@/lib/club-document-types-server';
@@ -182,8 +183,8 @@ function AddTypeWindow({ slug, read, onClose, onDone }: {
 }
 
 /** A type's record: it saves as it goes; a Needed by change says what it did, with Undo; Retire ends the body. */
-function TypeRecordWindow({ slug, read, type, onClose, onChanged, onSaid }: {
-  slug: string; read: DocumentTypesRead; type: DocumentTypeView;
+function TypeRecordWindow({ slug, read, type, canEdit, onClose, onChanged, onSaid }: {
+  slug: string; read: DocumentTypesRead; type: DocumentTypeView; canEdit: boolean;
   onClose: () => void; onChanged: () => void; onSaid: (line: string) => void;
 }) {
   const [name, setName] = useState(type.name);
@@ -196,7 +197,9 @@ function TypeRecordWindow({ slug, read, type, onClose, onChanged, onSaid }: {
   const [nudge, setNudge] = useState<{ before: string[]; line: string } | null>(null);
   const [retiring, setRetiring] = useState(false);
   const url = peopleApi(slug, `/document-types/${encodeURIComponent(type.id)}`);
-  const readOnly = type.retired;
+  // ⚖ Document types are a club-wide setting: only the owner and admins change one (`editsDocumentTypes`; Club seats Stage 3, ruling 2,
+  // owner 2026-12-21). Anyone else who opens People reads the type, with nothing to press.
+  const readOnly = type.retired || !canEdit;
 
   async function save(patch: Record<string, unknown>) {
     setBusy(true);
@@ -252,15 +255,17 @@ function TypeRecordWindow({ slug, read, type, onClose, onChanged, onSaid }: {
         <div className={css.form}>
           {readOnly ? (
             <>
-              <p className={ck.hint}>{T.retiredNote}</p>
+              {type.retired && <p className={ck.hint}>{T.retiredNote}</p>}
               <dl className={css.facts}>
                 <dt>{T.lastsLabel}</dt><dd>{T.lasts(type.lastsMonths)}</dd>
                 <dt>{T.neededBy}</dt><dd><NeededByLines type={type} roleNames={read.roleNames} /></dd>
               </dl>
               {error && <p className={css.error} role="alert">{error}</p>}
-              <div className={css.rareDoor}>
-                <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void restore()}>{T.useAgain}</button>
-              </div>
+              {canEdit && (
+                <div className={css.rareDoor}>
+                  <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void restore()}>{T.useAgain}</button>
+                </div>
+              )}
             </>
           ) : (
             <>
@@ -308,6 +313,8 @@ export default function DocumentTypes() {
   const { slug, data, error, reload } = useDocumentTypes();
   const [open, setOpen] = useState<null | 'add' | string>(null);
   const [retiredOpen, setRetiredOpen] = useState(false);
+  const { userRole } = useOrg();
+  const canEdit = userRole === 'owner' || userRole === 'admin';
   const [said, setSaid] = useState<string | null>(null);
 
   if (error) return <p className={css.error} role="alert">{error}</p>;
@@ -380,11 +387,11 @@ export default function DocumentTypes() {
   return (
     <>
       <CoachListToolbar
-        actions={(
+        actions={canEdit ? (
           <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} aria-haspopup="dialog" onClick={() => setOpen('add')} aria-label={T.add}>
             <Plus size={14} aria-hidden /><span className={ck.btnWord}>{T.add}</span>
           </button>
-        )} />
+        ) : undefined} />
       {said && <NoticePill message={said} onDone={() => setSaid(null)} />}
       {data.types.length === 0 ? (
         <ClubSection even>
@@ -392,12 +399,12 @@ export default function DocumentTypes() {
           <p className={ck.hint}>{T.empty}</p>
         </ClubSection>
       ) : isPhone ? phone : desk}
-      {open === 'add' && (
+      {open === 'add' && canEdit && (
         <AddTypeWindow slug={slug} read={data} onClose={() => setOpen(null)}
           onDone={line => { setOpen(null); setSaid(line); void reload(); }} />
       )}
       {opened && (
-        <TypeRecordWindow key={opened.id + String(opened.retired)} slug={slug} read={data} type={opened} onClose={() => setOpen(null)} onChanged={() => void reload()}
+        <TypeRecordWindow key={opened.id + String(opened.retired)} slug={slug} read={data} type={opened} canEdit={canEdit} onClose={() => setOpen(null)} onChanged={() => void reload()}
           onSaid={line => { setOpen(null); setSaid(line); void reload(); }} />
       )}
     </>

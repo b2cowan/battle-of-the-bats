@@ -19,15 +19,25 @@
  */
 import { hasCapability } from './roles.ts';
 import { canMoveClubMoney } from './member-access.ts';
+import { looksAfterFields } from './club-switches.ts';
 import type { EntitlementOrg } from './module-entitlements.ts';
 import { joinWithAnd, pluralize, possessive } from './utils.ts';
 import type { FieldSections } from './field-parts.ts';
 import { FACILITY_TYPE_LABELS, type FacilityType, type OrgRole } from './types.ts';
 
 /** THE save rule (Ask 9) — the route checks it on every write, the page reads it to hide Add venue and the pencil. */
-export function canSaveVenueLibrary(role: OrgRole | string | null | undefined, capabilities: Record<string, boolean> | null | undefined): boolean {
+export function canSaveVenueLibrary(
+  role: OrgRole | string | null | undefined, capabilities: Record<string, boolean> | null | undefined,
+  /** Limited to some levels. Pass it wherever the capabilities are the STORED row (a scope context, a client). Omit it only
+   *  with a role context's capabilities, which already read the switch Off for a limited member (omitted = not limited). */
+  limited?: boolean,
+): boolean {
   if (!role) return false;
   if (role === 'owner' || role === 'admin' || role === 'league_admin') return true;
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits switch ADDS its holder to the venue library's
+  // savers. It takes nothing away: the league admin and the tournament permission keep it. `looksAfterFields` is false for
+  // a member limited to some levels (the server's capabilities already read the switch Off for them).
+  if (looksAfterFields({ role, capabilities: capabilities ?? null, limited })) return true;
   return hasCapability(role as OrgRole, capabilities ?? null, 'create_tournaments');
 }
 
@@ -36,9 +46,14 @@ export function canSaveVenueLibrary(role: OrgRole | string | null | undefined, c
  * add, change, renew, delete, the budget line and the file upload, on the server and in the Permits screens. A permit is
  * what limits where a league admin places house league's games and practices (ruling 10), so the person it limits never
  * changes it. Everyone else who reads the library reads the permits; the library's other savers keep adding venues.
+ * ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): AND the member who holds the Fields and permits switch
+ * (`looksAfterFields`: never a league admin or registrar — ruling 10 stands for them — never a coach, never a member limited
+ * to some levels). Pass `limited` on a client; the server's capabilities already carry the bar.
  */
-export function canChangePermits(role: OrgRole | string | null | undefined): boolean {
-  return role === 'owner' || role === 'admin';
+export function canChangePermits(
+  member: { role: OrgRole | string | null | undefined; capabilities?: Record<string, boolean> | null; limited?: boolean },
+): boolean {
+  return looksAfterFields({ role: member.role, capabilities: member.capabilities ?? null, limited: member.limited });
 }
 
 /**
@@ -64,12 +79,12 @@ export function canOpenPermitDocument(canSave: boolean, canMoney: boolean): bool
  * addresses, never the bookings contact) stays every member's: tournament setup and the coach screens pick venues from it.
  */
 export function canReadVenueLibrary(
-  member: { role: OrgRole | string | null | undefined; capabilities: Record<string, boolean> | null | undefined },
+  member: { role: OrgRole | string | null | undefined; capabilities: Record<string, boolean> | null | undefined; limited?: boolean },
   org: EntitlementOrg,
 ): boolean {
   if (!member.role || member.role === 'coach') return false;
   return canOpenPermitDocument(
-    canSaveVenueLibrary(member.role, member.capabilities),
+    canSaveVenueLibrary(member.role, member.capabilities, member.limited),
     canMoveClubMoney({ role: member.role as OrgRole, capabilities: member.capabilities ?? null }, org),
   );
 }

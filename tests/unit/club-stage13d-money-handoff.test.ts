@@ -82,7 +82,7 @@ describe('Being billed (draft) on the line (13d-3 A, tab 4 notes 1-2)', () => {
 describe('the read-only Fair shares window (13d-3 A, tab 4 note 3)', () => {
   it('opens Schedules only for someone the one Schedules rule opens it for', () => {
     assert.match(readCode('app/api/admin/accounting/being-billed/route.ts'),
-      /opensSchedules: canOpenClubSchedules\(\{ planId: ctx\.org\.planId, role: ctx\.role \}\)/);
+      /opensSchedules: canOpenClubSchedules\(\{ planId: ctx\.org\.planId, role: ctx\.role, capabilities: ctx\.capabilities \}\)/);
     const win = readCode('components/admin/kit/club/money/DraftBills.tsx');
     assert.match(win, /const open = opensSchedules && orgSlug\s*\?/);
     // The schedule's address appears once, behind that gate.

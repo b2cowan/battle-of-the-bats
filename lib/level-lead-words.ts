@@ -77,6 +77,8 @@ export const LEVEL_LEAD_WORDS = {
   limitForUnscopedRole: 'An owner, admin or treasurer opens every level, so they can’t be limited to some.',
   runsLevels: (levels: readonly string[]) => `Runs ${levelList(levels)}`,
   seesLevels: (levels: readonly string[]) => `Sees ${levelList(levels)}`,
+  /** ⚖ Club seats Stage 3, ruling 11 (owner 2026-12-21): a member with no level limit who runs every level's teams. */
+  runsEveryLevel: 'Runs every level',
 
   // ── Deleting a level someone is limited to (tab 6 edges; refused, not warned: see the route) ─────────────────────────
   levelHasPeople: (level: string, names: readonly string[]) =>

@@ -15,6 +15,8 @@ import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { isTournamentOnlyWorkspace } from '@/lib/module-entitlements';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { canReadVenueLibrary } from '@/lib/venue-library';
+import { holdsFieldsByGrant } from '@/lib/club-switches';
+import { holderHandsTime } from '@/lib/club-schedule-gate';
 import { isTournamentTier, orgSettingsOnTournamentSide } from '@/lib/billing-urls';
 import { adminListsOrgPages } from '@/lib/premium-org-pages';
 import { useCurrentOrgCoachAccess, coachDoorFor } from '@/lib/use-current-org-coach-access';
@@ -34,7 +36,7 @@ import { opensEvents } from '@/lib/club-events-place';
  * the `/org` door read this: they must not pay for the coach-access fetch and the program lists the full hook starts.
  */
 export function useOrgLinks() {
-  const { currentOrg, userRole, userCapabilities, canOpen } = useOrg();
+  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups, canOpen } = useOrg();
   const orgSlug = currentOrg?.slug ?? '';
   const base = `/${orgSlug}/admin`;
   const isCanceled = currentOrg?.subscriptionStatus === 'canceled';
@@ -47,7 +49,7 @@ export function useOrgLinks() {
   // (`adminListsOrgPages`, the one rule; a Premium workspace on free Club time keeps the club's Organization).
   const isTeamWorkspace = isTeamWorkspaceOrg(currentOrg);
   // `canReadVenueLibrary` for the signed-in person (trust close-out 2): the Permits & venues row (`usePermitsLink`).
-  const readsLibrary = !!currentOrg && canReadVenueLibrary({ role: userRole, capabilities: userCapabilities }, currentOrg);
+  const readsLibrary = !!currentOrg && canReadVenueLibrary({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups }, currentOrg);
   const orgLinks = currentOrg && !adminListsOrgPages(currentOrg) ? [] : kitOrgLinks({
     base,
     role: userRole,
@@ -155,7 +157,7 @@ export function useEventsLink() {
  */
 export function useAdminKitNav({ helpBack = null }: { helpBack?: string | null } = {}) {
   const pathname = usePathname();
-  const { currentOrg, userRole, userCapabilities, canOpen } = useOrg();
+  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups, canOpen } = useOrg();
   const { currentTournament } = useTournament();
   const { orgSlug, base, isCanceled, isTeamWorkspace, orgLinks } = useOrgLinks();
 
@@ -192,10 +194,13 @@ export function useAdminKitNav({ helpBack = null }: { helpBack?: string | null }
   // not tournament-only here while being a club member there.
   const tournamentOnly = canUse('module_tournaments') && !!currentOrg && isTournamentOnlyWorkspace(currentOrg);
   // The club calendar (Club Tier 6b): under Overview in the rail, the More sheet's first row — one gate for both.
-  const calendarLink = kitCalendarLink({ base, canUse, isCanceled, tournamentTier: isTournamentTier(currentOrg?.planId) });
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits holder reads every program (`calendarPrograms`).
+  const fieldsHolder = holdsFieldsByGrant({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups });
+  const calendarLink = kitCalendarLink({ base, canUse, isCanceled, tournamentTier: isTournamentTier(currentOrg?.planId), fieldsHolder });
   // The club scheduler (Club Tier 11a): directly under Calendar in both navs — one gate for both.
   const schedulesLink = kitSchedulesLink({
-    base, canUse, isCanceled, role: userRole, planId: currentOrg?.planId,
+    base, canUse, isCanceled, role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups, planId: currentOrg?.planId,
+    holderHandsTime: holderHandsTime({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups }, currentOrg),
   });
   // Permits & venues (Club Tier 13c, C1; Club seats Stage 1): Where & when's third row, after Calendar and Schedules — one gate.
   const permitsLink = usePermitsLink();

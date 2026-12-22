@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
-import { requirePeople } from '@/lib/club-people-auth';
+import { requirePeople, scopedRefusal } from '@/lib/club-people-auth';
 import { actorOf, addImport, checkImport } from '@/lib/club-people-server';
 import { PEOPLE_IMPORT_MAX_ROWS, rowsFromParsed, type ImportInputRow } from '@/lib/club-people-import';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
@@ -22,6 +22,8 @@ const bad = (error: string) => NextResponse.json({ error }, { status: 400 });
 export const POST = withObservability(async (req: Request) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
+  // ⚖ Import adds people club-wide: never a level head (Club seats Stage 3, ruling 2, owner 2026-12-21).
+  if (gate.scope) return scopedRefusal();
   const orgId = gate.ctx.org.id;
 
   if ((req.headers.get('content-type') ?? '').includes('application/json')) {

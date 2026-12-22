@@ -8,6 +8,7 @@ import { checkClubClashes } from '@/lib/venue-clash-lookup';
 import { tournamentGameBooking, type ClashFinding, type ClubBooking } from '@/lib/venue-clash';
 import { readClubTimeQuietly } from '@/lib/club-time-server';
 import { canReadVenueLibrary } from '@/lib/venue-library';
+import { fieldsMember } from '@/lib/club-fields-server';
 import { clubTimeForReply, type ClubTime } from '@/lib/club-time';
 
 /** One draft's worth of games, at most (three drafts are asked together). */
@@ -92,7 +93,8 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   ]);
   const findings: Record<string, ClashFinding[]> = {};
   for (const [key, list] of found) findings[key.replace(/^tournament_game:/, '')] = list;
-  const readsPermits = canReadVenueLibrary(ctx, ctx.org);
+  // ⚖ Club seats Stage 3, ruling 13: a scope read (stored capabilities), so the Fields and permits holder's level limit is read.
+  const readsPermits = canReadVenueLibrary({ role: ctx.role, capabilities: ctx.capabilities, limited: (await fieldsMember(ctx)).limited }, ctx.org);
   const clubTime: Record<string, ClubTime> = {};
   for (const [key, t] of times) {
     const id = key.replace(/^tournament_game:/, '');

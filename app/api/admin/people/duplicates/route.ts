@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
-import { refuseCode, requirePeople } from '@/lib/club-people-auth';
+import { refuseCode, requirePeople, scopedRefusal } from '@/lib/club-people-auth';
 import { actorOf, joinPeople, notSamePerson, readDuplicates, undoJoin } from '@/lib/club-people-server';
 
 /**
@@ -14,6 +14,8 @@ export const dynamic = 'force-dynamic';
 export const GET = withObservability(async (req: Request) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
+  // ⚖ Duplicates are the whole club's register: closed to a level head (Club seats Stage 3, ruling 2, owner 2026-12-21).
+  if (gate.scope) return scopedRefusal();
   const pairs = await readDuplicates(gate.ctx.org.id);
   return NextResponse.json({ pairs });
 }, { route: '/api/admin/people/duplicates' });
@@ -21,6 +23,7 @@ export const GET = withObservability(async (req: Request) => {
 export const POST = withObservability(async (req: Request) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
+  if (gate.scope) return scopedRefusal(); // ⚖ see GET (Club seats Stage 3, ruling 2)
   const b = (await req.json().catch(() => null) ?? {}) as Record<string, unknown>;
   const id = (k: string) => (typeof b[k] === 'string' ? (b[k] as string) : '');
   const actor = await actorOf(gate.ctx);

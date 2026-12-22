@@ -262,6 +262,10 @@ const PROGRAM_LABEL: Partial<Record<string, string>> = Object.fromEntries(
 // The one non-tournament power Manage offers (it folds under Members) — named, never lumped in with
 // "tournament controls" (/review 2026-09-26).
 PROGRAM_LABEL.manage_members = 'Managing members';
+// Club seats Stage 3 (owner 2026-12-21): two more non-tournament keys Manage sets, named as Manage names them, so the owner's
+// Audit log never files them under "tournament controls" (the walk trace found it did).
+PROGRAM_LABEL.people_files = 'Open saved files';
+PROGRAM_LABEL.runs_every_level = 'Run the teams at every level';
 
 type Overrides = Record<string, boolean> | null | undefined;
 

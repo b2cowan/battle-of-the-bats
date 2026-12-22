@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, getAuthContextWithScope, unauthorized, forbidden, GROUP_UNSCOPED_ROLES } from '@/lib/api-auth';
 import { teamIdsInScope } from '@/lib/club-team-route';
+import { fieldsMember } from '@/lib/club-fields-server';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { isTournamentTier } from '@/lib/billing-urls';
 import { calendarPrograms, calendarWindow, readClubCalendar, readComingBookings } from '@/lib/club-calendar';
@@ -35,7 +36,9 @@ export const GET = withObservability(async (req: Request) => {
   // A Tournament-plan organization has no club side at all (its /admin/org is redirected away): no calendar either.
   if (isTournamentTier(ctx.org.planId)) return forbidden();
 
-  const member = { role: ctx.role, capabilities: ctx.capabilities };
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits holder reads every program the plan carries.
+  // This scope read carries the STORED capabilities, so the level limit is read for the holder by grant (`fieldsMember`).
+  const member = { role: ctx.role, capabilities: ctx.capabilities, limited: (await fieldsMember(ctx)).limited };
   // The page shows the programs the reader can open; with none, the door is not drawn — and a direct call says why.
   if (!calendarPrograms(member, ctx.org).length) {
     return NextResponse.json({ error: CALENDAR_WORDS.noPrograms, code: 'no_programs' }, { status: 403 });

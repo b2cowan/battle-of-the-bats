@@ -22,12 +22,15 @@
  * It writes only a volunteer's two job keys (`withVolunteerJob`); a volunteer always keeps one job.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { ChevronRight, Crown, KeyRound, Mail, PauseCircle, RotateCcw } from 'lucide-react';
 import {
   whatTheyCanOpen, describeAccessChange, programBarredFor, roleLabel, GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, type ProgramAccess,
-  TOURNAMENT_LIMIT_WORDS as TW,
+  TOURNAMENT_LIMIT_WORDS as TW, SEAT_SWITCHES, switchBarredForRole, writesWithoutASeat,
 } from '@/lib/member-access';
+import { FIELDS_SWITCH_BARRED_ROLES } from '@/lib/club-switches';
 import { LEVEL_LEAD_WORDS as LL } from '@/lib/level-lead-words';
+import { CLUB_SEATS_WORDS as CS } from '@/lib/club-seats-words';
 import { ROLE_DEFAULTS, type Capability } from '@/lib/roles';
 import type { Organization, OrgRole } from '@/lib/types';
 import { formatInOrgZone, formatStoredDate } from '@/lib/timezone';
@@ -62,8 +65,18 @@ const BARRED_ROW: Partial<Record<Capability, string>> = {
   module_members: LL.membersLimitedRow,
   module_sponsorships: SPONSORSHIPS_WORDS.limitedRow,
   module_families: FAMILIES_LIMITED_ROW,
-  module_people: PEOPLE_WORDS.member.limitedRow,
 };
+// ⚖ Club seats Stage 3, ruling 3 (owner 2026-12-21): the two switches say why too, but stay where they are in the list (the
+// drawing's Manage tab), not with the programs moved up under Rep teams. People is no longer barred (ruling 2).
+const SWITCH_LIMITED_ROW: Partial<Record<Capability, string>> = {
+  fields_permits: `${CS.limitedBar} ${CS.fieldsLimitedLine}`,
+  website_announcements: `${CS.limitedBar} ${CS.websiteLimitedLine}`,
+};
+const SWITCH_CAPTION: Partial<Record<Capability, string>> = {
+  fields_permits: CS.fieldsRow,
+  website_announcements: CS.websiteRow,
+};
+const isSwitch = (module: Capability) => (SEAT_SWITCHES as readonly string[]).includes(module);
 
 /** The tournament fine-grained controls, folded under "Tournaments ›" (specimen 5). */
 const TOURNAMENT_CONTROLS: { cap: Capability; label: string }[] = [
@@ -222,14 +235,22 @@ export default function ManageMemberDialog({
     : [];
   const turnsOff = turnsOffAccess.map(a => a.label);
   const draftCaps = useMemo(() => {
-    if (!draftLimited || !canChangeAccess) return caps;
+    if (!canChangeAccess) return caps;
     const next = { ...caps };
-    for (const m of LIMIT_BARRED_CAPS) {
-      if (ROLE_DEFAULTS[role]?.has(m) === true) next[m] = false;
-      else delete next[m];
+    if (draftLimited) {
+      for (const m of LIMIT_BARRED_CAPS) {
+        if (ROLE_DEFAULTS[role]?.has(m) === true) next[m] = false;
+        else delete next[m];
+      }
     }
+    // ⚖ Club seats Stage 3 (owner 2026-12-21, 3A): "Run the teams" under Every level means no limit, and only for a role a
+    // limit can narrow: choosing Only these levels (the limited Run choice takes over) or such a role clears it in the draft.
+    // Fields and permits is never a league admin's or registrar's. The server clears both in the same write, so the draft
+    // says the same before Save.
+    if (draftLimited || draftNeverLimited) delete next.runs_every_level;
+    if ((FIELDS_SWITCH_BARRED_ROLES as readonly string[]).includes(role)) delete next.fields_permits;
     return next;
-  }, [caps, draftLimited, canChangeAccess, role]);
+  }, [caps, draftLimited, draftNeverLimited, canChangeAccess, role]);
   // The saved answer and the draft's answer, from the ONE computation the gates use.
   const draftAccess: ProgramAccess[] = useMemo(
     () => whatTheyCanOpen({ role, capabilities: Object.keys(draftCaps).length ? draftCaps : null }, org, { limited: draftLimited }),
@@ -240,7 +261,7 @@ export default function ManageMemberDialog({
   // straight after Rep teams (BARRED_ROW's order), next to the choice that closes them. Everyone else keeps program order.
   const accessRows: ProgramAccess[] = (() => {
     if (!draftLimited) return draftAccess;
-    const isBarred = (a: ProgramAccess) => programBarredFor(a.module, role, true);
+    const isBarred = (a: ProgramAccess) => programBarredFor(a.module, role, true) && !isSwitch(a.module);
     const order = Object.keys(BARRED_ROW);
     const rank = (a: ProgramAccess) => (order.indexOf(a.module) + order.length + 1) % (order.length + 1);
     const barred = draftAccess.filter(isBarred).sort((x, y) => rank(x) - rank(y));
@@ -253,6 +274,8 @@ export default function ManageMemberDialog({
   // The access this save writes — the program table, or a volunteer's job; undefined when neither moved.
   const roleGives = (cap: Capability) => role === 'owner' || ROLE_DEFAULTS[role]?.has(cap) === true;
   const capOn = (cap: Capability) => (cap in caps ? caps[cap] : roleGives(cap));
+  // ⚖ Run the teams under Every level (Club seats Stage 3, ruling 11): the access key, never the limited row's choice.
+  const runsEvery = caps.runs_every_level === true && !draftLimited;
   const nextCaps = capsChanged
     ? (Object.keys(draftCaps).length ? draftCaps : null)
     : jobChanged && job ? withVolunteerJob(member.capabilities, job) : undefined;
@@ -610,13 +633,23 @@ export default function ManageMemberDialog({
                     // ⚖ The programs never given to a member limited to some teams (`LIMIT_BARRED_PROGRAMS`): Families (Ask 12),
                     // Sponsorships (Board Ready Stage 6), Accounting and Members (Team Structure Stage 2a, ruling aa). The server
                     // refuses each; the row says why, where it is, and offers no "On".
-                    const barred = programBarredFor(a.module, role, draftLimited);
+                    // ⚖ Club seats Stage 3, rulings 3 and 13 (owner 2026-12-21): the two switches are barred for a member limited to
+                    // some levels (the list above), and Fields and permits for a league admin or registrar.
+                    const leagueBarred = switchBarredForRole(role, a.module);
+                    const barred = leagueBarred || programBarredFor(a.module, role, draftLimited);
+                    const peopleLimited = a.module === 'module_people' && draftLimited && a.canOpen;
+                    const commsWithoutSeat = a.module === 'module_communications' && !draftLimited && a.canOpen
+                      && writesWithoutASeat({ role, capabilities: Object.keys(draftCaps).length ? draftCaps : null }, false);
                     const photosOnly = a.module === 'module_public_site' && photosOn && !draftOpens('module_public_site') && capOn('news_photos');
                     // ⚖ Team Structure Stage 2b, call 1: a member limited to some levels writes group email only when they RUN
                     // their levels AND hold this switch. Look only: why, and no "On" (unless it is on now, so it can go off).
                     const commsLimited = a.module === 'module_communications' && draftLimited;
                     const commsLookOnly = commsLimited && !runs;
-                    const sentence = barred ? BARRED_ROW[a.module] ?? null
+                    const sentence = leagueBarred ? CS.fieldsLeagueBar
+                      : barred ? BARRED_ROW[a.module] ?? SWITCH_LIMITED_ROW[a.module] ?? null
+                      : isSwitch(a.module) ? SWITCH_CAPTION[a.module] ?? null
+                      : peopleLimited ? CS.peopleLimitedRow(tickedNames.length ? tickedNames : member.repGroupNames ?? [])
+                      : commsWithoutSeat ? (draftOpens('website_announcements') ? CS.commsWebsiteRow : CS.commsRunsEveryRow)
                       : commsLookOnly ? LL.commsLookOnlyRow
                       : commsLimited ? LL.commsLeadRow
                       : photosOnly ? CLUB_PHOTO_WORDS.memberPhotosOnly(first)
@@ -639,7 +672,14 @@ export default function ManageMemberDialog({
                         note={a.module === 'module_rep_teams' && a.canOpen && draftNeverLimited && !targetIsOwner
                           ? LL.everyLevelForRole(roleLabel(role)) : null}
                         initiallyOpen={fold === 'rep-teams'}
-                        onChange={on => setCap(a.module, on)}
+                        onChange={on => {
+                          setCap(a.module, on);
+                          // ⚖ Turning Website and announcements on opens Public site and Communications for them (drawing, Manage tab).
+                          if (on && a.module === 'website_announcements') {
+                            setCap('module_public_site', true);
+                            setCap('module_communications', true);
+                          }
+                        }}
                         sentence={sentence}
                         fold={fold}
                       >
@@ -706,6 +746,21 @@ export default function ManageMemberDialog({
                                 <span>{LL.onlyTheseLevels}</span>
                               </label>
                             </div>
+                            {!onlySome && !draftNeverLimited && (
+                              <div className={styles.choiceGroup}>
+                                <span className={styles.choiceHead} aria-hidden>{CS.everyLevelCan(first)}</span>
+                                <div role="radiogroup" aria-label={CS.everyLevelCan(first)} className={styles.choiceList}>
+                                  <label className={styles.choiceRow}>
+                                    <input type="radio" name="every-level-run" checked={runsEvery} onChange={() => setCap('runs_every_level', true)} />
+                                    <span><b>{LL.runTeams}</b><span className={ck.hint}>{LL.runTeamsLine}</span></span>
+                                  </label>
+                                  <label className={styles.choiceRow}>
+                                    <input type="radio" name="every-level-run" checked={!runsEvery} onChange={() => setCap('runs_every_level', false)} />
+                                    <span><b>{LL.lookOnly}</b><span className={ck.hint}>{CS.everyLevelLookOnlyLine}</span></span>
+                                  </label>
+                                </div>
+                              </div>
+                            )}
                             {onlySome && (
                               <div className={styles.levelTicks}>
                                 {repGroups.map(g => (
@@ -761,6 +816,7 @@ export default function ManageMemberDialog({
                             <label className={styles.foldRow}>
                               <span>
                                 {PEOPLE_WORDS.member.filesRow}
+                                <span className={ck.hint}>{CS.filesLine}</span>
                                 {capOn('people_files') !== roleGives('people_files') && <span className={styles.changedLine}>Changed for {who}</span>}
                               </span>
                               <OnOffSelect className={`${ck.select} ${styles.foldSelect}`} on={capOn('people_files')} onChange={on => setCap('people_files', on)} label={PEOPLE_WORDS.member.filesRow} />
@@ -795,7 +851,7 @@ export default function ManageMemberDialog({
             {twoStep.door === 'own_first' && (
               <p className={ck.hint}>
                 To reset it, turn on two-step sign-in for your own account first.{' '}
-                <a href="/account/security">Open Sign-in &amp; security</a>
+                <Link href="/account/security">Open Sign-in &amp; security</Link>
               </p>
             )}
             {twoStep.door === 'support' && (

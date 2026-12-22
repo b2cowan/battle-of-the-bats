@@ -17,7 +17,11 @@ export const POST = withObservability(async (req: Request) => {
   if ('failure' in gate) return gate.failure;
   const b = (await req.json().catch(() => null) ?? {}) as { rows?: unknown };
   const rows = typeof b.rows === 'number' && Number.isFinite(b.rows) ? Math.max(0, Math.min(100000, Math.floor(b.rows))) : 0;
-  if (!(await recordDocumentsExport(await actorOf(gate.ctx), rows))) {
+  // ⚖ A level head's export is THEIR LEVELS' coaches: the file is built from the Documents tab, which the server narrows by
+  // `gate.scope` (documents/route.ts), the count is capped to what that scope can hold, and the Audit line says it was scoped
+  // (Club seats Stage 3, ruling 2, owner 2026-12-21; /legal MUST 1). Audit first: no line, no file.
+  const capped = gate.scope ? Math.min(rows, gate.scope.helperIds.size * 200) : rows;
+  if (!(await recordDocumentsExport(await actorOf(gate.ctx), capped, gate.scope))) {
     return NextResponse.json({ error: W.docs.exportUnrecorded, code: 'unrecorded' }, { status: 503 });
   }
   return NextResponse.json({ ok: true });

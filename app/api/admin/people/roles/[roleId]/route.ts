@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
-import { refuseCode, requirePeople } from '@/lib/club-people-auth';
+import { refuseCode, requirePeople, scopedRefusal } from '@/lib/club-people-auth';
 import { actorOf, changeClubRole, endClubRole } from '@/lib/club-people-server';
 
 /**
@@ -15,6 +15,8 @@ type Ctx = { params: Promise<{ roleId: string }> };
 export const PATCH = withObservability(async (req: Request, { params }: Ctx) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
+  // ⚖ Adding, changing or ending a role is club-wide: never a level head (Club seats Stage 3, ruling 2, owner 2026-12-21).
+  if (gate.scope) return scopedRefusal();
   const { roleId } = await params;
   const b = (await req.json().catch(() => null) ?? {}) as Record<string, unknown>;
   const has = (k: string) => Object.prototype.hasOwnProperty.call(b, k);
@@ -32,6 +34,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Ctx) => 
 export const POST = withObservability(async (req: Request, { params }: Ctx) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
+  // ⚖ Adding, changing or ending a role is club-wide: never a level head (Club seats Stage 3, ruling 2, owner 2026-12-21).
+  if (gate.scope) return scopedRefusal();
   const { roleId } = await params;
   const b = (await req.json().catch(() => null) ?? {}) as Record<string, unknown>;
   if (b.action !== 'end') return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });

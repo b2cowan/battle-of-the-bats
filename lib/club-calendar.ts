@@ -26,10 +26,11 @@
  * cancelled GAME is still left out of its day's booking (the day is the booking; its count is of games being played).
  */
 import { canOpenClubSchedules } from './club-schedule-gate';
+import { holdsFieldsByGrant } from './club-switches';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { canOpenModule, type MemberAccessInput } from './member-access';
-import type { EntitlementOrg } from './module-entitlements';
+import { hasModuleEntitlement, isTournamentOnlyWorkspace, type EntitlementOrg } from './module-entitlements';
 import { addCalendarDays, orgDayKey, zonedWallClockToUtc } from './timezone';
 import { loadHeadCoaches, type ClubBoardHeadCoach } from './club-team-board';
 import { listActiveStaffForTeams } from './coach-membership';
@@ -61,9 +62,13 @@ const DAY = 86_400_000;
 /** The longest range one read covers — a month's grid (six weeks) and no more. */
 export const MAX_CALENDAR_DAYS = 42;
 
+/** The reader as the Calendar asks it: role and capabilities, and `limited` where the capabilities are the STORED row (a scope
+ *  read) — a limited member's Fields and permits grant is inert (`looksAfterFields`). */
+export type CalendarMember = MemberAccessInput & { limited?: boolean };
+
 export interface CalendarReader {
   org: EntitlementOrg & { id: string; slug: string };
-  member: MemberAccessInput;
+  member: CalendarMember;
   userId: string;
   /** A staff member's tournament assignments (null = every tournament). */
   assignedTournamentIds: string[] | null;
@@ -77,8 +82,29 @@ export interface CalendarReader {
   repTeamIds?: ReadonlySet<string> | null;
 }
 
-/** The programs this reader can open — the only ones the page shows (Ask 6). The rail's Calendar door reads the same. */
-export function calendarPrograms(member: MemberAccessInput, org: EntitlementOrg): CalendarProgram[] {
+/**
+ * The programs this reader can open — the only ones the page shows (Ask 6). The rail's Calendar door reads the same.
+ * ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the member who holds Fields and permits BY GRANT reads every program the
+ * plan carries, as owner and admin do ("every booking"), so the switch opens the Calendar even with no program key of their
+ * own. Owner and admin already open each program by their role's defaults; nothing is taken from anyone.
+ */
+export function calendarPrograms(member: CalendarMember, org: EntitlementOrg): CalendarProgram[] {
+  const own = calendarKeyPrograms(member, org);
+  if (!holdsFieldsByGrant({ role: member.role, capabilities: member.capabilities, limited: member.limited })) return own;
+  const out: CalendarProgram[] = [];
+  if (own.includes('rep') || hasModuleEntitlement(org, 'module_rep_teams')) out.push('rep');
+  if (own.includes('league') || hasModuleEntitlement(org, 'module_house_league')) out.push('league');
+  if (own.includes('tournament') || hasModuleEntitlement(org, 'module_tournaments')) out.push('tournament');
+  if (own.includes('event') || (!isTournamentOnlyWorkspace(org) && hasModuleEntitlement(org, 'module_events'))) out.push('event');
+  return out;
+}
+
+/**
+ * The programs the reader opens by their OWN keys. A booking's door (and a rep booking's head coach) is drawn only for one of
+ * these — "no door into a program the reader can't open" (header): the Fields and permits holder sees every booking, and a
+ * door only where a key of theirs opens the page behind it (/review 2026-12-21).
+ */
+export function calendarKeyPrograms(member: CalendarMember, org: EntitlementOrg): CalendarProgram[] {
   const out: CalendarProgram[] = [];
   if (canOpenModule(member, org, 'module_rep_teams')) out.push('rep');
   if (canOpenModule(member, org, 'module_house_league')) out.push('league');
@@ -157,6 +183,8 @@ export async function readClubCalendar(
   opts: { marks?: boolean } = {},
 ): Promise<CalendarRead & { calendarKeyOf: ReadonlyMap<string, string> }> {
   const programs = calendarPrograms(reader.member, reader.org);
+  /** Opened by the reader's own keys: the only programs whose bookings carry a door (see `calendarKeyPrograms`). */
+  const keyPrograms = calendarKeyPrograms(reader.member, reader.org);
   const orgId = reader.org.id;
   const slug = reader.org.slug;
   const empty = { from, to, programs, bookings: [], venues: [], calendarKeyOf: new Map<string, string>() };
@@ -204,7 +232,8 @@ export async function readClubCalendar(
     .in('tournament_id', c).neq('status', 'cancelled').gte('game_date', dayFrom).lte('game_date', dayTo).order('id').range(a, b));
 
   const teamIds = [...new Set([...repRows, ...tryoutRows].map(r => r.team_id))];
-  const canOpenRep = programs.includes('rep');
+  // By the reader's own key: a Fields and permits holder without Rep teams reads no coach names or addresses (J4-005).
+  const canOpenRep = keyPrograms.includes('rep');
   // A club schedule's practice (Club Tier 11a): its slot's schedule, for "From {schedule}" and one booking per shared slot.
   const clubSlotIds = [...new Set(repRows.map(r => r.club_schedule_slot_id).filter((s): s is string => !!s))];
   const [teams, seasons, leagueDivisions, leagueTeams, copies, facilityCopies, divisions, heads, staff, clubSlots] = await Promise.all([
@@ -230,9 +259,11 @@ export async function readClubCalendar(
       .from('club_schedule_slots').select('id, schedule_id, club_schedules ( id, name )').eq('org_id', orgId).in('id', c).order('id').range(a, b)),
   ]);
 
-  // The schedule's name opens the schedule for the people who build schedules (the club's owner or an admin, on a plan
-  // carrying the scheduler — `resolveScheduler`'s own gate); for everyone else it is plain words (Club Tier 11a, C12).
-  const canOpenSchedules = canOpenClubSchedules({ planId: reader.org.planId, role: reader.member.role });
+  // The schedule's name opens the schedule for the people who build schedules (the club's owner, an admin or the Fields and permits
+  // holder, on a plan carrying the scheduler — `resolveScheduler`'s own gate); for everyone else it is plain words (Club Tier 11a, C12).
+  const canOpenSchedules = canOpenClubSchedules({
+    planId: reader.org.planId, role: reader.member.role, capabilities: reader.member.capabilities, limited: reader.member.limited,
+  });
   const clubScheduleOf = new Map(clubSlots.map(s => [s.id, { slotId: s.id, scheduleId: s.schedule_id, scheduleName: s.club_schedules?.name ?? '', canOpen: canOpenSchedules }]));
   const team = new Map(teams.map(t => [t.id, t]));
   const season = new Map(seasons.map(s => [s.id, s]));
@@ -382,8 +413,9 @@ export async function readClubCalendar(
     return { teamId, ownerName: name, who: name, colour: t?.color ?? null, sport: t?.sport ?? null, headCoach: headOf(teamId) };
   };
   /** The door into a team's own page — the Coaches Portal for someone who coaches the team, else the admin's read. */
-  const teamDoor = (teamId: string, page: 'schedule' | 'tryouts'): CalendarDoor => coached.has(teamId)
+  const teamDoor = (teamId: string, page: 'schedule' | 'tryouts'): CalendarDoor | null => coached.has(teamId)
     ? { label: W.doorPortal, href: `/${slug}/coaches/teams/${teamId}/${page}` }
+    : !canOpenRep ? null
     : { label: page === 'schedule' ? W.doorTeam(teamName(teamId)) : W.doorTryouts(teamName(teamId)), href: `/${slug}/admin/rep-teams/teams/${teamId}/${page}` };
   /** A rep booking's OWN words — a club venue's are its copy (a past booking keeps the name it was played under); a team's
    *  own place or typed words as the coach wrote them, never compared. */
@@ -448,7 +480,7 @@ export async function readClubCalendar(
             ? { venueId: r.org_venue_id, venueName: line.venue ?? venueName.get(r.org_venue_id) ?? null, facility: line.facility, ...partProp(r.org_venue_facility_id, r.section_mask), address: venueAddress.get(r.org_venue_id) ?? null, text: null }
             : { venueId: null, venueName: null, facility: null, address: null, text: r.location },
           ...clashOf(key),
-          door: { label: W.doorSeason(seasonName), href: seasonDoor },
+          door: keyPrograms.includes('league') ? { label: W.doorSeason(seasonName), href: seasonDoor } : null,
           state: stateOf(r.status),
         });
       }
@@ -506,7 +538,7 @@ export async function readClubCalendar(
             ? { venueId: ev.venueId, venueName: ev.location, facility: fields.length === 1 ? fields[0] : null, address: ev.locationAddress ?? venueAddress.get(ev.venueId) ?? null, text: null }
             : { venueId: null, venueName: null, facility: null, address: ev.locationAddress, text: ev.location },
           ...clashOf(key),
-          door: { label: W.doorEvent, href: `/${slug}/admin/events/${ev.id}` },
+          door: keyPrograms.includes('event') ? { label: W.doorEvent, href: `/${slug}/admin/events/${ev.id}` } : null,
           state: ev.cancelledAt ? 'cancelled' : null,
           clubEvent: {
             id: ev.id, shownTo: ev.shownTo, fieldTime: onDay.map(l => ({ label: l.label, schedule: l.schedule })),
@@ -553,7 +585,7 @@ export async function readClubCalendar(
         ? { venueId: libVenue, venueName: names || venueName.get(libVenue) || null, facility: null, address: venueAddress.get(libVenue) ?? null, text: null }
         : { venueId: null, venueName: null, facility: null, address: [...venueCopies.values()][0]?.address ?? null, text: names || null },
       ...clashOf(key),
-      door: { label: W.doorTournament(t.name), href: `/${slug}/admin/tournaments/dashboard`, tournamentId: t.id },
+      door: keyPrograms.includes('tournament') ? { label: W.doorTournament(t.name), href: `/${slug}/admin/tournaments/dashboard`, tournamentId: t.id } : null,
       state: null,
     });
   }

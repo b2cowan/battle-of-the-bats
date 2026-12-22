@@ -76,9 +76,9 @@ export function useHouseLeagueSeasons(enabled: boolean): FrameSeason[] {
 
 /** The one house-league gate's answer for the signed-in member (and a season, when given): what to render. */
 export function useHouseLeagueAccess(season?: { status: string } | null): HouseLeagueAccess | null {
-  const { currentOrg, userRole, userCapabilities } = useOrg();
+  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups } = useOrg();
   if (!currentOrg || !userRole) return null;
-  return houseLeagueAccess({ role: userRole, capabilities: userCapabilities ?? null }, currentOrg, season);
+  return houseLeagueAccess({ role: userRole, capabilities: userCapabilities ?? null, limited: limitedToTeamGroups }, currentOrg, season);
 }
 
 /**

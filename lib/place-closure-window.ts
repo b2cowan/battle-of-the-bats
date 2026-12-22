@@ -3,6 +3,7 @@ import { addCalendarDays, formatShortWeekdayDate, utcToZonedInputs, zonedWallClo
 import { CLUB_EMAIL_CAP } from './families-words';
 import { teamsHearing } from './league-game-changes';
 import { LEAGUE_RUNNER_ROLES } from './house-league-access';
+import { looksAfterFields } from './club-switches';
 import { RAIN_LINE_MAX, shortDivision } from './league-rainout';
 import {
   CLOSURE_MAX_EXTRA_DAYS, byNatural, closedPlaceName, closureSaysAlready, coveringClosures, diamondsAt, diamondsNamed, isAre,
@@ -20,6 +21,10 @@ import type { OrgRole } from './types';
  *
  * ⚖ WHO (K1): the Rainout's people — owner, admin, house league admin (`canClosePlace`). A house league admin sees the rep
  *   games as a count with no names (`repHidden`) and each tournament by its name with no door (`door`), as drawn (tab 2).
+ * ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits switch ADDS its holder — to Close a place AND
+ *   to every place at once and every program (rep game names, linking rep games, the tournament door), exactly as owner and
+ *   admin see it. It takes nothing away: the house league admin keeps Close a place. The rules take the MEMBER (role +
+ *   capabilities, `limited` on a client) because the switch is a per-member key.
  * ⚖ WHAT IS TICKED when the window opens: a game ON the place (its id), still to start, in a published division. A game
  *   found by its typed text (K7), a game already started (K6) and a draft division's game are listed unticked (the draft's
  *   can't be ticked at all: the press refuses it). Scored and called-off games are never listed (the server's read).
@@ -29,9 +34,12 @@ import type { OrgRole } from './types';
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-/** K1: owner, admin and house league admin close and reopen a place (the Rainout's people). */
-export function canClosePlace(role: OrgRole | null | undefined): boolean {
-  return !!role && LEAGUE_RUNNER_ROLES.includes(role);
+/** Who is asking: the role, and the capabilities the caller holds (a server read carries the level bar; a client passes `limited`). */
+export type ClosureMember = { role: OrgRole | string | null | undefined; capabilities?: Record<string, boolean> | null; limited?: boolean };
+
+/** K1: owner, admin, house league admin and the Fields and permits holder close and reopen a place. */
+export function canClosePlace(m: ClosureMember): boolean {
+  return !!m.role && (LEAGUE_RUNNER_ROLES.includes(m.role as OrgRole) || looksAfterFields({ role: m.role, capabilities: m.capabilities ?? null, limited: m.limited }));
 }
 /** K1: only an owner, an admin or the Fields and permits holder may close every place at once, or open a tournament's Rain delay from here. */
 export function seesEveryProgram(m: ClosureMember): boolean {
@@ -44,8 +52,8 @@ export function seesEveryProgram(m: ClosureMember): boolean {
  * where "All our fields" is the only thing there is to close. The owner took this with its cost: that admin can then
  * close fields for every program. Reopen's people are unchanged.
  */
-export function mayCloseEveryPlace(role: OrgRole | null | undefined, at: { noPlaces: boolean; fromSeason: boolean }): boolean {
-  return seesEveryProgram(role) || (canClosePlace(role) && at.noPlaces && at.fromSeason);
+export function mayCloseEveryPlace(m: ClosureMember, at: { noPlaces: boolean; fromSeason: boolean }): boolean {
+  return seesEveryProgram(m) || (canClosePlace(m) && at.noPlaces && at.fromSeason);
 }
 
 export const CLOSE_LINE_MAX = RAIN_LINE_MAX;
@@ -812,6 +820,10 @@ export const CLOSE_WORDS = {
   // The Venue library's "Closed places" box (S4; the summary drawing's tabs 3–4).
   closedBox: 'Closed places',
   closedToday: 'Closed today',
+  /** The Venue library when its re-read of the closed places fails: the last list stays, and this says so (Session B). */
+  closedReadFailed: 'The closed places didn’t refresh. The list below is the last one we read.',
+  closedReadFailedFirst: 'The closed places didn’t load.',
+  closedReadRetry: 'Try again',
   /** The venue table's tag: "Closed today" for the whole park or every place, else "1 diamond closed today". */
   diamondsClosedToday: (n: number) => `${n} ${n === 1 ? 'diamond' : 'diamonds'} closed today`,
   /** "Also closed on their own. These stay closed if you reopen all our fields." */

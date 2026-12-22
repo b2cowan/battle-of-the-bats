@@ -4,7 +4,6 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
-import { isScheduleBuilder } from '@/lib/club-schedule-gate';
 
 /**
  * ORGANIZATION › SETTINGS › BOOKING ON THE CLUB'S TIME — the club's one switch (Scheduling simplicity pass, Session A, stage
@@ -33,7 +32,9 @@ export const GET = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
   const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
   if (!ctx) return unauthorized();
-  if (!isScheduleBuilder(ctx.role)) return forbidden();
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the club-time switch is a CLUB SETTING, so it stays the owner's and an
+  // admin's — the Fields and permits holder (a schedule builder) does not read or change it.
+  if (ctx.role !== 'owner' && ctx.role !== 'admin') return forbidden();
   // Permits ride the Venue library's plans: a plan without them has no club's time to decide about.
   if (!hasOrgVenueLibrary(ctx.org.planId)) return NextResponse.json({ on: true, hasPermit: false });
   const state = await read(ctx.org.id);
@@ -46,7 +47,7 @@ export const PATCH = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
   const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
   if (!ctx) return unauthorized();
-  if (!isScheduleBuilder(ctx.role)) return NextResponse.json({ error: 'Only the owner or an admin changes this.' }, { status: 403 });
+  if (ctx.role !== 'owner' && ctx.role !== 'admin') return NextResponse.json({ error: 'Only the owner or an admin changes this.' }, { status: 403 });
   if (!hasOrgVenueLibrary(ctx.org.planId)) return forbidden();
   const body = await req.json().catch(() => null) as { on?: unknown } | null;
   if (typeof body?.on !== 'boolean') return NextResponse.json({ error: 'Say whether it is on or off.' }, { status: 400 });

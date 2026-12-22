@@ -34,10 +34,10 @@ const source = (o: Partial<CloseSource> = {}): CloseSource => ({
 
 describe('K1 · who closes a place', () => {
   it('the Rainout\'s people: owner, admin, house league admin — and every place at once only for an owner or an admin', () => {
-    for (const r of ['owner', 'admin', 'league_admin'] as const) assert.equal(canClosePlace(r), true, r);
-    for (const r of ['staff', 'coach', 'treasurer', 'league_registrar', 'official'] as const) assert.equal(canClosePlace(r), false, r);
-    assert.equal(seesEveryProgram('league_admin'), false);
-    assert.equal(seesEveryProgram('admin'), true);
+    for (const r of ['owner', 'admin', 'league_admin'] as const) assert.equal(canClosePlace({ role: r }), true, r);
+    for (const r of ['staff', 'coach', 'treasurer', 'league_registrar', 'official'] as const) assert.equal(canClosePlace({ role: r }), false, r);
+    assert.equal(seesEveryProgram({ role: 'league_admin' }), false);
+    assert.equal(seesEveryProgram({ role: 'admin' }), true);
   });
 });
 

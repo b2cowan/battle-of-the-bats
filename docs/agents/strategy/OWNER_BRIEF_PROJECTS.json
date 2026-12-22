@@ -523,11 +523,11 @@
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] },
     { "id": "club-seats", "name": "Club seats and navigation", "track": "product", "state": "open", "checked": true,
-      "files": ["CLUB_SEATS_AND_NAVIGATION_PLAN.md","CLUB_SEATS_AND_NAVIGATION_PM_BRIEF.md","CLUB_SEATS_REVIEW.html","CLUB_SEATS_STAGE1_DRAWING_PROMPT.md","CLUB_SEATS_STAGE1_DRAWING.html","CLUB_SEATS_STAGE1_BUILD_PROMPT.md","CLUB_SEATS_S1A_WALK.html","CLUB_SEATS_S1B_WALK.html","CLUB_SEATS_STAGE1_WALK.html","CLUB_SEATS_STAGE2_DRAWING_PROMPT.md","CLUB_SEATS_STAGE2_DRAWING.html","CLUB_SEATS_STAGE2_BUILD_PROMPT.md","CLUB_SEATS_S2A_WALK.html","CLUB_SEATS_S2B_WALK.html","CLUB_SEATS_STAGE2_WALK.html","CLUB_SEATS_STAGE3_DRAWING_PROMPT.md","CLUB_SEATS_STAGE3_DRAWING.html"], "ledger": ["Club seats"],
+      "files": ["CLUB_SEATS_AND_NAVIGATION_PLAN.md","CLUB_SEATS_AND_NAVIGATION_PM_BRIEF.md","CLUB_SEATS_REVIEW.html","CLUB_SEATS_STAGE1_DRAWING_PROMPT.md","CLUB_SEATS_STAGE1_DRAWING.html","CLUB_SEATS_STAGE1_BUILD_PROMPT.md","CLUB_SEATS_S1A_WALK.html","CLUB_SEATS_S1B_WALK.html","CLUB_SEATS_STAGE1_WALK.html","CLUB_SEATS_STAGE2_DRAWING_PROMPT.md","CLUB_SEATS_STAGE2_DRAWING.html","CLUB_SEATS_STAGE2_BUILD_PROMPT.md","CLUB_SEATS_S2A_WALK.html","CLUB_SEATS_S2B_WALK.html","CLUB_SEATS_STAGE2_WALK.html","CLUB_SEATS_STAGE3_DRAWING_PROMPT.md","CLUB_SEATS_STAGE3_DRAWING.html","CLUB_SEATS_STAGE3_BUILD_PROMPT.md","CLUB_SEATS_S3A_WALK.html"], "ledger": ["Club seats"],
       "goals": ["product"], "lane": "later", "order": 70, "phase": "Planning",
-      "stage": "Now: Stage 3 (seats) drawn 21 Dec at true size, 13 asks with you; four found by the census (a head of rep teams can't email families today; who pays after a step-down) → Next: your rulings, then the build prompt",
-      "next": "Rule Stage 3's 13 asks on the drawing https://claude.ai/artifact/BmEQwhr1QhoxHMTH51Wb4z and paste its summary back; the build prompt follows.",
-      "remains": "Four stages left after Stage 2 (the payments terms name the old Payouts card, fixed in their next version): seats (legal check first); hand-offs; words and look; then the fourteen gaps, each drawn on its own. Four gaps carry a condition. Three answers reopen your rulings from this month and come back to you at their stage's drawing.",
+      "stage": "Now: Stage 3 Session 3A built on dev 21 Dec (the two switches, running every level, a level head's People scoped to their coaches; /review and /legal passed; commits on your word); walk §716 (38 steps) owed → Next: Session 3B (invite and Manage), then 3C",
+      "next": "Walk §716 (Club seats Stage 3A walk), and say whether to commit 3A; then paste: Read and follow docs/projects/active/CLUB_SEATS_STAGE3_BUILD_PROMPT.md — Session 3B",
+      "remains": "After Stage 3 is built and walked: hand-offs; words and look; then the fourteen gaps, each drawn on its own (four carry a condition). The payments terms still name the old Payouts card, fixed in their next version. Send later and opened-email counts come back to you at their own drawing.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] }
   ]

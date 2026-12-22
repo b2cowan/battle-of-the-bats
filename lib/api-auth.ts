@@ -12,7 +12,7 @@ import { getEffectiveTournamentLimit, getEffectiveTeamLimit } from './plan-confi
 import { applyEntitlementGrants } from './entitlement-grants';
 import { isOrgBillingSuspended, OrgBillingSuspendedError } from './org-billing-access';
 import { LOCKED_RESULTS } from './tournament-status-words';
-import { GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, capabilitiesForLimited, levelLimitFrom, tournamentLimitFrom, type LevelLimit } from './member-access';
+import { GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, capabilitiesForLimited, levelLimitFrom, runsEveryLevelGrant, tournamentLimitFrom, type LevelLimit } from './member-access';
 import { storedCutoffs } from './born-years';
 import { sanitizeCoachNamesPolicy } from './coach-names-policy';
 import { sanitizeTournamentLookPolicy } from './tournament-look';
@@ -354,8 +354,9 @@ export interface AuthContextWithRole extends AuthContext {
   repGroupIds: string[] | null;
   /**
    * The limited member RUNS their levels' teams ("Run the teams" in Manage member, Team Structure Stage 2a, rulings j and
-   * m; `organization_members.runs_rep_groups`, mig 598). Always false when `repGroupIds` is null: it means nothing for an
-   * unlimited member, and owner and admin need it for nothing. Never read on its own — `mayChangeClubTeam`
+   * m; `organization_members.runs_rep_groups`, mig 598). For an UNLIMITED member it is true only when they run every level
+   * (Club seats Stage 3: the `runs_every_level` access key, `runsEveryLevelGrant`); always false for owner, admin and
+   * treasurer (they need it for nothing / never write a team). Never read on its own — `mayChangeClubTeam`
    * (lib/club-team-access.ts) is the one rule that asks it.
    */
   runsRepGroups: boolean;
@@ -408,7 +409,9 @@ export async function getAuthContextWithRole(options: AuthContextOptions = {}): 
   const limit = await readLevelLimit(member.id as string);
   // ⚠ `[]` is a real answer since Stage 3a: limited, NO teams. Never turn it into null.
   const repGroupIds = limit.limited ? limit.groupIds : null;
-  const runsRepGroups = limit.runs;
+  // A limited member's Run is the row's (`runs_rep_groups`); an unlimited one RUNS EVERY LEVEL only by the access key (Club
+  // seats Stage 3, owner 3A ruling 2026-12-21: `runsEveryLevelGrant`), never a coach, and only with Rep teams.
+  const runsRepGroups = limit.limited ? limit.runs : runsEveryLevelGrant(role, capabilities);
 
   // ⚖ Ruling aa, where a program OPENS: a limited member never holds Accounting, Members, Families, Sponsorships or the
   // Members power, whatever their stored row says (`capabilitiesForLimited`).

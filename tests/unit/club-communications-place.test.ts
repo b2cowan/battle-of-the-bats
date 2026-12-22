@@ -90,7 +90,7 @@ describe('T10 · a group not offered, posted by hand (the family half)', () => {
     assert.match(club, /familyEmailPreview\(ctx, scope, \{ holdsBook: facts\.holdsBook, /);
     assert.match(club, /resendMissedFamilies\(ctx, body\.sendId, \{ noLists: !facts\.holdsBook, /);
     // A level lead never holds the book, and their preview never reads the lists either way.
-    assert.match(readCode('lib/families-email.ts'), /loadFamilyAudience\(ctx\.org\.id, ctx\.org\.slug, \{ lists: opts\.holdsBook && !lead \}\)/);
+    assert.match(readCode('lib/families-email.ts'), /loadFamilyAudience\(ctx\.org\.id, ctx\.org\.slug, \{ lists: opts\.holdsBook && !counts \}\)/);
   });
   it('a league seat and every other seat is refused the club door (it is the owner’s and admins’)', () => {
     for (const r of ['league_admin', 'league_registrar', 'treasurer', 'staff', 'official', 'coach'] as OrgRole[]) {

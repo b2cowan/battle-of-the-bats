@@ -60,7 +60,30 @@ export type Capability =
   // saved document file. ON by default for the owner and admins ONLY; given to anyone else by name; inert without People
   // (lib/club-people-access.ts asks both). Not a module key: it rides module_people's entitlement, as news_photos rides the
   // public site's. Every open is written on the owner's Audit log first, or the file does not open (Session 2).
-  | 'people_files';
+  // ⚖ Club seats Stage 3 (rulings 2 and 3, owner 2026-12-21): a member limited to some levels MAY now hold People and this
+  // switch, scoped on the server to their levels' coaches (lib/club-people-scope.ts); off by default for every limited member.
+  | 'people_files'
+  // ⚖ Club seats Stage 3, rulings 3, 9 and 13 (owner 2026-12-21): "FIELDS AND PERMITS". Adds its holder to the club's permits,
+  // venues, Close a place (every place), Schedules (reads included), handing out time, the "asked for time" notices and the
+  // Calendar. It ADDS only: nobody loses a door they had. The owner and admins hold it by role (they pass every one of those
+  // doors already); off for every other role; given by name in Manage. Never to a member limited to some levels (it reaches
+  // the whole club), and never to a league admin or a league registrar (owner 2026-12-21, 3A start: a permit limits where
+  // they place house league's games, so the person it limits never changes it). THE rule is `looksAfterFields`
+  // (lib/club-switches.ts); no gate reads this key directly.
+  | 'fields_permits'
+  // ⚖ Club seats Stage 3, rulings 3, 4 and 11: "WEBSITE AND ANNOUNCEMENTS". Writes the Public site (pages, look, notice,
+  // trophy case) and sends the every-family email through Communications. NEVER the web address, the club's own address,
+  // the site's on/off switch, the listing or the club's name (owner-only, org-settings and the own-address routes). The
+  // owner and admins hold it by role; off for every other role; never to a member limited to some levels. THE rule is
+  // `looksAfterWebsite` (lib/club-switches.ts).
+  | 'website_announcements'
+  // ⚖ Club seats Stage 3, rulings 3 and 11 + the owner's 3A ruling (2026-12-21: "in access, no db change"): RUN THE TEAMS AT
+  // EVERY LEVEL. "Run the teams" lives on the member row (`runs_rep_groups`, mig 598) only for a member limited to some
+  // levels: the database refuses it without a limit (mig 605's CHECK). A member with NO level limit who runs every level's
+  // teams (the Head of rep teams) holds this instead. Read only by the membership read (`getAuthContextWithRole`, which
+  // folds it into `runsRepGroups`) and Manage member; inert for a limited member (their Run is the row's), for owner and
+  // admin (they run by role), for a treasurer (never writes a team, Club Tier Stage 2 Ask 1) and without Rep teams.
+  | 'runs_every_level';
 
 export const ROLE_DEFAULTS: Record<OrgRole, Set<Capability>> = {
   owner: new Set<Capability>([
@@ -90,6 +113,9 @@ export const ROLE_DEFAULTS: Record<OrgRole, Set<Capability>> = {
     'module_sponsorships', 'module_events',
     // Board Ready Stage 3, ruling 2: People and its saved files.
     'module_people', 'people_files',
+    // Club seats Stage 3 (owner 2026-12-21): both switches by role. The gates read the role, not this entry
+    // (lib/club-switches.ts), so an admin keeps every door they had whatever a stored override says.
+    'fields_permits', 'website_announcements',
   ]),
   staff: new Set<Capability>([
     'update_schedule', 'submit_scores', 'check_in_teams', 'post_announcements',
@@ -143,6 +169,7 @@ export const ALL_CAPABILITY_KEYS: Capability[] = [
   'module_public_site', 'module_accounting', 'module_house_league', 'module_rep_teams',
   'module_families', 'module_sponsorships', 'module_events',
   'module_people', 'people_files',
+  'fields_permits', 'website_announcements', 'runs_every_level',
 ];
 
 /**

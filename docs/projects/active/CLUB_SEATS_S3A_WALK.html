@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 3A walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks two new access switches (Fields and permits; Website and announcements), running teams at every level, a head of a level reading only their level's coaches in People, and who may email every family. Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club seats Stage 3A walk</h1>
+  <p class="lead">Two new switches in Manage (Fields and permits; Website and announcements), running teams at every level, a head of a level who reads only their level’s coaches in People, and who may email every family. 38 steps, one action each. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn’t.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev), club <strong>UAT Rep Club</strong>. Password for every sign-in: <code>UATPassword2026!</code> Sign out between sections.</p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 of 38 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Not part of this walk</h2>
+    <p>Inviting by “What will they do for the club?”, Title on the board, the role guide and the four sidebars as drawn are Session 3B. The emailed code and Step down as owner are Session 3C. The “asked for time” bell for a fields volunteer needs a coach to ask for time first; the automated tests check who it goes to. No step sends an email to families.</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [
+  { head: 'A · An Admin, in Manage', login: ['uat-club-admin@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in, click Organization, and on The board click the row for uat-club-head-senior@uat-rep-club.local (Quinn Delacroix, title Head of Senior).', see: 'The Manage window opens. Under “What Quinn can open”, Rep teams is On with Only these levels chosen and Senior ticked, and under “In Senior, Quinn can” Run the teams is chosen.' },
+  { do: 'Find the People row.', see: 'People is On, with the line under it “Senior’s coaches only: the coaches of Senior’s teams, and their document dates”.' },
+  { do: 'Click People to open its fold.', see: 'One row, Open saved files, set to Off, with the line “Each open is written on the owner’s Audit log first.”' },
+  { do: 'Find the Fields and permits and Website and announcements rows.', see: 'Each reads Off, with no On choice. Fields and permits says “Can’t be given to a member limited to some levels. It reaches every venue and every booking in the club.” Website and announcements says “Can’t be given to a member limited to some levels. It emails every family in the club.”' },
+  { do: 'Press Cancel, and click the row for uat-club-registrar@uat-rep-club.local (Riley Okonkwo, Registrar).', see: 'Fields and permits says “Can’t be given to a league admin or registrar: a permit limits where they place house league’s games.” and has no On choice. Website and announcements has an On / Off choice.' },
+  { do: 'Press Cancel, and click the row for uat-club-head-rep@uat-rep-club.local (Hayden Marsh, Head of rep teams).', see: 'Rep teams is On with Every level chosen, and under it “In every level, Hayden can” has Run the teams chosen (Look only is the other choice).' },
+  { do: 'Find the Communications and Fields and permits rows in the same window.', see: 'Communications is On, with “Every level’s families and coaches” under it. Fields and permits is On, with “Change permits and venues, close a place, hand out field time in Schedules” under it.' },
+  { do: 'Press Cancel, and click the row for uat-club-membership@uat-rep-club.local (Devon Achterberg, Membership).', see: 'Website and announcements is Off, with “Edit the site’s pages, look and notice, and email every family. Turning it on opens Public site and Communications for them. The web address and the on/off switch stay with the owner.” under it. There is no Communications row yet.' },
+  { do: 'Turn Website and announcements On (don’t save).', see: 'Public site turns On and a Communications row appears, On. Each of the three is marked “Changed for Devon”, and Communications says “Every family, through Website and announcements below”.' },
+  { do: 'Press Cancel and click Devon Achterberg’s row again.', see: 'Website and announcements and Public site read Off and there is no Communications row: nothing was saved.' },
+  { head: 'B · The head of a level (Senior)', login: ['uat-club-head-senior@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in and click People in the sidebar.', see: 'The People list opens. It lists Senior’s coaches: Taylor Brooks, Sam Whitford and Jordan Reyes among them (also Riley Assistant and Casey Morgan).' },
+  { do: 'Look for Priya Nair (13U AAA head coach), Marcus Bell (11U AA head coach) and the board (Morgan Ellis, Dana Kowalski, Avery Chen).', see: 'None of them is listed: only people with a role on a Senior team appear.' },
+  { do: 'Look at the top of the list.', see: 'Only the Role filter and the search box are there: no “Add a person” button and no Tools menu.' },
+  { do: 'Click Sam Whitford.', see: 'His page lists both his roles: Head coach on 15U AA and Assistant coach on 13U AAA (a Junior team). Documents and roles belong to the person.' },
+  { do: 'Look for the page’s “Add a role”, “Delete this person” and “Under 18” controls.', see: 'There is no “Add a role” button, no “Delete this person” button and no “Under 18” switch.' },
+  { do: 'Go back, click Taylor Brooks, and find the First aid certificate row in Documents.', see: 'The row reads Received Nov 22, 2026, Expires Nov 22, 2029 and File Saved.' },
+  { do: 'Click the First aid certificate row.', see: 'A window opens with the two dates. Next to File it says “A file is kept.” with no “Open the file” button, and there is no “Delete the file” and no “Delete this document”.' },
+  { do: 'In that window, change Expires to Nov 23, 2029 (type it and press Enter), then change it back to Nov 22, 2029.', see: 'A Saved pill shows after each change and the date ends at Nov 22, 2029. There is no Save button.' },
+  { do: 'Open the Documents tab.', see: 'Every person listed is a Senior coach (Taylor Brooks, Sam Whitford, Jordan Reyes, Riley Assistant, Casey Morgan). The folded “Up to date” band holds Taylor Brooks’s First aid certificate and not Morgan Ellis’s.' },
+  { do: 'Open the Document types tab.', see: 'The types are listed (First aid certificate among them) with no “Add a document type” button. Opening one shows its Lasts and Needed by with nothing to change.' },
+  { do: 'In the address bar, go to /uat-rep-club/admin/people/duplicates.', see: 'The page shows only the line “The club’s owner and admins change these.”, not a list of names.' },
+  { head: 'C · The Admin turns on saved files for the head of Senior', login: ['uat-club-admin@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Click Organization, open Manage for Quinn Delacroix (uat-club-head-senior@uat-rep-club.local), open People’s fold, set Open saved files to On and press Save.', see: 'The window closes and the page says “Quinn Delacroix’s changes are saved.”' },
+  { head: 'D · The head of Senior opens a saved file', login: ['uat-club-head-senior@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Click People, then Taylor Brooks, then the First aid certificate row, then “Open the file”.', see: 'The file opens (a one-page PDF; your browser may download it instead).' },
+  { do: 'Look in the same window for “Delete the file” and “Delete this document”.', see: 'Still none, though “Open the file” is there: a head of a level never deletes, even with saved files on.' },
+  { head: 'E · The owner reads the record', login: ['uat-club-owner@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in, click Organization, then the Audit log tab.', see: 'Two lines at the top: Quinn Delacroix · “Opened a document file” · Taylor Brooks, and Dana Kowalski · “Access changed: Open saved files turned on” · Quinn Delacroix.' },
+  { head: 'F · The head of rep teams (every level)', login: ['uat-club-head-rep@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in, click Rep teams, and open 13U AAA (a Junior team).', see: 'The team’s page has its details fields editable (not greyed out) and its season buttons, not only reading.' },
+  { do: 'Click Rep teams, then its Assistant coaches tab.', see: 'Under “Active staff”, Sam Whitford is listed with a Remove button beside him, as on every row. Do not click it.' },
+  { do: 'Click Schedules in the sidebar.', see: 'Schedules opens (no refusal).' },
+  { do: 'Click Permits & venues.', see: 'The Permits tab shows an “Add permit” button.' },
+  { do: 'Click Communications, then New email.', see: 'The menu lists Senior’s families, Senior’s coaches, Junior’s families and Junior’s coaches: every level, not only one.' },
+  { head: 'G · The fields volunteer', login: ['uat-club-fields@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in and look at the sidebar.', see: 'Calendar, Schedules and Permits & venues are there. Rep teams, People and Communications are not.' },
+  { do: 'Open Permits & venues, then its Venues tab.', see: 'Permits has an “Add permit” button. Venues has an “Add venue” button and a “Close a place” button.' },
+  { do: 'Open the Calendar.', see: 'It opens (week view, no refusal). From today on, each day’s heading has a small cloud button named “Close a place on” that day (for example “Close a place on Mon, Dec 21”).' },
+  { head: 'H · The website volunteer', login: ['uat-club-website@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in and click Public site.', see: 'The editor opens with its fields editable, and without the line “Only an owner or admin can change the public site.”' },
+  { do: 'Open the Visibility row, then the Web address row.', see: 'Visibility shows “Public site” as Online. in plain text, then “The owner turns the site on and off.”, with no switch. Web address shows the club’s address and “The owner can connect the club’s own address, like www.lakeshorelynx.ca.”, with no button to connect one.' },
+  { do: 'Click Communications, then the “Email families” button.', see: 'It is one button, not a menu. In the window, Who lists one choice, “Every family” with its count and “Each family once” under it: no teams, season or list choice.' },
+  { do: 'In the same window, read under the Message box and find the Replies section (don’t send).', see: 'The readers line is followed by “Anyone with Website and announcements can read an every-family email there too, and sees how many families it reached, not who.” The “Replies come to me” row reads “uat-club-website@uat-rep-club.local, your own address, goes to every family who replies.” Close the window without sending.' },
+  { head: 'I · A member manager below Admin', login: ['uat-club-membership@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in, click Organization, and open Manage for any member.', see: 'The window works, and nowhere on The board or in the window is there a line about two-step sign-in (on or off).' },
+];
+const KEY = 'club-seats-s3a-walk';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section>';
+document.getElementById('walk').innerHTML = html;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('input', e => { const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club seats Stage 3A walk: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

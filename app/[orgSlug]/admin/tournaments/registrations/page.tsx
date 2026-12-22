@@ -191,7 +191,7 @@ type Ask = {
 
 export default function UnifiedTeamsPage() {
   const { currentTournament, isLocked, loading: tournamentLoading } = useTournament();
-  const { currentOrg, userRole, userCapabilities, canOpen } = useOrg();
+  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups, canOpen } = useOrg();
   const planHref = useTournamentPlusHref();
   // One app, Stage A2 (ruled 2026-12-14): in the store app a lock names no plan and opens nothing.
   const inApp = useInStoreApp();
@@ -524,7 +524,7 @@ export default function UnifiedTeamsPage() {
   // ⚖ Follow-ups B1: on a FINISHED tournament a linked team's championship may wait in the trophy case's To approve; the record
   //   says so. The trophy case is asked only for a seat that opens it (`mayKeepTrophyCase`, its route's own door), only once
   //   something is linked, and again whenever a link changes.
-  const trophyCaseHref = currentOrg?.slug && mayKeepTrophyCase({ role: userRole, opensSite: canOpen('module_public_site') })
+  const trophyCaseHref = currentOrg?.slug && mayKeepTrophyCase({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups, opensSite: canOpen('module_public_site') })
     ? `/${currentOrg.slug}/admin/public-site/trophy-case` : null;
   const [offerWaiting, setOfferWaiting] = useState<Set<string>>(() => new Set());
   const loadOfferWaiting = useCallback(async () => {

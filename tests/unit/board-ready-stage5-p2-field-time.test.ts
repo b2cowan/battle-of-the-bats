@@ -216,6 +216,8 @@ describe('the hold (Part 1 ruling 7) and the walls', () => {
   });
   it('the calendar shows club events only to someone who opens Events; the schedule offers them likewise', () => {
     assert.match(code('lib/club-calendar.ts'), /if \(opensEvents\(member, org\)\) out\.push\('event'\);/);
+    // Club seats 3A: a Fields and permits holder reads every program the plan carries (events too), with no door into one.
+    assert.match(code('lib/club-calendar.ts'), /if \(own\.includes\('event'\) \|\| \(!isTournamentOnlyWorkspace\(org\) && hasModuleEntitlement\(org, 'module_events'\)\)\) out\.push\('event'\);/);
     assert.match(code('lib/club-calendar.ts'), /if \(programs\.includes\('event'\)\) \{/);
     assert.match(code('lib/club-schedule-server.ts'), /events: opensEvents\(ctx, ctx\.org\)/);
     assert.match(code('lib/club-schedule-server.ts'), /opts\.events \? readGivableEvents\(/);

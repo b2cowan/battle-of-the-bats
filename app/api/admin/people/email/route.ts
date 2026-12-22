@@ -20,7 +20,7 @@ const reply = (r: Out) => NextResponse.json(r.body, { status: r.ok ? 200 : r.sta
 export const GET = withObservability(async (req: Request) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
-  return reply(await peopleMailOptions(gate.ctx));
+  return reply(await peopleMailOptions(gate.ctx, gate.scope));
 }, { route: '/api/admin/people/email' });
 
 export const POST = withObservability(async (req: Request) => {
@@ -34,8 +34,8 @@ export const POST = withObservability(async (req: Request) => {
   } catch {
     return NextResponse.json({ error: 'Invalid request body', code: 'body' }, { status: 400 });
   }
-  if (body.action === 'count') return reply(await peopleMailCount(gate.ctx, body));
-  if (body.action === 'preview') return reply(await peopleMailPreview(gate.ctx, body));
-  if (body.action === 'send') return reply(await sendPeopleEmail(gate.ctx, body));
+  if (body.action === 'count') return reply(await peopleMailCount(gate.ctx, gate.scope, body));
+  if (body.action === 'preview') return reply(await peopleMailPreview(gate.ctx, gate.scope, body));
+  if (body.action === 'send') return reply(await sendPeopleEmail(gate.ctx, gate.scope, body));
   return NextResponse.json({ error: SAY.failed, code: 'action' }, { status: 400 });
 }, { route: '/api/admin/people/email' });

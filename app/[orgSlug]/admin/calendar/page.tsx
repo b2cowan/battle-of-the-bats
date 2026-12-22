@@ -83,7 +83,7 @@ const VIEW_WORD: Record<CalendarView, string> = { list: 'List', week: 'Week', mo
 const VIEW_GLYPH: Record<CalendarView, React.ElementType> = { list: List, week: CalendarRange, month: CalendarDays };
 
 export default function ClubCalendarPage() {
-  const { currentOrg, userRole, loading: orgLoading } = useOrg();
+  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups, loading: orgLoading } = useOrg();
   usePageTitle(W.title);
   const slug = currentOrg?.slug ?? '';
   const q = `orgSlug=${encodeURIComponent(slug)}`;
@@ -112,7 +112,8 @@ export default function ClubCalendarPage() {
   const [adding, setAdding] = useState<EventVenue[] | null>(null);
   // Close a place from a day's head (Club seats Stage 1, ask 8): the owner, Admins and league admins, as the Overview's door
   // (the server answers the same two gates). The days run from today to the last a closure may start on.
-  const closesPlaces = !!currentOrg && hasOrgVenueLibrary(currentOrg.planId) && canClosePlace(userRole);
+  const closesPlaces = !!currentOrg && hasOrgVenueLibrary(currentOrg.planId)
+    && canClosePlace({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups }); // ⚖ Club seats Stage 3, ruling 13: the Fields and permits holder too
   const [closingDay, setClosingDay] = useState<string | null>(null);
   // Today read on every render, not once: a Calendar left open past midnight moves its clouds with the day.
   const closeFrom = closesPlaces ? tournamentToday() : null;

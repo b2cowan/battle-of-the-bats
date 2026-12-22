@@ -19,10 +19,10 @@ import { TROPHY_WORDS as W } from '@/lib/club-trophies-words';
 
 export default function PublicSiteTrophyCasePage() {
   const router = useRouter();
-  const { currentOrg, userRole, canOpen, loading } = useOrg();
+  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups, canOpen, loading } = useOrg();
   const { brief } = useClubBrief();
   const place = useClubPlaceAt();
-  const opens = mayKeepTrophyCase({ role: userRole, opensSite: canOpen('module_public_site') });
+  const opens = mayKeepTrophyCase({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups, opensSite: canOpen('module_public_site') });
   // dot-join-ok: the browser tab's title, tab then place, as News and Photos name their own
   usePageTitle(opens ? 'Trophy case · Public site' : null);
 

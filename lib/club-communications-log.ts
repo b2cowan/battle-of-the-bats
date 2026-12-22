@@ -1,7 +1,7 @@
 import 'server-only';
 import { readClubEmail, readEmailLog, type ClubEmailRecord, type EmailLogRow } from './families-emails-log';
 import { colleagueSummary, listColleagueEmails, type ListedSend } from './club-group-email-read';
-import { colleagueFilter, commsFilterOff, familyDoor, familyFilter, seasonDoorOpen, type CommsFilter, type CommsKind } from './club-communications-place';
+import { clubWindowKinds, colleagueFilter, commsFilterOff, familyDoor, familyFilter, seasonDoorOpen, type CommsFilter, type CommsKind } from './club-communications-place';
 import type { CommunicationsGate } from './club-communications-auth';
 import { SAY } from './club-group-email-words';
 
@@ -47,6 +47,11 @@ export function familyFinish(g: Pick<CommunicationsGate, 'facts'>, row: Pick<Ema
   // A season's email goes back down its season's door; an owner or admin without the house league finishes it from the
   // club's, which admits every row but a list's (/review 2026-11-17: the screen and the route said different things).
   if (row.seasonId && seasonDoorOpen(g.facts)) return { door: 'season', seasonId: row.seasonId };
+  // ⚖ Club seats Stage 3, ruling 4: a Website and announcements holder finishes an "Every family" email and nothing else (the
+  // route holds them to the same rule).
+  if (clubWindowKinds(g.facts) === 'every') {
+    return row.audienceKind === 'every' && !row.seasonId ? { door: 'club' } : { line: SAY.finishWho('coaches', row.by) };
+  }
   const mayClub = familyDoor(g.facts) === 'club' && (row.audienceKind !== 'list' || g.facts.holdsBook);
   // The non-board words ("{Sender} or an admin can send it…"): a family email is never a board one.
   return mayClub ? { door: 'club' } : { line: SAY.finishWho('coaches', row.by) };

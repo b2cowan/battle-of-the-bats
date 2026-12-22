@@ -32,6 +32,8 @@ function harness(o: { plan?: string; role?: string; refusal?: string | null; rep
       unauthorized: () => Response.json({ error: 'Unauthorized' }, { status: 401 }),
       forbidden: () => Response.json({ error: 'Forbidden' }, { status: 403 }),
     },
+    // Club seats Stage 3, ruling 13: the gate reads the member through `fieldsMember` (the level limit for a Fields and permits holder).
+    '@/lib/club-fields-server': { fieldsMember: async (c: { role: string; capabilities: unknown }) => ({ role: c.role, capabilities: c.capabilities }) },
     '@/lib/observability': { withObservability: (handler: unknown) => handler },
     '@/lib/db': { resolveCoachUserIdentities: async () => new Map([['user', { displayName: 'Dana Reyes', email: 'dana@example.test' }]]) },
     '@/lib/place-closures-server': {
@@ -44,14 +46,14 @@ function harness(o: { plan?: string; role?: string; refusal?: string | null; rep
     },
     '@/lib/place-closure-window-server': {
       closeFrame: async () => ({ today: DAY, venues: Array.from({ length: o.venues ?? 0 }, (_, i) => ({ id: U(60 + i), name: `P${i}`, facilities: [], allDiamonds: false })), canAll: true, rep: true }),
-      mayCloseEveryPlaceHere: async (_org: unknown, role: Parameters<typeof mayCloseEveryPlace>[0], venues: number, seasonId: unknown) =>
-        mayCloseEveryPlace(role, { noPlaces: venues === 0, fromSeason: seasonId === SEASON }),
+      mayCloseEveryPlaceHere: async (_org: unknown, member: Parameters<typeof mayCloseEveryPlace>[0], venues: number, seasonId: unknown) =>
+        mayCloseEveryPlace(member, { noPlaces: venues === 0, fromSeason: seasonId === SEASON }),
       closeSource: async () => ({ places: [], rep: [{ id: U(3) }] }),
       seasonPlacesOn: async () => [],
       showingClosureFacts: async () => showing.map(closure => ({ closure, calledOff: [], markEvents: [] })),
       sendAfterPress: async (p: unknown) => { calls.sends.push(p); return { league: { verb: 'postponed', games: 0, teams: 0, divisions: [], unsent: false }, rep: { games: 1, held: 0, teams: [{ teamId: 'ospreys-id', name: 'U13 Ospreys', reach: 'head', sent: true }] } }; },
-      reopenPreview: async (_org: unknown, role: string, ids: string[]) => {
-        calls.preview.push({ role, ids });
+      reopenPreview: async (_org: unknown, member: { role: string }, ids: string[]) => {
+        calls.preview.push({ role: member.role, ids });
         return { marksOff: 1, coaches: 1, team: null, kept: 0, keptWhile: [], stillWaiting: 4, seasonIds: ['s1'] };
       },
       reopenClosures: async (p: { ids: string[] }) => {
@@ -154,7 +156,7 @@ describe('K1 · who', () => {
     const h = harness({ role: 'league_admin' });
     assert.equal((await h.preview(`${U(9)},${U(10)}`)).status, 200);
     assert.deepEqual(h.calls.preview, [{ role: 'league_admin', ids: [U(9), U(10)] }]);
-    assert.match(read('lib/place-closure-window-server.ts'), /if \(teams\.length === 1 && seesEveryProgram\(role\)\)/);
+    assert.match(read('lib/place-closure-window-server.ts'), /if \(teams\.length === 1 && seesEveryProgram\(member\)\)/);
   });
 });
 
@@ -253,9 +255,9 @@ describe('the guards', () => {
   });
   it('T1 · every place at once is asked of the server on the window\'s read AND the press (the press checks no role)', () => {
     const ROUTE = read('app/api/admin/org/place-closures/route.ts');
-    assert.match(ROUTE, /const canAll = await mayCloseEveryPlaceHere\(ctx\.org, ctx\.role, read\.venues\.length, q\.get\('from'\)\);\n {2}const frame = \{ \.\.\.read, canAll \};/);
+    assert.match(ROUTE, /const canAll = await mayCloseEveryPlaceHere\(ctx\.org, member, read\.venues\.length, q\.get\('from'\)\);\n {2}const frame = \{ \.\.\.read, canAll \};/);
     assert.match(ROUTE, /if \(places\[0\]\.venueId === null && !canAll\) return forbidden\(\);/);
-    assert.match(ROUTE, /if \(!\(await mayCloseEveryPlaceHere\(ctx\.org, ctx\.role, venues, body\.seasonId\)\)\) return forbidden\(\);/);
+    assert.match(ROUTE, /if \(!\(await mayCloseEveryPlaceHere\(ctx\.org, member, venues, body\.seasonId\)\)\) return forbidden\(\);/);
     const SERVER = read('lib/place-closure-window-server.ts');
     assert.match(SERVER, /if \(venues > 0 \|\| typeof seasonId !== 'string' \|\| !isUuid\(seasonId\)\) return false;/);
     assert.match(SERVER, /getLeagueSeasonById\(seasonId, org\.id\)/, 'the club\'s own season');

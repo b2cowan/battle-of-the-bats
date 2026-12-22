@@ -23,6 +23,7 @@ import { useOrg } from '@/lib/org-context';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { isTournamentTier } from '@/lib/billing-urls';
 import { canOpenClubSchedules } from '@/lib/club-schedule-gate';
+import { holdsFieldsByGrant } from '@/lib/club-switches';
 import { canOpenCalendar, clubPlaceAt, type ClubPlaceAt, type PlaceTab } from '@/lib/admin-kit-nav';
 import { useHouseLeagueAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
 import { useEventsSignups, usePermitsSetup, useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
@@ -49,7 +50,7 @@ export type AdminBarPlace = Omit<ClubPlaceAt, 'tabs'> & {
 export function useClubPlaceAt(at?: string): ClubPlaceAt | null {
   const here = usePathname();
   const pathname = at ?? here;
-  const { currentOrg, userRole, canOpen, clubHasPayouts, limitedToTeamGroups } = useOrg();
+  const { currentOrg, userRole, userCapabilities, canOpen, clubHasPayouts, limitedToTeamGroups } = useOrg();
   const seasonAccess = useHouseLeagueAccess(null);
   const { tabs: orgTabs, isTeamWorkspace } = useOrgTabs();
   const permitsLink = usePermitsLink();
@@ -94,12 +95,15 @@ export function useClubPlaceAt(at?: string): ClubPlaceAt | null {
     permitsSetup,
     // Phase 3 (round 5): each named screen's OWN refusal rule, so the header never names a screen over its refusal (Q5).
     // Calendar: the API's `calendarPrograms` (a program the reader opens) on a club-side plan.
-    opensCalendar: canOpenCalendar({ canUse: canOpen, tournamentTier: isTournamentTier(currentOrg.planId) }),
-    opensSchedules: canOpenClubSchedules({ planId: currentOrg.planId, role: userRole }),
+    opensCalendar: canOpenCalendar({
+      canUse: canOpen, tournamentTier: isTournamentTier(currentOrg.planId),
+      fieldsHolder: holdsFieldsByGrant({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups }), // ⚖ Club seats Stage 3, ruling 13
+    }),
+    opensSchedules: canOpenClubSchedules({ planId: currentOrg.planId, role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups }),
     opensPublicSite: canOpen('module_public_site'),
     opensSitePhotos,
     // Stage 8: the trophy route's own door (owner or club admin, and the site on the plan).
-    opensTrophyCase: mayKeepTrophyCase({ role: userRole, opensSite: canOpen('module_public_site') }),
+    opensTrophyCase: mayKeepTrophyCase({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups, opensSite: canOpen('module_public_site') }),
     opensBilling: userRole === 'owner',
     tournamentSettingsTabs,
   });

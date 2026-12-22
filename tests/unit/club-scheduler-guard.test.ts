@@ -59,10 +59,11 @@ describe('the scheduler rides League Plus and both Club bands, checked on the se
     assert.match(gate, /getAuthContextWithRole\(\{ orgSlug, requireOrgSlug: true \}\)/);
     // The one rule (lib/club-schedule-gate.ts, part B's /simplify) — each half refused in its own words.
     assert.match(gate, /if \(!clubSchedulerOn\(ctx\.org\.planId\)\) return/);
-    assert.match(gate, /if \(!isScheduleBuilder\(ctx\.role\)\) return/);
+    assert.match(gate, /if \(!isScheduleBuilder\(ctx\)\) return/);
     const rule = readCode('lib/club-schedule-gate.ts');
     assert.match(rule, /hasPlanFeature\(planId, 'club_scheduler'\)/);
-    assert.match(rule, /role === 'owner' \|\| role === 'admin'/);
+    // Club seats Stage 3, ruling 13: owner and admin by role, and the Fields and permits holder — one rule, `looksAfterFields`.
+    assert.match(rule, /looksAfterFields\(\{ role: m\.role, capabilities: m\.capabilities \?\? null, limited: m\.limited \}\)/);
     assert.match(gate, /hasModuleEntitlement\(ctx\.org, 'module_rep_teams'\)/);
     // ⚖ Changed 2026-10-27 (Stage 11b, 9d2·15): house league is a holder of the club's time, so a club with house league
     // has something to schedule — League Plus included. Still the owner or an admin only (the line above `isScheduleBuilder`).

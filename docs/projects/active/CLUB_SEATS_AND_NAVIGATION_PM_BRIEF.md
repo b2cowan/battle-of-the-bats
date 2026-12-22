@@ -33,6 +33,15 @@ announcements); an Admin may set access for people below them, never for another
 another owner exists; one naming pass, then one stage of renames; the stages run in the order drawn. All fourteen
 feature gaps go into the plan.
 
+**Stage 3, ruled at its drawing (2026-12-21, all 13 asks as recommended):** whoever manages members may still make
+someone an Admin (the owner's 19 December ruling stands over the "never another Admin" line above), and the safeguard is
+real now: an emailed code for anyone without two-step, on making an Admin, making a co-owner and stepping down. A head
+of a level sees their own coaches and their paperwork dates; opening the files themselves is a switch the club turns on
+person by person, and nobody below an Admin deletes a file or a person. The website volunteer can email every family
+and manage news and photos, and is told that includes families' photo answers. A president who steps down is warned who
+the plan bills, the billing email moves to the remaining owner, and every other owner is told. A board member who only
+reads the books is not part of this stage.
+
 **The stages, in the ruled order:**
 1. The sidebar, and venues beside permits.
 2. Settings in the place they govern.

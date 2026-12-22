@@ -50,7 +50,7 @@ export const GET = withObservability(async (req: Request) => {
     if (!read) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     // 8C-2 (T10): a club post's trophies, and "Add to the trophy case", only for a seat that keeps the trophy case (the trophy
     // rule, mayKeepTrophyCase). The News and Photos holder alone sees neither (owner 2026-12-08).
-    const keepsTrophies = read.kind === 'club' && mayKeepTrophyCase({ role: ctx.role, opensSite: mayOpenSiteEditor(ctx) });
+    const keepsTrophies = read.kind === 'club' && mayKeepTrophyCase({ role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds, opensSite: mayOpenSiteEditor(ctx) });
     const { pictureRead, ...shown } = read;
     const [trophies, picture] = await Promise.all([
       keepsTrophies ? linkedTrophies(ctx.org.id, read.id) : null,

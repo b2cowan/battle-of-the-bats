@@ -90,7 +90,7 @@ describe('the level resolves to exactly its live teams (legal condition 2)', () 
   it('the server reads the levels’ LIVE teams of THIS club only (never archived, never ungrouped), a lead only their own', () => {
     const code = readCode('lib/families-email.ts');
     assert.match(code, /from\('rep_teams'\)\.select\('id, group_id'\)\.eq\('org_id', orgId\)\.eq\('is_archived', false\)\.not\('group_id', 'is', null\)/);
-    assert.match(code, /if \(isLevelLead\(seat\)\) teamsRead = teamsRead\.in\('group_id', \[\.\.\.seat\.levels\.own\]\);/);
+    assert.match(code, /if \(isLevelLead\(seat\) && !seat\.levels\.every\) teamsRead = teamsRead\.in\('group_id', \[\.\.\.seat\.levels\.own\]\);/);
     // The club's levels through the one reader (lib/db.ts), and the one "levels this seat may pick" rule.
     assert.match(code, /getRepTeamGroups\(orgId\)/);
     assert.match(code, /return offeredLevels\(seat, levels, l => l\.teamIds\.length > 0\);/);
@@ -161,7 +161,7 @@ describe('who may email a level (one rule, the seat)', () => {
     assert.equal(familyDoor(browser), 'level');
     assert.equal(seatMayEmailLevel(browser.seat, SELECT), false, 'a browser seat built without ids decides no level');
     // Both server builds read the limit from THIS request's context, never from the page: the place's one builder…
-    assert.match(readCode('lib/club-communications-place.ts'), /runsLevel: runsSomeLevel\(member\), ledLevelIds: member\.repGroupIds \?\? \[\]/);
+    assert.match(readCode('lib/club-communications-place.ts'), /runsLevel: runsSomeLevel\(member\), runsEvery: runsEveryLevel\(member\), ledLevelIds: member\.repGroupIds \?\? \[\]/);
     assert.match(readCode('lib/club-communications-auth.ts'), /const placeFactsFor = \(ctx: AuthContextWithRole\): PlaceFacts => memberPlaceFacts\(ctx, ctx\.org\);/);
     assert.match(readCode('app/[orgSlug]/admin/club-emails/layout.tsx'), /const facts = memberPlaceFacts\(ctx, ctx\.org\);/);
     // …and the coach sender's own (it may not import the family path, legal T4).
@@ -173,14 +173,14 @@ describe('the family route holds a lead to their level, as the club (legal condi
   const route = readCode('app/api/admin/families/email/route.ts');
   const send = readCode('lib/families-email.ts');
   it('a lead is refused every other family scope at the preview and the send', () => {
-    assert.match(route, /if \(lead && scope\.kind !== 'level'\) return notOffered\(\);/);
-    assert.match(send, /if \(lead && asked\.kind !== 'level'\) return refuse\(403, CW\.notOffered, 'not_offered'\);/);
+    assert.match(route, /if \(!familyKindAllowed\(facts\.seat, kinds, scope\.kind\)\) return notOffered\(\);/);
+    assert.match(send, /if \(opts\.seat && !familyKindAllowed\(opts\.seat, opts\.kinds, asked\.kind\)\) return refuse\(403, CW\.notOffered, 'not_offered'\);/);
     // The lead is the seat's own fact, never a second flag a caller could set apart from it.
     assert.match(route, /const lead = isLevelLead\(facts\.seat\);/);
     assert.equal((send.match(/const lead = !!opts\.seat && isLevelLead\(opts\.seat\);/g) ?? []).length, 2, 'the preview and the send');
   });
   it('the level is resolved from the levels offered to THIS seat, at the preview and the send', () => {
-    assert.match(route, /familyEmailPreview\(ctx, scope, \{ holdsBook: facts\.holdsBook, seat: facts\.seat \}\)/);
+    assert.match(route, /familyEmailPreview\(ctx, scope, \{ holdsBook: facts\.holdsBook, seat: facts\.seat, kinds \}\)/);
     assert.match(send, /opts\.seat \? offeredEmailLevels\(ctx\.org\.id, opts\.seat\) : \[\],\s*\]\);\s*const resolved = resolveLevel\(asked, levels\);/);
     assert.match(send, /const resolved = resolveLevel\(asked, asked\.kind === 'level' && opts\.seat \? await offeredEmailLevels\(ctx\.org\.id, opts\.seat\) : \[\]\);/);
   });
@@ -188,7 +188,7 @@ describe('the family route holds a lead to their level, as the club (legal condi
     assert.match(send, /if \(audience\.families\.length !== expected\) \{\s*return refuse\(409, W\.changed\(audience\.families\.length\), 'changed'/);
   });
   it('a lead’s email replies to the club, and is refused when the club has no public contact', () => {
-    assert.match(send, /lead \? await familyReplyChoice\(ctx, \{ \.\.\.body, replyTo: 'club' \}\)/);
+    assert.match(send, /asLead \? await familyReplyChoice\(ctx, \{ \.\.\.body, replyTo: 'club' \}\)/);
     assert.match(send, /refuse\(409, W\.leadNoClubContact, 'no_club_contact'\)/);
   });
   it('it goes through the one family sender and spends the club’s one allowance (no season: the club’s bucket)', () => {
@@ -202,19 +202,19 @@ describe('the family route holds a lead to their level, as the club (legal condi
     assert.match(route, /\.\.\.\(result\.level \? \{ levelId: result\.level\.id, level: result\.level\.name, lead: isLevelLead\(facts\.seat\) \} : \{\}\)/);
   });
   it('a lead is never told which families it missed, at the send or the resend', () => {
-    assert.match(send, /\.\.\.\(lead \? \{ missedNamed: null \} : \{\}\)/);
-    assert.match(send, /missedNamed: stillMissed\.length && !opts\.lead \?/);
+    assert.match(send, /\.\.\.\(lead \|\| site \? \{ missedNamed: null \} : \{\}\)/);
+    assert.match(send, /missedNamed: stillMissed\.length && !opts\.lead && !opts\.everyOnly \?/);
   });
   it('a lead finishes only their own level email, through the SAME query their list reads', () => {
-    assert.match(send, /const leadOnly = \(q: any\) => \(opts\.lead \? levelSendsOnly\(q\.eq\('sent_by', ctx\.user\.id\), opts\.lead\.teamIds\) : q\);/);
+    assert.match(send, /opts\.lead \? levelSendsOnly\(q\.eq\('sent_by', ctx\.user\.id\), opts\.lead\.teamIds\) : q\);/);
     assert.match(send, /pre = leadOnly\(pre\);/);
     assert.match(send, /q = leadOnly\(q\);/);
-    assert.match(route, /const lead = await levelLogReaderFor\(ctx\.org\.id, facts\.seat, ctx\.user\.id\);/);
+    assert.match(route, /const lead = everyOnly \? null : await levelLogReaderFor\(ctx\.org\.id, facts\.seat, ctx\.user\.id\);/);
   });
   it('the preview is counts only for a lead: no other choice, no family named, no club-wide Last sent', () => {
-    assert.match(send, /audienceChoices\(world\.people, world\.suppressed, senderEmail, levels, \{ levelsOnly: lead \}\)/);
-    assert.match(send, /optedOutNamed: lead \? null :/);
-    assert.match(send, /lead \? null : lastFamilyEmail\(ctx\.org\.id\)/);
+    assert.match(send, /audienceChoices\(world\.people, world\.suppressed, senderEmail, levels, \{ levelsOnly: lead && !site, everyOnly: site \}\)/);
+    assert.match(send, /optedOutNamed: counts \? null :/);
+    assert.match(send, /counts \? null : lastFamilyEmail\(ctx\.org\.id\)/);
     const people: AudiencePerson[] = [{ personId: 'p1', email: 'a@x.test', lists: [], roster: [{ teamId: T1, teamName: 'U13', current: true }], league: [], coGuardians: [] }];
     const only = audienceChoices(people, new Set(), null, LEVELS, { levelsOnly: true });
     assert.deepEqual({ every: only.every, teams: only.teams, seasons: only.seasons, lists: only.lists }, { every: 0, teams: [], seasons: [], lists: [] });
@@ -293,7 +293,7 @@ describe('what a lead’s list holds (call 2): their levels’ sends, by anyone,
   it('no one-family message, no season list, and no family name in a record', () => {
     assert.match(log, /const readsMessages = reader\.scope === 'league' \|\| \(reader\.scope === 'all' && reader\.oneFamily\);/);
     assert.match(log, /before \|\| reader\.scope === 'level'/);
-    assert.match(log, /if \(reader\.scope === 'level'\) return false;/);
+    assert.match(log, /if \(reader\.scope === 'level' \|\| reader\.scope === 'website'\) return false;/);
   });
   it('the lead’s teams are read on the server for this request, from their own limit, by the gate', () => {
     assert.match(readCode('lib/club-communications-auth.ts'), /reader\?\.scope === 'level' \? await levelLogReaderFor\(ctx\.org\.id, seat, ctx\.user\.id\) : reader/);

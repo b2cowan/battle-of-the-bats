@@ -152,7 +152,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   const router = useRouter();
   const isPhone = useIsPhone();
   const [arrivedFromUpgrade] = useState(() => isInPlaceReturn(params));
-  const { currentOrg, userRole, userCapabilities, canOpen, loading } = useOrg();
+  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups, canOpen, loading } = useOrg();
   usePageTitle('Overview');
   const { base, programs, alsoOnPlan, quietTournaments, permitsLink, schedulesLink, overviewGroups, placeCount } = useAdminKitNav();
   const briefRead = useClubBrief();
@@ -207,7 +207,8 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   // Close a place (Club Website Stage 2): the closures showing now, for the people who close and reopen (K1), on the places
   // gate (K14). The Overview's card while one shows; its button sits at the right end of the page's FIRST heading (owner
   // 2026-11-26) and opens the window here: The club today for the people who get that band, else This morning.
-  const closesPlaces = !!currentOrg && hasOrgVenueLibrary(currentOrg.planId) && canClosePlace(userRole);
+  const closesPlaces = !!currentOrg && hasOrgVenueLibrary(currentOrg.planId)
+    && canClosePlace({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups }); // ⚖ Club seats Stage 3, ruling 13: the Fields and permits holder too
   const [closures, setClosures] = useState<StaffClosure[]>([]);
   const [closing, setClosing] = useState(false);
   /** Bumped by a press: the closures and the band's week read again (the games it called off leave the count); the

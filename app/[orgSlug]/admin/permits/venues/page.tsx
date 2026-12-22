@@ -69,7 +69,7 @@ import LoadingState from '@/components/shared/LoadingState';
 interface LibraryRead { venues: LibraryVenue[]; usage: Record<string, VenueUsage>; permitCounts?: VenuePermitCounts | null; canSave: boolean }
 
 export default function VenueLibraryPage() {
-  const { currentOrg, loading: orgLoading, userRole } = useOrg();
+  const { currentOrg, loading: orgLoading, userRole, userCapabilities, limitedToTeamGroups } = useOrg();
   // dot-join-ok: the browser tab names the tab, then its place (a title, not a list of facts)
   usePageTitle(`${VENUES_TAB_LABEL} · ${PERMITS_PLACE_TITLE}`);
   const isPhone = useIsPhone();
@@ -90,13 +90,14 @@ export default function VenueLibraryPage() {
   const [showArchived, setShowArchived] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   // Close a place (Club Website Stage 2): the closures showing now, and the two windows.
-  const canClose = canClosePlace(userRole);
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the same rule the routes ask, the Fields and permits holder included.
+  const canClose = canClosePlace({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups });
   // S4: the closures showing, the box's rows (counted by the server) and the places whose facilities are all diamonds.
   const [shut, setShut] = useState<{ closures: StaffClosure[]; rows: ClosureRow[]; diamondParks: Set<string> }>(
     () => ({ closures: [], rows: [], diamondParks: new Set() }));
-  const [closing, setClosing] = useState<{ venueId: string | null } | null>(null);
   // Loose ends Session B: a re-read that fails keeps the list the person already saw and says so, never an empty box.
   const [closuresFailed, setClosuresFailed] = useState(false);
+  const [closing, setClosing] = useState<{ venueId: string | null } | null>(null);
   // The rows being reopened, and the box as it stood then: the reload after a Reopen drops them, and the window still
   // shows the result.
   const [reopening, setReopening] = useState<{ picked: ClosureRow[]; shut: typeof shut } | null>(null);
@@ -113,9 +114,9 @@ export default function VenueLibraryPage() {
     // org-slug-ok: `q` is built from the org context's slug above
     const r = await fetch(`/api/admin/org/place-closures?${q}`, { cache: 'no-store' }).catch(() => null);
     const d = (r?.ok ? await r.json().catch(() => null) : null) as { closures?: StaffClosure[]; rows?: ClosureRow[]; frame?: CloseFrame } | null;
-    setShut({
     if (!d) { setClosuresFailed(true); return; }
     setClosuresFailed(false);
+    setShut({
       closures: d.closures ?? [], rows: d.rows ?? [],
       diamondParks: new Set((d.frame?.venues ?? []).filter(v => v.allDiamonds).map(v => v.id)),
     });
@@ -271,7 +272,6 @@ export default function VenueLibraryPage() {
         <p className={kit.toolbarLede}>{W.lede}</p>
       </CoachListToolbar>
 
-      {shut.rows.length > 0 && (
       {closuresFailed && (
         <div className={`${ck.notice} ${ck.noticeWarn}`} role="status">
           <AlertTriangle size={16} aria-hidden />
@@ -279,6 +279,7 @@ export default function VenueLibraryPage() {
           <button type="button" className="btn btn-outline" onClick={() => void loadClosures()}>{CW.closedReadRetry}</button>
         </div>
       )}
+      {shut.rows.length > 0 && (
         <ClosedPlacesBox rows={shut.rows} today={today} ticked={ticked} onTick={tick}
           onReopen={picked => setReopening({ picked, shut })} />
       )}

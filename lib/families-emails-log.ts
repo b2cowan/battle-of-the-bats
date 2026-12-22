@@ -153,8 +153,11 @@ async function seasonNames(orgId: string, ids: readonly string[]): Promise<Map<s
  *   · league — a league seat: a season's emails (from either door) and "Every family"; a one-family message only when it
  *              was sent from a season. Never a rep team's, a Families list's, or a message to one family sent from Families.
  */
-export type FamilyLogReader = { scope: 'all'; oneFamily: boolean } | { scope: 'league' } | LevelLogReader;
+export type FamilyLogReader = { scope: 'all'; oneFamily: boolean } | { scope: 'league' } | { scope: 'website' } | LevelLogReader;
 /**
+ *   · website — a Website and announcements holder (Club seats Stage 3, ruling 4, owner 2026-12-21): the club's "Every family" emails
+ *             (not a season's), by anyone, as date, sender, subject and counts: never a family named, never a one-family message,
+ *             never a coach or board email (the colleague log is a different reader).
  *   · level — a LEVEL LEAD (Team Structure Stage 2b, call 2): the club's emails to rep teams ALL of which are in a level they
  *             run (`teamIds`: every team of those levels as this request read them, archived ones too, so a send's history
  *             stays theirs after a team is archived). By anyone, as date, sender, subject and counts: never a family named,
@@ -168,7 +171,10 @@ const EVERY_READER: FamilyLogReader = { scope: 'all', oneFamily: true };
  *  reads live teams only), as this request reads their limit. Null for anyone who is not a lead. */
 export async function levelLogReaderFor(orgId: string, seat: Pick<Seat, 'levels'>, viewerId: string): Promise<LevelLogReader | null> {
   if (!isLevelLead(seat)) return null;
-  const { data, error } = await supabaseAdmin.from('rep_teams').select('id').eq('org_id', orgId).in('group_id', [...seat.levels.own]);
+  // A member who runs EVERY level (Club seats Stage 3, ruling 11) reads the teams of every level: any team with a level.
+  let read = supabaseAdmin.from('rep_teams').select('id').eq('org_id', orgId);
+  read = seat.levels.every ? read.not('group_id', 'is', null) : read.in('group_id', [...seat.levels.own]);
+  const { data, error } = await read;
   if (error) throw error;
   return { scope: 'level', teamIds: (data ?? []).map(t => t.id as string), viewerId };
 }
@@ -185,12 +191,13 @@ export function familySendReadable(reader: FamilyLogReader, row: { season_id: st
     const ids = row.team_ids ?? [];
     return row.audience_kind === 'teams' && !row.season_id && ids.length > 0 && ids.every(id => reader.teamIds.includes(id));
   }
+  if (reader.scope === 'website') return row.audience_kind === 'every' && !row.season_id;
   return reader.scope === 'all' || !!row.season_id || row.audience_kind === 'every';
 }
 /** A league seat reading a club-wide family email sees its message and counts and NO names (ask 4): the record can't tell
  *  which of its named families are house-league ones. A level lead never sees a family named (ask l). */
 export function familyNamesShown(reader: FamilyLogReader, row: { season_id: string | null }): boolean {
-  if (reader.scope === 'level') return false;
+  if (reader.scope === 'level' || reader.scope === 'website') return false;
   return reader.scope === 'all' || !!row.season_id;
 }
 
@@ -200,6 +207,7 @@ export async function readEmailLog(orgId: string, before: string | null, filter:
   // The reader's own rows (legal §2c), on top of the filter. A level lead: a club-wide rep-team send whose teams are all in
   // their levels (`familySendReadable`'s level rule, as a query; an empty set of teams reads nothing).
   const sendsFor = (q: any) => (reader.scope === 'league' ? q.or('season_id.not.is.null,audience_kind.eq.every')
+    : reader.scope === 'website' ? q.eq('audience_kind', 'every').is('season_id', null)
     : reader.scope === 'level' ? levelSendsOnly(q, reader.teamIds) : q);
   const messagesFor = (q: any) => (reader.scope === 'league' ? q.not('season_id', 'is', null) : q);
   const readsMessages = reader.scope === 'league' || (reader.scope === 'all' && reader.oneFamily);
@@ -212,7 +220,7 @@ export async function readEmailLog(orgId: string, before: string | null, filter:
     : (table === 'family_email_sends' ? sendsFor : messagesFor)(narrow(supabaseAdmin.from(table).select('id', { count: 'exact', head: true }).eq('org_id', orgId)));
   // The filter's seasons: every season the club has emailed (first page only; one column, bounded).
   // A level lead's rows have no season, and the club's seasons are not theirs to list.
-  const withSeason = (table: 'family_email_sends' | 'family_messages') => before || reader.scope === 'level'
+  const withSeason = (table: 'family_email_sends' | 'family_messages') => before || reader.scope === 'level' || reader.scope === 'website'
     ? Promise.resolve({ data: [] as { season_id: string }[], error: null })
     : supabaseAdmin.from(table).select('season_id').eq('org_id', orgId).not('season_id', 'is', null).limit(2000);
   const [clubRows, familyRows, clubTotal, familyTotal, sendSeasons, messageSeasons] = await Promise.all([

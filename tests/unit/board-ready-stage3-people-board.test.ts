@@ -24,8 +24,10 @@ describe('the tabs', () => {
 });
 
 describe('call 3, overtaken (owner ruling 2026-12-19, "everything in Manage"): whoever limits a member turns off what a limited member can\u2019t hold', () => {
-  it('People and its saved files are among the programs a limited member never holds', () => {
-    for (const c of ['module_people', 'people_files']) assert.ok(LIMIT_BARRED_CAPS.includes(c as never), `${c} must be barred for a limited member`);
+  // ⚖ Club seats Stage 3, ruling 2 (owner 2026-12-21) overtook Board Ready Stage 3's ruling 2: a limited member MAY hold People and
+  // its saved files, scoped on the server to their levels' coaches (lib/club-people-scope.ts).
+  it('People and its saved files are no longer among the programs a limited member never holds', () => {
+    for (const c of ['module_people', 'people_files']) assert.ok(!LIMIT_BARRED_CAPS.includes(c as never), `${c} must be open to a limited member`);
   });
   it('the route no longer keeps access changes for the owner, and has no admin-only turn-off door', () => {
     const src = read('app/api/admin/members/[memberId]/route.ts');
@@ -34,7 +36,7 @@ describe('call 3, overtaken (owner ruling 2026-12-19, "everything in Manage"): w
   it('the dialog reads the barred programs Off for whoever limits the member, and sends them with the limit', () => {
     const src = read('components/admin/kit/club/ManageMemberDialog.tsx');
     assert.doesNotMatch(src, /limitTurnOffCaps|ADMIN_LIMIT_TURN_OFF_CAPS/);
-    assert.match(src, /if \(!draftLimited \|\| !canChangeAccess\) return caps;/);
+    assert.match(src, /if \(!canChangeAccess\) return caps;[\s\S]*?if \(draftLimited\) \{\s*for \(const m of LIMIT_BARRED_CAPS\)/);
   });
 });
 
@@ -47,7 +49,7 @@ describe('the Documents tab (ruling 8)', () => {
     assert.ok(board.indexOf("'/documents/export'") < board.indexOf('make();'), 'the log call comes first');
     assert.match(board, /if \(!r\.ok\) \{[^\n]*return; \}\s*\n\s*make\(\)/);
     const srv = read('lib/club-people-documents-server.ts');
-    assert.match(srv, /writeOrgAuditFirst\(actor\.orgId, actor\.userId, null, 'people_exported', \{ rows \}\)/);
+    assert.match(srv, /writeOrgAuditFirst\(actor\.orgId, actor\.userId, null, 'people_exported', scope \? /);
   });
   it('the list carries names, document names, status and dates: never a file, a file name or an address', () => {
     const srv = read('lib/club-people-documents-server.ts');
@@ -58,7 +60,7 @@ describe('the Documents tab (ruling 8)', () => {
     assert.ok(!/email|address|file/i.test(cols));
   });
   it('a person not helping now has no row (nothing is Missing for them)', () => {
-    assert.match(read('lib/club-people-documents-server.ts'), /people\.filter\(p => p\.live\)/);
+    assert.match(read('lib/club-people-documents-server.ts'), /people\.filter\(p => p\.live && inPeopleScope\(scope, p\.id\)\)/);
   });
   it('the up-to-date band folds, and the words say what Due soon means', () => {
     assert.equal(W.board.dueNote(60), 'Due soon means it expires within 60 days.');

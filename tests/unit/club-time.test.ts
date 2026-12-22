@@ -274,7 +274,9 @@ describe('the switch, on and off', () => {
   });
   it('the setting: the owner and admins, a conditional write, one audit line per change', () => {
     const route = readCode('app/api/admin/org-settings/club-time/route.ts');
-    assert.match(route, /if \(!isScheduleBuilder\(ctx\.role\)\) return NextResponse\.json\(\{ error: 'Only the owner or an admin changes this\.' \}, \{ status: 403 \}\);/);
+    // Club seats Stage 3, ruling 13: a CLUB SETTING, so the Fields and permits holder (a schedule builder) is not let in.
+    assert.match(route, /if \(ctx\.role !== 'owner' && ctx\.role !== 'admin'\) return NextResponse\.json\(\{ error: 'Only the owner or an admin changes this\.' \}, \{ status: 403 \}\);/);
+    assert.doesNotMatch(route, /isScheduleBuilder/);
     assert.match(route, /\.eq\('is_club_time_open', !on\)/);
     assert.match(route, /if \(written\?\.length\) await writeOrgAudit\(/);
     // Shown only once the club has a permit: Permits & venues › Setup (Club seats Stage 2C, ruling 9), owner and admins.
@@ -293,7 +295,7 @@ describe('the switch, on and off', () => {
   it('the pointer: spent only on the owner or an admin, the switch on, said once per club ever', () => {
     const body = functionBody(readCode('lib/club-time-server.ts'), 'firstPermitPointer');
     // Owner 2026-12-07: someone who cannot change the switch never spends it (it waits for the next owner's or admin's add).
-    assert.match(body, /if \(!isScheduleBuilder\(role\)\) return false;/);
+    assert.match(body, /if \(role !== 'owner' && role !== 'admin'\) return false;/);
     assert.match(body, /told\.data\?\.length/);
     assert.match(body, /if \(!\(await clubTimeOpen\(orgId\)\)\) return false;/);
     assert.match(body, /writeOrgAuditFirst\(orgId, userId, permitId, POINTER_ACTION, \{\}\)/);

@@ -29,6 +29,7 @@ import { opensSponsorships } from '@/lib/club-sponsorships-place';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import { useOrg } from '@/lib/org-context';
 import { hasCapability } from '@/lib/roles';
+import { mayWriteSite } from '@/lib/public-site-rules';
 import { isClubPlan, hasModuleEntitlement } from '@/lib/module-entitlements';
 import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { markTabs, useClubPlaceAt, useHandNamedPlace } from '@/components/admin/AdminBarPlace';
@@ -139,7 +140,9 @@ export default function PublicSitePage() {
   const { currentOrg, user, userRole, userCapabilities, limitedToTeamGroups, loading, refresh } = useOrg();
   const orgSlug = currentOrg?.slug ?? '';
   const query = orgSlug ? `?orgSlug=${encodeURIComponent(orgSlug)}` : '';
-  const canWrite = userRole === 'owner' || userRole === 'admin';
+  // ⚖ Club seats Stage 3, ruling 4 (owner 2026-12-21): the owner, an admin or a Website and announcements holder; the same rule as the
+  // routes (`publicSiteEditor`). The owner-only panels below (`isOwner`) are unchanged.
+  const canWrite = mayWriteSite({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups });
   const thisYear = new Date().getFullYear();
   const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
 

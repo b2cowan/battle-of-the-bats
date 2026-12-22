@@ -15,7 +15,7 @@ import { isAllDiamonds, markPlaceOfAll, markSpent, type ClosedPlace, type Closur
 import { placeClosureSource, reopenPlaceClosure } from './place-closures-server';
 import { isUuid } from './utils';
 import {
-  closedParks, mayCloseEveryPlace, seesEveryProgram,
+  closedParks, mayCloseEveryPlace, seesEveryProgram, type ClosureMember,
   type ClosureFacts, type CloseEvent, type CloseFrame, type CloseHeldGame, type CloseSource, type RepReach, type ReopenPreview, type StaffClosure,
 } from './place-closure-window';
 import { sendClosureCoachEmails, type CoachMailTeam } from './place-closure-mail';
@@ -44,7 +44,7 @@ type Org = EntitlementOrg & { id: string; name: string; planId: string | null; s
 type MailOrg = Parameters<typeof sendRainout>[0]['org'];
 
 /** The window's frame: the club's (active) places, its day, and what this person may do. */
-export async function closeFrame(org: Org, role: OrgRole): Promise<CloseFrame> {
+export async function closeFrame(org: Org, member: ClosureMember): Promise<CloseFrame> {
   const lib = await getClubVenueLibrary({ id: org.id, planId: org.planId } as Parameters<typeof getClubVenueLibrary>[0]);
   return {
     today: tournamentToday(),
@@ -52,7 +52,7 @@ export async function closeFrame(org: Org, role: OrgRole): Promise<CloseFrame> {
       id: v.id, name: v.name, facilities: v.facilities.map(f => ({ id: f.id, name: f.name })),
       allDiamonds: isAllDiamonds(v.facilities.map(f => f.kind)),
     })),
-    canAll: seesEveryProgram(role),
+    canAll: seesEveryProgram(member),
     rep: hasModuleEntitlement(org, 'module_rep_teams'),
   };
 }
@@ -63,11 +63,11 @@ export async function closeFrame(org: Org, role: OrgRole): Promise<CloseFrame> {
  * schedule's button, which a finished season doesn't show; owner 2026-11-27).
  * The press itself checks no role, so this is the one gate (the window read and the press both ask it).
  */
-export async function mayCloseEveryPlaceHere(org: Org, role: OrgRole, venues: number, seasonId: unknown): Promise<boolean> {
-  if (seesEveryProgram(role)) return true;
+export async function mayCloseEveryPlaceHere(org: Org, member: ClosureMember, venues: number, seasonId: unknown): Promise<boolean> {
+  if (seesEveryProgram(member)) return true;
   if (venues > 0 || typeof seasonId !== 'string' || !isUuid(seasonId)) return false;
   const season = await getLeagueSeasonById(seasonId, org.id);
-  return mayCloseEveryPlace(role, { noPlaces: true, fromSeason: !!season && !isFinishedLeagueSeason(season) });
+  return mayCloseEveryPlace(member, { noPlaces: true, fromSeason: !!season && !isFinishedLeagueSeason(season) });
 }
 
 /**
@@ -119,7 +119,7 @@ async function repReachOf(orgId: string, teamIds: readonly string[]): Promise<Re
  * The window's read (2A's matching, the names the rows say, and the counts' inputs). Null when a place is not the club's.
  * ⚠ A failed read THROWS.
  */
-export async function closeSource(org: Org, role: OrgRole, input: {
+export async function closeSource(org: Org, member: ClosureMember, input: {
   places: { venueId: string | null; facilityId: string | null }[]; firstDay: string; lastDay: string;
 }, opts: { events?: boolean } = {}): Promise<CloseSource | null> {
   const src = await placeClosureSource(org.id, input);
@@ -131,7 +131,7 @@ export async function closeSource(org: Org, role: OrgRole, input: {
       return [] as CloseEvent[];
     })
     : Promise.resolve([] as CloseEvent[]);
-  const everyProgram = seesEveryProgram(role);
+  const everyProgram = seesEveryProgram(member);
   const runsLeague = hasModuleEntitlement(org, 'module_house_league');
   const runsRep = hasModuleEntitlement(org, 'module_rep_teams');
   const runsTournaments = hasModuleEntitlement(org, 'module_tournaments');
@@ -582,7 +582,7 @@ export async function reopenTold(orgId: string, closureIds: readonly string[], n
  * a game two of the set's closures mark counts once, a mark held only by a sibling in the set comes off, and a house league
  * admin gets counts with no team's name (K1). Read before any stamp, so a closure outside the set holds what it holds.
  */
-export async function reopenPreview(org: Org, role: OrgRole, ids: readonly string[], now: Date = new Date()): Promise<ReopenPreview> {
+export async function reopenPreview(org: Org, member: ClosureMember, ids: readonly string[], now: Date = new Date()): Promise<ReopenPreview> {
   const set = new Set(ids);
   // A closure of the set someone already reopened (a page left open) does nothing more: its marks are not counted.
   const [{ own, onGames }, waiting] = await Promise.all([
@@ -600,7 +600,7 @@ export async function reopenPreview(org: Org, role: OrgRole, ids: readonly strin
   const teams = [...new Set(offGames.filter(m => !m.reopenToldAt).map(m => m.teamId))];
   const holders = [...new Map(own.flatMap(m => facts.holders.get(m.id) ?? []).map(h => [h.closureId, h.closure])).values()];
   let team: string | null = null;
-  if (teams.length === 1 && seesEveryProgram(role)) {
+  if (teams.length === 1 && seesEveryProgram(member)) {
     const { data } = await supabaseAdmin.from('rep_teams').select('name').eq('id', teams[0]).maybeSingle();
     team = (data as { name: string } | null)?.name ?? null;
   }

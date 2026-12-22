@@ -10,6 +10,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { no, readPeople, type Actor, type Outcome, type PeopleRead } from './club-people-server';
 import type { AgeOrg } from './team-age-group-server';
+import { inPeopleScope, type PeopleScope } from './club-people-scope';
 import {
   cleanNeededBy, neededByChange, orderKeys, peopleNeeding, readLasts, type NeedPerson,
 } from './club-document-types';
@@ -74,9 +75,11 @@ const needPerson = (p: PeopleRead['people'][number]): NeedPerson => ({
   roles: p.roles.map(r => ({ source: r.source, seat: r.seat, roleNameId: r.roleNameId, live: r.live })),
 });
 
-export async function readDocumentTypes(org: AgeOrg): Promise<DocumentTypesRead> {
-  const [people, rows, held] = await Promise.all([readPeople(org), readTypeRows(org.id), readHeld(org.id)]);
-  const who = people.people.map(needPerson);
+export async function readDocumentTypes(org: AgeOrg, scope: PeopleScope | null = null): Promise<DocumentTypesRead> {
+  const [people, rows, heldAll] = await Promise.all([readPeople(org), readTypeRows(org.id), readHeld(org.id)]);
+  // ⚖ A level head's counts are THEIR LEVELS' coaches only (Club seats Stage 3, ruling 2, owner 2026-12-21): never the club's.
+  const held = scope ? heldAll.filter(h => inPeopleScope(scope, h.helperId)) : heldAll;
+  const who = people.people.filter(p => inPeopleScope(scope, p.id)).map(needPerson);
   const nameOf = (id: string) => people.roleNames.find(r => r.id === id)?.name ?? null;
   const onFile = new Map<string, number>();
   for (const h of held) onFile.set(h.typeId, (onFile.get(h.typeId) ?? 0) + 1);

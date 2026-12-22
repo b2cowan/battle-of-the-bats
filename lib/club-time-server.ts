@@ -25,6 +25,7 @@ import { clubTimeAnswer, refusesSave, type ClubTime, type ClubTimeAsk, type Club
 import { clubTimeRefusalWords, coachNoun } from './club-time-words';
 import type { VenueFacilities } from './permit-time';
 import { getAcceptedMember } from './api-auth';
+import { fieldsMemberOf } from './club-fields-server';
 import { isScheduleBuilder } from './club-schedule-gate';
 import { canReadVenueLibrary } from './venue-library';
 import { writeOrgAuditFirst } from './org-audit';
@@ -38,8 +39,10 @@ import type { EntitlementOrg } from './module-entitlements';
 export async function clubTimeSeat(org: EntitlementOrg & { id: string }, userId: string): Promise<{ exempt: boolean; readsPermits: boolean }> {
   const member = await getAcceptedMember(org.id, userId);
   if (!member) return { exempt: false, readsPermits: false };
-  const seat = { role: member.role as string, capabilities: (member.capabilities as Record<string, boolean> | null) ?? null };
-  return { exempt: isScheduleBuilder(seat.role), readsPermits: canReadVenueLibrary(seat, org) };
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits holder is a schedule builder, so is exempt
+  // from the club-time limit as owner and admin are. The stored row is read here, so the holder's level limit is read too.
+  const seat = await fieldsMemberOf(org.id, userId, { role: member.role as string, capabilities: (member.capabilities as Record<string, boolean> | null) ?? null });
+  return { exempt: isScheduleBuilder(seat), readsPermits: canReadVenueLibrary(seat, org) };
 }
 
 /** The longest a slot runs (the table's CHECK: within 24 hours of its start). */
@@ -78,7 +81,9 @@ const POINTER_ACTION = 'club_time_pointer_shown';
  * column is spent on a notice. Never throws: a failed read just says nothing.
  */
 export async function firstPermitPointer(orgId: string, userId: string, role: string | null | undefined, permitId: string): Promise<boolean> {
-  if (!isScheduleBuilder(role)) return false;
+  // ⚖ Club seats Stage 3, ruling 13: the switch is a club setting, so only the owner or an admin can act on the pointer (the
+  // Fields and permits holder, a schedule builder, is not told: it is spent only on someone who can change the switch).
+  if (role !== 'owner' && role !== 'admin') return false;
   try {
     const told = await supabaseAdmin.from('org_audit_log').select('id').eq('org_id', orgId).eq('action', POINTER_ACTION).limit(1);
     if (told.error || told.data?.length) return false;

@@ -189,6 +189,9 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
   }, [kind, list, choices]);
   // A level lead (Stage 2b): their level, sent as the club; no other choice, no reply switch, no family named.
   const lead = !!level || !!preview?.lead;
+  // Club seats Stage 3, ruling 4: the sender holds Website and announcements — "Every family" only, counts and no names, and
+  // they choose where replies go (the window says, before Send, that their own address goes to every family who replies).
+  const site = !!preview?.site;
   const levelName = choices?.levels.find(l => l.levelId === levelId)?.name ?? level?.name ?? '';
 
   const typed = subject.trim() !== '' || message.trim() !== '';
@@ -397,9 +400,16 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
           </label>
           {/* Who can read this afterwards (Communications ask 11; the wording /legal corrected, C7: it promises a registrar no names). */}
           <p className={ck.hint}>{CW.readers}</p>
+          {/* Who else can read an every-family email (Club seats Stage 3, ruling 4): the Website and announcements holders, as counts. */}
+          {!season && !lead && kind === 'every' && <p className={ck.hint}>{CW.readersEvery}</p>}
           {/* Where replies go, and a copy to the club's inbox (R2–R4). A message to one family keeps its own rule: nothing here. */}
           {!one && !lead && replies && (
-            <ReplyChoice idBase="email-families" replies={replies} state={reply} offerCopy />
+            <ReplyChoice idBase="email-families" replies={replies} state={reply} offerCopy meSeen={site} />
+          )}
+          {/* ⚖ Club seats Stage 3 (/legal as-built re-read 2026-12-21, the [2] SHOULD): a club with no public contact offers no
+              choice and replies go to the sender, so a Website and announcements holder is told the same thing before Send. */}
+          {!one && !lead && site && replies && !replies.club && replies.me && (
+            <p className={ck.hint}>{CW.replyMeSeen(replies.me.address)}</p>
           )}
           {ready && (season ? sPreview!.noFamily > 0 && families > 0 : preview!.noFamily > 0) && (
             <p className={ck.hint}>

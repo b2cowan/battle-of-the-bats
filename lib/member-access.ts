@@ -1,7 +1,10 @@
 import { hasCapability, ROLE_DEFAULTS, type Capability } from './roles';
 import { volunteerJobOf } from './volunteer-jobs';
 import { VOLUNTEER_OPENS } from './volunteer-words';
-import { hasModuleEntitlement, isTournamentOnlyWorkspace, planCarriesModule, type EntitlementOrg } from './module-entitlements';
+import {
+  PROGRAM_MODULES_BEYOND_TOURNAMENTS, hasModuleEntitlement, isTournamentOnlyWorkspace, planCarriesModule, type EntitlementOrg,
+} from './module-entitlements';
+import { looksAfterFields, looksAfterWebsite, switchOfferedTo } from './club-switches';
 import { opensClubPhotos } from './club-photos-access';
 import { eventsOpen } from './events-open';
 import type { OrgRole } from './types';
@@ -59,6 +62,18 @@ export function levelLimitFrom(
   if (fact.failed) return { limited: true, groupIds: [], runs: false };
   if (!isLimitedToLevels(fact.limited_to_levels, groupIds.length)) return { limited: false, groupIds: [], runs: false };
   return { limited: true, groupIds, runs: fact.runs_rep_groups === true };
+}
+
+/**
+ * ⚖ RUNS EVERY LEVEL (Club seats Stage 3, rulings 3 and 11 + the owner's 3A ruling 2026-12-21, "in access, no db change"):
+ * an UNLIMITED member who holds the `runs_every_level` access key AND Rep teams runs every level's teams. Never a coach, and
+ * never owner, admin or treasurer (the membership read answers those before asking this). A limited member's Run is the
+ * row's (`runs_rep_groups`), never this key. The membership read folds the answer into `runsRepGroups`.
+ */
+export function runsEveryLevelGrant(role: OrgRole, capabilities: Record<string, boolean> | null): boolean {
+  // Never a volunteer (`official`): Manage offers them no programs (/review 2026-12-21). An unknown role has no defaults.
+  if (role === 'coach' || role === 'official' || GROUP_UNSCOPED_ROLES.includes(role) || !Object.hasOwn(ROLE_DEFAULTS, role)) return false;
+  return hasCapability(role, capabilities, 'runs_every_level') && hasCapability(role, capabilities, 'module_rep_teams');
 }
 
 /** The member-row columns a role change INTO owner, admin or treasurer clears in the SAME update: the database refuses
@@ -119,22 +134,26 @@ export function familiesBarredFor(role: OrgRole, limited: boolean): boolean {
  * ⚖ THE PROGRAMS NEVER GIVEN TO A MEMBER LIMITED TO SOME TEAMS — one list: Families (Club Tier Stage 5a, Ask 12),
  * Sponsorships (Board Ready Stage 6), and Accounting and Members (Team Structure Stage 2a, ruling aa, 2026-12-04: the
  * club's books and bank, and every member's address, are the whole club's; a club that wants a level treasurer makes
- * them a treasurer), and People (Board Ready Stage 3, ruling 2: everyone who helps run the whole club, and their documents).
+ * them a treasurer), and the two switches of Club seats Stage 3 (rulings 3, owner 2026-12-21: Fields and permits and
+ * Website and announcements reach every venue, every booking and every family in the club).
  * The member PATCH refuses each in both directions (granting it to a limited member, limiting a member
  * who holds it), and Manage member says why on the row and offers no "On".
+ * ⚖ People LEFT this list at Club seats Stage 3 (ruling 2, owner 2026-12-21, which changes Board Ready Stage 3's ruling 2 of
+ * 2026-12-09): a limited member who holds People reads their own levels' coaches only, decided on the server for every
+ * People door (lib/club-people-scope.ts). Its saved files left `LIMIT_BARRED_CAPS` with it (off by default, given in Manage).
  */
 export const LIMIT_BARRED_PROGRAMS: readonly Capability[] = [
-  'module_accounting', 'module_sponsorships', 'module_families', 'module_members', 'module_people',
+  'module_accounting', 'module_sponsorships', 'module_families', 'module_members',
+  'fields_permits', 'website_announcements',
 ];
 
 export function programBarredFor(module: Capability, role: OrgRole, limited: boolean): boolean {
   return LIMIT_BARRED_PROGRAMS.includes(module) && familiesBarredFor(role, limited);
 }
 
-/** Everything a limited member never holds: the barred programs, the Members screen's own power (inviting, changing
- *  roles and access club-wide — /review 2026-12-04: Members off but `manage_members` on still opened the member routes),
- *  and People's saved files (Board Ready Stage 3, ruling 2). */
-export const LIMIT_BARRED_CAPS: readonly Capability[] = [...LIMIT_BARRED_PROGRAMS, 'manage_members', 'people_files'];
+/** Everything a limited member never holds: the barred programs and the Members screen's own power (inviting, changing
+ *  roles and access club-wide — /review 2026-12-04: Members off but `manage_members` on still opened the member routes). */
+export const LIMIT_BARRED_CAPS: readonly Capability[] = [...LIMIT_BARRED_PROGRAMS, 'manage_members'];
 
 /**
  * A limited member's capabilities AS THE GATES READ THEM (Team Structure Stage 2a, ruling aa, enforced where a program
@@ -199,6 +218,10 @@ export const MEMBER_PROGRAMS: readonly { module: Capability; label: string }[] =
   // programs (it was folded under Tournaments, where it switched nothing). Not on a tournament-only plan (no club side).
   { module: 'module_communications', label: 'Communications' },
   { module: 'module_public_site', label: 'Public site' },
+  // Club seats Stage 3 (rulings 3 and 10, the drawing's Manage tab): the two switches, after Public site. Not programs (no
+  // plan carries the key): listed only for a role that can be given them (`switchRowFor`), decided by lib/club-switches.ts.
+  { module: 'fields_permits', label: 'Fields and permits' },
+  { module: 'website_announcements', label: 'Website and announcements' },
   { module: 'module_house_league', label: 'House league' },
   // Board Ready Stage 5 (round 1 ask 1, Part 1 ask 12): after House league, as in Programs. The invite sentences
   // (`roleOpensSentence`) don't name it while it is held (lib/events-open.ts). They are not plan-aware, and need not be: every
@@ -230,6 +253,33 @@ export type ProgramAccess = {
  */
 const COMMUNICATIONS_SEATS: readonly OrgRole[] = ['owner', 'admin', 'league_admin', 'league_registrar', 'treasurer'];
 
+/** The two switches' keys (Club seats Stage 3). */
+export const SEAT_SWITCHES: readonly Capability[] = ['fields_permits', 'website_announcements'];
+
+/**
+ * Is a switch's row listed for this member? Never for owner or admin (they hold both by role; a row they could turn Off
+ * would switch nothing) or a coach. Fields and permits is LISTED for a league admin or registrar so Manage can say why it
+ * can't be given (`switchBarredForRole`). Fields rides a club side (not tournament-only); the website rides the Public site.
+ */
+function switchRowFor(member: MemberAccessInput, org: EntitlementOrg, cap: Capability): boolean {
+  if (member.role === 'owner' || member.role === 'admin' || member.role === 'coach') return false;
+  if (cap === 'fields_permits') return !isTournamentOnlyWorkspace(org);
+  return planCarriesModule(org, 'module_public_site');
+}
+
+/** May the switch open anything on this org right now (not suspended, the plan carries what it rides)? */
+function switchEntitled(org: EntitlementOrg, cap: Capability): boolean {
+  if (cap === 'website_announcements') return hasModuleEntitlement(org, 'module_public_site');
+  return PROGRAM_MODULES_BEYOND_TOURNAMENTS.some(m => hasModuleEntitlement(org, m));
+}
+
+/** Fields and permits can't be given to a league admin or registrar (owner 2026-12-21, 3A): Manage's row says so. */
+export function switchBarredForRole(role: OrgRole, cap: Capability): boolean {
+  return (SEAT_SWITCHES as readonly string[]).includes(cap)
+    && !switchOfferedTo(role, cap as 'fields_permits' | 'website_announcements')
+    && role !== 'owner' && role !== 'admin';
+}
+
 export function whatTheyCanOpen(
   member: MemberAccessInput,
   org: EntitlementOrg,
@@ -237,20 +287,43 @@ export function whatTheyCanOpen(
    *  their own levels only with this switch on, so the row must be offered to them (walk §628 A1). */
   opts?: { limited?: boolean },
 ): ProgramAccess[] {
+  const limited = opts?.limited === true;
   return MEMBER_PROGRAMS
     // Communications is a board seat's switch (asks 5, 16): staff, a volunteer or a coach has nobody to write to, so the
     // row would switch nothing (/review 2026-11-17) — except staff limited to some levels, who write to their own levels
-    // (Stage 2b, call 1). Never on a tournament-only plan.
-    .filter(p => planCarriesModule(org, p.module) && (p.module !== 'module_communications'
-      || (!isTournamentOnlyWorkspace(org)
-        && (COMMUNICATIONS_SEATS.includes(member.role) || (member.role === 'staff' && opts?.limited === true)))))
+    // (Stage 2b, call 1), and (Club seats Stage 3, ruling 11) a member who runs every level or holds Website and
+    // announcements, who write to every level's or every family. Never on a tournament-only plan.
+    .filter(p => {
+      if ((SEAT_SWITCHES as readonly string[]).includes(p.module)) return switchRowFor(member, org, p.module);
+      if (!planCarriesModule(org, p.module)) return false;
+      if (p.module !== 'module_communications') return true;
+      if (isTournamentOnlyWorkspace(org)) return false;
+      return COMMUNICATIONS_SEATS.includes(member.role)
+        || (member.role === 'staff' && limited)
+        || writesWithoutASeat(member, limited);
+    })
     .map(p => {
       const roleDefault = member.role === 'owner' || ROLE_DEFAULTS[member.role]?.has(p.module) === true;
       const explicit = member.role === 'owner' ? undefined : member.capabilities?.[p.module];
       const override: ProgramAccess['override'] =
         explicit === undefined || explicit === roleDefault ? null : explicit ? 'on' : 'off';
-      return { module: p.module, label: p.label, roleDefault, override, canOpen: canOpenModule(member, org, p.module) };
+      const canOpen = p.module === 'fields_permits'
+        ? switchEntitled(org, p.module) && looksAfterFields({ ...member, limited })
+        : p.module === 'website_announcements'
+          ? switchEntitled(org, p.module) && looksAfterWebsite({ ...member, limited })
+          : canOpenModule(member, org, p.module);
+      return { module: p.module, label: p.label, roleDefault, override, canOpen };
     });
+}
+
+/**
+ * ⚖ Club seats Stage 3, ruling 11: a member below the board's seats who still writes to families — one who runs every level
+ * (no level limit, "Run the teams" under "Every level", Rep teams) or who holds Website and announcements. Their
+ * Communications row is offered, as a level lead's is. The send's own rule is `seatOf` (lib/club-group-email-rules.ts).
+ */
+export function writesWithoutASeat(member: MemberAccessInput, limited: boolean): boolean {
+  if (limited || COMMUNICATIONS_SEATS.includes(member.role) || member.role === 'coach') return false;
+  return runsEveryLevelGrant(member.role, member.capabilities) || looksAfterWebsite({ ...member, limited });
 }
 
 /**

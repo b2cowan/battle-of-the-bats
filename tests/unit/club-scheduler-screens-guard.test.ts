@@ -63,7 +63,8 @@ describe('1 · the Schedules row is there only where time can be handed out', ()
   });
   it('absent for a coach or a member, a canceled club, a plan without the scheduler, a club with no rep teams', () => {
     assert.equal(link({ role: 'coach' }), null);
-    assert.equal(link({ role: 'member' }), null);
+    assert.equal(link({ role: 'staff' }), null, 'staff without the Fields and permits switch (Club seats Stage 3, ruling 13)');
+    assert.equal(link({ role: 'official' }), null);
     assert.equal(link({ isCanceled: true }), null);
     assert.equal(link({ planId: 'tournament_plus' }), null);
     assert.equal(link({ planId: null }), null);
@@ -171,13 +172,13 @@ describe('6 · the coach reads whose time it is: "From the club" (pass ask 10, w
 describe('7 · the doors into a schedule are gated like the page', () => {
   it('the calendar’s From row links only for a reader who can open Schedules', () => {
     // One rule for every door (lib/club-schedule-gate.ts) — the page's own gate reads it too.
-    assert.match(readCode(CAL_READ), /const canOpenSchedules = canOpenClubSchedules\(\{ planId: reader\.org\.planId, role: reader\.member\.role \}\);/);
+    assert.match(readCode(CAL_READ), /const canOpenSchedules = canOpenClubSchedules\(\{\s*planId: reader\.org\.planId, role: reader\.member\.role, capabilities: reader\.member\.capabilities, limited: reader\.member\.limited,\s*\}\);/);
     assert.match(readCode(CAL_VIEWS), /b\.clubSchedule\.canOpen/);
   });
   it('a permit’s "Hand out this time in a schedule" asks the same gate; Delete is absent while a schedule hands it out', () => {
     const permit = readCode(PERMIT);
     // Stage 11b: rep teams OR house league to hand time to — `kitSchedulesLink`'s own gate.
-    assert.match(permit, /const canBuild = canOpenClubSchedules\(\{ planId: currentOrg\?\.planId, role: userRole \}\) && \(canOpen\('module_rep_teams'\) \|\| canOpen\('module_house_league'\)\);/);
+    assert.match(permit, /const canBuild = canOpenClubSchedules\(\{ planId: currentOrg\?\.planId, \.\.\.builder \}\) && \(holderHandsTime\(builder, currentOrg\) \|\| canOpen\('module_rep_teams'\) \|\| canOpen\('module_house_league'\)\);/);
     assert.match(permit, /!editing && canBuild && \(/);
     assert.match(permit, /handedOut\.length === 0 && <RecordDelete/);
   });

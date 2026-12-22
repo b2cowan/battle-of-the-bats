@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { requirePeople } from '@/lib/club-people-auth';
+import { inPeopleScope } from '@/lib/club-people-scope';
 import { checkTeamPeople, WARN_MAX_ENTRIES, type WarnEntry } from '@/lib/club-people-warning-server';
 import type { TeamRole } from '@/lib/club-people-warning';
 import { isUuid } from '@/lib/utils';
@@ -30,5 +31,9 @@ export const POST = withObservability(async (req: Request) => {
     if (!key || !role || (!userId && !email)) continue;
     entries.push({ key, role, userId, email, name: str(r?.name, 160) });
   }
-  return NextResponse.json({ warnings: await checkTeamPeople(gate.ctx.org.id, entries) });
+  const warnings = await checkTeamPeople(gate.ctx.org.id, entries);
+  // ⚖ A level head is told only about people in THEIR LEVELS: the check finds a person by address, so an answer about anyone
+  // else would say who the club holds and what they lack (Club seats Stage 3, ruling 2, owner 2026-12-21). A person the
+  // register does not hold (personId null) has no record to leak.
+  return NextResponse.json({ warnings: gate.scope ? warnings.filter(w => !w.personId || inPeopleScope(gate.scope, w.personId)) : warnings });
 }, { route: '/api/admin/people/check' });

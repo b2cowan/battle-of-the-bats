@@ -2,7 +2,7 @@
 import { Fragment } from 'react';
 import { CalendarDays } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
-import { canOpenClubSchedules } from '@/lib/club-schedule-gate';
+import { canOpenClubSchedules, holderHandsTime } from '@/lib/club-schedule-gate';
 import { divisionTimeLine, timeLineWords, LEAGUE_TIME_WORDS as W, type LeagueTime } from '@/lib/league-time';
 import s from './LeagueTime.module.css';
 
@@ -22,8 +22,11 @@ export const showTimeLine = (time: LeagueTime | null, buildsSchedules: boolean) 
 /** The signed-in member builds the club's Schedules — the rail's own door (`kitSchedulesLink`), read here so a season
  *  screen never reads a role itself (house-league-season-frame's guard). */
 export function useBuildsSchedules(): boolean {
-  const { currentOrg, userRole, canOpen } = useOrg();
-  return canOpenClubSchedules({ planId: currentOrg?.planId, role: userRole }) && (canOpen('module_rep_teams') || canOpen('module_house_league'));
+  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups, canOpen } = useOrg();
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits holder builds schedules, and hands time to any
+  // program the plan carries (`holderHandsTime`).
+  const member = { role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups };
+  return canOpenClubSchedules({ planId: currentOrg?.planId, ...member }) && (holderHandsTime(member, currentOrg) || canOpen('module_rep_teams') || canOpen('module_house_league'));
 }
 
 export default function HouseLeagueTimeLine({ time, divisionId, divisionName, gameMinutes = null, onOpen }: {

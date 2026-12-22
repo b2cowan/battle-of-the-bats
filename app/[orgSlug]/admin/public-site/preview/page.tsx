@@ -37,8 +37,8 @@ export default async function ClubSitePreviewPage({ params }: { params: Promise<
     if (e instanceof OrgBillingSuspendedError) return null;
     throw e;
   });
-  // The editor's own rule (lib/public-site-access.ts): the owner or an admin who has the editor.
-  if (!ctx || !mayWriteSite(ctx.role) || !mayOpenSiteEditor(ctx)) notFound();
+  // The editor's own rule (lib/public-site-access.ts): the owner, an admin or a Website and announcements holder who has the editor.
+  if (!ctx || !mayWriteSite({ role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds }) || !mayOpenSiteEditor(ctx)) notFound();
 
   const org = await getClubBySlug(orgSlug);
   if (!org) notFound();

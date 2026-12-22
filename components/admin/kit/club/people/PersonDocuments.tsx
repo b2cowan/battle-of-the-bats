@@ -161,6 +161,9 @@ function DocumentRecordWindow({ slug, person, line, canOpenFiles, onClose, onCha
   onClose: () => void; onChanged: () => void; onRenew: (typeId: string) => void; onSaid: (line: string) => void;
 }) {
   const doc = line.doc;
+  // ⚖ A member limited to some levels changes dates and adds a renewal but never deletes a file or a document, even with Open saved
+  // files on (`deletesInPeople`; Club seats Stage 3, ruling 2, owner 2026-12-21): the routes refuse it, and the doors are not drawn.
+  const { limitedToTeamGroups } = useOrg();
   const [received, setReceived] = useState(doc.receivedOn);
   const [expires, setExpires] = useState(doc.expiresOn ?? '');
   const [never, setNever] = useState(doc.expiresOn == null);
@@ -240,7 +243,7 @@ function DocumentRecordWindow({ slug, person, line, canOpenFiles, onClose, onCha
                 {!doc.hasFile ? D.fileNone : canOpenFiles
                   ? <button type="button" className={css.nudgeUndo} disabled={busy} onClick={() => void open()}>{D.openFile}</button>
                   : D.fileKept}
-                {doc.hasFile && canOpenFiles && <button type="button" className={css.fileDelete} disabled={busy} onClick={() => setAsking('file')}>{D.deleteFile}</button>}
+                {doc.hasFile && canOpenFiles && !limitedToTeamGroups && <button type="button" className={css.fileDelete} disabled={busy} onClick={() => setAsking('file')}>{D.deleteFile}</button>}
               </span>
               {doc.hasFile && doc.fileRemoveAfter && <span className={`${css.email} ${css.quiet}`}>{D.earlierFile(doc.fileRemoveAfter)}</span>}
             </dd>
@@ -248,7 +251,7 @@ function DocumentRecordWindow({ slug, person, line, canOpenFiles, onClose, onCha
           <button type="button" className={`btn btn-outline ${css.startBtn}`} disabled={busy} onClick={() => onRenew(doc.typeId)}>{D.renewalAdd}</button>
           {error && <p className={css.error} role="alert">{error}</p>}
           {/* A document that holds a file takes it along, so its door shows only to someone who may open saved files. */}
-          {(!doc.hasFile || canOpenFiles) && (
+          {!limitedToTeamGroups && (!doc.hasFile || canOpenFiles) && (
             <div className={css.rareDoor}>
               <RecordDelete onClick={() => setAsking('document')} disabled={busy}>{D.deleteDocument}</RecordDelete>
             </div>

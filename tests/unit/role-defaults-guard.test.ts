@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { ROLE_DEFAULTS, type Capability } from '../../lib/roles.ts';
 import { PLAN_CONFIG } from '../../lib/plan-config.ts';
 import { isTournamentOnlyWorkspace, type EntitlementOrg } from '../../lib/module-entitlements.ts';
-import { canOpenRepMoney } from '../../lib/member-access.ts';
+import { canOpenRepMoney, LIMIT_BARRED_CAPS, LIMIT_BARRED_PROGRAMS } from '../../lib/member-access.ts';
 import type { OrgPlan, OrgRole } from '../../lib/types.ts';
 
 /**
@@ -168,5 +168,34 @@ describe('Club Website Stage 3 — News and Photos (Q5, /legal S2; owner 2026-11
       if (role === 'owner' || role === 'admin') continue;
       assert.equal(caps.has('news_photos'), false, `ROLE_DEFAULTS['${role}'] holds news_photos — owner and admin only by default`);
     }
+  });
+});
+
+describe('Club seats Stage 3 — the two switches and Run every level (owner 2026-12-21)', () => {
+  it('the owner and admins hold Fields and permits and Website and announcements by default, and no other role does', () => {
+    for (const cap of ['fields_permits', 'website_announcements'] as const) {
+      assert.ok(ROLE_DEFAULTS.admin.has(cap), `admin holds ${cap} by role`);
+      for (const [role, caps] of Object.entries(ROLE_DEFAULTS) as [OrgRole, Set<Capability>][]) {
+        if (role === 'owner' || role === 'admin') continue; // the owner passes by short-circuit, never by a list entry
+        assert.equal(caps.has(cap), false, `ROLE_DEFAULTS['${role}'] holds ${cap}: owner and admin only by default`);
+      }
+    }
+  });
+
+  it('Run the teams at every level is a default for no role (given by name, in access)', () => {
+    for (const [role, caps] of Object.entries(ROLE_DEFAULTS) as [OrgRole, Set<Capability>][]) {
+      assert.equal(caps.has('runs_every_level'), false, `ROLE_DEFAULTS['${role}'] holds runs_every_level`);
+    }
+  });
+
+  it('both switches are barred for a member limited to some levels; People and its saved files are not', () => {
+    for (const cap of ['fields_permits', 'website_announcements'] as const) {
+      assert.ok(LIMIT_BARRED_PROGRAMS.includes(cap), `${cap} in LIMIT_BARRED_PROGRAMS`);
+      assert.ok(LIMIT_BARRED_CAPS.includes(cap), `${cap} in LIMIT_BARRED_CAPS`);
+    }
+    for (const cap of ['module_people', 'people_files'] as const) {
+      assert.ok(!LIMIT_BARRED_CAPS.includes(cap), `${cap} is open to a limited member (ruling 2)`);
+    }
+    assert.ok(!LIMIT_BARRED_CAPS.includes('runs_every_level'), 'runs_every_level is cleared on becoming limited, not "barred"');
   });
 });

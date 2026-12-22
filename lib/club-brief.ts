@@ -259,7 +259,9 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
   // ── People's Duplicates (Board Ready Stage 3, ruling 3): the questions waiting, for someone who opens People — the rail's
   // People row and the Duplicates tab wear this one number. Read from what People already holds (no seat sync on every page:
   // the place's own reads sync, and re-ask the brief when their count differs). A failure leaves it ABSENT (no pill).
-  if (!countsForToday && opensPeople({ role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds }, org)) {
+  // ⚖ Skipped for a member limited to some levels (Club seats Stage 3, ruling 2, owner 2026-12-21): the count is the WHOLE
+  // club's close names, and Duplicates is closed to a level head, so a number here would read club-wide People data.
+  if (!countsForToday && !ctx.repGroupIds && opensPeople({ role: ctx.role, capabilities: ctx.capabilities, limited: false }, org)) {
     reads.push((async () => {
       try { counts.peopleDuplicates = await countStoredPeopleDuplicates(org.id); } catch (e) { console.error('[club-brief] the People Duplicates count failed:', e); }
     })());
@@ -300,9 +302,9 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
       })());
     }
 
-    // ── House league asks for time (Stage 13d, A4): an owner or an admin — Accounting or not, giving time isn't money — on a
+    // ── House league asks for time (Stage 13d, A4): an owner, an admin or the member who holds the Fields switch (Club seats Stage 3, ruling 13) — Accounting or not, giving time isn't money — on a
     // plan with the club's schedule. Present only while a live season asks with no time given; a failed read leaves it ABSENT.
-    if (readHubParts && canOpenClubSchedules({ planId: org.planId, role: ctx.role })) {
+    if (readHubParts && canOpenClubSchedules({ planId: org.planId, role: ctx.role, capabilities: ctx.capabilities })) {
       reads.push((async () => {
         try { timeAsks = await readTimeAsksCard(org.id); } catch (e) { console.error('[club-brief] the house league asks read failed:', e); }
       })());

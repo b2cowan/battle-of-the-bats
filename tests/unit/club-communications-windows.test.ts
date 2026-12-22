@@ -47,7 +47,7 @@ describe('R2–R4 · the reply choice, the same in all three windows', () => {
   it('the inbox copy is offered on the family and coach windows and never on the board’s (legal addendum 6a)', () => {
     // People's email (Board Ready Stage 3) is a colleague kind with no inbox copy either.
     assert.match(colleague, /offerCopy=\{!board && !people && options\.copy\}/);
-    assert.match(family, /state=\{reply\} offerCopy \/>/);
+    assert.match(family, /state=\{reply\} offerCopy meSeen=\{site\} \/>/);
   });
   it('the board opens on "Replies come to me" (owner 2026-11-20); the other two on the server’s default (the club when it has a contact)', () => {
     assert.match(colleague, /useReplyChoice\(options\?\.replies \?\? null, board \? 'sender' : undefined\)/);

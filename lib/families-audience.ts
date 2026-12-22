@@ -369,12 +369,16 @@ export interface AudienceChoices {
 
 /** What the window's Who offers: which choices exist comes from what the club runs, never from a plan flag alone. `levels`:
  *  the levels this sender may pick, each already its live teams. `levelsOnly` (a level lead): the levels and nothing else —
- *  no other choice is counted, so none of its names or numbers is ever in hand. */
+ *  no other choice is counted, so none of its names or numbers is ever in hand. `everyOnly` (the website's holder): "Every family"
+ *  and the levels they may pick, and nothing else. */
 export function audienceChoices(people: readonly AudiencePerson[], suppressed: ReadonlySet<string>, senderEmail: string | null,
-  levels: readonly EmailLevel[] = [], opts: { levelsOnly?: boolean } = {}): AudienceChoices {
+  levels: readonly EmailLevel[] = [], opts: { levelsOnly?: boolean; everyOnly?: boolean } = {}): AudienceChoices {
   const size = (a: FamilyAudience) => a.families.length + a.optedOut;
   const levelCounts = levels.map(l => ({ levelId: l.id, name: l.name, families: size(familyAudience(people, { kind: 'teams', teamIds: l.teamIds }, suppressed, senderEmail)) }));
   if (opts.levelsOnly) return { every: 0, teams: [], seasons: [], lists: [], levels: levelCounts };
+  // The Website and announcements holder (Club seats Stage 3, ruling 4): "Every family" and nothing else, so no team, season or
+  // list name or number is ever in hand.
+  if (opts.everyOnly) return { every: size(familyAudience(people, { kind: 'every' }, suppressed, senderEmail)), teams: [], seasons: [], lists: [], levels: levelCounts };
   const teams = new Map<string, string>();
   const seasons = new Map<string, { name: string; status: string }>();
   for (const p of people) {

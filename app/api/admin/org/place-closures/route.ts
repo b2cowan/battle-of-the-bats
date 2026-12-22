@@ -56,18 +56,18 @@ const daysOk = (first: unknown, last: unknown) =>
 export const GET = withObservability(async (req: Request) => {
   const g = await gate(req);
   if (g.refused) return g.refused;
-  const { ctx } = g;
+  const { ctx, member } = g;
   const q = new URL(req.url).searchParams;
   // The window's own reads (a season's places, a day's games) never use the closures, and run on every tick: only the
   // pages' bare read pays for them.
   const windowRead = q.has('seasonId') || q.has('day') || q.has('first');
-  const [read, facts] = await Promise.all([closeFrame(ctx.org, ctx.role), windowRead ? [] : showingClosureFacts(ctx.org.id)]);
+  const [read, facts] = await Promise.all([closeFrame(ctx.org, member), windowRead ? [] : showingClosureFacts(ctx.org.id)]);
   // S4: the Venue library's rows, each counting a game once; the game ids stay here. K1: no team's name is in either.
   const closures = facts.map(x => x.closure);
   const rows = closureRows(facts, new Set(read.venues.filter(v => v.allDiamonds).map(v => v.id)));
   // K1 + T1: whether "All our fields" is offered is the server's one rule — an owner or an admin; a house league admin from
   // a season (`from`) in a club with no places. The window offers what this says and nothing more.
-  const canAll = await mayCloseEveryPlaceHere(ctx.org, ctx.role, read.venues.length, q.get('from'));
+  const canAll = await mayCloseEveryPlaceHere(ctx.org, member, read.venues.length, q.get('from'));
   const frame = { ...read, canAll };
 
   // K15: a season's places on the window's days, in the club's name order (the press's order), at most the press's 10.
@@ -99,7 +99,7 @@ export const GET = withObservability(async (req: Request) => {
     // K1 + T1: every place at once only where the frame offers it.
     if (places[0].venueId === null && !canAll) return forbidden();
     // E7 (Board Ready Stage 5 Part 2 ruling 12): the club's events it meets, for someone who opens Events.
-    source = await closeSource(ctx.org, ctx.role, { places, firstDay: first, lastDay: last },
+    source = await closeSource(ctx.org, member, { places, firstDay: first, lastDay: last },
       { events: opensEvents({ role: ctx.role, capabilities: ctx.capabilities }, ctx.org) });
     if (!source) return NextResponse.json({ error: W.errNotFound }, { status: 404 });
   }
@@ -112,7 +112,7 @@ const seenOk = (x: Posted) => !!x && isUuid(x.id) && typeof x.seen === 'string' 
 export const POST = withObservability(async (req: Request) => {
   const g = await gate(req);
   if (g.refused) return g.refused;
-  const { ctx } = g;
+  const { ctx, member } = g;
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!body) return bad();
   const verb = body.verb;
@@ -129,13 +129,13 @@ export const POST = withObservability(async (req: Request) => {
       || !links.every(l => l && (l.kind === 'league' || l.kind === 'rep') && isUuid(l.id) && isUuid(l.venueId))) {
     return bad();
   }
-  const everyProgram = seesEveryProgram(ctx.role);
+  const everyProgram = seesEveryProgram(member);
   // Every place at once is an owner's or an admin's (K1, K15), and a house league admin's only from a season in a club with
   // no places (T1); the rep steps only where the club runs rep teams (K14); a house league admin marks rep games on the
   // place but never links one (the typed rep games aren't theirs to see, K1).
   if (places.some(p => p.venueId == null) && !everyProgram) {
-    const venues = (await closeFrame(ctx.org, ctx.role)).venues.length;
-    if (!(await mayCloseEveryPlaceHere(ctx.org, ctx.role, venues, body.seasonId))) return forbidden();
+    const venues = (await closeFrame(ctx.org, member)).venues.length;
+    if (!(await mayCloseEveryPlaceHere(ctx.org, member, venues, body.seasonId))) return forbidden();
   }
   if ((rep.length || links.some(l => l.kind === 'rep')) && !hasModuleEntitlement(ctx.org, 'module_rep_teams')) return bad();
   if (links.some(l => l.kind === 'rep') && !everyProgram) return forbidden();
@@ -144,7 +144,7 @@ export const POST = withObservability(async (req: Request) => {
   // midnight still answers with what it wrote (and its sends still run), never "past".
 
   if (!everyProgram && rep.length) {
-    const src = await closeSource(ctx.org, ctx.role, {
+    const src = await closeSource(ctx.org, member, {
       places: places.map(p => ({ venueId: (p.venueId as string | null) ?? null, facilityId: (p.facilityId as string | null) ?? null })),
       firstDay: body.firstDay as string, lastDay: body.lastDay as string,
     });

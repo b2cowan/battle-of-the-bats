@@ -186,12 +186,12 @@ describe('S1 · the Close a place window says what the site will really say (sum
 
 describe('T1 · a club with no places can close all its fields', () => {
   it('owner and admin always; a house league admin only from a season in a club with no places', () => {
-    assert.equal(mayCloseEveryPlace('owner', { noPlaces: false, fromSeason: false }), true);
-    assert.equal(mayCloseEveryPlace('admin', { noPlaces: false, fromSeason: false }), true);
-    assert.equal(mayCloseEveryPlace('league_admin', { noPlaces: true, fromSeason: true }), true);
-    assert.equal(mayCloseEveryPlace('league_admin', { noPlaces: true, fromSeason: false }), false, 'from Venues or the Overview');
-    assert.equal(mayCloseEveryPlace('league_admin', { noPlaces: false, fromSeason: true }), false, 'K1 where places are listed');
-    assert.equal(mayCloseEveryPlace('coach', { noPlaces: true, fromSeason: true }), false);
+    assert.equal(mayCloseEveryPlace({ role: 'owner' }, { noPlaces: false, fromSeason: false }), true);
+    assert.equal(mayCloseEveryPlace({ role: 'admin' }, { noPlaces: false, fromSeason: false }), true);
+    assert.equal(mayCloseEveryPlace({ role: 'league_admin' }, { noPlaces: true, fromSeason: true }), true);
+    assert.equal(mayCloseEveryPlace({ role: 'league_admin' }, { noPlaces: true, fromSeason: false }), false, 'from Venues or the Overview');
+    assert.equal(mayCloseEveryPlace({ role: 'league_admin' }, { noPlaces: false, fromSeason: true }), false, 'K1 where places are listed');
+    assert.equal(mayCloseEveryPlace({ role: 'coach' }, { noPlaces: true, fromSeason: true }), false);
     assert.equal(W.noPlacesAll, 'Your club has no places yet. To close one park or diamond, add it in Venues.');
   });
   it('the Overview counts parks: two diamonds of one park are ONE place closed', () => {

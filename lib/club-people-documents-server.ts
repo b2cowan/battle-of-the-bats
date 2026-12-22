@@ -28,6 +28,7 @@ import { PEOPLE_FILE_OPENED_ACTION } from './member-audit';
 import type { AgeOrg } from './team-age-group-server';
 import { buildPeople, type PersonView } from './club-people-model';
 import { fetchAllIn } from './supabase-paging';
+import { inPeopleScope, type PeopleScope } from './club-people-scope';
 
 /** The private bucket mig 639 makes (no storage policy; listed in ORG_FILE_BUCKETS). */
 export const PEOPLE_FILE_BUCKET = 'club-people-files';
@@ -249,7 +250,8 @@ async function dropObject(path: string | undefined) {
   await supabaseAdmin.storage.from(PEOPLE_FILE_BUCKET).remove([path]).catch(() => undefined);
 }
 
-async function readDoc(orgId: string, documentId: string): Promise<{ id: string; helper_id: string; received_on: string; expires_on: string | null; file_path: string | null; file_name: string | null } | null> {
+/** Exported for the routes' scope check: a document belongs to the person (`helper_id`), and a level head reaches only theirs. */
+export async function readDoc(orgId: string, documentId: string): Promise<{ id: string; helper_id: string; received_on: string; expires_on: string | null; file_path: string | null; file_name: string | null } | null> {
   if (!isUuid(documentId)) return null;
   const { data, error } = await supabaseAdmin.from('club_helper_documents').select('id, helper_id, received_on, expires_on, file_path, file_name')
     .eq('org_id', orgId).eq('id', documentId).maybeSingle();
@@ -415,7 +417,9 @@ export interface DocumentsTabRead {
  * tab and People's "Email everyone who needs a document" (Session 3), so the list and the email never disagree on who needs
  * what.
  */
-export async function readLiveDocLines(org: AgeOrg, read: 'tab' | 'stored' | 'synced' = 'tab') {
+export async function readLiveDocLines(org: AgeOrg, read: 'tab' | 'stored' | 'synced' = 'tab', scope: PeopleScope | null = null) {
+  // ⚖ A member limited to some levels reads THEIR LEVELS' coaches only, decided HERE for the Documents tab AND the reminder
+  // email (both read through this one function): Club seats Stage 3, ruling 2 (owner 2026-12-21; /legal MUST 1).
   // 'tab': the whole People read (the Documents tab names role groups); 'stored': the rows as stored, writing nothing (the email
   // window's counts and preview, opened from a tab that has just synced); 'synced': brought up to date, without the tab's extras
   // (the email's send, whose recount then sees any role that changed).
@@ -424,7 +428,7 @@ export async function readLiveDocLines(org: AgeOrg, read: 'tab' | 'stored' | 'sy
     : syncPeople(org.id).then(({ helpers, roles }) => ({ people: buildPeople(helpers, roles), roleNames: [] as PeopleRead['roleNames'] }));
   const [{ people, roleNames }, types, settings] = await Promise.all([peopleRead, readTypeRules(org.id), readPeopleSettings(org.id)]);
   const today = tournamentToday(new Date());
-  const live = people.filter(p => p.live);
+  const live = people.filter(p => p.live && inPeopleScope(scope, p.id));
   const base = { today, settings, types, roleNames };
   if (live.length === 0 || types.length === 0) return { ...base, people: [] as { person: PersonView; lines: DocLine[] }[] };
   const rootOfId = new Map<string, string>();
@@ -450,8 +454,8 @@ export async function readLiveDocLines(org: AgeOrg, read: 'tab' | 'stored' | 'sy
   };
 }
 
-export async function readDocumentsTab(org: AgeOrg): Promise<DocumentsTabRead> {
-  const { today, settings, types, roleNames, people } = await readLiveDocLines(org);
+export async function readDocumentsTab(org: AgeOrg, scope: PeopleScope | null = null): Promise<DocumentsTabRead> {
+  const { today, settings, types, roleNames, people } = await readLiveDocLines(org, 'tab', scope);
   const out: DocumentsTabRead = {
     today, dueSoonDays: settings.dueSoonDays, hasTypes: types.some(t => !t.retired), rows: [], roleNames: roleNames.map(r => ({ id: r.id, name: r.name })),
     remindersOn: settings.remindersOn,
@@ -475,8 +479,9 @@ export async function readDocumentsTab(org: AgeOrg): Promise<DocumentsTabRead> {
 }
 
 /** Record that the missing-documents list was exported, BEFORE the file is made (no line, no file). Ids and a count only. */
-export async function recordDocumentsExport(actor: Actor, rows: number): Promise<boolean> {
-  return writeOrgAuditFirst(actor.orgId, actor.userId, null, 'people_exported', { rows });
+export async function recordDocumentsExport(actor: Actor, rows: number, scope: PeopleScope | null = null): Promise<boolean> {
+  // A level head's file is built from their levels' coaches only (the tab it reads is narrowed on the server); the line says so.
+  return writeOrgAuditFirst(actor.orgId, actor.userId, null, 'people_exported', scope ? { rows, scope: 'levels', people: scope.helperIds.size } : { rows });
 }
 
 // ── Delete a person; what the club holds about them ───────────────────────────────────────────────

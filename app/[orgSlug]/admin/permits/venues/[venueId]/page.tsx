@@ -67,7 +67,7 @@ interface LibraryRead { venues: LibraryVenue[]; usage: Record<string, VenueUsage
 const kindWord = (k: string) => FACILITY_TYPE_LABELS[k as keyof typeof FACILITY_TYPE_LABELS] ?? 'Other';
 
 export default function VenuePage() {
-  const { currentOrg, loading: orgLoading, userRole } = useOrg();
+  const { currentOrg, loading: orgLoading, userRole, userCapabilities, limitedToTeamGroups } = useOrg();
   const { venueId } = useParams<{ venueId: string }>();
   const router = useRouter();
   const search = useSearchParams();
@@ -129,7 +129,8 @@ export default function VenuePage() {
   const archived = !!venue && !venue.isActive;
   const canSave = !!read?.canSave;
   const canEdit = canSave && !archived;
-  const canClose = canClosePlace(userRole) && !archived;
+  // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits holder closes a place too.
+  const canClose = canClosePlace({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups }) && !archived;
   const usage = (venue && read?.usage[venue.id]) || NO_USAGE;
   const backTo = { href: listHref, label: VENUES_TAB_LABEL };
   useHandNamedPlace(venue ? { title: venue.name, back: backTo, chip: archived ? <RepChip>{W.archivedChip}</RepChip> : undefined } : null);

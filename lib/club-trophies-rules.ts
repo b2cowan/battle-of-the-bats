@@ -24,11 +24,15 @@ export const SEVERAL_MAX = 30;
 /** The first year the window takes: the database’s own floor (mig 609 CHECK), so the two never disagree. */
 export const TROPHY_FIRST_YEAR = 1900;
 
-/** Who keeps the trophy case: whoever writes the club's public site (an owner or a club admin who opens it; T1), never the
- *  News and Photos holder alone. The tab's row and the page read this; the route's door is the site editor's own
- *  (`publicSiteEditor(req, { write: true })`), the same rule. */
-export const mayKeepTrophyCase = ({ role, opensSite }: { role: string | null | undefined; opensSite: boolean }): boolean =>
-  opensSite && mayWriteSite(role ?? '');
+/** Who keeps the trophy case: whoever writes the club's public site (an owner, a club admin or — Club seats Stage 3, ruling 4, owner
+ *  2026-12-21 — a Website and announcements holder, who opens it; T1), never the News and Photos holder alone. The tab's row and
+ *  the page read this; the route's door is the site editor's own (`publicSiteEditor(req, { write: true })`), the same rule. */
+export const mayKeepTrophyCase = ({ role, capabilities, limited, opensSite }: {
+  role: string | null | undefined;
+  capabilities?: Record<string, boolean> | null;
+  limited?: boolean;
+  opensSite: boolean;
+}): boolean => opensSite && mayWriteSite({ role, capabilities, limited });
 
 export const isTrophyLevel = (v: unknown): v is TrophyLevel => typeof v === 'string' && (TROPHY_LEVELS as readonly string[]).includes(v);
 export const isTrophyFinish = (v: unknown): v is TrophyFinish => typeof v === 'string' && (TROPHY_FINISHES as readonly string[]).includes(v);

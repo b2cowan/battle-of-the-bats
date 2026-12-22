@@ -3,6 +3,7 @@ import { getAuthContextWithScope, unauthorized, forbidden } from '@/lib/api-auth
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
+import { fieldsMember } from '@/lib/club-fields-server';
 import type { FacilityType } from '@/lib/types';
 import { canSaveVenueLibrary, canReadVenueLibrary, duplicateFacilityName, splitLockedRefusal, VENUE_LIBRARY_WORDS } from '@/lib/venue-library';
 import {
@@ -141,7 +142,11 @@ export const GET = withObservability(async (req: Request) => {
     // (role `coach`, which opens nothing of the club's) does not — its picker reads the plain list above (/review 6b).
     // ⚖ Trust close-out 2 (owner 2026-11-18): the library page — bookings contacts, what books each venue, the permits
     // holding time there — reads only for those who schedule, run tournaments or handle money (`canReadVenueLibrary`).
-    if (!canReadVenueLibrary(ctx, ctx.org)) return forbidden();
+    // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits switch's holder saves venues too. This scope
+    // read carries the STORED capabilities, so `fieldsMember` reads the level limit for the holder by grant (a limited member's
+    // stored grant is inert).
+    const me = await fieldsMember(ctx);
+    if (!canReadVenueLibrary({ role: ctx.role, capabilities: ctx.capabilities, limited: me.limited }, ctx.org)) return forbidden();
     const venues = await readVenues(ctx.org.id, { withArchived: true });
     const today = tournamentToday();
     const [split, usage, permitCounts] = await Promise.all([
@@ -156,7 +161,7 @@ export const GET = withObservability(async (req: Request) => {
       loadFiscalSetting(ctx.org.id).then(setting => readVenuePermitCounts(ctx.org.id, fiscalYearOf(today, setting)))
         .catch(e => { console.error('[venues] the permit counts read failed (the library stands):', e); return null; }),
     ]);
-    return NextResponse.json({ venues: split, usage, permitCounts, canSave: canSaveVenueLibrary(ctx.role, ctx.capabilities) });
+    return NextResponse.json({ venues: split, usage, permitCounts, canSave: canSaveVenueLibrary(ctx.role, ctx.capabilities, me.limited) });
   } catch (err) {
     return captureAndJson(err, { error: VENUE_LIBRARY_WORDS.loadFailed, code: 'load_failed' }, 500);
   }
@@ -180,7 +185,8 @@ export const POST = withObservability(async (req: Request) => {
     return venueRefusal(403, 'plan_lacks_venue_library', VENUE_LIBRARY_WORDS.planLocked);
   }
   // ⚖ THE SAVE RULE, on every write (Ask 9; D02).
-  if (!canSaveVenueLibrary(ctx.role, ctx.capabilities)) {
+  // ⚖ Club seats Stage 3, ruling 13: and the Fields and permits holder, the level limit read as in the GET.
+  if (!canSaveVenueLibrary(ctx.role, ctx.capabilities, (await fieldsMember(ctx)).limited)) {
     return venueRefusal(403, 'no_venue_permission', 'Your role can’t change the club’s venues. Ask your club’s owner or an admin.');
   }
   const orgId = ctx.org.id;

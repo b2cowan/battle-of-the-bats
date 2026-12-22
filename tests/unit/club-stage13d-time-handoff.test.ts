@@ -191,8 +191,12 @@ describe('"Ask for time" (A3, A6)', () => {
   });
   it('the owner gets one bell when it is asked, never the asker', () => {
     const server = readCode('lib/league-time-handoff-server.ts');
-    assert.match(server, /const \[owners, door\] = await Promise\.all\(\[orgOwnerUserIds\(p\.orgId\), readTimeAskDoor\(p\.orgId\)\]\);/);
-    assert.match(server, /eventType: 'house_league_time_asked', userIds: owners, excludeUserIds: \[p\.actorId\]/);
+    // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the owners AND the Fields and permits holders by grant; never the admins.
+    assert.match(server, /const \[owners, door, holders\] = await Promise\.all\(\[orgOwnerUserIds\(p\.orgId\), readTimeAskDoor\(p\.orgId\), holdersRead\]\);/);
+    // A failed holders read never costs the owners their bell (/review 2026-12-21).
+    assert.match(server, /const holdersRead = fieldsGrantHolderUserIds\(p\.orgId\)\.catch\(/);
+    assert.match(server, /const told = \[\.\.\.new Set\(\[\.\.\.owners, \.\.\.holders\]\)\];/);
+    assert.match(server, /eventType: 'house_league_time_asked', userIds: told, excludeUserIds: \[p\.actorId\]/);
   });
   it('names nobody on the league admin’s screens (C6 A)', () => {
     const control = readCode('components/admin/kit/club/league/time/AskForTime.tsx');
@@ -240,11 +244,11 @@ describe('This morning: "House league asks for time" (A4)', () => {
     // The season line reads the one answer; the card waits on the ask itself (a season with time may ask, S6·6).
     assert.match(readCode('app/api/admin/house-league/seasons/[seasonId]/route.ts'), /seasonTimeFacts\(ctx!\.org\.id, season\)/);
   });
-  it('goes to owners and admins only (the schedule builders), Accounting or not', () => {
+  it('goes to the schedule builders (owners, admins and the Fields and permits holder), Accounting or not', () => {
     // lifted to lib/club-brief.ts unchanged (One app R1, 2026-12-17)
     const route = readCode('lib/club-brief.ts');
     // The asks for time are one of the hub's own parts (Lighter page loads 4c): read where the hub draws them.
-    assert.match(route, /if \(readHubParts && canOpenClubSchedules\(\{ planId: org\.planId, role: ctx\.role \}\)\) \{\s*reads\.push\(\(async \(\) => \{\s*try \{ timeAsks = await readTimeAsksCard/);
+    assert.match(route, /if \(readHubParts && canOpenClubSchedules\(\{ planId: org\.planId, role: ctx\.role, capabilities: ctx\.capabilities \}\)\) \{\s*reads\.push\(\(async \(\) => \{\s*try \{ timeAsks = await readTimeAsksCard/);
     const block = route.slice(route.indexOf('let timeAsks'), route.indexOf('const [shape]'));
     assert.doesNotMatch(block, /accounting|Accounting\b|canMoveClubMoney/, 'giving time isn’t money');
     const hub = readCode('components/admin/kit/club/ClubHubKit.tsx');
