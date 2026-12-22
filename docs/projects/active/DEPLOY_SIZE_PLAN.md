@@ -23,10 +23,16 @@
 > Next's documentation is added by Amplify itself, so no config line removes it; the measuring found 13.8 MB more for
 > low risk (asks **A12, A13, A15**, recommended yes) and about 35 MB at most (§7). **A12, A13 and A15 ruled yes and
 > built the same night** (dev jobs 514–516): **172.2 MB, 58.5 MB to spare**, the 10 MB line about **16 February 2027**.
-> Stage 8 took 17.8 MB in all.
+> Stage 8 took 17.8 MB in all. **Stage 7 groundwork 2026-12-21**
+> ([DEPLOY_SIZE_STAGE7_NEWER_AMPLIFY_INVESTIGATION.md](DEPLOY_SIZE_STAGE7_NEWER_AMPLIFY_INVESTIGATION.md)): the newer
+> Amplify is ruled out on its documented limits, and the long-term home is a container on AWS (A18). **Owner direction
+> 2026-12-22: stay on today's Amplify until a trigger fires** (A25). Stage 9 measures Next's newer build engine, Stage
+> 10 takes R4 in early January, and Stage 11 watches the room weekly. The move's plan is ready:
+> [HOSTING_CONTAINER_MOVE_PLAN.md](HOSTING_CONTAINER_MOVE_PLAN.md).
 > Prompts so far: [DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md](DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md)
 > (Stages 0–1 were [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md)); the A11 test is
-> [DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md](DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md)
+> [DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md](DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md); Stages 9 and 10 are
+> [DEPLOY_SIZE_STAGE9_ENGINE_AND_R4_PROMPT.md](DEPLOY_SIZE_STAGE9_ENGINE_AND_R4_PROMPT.md)
 > **Created:** 2026-12-02 · **Branch:** dev · **Board:** "Shrink the deployed build" (`deploy-size`)
 > **PM brief:** [DEPLOY_SIZE_PM_BRIEF.md](DEPLOY_SIZE_PM_BRIEF.md)
 > **Came from:** [NEXTJS_UPGRADE_PLAN.md](NEXTJS_UPGRADE_PLAN.md) §8 (V7: staging job 430 refused at 237,404,909 bytes)
@@ -455,6 +461,9 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
     before 1 February 2027, with R4 as insurance past that date.
   - **New facts:** AWS granted **40** domains (not 500) on 2026-11-10; no club address is live; DNS for our domains is
     in Route 53 in our account; today's Amplify documents Next.js only up to 15.
+- [x] **Owner direction 2026-12-22: the trial does not start in January.** The app stays on today's Amplify; Stages
+  9–11 stretch the room; the container move waits for a trigger (A25), with its plan ready:
+  [HOSTING_CONTAINER_MOVE_PLAN.md](HOSTING_CONTAINER_MOVE_PLAN.md). §7 has the full record.
 
 ### Stage 8 — Make each route cheaper: two small cuts, then measure (owner 2026-12-21)
 
@@ -565,6 +574,56 @@ the analysis". Prompt: [DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE8
   - **Ladder:** the eight staging checks 8 of 8 on jobs 514 and 515, share images byte-identical; signed-in crawl
     37 + 102 + 35 screens, 0 failures, on both; compute logs from job 514's deploy: 1,350 lines counted from 02:36 to 03:03 UTC (through job 516’s deploy at 03:00), 0 on "Cannot find module", 0 on "Could not find the module", 0 on ERROR.
   - **A14, A16 and A17 were not ruled** (recommendations stand: no, not now, a measuring session later).
+
+### Stage 9 — Next.js's newer build engine, measured (A24 yes 2026-12-22; local only, changes nothing)
+
+Owner direction 2026-12-22 (§7): stay on today's Amplify until a trigger fires. The product is close to feature
+complete, so growth should fall sharply. This stage asks whether the engine Next 16 builds with by default (Turbopack)
+ships a smaller server folder than the older one we pin (`next build --webpack`).
+- **Why we pin webpack:** Turbopack broke sharp on Amplify in June, because `detect-libc` was not traced under pnpm.
+  That was a production 500 (memory `reference_sharp_turbopack_webpack`). Webpack is now deprecated, so the move off it
+  is owed regardless.
+- **Why it might be smaller:** the client-list defect fixed in Stage 1 was webpack's, and our two webpack plugins
+  (`server-chunking.js`, `client-list-fix.js`) do not apply to Turbopack. **Not known.**
+
+Prompt: [DEPLOY_SIZE_STAGE9_ENGINE_AND_R4_PROMPT.md](DEPLOY_SIZE_STAGE9_ENGINE_AND_R4_PROMPT.md).
+
+- [ ] A local production build of the same commit on each engine. The server folder of each is measured by Stage 5's
+      method (the standalone folder plus `AMPLIFY_ADDS_BYTES`), with the pieces split as §12.2 does (trace lists,
+      client lists, shared chunks, packages).
+- [ ] **The sharp check that matters:** copy the Turbopack standalone folder outside the repo, so that only traced files
+      exist, as on Amplify. Run its server and request a public app-icon route, which loads and runs sharp. A HEIC
+      upload goes through the same copy.
+- [ ] Note the CSS difference: Turbopack runs Lightning CSS, while the webpack build runs PostCSS (memory corollary). An
+      adoption therefore needs the full layout sweep, not just the size ladder.
+- [ ] **Result and recommendation, written here.** If it is meaningfully smaller (over about 15 MB) and sharp loads,
+      put a staging test to the owner as its own ask: one build, the stored-package comparison and the §5 ladder.
+      Otherwise record "measured, not taken" and why.
+
+### Stage 10 — R4: framework files the server should not need (A22, now a planned step, 2026-12-22)
+
+- [ ] Re-measure the §12.3 R4 candidates in the newest stored package (`npm run check:deploy-package`): developer
+      tools, the three unused runtime variants, Babel and the font measurements. That is up to ~10 MB, realistically
+      5–10.
+- [ ] Prove each one unused on the server: the code that runs, `next/dist/server`, never requires it. A doubtful one
+      stays.
+- [ ] Exclude them through `outputFileTracingExcludes`. This is A15's proven route, because Amplify's packaging reads
+      the original lists. **No `rm` of traced files** (Stage 6, C8 rejected for good).
+- [ ] One `dev` push, its own commit. The stored-package comparison must show only the named files gone. Then the §5
+      ladder (the eight staging checks, the app-icon route, a HEIC upload, PDFs and exports, the signed-in crawl, the
+      compute logs). **Removed the same hour if anything else moves.**
+- [ ] If Stage 9 leads to adopting Turbopack, R4 is re-measured on that output first; its candidates may differ.
+
+### Stage 11 — The weekly watch and the tripwire (standing, from 2026-12-22 until the move or the owner's word)
+
+- [ ] Each week: the room and the 30-day growth from the newest dev job's stored package, one row added to §8.
+- [ ] **The tripwire** ([HOSTING_CONTAINER_MOVE_PLAN.md](HOSTING_CONTAINER_MOVE_PLAN.md) §2):
+  - room under **35 MB** while growth is above **10 MB a month**, or under **20 MB** at any growth;
+  - the session that sees it tells the owner the same day, and the container move's Stage 1 starts.
+- [ ] Before the tripwire, take the next cut only as the room needs it, in this order: A17 (measure first), then A14 or
+      A16 on their own asks.
+- [ ] **A26, ruled yes 2026-12-22:** the daily health check shows the room and the 30-day growth, so the watch does not depend
+      on a session remembering.
 
 ## 7. Owner asks
 
@@ -806,6 +865,46 @@ proof app would answer nothing that decides it. The container trial on its own t
 **A23 — Keep today's Amplify app idle for 30 days after production moves, then delete it.** *Recommend yes.* It is the
 way back: re-attaching the names takes a few minutes each, plus a certificate re-issue (time not known; rehearsed on
 staging's name first).
+
+### Owner direction of 2026-12-22 — **stay on today's Amplify until a trigger fires; A24, A25 and A26 ruled yes**
+
+**Owner, 2026-12-22:** the product is near feature complete, so the size growth should subside. Before paying
+customers, getting over the hump on today's host is more cost-effective, and the move waits until paying customers
+justify it. Asked for the triggers and the plans: "yes, use yours and write the plans".
+
+What this changes:
+- **A18 stands.** The long-term home is a container on AWS, never the newer Amplify. Its plan is written, ready to
+  start and not scheduled: [HOSTING_CONTAINER_MOVE_PLAN.md](HOSTING_CONTAINER_MOVE_PLAN.md).
+- **A19, A20 and A23 are deferred** until a trigger fires; the move then re-confirms them in one line.
+- **A21 stands:** no proof app.
+- **A22 is no longer conditional.** R4 is Stage 10, planned for early January.
+- **The January trial (Stage 7) does not start.** A9's date is replaced by the triggers.
+
+Why the evidence supports this (§3.4, §12.2; the result document):
+- Growth did not accelerate. It halved after Stages 1–2: November about 52 MB a month, December about 26.
+- About 10 of December's 16 MB came from existing routes getting heavier as shared code grew, not from new screens.
+- When new screens and routes stop, both effects stop.
+- **Staying lasts long only if growth falls to about 5 MB a month and the cuts are taken**; the scenario table is in
+  the result document. Stage 11 watches that.
+
+**A24 — Measure Next.js's newer build engine (Turbopack) against the webpack build, locally.** *Ruled yes
+2026-12-22.* This is Stage 9. It changes nothing; a staging test would be its own ask.
+
+**A25 — The triggers for the container move.** *Ruled as recommended 2026-12-22 ("use yours").*
+- Room under 35 MB while growth is above 10 MB a month, or under 20 MB at any growth.
+- Monthly revenue at or above US$300.
+- The first paying club asking for its own web address.
+- A planned feature that needs work after a response.
+- A platform failure one session cannot fix, or AWS announcing a retirement of today's Amplify.
+- Club web addresses at 30 of the 40 granted.
+
+The full table is in HOSTING_CONTAINER_MOVE_PLAN.md §2.
+
+**A26 — Show the room and the 30-day growth in the daily health check.** *Ruled yes 2026-12-22* (owner: "yes to A26"). Not built yet: its own commit, because it is shared automation.
+- **Why:** the tripwire is only as good as the watch. Today the room is read only when a session runs
+  `check:deploy-package`, and the daily health check (`npm run health`) has no size line.
+- **What changes:** one read-only section in `scripts/stack-health.mjs`, which reads the newest dev job's stored
+  package. It is shared automation that runs daily, so it needs this yes and goes in its own commit.
 
 ## 8. Measurements
 

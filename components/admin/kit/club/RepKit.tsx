@@ -388,14 +388,16 @@ export function useDeferredLoad(ready: boolean, load: () => unknown) {
   }, [ready, load]);
 }
 
-/** The compact empty state: what is missing in one sentence, and the one action (lime). */
-export function EmptyCard({ icon, title, children, action }: { icon?: ReactNode; title: ReactNode; children?: ReactNode; action?: ReactNode }) {
+/** The compact empty state: what is missing in one sentence, and the one action (lime; outlined where the toolbar above
+ *  already holds the screen's lime). `note` is a quiet side fact under the action. */
+export function EmptyCard({ icon, title, children, action, note }: { icon?: ReactNode; title: ReactNode; children?: ReactNode; action?: ReactNode; note?: ReactNode }) {
   return (
     <div className={styles.empty}>
       {icon}
       <h2 className={styles.emptyTitle}>{title}</h2>
       {children != null && <p className={styles.emptyText}>{children}</p>}
       {action != null && <div className={styles.emptyActions}>{action}</div>}
+      {note != null && <p className={styles.emptyNote}>{note}</p>}
     </div>
   );
 }

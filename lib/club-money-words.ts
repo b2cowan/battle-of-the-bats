@@ -499,7 +499,7 @@ export const FROM_THE_TEAMS_SPREAD_NOTE = 'From the teams is placed by its insta
 export const outsideTheYearNote = (year: string) =>
   `Some of this plan is dated outside ${year}. It sits under No date yet: in the year’s Total, in no month. Change its dates to place it.`;
 
-/** An empty year (C10): the compact empty state — one sentence, the fact, the one lime action. */
+/** An empty year (C10): the shared compact empty card — one sentence, the fact, the action. */
 export const emptyYearWords = (year: string, from: string | null) => ({
   title: `No plan for ${year} yet`,
   body: from != null

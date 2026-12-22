@@ -92,9 +92,7 @@ export default function EventsScreen() {
         <PaidShutCard slug={slug} reason={data.shut} title={PAID_SHUT_WORDS.listTitle} onFixed={() => { void reload(); }} />
       )}
       {nothing ? (
-        <ClubSection even>
-          <EmptyCard title={W.list.emptyTitle} action={addButton}>{W.list.emptyBody}</EmptyCard>
-        </ClubSection>
+        <EmptyCard title={W.list.emptyTitle} action={addButton}>{W.list.emptyBody}</EmptyCard>
       ) : data && (
         <>
           <div className={css.toolbar}>

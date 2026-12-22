@@ -115,6 +115,8 @@
 .payWays { display: flex; flex-direction: column; gap: 14px; }
 .payWay { display: flex; flex-direction: column; gap: 4px; }
 .payWay > p { margin: 0; }
+/* The fee line belongs to its button; the bank-debit "how it works" sentence is a second thought, so it gets its own breathing room. */
+.payWay > p + p { margin-top: 10px; }
 /* Two ways to pay share one width at a desk, so they read as a pair (owner 2026-12-21). */
 @media (min-width: 641px) {
   .payWay:not(:only-of-type) > button { min-width: 20rem; }

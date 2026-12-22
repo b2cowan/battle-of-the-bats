@@ -219,11 +219,11 @@ trophy case is not on production yet; C is the largest and no rename has been lo
 - [x] **Session 4, 2026-12-10: the Dismiss needed its own table, migration 627** (`club_trophy_line_dismissals`: tournament, club, date; no person). The
       plan and drawing said "no database", but `club_trophy_offer_skips` (mig 612) requires a division AND a team, so a line about a whole
       tournament could not live there. Applied to dev only; its production step is in `MANUAL_PROD_STEPS.json` (before the code).
-- [ ] **Open, never one of the nine asks:** drawing tab 4's caption would have the public trophy case's "By team" keep a
+- [x] *(Ticked 2026-12-21: the ruling stands as built; nothing to do.)* **Open, never one of the nine asks:** drawing tab 4's caption would have the public trophy case's "By team" keep a
       renamed team as one team. That reverses the 2026-12-07 ruling (a renamed team reads as two). Recommended: keep the
       ruling, because imported and typed wins are mostly not tied to a team record. Asked before Session 5; the ruling
       stands until the owner changes it.
-- [ ] **Open, found by /legal at Session 1's close (2026-12-08): a seal publishes what the club hid.** Sealing records
+- [x] *(Ticked 2026-12-21: ruled A at §645 and built.)* **Open, found by /legal at Session 1's close (2026-12-08): a seal publishes what the club hid.** Sealing records
       every division, and the sealed record shows every division's standings and results and the list its champions,
       even a division the club never published or a tournament whose Standings page is hidden (the archive page's
       every-division results predate Session 1; unsealed rows are safe, all-or-nothing). Breaks "you choose what to
@@ -363,7 +363,7 @@ for the owner's go.
 - [x] **E4 Build now or in the project?** The owner's order for the follow-ups is A, D, B, C; this is a fifth, small, and
       independent of them. Recommended: schedule it in the project after D (it shares D's staff-and-take-down thinking).
 - [x] **E5 RULED 2026-12-12 (owner: "go with the recommendation"): one row per tournament on the Tournaments list, as
-      recommended below. BUILT ON DEV 2026-12-13 (owner: "build E5 now"); walk owed.** Raised by the owner while walking Phase E.
+      recommended below. BUILT ON DEV 2026-12-13 (owner: "build E5 now"); walk CLOSED UNWALKED 2026-12-21 on the owner's word (not a counted pass).** Raised by the owner while walking Phase E.
       **As built, three small differences from the recommendation:** (1) the seal is a quiet line on the tournament's own row
       ("Sealed Dec 12", or "Sealed, record off your site"), NOT a link plus Take off your site: the list's rule is no controls on
       a row beyond Reuse setup (F35), and the record's Permanent record section already holds both; (2) the empty-band hint
@@ -390,7 +390,7 @@ for the owner's go.
 - [x] **No scrub, no wipe: E3 stands.** Taking off is not an erase. The two staff correction paths from 2026-12-08 (delete and
       re-seal while the tournament exists; else the scripted scrub with the hash recomputed in Node) go in the dictionary's
       `tournament_archives` gotchas in the same unit of work as the migration.
-- [ ] **Before the first production seal:** the next dated Privacy, Data Terms and Terms version carries one sentence (a sealed
+- [x] *(Ticked 2026-12-21: the sealed-record sentence is in the Privacy Policy and Data Terms of 2026-12-21; the Terms carry none and the production re-count stays an operational step, both listed in the loose-ends build prompt.)* **Before the first production seal:** the next dated Privacy, Data Terms and Terms version carries one sentence (a sealed
       record is kept while the organization exists, even after its tournament is deleted; the club can take its page off the
       site and put it back; hiding is not erasing; to have one corrected or erased, ask us). Minor, no notice email while
       production has no sealed record and no customer. The owner's go freezes it; the words go through `/marketing`.

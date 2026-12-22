@@ -78,7 +78,7 @@ describe('2. a closed year renders no write control (Ask 1, Ask 8d)', () => {
   it('the Budget draws Add line, Start from and Allocate only under that answer', () => {
     const budget = readCode(BUDGET);
     assert.match(budget, /\{canMove && \(\s*<button type="button" className=\{`btn btn-lime/);
-    assert.match(budget, /\{canMove && \(\s*<div className=\{cr\.emptyYearActions\}>/);
+    assert.match(budget, /action=\{canMove \? \(/);
     const win = readCode(`${KIT}/BudgetWindows.tsx`);
     assert.match(win, /edit=\{canMove \? \{ editing/);
     assert.match(win, /\{canMove && \(\s*<button type="button" className="btn btn-outline" onClick=\{\(\) => setAllocating\(true\)\}>/);

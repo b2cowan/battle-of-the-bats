@@ -129,19 +129,25 @@ function Policy({ m, clubName }: { m: CampFamilyMoney; clubName: string }) {
 }
 
 /** Ask to withdraw, in place: who, the policy they read, and what happens until the club answers. */
-export function CampAskCard({ m, mine, clubName, first, busy, onKeep, onAsk }: {
-  m: CampFamilyMoney; mine: MyCampSignup; clubName: string; first: string; busy: boolean; onKeep: () => void; onAsk: (rows: string[]) => void;
+export function CampAskCard({ m, mine, clubName, busy, onKeep, onAsk }: {
+  m: CampFamilyMoney; mine: MyCampSignup; clubName: string; busy: boolean; onKeep: () => void; onAsk: (rows: string[]) => void;
 }) {
   const A = MW.ask;
   const rows = mine.children.flatMap(c => c.sessions.filter(s => m.rows[s.row]?.canAsk && !m.asked?.includes(s.row))
     .map(s => ({ row: s.row, childId: c.id, child: c.firstName, session: s.name, when: s.when })));
-  const [ticked, setTicked] = useState<string[]>(() => rows.filter(r => r.childId === first).map(r => r.row));
-  const chosen = rows.filter(r => ticked.includes(r.row));
+  // One link for the whole sign-up (owner 2026-12-21): with a single child and session there is nothing to choose, so it says who;
+  // with several, nothing is ticked until the family chooses.
+  const only = rows.length === 1;
+  const [ticked, setTicked] = useState<string[]>([]);
+  const chosen = only ? rows : rows.filter(r => ticked.includes(r.row));
+  const title = only ? A.titleOne(rows[0].child) : A.title;
   return (
-    <div className={cc.ask} role="group" aria-label={A.title}>
-      <p className={cc.askTitle}>{A.title}</p>
+    <div className={cc.ask} role="group" aria-label={title}>
+      <p className={cc.askTitle}>{title}</p>
       <div className={cc.sessionList}>
-        {rows.map(r => (
+        {rows.map(r => only ? (
+          <div key={r.row} className={cc.sessionText}><span className={cc.sessionName}>{A.row(r.child, r.session)}</span><span className={cc.sessionLine}>{r.when}</span></div>
+        ) : (
           <label key={r.row} className={cc.sessionRow}>
             <input type="checkbox" checked={ticked.includes(r.row)} disabled={busy}
               onChange={e => setTicked(t => (e.target.checked ? [...t, r.row] : t.filter(x => x !== r.row)))} />

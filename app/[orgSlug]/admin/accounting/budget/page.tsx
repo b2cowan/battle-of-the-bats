@@ -52,7 +52,7 @@ import MoneySummaryBand from '@/components/coaches/MoneySummaryBand';
 import { PeriodGrid } from '@/components/coaches/MoneyPeriodGrid';
 import PageNotice, { useNotice } from '@/components/admin/kit/club/PageNotice';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
-import { LoadFailed, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
+import { EmptyCard, LoadFailed, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
 import { money, moneyFetch, jsonInit, refusalText } from '@/components/admin/kit/club/money/MoneyKit';
 import YearPill, { useClubYear } from '@/components/admin/kit/club/money/YearPill';
 import BudgetPlanList, { lineHasUndated, planFoldKeys, type WhenFilter } from '@/components/admin/kit/club/money/BudgetPlanList';
@@ -346,27 +346,29 @@ export default function BudgetTab() {
       <YearLine year={read.year} onReopen={() => setWin('reopen')} />
 
       {isEmpty ? (
-        /* C10: an empty year — the compact tier: one sentence, the fact, the one lime action. */
-        <div className={cr.emptyYear}>
-          <p className={cr.emptyYearTitle}>{words.title}</p>
-          <p className={cr.emptyYearBody}>{words.body}</p>
-          {canMove && (
-            <div className={cr.emptyYearActions}>
+        /* C10: an empty year — the shared compact empty card: one sentence, the fact, the action. */
+        <EmptyCard
+          title={words.title}
+          /* One lime per screen: the toolbar's Add line holds it, so the card's buttons are outlined. */
+          action={canMove ? (
+            <>
               {words.start && (
-                <button type="button" className="btn btn-lime" onClick={() => void startFrom()} disabled={starting}>
+                <button type="button" className="btn btn-outline" onClick={() => void startFrom()} disabled={starting}>
                   {starting ? 'Starting…' : words.start}
                 </button>
               )}
-              <button type="button" className={words.start ? 'btn btn-outline' : 'btn btn-lime'} onClick={() => setWin('add')}>Add a line</button>
-            </div>
-          )}
-          {newClub && (
-            <p className={cr.emptyYearBody}>
+              <button type="button" className="btn btn-outline" onClick={() => setWin('add')}>Add line</button>
+            </>
+          ) : undefined}
+          note={newClub ? (
+            <>
               {FISCAL_YEAR_WINDOW_WORDS.newClub}{' '}
               <button type="button" className={fy.inlineDoor} onClick={() => setWin('year')}>{FISCAL_YEAR_WINDOW_WORDS.newClubDoor}</button>
-            </p>
-          )}
-        </div>
+            </>
+          ) : undefined}
+        >
+          {words.body}
+        </EmptyCard>
       ) : (
         <div className={cr.report}>
           {view === 'list' ? (

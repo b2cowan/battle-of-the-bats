@@ -260,6 +260,32 @@ Nothing was changed.
 - **Asks A18–A23, all ruled yes on 21 December** (plan §7): the container trial, the money, a standing yes for the trial's AWS resources on staging,
   no separate proof app, the insurance cut, and keeping today's app as the way back for 30 days.
 
+### Your direction, 22 December 2026: stay on today's host until a trigger fires
+
+- **Why:** the product is close to feature complete, and the measurements back you. Growth halved after the
+  early-December cuts (about 52 MB a month in November, 26 in December). Most of December's growth came from existing
+  screens getting heavier as shared code grew, and that stops when new screens stop. Before paying customers, US$70–100
+  a month more isn't justified.
+- **What happens now:**
+  - **Early January, one session:** measure Next.js's newer build engine against the one we use. It's local only and
+    nothing changes. It could be the bigger lever.
+  - **Then take R4,** framework files the server shouldn't need: up to about 10 MB, proven on staging first.
+  - **Every week:** read the room and the last 30 days' growth.
+- **The tripwire:** if the room falls under 35 MB while growth is still above 10 MB a month (or under 20 MB at any
+  pace), the container move starts that week. Its plan is written and ready:
+  [HOSTING_CONTAINER_MOVE_PLAN.md](HOSTING_CONTAINER_MOVE_PLAN.md).
+- **The business triggers for moving anyway:**
+  - revenue around US$300 a month;
+  - the first paying club wanting its own web address;
+  - a feature that needs work after a page answers;
+  - today's host breaking a build;
+  - club addresses reaching 30 of 40.
+- **What is deferred:** the money, the trial's AWS resources and keeping the old app as the way back. They're
+  re-confirmed in one line when the move starts. The container is still the long-term home, and the newer Amplify is
+  still ruled out.
+- **A26, ruled yes 22 December:** the room and the growth go into the daily health check, so the watch doesn't depend
+  on a session remembering.
+
 ## What it protects
 
 Every release. Our host refuses to deploy a version of the app above a fixed size, and buying a bigger build machine

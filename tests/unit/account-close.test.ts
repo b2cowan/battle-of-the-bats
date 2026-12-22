@@ -1036,10 +1036,10 @@ async function closedWorld(o: Parameters<typeof world>[0] = {}) {
 }
 
 describe('wipe: the end state is decided by the records, counted before anything permanent (test 3)', () => {
-  it('counts every END_STATE_LINKS link (60), after the last email and before anything permanent', async () => {
+  it('counts every END_STATE_LINKS link (62), after the last email and before anything permanent', async () => {
     const w = await closedWorld({ hasRecords: true });
     await wipeClosure(w.only().id, w.deps);
-    assert.equal(END_STATE_LINKS.length, 60);
+    assert.equal(END_STATE_LINKS.length, 62);
     const count = w.calls.indexOf(`count:${END_STATE_LINKS.length}`);
     assert.ok(count > w.calls.indexOf('email:final'));
     for (const p of PERMANENT) { const i = w.calls.indexOf(p); if (i >= 0) assert.ok(i > count, `${p} ran before the record count`); }

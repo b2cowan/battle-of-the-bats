@@ -872,4 +872,5 @@
 .emptyTitle { margin: 0; font-family: var(--font-sans, system-ui, sans-serif); letter-spacing: normal; text-transform: none; font-size: var(--type-heading); font-weight: 700; color: var(--text-primary); }
 .emptyText { margin: 0; font-size: var(--type-body); line-height: 1.5; color: var(--text-secondary); max-width: 62ch; }
 .emptyActions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.35rem; }
+.emptyNote { margin: 0.5rem 0 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); max-width: 90ch; }
 

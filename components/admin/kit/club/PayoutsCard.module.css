@@ -37,6 +37,9 @@
   .choiceRow, .terms { min-height: 44px; }
 }
 .statusLine { margin: 0 0 0.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.4rem; }
+/* A door inside a grey sentence has to read as a link (the kit's olive, underlined): unclassed, it looks like the words around it. */
+.statusLine a, .hintDoor { color: var(--home-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.statusLine a:hover, .hintDoor:hover { color: var(--text-primary); }
 /* The status line's door at the 44px tap floor on a phone and a tablet. */
 @media (max-width: 768px) {
   .statusLine a { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }

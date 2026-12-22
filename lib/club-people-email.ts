@@ -49,7 +49,7 @@ async function world(ctx: AuthContextWithRole, scope: PeopleScope | null, read: 
   // ⚖ A level head's list, count, preview and send reach THEIR LEVELS' coaches only: the scope narrows the read itself, so no
   // door of this file can reach the whole club (Club seats Stage 3, ruling 2, owner 2026-12-21; /legal MUST 1).
   const { people } = await readLiveDocLines(ctx.org, read, scope);
-  // A person with nobody to remind (a person under 18 with no parent address) cannot be emailed: they are not in the send.
+  // A person under 18 is never emailed (owner 2026-12-21: nothing goes to a parent's address): they are not in the send.
   return people.flatMap(({ person: p, lines }) => (p.reminderTo ? [{
     id: p.id, name: p.name, first: p.first, email: p.reminderTo, userId: p.userId, remindersOn: p.remindersOn, lines,
   }] : []));

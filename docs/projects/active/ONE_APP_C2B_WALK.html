@@ -101,7 +101,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
       <li>Three reviewers read the change. Fixed from it:
         <ul>
           <li>Buttons in the warm portal, the club kit, the guest pages and light mode now drop their hover after a tap too, and they show the press.</li>
-          <li>In the app, “What’s new” on the Account sheet closes the sheet as you tap, so the new Back step cannot cancel the page that is loading.</li>
+          <li>“What’s new” on the Account sheet (on the club’s public pages in a browser) closes the sheet as you tap, so the new Back step cannot cancel the page that is loading.</li>
           <li>Security’s “couldn’t sign out your other devices” now stays on screen.</li>
           <li>A late failure from an earlier theme choice no longer reports over your latest one.</li>
         </ul>
@@ -212,13 +212,14 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "forText": "The phone’s Back closes a sheet that is open and keeps you on the page, on the one shared Back stack every other sheet uses.",
   "passes": "Each Back closes the sheet and leaves the page as it was; only the next Back leaves the page.",
   "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!",
-  "where": "http://localhost:3000, Chrome in the FieldLogicHQ app device. Back = Chrome’s back arrow.",
+  "where": "http://localhost:3000, Chrome in the FieldLogicHQ app device for the Schedule steps, then a plain phone device for the last three. Back = Chrome’s back arrow.",
   "steps": [
-   { "who": "Today", "d": "On http://localhost:3000/today <b>tap the person icon</b> (Account) in the top bar.", "s": "The Account sheet slides up from the bottom." },
-   { "who": "Account sheet", "d": "<b>Press Back.</b>", "s": "The sheet closes and you are still on Today." },
-   { "who": "Schedule", "d": "<b>Tap Schedule</b> in the bottom bar, scroll a little, and <b>tap any game or practice row</b>.", "s": "A sheet opens titled with that row, with its date and time under the title." },
+         { "who": "Schedule", "d": "<b>Tap Schedule</b> in the bottom bar, scroll a little, and <b>tap any game or practice row</b>.", "s": "A sheet opens titled with that row, with its date and time under the title." },
    { "who": "Schedule sheet", "d": "<b>Press Back.</b>", "s": "The sheet closes; Schedule is still there, scrolled where you left it." },
-   { "who": "Schedule", "d": "<b>Press Back</b> once more.", "s": "Now you leave Schedule for the page before it (Today). One Back for the sheet, one for the page." }
+   { "who": "Schedule", "d": "<b>Press Back</b> once more.", "s": "Now you leave Schedule for the page before it (Today). One Back for the sheet, one for the page." },
+   { "who": "Browser", "d": "<b>Switch the device</b> from the FieldLogicHQ app to a plain phone (any other phone, about 390 wide), then <b>open</b> http://localhost:3000/uat-rep-club. The Account sheet is on the club’s public pages in a browser; inside the app, Account is the bottom-bar tab and opens a page.", "s": "The club’s own site, with the person icon at the right of its top bar (you are signed in)." },
+   { "who": "Club site", "d": "<b>Tap the person icon.</b>", "s": "The Account sheet slides up from the bottom." },
+   { "who": "Account sheet", "d": "<b>Press Back</b> (Chrome’s back arrow).", "s": "The sheet closes and you are still on the club’s page. Only the next Back leaves it." }
   ]
  },
  {
@@ -285,7 +286,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    { "who": "Android app", "d": "<b>Close</b> the window, <b>tap a player</b>, and in the <b>Guardians</b> card tap the guardian email field.", "s": "The email keyboard opens, with @ and .com on it." },
    { "who": "Android app", "d": "<b>Tap More</b>, <b>Money</b>, the <b>Ledger</b> tab, and tap <b>Search entries</b>.", "s": "The keyboard’s Enter key is a search key (a magnifier)." },
    { "who": "Android app", "d": "<b>Press and hold</b> a row in More, then slide your finger away.", "s": "The olive tint shows under your finger and is gone after; nothing stays highlighted." },
-   { "who": "Android app", "d": "<b>Open Today</b>, tap the <b>person icon</b>, then use the phone’s <b>Back</b> gesture.", "s": "The Account sheet closes and the app stays on Today." },
+   { "who": "Android app", "d": "<b>Tap Schedule</b>, <b>tap any game or practice row</b>, then use the phone’s <b>Back</b> gesture.", "s": "The sheet closes and the app stays on Schedule." },
    { "who": "Android app", "d": "From <b>Home</b>, <b>open</b> any tournament, then its <b>Teams</b> page, and tap a team’s <b>star</b> to follow it, then tap the star again, then use <b>Back</b>.", "s": "“Unfollow team?” opens and Back closes it; the team is still followed." },
    { "who": "Android app", "d": "<b>Open</b> your following list (Account › Following) and <b>unfollow</b> that team.", "s": "The row goes and the notice line says “You no longer follow <i>team</i>.”" }
   ]

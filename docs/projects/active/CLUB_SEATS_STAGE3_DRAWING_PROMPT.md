@@ -214,5 +214,5 @@ prompt** until he rules.
 - [x] Drawing made, `/design` and `/ux` applied, opened for the owner, five cleanup candidates offered (https://claude.ai/artifact/BmEQwhr1QhoxHMTH51Wb4z, saved copy CLUB_SEATS_STAGE3_DRAWING.html)
 - [x] `/billing` and `/dba` lines
 - [x] Asks handed to the owner; plan checklist and board line updated (2026-12-21)
-- [ ] Owner ruled; recorded in the plan's Stage 3 checklist and §5
-- [ ] Build prompt written
+- [x] Owner ruled; recorded in the plan's Stage 3 checklist and §5 — all 13 asks as recommended, 2026-12-21
+- [x] Build prompt written — 2026-12-21, [CLUB_SEATS_STAGE3_BUILD_PROMPT.md](CLUB_SEATS_STAGE3_BUILD_PROMPT.md)

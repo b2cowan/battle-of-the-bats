@@ -322,9 +322,10 @@
   font-weight: 650;
   color: var(--home-olive);
   cursor: pointer;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.inlineDoor:hover { text-decoration: underline; }
+.inlineDoor:hover { color: var(--text-primary); }
 .inlineDoor:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; border-radius: 3px; }
 @media (max-width: 768px) {
   .inlineDoor { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }

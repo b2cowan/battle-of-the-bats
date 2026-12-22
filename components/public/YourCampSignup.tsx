@@ -14,7 +14,7 @@ import kit from './ClubKit.module.css';
 import css from './ClubEventSignup.module.css';
 import cc from './ClubCampSignup.module.css';
 
-type Ask = { kind: 'give_up' | 'off'; row: string } | { kind: 'withdraw' | 'ask'; child: string } | null;
+type Ask = { kind: 'give_up' | 'off'; row: string } | { kind: 'withdraw'; child: string } | null;
 
 /**
  * A FAMILY'S OWN CAMP SIGN-UP (Board Ready Stage 7 Session 3; drawing tab 5; C9, C11, C16, C22). Each child, each session with
@@ -32,6 +32,8 @@ export default function YourCampSignup(p: {
 }) {
   const router = useRouter();
   const [ask, setAsk] = useState<Ask>(null);
+  // Ask to withdraw is the whole sign-up's, not a child's: its own open/closed, beside the foot link that opens it.
+  const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
   const [top, setTop] = useState('');
@@ -74,7 +76,7 @@ export default function YourCampSignup(p: {
     try {
       const res = await fetch(p.apiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({})) as { error?: string };
-      if (res.ok) { setSaid(done); setAsk(null); router.refresh(); return; }
+      if (res.ok) { setSaid(done); setAsk(null); setAsking(false); router.refresh(); return; }
       setTop(data.error ?? W.form.failed);
       // The sign-up changed under the page (an offer lapsed, the club moved a child): read again, as it is now.
       if (res.status === 409) router.refresh();
@@ -113,6 +115,8 @@ export default function YourCampSignup(p: {
     return (s.state === 'review' || s.state === 'accepted' || s.state === 'waitlist') && !(own && own.heldCents > 0) ? 'off' : null;
   };
 
+  const canAsk = !!m && p.mine.children.some(c => c.sessions.some(s => m.rows[s.row]?.canAsk && !m.asked?.includes(s.row)));
+
   const sessionRow = (c: MyCampChild, s: MyCampSession) => {
     const shut = s.cancelled || s.started;
     const own = m?.rows[s.row];
@@ -148,18 +152,18 @@ export default function YourCampSignup(p: {
 
   /**
    * The card's one row of doors (owner 2026-12-21): each session's way off, then "Take {child} off every session" only while
-   * the child has two or more sessions to come off (with one, it would do exactly what that session's own door does), then
-   * Ask to withdraw once money was received. The open question card sits under the row.
+   * the child has two or more sessions to come off (with one, it would do exactly what that session's own door does). The open
+   * question card sits under the row. Ask to withdraw (money was received; the club answers) is not here: it is ONE link for the
+   * whole sign-up at the page's foot (owner 2026-12-21), because the club's answer covers whoever the family ticks.
    */
   const childDoors = (c: MyCampChild) => {
     const holds = c.sessions.some(s => (m?.rows[s.row]?.heldCents ?? 0) > 0);
-    const canAsk = !!m && c.sessions.some(s => m.rows[s.row]?.canAsk && !m.asked?.includes(s.row));
     const leavable = c.withdrawn || holds ? [] : c.sessions.filter(s => !s.started && !s.cancelled && (CAMP_LIVE.includes(s.state) || s.state === 'lapsed'));
     const own = c.withdrawn ? [] : c.sessions.filter(s => offDoor(s));
     // Two or more to come off: the whole-camp door. One with no door of its own (an ended offer): that one, by name.
     const lone = leavable.length === 1 && !offDoor(leavable[0]) ? leavable[0] : null;
     const showWhole = leavable.length >= 2 || !!lone;
-    if (!own.length && !showWhole && !canAsk) return null;
+    if (!own.length && !showWhole) return null;
     const underWay = c.sessions.some(s => s.started && s.state === 'accepted');
     const open = ask && ('row' in ask ? own.find(s => s.row === ask.row) : ask.child === c.id ? c : null);
     return (
@@ -175,7 +179,6 @@ export default function YourCampSignup(p: {
               {lone ? W.mine.takeOffDoor(c.firstName, lone.name) : W.mine.withdrawDoor(c.firstName)}
             </button>
           )}
-          {canAsk && <button type="button" className={reg.linkButton} disabled={busy} onClick={() => setAsk({ kind: 'ask', child: c.id })}>{MW.ask.door(c.firstName)}</button>}
         </div>
         {open && ask?.kind === 'give_up' && 'row' in ask && (() => { const s = own.find(x => x.row === ask.row)!; return askCard(
           W.mine.giveUpTitle(c.firstName, s.name), withLast(W.mine.giveUpBody(c.firstName, s.name, otherSessions(c, s)), c, s),
@@ -187,10 +190,6 @@ export default function YourCampSignup(p: {
           lone ? W.mine.takeOffTitle(c.firstName, lone.name) : W.mine.withdrawTitle(c.firstName),
           lone ? W.mine.onlyBody(c.firstName, lone.name) : (underWay ? W.mine.withdrawStartedBody : W.mine.withdrawBody)(c.firstName),
           W.mine.keepSignup, lone ? W.mine.takeOff : W.mine.withdraw, () => void act({ action: 'withdraw', child: c.id }, W.mine.done.withdraw))}
-        {open && ask?.kind === 'ask' && m && (
-          <CampAskCard m={m} mine={p.mine} clubName={p.clubName} first={c.id} busy={busy} onKeep={() => setAsk(null)}
-            onAsk={rows => void act({ action: 'ask', rows }, MW.ask.asked)} />
-        )}
       </>
     );
   };
@@ -227,6 +226,16 @@ export default function YourCampSignup(p: {
         <div>
           <Link href={p.signUpHref} className={css.linkDoor}>{W.mine.another}</Link>
           <p className={css.small}>{W.mine.anotherHint}</p>
+        </div>
+      )}
+      {/* Money was received and the club answers: ONE link for the whole sign-up, then who and what (owner 2026-12-21). */}
+      {canAsk && (
+        <div>
+          <button type="button" className={css.linkDoor} disabled={busy} onClick={() => { setAsk(null); setAsking(a => !a); }}>{MW.ask.door}</button>
+          {asking && m && (
+            <CampAskCard m={m} mine={p.mine} clubName={p.clubName} busy={busy} onKeep={() => setAsking(false)}
+              onAsk={rows => void act({ action: 'ask', rows }, MW.ask.asked)} />
+          )}
         </div>
       )}
       <p className={formKit.hint}>{W.mine.linkLine}</p>

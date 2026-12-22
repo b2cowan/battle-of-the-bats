@@ -11,7 +11,7 @@
 > build. On production: Stages 1 to 5, scores 6A to 6C and the Instagram post (2026-12-06, job 300), the Stage 8 trophy
 > case (2026-12-09, job 302), scores 6D (2026-12-16, job 305), and Stage 9, the share kit, with “Email me when it opens”
 > switched on (2026-12-21, job 306; Privacy and Data Terms version 2026-12-21). Open: the Instagram add-on’s stricter frame
-> setting (built on dev 2026-12-21, re-walk §710 passed; ships with the next release), and the Stage 8 follow-ups’ remaining walks. §6’s ticks follow this. **Stage 0's 26 asks were RULED 2026-11-24** (§7; A on 25,
+> setting (built on dev 2026-12-21, re-walk §710 passed; ships with the next release), and the loose-ends list in §9 (build prompt written 2026-12-21). §6’s ticks follow this. **Stage 0's 26 asks were RULED 2026-11-24** (§7; A on 25,
 > and A12 the middle path after `/legal`; C8 softened).
 > The end state is drawn ([CLUB_WEBSITE_STAGE0_DRAWINGS.html](CLUB_WEBSITE_STAGE0_DRAWINGS.html)). The stage ladder in
 > §6 is ACCEPTED as drawn (C4 = A).
@@ -3904,13 +3904,13 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 
 ## 9. Findings routed, not acted on
 
-- [ ] `/marketing`: the two "running right now" demo lines (§2.2 item 3).
+- [x] *(Ticked 2026-12-21: the public demos were retired, so no live-claim line is left.)* `/marketing`: the two "running right now" demo lines (§2.2 item 3).
 - [ ] The browser-tab icon on a club's own web address (§2.3 Identity): a small truth fix, the owner's word to build.
   **RULED 2026-12-21 (loose ends ask 6): build it** — the club's logo when it has one, else today's icon; the installed
   app's icon is not part of it. Loose ends Session C.
 - [ ] Stale records met on the way: `BRAND_STRATEGY.md` and `PRODUCT_ROADMAP.md` still read as if Club is not on sale ◦;
   `lib/club-shortcut.ts:15` still says `/teams` forwards "until Stage 4b" though the club Teams page exists ◦.
-- [ ] IDEAS_BACKLOG "Public Site Offering Evaluation" now points here.
+- [x] *(Ticked 2026-12-21: the backlog entry already points here.)* IDEAS_BACKLOG "Public Site Offering Evaluation" now points here.
 - [x] *(Ticked 2026-12-21: all four parts built in loose ends Session A, `aa62f4433` and the freshness line (`91281abc8`); part 4's field half left by the 2026-10-29 ruling; Walk A, ledger §712, owed.)* **From the Stage 7 walk (2026-12-06; the Big Board closed, these stand without it), for `/plan`:** (1) **a public page never says its
   scores are old**: offline, a server error, a slow host or an unpublished tournament all leave the last scores up with nothing on screen,
   checks never back off or stop, and no public surface shows when it last updated (`lib/hooks/usePublicTournamentLive.ts:58-69`); (2)
@@ -3949,7 +3949,7 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   `u11-select-purple`; the team pages and their tryout pages answer 200 on staging. Team ids are derived from the address,
   so each team's Coaches Portal link changed once (the dressed team is now `45f793be-…`); no run sheet, QR card or walk
   holds a team id. Uncommitted.
-- [ ] `/{club}/news` forwards to the club's latest tournament even after it finished (Kestrel, 4 days after its Fall
+- [x] *(Ticked 2026-12-21: the forward stops once the tournament's last day has passed.)* `/{club}/news` forwards to the club's latest tournament even after it finished (Kestrel, 4 days after its Fall
   Classic ended). Part 2's news frame answers this.
 - [ ] `/legal` (Stage 0 read, 2026-11-24): the published **Data Terms §4 and Privacy §5** say no "roster" is shown on a
   public page; a team photo arguably is one. Before Stage 3 builds, the wording gains "a photo your organization
@@ -3957,9 +3957,9 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   consent answers; Privacy §4 gains one sentence for sponsor counts (Stage 5). A `/legal` topic file on minors' images
   is owed (none exists). Lawyer's eye flagged: minors' images and withdrawal, whether "Email me when it opens" is a
   commercial message, Track P's use of a real club's name and logo.
-- [ ] A rep team's family sign-up may sit behind the guardian tier (switched off). If so, the photo consent question
+- [x] *(Ticked 2026-12-21: the rep tryout form carries the photo question, so it no longer waits on the guardian tier.)* A rep team's family sign-up may sit behind the guardian tier (switched off). If so, the photo consent question
   has no rep door and a rep team photo never shows until it is on. Stage 3 checks.
-- [ ] **A banner photo is published exactly as it was uploaded (found 2026-11-24, idea 11's census).** The banner
+- [x] *(Ticked 2026-12-21: banner photos are re-saved without their location data.)* **A banner photo is published exactly as it was uploaded (found 2026-11-24, idea 11's census).** The banner
   upload stores the file as sent (`app/api/admin/org-hero-banner/route.ts:60-68`, verified), so a photo taken on a
   phone can carry its hidden location and device data onto a public address. The club logo and tournament logo are
   stored the same way ◦. The sponsor logo already re-saves and drops it (`lib/sponsor-logo-image.ts:31-35`). A small
@@ -3982,7 +3982,7 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   and to say whether `USING true` lets anyone read games in an unpublished division (Progress item 4). **Closed
   2026-12-05 (Stage 6 Session 6A):** `/db` answered on 2026-12-04 (bare ids, scores and times; no grants on the tables
   that name or gate them) and the bullet now carries its text.
-- [ ] **A rep team's running score reads as a finished tie (found 2026-11-25, Stage 1 Part 1 item 3; a live defect
+- [x] *(Ticked 2026-12-21: a live score shows without a result letter.)* **A rep team's running score reads as a finished tie (found 2026-11-25, Stage 1 Part 1 item 3; a live defect
   today, not this project's).** The coach's Game-Day console saves the running score with no result; the public team
   page (public-link teams) and the family schedule treat any score as a finished game and print "T 4–2" until End
   game. `lib/family-view.ts:117-119`, `lib/family-schedule-format.ts:48-51`. To `/plan`: read "score, no result, inside
@@ -3991,7 +3991,7 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 - [ ] **No club time zone (Stage 1 Part 1 item 5).** Every club reads Eastern times and an Eastern "today"
   (`lib/timezone.ts:23`). A launch-wide fact for a club west of Ontario; to `/plan` (and `/strategy` if a western club
   is in the launch). Not Stage 1's work; Stage 1 uses the shared helpers so it follows.
-- [ ] **The tournament schedule polls up to three times per tick (Stage 1 Part 1 item 8).** The page, the My Team dock
+- [x] *(Ticked 2026-12-21: one shared check per tab replaced the separate timers.)* **The tournament schedule polls up to three times per tick (Stage 1 Part 1 item 8).** The page, the My Team dock
   and the ticker each fetch the same section every 30 seconds. To `/db` or `/plan` with Stage 6, which touches the same
   hooks.
 - [ ] Stale dictionary lines met on the way, for `/db`: DATA_DICTIONARY.md:3369 (rep scores "prod-pending", they are on
@@ -4017,7 +4017,7 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   (`register`, `friends`, `withdraw-request`, `email-my-link`, `form/files/[fileId]`, `lib/club-form-family-route.ts`)
   load a season without asking `isPublicLeagueSeason`. Each needs a token or a form a draft season never hands out, so
   it may be fine; nobody has checked. Pass 1 left them alone (not Stage 1's). To `/plan`.
-- [ ] **Does the edge honour `s-maxage`? (Stage 1, 2026-11-25.)** The games check sends `public, max-age=0,
+- [x] *(Ticked 2026-12-21: proved on staging 2026-12-05; the edge hold is 5 seconds.)* **Does the edge honour `s-maxage`? (Stage 1, 2026-11-25.)** The games check sends `public, max-age=0,
   s-maxage=20` and puts the club in its path, so an edge keyed on the path alone cannot mix two clubs; nothing in the
   repo shows whether Amplify's edge holds it at all (the calendar feed's comment is the same open question). Stage 1's
   walk checks it on staging (two requests within 20 s, the second's age header). If it does not hold, every 30-second
@@ -4033,13 +4033,13 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   tournament awaiting a score confirmation, or with untimed games, can sit in Later today after its games. Low.
   **The midnight half built 2026-12-21 (loose ends Session A, with 3912 part 3; Walk A section E, ledger §712, owed).**
   The "Later today" half stands, so this stays open.
-- [ ] **`check:layout --changed` was not run for Stage 1 (2026-11-25).** Another session's edit to
+- [x] *(Ticked 2026-12-21: stale record of a skipped run; the release sweep covers it.)* **`check:layout --changed` was not run for Stage 1 (2026-11-25).** Another session's edit to
   `app/[orgSlug]/layout.tsx` widened it to 371 screens, and its sign-in and fixtures have lapsed; the repair signs
   everyone out, so it needs the owner's yes. `/design` checked the Stage 1 screens by capture instead.
-- [ ] **"Rainout" and "rain-out" both reach customers (found by `/marketing`, 2026-11-25; not Stage 1's).** The house
+- [x] *(Ticked 2026-12-21: one spelling, enforced by the spelling check.)* **"Rainout" and "rain-out" both reach customers (found by `/marketing`, 2026-11-25; not Stage 1's).** The house
   league button says "Rainout" (`lib/league-rainout.ts`); coach copy says "rain-out" (the announcements page and the
   team overview). One spelling per the binding rule; to `/marketing` to pick, then `check:spelling` to hold it.
-- [ ] **The drawing's tab 8 word list says "Rep · {team}" where plan §10 and the code say "Rep" / "Rep · away"
+- [x] *(Ticked 2026-12-21: the plan's words win; only the old drawing differs.)* **The drawing's tab 8 word list says "Rep · {team}" where plan §10 and the code say "Rep" / "Rep · away"
   (2026-11-25).** The plan wins (the team line already names the team, G5); the drawing's list is stale on that one line.
 
 - [x] **`PLAN_PRICING_FACTS.md:128` still says the Rainout is "not built" and must not be advertised (found by
@@ -4078,7 +4078,7 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 - [x] *(Ticked 2026-12-21, loose ends Session B: two presses on one earlier day say the day once)* **The strip's small line repeats the day for a several-day closure pressed earlier (`/marketing`, 2C,
   2026-11-26).** "Posted Fri, Nov 27 at 7:10 a.m. and Fri, Nov 27 at 9:05 a.m. by the club": honest and rare; saying the
   day once is a code change. Low.
-- [ ] **`check:layout --changed` was not run for Stage 2 (Sessions 2B and 2C).** Shared files widen it to the whole
+- [x] *(Ticked 2026-12-21: stale record of a skipped run; the release sweep covers it.)* **`check:layout --changed` was not run for Stage 2 (Sessions 2B and 2C).** Shared files widen it to the whole
   product, which doesn't run on the dev server. `/design` checked the stage's screens by capture at 390 and 1280
   instead; the release sweep owes the rest.
 - [x] *(Ticked 2026-12-21: the door is now an outlined button with the 44 px phone floor, `ClubHubKit.tsx:330`,
@@ -4113,7 +4113,7 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 ## 10. Words for /marketing
 
 > Customer-visible wording written during a build, settled in ONE `/marketing` pass per stage, before the walk.
-- [ ] **Stage 5 (drawing, 2026-12-02), read by `/marketing` once and applied on the page** (rulings on S9 still open). Kept:
+- [x] *(Ticked 2026-12-21: the words were applied and S9 was ruled "words as drawn".)* **Stage 5 (drawing, 2026-12-02), read by `/marketing` once and applied on the page** (rulings on S9 still open). Kept:
   "Page opens", "Clicked", "Counting since" (Stage 0), "Not counted", "Nothing was counted in this fiscal year", "No page
   opens yet", "Where your name showed" is now "Pages that named you". Changed: the group "Counting" is "Counted"; "crawlers"
   is "search-engine robots"; the footnote now reads "…the same person opening a page twice counts twice… Each sponsor on a

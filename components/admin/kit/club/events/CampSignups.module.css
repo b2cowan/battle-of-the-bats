@@ -64,8 +64,10 @@
 .moneyWhat { display: block; }
 .moneyFigure { font-variant-numeric: tabular-nums; }
 .spaced { margin-top: 1rem; }
-.amountBox { max-width: 12rem; margin-top: 0.5rem; }
-/* A money window's choices: even rows at a computer, the 44px target kept on a phone. */
+.amountBox { max-width: 12rem; margin-top: 0; }
+/* A money window's choices: even rows at a computer, the 44px target kept on a phone. The gap under the last choice keeps it
+   clear of the field that follows (Date received, or the Amount box when "Another amount" is picked). */
+.choices { margin-bottom: 0.9rem; }
 @media (min-width: 769px) { .choices .tick { min-height: 0; } .choices { gap: 0.6rem; } }
 .notice { margin-top: 1rem; }
 

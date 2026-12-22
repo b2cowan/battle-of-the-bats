@@ -45,18 +45,6 @@
 /* "4 allocations" under From the teams. */
 .leadNote { display: block; font-size: var(--type-support); font-weight: 400; color: var(--text-tertiary); }
 
-/* ── The empty year (C10): the portal's compact tier — one sentence, the fact, the one lime action ── */
-.emptyYear {
-  border: 1px solid var(--home-line);
-  border-radius: 10px;
-  background: var(--card-bg);
-  padding: 1.1rem 1.2rem;
-  margin: 0 0 1rem;
-}
-.emptyYearTitle { margin: 0 0 0.35rem; font-family: var(--font-sans, system-ui, sans-serif); font-size: var(--type-heading); font-weight: 700; color: var(--text-primary); }
-.emptyYearBody { margin: 0 0 0.85rem; line-height: 1.5; color: var(--text-secondary); }
-.emptyYearActions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-
 /* ── A window's record sections (a budget line read first; its allocations) ── */
 .recordSection { margin: 0 0 1rem; }
 .recordSectionTitle {

@@ -114,8 +114,11 @@ export const CAMP_MONEY_WORDS = {
   /** Ask to withdraw (drawing tab 6, C11). */
   ask: {
     paidFirst: 'Money was received for this child. Use Ask to withdraw, and the club answers about the refund.', // (not drawn)
-    door: (child: string) => `Ask to withdraw ${child}`,
+    /** One link for the whole sign-up, at the page's foot beside "Sign up another child or session" (owner 2026-12-21). */
+    door: 'Ask to withdraw',
     title: 'Who do you want to withdraw?',
+    /** Only one child and session can be asked about: nothing to choose, so the card says who. */
+    titleOne: (child: string) => `Ask to withdraw ${child}`, // (not drawn)
     row: (child: string, session: string) => `${child}, ${session}`,
     policy: (club: string) => `${possessive(club)} refund policy`,
     body: (club: string, stays: string) => `${club} decides under its refund policy and emails you its answer. ${stays} until then.`,

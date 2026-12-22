@@ -117,14 +117,14 @@ describe('the tournament Schedule (components/public/PublicSchedule.tsx)', () =>
     return renderToStaticMarkup(createElement(Body, { orgSlug: 'club', tournamentSlug: 'cup', isPreview, initialData: data }));
   }
 
-  it('all well: "Updated 3:42 p.m." on a row of its own under the day buttons, right-aligned, above the games', () => {
+  it('all well: "Updated 3:42 p.m." after the day buttons in the toolbar (a desk puts it on their row, at the right edge of the games), above the games', () => {
     const html = renderSchedule({ status: { lastGoodAt: Date.parse(AFTERNOON), failures: 0 } });
     const line = html.indexOf('data-public-freshness');
     assert.match(html, /<span class="fresh freshRow" data-public-freshness="true">Updated 3:42 p\.m\.<\/span>/);
     assert.ok(html.indexOf('aria-label="Game day"') < line, 'under the day buttons');
     assert.ok(line < html.indexOf('Milton Bats'), 'above the games');
     // The toolbar is one section: the line is its last row.
-    const tools = html.indexOf('class="tools"');
+    const tools = html.indexOf('class="tools toolsGrid"');
     assert.ok(tools >= 0 && tools < line);
     assert.doesNotMatch(html, /role="status"/, 'no sentence while all is well');
     assert.doesNotMatch(html, /data-warn/);

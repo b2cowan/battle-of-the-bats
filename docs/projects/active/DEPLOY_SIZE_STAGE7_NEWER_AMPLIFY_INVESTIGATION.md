@@ -8,6 +8,12 @@
 > Owner page: [Where the app should live](https://claude.ai/artifact/EKEd8DSER8cVUuhFEemeew)
 > (artifact `6bd295f7-a0c0-4571-beb9-6f5e18a48f9c`).
 
+> **⚖ Owner direction 2026-12-22, after this document:** the app **stays on today's Amplify until a trigger fires**.
+> The January trial below does not start. The container remains the long-term home (A18); its move is planned and
+> ready in [HOSTING_CONTAINER_MOVE_PLAN.md](HOSTING_CONTAINER_MOVE_PLAN.md), with the triggers in its §2 (A25). The
+> room is stretched by DEPLOY_SIZE_PLAN.md Stages 9–11 (Next's newer build engine measured, R4, a weekly watch). This
+> document's "Now" recommendation is superseded; its evidence and its "Later" triggers stand.
+
 ## The answer, in ten lines
 
 1. **⚠ The plan has the order wrong. January's trial should be a container on AWS, not the newer Amplify.** A9 and

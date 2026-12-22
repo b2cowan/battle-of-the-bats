@@ -30,7 +30,11 @@ import styles from './ConsumerPageBar.module.css';
 
 const ACTION_ICON: Record<BarAction, typeof Search> = { find: Search, alerts: Settings };
 
-type Props = { bar: ConsumerBar; pathname: string; signedIn: boolean };
+type Props = {
+  bar: ConsumerBar; pathname: string; signedIn: boolean;
+  /** The bar of a tapped screen still on its way (One app C2-A): the address bar's `?back=` is the OLD screen's, so it is not read. */
+  arriving?: boolean;
+};
 
 function BarBody({ bar, pathname, signedIn, rawBack }: Props & { rawBack: string | null }) {
   // A page that knows its own way back better than its address (ConsumerBarParent) moves the arrow; a recorded ?back= still wins.
@@ -65,6 +69,7 @@ function WithBack(props: Props) {
 
 /** Drawn by ConsumerNav only for an address the map knows (`consumerBarAt`); an unknown one keeps the old bar. */
 export default function ConsumerPageBar(props: Props) {
+  if (props.arriving) return <BarBody {...props} rawBack={null} />;
   // The recorded `?back=` is read under a boundary (the consumer layout is dynamic, so it does not suspend on a request);
   // were it to suspend, the arrow follows the address alone.
   return (

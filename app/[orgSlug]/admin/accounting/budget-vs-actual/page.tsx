@@ -58,7 +58,7 @@ import {
   type BehindSide, type CategoryResult, type ItemResult, type MoneyReport,
 } from '@/components/coaches/MoneyStatementRows';
 import PageNotice, { useNotice } from '@/components/admin/kit/club/PageNotice';
-import { LoadFailed, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
+import { EmptyCard, LoadFailed, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
 import { money, moneyFetch } from '@/components/admin/kit/club/money/MoneyKit';
 import YearPill, { useClubYear } from '@/components/admin/kit/club/money/YearPill';
 import StatementBehindWindow, { ledgerLinesHref } from '@/components/admin/kit/club/money/StatementBehindWindow';
@@ -377,13 +377,12 @@ export default function BudgetVsActualTab() {
         <YearLine year={read.year} />
 
         {empty ? (
-          <div className={cr.emptyYear}>
-            <p className={cr.emptyYearTitle}>Nothing to compare for {report.year.name} yet</p>
-            <p className={cr.emptyYearBody}>Budget vs. Actual reads the year’s plan against what the club’s books moved. Plan the year on the Budget tab; every line an entry is filed under shows here.</p>
-            <div className={cr.emptyYearActions}>
-              <button type="button" className="btn btn-outline" onClick={() => router.push(`${base}/budget`)}>Open the Budget</button>
-            </div>
-          </div>
+          <EmptyCard
+            title={<>Nothing to compare for {report.year.name} yet</>}
+            action={<button type="button" className="btn btn-outline" onClick={() => router.push(`${base}/budget`)}>Open the Budget</button>}
+          >
+            Budget vs. Actual reads the year’s plan against what the club’s books moved. Plan the year on the Budget tab; every line an entry is filed under shows here.
+          </EmptyCard>
         ) : view === 'statement' && compare ? (
           <CompareTable compare={compare} thisYear={report.year.name} open={expanded} onToggle={toggleCat}
             note={(() => {

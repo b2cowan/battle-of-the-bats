@@ -253,7 +253,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
     {notices.map(a => <aside key={a.id} className={styles.notice} aria-label="Tournament notice"><div><strong>{a.title}</strong><p>{a.body}</p></div>
       <button type="button" className={styles.symbol} aria-label={`Dismiss announcement: ${a.title}`} onClick={() => setDismissed(new Set([...dismissed, a.id]))}><X size={22} aria-hidden /></button></aside>)}
     {allWithheld ? <><div className={styles.state}><h2>{finished ? 'No schedule posted' : 'Schedule coming soon'}</h2><p>{finished ? 'This tournament is finished. The organizer did not post a schedule.' : 'The organizer has not posted the schedule yet.'}</p></div>{heldBackDoors}</> : <>
-      <div className={parts.tools}><div className={styles.controls}>
+      <div className={`${parts.tools} ${styles.toolsGrid}`}><div className={styles.controls}>
         <div className={styles.controlRow}>
           <div className={styles.picks}>
             <DivisionPill all="All divisions" options={divisions} value={division} onChange={id => {
@@ -282,7 +282,8 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
           {d === today ? 'Today' : formatShortWeekdayDate(d).split(',')[0]}<small>{formatStoredDate(d, { withYear: false })}</small>
         </button>)}
       </div>}
-      {/* The freshness line: a row of its own under the day buttons, right-aligned; the amber sentence under it, above the games. */}
+      {/* The freshness line: on a phone a row of its own under the day buttons; at a desk on the day buttons' row, at the games
+          column's right edge (owner 2026-12-21). The amber sentence sits under it, above the games. */}
       {fresh && <><PublicFreshnessLine view={fresh} className={styles.freshRow} /><PublicFreshnessSay view={fresh} /></>}</div>
       {divisionWithheld ? <div className={styles.state}><h2>{finished ? 'No schedule posted' : 'Division schedule coming soon'}</h2><p>{finished ? 'This tournament is finished. The organizer did not post this division’s schedule.' : 'The organizer has not posted this division’s schedule yet.'}</p></div> : <>
         {effectiveStage === 'playoff' && activeDivisions.filter(d => d.playoffConfig?.format === 'placement').map(d => {
