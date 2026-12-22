@@ -227,6 +227,39 @@ staging. Room is **58.5 MB**, up from 40.7 this morning, and the 10 MB reserve m
   configuration. If we ever do split the app, this is the first piece, as you said, and it would be decided on the
   security and independence case as its own project.
 
+### Where the app should live, now and later (Stage 7 groundwork, 21 December 2026)
+
+Full write-up: [DEPLOY_SIZE_STAGE7_NEWER_AMPLIFY_INVESTIGATION.md](DEPLOY_SIZE_STAGE7_NEWER_AMPLIFY_INVESTIGATION.md).
+Nothing was changed.
+
+- **The plan had the order wrong.** It said to try the newer Amplify first and a container second. The evidence says to
+  try the container alone.
+- **The newer Amplify is real, and three weeks old.** Its bigger size limit is documented. Its other documented limits
+  do not fit this app:
+  - nothing a request does may run past 60 seconds, and 28 of our jobs (season emails, reminders, nightly clean-ups)
+    run up to 2 or 5 minutes;
+  - all settings must fit in 4 KB, and ours are 4.7 KB;
+  - an upload may not be over 6 MB, and photos go to 9.5 MB;
+  - it will not build an app on our build machine;
+  - its US$20 plan takes the site offline when traffic passes the allowance.
+
+  Fitting all that is 12–17 sessions, and in about a year it hits a new size wall.
+- **A container on AWS ends the problem.**
+  - **For customers:** no size limit; long jobs always finish; alerts and emails sent after a page answers are no longer
+    lost; and the 10-second wait after a quiet spell goes away.
+  - **Effort:** 10–12 sessions.
+  - **Cost:** about US$95–145 a month before tax, against US$27–55 today.
+- **What a customer would notice:** a few minutes of downtime on each of our four web addresses on the evening
+  production moves, and nothing after. No club has its own web address live yet, so no club has to change anything.
+- **Recommendation now:** trial the container from the first week of January, then move staging, then production,
+  before 1 February 2027. If production has not moved by then, take one more ~10 MB cut as insurance.
+- **Later:** the same home works up to about ten times today's traffic by adding copies. The triggers to watch are in
+  the write-up: the monthly bill, the 11th and 200th club addresses, traffic, and any job past 5 minutes.
+- **Also found:** AWS granted 40 club domains, not the 500 asked for in October. On the container that quota
+  disappears.
+- **Asks A18–A23, all ruled yes on 21 December** (plan §7): the container trial, the money, a standing yes for the trial's AWS resources on staging,
+  no separate proof app, the insurance cut, and keeping today's app as the way back for 30 days.
+
 ## What it protects
 
 Every release. Our host refuses to deploy a version of the app above a fixed size, and buying a bigger build machine

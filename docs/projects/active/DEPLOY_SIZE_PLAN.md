@@ -434,6 +434,27 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
 - [ ] The trial is its own project with its own plan and PM brief, staging only, and proves four things before any
   commitment: a photo upload (sharp and the HEIC reader), a server action that runs longer than 60 seconds, a club's
   own web address, and the settings (31 copied values, 4.7 KB today).
+- [ ] Groundwork first (owner 2026-12-21: "investigate what it would take to migrate to the new amplify, what benefits
+  we get, costs, loe"; widened the same day to "other options on aws and the cost benefit trade offs" with
+  recommendations for now and the future): one read-only session examines the newer Amplify in depth, weighs every
+  other way to run the app on AWS against it and against staying, and recommends a home for now and for later, with
+  the triggers for each move, ending in asks from A18. Prompt:
+  [DEPLOY_SIZE_STAGE7_NEWER_AMPLIFY_INVESTIGATION_PROMPT.md](DEPLOY_SIZE_STAGE7_NEWER_AMPLIFY_INVESTIGATION_PROMPT.md).
+- [x] **Groundwork run 2026-12-21 (read-only):**
+  [DEPLOY_SIZE_STAGE7_NEWER_AMPLIFY_INVESTIGATION.md](DEPLOY_SIZE_STAGE7_NEWER_AMPLIFY_INVESTIGATION.md).
+  - **It disagrees with A9's order.** The newer Amplify is real ("AWS Amplify", Gen 3, launched 2026-11-30, in
+    us-east-2, Next 15.5.15+). Its 512 MB limit is documented. So is a 60-second request limit, not adjustable, against
+    28 routes at 120–300 s. Its documented limits also clash on settings (4 KB, not adjustable, against our 4.7 KB),
+    the request size (6 MB against 9.5 MB photos), the Large build machine (it refuses to build an app that uses one,
+    and ours does) and traffic (the site stops when traffic passes the plan's allowance).
+  - Moving to it is 12–17 sessions and leaves a new wall in about 13 months.
+  - A container (ECS Express Mode on Fargate, CloudFront in front) is 10–12 sessions and about US$95–145 a month
+    before tax (today US$27–55). It has no size or request limit, keeps work after a response and has no new-instance
+    wait.
+  - **Ruled yes 2026-12-21 (A18–A23, all as recommended):** trial the container alone from the first week of January. Move production
+    before 1 February 2027, with R4 as insurance past that date.
+  - **New facts:** AWS granted **40** domains (not 500) on 2026-11-10; no club address is live; DNS for our domains is
+    in Route 53 in our account; today's Amplify documents Next.js only up to 15.
 
 ### Stage 8 — Make each route cheaper: two small cuts, then measure (owner 2026-12-21)
 
@@ -728,6 +749,63 @@ inferred).** *Recommend: a measuring session only, after A12, A13 and A15.*
 
 **Route A note (Next.js upgrade hotfix):** none of this needs to ride the hotfix. `master` plus the bump plus the
 `.next/types` line is what that plan already covers. Stages 1–2 reach `master` in the next full release.
+
+### Asks of 2026-12-21, from Stage 7's groundwork — **A18–A23 ruled yes the same day, all as recommended**
+
+Owner, 2026-12-21: "yes to A18–A23". A18 replaces A9's order: the trial is a container on AWS, and the newer Amplify is
+not trialled. A20's standing yes covers the trial's AWS resources on staging only; staging's own address, production,
+the `.claude/settings.json` allow-rules and any request to AWS each still need their own yes. The asks as they were put:
+
+Evidence: [DEPLOY_SIZE_STAGE7_NEWER_AMPLIFY_INVESTIGATION.md](DEPLOY_SIZE_STAGE7_NEWER_AMPLIFY_INVESTIGATION.md).
+**Correction to A10's text:** the 500-domain request filed 2026-10-23 was answered. AWS closed it on 2026-11-10 with
+**40** domains per app applied (read-only, `service-quotas`).
+
+**A18 — January's trial tests a container on AWS, alone, not the newer Amplify.** *Recommend yes.* This reverses the
+order A9 ruled.
+- **Why:**
+  - The newer Amplify's documented limits fail three of the four named proofs before a trial starts: 60 s, not
+    adjustable, against 28 routes at 120–300 s; 4 KB of settings, not adjustable, against 4.7 KB; and 6 MB requests
+    against 9.5 MB photos.
+  - It refuses to build an app that uses the Large build machine, and ours does.
+  - Fitting it costs 12–17 sessions and leaves a new wall in about 13 months.
+  - The container (ECS Express Mode on Fargate, CloudFront in front) costs 10–12 sessions. It ends the size limit and
+    keeps work after a response.
+- **What changes:** the trial project's subject. Its stage list is drafted in the result document (T0–T7).
+
+**A19 — The money.** *Recommend yes.*
+- About **US$95–145 a month before tax** once production moves (two production copies on ARM, about US$127, is the
+  recommendation), against US$27–55 today: **about US$70–100 more**.
+- About US$40–60 for the trial month, when both run side by side.
+- Reviewed against the US$200 trigger in the result document.
+
+**A20 — A standing yes for the trial's AWS resources, staging only.** *Recommend yes.*
+- **What it covers:** the trial may create, in our account and us-east-2:
+  - the container service and its load balancer;
+  - an image repository and the build pipeline;
+  - a CloudFront distribution;
+  - certificates and secret-store entries;
+  - a budget alarm;
+  - the DNS name `trial.fieldlogichq.ca` in our Route 53 zone.
+- **Clean-up:** every resource is listed for removal.
+- **What it does not cover:**
+  - `dev.fieldlogichq.ca` moving (its own yes, after the ladder passes);
+  - production;
+  - the `.claude/settings.json` allow-rules (shared automation: a yes in that session);
+  - any quota or support request (outward-facing).
+
+**A21 — No separate throwaway proof app.** *Recommend no proof app.* The newer Amplify fails on documented limits, so a
+proof app would answer nothing that decides it. The container trial on its own trial name is the proof.
+
+**A22 — Insurance if the move slips.** *Recommend yes.*
+- **What:** if production has not moved by **1 February 2027**, take R4 (framework files the server does not need,
+  about 10 MB) on staging.
+- **How:** the §5 ladder, proven against Amplify's stored package, its own commit, removed the same hour if anything
+  else moves.
+- **Buys:** about 12 days.
+
+**A23 — Keep today's Amplify app idle for 30 days after production moves, then delete it.** *Recommend yes.* It is the
+way back: re-attaching the names takes a few minutes each, plus a certificate re-issue (time not known; rehearsed on
+staging's name first).
 
 ## 8. Measurements
 
