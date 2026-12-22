@@ -228,7 +228,7 @@ export default function TodayClient() {
         )}
 
         <HiddenWorkspaces rows={hidden} busyOrg={busyOrg} setHidden={setWorkspaceHidden} />
-        {hideError && <PageNotice notice={{ tone: 'bad', text: hideError }} />}
+        {hideError && <PageNotice notice={{ tone: 'bad', text: hideError }} inline />}
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import { useOverlayOpenIfAvailable } from '@/lib/coaches-overlay';
 import type { RoomNeighbour } from '@/lib/room-neighbours';
 import { useDialogFloor } from './useDialogFloor';
 import { RAISED_OVERLAY_Z } from './overlayLayers';
+import { NoticeWindowScope } from '@/components/shared/PageNotice';
 import s from './RoomShell.module.css';
 
 /**
@@ -296,7 +297,8 @@ export default function RoomShell({
               {actions && <div className={s.actionDoors}>{actions}</div>}
             </div>
           )}
-          {children}
+          {/* A notice in a room stays where it is mounted: the room is already in front of the reader. */}
+          <NoticeWindowScope>{children}</NoticeWindowScope>
           {history && (
             <div className={s.history}>
               {/* The portal's own collapsible section, closed by default — the record's table is

@@ -3,7 +3,7 @@
 import { useId, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
+import KitDialog, { DialogCancel, DialogReason } from '@/components/shared/KitDialog';
 import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import PasswordInput from '@/components/auth/PasswordInput';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
@@ -99,7 +99,8 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
       )}
 
       {/* A failed new password says so inside its window, so it is not said twice. */}
-      {notice && !(ask === 'password' && notice.tone === 'bad') && <PageNotice notice={notice} />}
+      {/* A failure while a window is open is said in that window (the page's notice floats under it); the window stays. */}
+      {notice && !(ask !== null && notice.tone === 'bad') && <PageNotice notice={notice} />}
 
       <section className={styles.card} aria-labelledby="sec-two-step">
         <h3 id="sec-two-step" className={styles.head}>
@@ -117,7 +118,7 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
             <div className={styles.acts}>
               <Link href={setUpHref('replace=1')} className={styles.btn}>{view.replacing ? 'Finish setting up my new phone' : 'Set up a new phone'}</Link>
               <Link href={setUpHref('step=codes')} className={styles.btn}>New backup codes</Link>
-              {!view.covered && <button type="button" className={styles.btn} onClick={() => setAsk('turnOff')}>Turn off</button>}
+              {!view.covered && <button type="button" className={styles.btn} onClick={() => { setNotice(null); setAsk('turnOff'); }}>Turn off</button>}
             </div>
             <p className={styles.fine}>
               {view.backupCodesLeft} of 10 backup codes left. New codes replace the old ones.
@@ -140,7 +141,7 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
         <h3 id="sec-devices" className={styles.head}>Signed in on other devices</h3>
         <p className={`${styles.body} ${styles.wideOnly}`}>Sign out everywhere except this device, if a phone or computer is lost or shared.</p>
         <div className={styles.acts}>
-          <button type="button" className={styles.btn} onClick={() => setAsk('signOutOthers')}>Sign out everywhere else</button>
+          <button type="button" className={styles.btn} onClick={() => { setNotice(null); setAsk('signOutOthers'); }}>Sign out everywhere else</button>
         </div>
       </section>
 
@@ -149,7 +150,7 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
           <h3 id="sec-password" className={styles.head}>Password</h3>
           <p className={styles.body}>Change the password you sign in with.</p>
           <div className={styles.acts}>
-            <button type="button" className={styles.btn} onClick={() => setAsk('password')}>Change password</button>
+            <button type="button" className={styles.btn} onClick={() => { setNotice(null); setAsk('password'); }}>Change password</button>
           </div>
         </section>
       )}
@@ -185,6 +186,7 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
           <p className={styles.dialogText}>
             Signing in will ask only for your password. Your authenticator app and your backup codes stop working.
           </p>
+          {notice?.tone === 'bad' && <DialogReason>{notice.text}</DialogReason>}
         </KitDialog>
       )}
 
@@ -204,6 +206,7 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
           )}
         >
           <p className={styles.dialogText}>Every other phone, tablet and computer signed in to this account is signed out. This one stays signed in.</p>
+          {notice?.tone === 'bad' && <DialogReason>{notice.text}</DialogReason>}
         </KitDialog>
       )}
 

@@ -134,7 +134,7 @@ function OrgCard({ card }: { card: NotificationCard }) {
       <CardHeader card={card} />
       <div className={styles.cardBody}>
         {p.error && (
-          <PageNotice notice={{ tone: 'bad', text: p.error }} />
+          <PageNotice notice={{ tone: 'bad', text: p.error }} inline />
         )}
         {p.loading ? (
           <PreferencesTable
@@ -231,7 +231,7 @@ function CoachCard({ card }: { card: NotificationCard }) {
       <CardHeader card={card} />
       <div className={styles.cardBody}>
         {p.error && (
-          <PageNotice notice={{ tone: 'bad', text: p.error }} />
+          <PageNotice notice={{ tone: 'bad', text: p.error }} inline />
         )}
         {p.loading ? (
           <PreferencesTable
@@ -315,7 +315,7 @@ function PauseMasterCard({ paused, onChange }: { paused: boolean; onChange: (v: 
         <span className={styles.protectedChip}>Failed payment · still on</span>
         <span className={styles.protectedChip}>@mentions · still on</span>
       </div>
-      {error && <div className={styles.pauseError}><PageNotice notice={{ tone: 'bad', text: error }} /></div>}
+      {error && <div className={styles.pauseError}><PageNotice notice={{ tone: 'bad', text: error }} inline /></div>}
     </div>
   );
 }

@@ -258,7 +258,7 @@ export default function BringInACoachsTeamPage({ params }: { params: Promise<{ o
       </div>
 
       {notice && <PageNotice notice={notice} />}
-      {loadError && <PageNotice notice={{ tone: 'bad', text: loadError }} />}
+      {loadError && <PageNotice notice={{ tone: 'bad', text: loadError }} inline />}
 
       <section className={styles.card} aria-labelledby="bring-in-ask">
         <div className={styles.head}>

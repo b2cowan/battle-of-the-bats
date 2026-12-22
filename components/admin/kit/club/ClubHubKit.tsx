@@ -379,7 +379,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
           <h2 className={billing.sectionTitle}>{W.clubUpgrade.repTeams}</h2>
           {teamRead === 'loading' && <LoadingState inline label={W.clubUpgrade.loadingTeam} />}
           {teamRead === 'error' && <>
-            <PageNotice notice={{ tone: 'bad', text: W.clubUpgrade.teamReadFailed }} />
+            <PageNotice notice={{ tone: 'bad', text: W.clubUpgrade.teamReadFailed }} inline />
             <button className={`btn btn-outline ${billing.setupAction}`} type="button" onClick={() => startTeamRecheck(() => router.refresh())}>{W.clubUpgrade.checkAgain}</button>
           </>}
           {teamRead === 'ready' && upgradeTeams.length === 0 && <>

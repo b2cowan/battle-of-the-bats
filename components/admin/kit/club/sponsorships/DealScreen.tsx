@@ -499,7 +499,7 @@ export default function DealScreen({ dealId }: { dealId: string }) {
             setBusy(true); setSaid(null);
             const r = await send<{ emailed: boolean; to: string | null }>(api('/send-invoice'), 'POST', {});
             setBusy(false);
-            // A refusal is said at the top, beside the callout the club pressed it from (the line at the page's foot was out of sight).
+            // A refusal is said by the page's floating notice (the line at the page's foot was out of sight).
             if (!r.ok) { setNotice({ tone: 'bad', text: r.error }); setAsking(null); await reload(); return; }
             setAsking(null);
             setLinkSaid({ title: D.card.sendInvoice, text: r.data.emailed && r.data.to ? D.card.sentInvoice(r.data.to) : D.card.sentInvoiceNotEmailed, copy: false });

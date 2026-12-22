@@ -252,7 +252,7 @@ export default function HomePersonalization() {
       )}
 
       <HiddenWorkspaces rows={hiddenWorkspaces} busyOrg={busyOrg} setHidden={setWorkspaceHidden} where="on Home " />
-      {hideError && <PageNotice notice={{ tone: 'bad', text: hideError }} />}
+      {hideError && <PageNotice notice={{ tone: 'bad', text: hideError }} inline />}
     </div>
   );
 }

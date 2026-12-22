@@ -110,6 +110,7 @@ import { ArrowLeft, Check, Pencil, X } from 'lucide-react';
 import { useDialogFloor } from '@/components/coaches/useDialogFloor';
 import { useOverlayOpenIfAvailable } from '@/lib/coaches-overlay';
 import { WINDOW_ASK } from '@/lib/window-words';
+import { NoticeWindowScope } from './PageNotice';
 import styles from './KitDialog.module.css';
 
 /**
@@ -502,7 +503,8 @@ export default function KitDialog({
             ))}
           </div>
         )}
-        <KitReasonSlot.Provider value={reason}>
+        {/* A notice anywhere in the window (body, pinned, status, foot) stays where it is mounted: the window is in front. */}
+        <NoticeWindowScope><KitReasonSlot.Provider value={reason}>
           {pinned != null && <div className={styles.pinned}>{pinned}</div>}
           <div className={styles.bodyWrap} data-has-status={status != null || undefined}>
             {/* Any change in the body quiets the reason beside the button: it was about what was there before. Not a
@@ -524,7 +526,7 @@ export default function KitDialog({
               {footEnd != null && <div className={styles.footEnd}>{footEnd}</div>}
             </div>
           )}
-        </KitReasonSlot.Provider>
+        </KitReasonSlot.Provider></NoticeWindowScope>
         {/* A list of ONE has no neighbours: the row would hold only "1 of 1" (owner, 2026-10-09, §285 W8). */}
         {steps && (steps.prev || steps.next) && (
           <nav className={`${styles.foot} ${styles.steps}`} aria-label={`Other ${steps.noun}s in this list`}>

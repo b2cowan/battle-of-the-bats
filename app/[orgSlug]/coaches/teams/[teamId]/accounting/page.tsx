@@ -6,7 +6,7 @@ import { DollarSign, Plus } from 'lucide-react';
 import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
 import HubTabBar from '@/components/shared/HubTabBar';
-import PageNotice from '@/components/shared/PageNotice';
+import PageNotice, { type Notice } from '@/components/shared/PageNotice';
 import { useLatestRef } from '@/components/coaches/useLatestRef';
 import MoneyImportMenu, { type MoneyDataNotice } from '@/components/coaches/MoneyImportMenu';
 import ClubHandoffDoor from '@/components/coaches/ClubHandoffDoor';
@@ -165,6 +165,8 @@ export default function CoachesAccountingPage({
   // dismissed before it could be read. (Export reports its own failures inside its dialog, which
   // covers the page — a different surface, so a different answer.)
   const [dataNotice, setDataNotice] = useState<MoneyDataNotice>(null);
+  // The object the page holds, not one built at render: a floating notice is known by its object (PageNotice).
+  const dataSaid = useMemo<Notice | null>(() => (dataNotice ? { tone: dataNotice.tone === 'bad' ? 'bad' : 'good', text: dataNotice.text } : null), [dataNotice]);
 
   // Which SEASON is on screen — the team's LIVE one, always. `page.capabilities` are that
   // season's. ⚠ `page.canWrite()` is GONE (2026-08-18): it folded read-only into every write
@@ -591,7 +593,7 @@ export default function CoachesAccountingPage({
       {/* What the header's data menus have to say — an import result, or why an export couldn't be
           built. Announced, because the act that produced it (a menu pick) leaves nothing on screen
           for a screen-reader user to notice. */}
-      {dataNotice && <PageNotice notice={{ tone: dataNotice.tone === 'bad' ? 'bad' : 'good', text: dataNotice.text }} />}
+      {dataSaid && <PageNotice notice={dataSaid} />}
 
       {loading ? (
         <LoadingState label="Loading your team's money…" />

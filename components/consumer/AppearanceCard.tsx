@@ -97,7 +97,7 @@ export default function AppearanceCard({ signedIn }: { signedIn: boolean }) {
         Applies to your FieldLogicHQ app, your coaches workspace and your organization&rsquo;s admin.
         Public pages always show each organization&rsquo;s own colours.
       </p>
-      {notice && <PageNotice notice={notice} />}
+      {notice && <PageNotice notice={notice} inline />}
     </section>
   );
 }

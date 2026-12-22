@@ -1,9 +1,9 @@
 'use client';
 
-import { FormEvent, use, useCallback, useEffect, useState } from 'react';
+import { FormEvent, use, useCallback, useEffect, useMemo, useState } from 'react';
 import { Building2, RefreshCw } from 'lucide-react';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
-import PageNotice from '@/components/shared/PageNotice';
+import PageNotice, { type Notice } from '@/components/shared/PageNotice';
 import CoachNotGranted from '@/components/coaches/CoachNotGranted';
 import CoachPageSection from '@/components/coaches/CoachPageSection';
 import QuestionShell, { QuestionCancel } from '@/components/coaches/QuestionShell';
@@ -77,6 +77,9 @@ export default function CoachLinkOrgPage({ params }: { params: Promise<{ orgSlug
   const [workingId, setWorkingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // A failed read stands where the requests would be; what a press just did floats, one at a time (the error wins).
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const said = useMemo<Notice | null>(() => (error ? { tone: 'bad', text: error } : message ? { tone: 'good', text: message } : null), [error, message]);
   const [confirming, setConfirming] = useState<TeamOrgLinkSummary | null>(null);
   const [typed, setTyped] = useState('');
   const [typedMiss, setTypedMiss] = useState(false);
@@ -91,7 +94,7 @@ export default function CoachLinkOrgPage({ params }: { params: Promise<{ orgSlug
 
   const loadLinks = useCallback(async () => {
     setLoading(true);
-    setError(null);
+    setLoadError(null);
     try {
       const res = await fetch(api, { cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
@@ -99,7 +102,7 @@ export default function CoachLinkOrgPage({ params }: { params: Promise<{ orgSlug
       setLinks(Array.isArray(data.links) ? data.links : []);
       setOwnPlan(data.ownPlan ?? null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load your requests.');
+      setLoadError(err instanceof Error ? err.message : 'Could not load your requests.');
     } finally {
       setLoading(false);
     }
@@ -259,8 +262,8 @@ export default function CoachLinkOrgPage({ params }: { params: Promise<{ orgSlug
         help={linkOrgHelpRequest}
       />
 
-      {error && <PageNotice notice={{ tone: 'bad', text: error }} />}
-      {message && <PageNotice notice={{ tone: 'good', text: message }} />}
+      {loadError && <PageNotice notice={{ tone: 'bad', text: loadError }} inline />}
+      {said && <PageNotice notice={said} />}
 
       {fromClubs.map(link => {
         const club = link.linkedOrg?.name ?? 'A club';

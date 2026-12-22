@@ -206,7 +206,7 @@ export default function CloseAccountClient({ view, viewerUserId }: { view: Close
       )}
 
       {/* The product's one notice line (One app Track C, C2-B): an error stays and is announced. */}
-      {error && <PageNotice notice={{ tone: 'bad', text: error }} />}
+      {error && <PageNotice notice={{ tone: 'bad', text: error }} inline />}
 
       {/* D1: the one lime is Keep my account; Close my account is the white button, easy to find, hard to hit by accident. */}
       <div className={styles.ctas}>

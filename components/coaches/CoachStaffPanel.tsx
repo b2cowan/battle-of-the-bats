@@ -225,7 +225,7 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
       {/* The page h1 names this screen; the heading exists for the document outline only. */}
       <h2 id={`${uid}-title`} className={css.srOnly}>Coaching staff</h2>
 
-      {loadError && <PageNotice notice={{ tone: 'bad', text: loadError }} />}
+      {loadError && <PageNotice notice={{ tone: 'bad', text: loadError }} inline />}
       {notice && <PageNotice notice={notice} />}
 
       {!staff && !loadError && <LoadingState label="Loading staff…" inline />}

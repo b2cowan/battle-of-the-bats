@@ -89,7 +89,7 @@ export default function FanAlertsCard({ data }: { data: FanCardData }) {
         <span className={cardStyles.roleTag}>Fan</span>
       </div>
       <div className={cardStyles.cardBody}>
-        {error && <PageNotice notice={{ tone: 'bad', text: error }} />}
+        {error && <PageNotice notice={{ tone: 'bad', text: error }} inline />}
         {/* B2.2 — a coach reading a card headed "the teams you follow" has no way to know their
             OWN team is in that list, or why they never switched it on. Name the team, name the
             event, and stop; the mechanism is not their problem. */}
