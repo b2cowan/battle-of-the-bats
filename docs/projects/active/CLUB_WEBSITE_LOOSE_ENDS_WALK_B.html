@@ -79,7 +79,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
   </div>
   <div class="card">
     <h2>Not part of this walk</h2>
-    <p>The coach’s month view (waiting on your call on the drawing). A closure pressed on an earlier day with two press times (the “Posted Fri, Nov 27 at 7:10 a.m. and 9:05 a.m.” line): it cannot be made in one sitting, and tests hold it. The family feed and the house league coach feed (a postponed house league game saying which place closed): no fixture family or house league coach is signed in here, and tests hold them. The club home still says a plain “Postponed” for a house league game at a closed place, as drawn.</p>
+    <p>A closure pressed on an earlier day with two press times (the “Posted Fri, Nov 27 at 7:10 a.m. and 9:05 a.m.” line): it cannot be made in one sitting, and tests hold it. The family feed and the house league coach feed (a postponed house league game saying which place closed): no fixture family or house league coach is signed in here, and tests hold them. The club home still says a plain “Postponed” for a house league game at a closed place, as drawn.</p>
   </div>
   <div id="walk"></div>
   <pre id="out"></pre>
@@ -122,7 +122,14 @@ const S = [
   { do: 'Open localhost:3000/kestrel-bay/teams, open the U13 Ospreys, and add /calendar to the end of the address.', see: 'Calendar text, and the Lions Park games start “SUMMARY:Place closed · ”. If it says the page is not found, the team’s schedule is not public: tell me and skip this step.' },
   { do: 'As the president, Reopen Lions Park (Reopen, Reopen in the window, Done).', see: 'The Closed places box is gone.' },
   { do: 'Reload the coach’s calendar link.', see: 'The Lions Park games no longer start with “Needs a new date”.' },
-  { head: 'E · The Close a place door on a phone', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'Chrome with the device toolbar (Ctrl+Shift+M) at 390 wide'] },
+  { head: 'E · A closed place on the coach\u2019s month view', login: ['rep.coach@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'The president closes the place; the coach reads the Schedule on a computer, then at 390 wide'] },
+  { do: 'As the president, press Close a place, tick Lions Park, press its Close button, then Done.', see: 'Lions Park is in the Closed places box.' },
+  { do: 'As the coach open the U13 Ospreys\u2019 Schedule, choose Month, and find today.', see: 'The Marlow Heights, Port Ellery and Cedar Bluff games each have an amber outline around their chip. No new word in the cell. The practice has no outline.' },
+  { do: 'Hover one of the outlined chips.', see: 'The hover words say: The club closed this place. Give the game a new date.' },
+  { do: 'Turn the device toolbar on (390 wide) and look at today in the month.', see: 'The three games\u2019 dots each have an amber ring around them. The practice dot has none.' },
+  { do: 'Tap today.', see: 'Under the month, each of the three games shows the Needs a new date pill (that part was already there).' },
+  { do: 'As the president, Reopen Lions Park (Reopen, Reopen in the window, Done), then reload the coach\u2019s Month.', see: 'No outline on the chips and no ring on the dots.' },
+  { head: 'F · The Close a place door on a phone', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'Chrome with the device toolbar (Ctrl+Shift+M) at 390 wide'] },
   { do: 'Open localhost:3000/kestrel-bay/admin.', see: 'The Overview, with a Close a place button (a cloud icon) at the right end of its first heading, or under it on a narrow screen.' },
   { do: 'Right-click the button and choose Inspect. Look at its size in the box-model picture.', see: 'At least 44 high.' },
 ];

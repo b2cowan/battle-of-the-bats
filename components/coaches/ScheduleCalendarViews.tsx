@@ -120,7 +120,7 @@ const edge = (colour: string): CSSProperties => ({ ['--chip-edge' as string]: co
  */
 const CHIP_VARIANT = { tryout: styles.calChipDashed, scrimmage: styles.calChipOutline, tournament: styles.calChipTournament, offer: styles.calChipOffer };
 
-export function CellChip({ as, href, onClick, colour, time, states, name, flag, title, cancelled, variant }: {
+export function CellChip({ as, href, onClick, colour, time, states, name, flag, title, cancelled, variant, closed }: {
   as: 'button' | 'link' | 'static';
   href?: string;
   onClick?: () => void;
@@ -133,8 +133,11 @@ export function CellChip({ as, href, onClick, colour, time, states, name, flag, 
   cancelled?: boolean;
   /** A tryout's dashed edge; a scrimmage outlined in the game's colour (a shape cue, D6); a tournament game's gold wash. */
   variant?: keyof typeof CHIP_VARIANT;
+  /** The club closed this game's place and it waits for a new date (loose ends Session B, owner 2026-12-21): an amber outline, the
+   *  one cue the desk Month cell carries, since that cell shows no state words. */
+  closed?: boolean;
 }) {
-  const cls = [styles.calChip, cancelled && styles.calChipCancelled, variant && CHIP_VARIANT[variant]].filter(Boolean).join(' ');
+  const cls = [styles.calChip, cancelled && styles.calChipCancelled, variant && CHIP_VARIANT[variant], closed && styles.calChipClosed].filter(Boolean).join(' ');
   const inner = (
     <>
       <span className={styles.calChipTime}>
@@ -831,6 +834,8 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
         // is on it.
         const longDay = `${isToday ? 'Today, ' : ''}${formatWeekdayDate(key)}`;
         const onDay = dayEvents.length + dayGames.length + dayTryouts.length + dayClub.length;
+        // Games at a closed place waiting for a new date: said in the cell's name, since its dots are decoration.
+        const needDate = dayEvents.filter(e => !!decor.closureMarks?.[e.id] && e.status !== 'cancelled').length;
         return (
           <div key={key} className={`${styles.calMonthCell} ${isToday ? styles.calMonthCellToday : ''}${isSelected ? ` ${styles.calMonthCellSelected}` : ''}`}>
             <span className={styles.calMonthDayNum}>{dayOfMonth(key)}</span>
@@ -843,16 +848,17 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
               type="button"
               className={styles.calMonthDayBtn}
               aria-pressed={isSelected}
-              aria-label={`${longDay}${onDay ? `, ${onDay} event${onDay === 1 ? '' : 's'}` : ''}${dayOffers.length ? `, ${dayOffers.length} practice offer${dayOffers.length === 1 ? '' : 's'}` : ''}`}
+              aria-label={`${longDay}${onDay ? `, ${onDay} event${onDay === 1 ? '' : 's'}` : ''}${needDate ? `, ${needDate} ${needDate === 1 ? 'needs' : 'need'} a new date` : ''}${dayOffers.length ? `, ${dayOffers.length} practice offer${dayOffers.length === 1 ? '' : 's'}` : ''}`}
               onClick={() => onSelectDay(key)}
             />
             <span className={styles.calMonthDots} aria-hidden>
               {dayEvents.slice(0, 4).map(e => {
                 const outlined = e.isScrimmage && e.status !== 'cancelled';
+                const closed = !!decor.closureMarks?.[e.id] && e.status !== 'cancelled';
                 return (
                   <span
                     key={e.id}
-                    className={`${styles.calMonthDot}${outlined ? ` ${styles.calMonthDotOutline}` : ''}${e.status === 'cancelled' ? ` ${styles.calMonthDotCancelled}` : ''}`}
+                    className={`${styles.calMonthDot}${outlined ? ` ${styles.calMonthDotOutline}` : ''}${closed ? ` ${styles.calMonthDotClosed}` : ''}${e.status === 'cancelled' ? ` ${styles.calMonthDotCancelled}` : ''}`}
                     style={{ color: EVENT_COLORS[e.eventType] }}
                   />
                 );
@@ -880,8 +886,11 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
                 const time = span
                   ? (span.days > 1 ? `Day ${daysBetween(span.start, key) + 1}/${span.days}` : 'All day')
                   : (e.startsAt ? fmtTime(e.startsAt) : '');
+                const placeClosed = !!decor.closureMarks?.[e.id] && !cancelled;
                 const title = [
                   label, span ? formatEventDateRange(span.start, span.end, false) : null,
+                  // The same hover words the week's chip carries; the cell itself shows an amber outline, no word.
+                  placeClosed ? (decor.clubSourceOf?.(e) ? CLUB_TIME_WORDS.closedChip : MARK_WORDS.chipTitle) : null,
                   // The not-on word, as the row says it (Ask 14): a practice this team handed back reads Handed back.
                   e.isScrimmage ? SCRIMMAGE_LABEL : null, cancelled ? notOnWord(decor.clubSourceOf?.(e)?.handedBack) : null,
                 ].filter(Boolean).join(' · ');
@@ -893,6 +902,7 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
                     colour={EVENT_COLORS[e.eventType]}
                     cancelled={cancelled}
                     variant={e.isScrimmage && !cancelled ? 'scrimmage' : undefined}
+                    closed={placeClosed}
                     title={title}
                     time={time}
                     name={label}

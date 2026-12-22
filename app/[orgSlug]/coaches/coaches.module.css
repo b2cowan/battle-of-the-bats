@@ -6423,6 +6423,9 @@ a.noteAbout:hover, a.noteAbout:focus-visible { color: var(--text-primary); borde
 .calChipDashed .calChipName { color: var(--text-tertiary); font-weight: 400; }
 /* A scrimmage: OUTLINED in the game's colour — a shape cue that survives a colour-blind read (mig 306, D6). */
 .calChipOutline { border-color: var(--chip-edge, var(--home-line-strong)); }
+/* A game at a closed place, waiting for a new date (loose ends Session B, owner 2026-12-21): an amber outline inside the edge, the
+   desk Month cell's only cue (it shows no state words). A ring, so it sits beside a scrimmage's outline and a tryout's dash. */
+.calChipClosed, .calChipClosed:hover { box-shadow: inset 0 0 0 1.5px var(--warning); }
 .calChipOutline:hover { border-color: var(--chip-edge, var(--home-line-strong)); }
 /* A tournament's own game (WI-2B): the gold wash it has always worn. */
 .calChipTournament { background: linear-gradient(90deg, rgba(var(--warning-rgb), 0.09), var(--surface-2)); }
@@ -16369,6 +16372,9 @@ th.gridColNow.gridColNow.gridColNow .duesThDate { color: var(--primary-light); }
   .calMonthDot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
   .calMonthDotOutline { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
   .calMonthDotCancelled { opacity: 0.4; }
+  /* A game at a closed place waiting for a new date (loose ends Session B, owner 2026-12-21): an amber ring around its dot, a shape
+     apart from the offer's dashed ring. An outline, so it sits with a scrimmage dot's own inset ring. */
+  .calMonthDotClosed { outline: 1.5px solid var(--warning); outline-offset: 1px; margin-inline: 1px; }
   /* Stage 5 (the 5C drawing, Ask 1 A): an offer waits that day — a dashed amber ring (a box-shadow ring can't be dashed). A
      tournament game's dot is amber too, so the dash is the cue. */
   .calMonthDotOffer { background: transparent; border: 2px dashed var(--home-amber, var(--warning-strong, var(--warning))); box-sizing: border-box; }

@@ -4087,11 +4087,10 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   links ("Continue setup", 19 px). A kit-wide fix, not this stage's. Low.
 - [x] *(Ticked 2026-12-21, loose ends Session B: green on both results, owner 2026-12-21 (the drawing itself differed between the two))* **"Give them new dates" is a secondary button on the close result and the primary green on the Reopen result
   (`/design`, 2C, 2026-11-26).** Check against the drawing's tab 3 and settle one. Low.
-- [ ] **The coach's month view shows no "Needs a new date" chip (`/design`, 2C, 2026-11-26).** The list and the week
+- [x] *(Ticked 2026-12-21, loose ends Session B: RULED option A on both, owner 2026-12-21, and built: an amber outline on the desk chip with the week's hover words, a ring on the phone dot, and "needs a new date" in the cell's spoken name)* **The coach's month view shows no "Needs a new date" chip (`/design`, 2C, 2026-11-26).** The list and the week
   show it, and the game's sheet carries the note; the month cell is a dot-and-title cell with no chips today. Named, not
-  ruled. Low. **Drawn 2026-12-21 (loose ends Session B), waiting on the owner's call:** the desk month cell deliberately shows
-  no state of any kind, so this would be its first exception; options A (amber outline on the chip and a ring on the phone
-  dot), A on the phone only, or leave it. https://claude.ai/artifact/Q3vgepHBALT7gjs72Fq6Yq
+  ruled. Low. **Drawn 2026-12-21 (loose ends Session B) and ruled A on both:** the desk month cell deliberately shows
+  no state word of any kind, so the outline is its first exception. https://claude.ai/artifact/Q3vgepHBALT7gjs72Fq6Yq
 - [x] *(Ticked 2026-12-21: left out by design and pinned by tests.)* **The family app's mark has not been seen in a browser (2C, 2026-11-26).** No made-up family follows the U13
   Ospreys, so neither `/design` nor the walk can reach it; tests pin its words and its rule. A fixture guardian on the
   Ospreys would let a later walk see it. Low.
