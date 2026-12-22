@@ -57,6 +57,17 @@ const nextConfig: NextConfig = {
     '/legal/*': ['./lib/legal-documents/**/*.md'],
     '/legal/*/*': ['./lib/legal-documents/**/*.md'],
   },
+  // The Pitch deck studio lists `public/` folders at request time to say whether each slide's picture file is on disk
+  // (app/platform-admin/pitch-deck-studio/page.tsx, `pictureFilePresence`). The tracer cannot tell which folders, so its
+  // list named all of `public/` and Amplify shipped a second copy of the site's images in the server folder (48 files,
+  // 2.4 MB, the only list that named them). The studio is written for `public/` being absent: it says it cannot tell and
+  // leaves that to the build check. Owner ask A15, yes 2026-12-21 (DEPLOY_SIZE_PLAN.md §7, Stage 8). An exclude only
+  // removes what a list names; `public/` itself is still served to browsers from the static files.
+  // ⚠ It matches only on Linux (Amplify). On Windows Next joins the glob with backslashes, which its matcher reads as
+  // escapes, so a local Windows build still lists `public/` here: prove this cut on a stored package, not a local build.
+  outputFileTracingExcludes: {
+    '/platform-admin/pitch-deck-studio': ['./public/**/*'],
+  },
   // The iPhone photo decoder (lib/org-image-resave.ts, Club Website Stage 3 3D) is a WebAssembly build of libheif with its
   // wasm inlined in a ~9 MB script. Left to the bundler it is re-parsed into every server chunk that reaches the re-save;
   // loaded from node_modules it is read once, when a HEIC actually arrives (sharp is on Next's own external list).
