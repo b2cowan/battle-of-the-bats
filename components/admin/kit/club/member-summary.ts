@@ -9,12 +9,12 @@
  *                      (J10-024 — readable at a glance, without opening every row).
  *   consequence      — the sentence under a program row in Manage when a change would open or close
  *                      it ("Sam will no longer see the club's ledgers, budget or allocations.", J10-023).
- *   roleGuideCell    — the Role Guide matrix, from the role defaults (J10-004 / A13).
+ *   (The Role Guide's cells live with the invite choices, lib/invite-choices.ts, since Club seats Stage 3.)
  *
  * Client-safe and pure — `tests/unit/member-summary.test.ts` holds it.
  */
 // Relative, not `@/`: the unit runner (tests/unit/member-summary.test.ts) imports this file directly.
-import { ROLE_DEFAULTS, type Capability } from '../../../../lib/roles';
+import type { Capability } from '../../../../lib/roles';
 import type { ProgramAccess } from '../../../../lib/member-access';
 import type { OrgRole } from '../../../../lib/types';
 import { volunteerJobOf } from '../../../../lib/volunteer-jobs';
@@ -126,94 +126,4 @@ export function consequence(
   return what ? `${name} will no longer see ${what}.` : null;
 }
 
-// ─── The Role Guide ─────────────────────────────────────────────────────────────────────────────
-
-export type RoleGuideRow =
-  | 'rep-teams'
-  | 'accounting'
-  | 'public-site'
-  | 'league-tournaments'
-  | 'families'
-  | 'sponsorships'
-  | 'events'
-  | 'people'
-  | 'members'
-  | 'settings'
-  | 'sign-in'
-  | 'owner-only';
-
-const has = (role: OrgRole, cap: Capability) => ROLE_DEFAULTS[role]?.has(cap) === true;
-
-/** The cell for a program a role doesn't hold but can be given. */
-const ON_REQUEST = 'if you turn it on';
-
-/**
- * One role's column of the Role Guide, sorted for the phone's list (role guide on a phone, 2026-12-19): what the role
- * opens (`words` is the limit on a partial answer, "" for full access), what can be turned on for it, and the rest.
- */
-export function roleGuideAreas<T extends { key: RoleGuideRow }>(role: OrgRole | 'coach', rows: readonly T[]) {
-  const opens: (T & { words: string })[] = [];
-  const onRequest: T[] = [];
-  const closed: T[] = [];
-  for (const row of rows) {
-    const cell = roleGuideCell(role, row.key);
-    if (cell === '—') closed.push(row);
-    else if (cell === ON_REQUEST) onRequest.push(row);
-    else opens.push({ ...row, words: cell === '✓' ? '' : cell });
-  }
-  return { opens, onRequest, closed };
-}
-
-/**
- * One cell of "What each role can open" (specimen 5): "✓", "—", or the few words the drawing
- * gives a partial answer ("team names only", "game day", "if you turn it on", "view"). Derived from
- * the role defaults; the words are the drawing's.
- */
-export function roleGuideCell(role: OrgRole | 'coach', row: RoleGuideRow): string {
-  if (role === 'owner') return '✓';
-  if (role === 'coach') {
-    if (row === 'rep-teams') return 'their team, in the portal';
-    if (row === 'accounting') return 'their team’s money';
-    return '—';
-  }
-  switch (row) {
-    case 'rep-teams':
-      if (has(role, 'module_rep_teams')) return '✓';
-      return role === 'treasurer' ? 'team names only' : '—';
-    case 'accounting':
-      return has(role, 'module_accounting') ? '✓' : '—';
-    case 'public-site':
-      return has(role, 'module_public_site') ? '✓' : '—';
-    case 'league-tournaments':
-      if (has(role, 'module_house_league') && has(role, 'module_tournaments') && has(role, 'create_tournaments')) return '✓';
-      if (role === 'staff') return 'game day';
-      if (role === 'official') return 'scores & gate';
-      if (role === 'league_admin') return 'the house league';
-      if (role === 'league_registrar') return 'registrations';
-      return '—';
-    case 'families':
-      // Off for every role by default (Families plan §5.3); the board roles can be given it.
-      return role === 'staff' || role === 'official' ? '—' : ON_REQUEST;
-    case 'sponsorships':
-      // Board Ready Stage 6 (round 2 tab 3): owner, admin and treasurer "yes", the others "if you turn it on".
-      return has(role, 'module_sponsorships') ? '✓' : ON_REQUEST;
-    case 'events':
-      // Board Ready Stage 5 (round 1 ask 1, Part 1 ask 11): owner, admin, league admin and registrar "yes", the others
-      // "if you turn it on".
-      return has(role, 'module_events') ? '✓' : ON_REQUEST;
-    case 'people':
-      // Board Ready Stage 3, ruling 2: owner, admin, league admin and registrar "yes", the others "if you turn it on".
-      return has(role, 'module_people') ? '✓' : ON_REQUEST;
-    case 'members':
-      if (has(role, 'manage_members')) return '✓';
-      return has(role, 'module_members') ? 'view' : '—';
-    // Club seats Stage 2 (2A): the club's details, rules and delete are the owner's; sign-in and privacy are the owner's and
-    // an admin's (two-step read, the privacy link changed — Board Ready Part 3 and 4.P).
-    case 'settings':
-      return '—';
-    case 'sign-in':
-      return role === 'admin' ? '✓' : '—';
-    case 'owner-only':
-      return '—';
-  }
-}
+// The Role Guide's cells moved to the invite choices' one table (Club seats Stage 3, Session 3B): lib/invite-choices.ts.

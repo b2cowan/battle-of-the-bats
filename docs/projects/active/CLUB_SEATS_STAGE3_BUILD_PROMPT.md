@@ -5,7 +5,8 @@
 > **Three sessions, in order**, each pasted into a fresh chat (`/clear` first):
 > - **3A** The two new switches and every door behind them, People for a head of a level, the wider email rule, Manage:
 >   *"Read and follow docs/projects/active/CLUB_SEATS_STAGE3_BUILD_PROMPT.md — Session 3A"*
-> - **3B** Invite by what they will do, Title on the board, the role guide, the four sidebars, help; **3C** the emailed code,
+> - **3B** Invite by what they will do, Title on the board, the role guide, the four sidebars, help (**built on dev
+>   2026-12-22; walk §718**); **3C** the emailed code,
 >   stepping down as owner, the Stage 3 close, the same way.
 >
 > Plan of record: [CLUB_SEATS_AND_NAVIGATION_PLAN.md](CLUB_SEATS_AND_NAVIGATION_PLAN.md). Read §5 (earlier rulings changed

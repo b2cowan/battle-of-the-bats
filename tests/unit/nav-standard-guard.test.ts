@@ -427,7 +427,9 @@ describe('N8 · the tiles', () => {
     assert.deepEqual(personClubShape(noSeason, c => hasCapability('owner', null, c)), noSeason);
     const hook = readCode('components/admin/kit/useAdminKitNav.ts');
     assert.match(hook, /const runOrder = clubProgramOrder\(personClubShape\(club\.shape, canUse\)\);\s*const order = clubTournamentsDoor\(runOrder, personOnlyProgram\(canUse\) === 'tournaments'\);/, 'one place, the hook every surface shares');
-    assert.match(readCode('components/admin/kit/club/MembersKit.tsx'), /runsHouseLeague=\{shape\.runsHouseLeague\}/);
+    // Club seats Stage 3 (3B): the role guide no longer reads the club's shape at all — its columns are the invite choices the
+    // org hands out, and the house league ones are offered whenever the plan carries house league — so no person's shape can leak in.
+    assert.match(readCode('components/admin/kit/club/MembersKit.tsx'), /<RoleGuide\s+org=\{currentOrg\}\s+choices=\{choices\}\s+\/>/);
   });
 
   it('the tournament: game day only, and only with all three rows (none on a plan without Check-in or Staff kit)', () => {

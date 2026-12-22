@@ -515,12 +515,17 @@ A2, H1. **Size:** large.
   owner and Admins only, `kitSchedulesLink` and the permits write rules) and **website and announcements** (edit the
   site, email every family: today the owner and Admins only). Every door behind each switch is gated, not only the
   sidebar link: a read that is gated in one place and open in another is the defect this repo has met before.
-- [ ] Seats as starting sets (`lib/board-roles.ts`), the invite window (`InviteMemberDialog.tsx`), the Manage window
-  (`ManageMemberDialog.tsx`), the role guide (`RoleGuide.tsx`) covering every place the sidebar now holds.
+- [x] Seats as starting sets (`lib/board-roles.ts`), the invite window (`InviteMemberDialog.tsx`), the Manage window
+  (`ManageMemberDialog.tsx`), the role guide (`RoleGuide.tsx`) covering every place the sidebar now holds. **Built
+  2026-12-22 (Session 3B, walk §718):** the ten choices and their starting sets, Opens lines and guide cells live in one
+  table (`lib/invite-choices.ts`), checked against the gates by test; the server writes the choice's set, level and
+  title; nothing stores the choice but the Audit log line. Manage's switches came in 3A.
 - [ ] A level head reads their own level's coaches and those coaches' document dates and statuses, and no one else's, on
   every door (list, person page, export, reminders, "needs a new one", the assignment warning); opening saved files only
   when switched on in Manage, each open recorded first; no deleting a file or a person (ask 2).
-- [ ] House league seats can be invited before the club's first season exists (`orgRunsHouseLeague` is the gate today).
+- [x] House league seats can be invited before the club's first season exists (`orgRunsHouseLeague` is the gate today).
+  **Built 2026-12-22 (3B):** offered whenever the plan carries house league, in the invite and Manage; their Opens line
+  says the season list stays empty until the first season.
 - [ ] A2 as ruled 2026-12-19 and kept 2026-12-21 (ask 1): whoever manages members sets roles and access below the owner,
   Admin included, never on their own row or an owner's; making an Admin asks for a code (an emailed one without
   two-step, ask 5). Every change stays on the Audit log, written before the change takes effect or alarmed on failure
@@ -776,8 +781,10 @@ Counts: 72 rows; 20 work today; Stage 1 fixes 8, Stage 2 fixes 7, Stage 3 fixes 
 - [x] The new name for "Members" (placeholder "Board and access") — Organization's first tab. Stage 2. **Ruled 2026-12-19: "The board", for both views.**
 - [x] "Setup" for a place, "Settings" for the club — Accounting, People, Sponsorships, Organization. Stage 2. **Ruled 2026-12-19 as written** (Permits & venues too).
 - [x] One name for online payments (today "Payouts", "Online payments", "Let families and teams pay online"). Stage 2. **Ruled 2026-12-19: "Online payments"; button "Turn on online payments"; "Payouts" only for money sent to the bank.**
-- [ ] The invite window's question (placeholder "What will they do for the club?"), each seat's name and hint, the
-  customer word for "seat", "Title on the board", and the "Opens / Does not open" lines. Stage 3.
+- [x] The invite window's question (placeholder "What will they do for the club?"), each seat's name and hint, the
+  customer word for "seat", "Title on the board", and the "Opens / Does not open" lines. Stage 3. **Built 2026-12-22
+  (3B) as drawn: the question is the field's label, "Choose what they’ll do" its empty choice, "Doesn’t open" the
+  heading; "seat" is never shown.**
 - [ ] The wall message and its ask ("Your president turns this on", and a way to ask). Stage 4.
 - [ ] Members, People, The board, Coaching staff, Staff — "Staff" means one thing.
 - [ ] Schedules (sidebar place), Schedule (season tab), Schedules (season section) — the sidebar place is about handing

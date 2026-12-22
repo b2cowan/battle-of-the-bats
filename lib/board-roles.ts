@@ -4,6 +4,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { planCarriesModule, type EntitlementOrg } from './module-entitlements';
 import { hasPlanFeature } from './plan-features';
 import { ROLE_LABEL } from './member-access';
+import { INVITE_CHOICES, choiceOnPlan, type InviteChoiceKey } from './invite-choices';
 import type { OrgRole } from './types';
 
 /**
@@ -18,9 +19,10 @@ import type { OrgRole } from './types';
  *     2026-10-16): the host and up to two staff enter the scores.
  *   · Treasurer — when the plan carries Accounting (a treasurer on a plan with no books would be
  *     given a role that opens nothing).
- *   · League admin / League registrar — ⚖ Ask 2 (2026-09-25): only when the club RUNS a house
- *     league. League Plus is a house league by definition; a Club runs
- *     one once it has created a season. A rep club's registrar is a Stage 2 question (S1-01).
+ *   · League admin / League registrar — whenever the plan carries house league (Club seats Stage 3, owner 2026-12-21: a
+ *     house league helper can be invited BEFORE the club's first season; the invite's Opens line says the season list stays
+ *     empty until then). It replaced Ask 2 (2026-09-25), which waited for the club to run one (League Plus, or a Club with a
+ *     season), so a president setting up their first season couldn't invite the person who would run it.
  *   · Never Owner (not assignable), never Coach (coaching staff are added on a team's staff page —
  *     the Coach row joins with Stage 2's "Invite a coach" door, ruling D10).
  *
@@ -49,9 +51,9 @@ const HINT: Partial<Record<OrgRole, string>> = {
 };
 
 /**
- * Does this organization run a house league? (Ask 2.) One read, only for a Club. The hub's
- * plan-aware order asks the same question (`/api/admin/club-brief`'s `shape`), so the dropdown and the
- * nav can never disagree about whether a club runs one.
+ * Does this organization run a house league? One read, only for a Club. The hub's plan-aware order asks it
+ * (`/api/admin/club-brief`'s `shape`, lib/club-shape-read.ts). Since Club seats Stage 3 the role list no longer does: the
+ * house league roles are offered whenever the plan carries house league (above).
  */
 export async function orgRunsHouseLeague(org: AssignableRolesOrg): Promise<boolean> {
   if (!planCarriesModule(org, 'module_house_league')) return false;
@@ -70,18 +72,42 @@ export async function orgRunsHouseLeague(org: AssignableRolesOrg): Promise<boole
 }
 
 export async function assignableRolesForOrg(org: AssignableRolesOrg): Promise<AssignableRole[]> {
-  const runsHouseLeague = await orgRunsHouseLeague(org);
   const make = (role: OrgRole, group: AssignableRoleGroup): AssignableRole =>
     ({ role, label: ROLE_LABEL[role], hint: HINT[role] ?? '', group });
 
   const roles: AssignableRole[] = [make('admin', 'runs_the_club')];
   if (planCarriesModule(org, 'module_accounting')) roles.push(make('treasurer', 'runs_the_club'));
   roles.push(make('staff', 'runs_the_club'));
-  if (runsHouseLeague) {
+  if (planCarriesModule(org, 'module_house_league')) {
     roles.push(make('league_admin', 'house_league'), make('league_registrar', 'house_league'));
   }
   if (hasPlanFeature(org.planId, 'tournament_volunteers')) roles.push(make('official', 'volunteers'));
   return roles;
+}
+
+/**
+ * THE INVITE CHOICES THIS ORGANIZATION CAN HAND OUT (Club seats Stage 3, Session 3B): the ten of lib/invite-choices.ts that
+ * its plan carries, each riding a role this organization may hand out (`assignableRolesForOrg`), so the list can never offer a
+ * choice whose role the server would refuse. Head of a level is offered wherever the plan carries Rep teams; a club with no
+ * levels yet sees it greyed with "Add a level in Rep teams first" (the window reads the levels), and the route refuses it
+ * without one of the club's levels.
+ *
+ * `seasonExists`: the club has made a house league season, for the league choices' Opens lines (true at send time, /legal [5]).
+ */
+export async function inviteChoicesForOrg(org: AssignableRolesOrg): Promise<{ choices: InviteChoiceKey[]; seasonExists: boolean }> {
+  const roles = new Set((await assignableRolesForOrg(org)).map(r => r.role));
+  const choices = INVITE_CHOICES.filter(c => choiceOnPlan(c.key, org) && roles.has(c.role)).map(c => c.key);
+  let seasonExists = false;
+  if (planCarriesModule(org, 'module_house_league')) {
+    const { count, error } = await supabaseAdmin
+      .from('league_seasons')
+      .select('id', { count: 'exact', head: true })
+      .eq('org_id', org.id);
+    // On a failed read the lines say "stays empty until the first season": the cautious sentence, never a promise of a season.
+    if (error) console.error('[board-roles] league season count failed:', error);
+    seasonExists = !error && (count ?? 0) > 0;
+  }
+  return { choices, seasonExists };
 }
 
 /** Is `role` one this organization may hand out right now? */

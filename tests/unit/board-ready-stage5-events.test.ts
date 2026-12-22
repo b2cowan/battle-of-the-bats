@@ -22,7 +22,7 @@ import {
 import { FREE_EVENT } from '../../lib/club-event-price.ts';
 import { FREE_PRICE_DRAFT } from '../../lib/club-events.ts';
 import { EVENTS_WORDS as W } from '../../lib/club-events-words.ts';
-import { roleGuideCell } from '../../components/admin/kit/club/member-summary.ts';
+import { inviteChoice } from '../../lib/invite-choices.ts';
 import type { EntitlementOrg } from '../../lib/module-entitlements.ts';
 import type { OrgPlan } from '../../lib/types.ts';
 import { CLUB_BASE, clubNavFor, RUNS_BOTH, RUNS_NEITHER } from './_club-people.ts';
@@ -69,8 +69,9 @@ describe('who opens Events (round 1 ask 1, Part 1 ask 11)', () => {
   it('Members lists an Events row after House league; the role guide and the cancellation list name it', () => {
     const rows = whatTheyCanOpen({ role: 'owner', capabilities: null }, orgOn('club')).map(r => r.label);
     assert.ok(rows.indexOf('Events') === rows.indexOf('House league') + 1, rows.join(', '));
-    assert.equal(roleGuideCell('league_registrar', 'events'), '✓');
-    assert.equal(roleGuideCell('treasurer', 'events'), 'if you turn it on');
+    // Club seats Stage 3 (3B): the guide's cells are the invite choices' starting sets (any switch changes in Manage).
+    assert.equal(inviteChoice('league_registrar')?.guide.events, '✓');
+    assert.equal(inviteChoice('treasurer')?.guide.events, '—');
     assert.ok(shortOrganizationShutdownAreas(PLAN_CONFIG.club).includes('Events'));
   });
 });

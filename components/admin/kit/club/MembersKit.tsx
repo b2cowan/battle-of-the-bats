@@ -37,13 +37,14 @@ import {
 import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import ExportMenu from '@/components/admin/ExportMenu';
 import { kit } from '@/components/coaches/kit';
-import { useClubBrief } from './ClubBriefProvider';
+
 import { accessSummary, accessShort, overrideChips } from './member-summary';
 import {
   boardOrder, memberName, twoStepIsWaiting, twoStepWords,
   type KitMember, type AssignableRoleOption, type TournamentOption, type RepGroupOption,
 } from './members-types';
 import InviteMemberDialog from './InviteMemberDialog';
+import type { InviteChoiceKey } from '@/lib/invite-choices';
 import PageNotice, { useNotice } from './PageNotice';
 import ManageMemberDialog from './ManageMemberDialog';
 import MakeCoOwnerDialog, { coOwnerCandidates } from './MakeCoOwnerDialog';
@@ -80,7 +81,6 @@ export default function MembersKit() {
   usePageTitle(pageTitle);
   const slug = currentOrg?.slug ?? '';
   const orgQuery = slug ? `?orgSlug=${encodeURIComponent(slug)}` : '';
-  const { shape } = useClubBrief();
 
   // The ONE gate the hub and the rail ask too (role + plan — `canOpenModule`), never a rebuild of it.
   const canSee = canOpen('module_members');
@@ -93,6 +93,11 @@ export default function MembersKit() {
   const [rolesFailed, setRolesFailed] = useState(false);
   const [tournaments, setTournaments] = useState<TournamentOption[]>([]);
   const [repGroups, setRepGroups] = useState<RepGroupOption[]>([]);
+  /** Club seats 3B: whether the levels read has answered, for the invite's "Which level?" (a failed read is not "no levels"). */
+  const [repGroupsState, setRepGroupsState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  /** Club seats 3B: the invite's choices this organization hands out, and whether the club has a house league season. */
+  const [choices, setChoices] = useState<InviteChoiceKey[] | null>(null);
+  const [seasonExists, setSeasonExists] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   /** The role the invite opens on — the volunteer role when the Staff kit's door sent them (Stage 6, A26). */
   const [inviteRole, setInviteRole] = useState<'official' | null>(null);
@@ -136,7 +141,10 @@ export default function MembersKit() {
     try {
       const res = await fetch(`/api/admin/members/roles${orgQuery}`);
       if (!res.ok) throw new Error();
-      setRoles(((await res.json()) as { roles: AssignableRoleOption[] }).roles);
+      const data = (await res.json()) as { roles: AssignableRoleOption[]; choices?: InviteChoiceKey[]; seasonExists?: boolean };
+      setRoles(data.roles);
+      setChoices(data.choices ?? []);
+      setSeasonExists(data.seasonExists === true);
     } catch {
       setRolesFailed(true);
     }
@@ -155,8 +163,12 @@ export default function MembersKit() {
       if (hasModuleEntitlement(currentOrg, 'module_rep_teams')) {
         fetch(`/api/admin/rep-teams/groups${orgQuery}${orgQuery ? '&' : '?'}counts=1`)
           .then(r => (r.ok ? r.json() : null))
-          .then(d => setRepGroups(((d?.groups ?? []) as { id: string; name: string; teamCount?: number }[]).map(g => ({ id: g.id, name: g.name, teamCount: g.teamCount }))))
-          .catch(() => {});
+          .then(d => {
+            if (!d) { setRepGroupsState('failed'); return; }
+            setRepGroups(((d.groups ?? []) as { id: string; name: string; teamCount?: number }[]).map(g => ({ id: g.id, name: g.name, teamCount: g.teamCount })));
+            setRepGroupsState('ready');
+          })
+          .catch(() => setRepGroupsState('failed'));
       }
     }
   }, [currentOrg, canSee, canManage, orgQuery, loadMembers, loadRoles]);
@@ -483,18 +495,21 @@ export default function MembersKit() {
 
           <RoleGuide
             org={currentOrg}
-            roles={roles}
-            runsHouseLeague={shape.runsHouseLeague}
+            choices={choices}
           />
         </>
       )}
 
       {inviteOpen && (
         <InviteMemberDialog
+          placeName={pageTitle}
+          org={currentOrg}
           orgName={currentOrg.name}
           orgQuery={orgQuery}
           noun={noun}
-          roles={roles}
+          choices={choices}
+          seasonExists={seasonExists}
+          levels={repGroupsState === 'ready' ? { state: 'ready', levels: repGroups } : { state: repGroupsState }}
           rolesFailed={rolesFailed}
           onRetryRoles={() => void loadRoles()}
           initialRole={inviteRole}

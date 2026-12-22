@@ -142,7 +142,8 @@ export default function AuditLogKit() {
 
       {/* What this log covers, said up front so a change it doesn't record isn't mistaken for a missing one. */}
       <p className={styles.scope}>
-        Lists changes to who has access and what they can do: invites, removals, role and access changes,
+        Lists changes to who has access and what they can do: invites (with what each person was invited to do
+        and, for a head of a level, which level), removals, role and access changes,
         suspensions, and two-step sign-in settings. It also lists each time a team’s pay link is emailed,
         replaced or stopped, each time a family’s file is opened, each export that carries health answers,
         each change to the club’s privacy policy link, and each time a document file for a person who

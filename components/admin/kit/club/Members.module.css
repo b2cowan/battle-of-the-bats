@@ -144,9 +144,12 @@
 table.guideTable { border-collapse: separate; border-spacing: 0; }
 /* The pinned column's edge (the table standard, K-06: an inset shadow, not a border). */
 .guideTable th:first-child { box-shadow: inset -1px 0 var(--home-line-strong); }
-/* A role column keeps a readable width, so a narrow window scrolls under the pinned names instead of crushing words. */
+/* A role column keeps a readable width, so a narrow window scrolls under the pinned names instead of crushing words.
+   Club seats Stage 3 (3B): eleven columns (one per invite choice, then Coach), so a column is narrower and its name wraps
+   ("Website and announcements" on two lines), as the drawing's 96px headings do. */
 .guideTable thead th:not(:first-child),
-.guideTable td { min-width: 7.5rem; }
+.guideTable td { min-width: 6.5rem; }
+.guideTable thead th:not(:first-child) { white-space: normal; max-width: 7.5rem; vertical-align: bottom; }
 /* ⚠ Each of these carries `.guideTable`: the kit's `.table th` / `.table td` outrank a single class, which is how the
    words stayed on one line (and pushed the table past its frame) and the ticks and names lost their ink. */
 .guideTable .guideRowHead { font-weight: 650; color: var(--text-primary); font-size: var(--type-support); min-width: 12rem; border-bottom-color: var(--home-line); }
@@ -171,3 +174,18 @@ table.guideTable { border-collapse: separate; border-spacing: 0; }
 /* Board Ready two-step, Part 4: a required seat not set up, in the phone row and coaching-staff line (the table uses the
    kit's amber chip; a chip inside a sentence would break the line). Ask E: past the deadline stays amber. */
 .twoStepWaiting { color: var(--warning); font-weight: 650; }
+/* Club seats Stage 3 (3B, drawing tab Invite): the Opens / Doesn't open box under the invite's choice — true at send time. */
+.reach {
+  margin: 0.25rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--home-line-strong);
+  border-radius: var(--radius-md, 8px);
+  background: var(--home-paper);
+  font-size: var(--type-support);
+  line-height: 1.45;
+}
+.reach dt { font-weight: 650; color: var(--text-primary); }
+.reach dd { margin: 0.1rem 0 0.6rem; color: var(--text-secondary); }
+.reach dd:last-child { margin-bottom: 0; }
+/* The club's one level, said rather than offered (nothing to pick). */
+.inviteFixed { margin: 0; font-size: var(--type-support); font-weight: 600; color: var(--text-primary); }

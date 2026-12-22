@@ -22,20 +22,22 @@ const BOARD_ROLES: OrgRole[] = ['admin', 'treasurer', 'staff', 'league_admin', '
 describe('B1. the invite has no default role', () => {
   const dialog = readCode('components/admin/kit/club/InviteMemberDialog.tsx');
 
-  it('the role starts on the door’s own choice or nothing — never a silent Staff', () => {
-    assert.match(dialog, /useState<OrgRole \| null>\(initialRole\)/);
+  // Club seats Stage 3 (3B): the field is the CHOICE ("What will they do for the club?"); the door's role opens its choice.
+  it('the choice starts on the door’s own choice or nothing — never a silent Staff', () => {
+    assert.match(dialog, /useState<InviteChoiceKey \| null>\(choiceForRole\(initialRole\)\)/);
     assert.doesNotMatch(dialog, /r\.role === 'staff'\) \? 'staff'/, 'the silent Staff fallback is back');
     assert.doesNotMatch(dialog, /roles\?\.\[0\]\?\.role/, 'a fallback to the first role in the list is back');
   });
 
   it('Send is off until a role is chosen, and the empty field says so', () => {
     assert.match(dialog, /disabled=\{sending \|\| !chosen\}/);
-    assert.match(dialog, /placeholder=\{INVITE_ROLE_WORDS\.choose\}/);
-    assert.match(dialog, /choose: 'Choose a role'/);
+    assert.match(dialog, /placeholder=\{INVITE_CHOICE_WORDS\.choose\}/);
+    assert.match(readCode('lib/invite-choices.ts'), /choose: 'Choose what they’ll do'/);
   });
 
-  it('the line under the field is the picker’s own sentence, never framed as what the email says (/review)', () => {
-    assert.match(dialog, /\{chosenRole\?\.opens && <p className=\{ck\.hint\}>\{chosenRole\.opens\}<\/p>\}/);
+  // Club seats Stage 3 (3B): the line became the Opens / Doesn't open box (ruling 3), still never framed as the email.
+  it('the box under the field is the choice’s own lines, never framed as what the email says (/review)', () => {
+    assert.match(dialog, /<dd>\{reach\.opens\}<\/dd>/);
     assert.doesNotMatch(dialog, /Written to them/);
   });
 
@@ -80,12 +82,12 @@ describe('B2. every invite email says what the role opens', () => {
 
   it('every sender passes the accept page’s sentence: the invite, the existing-account sender, and the resend', () => {
     const route = readCode('app/api/admin/members/invite/route.ts');
-    assert.match(route, /const opens = memberOpensSentence\(role, capabilities\);/);
+    assert.match(route, /const opens = memberOpensSentence\(role, capabilities, level \? \[level\.name\] : undefined\);/);
     assert.match(route, /orgInviteHtml\(\{[^)]*\bopens\b/);
     const links = readCode('lib/invite-links.ts');
     assert.match(links, /const opens = memberOpensSentence\(role, memberRow\?\.capabilities\);/);
     assert.match(links, /orgInviteHtml\(\{[^)]*\bopens, inviterName/);
-    assert.match(links, /opens: memberOpensSentence\(p\.role, p\.capabilities\),/);
+    assert.match(links, /opens: memberOpensSentence\(p\.role, p\.capabilities, p\.levelNames\),/);
   });
 
   it('one name per role: the email says the screens’ name, in a sentence’s lower case', () => {

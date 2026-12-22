@@ -7,7 +7,7 @@ import {
   PEOPLE_AUDIT_ACTIONS,
 } from '../../lib/member-audit.ts';
 import {
-  accessSummary, accessShort, overrideChips, consequence, roleGuideCell, roleGuideAreas,
+  accessSummary, accessShort, overrideChips, consequence,
 } from '../../components/admin/kit/club/member-summary.ts';
 import { boardOrder, memberFirstName, type KitMember } from '../../components/admin/kit/club/members-types.ts';
 import type { OrgRole } from '../../lib/types.ts';
@@ -71,44 +71,7 @@ describe('Manage — the consequence sentence (J10-023)', () => {
   });
 });
 
-describe('the Role Guide (J10-004 / A13) — from the role defaults', () => {
-  it('matches the drawn matrix', () => {
-    assert.equal(roleGuideCell('admin', 'rep-teams'), '✓');
-    assert.equal(roleGuideCell('treasurer', 'rep-teams'), 'team names only', 'Ask 1: no Rep Teams door for a treasurer');
-    assert.equal(roleGuideCell('treasurer', 'accounting'), '✓');
-    assert.equal(roleGuideCell('staff', 'league-tournaments'), 'game day');
-    assert.equal(roleGuideCell('official', 'league-tournaments'), 'scores & gate');
-    assert.equal(roleGuideCell('admin', 'families'), 'if you turn it on');
-    assert.equal(roleGuideCell('treasurer', 'members'), 'view');
-    assert.equal(roleGuideCell('admin', 'members'), '✓');
-    assert.equal(roleGuideCell('coach', 'rep-teams'), 'their team, in the portal');
-  });
-
-  it('plan & billing, settings and the audit log are the owner\'s, and only the owner\'s', () => {
-    for (const role of ['admin', 'treasurer', 'staff', 'official', 'league_admin', 'league_registrar', 'coach'] as const) {
-      assert.equal(roleGuideCell(role, 'owner-only'), '—', `${role} must not read as holding an owner-only power`);
-    }
-    assert.equal(roleGuideCell('owner', 'owner-only'), '✓');
-  });
-
-  it('never tells an owner Families is on by default for anyone (Families plan §5.3)', () => {
-    for (const role of ['admin', 'treasurer', 'staff', 'official', 'league_admin', 'league_registrar', 'coach'] as const) {
-      assert.notEqual(roleGuideCell(role, 'families'), '✓', `${role} would read as opening Families by default`);
-    }
-  });
-
-  it('sorts one role for the phone list: opens (with any limit), can be turned on, and closed', () => {
-    const rows = [
-      { key: 'league-tournaments' as const }, { key: 'events' as const }, { key: 'accounting' as const },
-      { key: 'settings' as const },
-    ];
-    const volunteer = roleGuideAreas('official', rows);
-    assert.deepEqual(volunteer.opens, [{ key: 'league-tournaments', words: 'scores & gate' }]);
-    assert.deepEqual(volunteer.onRequest.map(r => r.key), ['events']);
-    assert.deepEqual(volunteer.closed.map(r => r.key), ['accounting', 'settings']);
-    assert.deepEqual(roleGuideAreas('admin', rows).opens.map(r => r.words), ['', '', ''], 'full access carries no words');
-  });
-});
+// The Role Guide's cells: tests/unit/invite-choices.test.ts (Club seats Stage 3, Session 3B — one table with the invite).
 
 describe('the board order — defined (the old list had none, ADC slice 0)', () => {
   const m = (id: string, role: OrgRole, status: KitMember['status'], displayName: string | null): KitMember => ({

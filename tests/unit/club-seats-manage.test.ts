@@ -116,7 +116,9 @@ describe('Club seats 3A: the member PATCH', () => {
     assert.match(src, /const capsMoved = \[\.\.\.new Set\(\[\.\.\.Object\.keys\(storedCaps\), \.\.\.Object\.keys\(savedCaps\)\]\)\]/);
   });
 
-  it('the invite route has no limit-barred list of its own to drift (Session 3B owns it)', () => {
+  // Session 3B: the invite writes a choice's starting set (lib/invite-choices.ts), which tests/unit/invite-choices.test.ts runs
+  // through LIMIT_BARRED_CAPS itself; the route still keeps no list of its own to drift.
+  it('the invite route has no limit-barred list of its own to drift', () => {
     assert.doesNotMatch(readCode('app/api/admin/members/invite/route.ts'), /LIMIT_BARRED/);
   });
 });

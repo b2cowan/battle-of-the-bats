@@ -59,7 +59,7 @@ describe('2. the email asks them to sign in and accept', () => {
     assert.match(existingSender, /inviteUrl: existingAccountInviteUrl\(appUrl\)/);
     assert.match(existingSender, /ctaLabel: INVITE_EMAIL_ACTION\.signInToAccept/);
     assert.match(existingSender, /existingAccount: true,/);
-    assert.match(existingSender, /opens: memberOpensSentence\(p\.role, p\.capabilities\)/);
+    assert.match(existingSender, /opens: memberOpensSentence\(p\.role, p\.capabilities, p\.levelNames\)/);
   });
   it('the link is a plain sign-in that lands on Home, never the set-up page', () => {
     const links = readCode('lib/invite-links.ts');

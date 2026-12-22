@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 3B walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner invites someone by what they will do (ten choices in five groups), picks a level and a title for a head of a level, reads the Opens and Doesn’t open box, checks the role guide on a computer and a phone, and checks four new starting sidebars. Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club seats Stage 3B walk</h1>
+  <p class="lead">Inviting by what someone will do: ten choices in five groups, “Which level?”, “Title on the board” and the Opens / Doesn’t open box. Then the role guide, house league choices before a club’s first season, and the four new choices’ sidebars. 32 steps, one action each. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn’t.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev), three clubs (each section names its own). Password for every sign-in: <code>UATPassword2026!</code> Sign out between sections.</p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 of 32 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Not part of this walk</h2>
+    <p>The emailed code and Step down as owner are Session 3C. The invitation email itself isn’t opened: the address is a test one. Section A sends one invite and cancels it at the end; no step emails a family.</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [
+  { head: 'A · The owner invites by what they will do', login: ['uat-club-owner@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in, click Organization, then the Invite button at the top of The board.', see: 'A window titled “Invite someone to UAT Rep Club”. The field “What will they do for the club?” reads “Choose what they’ll do”, and Send invite is greyed out.' },
+  { do: 'Open “What will they do for the club?”.', see: 'Ten choices under five headings, in this order. Runs the club: Admin (every program), Treasurer (the money), Staff (game-day help). Rep teams: Head of rep teams (every rep team), Head of a level (one level, such as Select). House league: League admin (runs the house league), League registrar (league sign-ups). Fields and website: Fields and permits (permits, venues and field time), Website and announcements (the site, news and every family). Volunteers: Volunteer (scores or the gate).' },
+  { do: 'Choose Head of rep teams.', see: 'Title on the board fills with “Head of rep teams”, with “Shown under their name on the board. It doesn’t change what they can open.” under it. Opens: “Rep teams, every level. Schedules and Permits & venues. People: rep coaches and their document dates, not the saved files. Communications to rep families and coaches.” Doesn’t open: “The saved files, the Families book, Accounting, House league and Public site.”' },
+  { do: 'Choose Fields and permits.', see: 'Title on the board reads “Fields and permits”. Opens: “Permits & venues: change permits and venues, and close a place. Schedules: hand out field time. The Calendar.” Doesn’t open: “Teams and players, People, Communications, the Families book and Accounting.”' },
+  { do: 'Choose Website and announcements.', see: 'Title on the board reads “Website and announcements”. Opens: “Public site: its pages, look and notice. News and photos, including every family’s answer about photos of their children. Communications to every family. Sponsorships.” Doesn’t open: “The Families book, family names in what was sent, Accounting, and the site’s web address and on/off switch.”' },
+  { do: 'Choose League admin.', see: 'Opens starts “House league.” (this club already has seasons) and ends “Communications to the season’s families and coaches. The board.” Doesn’t open: “Rep teams, Accounting, the Families book and the saved files.”' },
+  { do: 'Choose Head of a level.', see: 'A “Which level?” field appears, reading “Choose a level”. Title on the board is empty and there is no Opens box yet.' },
+  { do: 'Under Which level?, choose Senior.', see: 'Under the field: “4 teams. One level here; add more in Manage.” Title on the board reads “Head of Senior”. Opens: “Rep teams for Senior only. Communications to Senior families and coaches. People: Senior’s coaches and their document dates, not the saved files.” Doesn’t open: “The other levels, the saved files, the Families book, Accounting and Schedules.”' },
+  { do: 'Under Which level?, choose Junior.', see: 'Title on the board changes to “Head of Junior”, and Opens starts “Rep teams for Junior only.”' },
+  { do: 'In Title on the board, replace the words with “Senior convenor”, then choose Senior under Which level?.', see: 'The title stays “Senior convenor” (a title you typed isn’t replaced), and Opens names Senior again.' },
+  { do: 'Type uat-walk-3b-level@uat-rep-club.local in the email field and press Send invite.', see: 'The window closes. The board has a new Invited row for that address with “Senior convenor” under it, and its Role column reads Staff.' },
+  { do: 'Click that row.', see: 'Manage opens. Rep teams is On with Only these levels chosen and Senior ticked, and Run the teams chosen for Senior. People and Communications are On. Tournaments is Off.' },
+  { do: 'Press Cancel, then open the Audit log tab.', see: 'The top line is the invite of uat-walk-3b-level@uat-rep-club.local and reads “Invited as Staff — Head of a level: Senior”.' },
+  { do: 'Go back to The board, click the uat-walk-3b-level@uat-rep-club.local row, press Cancel invitation and confirm.', see: 'The row is gone from The board.' },
+  { head: 'B · The role guide', login: ['uat-club-owner@uat-rep-club.local', 'UAT Rep Club', 'A computer, then a phone'] },
+  { do: 'On the computer, on The board, scroll down to “What each role can open”.', see: 'The sentence above it ends “Every switch can be changed for one person in Manage.” The columns are Admin, Treasurer, Staff, Head of rep teams, Head of a level, League admin, League registrar, Fields and permits, Website and announcements, Volunteer and Coach (scroll sideways for the last ones).' },
+  { do: 'Read the place names down the left of the table.', see: 'They run in the sidebar’s order: Overview, Calendar, Schedules, Permits & venues, Rep teams, House league and on down, with “Organization: The board” near the bottom.' },
+  { do: 'Read the Fields and permits column.', see: 'A tick for Overview, Schedules and Permits & venues; “every booking” for Calendar; a dash for Rep teams, House league, People and Communications.' },
+  { do: 'On a phone, sign in as the same owner, open Organization and scroll to “What each role can open”.', see: 'No table. A Role choice reading Admin, an Opens list under it, and a “Doesn’t open” fold with a count, shut.' },
+  { do: 'Under Role, choose Fields and permits.', see: 'Opens lists Overview, Calendar (every booking), Schedules and Permits & venues among its rows. The Doesn’t open fold is shut.' },
+  { do: 'Open the Doesn’t open fold.', see: 'It lists the closed places, Rep teams and Communications among them, and “Settings (the club’s details, rules and delete)”.' },
+  { do: 'Under Role, choose Website and announcements.', see: 'Opens lists Public site, Communications and Sponsorships among its rows, and the Doesn’t open fold is shut again.' },
+  { head: 'C · House league choices before the first season', login: ['uat-rep-only-owner@uat-rep-club.local', 'UAT Lakeshore Lynx (no house league season yet)', 'A computer'] },
+  { do: 'Sign in, click Organization, press Invite and open “What will they do for the club?”.', see: 'A House league heading with League admin and League registrar under it.' },
+  { do: 'Choose League admin.', see: 'Opens starts “House league, which stays empty until you make the club’s first season.”' },
+  { do: 'Choose League registrar, then close the window without sending.', see: 'Opens starts “House league sign-ups, which stay empty until you make the club’s first season.”' },
+  { head: 'D · A club with no rep levels', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A computer'] },
+  { do: 'Sign in, click Organization, press Invite and open “What will they do for the club?”.', see: 'Head of a level is greyed out, with “Add a level in Rep teams first” under it in place of its hint, and it can’t be chosen. Head of rep teams can.' },
+  { head: 'E · Head of rep teams: the starting sidebar', login: ['uat-club-head-rep@uat-rep-club.local', 'UAT Rep Club', 'A computer, then a phone'] },
+  { do: 'Sign in on the computer and read the sidebar.', see: 'Overview, Calendar, Schedules, Permits & venues, Rep teams, People, Communications, Organization. No Tournaments, House league, Accounting or Public site.' },
+  { do: 'Sign in on the phone and read the bar at the bottom.', see: 'Overview · Calendar · Rep teams · More.' },
+  { head: 'F · Head of a level (Senior): the starting sidebar', login: ['uat-club-head-senior@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in and read the sidebar.', see: 'Overview, Calendar, Rep teams, People, Communications, Organization. No Schedules and no Permits & venues.' },
+  { head: 'G · Fields and permits: the starting sidebar', login: ['uat-club-fields@uat-rep-club.local', 'UAT Rep Club', 'A computer, then a phone'] },
+  { do: 'Sign in on the computer and read the sidebar.', see: 'Overview, Calendar, Schedules, Permits & venues, Organization. Nothing else.' },
+  { do: 'Sign in on the phone and read the bar at the bottom.', see: 'Overview · Calendar · More.' },
+  { head: 'H · Website and announcements: the starting sidebar', login: ['uat-club-website@uat-rep-club.local', 'UAT Rep Club', 'A computer, then a phone'] },
+  { do: 'Sign in on the computer and read the sidebar.', see: 'Overview, Public site, Communications, Sponsorships, Organization. Nothing else.' },
+  { do: 'Sign in on the phone and read the bar at the bottom.', see: 'Overview · Public site · More. (The drawing showed Overview · More; Public site stays in the bar, as it does for anyone who opens it today.)' },
+];
+const KEY = 'club-seats-s3b-walk';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section>';
+document.getElementById('walk').innerHTML = html;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('input', e => { const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club seats Stage 3B walk: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

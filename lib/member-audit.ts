@@ -5,6 +5,7 @@ import { HELPING_WITH } from './volunteer-words';
 import { joinWithAnd } from './utils';
 import { CLEAR_DETAILS_WORDS } from './registration-words';
 import { STAFF_WORDS } from './club-camp-staff-words';
+import { inviteChoice } from './invite-choices';
 
 /**
  * THE BOARD'S HISTORY, AS SENTENCES (Club Tier Stage 1, specimen 11): "Invited as Admin",
@@ -344,6 +345,15 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
     case 'member_invited':
       if (typeof p.role !== 'string') return 'Invited';
       // A volunteer's invite carries the job chosen under Helping with (`purpose`, officials only).
+      // Club seats Stage 3 (3B): an invite by one of the four new choices says it, and the level for a level head ("Invited
+      // as Staff — Head of a level: Senior"). A choice named as its role says nothing more.
+      {
+        const choice = inviteChoice(p.choice);
+        if (choice && choice.name !== roleLabel(p.role) && !isVolunteerJob(p.purpose)) {
+          const level = typeof p.levelName === 'string' && p.levelName.trim() ? `: ${p.levelName.trim()}` : '';
+          return `Invited as ${roleLabel(p.role)} — ${choice.name}${level}`;
+        }
+      }
       return isVolunteerJob(p.purpose)
         ? `Invited as ${roleLabel(p.role)} — ${HELPING_WITH.label}: ${HELPING_WITH.option[p.purpose]}`
         : `Invited as ${roleLabel(p.role)}`;

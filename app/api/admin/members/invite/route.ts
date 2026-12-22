@@ -3,7 +3,8 @@ import { getAuthContext, unauthorized, requireCapability } from '@/lib/api-auth'
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { countsAsSeat, seatRowsFilter } from '@/lib/roles';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForAdmin } from '@/lib/org-membership-policy';
-import { isAssignableRole } from '@/lib/board-roles';
+import { inviteChoicesForOrg, isAssignableRole } from '@/lib/board-roles';
+import { choiceForRole, inviteChoice, INVITE_CHOICE_WORDS } from '@/lib/invite-choices';
 import { memberOpensSentence, roleEmailLabel } from '@/lib/member-access';
 import { memberDisplayName } from '@/lib/member-names';
 import { acceptInvitePath, sendExistingAccountInvite } from '@/lib/invite-links';
@@ -35,22 +36,57 @@ export const POST = withObservability(async (req: Request) => {
 
   const body = await req.json();
   const email: string = String(body.email ?? '').trim().toLowerCase();
-  // A02 / A13: the role must be one this organization can hand out (lib/board-roles.ts — the same
-  // list the dropdown reads). An unrecognised role used to become 'staff' without a word.
-  if (!(await isAssignableRole({ ...org, id: org.id }, body.role))) {
+  // ⚖ INVITE BY WHAT THEY WILL DO (Club seats Stage 3, Session 3B; owner rulings 3, 10 and 12, 2026-12-21). The window
+  // sends a CHOICE (lib/invite-choices.ts), never a role and a hand-built set of switches: the choice's starting set (its
+  // role, its switches, its level limit) comes from the one table the window and the role guide read, so no request can
+  // write a combination Manage would refuse (tests/unit/invite-choices.test.ts runs every set through those rules). Nothing
+  // records which choice it was: the row holds today's role, access, levels and title. A caller that still sends `role`
+  // (the six roles each stand for one choice) is read as that choice.
+  // A02 / A13: the choice must be one this organization can hand out (lib/board-roles.ts — the same list the window reads),
+  // and its role an assignable one. An unrecognised role used to become 'staff' without a word.
+  const choice = inviteChoice(body.choice !== undefined ? body.choice : choiceForRole(body.role));
+  const offered = choice ? (await inviteChoicesForOrg({ ...org, id: org.id })).choices : [];
+  if (!choice || !offered.includes(choice.key) || !(await isAssignableRole({ ...org, id: org.id }, choice.role))) {
     return NextResponse.json(
       { error: 'That role can’t be given in this organization.', code: 'role_not_assignable' },
       { status: 400 },
     );
   }
-  const role: OrgRole = body.role;
+  const role: OrgRole = choice.role;
   // "Helping with" (Stage 6, A26, ruled 2026-10-07): a volunteer's job is what they can DO — written
   // onto the new row as the per-member override (subtractive only: the gate → no scores, scoring → no
   // gate, both → the role's defaults), so every landing and both shells follow it. It used to route
   // the email's link only (J1-077) and was stored nowhere, so a gate volunteer landed on the
   // scorekeeper at every later sign-in (F62). Ignored for every other role.
   const job: VolunteerJob | null = role === 'official' ? parseVolunteerJob(body.purpose) : null;
-  const capabilities = job ? volunteerCapabilitiesFor(job) : null;
+  const capabilities = job ? volunteerCapabilitiesFor(job) : choice.capabilities;
+
+  // Head of a level: the ONE level asked for ("Which level?"), one of this club's. The person is limited to it and runs its
+  // teams (Team Structure Stage 2a/3a's columns: `limited_to_levels`, `runs_rep_groups`, `org_member_rep_group_scopes`).
+  let level: { id: string; name: string } | null = null;
+  if (choice.level) {
+    const levelId = typeof body.levelId === 'string' ? body.levelId : '';
+    const { data: found, error: levelError } = levelId
+      ? await supabaseAdmin.from('rep_team_groups').select('id, name').eq('org_id', org.id).eq('id', levelId).maybeSingle<{ id: string; name: string }>()
+      : { data: null, error: null };
+    if (levelError) return captureAndJson(levelError, { error: 'We couldn’t check that level. Try again.' }, 500);
+    if (!found) {
+      return NextResponse.json({ error: 'Choose one of the club’s levels.', code: 'bad_level' }, { status: 400 });
+    }
+    level = found;
+  }
+  // "Title on the board" (ruling 12): what the window sent, filled with the choice's name there; trimmed as Manage trims it.
+  const title = typeof body.title === 'string' ? body.title.trim().slice(0, 80) || null : null;
+  // The level columns a new row is written with, in ONE insert (the CHECKs need the fact with the Run choice). The scope row
+  // follows; until it lands the person is limited to NO level, never to all (fail closed, as Manage writes).
+  const levelCols = level ? { limited_to_levels: true, runs_rep_groups: true } : {};
+  const writeLevel = async (memberId: string) => {
+    if (!level) return null;
+    const { error } = await supabaseAdmin.from('org_member_rep_group_scopes').insert({ member_id: memberId, group_id: level.id });
+    return error;
+  };
+  // The audit line says the choice and the level (/legal [3]: the scope note gains "invited as a choice, a level").
+  const auditExtra = { choice: choice.key, ...(level ? { levelId: level.id, levelName: level.name } : {}), ...(job ? { purpose: job } : {}) };
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: 'Valid email required' }, { status: 400 });
@@ -118,7 +154,7 @@ export const POST = withObservability(async (req: Request) => {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
   const roleLabel = roleEmailLabel(role);
   // What the role opens — the accept page's own sentence, in both emails (Stage 13b B2).
-  const opens = memberOpensSentence(role, capabilities);
+  const opens = memberOpensSentence(role, capabilities, level ? [level.name] : undefined);
 
   if (existingUser) {
     // Check they're not already in THIS org
@@ -173,7 +209,7 @@ export const POST = withObservability(async (req: Request) => {
     // up, or a sign-up never finished — has nothing to sign in with, so a "sign in to accept" email is a dead end. It falls
     // through to the new person's set-up invitation below, which works for an unconfirmed account and records its address.
     if (!sameMember && existingUser.email_confirmed_at) {
-      const { error: pendingError } = await supabaseAdmin
+      const { data: pendingRow, error: pendingError } = await supabaseAdmin
         .from('organization_members')
         .insert({
           organization_id: org.id,
@@ -182,15 +218,26 @@ export const POST = withObservability(async (req: Request) => {
           status: 'invited',
           invited_at: nowIso,
           capabilities,
-        });
-      if (pendingError) {
-        return captureAndJson(pendingError, { error: 'The invitation couldn’t be created. Try again.' }, 500);
+          title,
+          ...levelCols,
+        })
+        .select('id')
+        .single<{ id: string }>();
+      if (pendingError || !pendingRow) {
+        return captureAndJson(pendingError ?? new Error('member invite insert returned no row'), { error: 'The invitation couldn’t be created. Try again.' }, 500);
+      }
+      const levelError = await writeLevel(pendingRow.id);
+      if (levelError) {
+        // No half invitation: the row goes, and nothing is sent.
+        await supabaseAdmin.from('organization_members').delete().eq('id', pendingRow.id);
+        return captureAndJson(levelError, { error: 'The invitation couldn’t be created. Try again.' }, 500);
       }
 
-      await writeOrgAudit(org.id, user.id, existingUser.id, 'member_invited', { email, role, existingAccount: true, ...(job ? { purpose: job } : {}) });
+      await writeOrgAudit(org.id, user.id, existingUser.id, 'member_invited', { email, role, existingAccount: true, ...auditExtra });
 
       await sendExistingAccountInvite({
         account: existingUser, email, orgId: org.id, orgName: org.name, role, capabilities, inviterName: await memberDisplayName(org.id, user.id), askedBy: user.id,
+        ...(level ? { levelNames: [level.name] } : {}),
       });
 
       return NextResponse.json({ ok: true, added: false, existingAccount: true });
@@ -204,7 +251,14 @@ export const POST = withObservability(async (req: Request) => {
       // coaching, which it never touches, and becomes theirs only when they accept it on Home (POST
       // /api/auth/invitations/[memberId], which also starts their two-step days). Until then it holds the seat it reserves,
       // as every pending invitation does, and opens nothing. Decline and Cancel clear it and leave the coach row as it was.
-      // The volunteer's job rides along as the waiting access (null for every other role).
+      // The volunteer's job, or the choice's switches, ride along as the waiting access (null for a role on its own).
+      // ⚖ Club seats Stage 3 (3B): a waiting role has nowhere to hold a LEVEL (the levels belong to the row, and a level
+      // written now would limit their coaching row and outlive a Decline), so Head of a level is refused here in words: invite
+      // them as Staff and choose the level in Manage once they accept. Its TITLE is not written either (it would stay under
+      // their name after a Decline); the window says to add it in Manage once they accept.
+      if (level) {
+        return NextResponse.json({ error: INVITE_CHOICE_WORDS.levelForCoach, code: 'level_for_coach' }, { status: 409 });
+      }
       const { data: offered, error: offerError } = await supabaseAdmin
         .from('organization_members')
         .update({ pending_role: role, pending_capabilities: capabilities, pending_invited_at: nowIso })
@@ -226,13 +280,13 @@ export const POST = withObservability(async (req: Request) => {
         }, { status: 409 });
       }
 
-      await writeOrgAudit(org.id, user.id, existingUser.id, 'member_invited', { email, role, existingAccount: true, keepsCoaching: true, ...(job ? { purpose: job } : {}) });
+      await writeOrgAudit(org.id, user.id, existingUser.id, 'member_invited', { email, role, existingAccount: true, keepsCoaching: true, ...auditExtra });
 
       await sendExistingAccountInvite({
         account: existingUser, email, orgId: org.id, orgName: org.name, role, capabilities, inviterName: await memberDisplayName(org.id, user.id), askedBy: user.id, keepsCoaching: true,
       });
 
-      return NextResponse.json({ ok: true, added: false, existingAccount: true });
+      return NextResponse.json({ ok: true, added: false, existingAccount: true, ...(title ? { titleWaits: true } : {}) });
     }
   }
 
@@ -264,7 +318,7 @@ export const POST = withObservability(async (req: Request) => {
   if (newUserId) {
     // Checked (2026-10-08): an unchecked failure here still sent the invitation and answered "ok" —
     // an email for a membership that doesn't exist — and, once the audit write began landing, logged it.
-    const { error: memberError } = await supabaseAdmin
+    const { data: newRow, error: memberError } = await supabaseAdmin
       .from('organization_members')
       .insert({
         organization_id: org.id,
@@ -275,14 +329,24 @@ export const POST = withObservability(async (req: Request) => {
         // Persist the invited email so reconciliation can re-attach this pending row
         // if the user self-registers/logs in instead of clicking the email link (mig 128).
         invited_email: email,
-        // The volunteer's job, from the invite on (null for every other role).
+        // The volunteer's job, or the choice's switches, from the invite on (null for a role on its own).
         capabilities,
-      });
-    if (memberError) {
-      return captureAndJson(memberError, { error: 'The invitation couldn’t be created. Try again.' }, 500);
+        title,
+        ...levelCols,
+      })
+      .select('id')
+      .single<{ id: string }>();
+    if (memberError || !newRow) {
+      return captureAndJson(memberError ?? new Error('member invite insert returned no row'), { error: 'The invitation couldn’t be created. Try again.' }, 500);
+    }
+    const levelError = await writeLevel(newRow.id);
+    if (levelError) {
+      // No half invitation: the row goes, and nothing is sent. (The set-up link was made but never sent; it opens nothing.)
+      await supabaseAdmin.from('organization_members').delete().eq('id', newRow.id);
+      return captureAndJson(levelError, { error: 'The invitation couldn’t be created. Try again.' }, 500);
     }
 
-    await writeOrgAudit(org.id, user.id, newUserId, 'member_invited', { email, role, ...(job ? { purpose: job } : {}) });
+    await writeOrgAudit(org.id, user.id, newUserId, 'member_invited', { email, role, ...auditExtra });
   }
 
   // Send invite email via Resend

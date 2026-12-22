@@ -100,7 +100,7 @@ describe('the member route holds P1 and P2, and the invite writes the job', () =
     const invite = read('app/api/admin/members/invite/route.ts');
     assert.match(invite, /update\(\{ pending_role: role, pending_capabilities: capabilities, pending_invited_at: nowIso \}\)/);
     assert.equal((invite.match(/^\s+capabilities,$/gm) ?? []).length, 2, 'both inserts carry the job');
-    assert.match(invite, /const capabilities = job \? volunteerCapabilitiesFor\(job\) : null;/);
+    assert.match(invite, /const capabilities = job \? volunteerCapabilitiesFor\(job\) : choice\.capabilities;/);
   });
   it('every landing without a link reads the one rule', () => {
     assert.match(read('lib/user-contexts.ts'), /volunteerHome\(slug, role, member\.capabilities\)/);

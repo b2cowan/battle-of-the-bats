@@ -191,6 +191,25 @@ async function openSeasonWindowMovingUp(page, locator) {
 async function openKitInvite(page) {
   await openKitDialogBy(page, page.locator('#members-invite-btn:visible'));
 }
+/** Members › Invite with Head of a level chosen (Club seats Stage 3, 3B): the level field, the title and the Opens / Doesn't open
+ *  box are what we measure, not an empty form. Tolerant of a club whose list lacks the choice (then the window as it opens). */
+async function openKitInviteLevelHead(page) {
+  await openKitInvite(page);
+  const trigger = page.locator('[data-kit-dialog] #kit-invite-choice').first();
+  if (await trigger.count() === 0) return;
+  await trigger.click();
+  await page.waitForTimeout(200);
+  const option = page.locator('[role="option"]:has-text("Head of a level")').first();
+  if (await option.count() === 0) return;
+  await option.click();
+  await page.waitForTimeout(300);
+  // Several levels: pick the first, so the box (which names the level) is drawn.
+  const level = page.locator('[data-kit-dialog] #kit-invite-level');
+  if (await level.count()) {
+    await level.selectOption({ index: 1 });
+    await page.waitForTimeout(300);
+  }
+}
 /** Members › Manage — the first board row that can be managed (the table at a desk, the row list on a phone). */
 async function openKitManage(page) {
   await openKitDialogBy(page, page.locator('button[aria-label^="Manage "]:visible, table button:visible:has-text("Manage")'));
@@ -1688,6 +1707,8 @@ export const SCREENS = [
   { id: 'admin-org-members-treasurer', area: 'org', session: 'repClubTreasurer', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members` },
   { id: 'admin-org-members-invite',    area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,
     interact: openKitInvite, scope: '[data-kit-dialog]' },
+  { id: 'admin-org-members-invite-level', area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,
+    interact: openKitInviteLevelHead, scope: '[data-kit-dialog]' },
   { id: 'admin-org-members-manage',    area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,
     interact: openKitManage, scope: '[data-kit-dialog]' },
   { id: 'admin-org-members-co-owner',  area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,

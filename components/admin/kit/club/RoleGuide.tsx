@@ -1,84 +1,106 @@
 'use client';
 /**
- * "What each role can open" — the Role Guide, rewritten from the role defaults (Club Tier Stage 1,
- * specimen 5; J10-004 / A13). Columns are the roles this organization can hand out (the same list
- * the invite dropdown offers), with the Coach last where the plan runs teams.
- * Rows are the organization's PROGRAMS, not fourteen tournament verbs — that detail belongs to the
- * Tournaments help article. Every cell comes from `roleGuideCell` (the role defaults), never typed.
+ * "What each role can open" — the Role Guide (Club Tier Stage 1, specimen 5; J10-004 / A13; rewritten for Club seats
+ * Stage 3, Session 3B: drawing CLUB_SEATS_STAGE3_DRAWING.html, tab Role guide; owner ruling 3, 2026-12-21).
  *
- * ⚖ THE ROW'S NAME IS NEVER OFF SCREEN (owner 2026-12-19; drawing ROLE_GUIDE_TABLE_DRAWING.html). The table ran past
- * its frame, and scrolling to the Volunteer column lost the program names. So: no "On your plan" column (every row is on
- * the plan, so it was a tick every time) and no Owner column (the owner opens everything, said once above the table,
- * with the two things only the owner does); the names are pinned where it still scrolls; and at phone width there is no
- * grid — one role at a time, "Doesn't open" folded shut.
+ * ⚖ ONE COLUMN PER INVITE CHOICE (the choices this organization hands out, in the invite list's order), then the Coach
+ *   where the plan runs teams; ONE ROW PER SIDEBAR PLACE in the sidebar's order (Overview through Organization), then Sign-in
+ *   and privacy and Tournaments. Every cell is the choice's starting set as the drawing words it, kept in the ONE table the
+ *   invite window and the invite route read (lib/invite-choices.ts), so the guide and the invite can't drift;
+ *   tests/unit/invite-choices.test.ts checks the cells against the gates themselves. Every switch can be changed for one
+ *   person in Manage, as the first line says.
+ * ⚖ THE ROW'S NAME IS NEVER OFF SCREEN (owner 2026-12-19; drawing ROLE_GUIDE_TABLE_DRAWING.html): no Owner column (the owner
+ *   opens everything, said once above the table, with the things only the owner does); the names are pinned where it still
+ *   scrolls; and at phone width there is no grid — one choice at a time, "Doesn't open" folded shut.
+ * A row the plan doesn't carry is left out, and so is a column whose choice the plan doesn't offer.
  */
 import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { planCarriesModule } from '@/lib/module-entitlements';
-import { hasPlanFeature } from '@/lib/plan-features';
-import { membersLabel, roleLabel } from '@/lib/member-access';
+import { hasOrgVenueLibrary } from '@/lib/plan-features';
+import { clubSchedulerOn } from '@/lib/club-schedule-gate';
+import { membersLabel } from '@/lib/member-access';
 import { isTournamentTier } from '@/lib/billing-urls';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
-import type { Organization, OrgRole } from '@/lib/types';
+import {
+  COACH_GUIDE, GUIDE_FOOTNOTES, GUIDE_ON_REQUEST, INVITE_CHOICES, choiceOnPlan, type GuideRow, type InviteChoiceKey,
+} from '@/lib/invite-choices';
+import type { Organization } from '@/lib/types';
 import CoachScrollX from '@/components/coaches/CoachScrollX';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
-import { roleGuideAreas, roleGuideCell, type RoleGuideRow } from './member-summary';
-import type { AssignableRoleOption } from './members-types';
 import ck from './ClubKit.module.css';
 import styles from './Members.module.css';
 
-type GuideRole = OrgRole | 'coach';
+type GuideColumn = { key: InviteChoiceKey | 'coach'; name: string; cells: Record<GuideRow, string> };
+
+const NO = '—';
 
 export default function RoleGuide({
   org,
-  roles,
-  runsHouseLeague,
+  choices,
 }: {
   org: Organization;
-  /** The roles this org hands out (managers read it); null for someone who only views the board. */
-  roles: AssignableRoleOption[] | null;
-  runsHouseLeague: boolean;
+  /** The choices this org hands out (managers read it); null for someone who only views the board: then the plan decides. */
+  choices: InviteChoiceKey[] | null;
 }) {
   const carries = (cap: Parameters<typeof planCarriesModule>[1]) => planCarriesModule(org, cap);
-  // Without the managers' list, the columns a viewer sees are the board roles the plan itself allows.
-  const assignable: OrgRole[] = roles
-    ? roles.map(r => r.role)
-    : ['admin', ...(carries('module_accounting') ? ['treasurer' as const] : []), 'staff',
-      ...(hasPlanFeature(org.planId, 'tournament_volunteers') ? ['official' as const] : [])];
-  const columns: GuideRole[] = [...assignable, ...(carries('module_rep_teams') ? ['coach' as const] : [])];
-
-  const clubSettings = !isTournamentTier(org.planId) && !isTeamWorkspaceOrg(org);
-  /** `ownerOnly`: no other role ever opens it, so the grid leaves it to the sentence above; a phone lists it as closed. */
-  const rows: { key: RoleGuideRow; label: string; ownerOnly?: boolean }[] = [
-    ...(carries('module_rep_teams') ? [{ key: 'rep-teams' as const, label: 'Rep teams (teams, tryouts, coaches, allocations)' }] : []),
-    ...(carries('module_accounting') ? [{ key: 'accounting' as const, label: 'Accounting' }] : []),
-    ...(carries('module_sponsorships') ? [{ key: 'sponsorships' as const, label: 'Sponsorships' }] : []),
-    ...(carries('module_public_site') ? [{ key: 'public-site' as const, label: 'Public site' }] : []),
-    { key: 'league-tournaments', label: carries('module_house_league') ? 'House league · Tournaments' : 'Tournaments' },
-    // Board Ready Stage 5: after House league, as in Programs. Absent while held (lib/events-open.ts) and off its plans.
-    ...(carries('module_events') ? [{ key: 'events' as const, label: 'Events' }] : []),
-    ...(carries('module_families') ? [{ key: 'families' as const, label: 'Families (household records)' }] : []),
-    // Board Ready Stage 3: after Families, as in the Club group.
-    ...(carries('module_people') ? [{ key: 'people' as const, label: 'People' }] : []),
-    // The people tab by its name here ("The board" on a club since Club seats Stage 2, ruling 2).
-    { key: 'members', label: membersLabel(org) },
-    // ⚖ Club seats Stage 2 (2A, the role guide's one wrong row): "Settings · Owner only" said an admin can't open Settings,
-    // and an admin does — for sign-in and privacy. Two rows tell the truth; the money settings sit under Accounting's row.
-    // A club's Settings only: a tournament organizer has no Organization, a one-team workspace keeps its settings in the portal.
-    ...(clubSettings ? [
-      { key: 'settings' as const, label: 'Settings (the club’s details, rules and delete)', ownerOnly: true },
-      { key: 'sign-in' as const, label: 'Sign-in and privacy' },
-    ] : []),
-    { key: 'owner-only', label: 'Plan & billing (default access) and Audit log', ownerOnly: true },
+  const offered = (key: InviteChoiceKey) => (choices ? choices.includes(key) : choiceOnPlan(key, org));
+  const columns: GuideColumn[] = [
+    ...INVITE_CHOICES.filter(c => offered(c.key)).map(c => ({ key: c.key, name: c.name, cells: c.guide })),
+    ...(carries('module_rep_teams') ? [{ key: 'coach' as const, name: 'Coach', cells: COACH_GUIDE }] : []),
   ];
 
-  // The phone's role; the first one until the reader picks (the list itself arrives after the page does).
-  const [picked, setPicked] = useState<GuideRole | null>(null);
-  const role = picked && columns.includes(picked) ? picked : columns[0];
-  const { opens, onRequest, closed } = roleGuideAreas(role, rows);
+  // A club's places (a tournament organizer's account has no Overview, Calendar, Communications or club settings; a one-team
+  // workspace keeps its settings in the portal).
+  const club = !isTournamentTier(org.planId) && !isTeamWorkspaceOrg(org);
+  /** `ownerOnly`: no other role ever opens it, so the grid leaves it to the sentence above; a phone lists it as closed. */
+  const rows: { key: GuideRow | 'settings' | 'owner-only'; label: string; ownerOnly?: boolean }[] = [
+    ...(club ? [{ key: 'overview' as const, label: 'Overview' }, { key: 'calendar' as const, label: 'Calendar' }] : []),
+    ...(club && clubSchedulerOn(org.planId) ? [{ key: 'schedules' as const, label: 'Schedules' }] : []),
+    ...(club && hasOrgVenueLibrary(org.planId) ? [{ key: 'permits' as const, label: 'Permits & venues' }] : []),
+    ...(carries('module_rep_teams') ? [{ key: 'rep-teams' as const, label: 'Rep teams' }] : []),
+    ...(carries('module_house_league') ? [{ key: 'house-league' as const, label: 'House league' }] : []),
+    // Absent while held (lib/events-open.ts) and off its plans.
+    ...(carries('module_events') ? [{ key: 'events' as const, label: 'Events' }] : []),
+    ...(carries('module_families') ? [{ key: 'families' as const, label: 'Families' }] : []),
+    ...(carries('module_people') ? [{ key: 'people' as const, label: 'People' }] : []),
+    ...(carries('module_public_site') ? [{ key: 'public-site' as const, label: 'Public site' }] : []),
+    ...(club ? [{ key: 'communications' as const, label: 'Communications' }] : []),
+    ...(carries('module_sponsorships') ? [{ key: 'sponsorships' as const, label: 'Sponsorships' }] : []),
+    ...(carries('module_accounting') ? [{ key: 'accounting' as const, label: 'Accounting' }] : []),
+    // "Organization: The board" on a club (the sidebar's place and the tab it opens); "Members" elsewhere.
+    { key: 'organization', label: club ? `Organization: ${membersLabel(org)}` : membersLabel(org) },
+    // ⚖ Club seats Stage 2 (2A): an admin opens Settings for sign-in and privacy; the club's details, rules and delete are the
+    // owner's alone (listed as closed on a phone, said in the sentence above the table).
+    ...(club ? [
+      { key: 'sign-in' as const, label: 'Sign-in and privacy' },
+      { key: 'settings' as const, label: 'Settings (the club’s details, rules and delete)', ownerOnly: true },
+    ] : []),
+    { key: 'tournaments', label: 'Tournaments' },
+    { key: 'owner-only', label: 'Plan & billing (default access) and Audit log', ownerOnly: true },
+  ];
+  const gridRows = rows.filter((r): r is { key: GuideRow; label: string } => !r.ownerOnly);
+  const cellOf = (col: GuideColumn, row: (typeof rows)[number]) => (row.ownerOnly ? NO : col.cells[row.key as GuideRow]);
 
-  const leagueRolesOffered = assignable.includes('league_admin');
-  const showLeagueNote = carries('module_house_league') && !runsHouseLeague && !leagueRolesOffered && org.planId !== 'league';
+  // The phone's choice; the first one until the reader picks (the list itself arrives after the page does).
+  const [picked, setPicked] = useState<GuideColumn['key'] | null>(null);
+  const column = columns.find(c => c.key === picked) ?? columns[0];
+  const opens: { key: string; label: string; words: string }[] = [];
+  const onRequest: { key: string; label: string }[] = [];
+  const closed: { key: string; label: string; ownerOnly?: boolean }[] = [];
+  if (column) {
+    for (const row of rows) {
+      const cell = cellOf(column, row);
+      if (cell === NO) closed.push(row);
+      else if (cell === GUIDE_ON_REQUEST) onRequest.push(row);
+      else opens.push({ ...row, words: cell === '✓' ? '' : cell });
+    }
+  }
+
+  // The footnotes the visible cells point at (¹ ² ³), then what the board's three words mean.
+  const shown = columns.flatMap(c => gridRows.map(r => c.cells[r.key])).join(' ');
+  const footnotes = GUIDE_FOOTNOTES.split(/(?=[¹²³] )|(?=The board: )/).map(s => s.trim())
+    .filter(s => !/^[¹²³]/.test(s) || shown.includes(s[0]));
 
   return (
     <section className={`${ck.section} ${styles.guide}`} aria-labelledby="members-role-guide">
@@ -87,9 +109,9 @@ export default function RoleGuide({
       </div>
       {/* ⚠ Never "only the owner opens Settings": an admin does, for sign-in and privacy. */}
       <p className={ck.lede}>
-        {clubSettings
-          ? 'The owner can open everything. Only the owner can change the club’s details and rules or delete the club, and only the owner opens the Audit log and, by default, Plan & billing.'
-          : 'The owner can open everything, and is the only one who opens the Audit log and, by default, Plan & billing.'}
+        {club
+          ? 'The owner can open everything. Only the owner can change the club’s details and rules or delete the club, and only the owner opens the Audit log and, by default, Plan & billing. Every switch can be changed for one person in Manage.'
+          : 'The owner can open everything, and is the only one who opens the Audit log and, by default, Plan & billing. Every switch can be changed for one person in Manage.'}
       </p>
 
       <div className={styles.desk}>
@@ -97,18 +119,18 @@ export default function RoleGuide({
           <table className={`${ck.table} ${styles.guideTable}`}>
             <thead>
               <tr>
-                <th scope="col"><span className={styles.srOnly}>Program</span></th>
-                {columns.map(r => <th key={r} scope="col">{roleLabel(r)}</th>)}
+                <th scope="col"><span className={styles.srOnly}>Place</span></th>
+                {columns.map(c => <th key={c.key} scope="col">{c.name}</th>)}
               </tr>
             </thead>
             <tbody>
-              {rows.filter(row => !row.ownerOnly).map(row => (
+              {gridRows.map(row => (
                 <tr key={row.key}>
                   <th scope="row" className={styles.guideRowHead}>{row.label}</th>
-                  {columns.map(r => {
-                    const cell = roleGuideCell(r, row.key);
+                  {columns.map(c => {
+                    const cell = c.cells[row.key];
                     return (
-                      <td key={r} className={cell === '✓' ? styles.guideYes : cell === '—' ? styles.guideNo : styles.guideWords}>
+                      <td key={c.key} className={cell === '✓' ? styles.guideYes : cell === NO ? styles.guideNo : styles.guideWords}>
                         {cell}
                       </td>
                     );
@@ -124,9 +146,9 @@ export default function RoleGuide({
         <SingleSelectDropdown
           label="Role"
           lead
-          value={role}
-          options={columns.map(r => ({ id: r, label: roleLabel(r) }))}
-          onChange={v => setPicked(v as GuideRole)}
+          value={column?.key ?? ''}
+          options={columns.map(c => ({ id: c.key, label: c.name }))}
+          onChange={v => setPicked(v as GuideColumn['key'])}
         />
         {opens.length > 0 && (
           <>
@@ -153,9 +175,9 @@ export default function RoleGuide({
             </ul>
           </>
         )}
-        {closed.length > 0 && (
-          // Keyed by role, so it is folded shut again for each role picked.
-          <details key={role} className={ck.collapse}>
+        {closed.length > 0 && column && (
+          // Keyed by choice, so it is folded shut again for each one picked.
+          <details key={column.key} className={ck.collapse}>
             <summary className={ck.collapseHead}>
               {/* dot-join-ok: a fold's heading and its count, as the board's own "Coaching staff · 9" */}
               <span>Doesn’t open · {closed.length}</span>
@@ -173,10 +195,8 @@ export default function RoleGuide({
         )}
       </div>
 
-      {showLeagueNote && (
-        <p className={`${ck.lede} ${styles.guideNote}`}>
-          League admin and League registrar appear here, and in the invite list, once the club runs a house league.
-        </p>
+      {club && footnotes.length > 0 && (
+        <p className={`${ck.lede} ${styles.guideNote}`}>{footnotes.join(' ')}</p>
       )}
     </section>
   );

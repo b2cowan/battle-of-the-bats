@@ -1,34 +1,41 @@
 'use client';
 /**
- * Invite someone — the kit's invite form (Club Tier Stage 1, specimen 5). ONE dropdown, grouped
- * (house rule: a field that picks one value is a dropdown), offering every board role this
- * organization can hand out — the SAME list the invite route accepts (`/api/admin/members/roles`,
- * lib/board-roles.ts), so it can never offer a role the server refuses. The sentence under the field
- * says what the chosen role opens (A13). League roles appear only when the club runs a house league
- * (Ask 2). The Coach row is Stage 2's, with its "Invite a coach" door (ruling D10) — not offered here.
+ * Invite someone — the kit's invite form (Club Tier Stage 1, specimen 5; Club seats Stage 3, Session 3B).
+ *
+ * ⚖ INVITE BY WHAT THEY WILL DO (owner rulings 3, 10 and 12, 2026-12-21; drawing CLUB_SEATS_STAGE3_DRAWING.html, tab Invite).
+ * The field is the question "What will they do for the club?" ("Role" leaves the invite; it stays in Manage and on The
+ * board): ten choices in five groups, each with its short hint (lib/invite-choices.ts, the ONE table the route and the role
+ * guide read too). Each choice is a starting set of today's roles and switches; after sending, Manage shows the role and
+ * every switch, and any can be changed. Only the choices this organization can hand out are offered
+ * (`/api/admin/members/roles`'s `choices`, the same list the invite route accepts), so it can never offer one the server
+ * refuses.
+ *   · "Which level?" for Head of a level: one of the club's levels. A club with none sees the choice greyed with "Add a
+ *     level in Rep teams first" (listed with its reason, never dead-ended).
+ *   · "Title on the board", filled with the choice's name ("Head of Select" for a level) until the president types another.
+ *   · The Opens / Doesn't open box, true at send time (/legal [5]): it names the level, and a house league choice before
+ *     the club's first season says the season list stays empty until then.
+ * The Coach is not a choice: coaching staff are added on a team's staff page (ruling D10).
  *
  * A volunteer's "Helping with" is what they can do (Stage 6, A26, ruled 2026-10-07): the route writes
- * the job onto their row, every landing follows it, and Members' Manage changes it later. It used to
- * choose only where the email's link landed (J1-077), and was kept nowhere.
+ * the job onto their row, every landing follows it, and Members' Manage changes it later.
  */
 import { useState, type FormEvent } from 'react';
 import type { OrgRole } from '@/lib/types';
+import type { EntitlementOrg } from '@/lib/module-entitlements';
 import { VOLUNTEER_JOBS, type VolunteerJob } from '@/lib/volunteer-jobs';
 import { HELPING_WITH } from '@/lib/volunteer-words';
+import {
+  INVITE_CHOICES, INVITE_CHOICE_WORDS, choiceForRole, choiceGroupLabel, choiceReach, choiceTitle, inviteChoice,
+  type InviteChoiceKey,
+} from '@/lib/invite-choices';
 import KitDialog from './KitDialog';
 import PageNotice, { refusalNotice } from './PageNotice';
-import type { AssignableRoleOption } from './members-types';
+import type { AssignableRoleOption, RepGroupOption } from './members-types';
 import ck from './ClubKit.module.css';
+import styles from './Members.module.css';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import SublinedChoice, { type SublinedOption } from '@/components/coaches/SublinedChoice';
 import LoadingState from '@/components/shared/LoadingState';
-
-/**
- * The invite's empty role field (Stage 13b B1). The line under it once a role is chosen is the picker's own sentence, as
- * it always was, with no frame: /review found "Written to them: …" untrue for a volunteer (the email carries the JOB's
- * note, which follows "Helping with") and for an admin (the email drops "but not its billing or settings").
- */
-const INVITE_ROLE_WORDS = { choose: 'Choose a role' } as const;
 
 /** "Helping with" — the field the invite and Manage share (one control, one set of words). */
 export function HelpingWithField({ id, value, onChange, hintTail }: {
@@ -56,16 +63,16 @@ export function roleGroupLabel(group: AssignableRoleOption['group'], noun: strin
   return `Runs the ${noun}`;
 }
 
-/** The grouped options, in the route's order; a group with nothing in it has no heading. */
-/** The role field, for Invite and Manage: the portal's sub-lined dropdown (owner, 2026-10-19 — "our portal convention
+/** The role field, for Manage: the portal's sub-lined dropdown (owner, 2026-10-19 — "our portal convention
  *  is subtext below the main text", the coach's Record window). Each role's name, its hint on the line under it, in
  *  its group. It replaced a native `<select>` whose options read "League registrar — league sign-ups": a native list
- *  cannot carry a second line. The closed field wears the kit's own select look, so it sits like the fields around it. */
+ *  cannot carry a second line. The closed field wears the kit's own select look, so it sits like the fields around it.
+ *  (The invite asks "What will they do for the club?" instead, Club seats Stage 3; Manage keeps today's six roles.) */
 export function RolePicker({ id, roles, noun, value, onChange, extra, placeholder }: {
   id: string;
   roles: AssignableRoleOption[];
   noun: string;
-  /** Null = nothing chosen yet (the invite, Stage 13b B1: no default role); the field shows `placeholder`. */
+  /** Null = nothing chosen yet; the field shows `placeholder`. */
   value: OrgRole | null;
   onChange: (role: OrgRole) => void;
   extra?: { role: OrgRole; label: string };
@@ -91,11 +98,18 @@ export function RolePicker({ id, roles, noun, value, onChange, extra, placeholde
   );
 }
 
+/** What the window needs about the club's levels: the list, or why there isn't one. */
+export type InviteLevels = { state: 'loading' | 'failed' } | { state: 'ready'; levels: RepGroupOption[] };
+
 export default function InviteMemberDialog({
+  org,
+  placeName,
   orgName,
   orgQuery,
   noun,
-  roles,
+  choices,
+  seasonExists,
+  levels,
   rolesFailed,
   onRetryRoles,
   initialRole = null,
@@ -103,13 +117,21 @@ export default function InviteMemberDialog({
   onClose,
   onInvited,
 }: {
+  /** "The board" on a club, "Members" elsewhere: the window's eyebrow, the place it opens from. */
+  placeName: string;
+  /** The plan, for the Opens lines (a place held off the plan is never named). */
+  org: EntitlementOrg;
   orgName: string;
   orgQuery: string;
   noun: string;
-  roles: AssignableRoleOption[] | null;
+  /** The choices this organization hands out (`/api/admin/members/roles`); null while they load. */
+  choices: InviteChoiceKey[] | null;
+  /** The club has a house league season (the league choices' Opens lines). */
+  seasonExists: boolean;
+  levels: InviteLevels;
   rolesFailed: boolean;
   onRetryRoles: () => void;
-  /** The role to open on — the Staff kit's "Invite a volunteer" door chooses the volunteer role. */
+  /** The role to open on — the Staff kit's "Invite a volunteer" door chooses the volunteer. */
   initialRole?: OrgRole | null;
   /** Plan & billing, for the owner — offered beside a seat-limit refusal. */
   billingHref: string | null;
@@ -117,38 +139,65 @@ export default function InviteMemberDialog({
   onInvited: (notice: string) => void;
 }) {
   const [email, setEmail] = useState('');
-  // ⚖ No default role (Stage 13b B1, Ask 10 = A): the field starts on "Choose a role" and Send stays off until one is
-  // chosen. It used to fall back to Staff without a word, so a treasurer could go out as Staff. The Staff kit's door
-  // still opens on the volunteer role (`initialRole`).
-  const [role, setRole] = useState<OrgRole | null>(initialRole);
+  // ⚖ No default choice (Stage 13b B1, Ask 10 = A): the field starts on "Choose what they’ll do" and Send stays off until one
+  // is chosen. The Staff kit's door still opens on the volunteer (`initialRole`).
+  const [picked, setPicked] = useState<InviteChoiceKey | null>(choiceForRole(initialRole));
+  const [levelId, setLevelId] = useState<string>('');
+  // Null = not typed: the title follows the choice (and the level). Once typed, it is the president's, even empty (ruling 12).
+  const [typedTitle, setTypedTitle] = useState<string | null>(null);
   const [job, setJob] = useState<VolunteerJob>('both');
   const [sending, setSending] = useState(false);
   const [refusal, setRefusal] = useState<{ text: string; seat: boolean } | null>(null);
 
-  // A role the list no longer offers (the plan changed under an open dialog) is not a choice.
-  const chosenRole = roles?.find(r => r.role === role) ?? null;
-  const chosen = chosenRole?.role ?? null;
+  const levelList = levels.state === 'ready' ? levels.levels : [];
+  // A choice the list no longer offers (the plan changed under an open dialog) is not a choice.
+  const choice = picked && choices?.includes(picked) ? inviteChoice(picked) : null;
+  const needsLevel = !!choice?.level;
+  // One level: it is the answer. Several: the president picks.
+  const level = needsLevel ? (levelList.find(l => l.id === levelId) ?? (levelList.length === 1 ? levelList[0] : null)) : null;
+  const reach = choice ? choiceReach(choice.key, { org, noun, seasonExists, levelName: level?.name ?? null }) : null;
+  const title = typedTitle ?? (choice ? choiceTitle(choice.key, level?.name) : '');
+  // Ready to send: a choice, and its level when it needs one.
+  const chosen = !!choice && (!needsLevel || !!level);
+
+  const options: SublinedOption<InviteChoiceKey>[] = (choices ? INVITE_CHOICES.filter(c => choices.includes(c.key)) : []).map(c => {
+    const noLevel = !!c.level && levels.state !== 'loading' && levelList.length === 0;
+    return {
+      value: c.key,
+      name: c.name,
+      sub: noLevel ? (levels.state === 'failed' ? 'The levels didn’t load. Close this and open it again.' : INVITE_CHOICE_WORDS.noLevels) : c.hint,
+      group: choiceGroupLabel(c.group, noun),
+      ...(noLevel ? { disabled: true } : {}),
+    };
+  });
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!chosen) return;
+    if (!choice || !chosen) return;
     setSending(true);
     setRefusal(null);
     try {
       const res = await fetch(`/api/admin/members/invite${orgQuery}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, role: chosen, ...(chosen === 'official' ? { purpose: job } : {}) }),
+        body: JSON.stringify({
+          email,
+          choice: choice.key,
+          title,
+          ...(level ? { levelId: level.id } : {}),
+          ...(choice.role === 'official' ? { purpose: job } : {}),
+        }),
       });
-      const data = await res.json().catch(() => ({})) as { error?: string; code?: string; existingAccount?: boolean };
+      const data = await res.json().catch(() => ({})) as { error?: string; code?: string; existingAccount?: boolean; titleWaits?: boolean };
       if (!res.ok) {
         setRefusal({ text: data.error ?? 'The invitation didn’t go out. Try again.', seat: data.code === 'seat_limit_reached' });
         return;
       }
       // Two outcomes (trust close-out 13 and P2b): an existing account — a club's own coach included — invited to accept
       // from Home; a new person invited to set up an account. Nobody is added on the spot any more.
+      const titleLine = data.titleWaits ? ' They coach here already, so add their title in Manage once they accept.' : '';
       onInvited(data.existingAccount
-        ? `Invite sent to ${email}. They already have an account, so they’ll accept it on their Home page when they sign in. They show as invited until then.`
+        ? `Invite sent to ${email}. They already have an account, so they’ll accept it on their Home page when they sign in. They show as invited until then.${titleLine}`
         : `Invite sent to ${email}. The setup link expires in 24 hours, so ask them to accept it today — and to check their spam or junk folder if it isn’t in their inbox.`);
     } catch {
       setRefusal({ text: 'The invitation didn’t go out. Check your connection and try again.', seat: false });
@@ -160,6 +209,7 @@ export default function InviteMemberDialog({
   return (
     <KitDialog
       kind="form"
+      eyebrow={placeName}
       title={`Invite someone to ${orgName}`}
       onClose={onClose}
       busy={sending}
@@ -188,24 +238,70 @@ export default function InviteMemberDialog({
           />
         </div>
         <div className={ck.field}>
-          <label className={ck.label} htmlFor="kit-invite-role">Role<span className={ck.required} aria-hidden>*</span></label>
-          {roles ? (
-            <>
-              <RolePicker id="kit-invite-role" roles={roles} noun={noun} value={chosen} onChange={setRole} placeholder={INVITE_ROLE_WORDS.choose} />
-              {/* What they will open (F-A5-7's preview is this line, not a screen), shown once a role is chosen. */}
-              {chosenRole?.opens && <p className={ck.hint}>{chosenRole.opens}</p>}
-            </>
+          <label className={ck.label} htmlFor="kit-invite-choice">{INVITE_CHOICE_WORDS.question(noun)}<span className={ck.required} aria-hidden>*</span></label>
+          {choices ? (
+            <SublinedChoice
+              id="kit-invite-choice"
+              label={INVITE_CHOICE_WORDS.question(noun)}
+              options={options}
+              value={choice?.key ?? null}
+              onChange={key => { setPicked(key); setTypedTitle(null); }}
+              placeholder={INVITE_CHOICE_WORDS.choose}
+              variant="toolbar"
+              triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
+            />
           ) : rolesFailed ? (
             <p className={ck.hint}>
-              The roles didn’t load.{' '}
+              The choices didn’t load.{' '}
               <button type="button" className={ck.link} onClick={onRetryRoles}>Try again</button>
             </p>
           ) : (
-            <LoadingState inline label="Loading the roles…" />
+            <LoadingState inline label="Loading the choices…" />
           )}
         </div>
-        {chosen === 'official' && (
+        {needsLevel && levelList.length > 1 && (
+          <div className={ck.field}>
+            <label className={ck.label} htmlFor="kit-invite-level">{INVITE_CHOICE_WORDS.level}<span className={ck.required} aria-hidden>*</span></label>
+            <select id="kit-invite-level" className={ck.select} value={level?.id ?? ''} onChange={e => setLevelId(e.target.value)} required>
+              {!level && <option value="" disabled>{INVITE_CHOICE_WORDS.chooseLevel}</option>}
+              {levelList.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+            <p className={ck.hint}>{INVITE_CHOICE_WORDS.levelHint(level?.teamCount)}</p>
+          </div>
+        )}
+        {needsLevel && levelList.length === 1 && level && (
+          <div className={ck.field}>
+            <span className={ck.label}>{INVITE_CHOICE_WORDS.level}</span>
+            <p className={styles.inviteFixed}>{level.name}</p>
+            <p className={ck.hint}>{INVITE_CHOICE_WORDS.levelHint(level.teamCount)}</p>
+          </div>
+        )}
+        {choice?.role === 'official' && (
           <HelpingWithField id="kit-invite-purpose" value={job} onChange={setJob} hintTail={HELPING_WITH.changeLater} />
+        )}
+        {choice && (
+          <div className={ck.field}>
+            <label className={ck.label} htmlFor="kit-invite-title">{INVITE_CHOICE_WORDS.title}</label>
+            <input
+              id="kit-invite-title"
+              type="text"
+              className={ck.input}
+              value={title}
+              onChange={e => setTypedTitle(e.target.value)}
+              maxLength={80}
+              autoComplete="off"
+            />
+            <p className={ck.hint}>{INVITE_CHOICE_WORDS.titleHint}</p>
+          </div>
+        )}
+        {/* What they will open and won't (F-A5-7's preview, ruling 3), once a choice (and its level) is chosen. */}
+        {reach && (
+          <dl className={styles.reach}>
+            <dt>{INVITE_CHOICE_WORDS.opens}</dt>
+            <dd>{reach.opens}</dd>
+            <dt>{INVITE_CHOICE_WORDS.doesntOpen}</dt>
+            <dd>{reach.doesntOpen}</dd>
+          </dl>
         )}
       </form>
     </KitDialog>

@@ -47,6 +47,8 @@ export async function sendExistingAccountInvite(p: {
   inviterName: string | null;
   askedBy?: string;
   keepsCoaching?: boolean;
+  /** Head of a level (Club seats 3B): the level, so the sentence names it. */
+  levelNames?: readonly string[];
   /** The account the address belongs to. A closed (banned) one is not mailed (Close my account, test 11); the invitation
    *  row still stands, so the club is never told the person closed their account. */
   account: ReachableUser;
@@ -63,7 +65,7 @@ export async function sendExistingAccountInvite(p: {
       inviteUrl: existingAccountInviteUrl(appUrl),
       ctaLabel: INVITE_EMAIL_ACTION.signInToAccept,
       note: job ? VOLUNTEER_EMAIL_NOTE.existing[job] : null,
-      opens: memberOpensSentence(p.role, p.capabilities),
+      opens: memberOpensSentence(p.role, p.capabilities, p.levelNames),
       inviterName: p.inviterName,
       existingAccount: true,
       keepsCoaching: p.keepsCoaching,

@@ -498,14 +498,67 @@ export function roleOpensSentence(role: string): string {
   }
 }
 
+/** The places a Staff member's own switches add, in the sidebar's order, with how the invitation names each. */
+const STAFF_PLACE_WORDS: readonly [Capability, string][] = [
+  ['fields_permits', 'Schedules and Permits & venues'],
+  ['module_rep_teams', ''], // worded below: every level, their levels, or rep teams
+  ['module_house_league', 'House league'],
+  ['module_events', 'Events'],
+  ['module_families', 'the Families book'],
+  ['module_people', 'People'],
+  ['module_public_site', 'the Public site'],
+  ['news_photos', 'News and photos'],
+  ['module_communications', 'Communications'],
+  ['module_sponsorships', 'Sponsorships'],
+  ['module_accounting', 'Accounting'],
+  ['module_members', 'the board'],
+];
+
+/** "a, b and c". */
+function andList(items: readonly string[]): string {
+  return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/**
+ * A Staff member's sentence when their switches give them more than game day (or take game day away): the places they open,
+ * named as the sidebar does, game day last when they keep it. Null for the role's defaults (the role's own sentence stands).
+ */
+function staffOpensSentence(capabilities: Record<string, boolean> | null | undefined, levelNames?: readonly string[]): string | null {
+  const caps = capabilities ?? null;
+  const holds = (c: Capability) => c === 'fields_permits'
+    ? looksAfterFields({ role: 'staff', capabilities: caps })
+    : hasCapability('staff', caps, c);
+  const places = STAFF_PLACE_WORDS.filter(([c]) => holds(c)).map(([c, words]) => {
+    if (c !== 'module_rep_teams') return words;
+    if (caps?.runs_every_level === true) return 'Rep teams at every level';
+    return levelNames?.length ? `Rep teams for ${andList(levelNames)}` : 'Rep teams';
+  });
+  const gameDay = hasCapability('staff', caps, 'module_tournaments');
+  if (places.length === 0 && gameDay) return null;
+  if (places.length === 0) return "You'd help the club, as the club sets up your access.";
+  return `You'd help run the club: ${andList(gameDay ? [...places, 'game day in tournaments'] : places)}.`;
+}
+
 /**
  * What the role opens for THIS person. A volunteer's job is on their row from the invite on (Stage 6,
  * A26), so the accept page and the invitation card name the job, not the role's either-or.
  */
-export function memberOpensSentence(role: string, capabilities: Record<string, boolean> | null | undefined): string {
+export function memberOpensSentence(
+  role: string,
+  capabilities: Record<string, boolean> | null | undefined,
+  /** The levels a limited member leads, by name, when the caller knows them (the invite does); else "rep teams". */
+  levelNames?: readonly string[],
+): string {
   if (role === 'official') {
     const job = volunteerJobOf(capabilities);
     if (job) return VOLUNTEER_OPENS[job];
+  }
+  // ⚖ Club seats Stage 3 (3B): Staff given programs (the four new invite choices ride Staff, and Manage can give anyone more)
+  // are told what their switches open, never "game day" — a head of rep teams starts with Tournaments off. A Staff member
+  // with the role's defaults keeps the role's sentence.
+  if (role === 'staff') {
+    const staffLine = staffOpensSentence(capabilities, levelNames);
+    if (staffLine) return staffLine;
   }
   // The invitee is told what the role opens, never what it withholds. The limit on an admin stays in
   // `roleOpensSentence`, where the person choosing the role needs it.
