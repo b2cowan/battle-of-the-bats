@@ -14,7 +14,7 @@ This file is the **index** of open work: **one line per project**. **A project's
 
 - [ ] **Families pay online** — status on the board · plan [CLUB_TIER_STAGE12_PAYMENTS_PLAN.md](docs/projects/active/CLUB_TIER_STAGE12_PAYMENTS_PLAN.md) · [STRIPE_OWNED_PRICING_PLAN.md](docs/projects/active/STRIPE_OWNED_PRICING_PLAN.md)
 - [ ] **Club release** — status on the board · plan [CLUB_TIER_PRODUCTION_READINESS_PLAN.md](docs/projects/active/CLUB_TIER_PRODUCTION_READINESS_PLAN.md)
-- [ ] **Board Ready** — status on the board · plan [BOARD_READY_PLAN.md](docs/projects/active/BOARD_READY_PLAN.md)
+- [ ] **Board Ready** — status on the board · plan [BOARD_READY_PLAN.md](docs/projects/active/BOARD_READY_PLAN.md) · People under 18 (before camps Session 5): [PEOPLE_UNDER_18_PLAN.md](docs/projects/active/PEOPLE_UNDER_18_PLAN.md)
 - [ ] **Release safety** — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
 - [ ] **Release checks on GitHub** (Release safety's Stage 2) — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
 - [ ] **Lighter page loads** — status on the board · plan [PAGE_LOAD_COST_PLAN.md](docs/projects/active/PAGE_LOAD_COST_PLAN.md)

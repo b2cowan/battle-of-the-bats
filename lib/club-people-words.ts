@@ -288,7 +288,7 @@ export const PEOPLE_WORDS = {
     first: 'First name',
     last: 'Last name',
     email: 'Email',
-    emailHint: 'Reminders go to this address. For anyone under 18, use a parent’s email.',
+    emailHint: 'Reminders go to this address.',
     role: 'Role',
     where: 'Where',
     nowhere: 'Not a team',
