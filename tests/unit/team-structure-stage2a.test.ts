@@ -272,7 +272,7 @@ describe('every club-side team change is audited (ruling z)', () => {
   });
   it('the log never looks a team id up as a person', () => {
     const src = readCode('app/api/admin/members/audit/route.ts');
-    assert.match(src, /const notAPerson = \(action: string\): boolean => isTeamStructureAuditAction\(action\) \|\| isClubTeamAuditAction\(action\) \|\| isPeopleAuditAction\(action\);/);
+    assert.match(src, /const notAPerson = \(action: string\): boolean => isTeamStructureAuditAction\(action\) \|\| isClubTeamAuditAction\(action\) \|\| isPeopleAuditAction\(action\) \|\| isCampStaffAuditAction\(action\);/);
     assert.match(src, /isClubTeamAuditAction\(r\.action\) \? clubTeamAuditTarget\(payload\)/);
   });
 });

@@ -655,6 +655,56 @@
     "indexdef": "CREATE UNIQUE INDEX club_camp_children_position_uniq ON public.club_camp_children USING btree (signup_id, \"position\")"
   },
   {
+    "tablename": "club_camp_health_openings",
+    "indexname": "club_camp_health_openings_by_idx",
+    "indexdef": "CREATE INDEX club_camp_health_openings_by_idx ON public.club_camp_health_openings USING btree (opened_by) WHERE (opened_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_health_openings",
+    "indexname": "club_camp_health_openings_child_idx",
+    "indexdef": "CREATE INDEX club_camp_health_openings_child_idx ON public.club_camp_health_openings USING btree (child_id) WHERE (child_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_health_openings",
+    "indexname": "club_camp_health_openings_event_idx",
+    "indexdef": "CREATE INDEX club_camp_health_openings_event_idx ON public.club_camp_health_openings USING btree (event_id)"
+  },
+  {
+    "tablename": "club_camp_health_openings",
+    "indexname": "club_camp_health_openings_org_idx",
+    "indexdef": "CREATE INDEX club_camp_health_openings_org_idx ON public.club_camp_health_openings USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_health_openings",
+    "indexname": "club_camp_health_openings_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_health_openings_pkey ON public.club_camp_health_openings USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_health_openings",
+    "indexname": "club_camp_health_openings_session_idx",
+    "indexdef": "CREATE INDEX club_camp_health_openings_session_idx ON public.club_camp_health_openings USING btree (session_id) WHERE (session_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_health_openings",
+    "indexname": "club_camp_health_openings_signup_idx",
+    "indexdef": "CREATE INDEX club_camp_health_openings_signup_idx ON public.club_camp_health_openings USING btree (signup_id, opened_at)"
+  },
+  {
+    "tablename": "club_camp_here",
+    "indexname": "club_camp_here_org_idx",
+    "indexdef": "CREATE INDEX club_camp_here_org_idx ON public.club_camp_here USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_here",
+    "indexname": "club_camp_here_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_here_pkey ON public.club_camp_here USING btree (child_session_id, day)"
+  },
+  {
+    "tablename": "club_camp_here",
+    "indexname": "club_camp_here_set_by_idx",
+    "indexdef": "CREATE INDEX club_camp_here_set_by_idx ON public.club_camp_here USING btree (set_by) WHERE (set_by IS NOT NULL)"
+  },
+  {
     "tablename": "club_camp_money_words",
     "indexname": "club_camp_money_words_category_idx",
     "indexdef": "CREATE INDEX club_camp_money_words_category_idx ON public.club_camp_money_words USING btree (category_id)"
@@ -883,6 +933,71 @@
     "tablename": "club_camp_signups",
     "indexname": "club_camp_signups_submission_idx",
     "indexdef": "CREATE INDEX club_camp_signups_submission_idx ON public.club_camp_signups USING btree (submission_id) WHERE (submission_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_staff",
+    "indexname": "club_camp_staff_added_by_idx",
+    "indexdef": "CREATE INDEX club_camp_staff_added_by_idx ON public.club_camp_staff USING btree (added_by) WHERE (added_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_staff",
+    "indexname": "club_camp_staff_club_age_by_idx",
+    "indexdef": "CREATE INDEX club_camp_staff_club_age_by_idx ON public.club_camp_staff USING btree (club_age_by) WHERE (club_age_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_staff",
+    "indexname": "club_camp_staff_helper_idx",
+    "indexdef": "CREATE INDEX club_camp_staff_helper_idx ON public.club_camp_staff USING btree (helper_id)"
+  },
+  {
+    "tablename": "club_camp_staff",
+    "indexname": "club_camp_staff_invited_by_idx",
+    "indexdef": "CREATE INDEX club_camp_staff_invited_by_idx ON public.club_camp_staff USING btree (invited_by) WHERE (invited_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_staff",
+    "indexname": "club_camp_staff_live_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_staff_live_uniq ON public.club_camp_staff USING btree (event_id, helper_id) WHERE (removed_at IS NULL)"
+  },
+  {
+    "tablename": "club_camp_staff",
+    "indexname": "club_camp_staff_org_idx",
+    "indexdef": "CREATE INDEX club_camp_staff_org_idx ON public.club_camp_staff USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_staff",
+    "indexname": "club_camp_staff_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_staff_pkey ON public.club_camp_staff USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_staff",
+    "indexname": "club_camp_staff_removed_by_idx",
+    "indexdef": "CREATE INDEX club_camp_staff_removed_by_idx ON public.club_camp_staff USING btree (removed_by) WHERE (removed_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_staff",
+    "indexname": "club_camp_staff_token_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_staff_token_uniq ON public.club_camp_staff USING btree (token_hash) WHERE (token_hash IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_staff",
+    "indexname": "club_camp_staff_user_idx",
+    "indexdef": "CREATE INDEX club_camp_staff_user_idx ON public.club_camp_staff USING btree (user_id) WHERE (user_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_staff_sessions",
+    "indexname": "club_camp_staff_sessions_org_idx",
+    "indexdef": "CREATE INDEX club_camp_staff_sessions_org_idx ON public.club_camp_staff_sessions USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_staff_sessions",
+    "indexname": "club_camp_staff_sessions_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_staff_sessions_pkey ON public.club_camp_staff_sessions USING btree (staff_id, session_id)"
+  },
+  {
+    "tablename": "club_camp_staff_sessions",
+    "indexname": "club_camp_staff_sessions_session_idx",
+    "indexdef": "CREATE INDEX club_camp_staff_sessions_session_idx ON public.club_camp_staff_sessions USING btree (session_id)"
   },
   {
     "tablename": "club_camp_withdraw_requests",

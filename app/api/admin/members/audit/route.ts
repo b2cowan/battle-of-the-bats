@@ -9,13 +9,13 @@ import { keptNameFor, recordPersonName, shownEmail } from '@/lib/kept-names';
 import { CLEAR_DETAILS_WORDS } from '@/lib/registration-words';
 import {
   auditChangeSentence, AUDIT_LOG_ACTIONS, isFormAuditAction, isTournamentTeamAuditAction, isTeamStructureAuditAction, teamStructureAuditTarget,
-  isClubTeamAuditAction, clubTeamAuditTarget, isPeopleAuditAction,
+  isClubTeamAuditAction, clubTeamAuditTarget, isPeopleAuditAction, isCampStaffAuditAction, campStaffAuditTarget,
 } from '@/lib/member-audit';
 
 const PAGE_SIZE = 25;
 
 /** A row whose target id is a level, age group, label or team: never looked up or shown as a person. */
-const notAPerson = (action: string): boolean => isTeamStructureAuditAction(action) || isClubTeamAuditAction(action) || isPeopleAuditAction(action);
+const notAPerson = (action: string): boolean => isTeamStructureAuditAction(action) || isClubTeamAuditAction(action) || isPeopleAuditAction(action) || isCampStaffAuditAction(action);
 
 // ⚠ TODAY'S PAGE ONLY — `actionLabel` / `details` are what the legacy audit page renders. The kit's log
 // reads `sentence` (`auditChangeSentence`, one wording per change). These two go with the legacy page
@@ -37,6 +37,10 @@ const ACTION_LABELS: Record<string, string> = {
   club_form_file_opened:     'Family file opened',
   club_form_health_exported: 'Health answers exported',
   people_file_opened:  'Document file opened',
+  camp_health_opened:  'Camp health answers opened',
+  camp_guardian_phone_opened: 'Camp guardian phone shown',
+  camp_staff_added:    'Put on a camp',
+  camp_staff_removed:  'Taken off a camp',
   people_file_added:   'Document file saved',
   people_file_deleted: 'Document file deleted',
   people_deleted:      'Person deleted',
@@ -197,9 +201,11 @@ export const GET = withObservability(async (req: Request) => {
 
   // P8c: a pay-link row's "To" is the team and its tournament. Names only (never `teams.email` / `coach_email`), and
   // only tournaments of THIS organization — a row's ids were written by our own route, but the read never trusts that.
-  const [teamNames, formNames, peopleNames] = membersOnly
-    ? await Promise.all([nameTournamentTeams(ctx.org.id, rows ?? []), nameFormRows(ctx.org.id, rows ?? []), namePeopleRows(ctx.org.id, rows ?? [])])
-    : [null, null, null];
+  const [teamNames, formNames, peopleNames, campNames] = membersOnly
+    ? await Promise.all([nameTournamentTeams(ctx.org.id, rows ?? []), nameFormRows(ctx.org.id, rows ?? []), namePeopleRows(ctx.org.id, rows ?? []),
+      // A camp's staff lines name the camp (this organization's events only; "Deleted event" once it's gone).
+      readEventNames(ctx.org.id, (rows ?? []).filter(r => isCampStaffAuditAction(r.action)).map(r => idOf((r.payload as Record<string, unknown> | null)?.eventId)).filter((id): id is string => !!id))])
+    : [null, null, null, null];
 
   const result = (rows ?? []).map(r => {
     const payload = r.payload as Record<string, unknown> | null;
@@ -208,7 +214,8 @@ export const GET = withObservability(async (req: Request) => {
       : formNames && isFormAuditAction(r.action) ? formNames(payload)
       : peopleNames && isPeopleAuditAction(r.action) ? peopleNames(r.target_id as string | null)
       : isTeamStructureAuditAction(r.action) ? teamStructureAuditTarget(r.action)
-      : isClubTeamAuditAction(r.action) ? clubTeamAuditTarget(payload) : null;
+      : isClubTeamAuditAction(r.action) ? clubTeamAuditTarget(payload)
+      : campNames && isCampStaffAuditAction(r.action) ? campStaffAuditTarget(r.action, payload, campNames.get(idOf(payload?.eventId) ?? '')?.name ?? null) : null;
     // member_removed stores email in payload because the auth user is deleted by then.
     const targetEmail =
       r.action === 'member_removed' && payload?.email

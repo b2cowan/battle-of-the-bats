@@ -2,19 +2,21 @@
 
 **Generated:** 2026-12-22 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 329 divergence(s)** across dev/prod.
+**⚠️ 431 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 10 | 0 | — |
-| Columns | 149 | 0 | 1 |
-| Indexes | 46 | 0 | 0 |
-| Constraints | 56 | 0 | — |
-| RLS / CHECK | 64 | 1 | 0 (RLS state) |
+| Tables | 14 | 0 | — |
+| Columns | 190 | 0 | 1 |
+| Indexes | 69 | 0 | 0 |
+| Constraints | 80 | 0 | — |
+| RLS / CHECK | 72 | 1 | 0 (RLS state) |
 | Access rules | 0 | 0 | 0 |
 
 ## Tables
-### Only in DEV (10)
+### Only in DEV (14)
+- `club_camp_health_openings`
+- `club_camp_here`
 - `club_camp_money_words`
 - `club_camp_payment_shares`
 - `club_camp_payments`
@@ -24,14 +26,31 @@
 - `club_camp_refund_parts`
 - `club_camp_refund_shares`
 - `club_camp_refunds`
+- `club_camp_staff`
+- `club_camp_staff_sessions`
 - `club_camp_withdraw_requests`
 
 ### Only in PROD (0)
 _none_
 
 ## Columns
-### Only in DEV (149)
+### Only in DEV (190)
 - `club_camp_child_sessions.deposit_cents`
+- `club_camp_health_openings.child_id`
+- `club_camp_health_openings.event_id`
+- `club_camp_health_openings.id`
+- `club_camp_health_openings.opened_as`
+- `club_camp_health_openings.opened_at`
+- `club_camp_health_openings.opened_by`
+- `club_camp_health_openings.opened_by_name`
+- `club_camp_health_openings.org_id`
+- `club_camp_health_openings.session_id`
+- `club_camp_health_openings.signup_id`
+- `club_camp_here.child_session_id`
+- `club_camp_here.day`
+- `club_camp_here.org_id`
+- `club_camp_here.set_at`
+- `club_camp_here.set_by`
 - `club_camp_money_words.category_id`
 - `club_camp_money_words.created_at`
 - `club_camp_money_words.fees_item_id`
@@ -163,6 +182,31 @@ _none_
 - `club_camp_refunds.record_id`
 - `club_camp_refunds.request_id`
 - `club_camp_refunds.settled_at`
+- `club_camp_staff.accepted_at`
+- `club_camp_staff.added_by`
+- `club_camp_staff.club_age_at`
+- `club_camp_staff.club_age_by`
+- `club_camp_staff.created_at`
+- `club_camp_staff.email`
+- `club_camp_staff.event_id`
+- `club_camp_staff.expires_at`
+- `club_camp_staff.helper_id`
+- `club_camp_staff.id`
+- `club_camp_staff.invite_failed_at`
+- `club_camp_staff.invited_at`
+- `club_camp_staff.invited_by`
+- `club_camp_staff.kind`
+- `club_camp_staff.org_id`
+- `club_camp_staff.removed_at`
+- `club_camp_staff.removed_by`
+- `club_camp_staff.self_age_at`
+- `club_camp_staff.token_hash`
+- `club_camp_staff.updated_at`
+- `club_camp_staff.user_id`
+- `club_camp_staff_sessions.created_at`
+- `club_camp_staff_sessions.org_id`
+- `club_camp_staff_sessions.session_id`
+- `club_camp_staff_sessions.staff_id`
 - `club_camp_withdraw_requests.answer_note`
 - `club_camp_withdraw_requests.answered_at`
 - `club_camp_withdraw_requests.answered_by`
@@ -176,6 +220,7 @@ _none_
 - `club_camp_withdraw_requests.record_id`
 - `club_camp_withdraw_requests.state`
 - `club_event_sessions.deposit_cents`
+- `club_form_questions.instructor_sees`
 - `club_helpers.parent_email`
 - `club_helpers.under_18`
 - `online_payments.club_camp_payment_id`
@@ -188,7 +233,17 @@ _none_
 - `club_helpers.email` — dev: `text|text|YES|` | prod: `text|text|NO|`
 
 ## Indexes
-### Only in DEV (46)
+### Only in DEV (69)
+- `club_camp_health_openings_by_idx`
+- `club_camp_health_openings_child_idx`
+- `club_camp_health_openings_event_idx`
+- `club_camp_health_openings_org_idx`
+- `club_camp_health_openings_pkey`
+- `club_camp_health_openings_session_idx`
+- `club_camp_health_openings_signup_idx`
+- `club_camp_here_org_idx`
+- `club_camp_here_pkey`
+- `club_camp_here_set_by_idx`
 - `club_camp_money_words_category_idx`
 - `club_camp_money_words_fees_idx`
 - `club_camp_money_words_pkey`
@@ -229,6 +284,19 @@ _none_
 - `club_camp_refunds_pkey`
 - `club_camp_refunds_record_idx`
 - `club_camp_refunds_request_idx`
+- `club_camp_staff_added_by_idx`
+- `club_camp_staff_club_age_by_idx`
+- `club_camp_staff_helper_idx`
+- `club_camp_staff_invited_by_idx`
+- `club_camp_staff_live_uniq`
+- `club_camp_staff_org_idx`
+- `club_camp_staff_pkey`
+- `club_camp_staff_removed_by_idx`
+- `club_camp_staff_sessions_org_idx`
+- `club_camp_staff_sessions_pkey`
+- `club_camp_staff_sessions_session_idx`
+- `club_camp_staff_token_uniq`
+- `club_camp_staff_user_idx`
 - `club_camp_withdraw_requests_by_idx`
 - `club_camp_withdraw_requests_one_open`
 - `club_camp_withdraw_requests_org_idx`
@@ -243,7 +311,18 @@ _none_
 _none_
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (56)
+### Only in DEV (80)
+- `club_camp_health_openings.club_camp_health_openings_child_id_fkey`
+- `club_camp_health_openings.club_camp_health_openings_event_id_fkey`
+- `club_camp_health_openings.club_camp_health_openings_opened_by_fkey`
+- `club_camp_health_openings.club_camp_health_openings_org_id_fkey`
+- `club_camp_health_openings.club_camp_health_openings_pkey`
+- `club_camp_health_openings.club_camp_health_openings_session_id_fkey`
+- `club_camp_health_openings.club_camp_health_openings_signup_id_fkey`
+- `club_camp_here.club_camp_here_child_session_id_fkey`
+- `club_camp_here.club_camp_here_org_id_fkey`
+- `club_camp_here.club_camp_here_pkey`
+- `club_camp_here.club_camp_here_set_by_fkey`
 - `club_camp_money_words.club_camp_money_words_category_id_fkey`
 - `club_camp_money_words.club_camp_money_words_fees_item_id_fkey`
 - `club_camp_money_words.club_camp_money_words_org_id_fkey`
@@ -295,6 +374,19 @@ _none_
 - `club_camp_refunds.club_camp_refunds_pkey`
 - `club_camp_refunds.club_camp_refunds_record_id_fkey`
 - `club_camp_refunds.club_camp_refunds_request_id_fkey`
+- `club_camp_staff.club_camp_staff_added_by_fkey`
+- `club_camp_staff.club_camp_staff_club_age_by_fkey`
+- `club_camp_staff.club_camp_staff_event_id_fkey`
+- `club_camp_staff.club_camp_staff_helper_id_fkey`
+- `club_camp_staff.club_camp_staff_invited_by_fkey`
+- `club_camp_staff.club_camp_staff_org_id_fkey`
+- `club_camp_staff.club_camp_staff_pkey`
+- `club_camp_staff.club_camp_staff_removed_by_fkey`
+- `club_camp_staff.club_camp_staff_user_id_fkey`
+- `club_camp_staff_sessions.club_camp_staff_sessions_org_id_fkey`
+- `club_camp_staff_sessions.club_camp_staff_sessions_pkey`
+- `club_camp_staff_sessions.club_camp_staff_sessions_session_id_fkey`
+- `club_camp_staff_sessions.club_camp_staff_sessions_staff_id_fkey`
 - `club_camp_withdraw_requests.club_camp_withdraw_requests_answered_by_fkey`
 - `club_camp_withdraw_requests.club_camp_withdraw_requests_org_id_fkey`
 - `club_camp_withdraw_requests.club_camp_withdraw_requests_pkey`
@@ -308,8 +400,11 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (64)
+### CHECK only in DEV (72)
 - `club_camp_child_sessions.club_camp_child_sessions_deposit_cents_check`
+- `club_camp_health_openings.club_camp_health_openings_instructor`
+- `club_camp_health_openings.club_camp_health_openings_opened_as_check`
+- `club_camp_health_openings.club_camp_health_openings_opened_by_name_check`
 - `club_camp_payment_shares.club_camp_payment_shares_amount_cents_check`
 - `club_camp_payment_shares.club_camp_payment_shares_fee_cents_check`
 - `club_camp_payment_shares.club_camp_payment_shares_fee_tax_cents_check`
@@ -364,6 +459,11 @@ _none_
 - `club_camp_refunds.club_camp_refunds_note_body_check`
 - `club_camp_refunds.club_camp_refunds_note_number_check`
 - `club_camp_refunds.club_camp_refunds_reason_check`
+- `club_camp_staff.club_camp_staff_accepted`
+- `club_camp_staff.club_camp_staff_email_check`
+- `club_camp_staff.club_camp_staff_helper_is_a_name`
+- `club_camp_staff.club_camp_staff_instructor_shape`
+- `club_camp_staff.club_camp_staff_kind_check`
 - `club_camp_withdraw_requests.club_camp_withdraw_requests_answer_note_check`
 - `club_camp_withdraw_requests.club_camp_withdraw_requests_answered`
 - `club_camp_withdraw_requests.club_camp_withdraw_requests_answered_by_name_check`

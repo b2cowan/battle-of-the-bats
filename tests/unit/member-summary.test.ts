@@ -209,7 +209,9 @@ describe('the audit log reads as sentences (specimen 11)', () => {
     // Team Structure Stage 1 walk §623 call 4 (owner 2026-12-04, "add now"): the club's levels, age groups and labels.
     // Scheduling simplicity pass Session A (/review 2026-12-07): the club's switch for booking club time it hasn't given.
     // Online payments Stage 3 Session B2 (P2, ruled 2026-12-12): a tournament team's personal details cleared.
-    assert.deepEqual([...AUDIT_LOG_ACTIONS], [...MEMBER_AUDIT_ACTIONS, 'pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped', 'club_form_file_opened', 'club_form_health_exported', 'privacy_policy_link_changed', 'gst_hst_registration_changed', 'club_time_open_on', 'club_time_open_off', ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS, ...PEOPLE_AUDIT_ACTIONS, 'team_details_cleared']);
+    assert.deepEqual([...AUDIT_LOG_ACTIONS], [...MEMBER_AUDIT_ACTIONS, 'pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped', 'club_form_file_opened', 'club_form_health_exported', 'privacy_policy_link_changed', 'gst_hst_registration_changed', 'club_time_open_on', 'club_time_open_off', ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS, ...PEOPLE_AUDIT_ACTIONS, 'team_details_cleared',
+      // Board Ready Stage 7 Session 5 (C12c, C24): a camp's health openings, guardian phone taps and staff changes.
+      'camp_health_opened', 'camp_guardian_phone_opened', 'camp_staff_added', 'camp_staff_removed']);
     assert.equal(auditChangeSentence('club_time_open_off', {}), 'Stopped coaches and house league from booking club time not given to them');
     assert.equal(auditChangeSentence('rep_level_created', { name: 'Rep' }), 'Added level Rep');
     assert.equal(auditChangeSentence('rep_level_changed', { before: { name: 'Rep' }, after: { name: 'Premier' } }), 'Renamed level Rep → Premier');

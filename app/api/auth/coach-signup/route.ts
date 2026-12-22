@@ -6,6 +6,7 @@ import { clientIpFrom } from '@/lib/rate-limit';
 import { authAccountExistsForEmail } from '@/lib/auth-account-lookup';
 import { getAssistantInviteByToken } from '@/lib/assistant-invites';
 import { leagueCoachInviteProvesEmail } from '@/lib/house-league-coach-invites';
+import { campInviteProvesEmail } from '@/lib/club-camp-instructor-server';
 import { resolveTrustedAppOrigin } from '@/lib/app-origin';
 import {
   sendSignupVerificationEmail, shouldRequireEmailVerification, takeCoachSignupBudget, verificationRedirect, verificationReturnPath,
@@ -15,7 +16,7 @@ import { accountDoorRefusal, recordDoorAcceptance } from '@/lib/legal-acceptance
 import { termsDoorFrom, type AcceptanceDoor } from '@/lib/legal-acceptance-rules';
 
 /** The census doors this route serves (step 6.3 B1); a form names its own, anything else is the coach sign-up. */
-const COACH_SIGNUP_DOORS: readonly AcceptanceDoor[] = ['coach_signup', 'registration', 'assistant_invite', 'league_coach_invite'];
+const COACH_SIGNUP_DOORS: readonly AcceptanceDoor[] = ['coach_signup', 'registration', 'assistant_invite', 'league_coach_invite', 'camp_instructor_invite'];
 
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status });
@@ -41,8 +42,9 @@ async function inviteProvesEmail(inviteToken: unknown, email: string): Promise<b
   if (typeof inviteToken !== 'string' || !inviteToken) return false;
   const invite = await getAssistantInviteByToken(inviteToken);
   if (invite) return invite.status === 'pending' && !invite.expired && invite.invitedEmail.trim().toLowerCase() === email;
-  // A house-league coach's invite (Club Tier 9c) proves the inbox the same way: it was emailed to this address.
-  return leagueCoachInviteProvesEmail(inviteToken, email);
+  // A house-league coach's invite (Club Tier 9c), or a camp instructor's (Board Ready Stage 7 C12b), proves the inbox the same
+  // way: it was emailed to this address.
+  return (await leagueCoachInviteProvesEmail(inviteToken, email)) || campInviteProvesEmail(inviteToken, email);
 }
 
 export const POST = withObservability(async (req: NextRequest) => {

@@ -54,6 +54,7 @@ import { cancelPreview, eventDayPassed, teamCancelPreview, type TeamCancelPrevie
 import { TEAM_BILL_WORDS as TBW } from '@/lib/club-event-team-bill-words';
 import WhosComingCard, { useWhosComing } from './WhosComing';
 import CampSignupsHalf, { campFamilies } from './CampSignupsHalf';
+import CampStaffPart from './CampStaffPart';
 import { useCampSignups } from './campApi';
 import { CAMP_SIGNUP_WORDS } from '@/lib/club-camp-signup';
 import RefundByHandCard from './RefundByHand';
@@ -294,6 +295,11 @@ export default function EventPage({ eventId }: { eventId: string }) {
       {camp && (
         <CampSignupsHalf slug={slug} eventId={eventId} facts={camp} read={campRead.data} questions={questions} cancelled={!!e.cancelledAt}
           onChanged={() => { void Promise.all([reload(), campRead.reload()]); }} onSaid={(tone, text) => setNotice({ tone, text })} />
+      )}
+      {/* Session 5: who instructs and helps. Drawn only when the camp's sign-ups read (so never while camps are held). */}
+      {camp && campRead.data && (
+        <CampStaffPart slug={slug} eventId={eventId} campName={e.name} facts={camp} cancelled={!!e.cancelledAt}
+          onSaid={(tone, text) => setNotice({ tone, text })} />
       )}
       <div className={`${css.pageGrid}${hasList ? '' : ` ${css.solo}`}`}>
         {hasList && (

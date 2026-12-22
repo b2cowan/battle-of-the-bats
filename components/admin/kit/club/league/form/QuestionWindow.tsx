@@ -27,10 +27,13 @@ import {
 import { FORM_WORDS as W, QUESTION_TYPE_WORDS, askedLabelFor, askedWordsFor, typeLabel } from '@/lib/club-form-words';
 import f from './SignupForm.module.css';
 import SwitchRow from '@/components/admin/kit/club/sponsorships/SwitchRow';
+import { STAFF_WORDS as SW } from '@/lib/club-camp-staff-words';
 
 type Draft = {
   label: string; helpText: string; type: QuestionType; asked: QuestionAsked; choicesText: string;
   required: boolean; health: boolean; onBoard: boolean;
+  /** "An instructor may see this answer" (camp forms only, C20). */
+  instructorSees: boolean;
 };
 
 const draftOf = (q: FormQuestion | null): Draft => ({
@@ -42,6 +45,7 @@ const draftOf = (q: FormQuestion | null): Draft => ({
   required: q?.required ?? false,
   health: q?.health ?? false,
   onBoard: q?.onBoard ?? false,
+  instructorSees: q?.instructorSees ?? false,
 });
 
 const bodyOf = (d: Draft, q: FormQuestion | null) => ({
@@ -54,6 +58,8 @@ const bodyOf = (d: Draft, q: FormQuestion | null) => ({
   required: canBeRequired(d.type) && d.required,
   health: d.health,
   onBoard: !d.health && d.onBoard,
+  // Sent always; the server keeps it only on a form whose shape has the switch (a camp's, lib/club-form.ts).
+  instructorSees: d.instructorSees,
 });
 
 /** The kit's settings switch row, shared (Board Ready Stage 6 made the sponsorship screens its second user). */
@@ -206,6 +212,12 @@ export default function QuestionWindow({
           <Switch id="cq-health" name={W.health} hint={W.healthHint} on={draft.health}
             onChange={v => change({ health: v, onBoard: v ? false : draft.onBoard })} />
         )}
+        {shape.instructorSwitch && (
+          // Off and answered: locked, as the health mark is (/legal S5 M2). On can always come off.
+          <Switch id="cq-instructor" name={SW.question.instructor} on={draft.instructorSees}
+            hint={answered && !question?.instructorSees ? SW.question.locked : SW.question.instructorHint}
+            disabled={answered && !question?.instructorSees} onChange={v => change({ instructorSees: v })} />
+        )}
         {shape.boardSwitch && (
           <Switch id="cq-board" name={W.board} hint={W.boardHint} on={!draft.health && draft.onBoard} disabled={draft.health}
             onChange={v => change({ onBoard: v })} />
@@ -280,6 +292,7 @@ export default function QuestionWindow({
             {shape.perSubject && <div><dt>{W.asked}</dt><dd>{askedLabelFor(q.asked, shape.subject)}</dd></div>}
             <div><dt>{W.required}</dt><dd>{q.required ? W.yes : W.no}</dd></div>
             {q.health && <div><dt>{W.health}</dt><dd>{W.yes}</dd></div>}
+            {shape.instructorSwitch && <div><dt>{SW.question.instructor}</dt><dd>{q.instructorSees ? W.yes : W.no}</dd></div>}
             {shape.boardSwitch && <div><dt>{W.boardFact}</dt><dd>{q.onBoard ? W.shown : W.notShown}</dd></div>}
             <div><dt>{W.answers}</dt><dd>{q.answers > 0 ? (shape.perSubject ? W.answersCount(q.answers, q.asked, shape.subject) : W.answersCountBusiness(q.answers)) : W.answersNone}</dd></div>
           </dl>

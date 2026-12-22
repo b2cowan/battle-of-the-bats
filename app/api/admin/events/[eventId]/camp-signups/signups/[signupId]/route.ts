@@ -6,7 +6,8 @@ import { requireEvents } from '@/lib/club-events-auth';
 import { readsEventHealth } from '@/lib/club-events-place';
 import { readClubEvent } from '@/lib/club-events-server';
 import { isCampKind } from '@/lib/club-event-camp';
-import { campClubSendLink, readCampRecord } from '@/lib/club-camp-admin-server';
+import { campClubSendLink, openCampRecordForClub } from '@/lib/club-camp-admin-server';
+import { actorOf } from '@/lib/club-people-server';
 import { TOO_MANY } from '@/lib/public-form-throttle';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import type { ClubEvent } from '@/lib/club-events';
@@ -15,6 +16,7 @@ import type { ClubEvent } from '@/lib/club-events';
  * ONE CAMP SIGN-UP, OPENED (Board Ready Stage 7 Session 3, second half). Anyone who opens Events.
  * GET — the guardian (name, email, phone, the guardian line's tick), each child ("10 this year") and the answers to the club's
  *   questions. A health answer only for staff who may read an event's (`readsEventHealth`); `health` says whether it was read.
+ *   Their opening is recorded first (C12c, Session 5) and the openings are listed; unrecorded, `record.healthUnrecorded`.
  * POST { act: 'send_link' } — Send the link again. At most three an hour for one sign-up (the event's rule).
  */
 export const dynamic = 'force-dynamic';
@@ -38,7 +40,9 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     const at = await eventOf(req, params);
     if ('failure' in at) return at.failure;
     const health = readsEventHealth({ role: at.ctx.role, capabilities: at.ctx.capabilities }, at.ctx.org);
-    const record = await readCampRecord(at.ctx.org.id, at.event.id, at.signupId, health);
+    // C12c: a health reader's opening is recorded first (and listed); unrecorded, the health answers stay closed.
+    const name = health ? (await actorOf(at.ctx)).name : '';
+    const record = await openCampRecordForClub({ orgId: at.ctx.org.id, eventId: at.event.id, signupId: at.signupId, health, userId: at.ctx.user.id, name });
     if (!record) return NextResponse.json({ error: W.say.notFound, code: 'not_found' }, { status: 404 });
     return NextResponse.json({ record, health }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {

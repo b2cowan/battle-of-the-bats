@@ -18,11 +18,12 @@ import { normalizeGuardianEmail } from './guardian-email';
 import { isValidEmail } from './auth-errors';
 import { pairKey } from './families-duplicates';
 
-export type HelperSource = 'member' | 'rep_seat' | 'rep_invite' | 'league_coach' | 'club';
+/** Where a role came from. `camp` (mig 671) is an Instructor or Helper line on a camp: written and ended by the camp code, never by the sync. */
+export type HelperSource = 'member' | 'rep_seat' | 'rep_invite' | 'league_coach' | 'club' | 'camp';
 
 /** One live seat, read from the product's own tables, before it is matched to a person. */
 export interface SourceSeat {
-  source: Exclude<HelperSource, 'club'>;
+  source: Exclude<HelperSource, 'club' | 'camp'>;
   /** The source row's id (a member seat's key carries its role: a role change is a new role). */
   sourceKey: string;
   seat: string;
@@ -242,6 +243,8 @@ export function planSync({ seats, helpers, roles, goneAt, finishedSeasons, now }
   }
 
   for (const r of roles) {
+    // A camp role is the camp's to write and end (lib/club-camp-staff-server.ts): the sync never touches it.
+    if (r.source === 'camp') continue;
     if (r.source === 'club') {
       // A club-added role that ends with its season (ruling 16): ended by the season's finish, back if it reopens.
       if (!r.endsWithSeason || !r.leagueSeasonId || (r.endedAt && !r.endedBySync)) continue;
@@ -312,7 +315,7 @@ export interface PersonView {
   remindersOn: boolean;
 }
 
-const WHERE_OF: Record<HelperSource, RoleWhere> = { member: 'member', rep_seat: 'rep', rep_invite: 'rep', league_coach: 'league', club: 'club' };
+const WHERE_OF: Record<HelperSource, RoleWhere> = { member: 'member', rep_seat: 'rep', rep_invite: 'rep', league_coach: 'league', club: 'club', camp: 'club' };
 
 function roleView(r: RoleRow): RoleView {
   return {

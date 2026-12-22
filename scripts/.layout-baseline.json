@@ -2041,6 +2041,14 @@
       "reason": "Club Tier Ask 11 (4f942b03), the same decision under the names Team Structure gave the headings (2026-12-07: \"No level\", and the age-group headings inside a level, \"Age not set\"): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at touch widths. The rule measures the input inside it, as with the per-team ticks. Release sweep 2026-12-09.",
       "detail": "16px tall (floor 44)"
     },
+    "admin-event-camp-staff-add|361|tap-floor|input·<input>": {
+      "reason": "Board Ready Stage 7 Session 5 (2026-12-21): the same case the owner accepted for the Add an event window on 2026-12-01 (\"accept both\"). The Add an instructor or helper window's Instructor / Helper choices, its session ticks and its age tick each sit in a .tick label that is the 44px tap target at phone and tablet widths (components/admin/kit/club/events/CampSignups.module.css); the rule measures the native box inside it.",
+      "detail": "13px tall (floor 44)"
+    },
+    "admin-event-camp-staff-add|768|tap-floor|input·<input>": {
+      "reason": "Board Ready Stage 7 Session 5 (2026-12-21): the same case the owner accepted for the Add an event window on 2026-12-01 (\"accept both\"). The Add an instructor or helper window's Instructor / Helper choices, its session ticks and its age tick each sit in a .tick label that is the 44px tap target at phone and tablet widths (components/admin/kit/club/events/CampSignups.module.css); the rule measures the native box inside it.",
+      "detail": "13px tall (floor 44)"
+    },
     "admin-events-add-camp|361|tap-floor|input·<input>": {
       "reason": "Board Ready Stage 7 Session 2 (2026-12-18): the same case the owner accepted for the Add an event window on 2026-12-01 (\"accept both\"). The camp window's Overnight tick and GST/HST choices, and the session window's A run of days / Chosen dates choices, each sit in a .tick or .choiceRow label that is the 44px tap target at phone and tablet widths (components/admin/kit/club/events/Events.module.css).",
       "detail": "16px tall (floor 44)"

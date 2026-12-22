@@ -22,6 +22,8 @@ const FOOT_DOORS: Array<[string, number]> = [
   ['app/(consumer)/auth/accept-invite/AcceptInviteForm.tsx', 1],
   ['app/(consumer)/auth/accept-assistant-invite/page.tsx', 1],
   ['app/(consumer)/auth/accept-league-coach/page.tsx', 1],
+  // Board Ready Stage 7 Session 5: a camp instructor's invite, the coach invite's frames.
+  ['app/(consumer)/auth/accept-camp-instructor/AcceptCampInstructor.tsx', 1],
   ['app/(consumer)/auth/forgot-password/page.tsx', 1],
   ['app/(consumer)/auth/reset-confirm/page.tsx', 1],
   ['app/(consumer)/auth/signup-confirm/page.tsx', 1],

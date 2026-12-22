@@ -93,6 +93,8 @@ const SCOPES = {
       'components/feedback',
       'components/platform-admin',
       'components/volunteer',
+      // A camp instructor's phone (Board Ready Stage 7 Session 5): a staff tool in the warm kit, as the volunteer shells are.
+      'components/camp-instructor',
     ],
     // Named individually, NOT by folder: components/rep-teams also holds the PUBLIC
     // register.module.css (claimed by the public scope above), and components/notifications

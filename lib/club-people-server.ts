@@ -30,6 +30,8 @@ import {
   joinMixesAccounts, type HelperRow, type PersonView, type RoleRow, type SourceSeat,
 } from './club-people-model';
 import { isUuid } from './utils';
+import { tournamentToday } from './timezone';
+import { staffRoleLastDay } from './club-camp-staff';
 import { checkImportRows, PEOPLE_IMPORT_MAX_ROWS, type CheckedImportRow, type ImportInputRow } from './club-people-import';
 import type { OrgRole } from './types';
 
@@ -177,7 +179,7 @@ async function readSeats(orgId: string, knownUsers: ReadonlySet<string>, seasons
 /** A gone role's own end, where its source still says when (a revoked seat, a removed coach, a finished season). */
 async function readGoneAt(roles: readonly RoleRow[], live: ReadonlySet<string>, seasons: readonly SeasonRow[]): Promise<Map<string, string>> {
   const out = new Map<string, string>();
-  const gone = roles.filter(r => r.source !== 'club' && !r.endedAt && !live.has(`${r.source}|${r.sourceKey}`));
+  const gone = roles.filter(r => r.source !== 'club' && r.source !== 'camp' && !r.endedAt && !live.has(`${r.source}|${r.sourceKey}`));
   const rep = gone.filter(r => r.source === 'rep_seat');
   const league = gone.filter(r => r.source === 'league_coach');
   const [revoked, leagueRows] = await Promise.all([
@@ -197,12 +199,81 @@ async function readGoneAt(roles: readonly RoleRow[], live: ReadonlySet<string>, 
   return out;
 }
 
+/**
+ * A camp role ends the day after its line's last session, or when the person is taken off the camp (Board Ready Stage 7 C12a,
+ * mig 671). The camp code writes the end when it removes someone; this catches the calendar's end, on any People read. A live camp
+ * role whose line is gone (the camp was deleted) ends now. Only ends roles: never adds one, never touches another source.
+ */
+async function endFinishedCampRoles(orgId: string): Promise<void> {
+  const { data: live, error } = await supabaseAdmin.from('club_helper_roles').select('id, source_key, started_at')
+    .eq('org_id', orgId).eq('source', 'camp').is('ended_at', null);
+  if (error) throw error;
+  const roles = (live ?? []) as { id: string; source_key: string; started_at: string }[];
+  if (roles.length === 0) return;
+  const staffIds = roles.map(r => r.source_key);
+  const [staffRows, links] = await Promise.all([
+    fetchAllIn<{ id: string; removed_at: string | null }>(staffIds, (ids, a, b) => supabaseAdmin.from('club_camp_staff')
+      .select('id, removed_at').in('id', ids).order('id').range(a, b)),
+    fetchAllIn<{ staff_id: string; club_event_sessions: { days: string[] } | null }>(staffIds, (ids, a, b) => supabaseAdmin
+      .from('club_camp_staff_sessions').select('staff_id, club_event_sessions(days)').in('staff_id', ids).order('staff_id').order('session_id').range(a, b)),
+  ]);
+  const staff = new Map(staffRows.map(s => [s.id, s]));
+  const days = new Map<string, string[][]>();
+  for (const l of links) days.set(l.staff_id, [...(days.get(l.staff_id) ?? []), l.club_event_sessions?.days ?? []]);
+  const today = tournamentToday(new Date());
+  const nowIso = new Date().toISOString();
+  for (const r of roles) {
+    const s = staff.get(r.source_key);
+    const last = staffRoleLastDay(days.get(r.source_key) ?? []);
+    let endedAt: string | null = null;
+    if (!s) endedAt = nowIso;
+    else if (s.removed_at) endedAt = s.removed_at;
+    else if (last && today > last) endedAt = campDayEnd(last);
+    if (!endedAt) continue;
+    const at = endedAt < r.started_at ? r.started_at : endedAt;
+    const { error: endErr } = await supabaseAdmin.from('club_helper_roles').update({ ended_at: at, updated_at: nowIso })
+      .eq('org_id', orgId).eq('id', r.id).eq('source', 'camp').is('ended_at', null);
+    if (endErr) throw endErr;
+  }
+}
+
+/** A camp role's end on its calendar day: noon in the club's zone that day, so it reads as that day everywhere it is shown. */
+const campDayEnd = (day: string) => `${day}T17:00:00.000Z`;
+
+export interface CampPersonInput { first?: string; last?: string; email?: string; under18?: boolean }
+
+/**
+ * The person a camp's "Add them here" names (Board Ready Stage 7 C12a): the People row their address is filed under, or (under 18)
+ * the one with the same name and parent address, else a new row with no role of the club's own; the camp gives the role. A person
+ * under 18 is never found by an address (mig 670).
+ */
+export async function findOrAddCampPerson(actor: Actor, input: CampPersonInput, retried = false): Promise<Outcome<{ personId: string; under18: boolean }>> {
+  const under18 = input.under18 === true;
+  const typed = normEmail(input.email);
+  if (under18) {
+    if ((input.email ?? '').trim() && (!typed || !looksLikeEmail(typed))) return no(400, 'bad_email');
+  } else if (!typed || !looksLikeEmail(typed)) return no(400, typed ? 'bad_email' : 'no_email');
+  const first = (input.first ?? '').trim().slice(0, 80).trim();
+  const last = (input.last ?? '').trim().slice(0, 80).trim();
+  const existing = under18 ? await minorByNameAndParent(actor.orgId, first, last, typed) : await rowByEmail(actor.orgId, typed!);
+  if (existing) return { ok: true, value: { personId: existing.id, under18: !!existing.under18 } };
+  if (!first || !last) return no(400, 'no_name');
+  const { data, error } = await supabaseAdmin.from('club_helpers').insert({
+    org_id: actor.orgId, email: under18 ? null : typed, under_18: under18, parent_email: under18 ? typed : null,
+    first_name: first, last_name: last, created_by: actor.userId, added_by_name: actor.name.slice(0, 120),
+  }).select('id').single();
+  if (error?.code === '23505' && !retried) return findOrAddCampPerson(actor, input, true);
+  if (error || !data) throw error;
+  return { ok: true, value: { personId: String(data.id), under18 } };
+}
+
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 // THE SYNC
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 
 /** Bring People up to date with the seats. Idempotent; a race with another sync is retried once. */
 export async function syncPeople(orgId: string, attempt = 0): Promise<{ helpers: HelperRow[]; roles: RoleRow[] }> {
+  if (attempt === 0) await endFinishedCampRoles(orgId);
   const [helpers, roles, seasons] = await Promise.all([readHelpers(orgId), readRoles(orgId), readSeasons(orgId)]);
   const knownUsers = new Set(helpers.map(h => h.userId).filter((u): u is string => !!u));
   const seats = await readSeats(orgId, knownUsers, seasons);
@@ -581,7 +652,7 @@ export async function setPersonUnder18(actor: Actor, personId: string, under18: 
     if (row.user_id) return no(409, 'has_account');
     const [{ count: joinedIn }, { count: seatRoles }] = await Promise.all([
       supabaseAdmin.from('club_helpers').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('joined_into', personId),
-      supabaseAdmin.from('club_helper_roles').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('helper_id', personId).neq('source', 'club'),
+      supabaseAdmin.from('club_helper_roles').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('helper_id', personId).neq('source', 'club').neq('seat', 'camp_helper'), // a camp helper may be any age (C12a)
     ]);
     if (joinedIn) return no(409, 'has_joined');
     if (seatRoles) return no(409, 'from_a_seat');
@@ -594,7 +665,7 @@ export async function setPersonUnder18(actor: Actor, personId: string, under18: 
     // tick taken back if either did: the person is then not one the club typed in alone.
     const [{ count: joinedLate }, { count: seatLate }] = await Promise.all([
       supabaseAdmin.from('club_helpers').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('joined_into', personId),
-      supabaseAdmin.from('club_helper_roles').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('helper_id', personId).neq('source', 'club'),
+      supabaseAdmin.from('club_helper_roles').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('helper_id', personId).neq('source', 'club').neq('seat', 'camp_helper'), // a camp helper may be any age (C12a)
     ]);
     if (joinedLate || seatLate) {
       const { error: undo } = await supabaseAdmin.from('club_helpers')

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { billingTestLoader } from './_billing-test-loader.ts';
 import {
@@ -92,10 +92,15 @@ describe('the box sentence and the door list have one home each', () => {
     assert.equal(p.terms, 'Terms of Service');
     assert.equal(p.privacy, 'Privacy Policy');
   });
-  it('the door list is exactly the migration CHECK', () => {
-    const sql = readFileSync(resolve(root, 'supabase/migrations/455_every_tick_is_kept.sql'), 'utf8');
-    const check = sql.match(/legal_acceptances_door_check CHECK \(door IN \(([\s\S]*?)\)\)/);
-    assert.ok(check, 'the door CHECK was found in migration 455');
+  it('the door list is exactly the migration CHECK (the newest migration that defines it: 455, widened by 671)', () => {
+    const dir = resolve(root, 'supabase/migrations');
+    const defining = readdirSync(dir).filter(f => /^\d+_.*\.sql$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b))
+      .filter(f => /legal_acceptances_door_check check \(door in \(/i.test(readFileSync(resolve(dir, f), 'utf8')));
+    const newest = defining[defining.length - 1];
+    assert.ok(newest, 'the door CHECK was found in a migration');
+    const sql = readFileSync(resolve(dir, newest), 'utf8');
+    const check = sql.match(/legal_acceptances_door_check check \(door in \(([\s\S]*?)\)\)/i);
+    assert.ok(check, `the door CHECK was read from ${newest}`);
     const fromSql = [...check![1].matchAll(/'([a-z_]+)'/g)].map(m => m[1]);
     assert.deepEqual(fromSql, [...ACCEPTANCE_DOORS]);
   });

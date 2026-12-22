@@ -16,7 +16,7 @@ import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { useOrg } from '@/lib/org-context';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
-import { GROUP_COACHES, NEEDED_BY_GROUPS, SEAT_HEAD_COACH, nameKey, orderKeys, peopleNeeding, readLasts } from '@/lib/club-document-types';
+import { CAMP_GROUPS, GROUP_COACHES, NEEDED_BY_GROUPS, SEAT_HEAD_COACH, nameKey, orderKeys, peopleNeeding, readLasts } from '@/lib/club-document-types';
 import type { DocumentTypeView, DocumentTypesRead } from '@/lib/club-document-types-server';
 import { peopleApi, send, useDocumentTypes } from './people-api';
 import css from './People.module.css';
@@ -47,8 +47,10 @@ function NeededByLines({ type, roleNames }: { type: DocumentTypeView; roleNames:
  * Document types window redraw). Ticking Every coach says Head coaches are already included; both stay tickable, and the
  * total in the foot counts each person once.
  */
-function NeededByTicks({ keys, roleNames, who, disabled, onChange }: {
+function NeededByTicks({ keys, roleNames, who, campGroups, disabled, onChange }: {
   keys: readonly string[];
+  /** The club has a camp (C12d): its two groups follow the others. One already ticked always shows. */
+  campGroups: boolean;
   roleNames: DocumentTypesRead['roleNames'];
   who: DocumentTypesRead['who'];
   disabled?: boolean;
@@ -68,7 +70,7 @@ function NeededByTicks({ keys, roleNames, who, disabled, onChange }: {
       <legend className={ck.label}>{T.neededBy}</legend>
       <div className={css.nbFrame}>
         <div className={`${css.nbBand} ${css.nbBandHead}`}><span>{T.bandSeats}</span><span aria-hidden>{T.peopleCaption}</span></div>
-        {NEEDED_BY_GROUPS.map(k => {
+        {[...NEEDED_BY_GROUPS, ...CAMP_GROUPS.filter(k => campGroups || keys.includes(k))].map(k => {
           const g = T.neededByGroups[k];
           const note = k === SEAT_HEAD_COACH && coachesTicked ? T.alreadyIncluded(T.neededByGroups[GROUP_COACHES].label) : g.hint;
           return (
@@ -175,7 +177,7 @@ function AddTypeWindow({ slug, read, onClose, onDone }: {
           <input id="dt-name" className={ck.input} maxLength={80} autoComplete="off" value={name} onChange={e => setName(e.target.value)} required />
         </div>
         <LastsField never={never} months={months} onNever={setNever} onMonths={setMonths} onCommit={() => {}} />
-        <NeededByTicks keys={keys} roleNames={read.roleNames} who={read.who} onChange={setKeys} />
+        <NeededByTicks keys={keys} roleNames={read.roleNames} who={read.who} campGroups={read.campGroups} onChange={setKeys} />
         {error && <p className={css.error} role="alert">{error}</p>}
       </div>
     </KitDialog>
@@ -277,7 +279,7 @@ function TypeRecordWindow({ slug, read, type, canEdit, onClose, onChanged, onSai
               <LastsField never={never} months={months} disabled={busy} hint={T.lastsHint(type.onFile)}
                 onNever={v => { setNever(v); if (v) void save({ lastsMonths: null }); }}
                 onMonths={v => { setMonths(v); setDirty(true); }} onCommit={commitMonths} />
-              <NeededByTicks keys={keys} roleNames={read.roleNames} who={read.who} disabled={busy}
+              <NeededByTicks keys={keys} roleNames={read.roleNames} who={read.who} campGroups={read.campGroups} disabled={busy}
                 onChange={next => { setKeys(next); void save({ neededBy: next }); }} />
               {nudge && (
                 <p className={css.nudge} role="status">
@@ -311,10 +313,10 @@ function TypeRecordWindow({ slug, read, type, canEdit, onClose, onChanged, onSai
 export default function DocumentTypes() {
   const isPhone = useIsPhone();
   const { slug, data, error, reload } = useDocumentTypes();
-  const [open, setOpen] = useState<null | 'add' | string>(null);
-  const [retiredOpen, setRetiredOpen] = useState(false);
   const { userRole } = useOrg();
   const canEdit = userRole === 'owner' || userRole === 'admin';
+  const [open, setOpen] = useState<null | 'add' | string>(null);
+  const [retiredOpen, setRetiredOpen] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
 
   if (error) return <p className={css.error} role="alert">{error}</p>;

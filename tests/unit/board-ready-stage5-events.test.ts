@@ -202,6 +202,10 @@ describe('the walls the rulings put round Events (asks 4, 9, 10, 14; /legal)', (
       ['app/api/admin/events/[eventId]/sessions/[sessionId]/route.ts', /campClubSessionCancel\(/],
       // A family's camp file, opened by the club: logged before the link is made (the held camp module).
       ['app/api/admin/events/[eventId]/camp-signups/signups/[signupId]/files/[fileId]/route.ts', /openCampFile\(/],
+      // Session 5 (C12b): putting an instructor on a camp invites them by one email, and sending it again is the club's press;
+      // both log the press, through the held staff module.
+      ['app/api/admin/events/[eventId]/camp-staff/route.ts', /addCampStaff\(/],
+      ['app/api/admin/events/[eventId]/camp-staff/[staffId]/route.ts', /resendCampInvite\(/],
     ]);
     for (const f of files) {
       const said = named.get(f);

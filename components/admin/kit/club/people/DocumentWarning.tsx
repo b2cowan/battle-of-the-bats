@@ -16,7 +16,7 @@ import type { TeamRole } from '@/lib/club-people-warning';
 import type { WarnResult } from '@/lib/club-people-warning-server';
 import css from './People.module.css';
 
-export interface WarnAsk { key: string; role: TeamRole; email?: string | null; userId?: string | null; name?: string | null }
+export interface WarnAsk { key: string; role: TeamRole; email?: string | null; userId?: string | null; name?: string | null; personId?: string | null }
 
 
 /** Who of these people is short of a document their role needs, by key. Empty for someone who can't open People. */
@@ -24,8 +24,8 @@ export function useDocumentWarnings(asks: readonly WarnAsk[]): Map<string, WarnR
   const opens = !!usePeopleLink();
   const slug = useOrg().currentOrg?.slug ?? '';
   // Only complete addresses and accounts are asked about, and only when they change (a typed email asks once it looks whole).
-  const ready = asks.filter(a => !!a.userId || (!!a.email && isValidEmail(a.email.trim())));
-  const sig = JSON.stringify(ready.map(a => [a.key, a.role, a.userId ?? null, a.email?.trim().toLowerCase() ?? null, a.name?.trim() ?? null]));
+  const ready = asks.filter(a => !!a.personId || !!a.userId || (!!a.email && isValidEmail(a.email.trim())));
+  const sig = JSON.stringify(ready.map(a => [a.key, a.role, a.personId ?? null, a.userId ?? null, a.email?.trim().toLowerCase() ?? null, a.name?.trim() ?? null]));
   const [got, setGot] = useState<{ sig: string; list: WarnResult[] }>({ sig: '', list: [] });
   useEffect(() => {
     if (!opens || !slug || ready.length === 0) return;
@@ -44,10 +44,12 @@ export function useDocumentWarnings(asks: readonly WarnAsk[]): Map<string, WarnR
 }
 
 const seatWord = (role: TeamRole) => (role === 'head_coach' ? 'head coach' : role === 'assistant_coach' ? 'assistant coach' : 'coach');
+/** The drawn line for a camp (tab 8): "{Name} has no {document} on file. {First} is still added.", the house-league coach's own words. */
+const plainLine = (role: TeamRole) => role === 'league_coach' || role === 'camp_instructor' || role === 'camp_helper';
 
 /** The amber line: "{Name} has no {document} on file. …", with a way into People when the person is already there. */
 export function DocumentWarningLine({ w, role, slug }: { w: WarnResult; role: TeamRole; slug: string }) {
-  const text = role === 'league_coach' ? WARN.league(w.name, w.first, w.missing, w.expired) : WARN.rep(w.name, seatWord(role), w.missing, w.expired);
+  const text = plainLine(role) ? WARN.league(w.name, w.first, w.missing, w.expired) : WARN.rep(w.name, seatWord(role), w.missing, w.expired);
   return (
     <p className={css.warnLine} role="status">
       {text}

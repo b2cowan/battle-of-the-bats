@@ -15,6 +15,7 @@ import {
   cleanNeededBy, neededByChange, orderKeys, peopleNeeding, readLasts, type NeedPerson,
 } from './club-document-types';
 import { isUuid } from './utils';
+import { clubHasCamps } from './club-events-server';
 
 export interface DocumentTypeView {
   id: string;
@@ -36,6 +37,8 @@ export interface DocumentTypesRead {
   roleNames: PeopleRead['roleNames'];
   /** Just enough of each person for the window to say "31 people will need it" before anything is saved. */
   who: NeedPerson[];
+  /** The club has a camp or clinic, so Needed by offers Camp instructors and Camp helpers (Board Ready Stage 7 C12d). */
+  campGroups: boolean;
 }
 
 interface TypeRow { id: string; name: string; lasts_months: number | null; needed_by: string[] | null; retired_at: string | null }
@@ -76,7 +79,7 @@ const needPerson = (p: PeopleRead['people'][number]): NeedPerson => ({
 });
 
 export async function readDocumentTypes(org: AgeOrg, scope: PeopleScope | null = null): Promise<DocumentTypesRead> {
-  const [people, rows, heldAll] = await Promise.all([readPeople(org), readTypeRows(org.id), readHeld(org.id)]);
+  const [people, rows, heldAll, campGroups] = await Promise.all([readPeople(org), readTypeRows(org.id), readHeld(org.id), clubHasCamps(org.id)]);
   // ⚖ A level head's counts are THEIR LEVELS' coaches only (Club seats Stage 3, ruling 2, owner 2026-12-21): never the club's.
   const held = scope ? heldAll.filter(h => inPeopleScope(scope, h.helperId)) : heldAll;
   const who = people.people.filter(p => inPeopleScope(scope, p.id)).map(needPerson);
@@ -90,7 +93,7 @@ export async function readDocumentTypes(org: AgeOrg, scope: PeopleScope | null =
       onFile: onFile.get(r.id) ?? 0, needed: r.retired_at ? 0 : peopleNeeding(who, keys).length,
     };
   });
-  return { types, roleNames: people.roleNames, who };
+  return { types, roleNames: people.roleNames, who, campGroups };
 }
 
 /** A typed name as stored: one space between words, at most 80 letters. */

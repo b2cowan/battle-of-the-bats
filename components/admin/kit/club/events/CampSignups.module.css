@@ -68,3 +68,13 @@
 /* A money window's choices: even rows at a computer, the 44px target kept on a phone. */
 @media (min-width: 769px) { .choices .tick { min-height: 0; } .choices { gap: 0.6rem; } }
 .notice { margin-top: 1rem; }
+
+/* Session 5, the instructor and helper window: "Add them here" is a door in the hint's sentence, and the added person's fields
+   sit together under the Person label. */
+.inlineDoor {
+  padding: 0; border: 0; background: none; font: inherit; color: var(--home-olive, var(--accent)); text-decoration: underline;
+  cursor: pointer; min-height: 2.75rem;
+}
+.addPerson { margin: 0 0 0.5rem; padding: 0; border: 0; }
+/* A who-and-when pair in the record's openings list: its own group to assistive tech, the grid's two columns on screen. */
+.factPair { display: contents; }

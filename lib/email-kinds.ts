@@ -32,6 +32,8 @@ export const EMAIL_KINDS = {
   staff_invite:                         { klass: 'account', label: "Invitation to a team's staff", story: true },
   club_coach_invite:                    { klass: 'account', label: 'Invitation to coach a club team', story: true },
   house_league_coach_invite:            { klass: 'account', label: 'Invitation to coach a house league team', story: true },
+  // Board Ready Stage 7 C12b (ruled 2026-12-17): the house-league coach's invite, for a camp's instructor.
+  camp_instructor_invite:               { klass: 'account', label: 'Invitation to instruct a camp', story: true },
   team_invitation:                      { klass: 'account', label: 'Invitation to claim a tournament team', story: true },
   // ── account: access ────────────────────────────────────────────────────────
   // No longer sent (trust close-out 13 P2b, 2026-11-18: nobody is added to a club without accepting). Kept so the email

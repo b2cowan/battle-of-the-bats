@@ -10,6 +10,8 @@
  *       seat:staff      members holding the Staff seat (a VP limited to rep teams: ruling 15)
  *       seat:official   members holding the Volunteer seat (the member role's own label)
  *       name:<id>       a role the club made ("Bench helper")
+ *       group:camp_instructors / group:camp_helpers  a camp's Instructors / Helpers (Board Ready Stage 7 C12d, mig 671), offered
+ *                       once the club has a camp (`CAMP_GROUPS`), each set apart from the other
  *     A key that matches nobody (a role name the club later removed) is harmless. Leaving it empty is allowed: the type is kept
  *     for anyone who holds one, and nobody is Missing it.
  *   · A LIVE role is what is needed; an ended role needs nothing (a person not helping now is never Missing, /legal §2).
@@ -25,9 +27,14 @@ export const SEAT_HEAD_COACH = 'seat:head_coach';
 export const SEAT_STAFF = 'seat:staff';
 export const SEAT_VOLUNTEER = 'seat:official';
 export const NAME_PREFIX = 'name:';
+export const GROUP_CAMP_INSTRUCTORS = 'group:camp_instructors';
+export const GROUP_CAMP_HELPERS = 'group:camp_helpers';
 
 /** The groups and seats offered in Needed by, in the order the drawing ticks them. The club's own roles follow, one tick each. */
 export const NEEDED_BY_GROUPS = [GROUP_COACHES, SEAT_HEAD_COACH, GROUP_BOARD, SEAT_STAFF, SEAT_VOLUNTEER] as const;
+/** A camp's two groups (C12d), offered after the others once the club has a camp; a stored one always reads. */
+export const CAMP_GROUPS = [GROUP_CAMP_INSTRUCTORS, GROUP_CAMP_HELPERS] as const;
+const ALL_GROUPS: readonly string[] = [...NEEDED_BY_GROUPS, ...CAMP_GROUPS];
 
 export const nameKey = (roleNameId: string) => `${NAME_PREFIX}${roleNameId}`;
 
@@ -45,6 +52,8 @@ export function roleMatchesKey(role: NeedRole, key: string): boolean {
     case GROUP_BOARD: return role.source === 'member' && (BOARD_ROLES as readonly string[]).includes(role.seat ?? '');
     case SEAT_STAFF: return role.source === 'member' && role.seat === 'staff';
     case SEAT_VOLUNTEER: return role.source === 'member' && role.seat === 'official';
+    case GROUP_CAMP_INSTRUCTORS: return role.source === 'camp' && role.seat === 'camp_instructor';
+    case GROUP_CAMP_HELPERS: return role.source === 'camp' && role.seat === 'camp_helper';
     default:
       return key.startsWith(NAME_PREFIX) && role.source === 'club' && role.roleNameId === key.slice(NAME_PREFIX.length);
   }
@@ -96,20 +105,20 @@ export function expiryFrom(received: string, lastsMonths: number | null): string
   return `${String(targetYear).padStart(4, '0')}-${String(targetMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-/** The keys a request may carry: the five offered, or a club role name's. Anything else is dropped, never stored. */
+/** The keys a request may carry: the groups offered (the camp two included), or a club role name's. Anything else is dropped, never stored. */
 export function cleanNeededBy(raw: unknown, roleNameIds: ReadonlySet<string>): string[] {
   if (!Array.isArray(raw)) return [];
   const out: string[] = [];
   for (const k of raw) {
     if (typeof k !== 'string' || out.includes(k)) continue;
-    if ((NEEDED_BY_GROUPS as readonly string[]).includes(k) || (k.startsWith(NAME_PREFIX) && roleNameIds.has(k.slice(NAME_PREFIX.length)))) out.push(k);
+    if (ALL_GROUPS.includes(k) || (k.startsWith(NAME_PREFIX) && roleNameIds.has(k.slice(NAME_PREFIX.length)))) out.push(k);
   }
   return out;
 }
 
 /** The order the Needed by column and window list keys in: the groups as offered, then the club's roles by name. */
 export function orderKeys(keys: readonly string[], roleNameOf: (id: string) => string | null): string[] {
-  const groups = (NEEDED_BY_GROUPS as readonly string[]).filter(g => keys.includes(g));
+  const groups = ALL_GROUPS.filter(g => keys.includes(g));
   const names = keys.filter(k => k.startsWith(NAME_PREFIX) && roleNameOf(k.slice(NAME_PREFIX.length)))
     .sort((a, b) => (roleNameOf(a.slice(NAME_PREFIX.length)) ?? '').localeCompare(roleNameOf(b.slice(NAME_PREFIX.length)) ?? ''));
   return [...groups, ...names];

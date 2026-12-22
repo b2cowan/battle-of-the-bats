@@ -1,5 +1,6 @@
 ﻿import { COACHES_TOURNAMENTS_PATH } from '@/lib/coaches-portal-routes';
 import type { PlanStanding } from './account-close';
+import { STAFF_WORDS } from './club-camp-staff-words';
 import { joinWithAnd, possessive, registrationReference } from '@/lib/utils';
 import { REFUND_BLOCK_WORDS } from './online-payment-words';
 import { nameList, ordinal, signupHeadline, signupToPay, type PlacedChild } from './league-signup';
@@ -1560,6 +1561,21 @@ export function leagueCoachInviteHtml(input: {
 /** The coach invite's subject (copy §9.3 mail.coach.subject). */
 export function leagueCoachInviteSubject(p: { teamName: string; seasonName: string }): string {
   return `You’re coaching ${p.teamName} — ${p.seasonName}`;
+}
+
+/**
+ * A camp instructor's invite (Board Ready Stage 7 C12b, Session 5): the house-league coach invite's pattern — the button, the
+ * 7-day foot, "you can safely ignore this email" — for the instructor's sessions. Words: STAFF_WORDS.mail (written in Session 5,
+ * owner 2026-12-21). Mail to the instructor's own address, never a family's; it names no child.
+ */
+export function campInstructorInviteHtml(input: { clubName: string; campName: string; sessions: string; invitedEmail: string; inviteUrl: string }) {
+  const M = STAFF_WORDS.mail;
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${escapeEmailHtml(M.title(input.clubName, input.campName))}</h2>
+    <p>${escapeEmailHtml(M.body(input.clubName, input.sessions))}</p>
+    ${warmEmailButton(M.button, input.inviteUrl)}
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${escapeEmailHtml(M.foot(input.invitedEmail))}</p>
+  `);
 }
 
 /* `leagueBroadcastHtml` lived here until 2026-08-18. The season broadcast now goes through

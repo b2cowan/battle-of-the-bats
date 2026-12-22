@@ -43,7 +43,7 @@ export async function ensureSeasonForm(seasonId: string): Promise<string> {
 
 type QuestionRow = {
   id: string; question_type: QuestionType; label: string; help_text: string | null; choices: unknown; required: boolean;
-  asked: QuestionAsked; health: boolean; on_board: boolean; sort_order: number; archived_at: string | null;
+  asked: QuestionAsked; health: boolean; on_board: boolean; instructor_sees: boolean; sort_order: number; archived_at: string | null;
 };
 type DocumentRow = {
   id: string; name: string; source_kind: DocumentSource; tick_kind: TickKind; sort_order: number; archived_at: string | null;
@@ -54,7 +54,7 @@ type VersionRow = {
   fingerprint: string;
 };
 
-const QUESTION_COLS = 'id, question_type, label, help_text, choices, required, asked, health, on_board, sort_order, archived_at';
+const QUESTION_COLS = 'id, question_type, label, help_text, choices, required, asked, health, on_board, instructor_sees, sort_order, archived_at';
 const DOCUMENT_COLS = 'id, name, source_kind, tick_kind, sort_order, archived_at';
 const VERSION_COLS = 'id, document_id, version_no, created_at, body_text, file_name, file_size, reason, ticks_stand, moved_in, file_path, fingerprint';
 
@@ -83,7 +83,7 @@ export function readChoices(raw: unknown): QuestionChoice[] {
 function toQuestion(r: QuestionRow, answers: number): FormQuestion {
   return {
     id: r.id, type: r.question_type, label: r.label, helpText: r.help_text, choices: readChoices(r.choices),
-    required: r.required, asked: r.asked, health: r.health, onBoard: r.on_board, sortOrder: r.sort_order,
+    required: r.required, asked: r.asked, health: r.health, onBoard: r.on_board, instructorSees: !!r.instructor_sees, sortOrder: r.sort_order,
     archivedAt: r.archived_at, answers,
   };
 }
@@ -238,6 +238,7 @@ export async function readSignupForm(formId: string): Promise<{ view: SignupForm
     id: r.id, type: r.question_type, label: r.label, helpText: r.help_text,
     choices: readChoices(r.choices).filter(c => c.offered).map(c => ({ id: c.id, label: c.label })),
     required: r.required && r.question_type !== 'file', asked: r.asked, health: r.health,
+    ...(r.instructor_sees ? { instructorSees: true as const } : {}),
   }));
   const documents: SignupDocument[] = docs.flatMap(x => {
     const v = latest.get(x.id);

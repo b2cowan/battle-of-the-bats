@@ -29,6 +29,8 @@ import { STAFF_FORM_WORDS as FW } from '@/lib/club-form-staff-words';
 import { sizeLine } from '@/lib/club-form-signup';
 import css from './CampSignups.module.css';
 import { displayPhone } from '@/lib/phone-format';
+import { dayAndClockWords } from '@/lib/calendar-recipe';
+import { STAFF_WORDS as SW } from '@/lib/club-camp-staff-words';
 
 /** The presses shown as buttons at the foot's right, in this order, ahead of the row's own next step. */
 const BESIDE: readonly CampRowAct[] = ['decline', 'take_back', 'more_time'];
@@ -135,7 +137,20 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
               {answers(r.once)}
             </>
           )}
-          {!read!.health && <p className={ck.hint}>{R.healthHidden}</p>}
+          {r.healthUnrecorded ? <p className={repKit.formError} role="alert">{SW.record.unrecorded}</p>
+            : !read!.health && <p className={ck.hint}>{R.healthHidden}</p>}
+          {/* Session 5 (C12c): every opening of this sign-up's health answers, who and when, in two columns. */}
+          {r.openings && r.openings.length > 0 && (
+            <>
+              <h3 className={css.formSection}>{SW.record.openings}</h3>
+              <p className={ck.hint}>{SW.record.openedNote}</p>
+              <dl className={css.facts}>
+                {r.openings.map((o, i) => (
+                  <div key={i} className={css.factPair}><dt>{SW.record.openingWho(o.who, o.as)}</dt><dd>{dayAndClockWords(o.at)}</dd></div>
+                ))}
+              </dl>
+            </>
+          )}
           {hasFile && <p className={ck.hint}>{FW.fileNote}</p>}
         </>
       )}

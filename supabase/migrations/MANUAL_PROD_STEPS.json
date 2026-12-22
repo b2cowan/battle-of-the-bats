@@ -1467,6 +1467,10 @@
     "669_a_camp_gives_money_back.sql": {
       "prod": "pending",
       "note": "Board Ready Stage 7 Session 4 (owner yes to apply to dev 2026-12-21; applied to dev 2026-12-21). ADDS only new camp functions over 668's refund tables, no tables, columns or changes to any existing payment path: club_camp_held_by_payment, club_camp_refund_part_make, club_camp_refund_open, club_camp_refund_finish, club_camp_refund_part_done, club_camp_refund_part_failed, club_camp_refund_marked, club_camp_refund_parts_release, club_camp_refund_from_stripe, club_camp_withdraw_ask, club_camp_withdraw_close (Ask to withdraw; a refund goes back the way it was paid or is sent by the club; a credit note when the camp is taxable). The drift check sees nothing of it (functions only). ORDER: AFTER 668, before any promote carrying the Session 4 camps code (the refund and withdraw routes call these). Read back on prod: select count(*) from pg_proc where proname in ('club_camp_held_by_payment','club_camp_refund_part_make','club_camp_refund_open','club_camp_refund_finish','club_camp_refund_part_done','club_camp_refund_part_failed','club_camp_refund_marked','club_camp_refund_parts_release','club_camp_refund_from_stripe','club_camp_withdraw_ask','club_camp_withdraw_close') -> 11 (dev read 2026-12-21: 11; all club_camp_% functions on dev: 61)."
+    },
+    "671_a_camp_has_instructors_and_helpers.sql": {
+      "prod": "pending",
+      "note": "Board Ready Stage 7 Session 5 (owner yes to apply to dev 2026-12-21; applied to dev 2026-12-21; the session’s second half adds to this file and re-runs it). NEW tables club_camp_staff, club_camp_staff_sessions, club_camp_here, club_camp_health_openings; NEW column club_form_questions.instructor_sees; club_helper_roles source CHECK widened to camp; NEW function club_camp_health_opened (the opening and its org_audit_log line in one statement). The drift check sees the tables and column, not the function. ORDER: after 660, 666 and 670, before any promote carrying the Session 5 camps code. Read back on prod: select count(*) from pg_proc where proname = 'club_camp_health_opened' -> 1."
     }
   }
 }

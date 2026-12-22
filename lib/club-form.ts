@@ -16,6 +16,8 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
+import { STAFF_WORDS } from './club-camp-staff-words';
+
 export type FormOwnerTable = 'league_seasons' | 'organizations' | 'club_events';
 export type FormSubjectKind = 'child_signup' | 'business' | 'event_person';
 
@@ -30,6 +32,8 @@ export type FormShape = {
   subject?: 'child' | 'person';
   /** False: no File question (an event's no-account sign-up stores no file; mig 569 refuses one, ES020). */
   files?: boolean;
+  /** "An instructor may see this answer" (Board Ready Stage 7 C20, mig 671): a camp's form only. */
+  instructorSwitch?: boolean;
 };
 export const SEASON_FORM_SHAPE: FormShape = { perSubject: true, healthSwitch: true, boardSwitch: true, subject: 'child', files: true };
 export const BUSINESS_FORM_SHAPE: FormShape = { perSubject: false, healthSwitch: false, boardSwitch: false, files: true };
@@ -38,7 +42,7 @@ export const BUSINESS_FORM_SHAPE: FormShape = { perSubject: false, healthSwitch:
 export const EVENT_FORM_SHAPE: FormShape = { perSubject: true, healthSwitch: true, boardSwitch: false, subject: 'person', files: false };
 /** A camp or clinic's sign-up (Board Ready Stage 7 Session 3, second half; mig 666): asked about each CHILD, Health allowed, no draft
  *  board; unlike a banquet's, it takes File questions and documents to read (its own upload door, `lib/club-camp-form-family.ts`). */
-export const CAMP_FORM_SHAPE: FormShape = { perSubject: true, healthSwitch: true, boardSwitch: false, subject: 'child', files: true };
+export const CAMP_FORM_SHAPE: FormShape = { perSubject: true, healthSwitch: true, boardSwitch: false, subject: 'child', files: true, instructorSwitch: true };
 /** An event's form: a camp's or clinic's takes File questions and documents; any other event's takes neither (mig 569). */
 export const eventFormShape = (camp: boolean): FormShape => (camp ? CAMP_FORM_SHAPE : EVENT_FORM_SHAPE);
 export const formShape = (kind: FormSubjectKind): FormShape =>
@@ -64,6 +68,8 @@ export type FormQuestion = {
   asked: QuestionAsked;
   health: boolean;
   onBoard: boolean;
+  /** "An instructor may see this answer" (C20, mig 671); only ever true on a camp's form. Absent reads as off. */
+  instructorSees?: boolean;
   sortOrder: number;
   archivedAt: string | null;
   /** How many children (per child) or sign-ups (once) have answered — a count, never an answer. */
@@ -225,6 +231,8 @@ export const offeredChoices = (q: Pick<FormQuestion, 'choices'>) => q.choices.fi
 export type QuestionWrite = {
   question_type: QuestionType; label: string; help_text: string | null; choices: QuestionChoice[];
   required: boolean; asked: QuestionAsked; health: boolean; on_board: boolean;
+  /** Written only on a form that offers the switch (a camp's). */
+  instructor_sees?: boolean;
 };
 
 /**
@@ -233,7 +241,7 @@ export type QuestionWrite = {
  * (ruling 7); "Asked" is absent on a form with one kind of answerer (`perSubject` false, a sponsor's link).
  */
 export function readQuestionInput(
-  body: Record<string, unknown>, existing: FormQuestion | null, newId: () => string, opts: { perSubject: boolean; healthSwitch: boolean; boardSwitch?: boolean; files?: boolean },
+  body: Record<string, unknown>, existing: FormQuestion | null, newId: () => string, opts: { perSubject: boolean; healthSwitch: boolean; boardSwitch?: boolean; files?: boolean; instructorSwitch?: boolean },
 ): { write: QuestionWrite } | { error: string } {
   const str = (v: unknown) => (typeof v === 'string' ? v.trim() : null);
   const label = 'label' in body ? str(body.label) : existing?.label ?? null;
@@ -266,6 +274,11 @@ export function readQuestionInput(
   if (existing && opts.healthSwitch && existing.health && !health && isAnswered(existing)) {
     return { error: 'People have answered it, so it stays marked as health. To ask it without that mark, archive it and add a new question.' };
   }
+  // /legal S5 M2: a family answered under the form's line as it was, so an instructor can't be given an answered question
+  // afterwards (turning it OFF only narrows who reads, and is always fine). The owner's question O-5-1 holds this as recommended.
+  if (existing && opts.instructorSwitch && !existing.instructorSees && body.instructorSees === true && isAnswered(existing)) {
+    return { error: STAFF_WORDS.question.locked };
+  }
   const settled = settledQuestion({
     type,
     required: 'required' in body ? body.required === true : existing?.required ?? false,
@@ -275,6 +288,8 @@ export function readQuestionInput(
   });
   return { write: {
     question_type: type, label, help_text: help, choices, required: settled.required, asked, health, on_board: settled.onBoard,
+    // C20: any camp question may carry it, off by default; never written on another form.
+    ...(opts.instructorSwitch ? { instructor_sees: 'instructorSees' in body ? body.instructorSees === true : existing?.instructorSees ?? false } : {}),
   } };
 }
 

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camps Session 5 walk</title>
+<meta name="claude:search" content="A checkable walk-through for camps and clinics, Session 5 first half: a club puts instructors and helpers on a camp, an instructor accepts an emailed invite and uses a phone list to tick who is here and open a child's health answer, and the club sees each opening. Tick each step as it passes, add a note where it doesn't, and copy a summary at the end. A QA checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#12201c,#e8f1ec);--soft:light-dark(#55635e,#a7b8b0);--line:light-dark(#dde5e1,#25352f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f5f8f6,#14211c);--ok:light-dark(#0b7a4b,#6fdca5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px}
+header p{margin:4px 0;color:var(--lime);max-width:70ch}
+.login{margin-top:16px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.login b{color:#fff}.login code{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.meter{flex:1 1 200px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{margin-top:28px}
+h2{font:700 22px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+li.done{border-color:var(--ok)}
+li.fail{border-color:var(--coral)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.n{font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;width:2.2em}
+.do{font-weight:600;overflow-wrap:anywhere}
+.see{color:var(--soft);margin-top:2px}
+q{quotes:"“" "”"}q{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button{min-height:36px;font-size:14px;padding:0 12px}
+.fail .tools .no{border-color:var(--coral);color:var(--coral)}
+textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+.fail textarea,.noted textarea{display:block}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:12px 14px;border-radius:6px;margin-top:12px}
+.proven{border-left-color:var(--ok)}
+.links{display:grid;gap:4px;margin-top:6px}.links code{overflow-wrap:anywhere;font-size:14px}
+#copied{color:var(--ok);font-weight:600}
+.mail{margin-top:10px;background:#fbf8f2;border-radius:10px;padding:16px 10px}
+.mail .card{max-width:600px;margin:0 auto;background:#fff;border:1px solid #c9c1b2;border-radius:12px;padding:24px 22px;font-family:Arial,Helvetica,sans-serif;color:#211c15}
+.mail .mark{font-size:18px;font-weight:700;margin:0 0 18px}.mail .mark span{font-weight:400;color:#55641c}
+.mail h3{font-size:1.3rem;margin:0 0 .8rem;color:#211c15}
+.mail p{margin:0 0 12px;color:#211c15}
+.mail .btn{display:inline-block;background:#d9f99d;border:1px solid #55641c;border-radius:10px;padding:12px 22px;font-weight:700;color:#211c15;margin:4px 0 16px}
+.mail .foot{color:#665f57;font-size:.82rem}
+.mail .subj{font:600 14px Inter,sans-serif;color:#55635e;margin:0 auto 10px;max-width:600px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Camps and clinics, Session 5 (first half)</h1>
+  <p>A camp gets its instructors and helpers. The club puts people on a camp’s sessions. An instructor accepts an emailed invite and opens a phone list of their own session’s children: ticks who is here, taps a name to call a guardian, and opens a marked health answer, which the club can see they did. A helper is a name only.</p>
+  <p>On dev (your own computer, the dev server), in <b>UAT Rep Club</b>. Camps stay switched off on production.</p>
+  <div class="login">
+    <div><b>UAT Rep Club owner:</b> <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Priya Nair, instructor of Week A (accepted):</b> <code>uat-camp-instructor@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Sam Rivera, invited to Week B (not yet accepted):</b> <code>uat-camp-instructor2@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Sign in at:</b> <code>http://localhost:3000/auth/login</code></div>
+  </div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="count">0 of 0</span><span class="meter"><i id="fill"></i></span>
+  <button class="main" id="copy" type="button">Copy summary</button><span id="copied" aria-live="polite"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="note proven"><b>Already proven, no need to walk:</b> with camps switched off, no instructor page, invite, list or health answer answers (tests). A throwaway camp on dev passed the end-to-end check, 51 of 51: an instructor sees only their own sessions and only accepted children, never an email, an address or money; a health answer opens only from the day before the session to the day after, and outside that it is refused and nothing is recorded; if the opening can’t be recorded, nothing shows; a signed-out person and a person who instructs nothing see nothing; after Remove the list and Health are refused at once while the person stays signed in.</div>
+  <div class="note"><b>Before you start:</b> the walk’s camp is <q>Instructor walk camp</q> (Week A runs 14 days from Dec 21; Week B starts Jan 18) and <q>Instructor walk clinic</q>. Steps that need a phone: set the browser to 390 wide (DevTools, the phone button). Dates below are the day you walk; the walk was written on Dec 22, day 2 of Week A. To start over, ask for the walk’s data to be made again (Sam’s link changes).
+    <div class="links">
+      <div>Camp page: <code>http://localhost:3000/uat-rep-club/admin/events/95feb66a-8318-4749-ac3a-93a88c420ed0</code></div>
+      <div>Clinic page: <code>http://localhost:3000/uat-rep-club/admin/events/128e4353-3d40-403a-a288-f64ba73542d5</code></div>
+      <div>Instructor’s page: <code>http://localhost:3000/uat-rep-club/instructor</code></div>
+      <div>Sam’s invite link: <code>http://localhost:3000/auth/accept-camp-instructor?token=8VYwu4FNZT1OS0h977G6Uq30xIzxMd9qsLtRLb_24s8</code></div>
+      <div>The family’s form: <code>http://localhost:3000/uat-rep-club/events/instructor-walk-camp-2027-3/sign-up</code></div>
+    </div>
+  </div>
+  <div class="note proven"><b>The invite email, as it is sent</b> (written on the house-league coach invite’s email; words checked by /legal and /marketing). On dev an invite to a test address is never handed to the mail service, so read it here. Step 13 asks for your yes on its words.
+    <div class="mail">
+      <p class="subj">Subject: UAT Rep Club added you as an instructor for Instructor walk camp</p>
+      <div class="card">
+        <p class="mark">FieldLogic<span>HQ</span></p>
+        <h3>UAT Rep Club added you as an instructor for Instructor walk camp</h3>
+        <p>You’ll see the children in Week B on your phone and tick who is here each day. When you open a child’s health answer, UAT Rep Club can see that you did.</p>
+        <span class="btn">Accept and open your sessions</span>
+        <p class="foot">This link works for 7 days and signs in with uat-camp-instructor2@uat-rep-club.local. If you don’t have a FieldLogicHQ account, you’ll set one up first. If you weren’t expecting this, you can safely ignore this email.</p>
+      </div>
+    </div>
+  </div>
+  <div id="list"></div>
+</div></main>
+<script>
+{
+const S = [
+ { h: 'A · Who is on the camp', lede: 'Normal window, signed in as the UAT Rep Club owner.', steps: [
+  ['Open the camp page.', 'Below the sign-ups, a part <q>Instructors and helpers</q> with a button <q>Add an instructor or helper</q>, and three rows: <q>Priya Nair</q> (<q>Instructor</q>, <q>Week A</q>, chip <q>Signed in</q>), <q>Jake Moreno</q> (<q>Helper</q>, <q>Week A</q>, chip <q>No sign-in</q>) and <q>Sam Rivera</q> (<q>Instructor</q>, <q>Week B</q>, chip <q>Invited</q>, with <q>Send the invite again</q> and <q>Remove</q>). No amber line: the camp has started.'],
+  ['Press Priya’s row.', 'A window <q>Priya Nair’s sessions</q> with Week A ticked and no person to choose. Press <q>Cancel</q>.'],
+ ]},
+ { h: 'B · A document for camp instructors', lede: 'Still the owner.', steps: [
+  ['Open People, then the <q>Document types</q> tab, and start a new type named <q>Vulnerable sector check</q>.', 'Under <q>Needed by</q>, the seats and groups list has two new rows: <q>Camp instructors</q> (<q>Instructors on a camp or clinic</q>) and <q>Camp helpers</q> (<q>Helpers on a camp or clinic, any age</q>).'],
+  ['Tick <q>Camp instructors</q> and press <q>Add the type</q>.', '<q>Vulnerable sector check added.</q> Before you press, the foot counts the people who will need it.'],
+ ]},
+ { h: 'C · The club adds a helper and an instructor', lede: 'Back on the camp page.', steps: [
+  ['Press <q>Add an instructor or helper</q>.', 'A window titled <q>Add an instructor or helper</q> with the camp’s name above it: <q>Person</q> (<q>Choose a person</q>, and <q>From People. Not there? Add them here.</q>), then <q>Instructor</q> (<q>18 or older. Signs in and sees their sessions’ children.</q>) chosen and <q>Helper</q> (<q>Any age. No sign-in. Their name shows on the session.</q>), then <q>Sessions</q> with Week A and Week B.'],
+  ['Press <q>Add them here</q>. Type Mia, Torres, and tick <q>Under 18</q>.', 'The email box is now <q>Parent’s email (optional)</q>. <q>Instructor</q> is greyed with <q>A person under 18 can be a helper, not an instructor.</q> and <q>Helper</q> is chosen. The button reads <q>Add helper</q>.'],
+  ['Tick Week B.', 'The line at the bottom: <q>Adding Mia here sends no invite and gives no sign-in or children’s information. Your staff and the instructors in Week B see Mia’s name.</q> (no sentence about reminders: nobody under 18 is sent one).'],
+  ['Press <q>Add helper</q>.', '<q>Mia was added.</q> A row <q>Mia Torres</q>, <q>Helper</q>, <q>Week B</q>, <q>No sign-in</q>.'],
+  ['Press <q>Add an instructor or helper</q>, then <q>Add them here</q>. Type Alex, Kim, email alex.kim@uat-rep-club.local; leave Instructor; tick Week B.', 'An amber line says Alex will need the Vulnerable sector check (a warning, never a block). A tick <q>Alex is 18 or older.</q> and the line <q>Alex gets one email to sign in. Alex sees only the accepted children in Week B, from the day before each starts to the day after each ends.</q>'],
+  ['Press <q>Add and send the invite</q> without the age tick.', 'Refused in the window: <q>Tick that Alex is 18 or older to make them an instructor.</q>'],
+  ['Tick <q>Alex is 18 or older.</q> and press <q>Add and send the invite</q>.', '<q>Alex was added and invited.</q> Alex’s row reads <q>Invited</q>.'],
+  ['On Alex’s row press <q>Send the invite again</q>.', '<q>Invite sent to Alex.</q>'],
+  ['On Alex’s row press <q>Remove</q>.', '<q>Remove Alex Kim from Instructor walk camp?</q> with <q>Alex’s access ends now. A list already open on their phone clears when it next loads. Their own account isn’t touched.</q>, <q>Cancel</q> and <q>Remove</q>.'],
+  ['Press <q>Remove</q>.', '<q>Alex Kim was removed.</q> The row is gone.'],
+ ]},
+ { h: 'D · The invite email’s words', lede: 'Read the email in the box near the top of this page.', steps: [
+  ['Read the invite email. Tick this step if its words are right; if not, write what should change.', 'Your yes on the email’s words (ruling 3 of the session: written here, checked by /legal and /marketing, shown to you).'],
+ ]},
+ { h: 'E · Priya’s phone', lede: 'A private (incognito) window at 390 wide, signed in as Priya, then open the instructor’s page.', steps: [
+  ['Open the instructor’s page.', 'A top bar <q>My sessions</q> over <q>UAT Rep Club</q>, with <q>Sign out</q>. Then <q>Instructor walk camp</q> and <q>Week A · (today) · day 2 of 14</q>. Two rows: <q>Here today</q> <q>0 of 4</q>, and <q>Helping</q> <q>Jake Moreno</q>. Then four children: Ava Liu (<q>12 this year</q>, a <q>Health</q> button), Ella Brooks (<q>11 this year</q>), Maya Chen (<q>10 this year</q>, <q>Health</q>), Owen Patel (<q>9 this year</q>), each with a Here box at the right.'],
+  ['Look for anything else.', 'No Ben Ortiz (still waiting for review), no Leo Ortiz (Week B), no Mia (Week B). No money, email, address, download or print anywhere.'],
+  ['Tick Maya’s box.', 'It ticks at once. <q>Here today</q> reads <q>1 of 4</q>.'],
+  ['Reload the page.', 'Maya is still ticked, <q>1 of 4</q>.'],
+  ['Tap <q>Ava Liu</q>.', 'A sheet <q>Ava Liu</q> with <q>12 this year, Week A</q> above it, a button <q>Call Wei Liu · (905) 555-0177</q>, then <q>Who picks up</q>: <q>Her aunt, Mei, on Fridays</q>. Press <q>Close</q>.'],
+  ['Press <q>Health</q> on Maya.', 'The sheet shows <q>Call Ana Chen · (905) 555-0142</q> first, then <q>Allergies or a medical need</q>: <q>Peanuts. EpiPen in the front pocket of the bag.</q>, then <q>Opening this is recorded for UAT Rep Club. You can see it until Mon, Jan 4.</q> Maya’s other health answer (medication at home) is NOT shown: that question isn’t marked for instructors. Press <q>Close</q>.'],
+  ['In DevTools, Network, set <q>Offline</q>. Tick Owen’s box.', 'Owen ticks. Under his name <q>Not sent yet</q> in place of his age, and an amber line above the rows: <q>1 tick isn’t sent yet. It goes when you have signal.</q> with <q>Send now</q>. <q>Here today</q> reads <q>2 of 4</q>.'],
+  ['Set the network back to <q>No throttling</q> and press <q>Send now</q>.', 'The amber line goes; Owen shows <q>9 this year</q> again.'],
+  ['Reload the page.', 'Maya and Owen ticked, <q>2 of 4</q>.'],
+ ]},
+ { h: 'F · The club sees who opened health answers', lede: 'The owner’s normal window.', steps: [
+  ['Open Events, then <q>Sign-ups</q>, and press Maya Chen’s name.', 'The sign-up’s window shows the health answers, and a part <q>Health answers opened</q> with <q>Opening this sign-up’s health answers is recorded: your name and the time.</q> and two lines, each a name and a day and time: <q>Priya Nair, instructor</q> (when she opened it in E) and your own name with <q>, club staff</q> (now).'],
+  ['Close the window and open Maya’s again.', 'Still one <q>club staff</q> line: an opening by the same person within half an hour is one line.'],
+  ['Open Organization, then <q>Audit log</q>.', 'Among the newest lines, each with who did it and what it was about: <q>Opened a camp sign-up’s health answers</q> (you; about <q>Instructor walk camp, Week A, sign-up …</q>), <q>Opened a camp child’s health answers, as their instructor</q> (Priya), <q>Tapped a child’s name to show a camp guardian’s phone</q> (Priya), <q>Took an instructor off a camp</q>, <q>Put an instructor on a camp</q> and <q>Put a helper on a camp</q> (you). No child’s name and no answer on any line.'],
+ ]},
+ { h: 'G · The family’s form says who reads each answer', lede: 'The private window: sign Priya out first (<q>Sign out</q>), then open the family’s form.', steps: [
+  ['Fill in a child for Week A and scroll to the camp’s questions.', 'Under <q>Allergies or a medical need</q>: <q>A health answer. UAT Rep Club’s staff, and your child’s instructor on the days of the camp, can read it.</q> Under <q>Medication taken at home</q>: <q>A health answer. Only the staff at UAT Rep Club who run sign-ups can read it.</q> Under <q>Who picks up</q>: <q>UAT Rep Club’s staff, and your child’s instructor on the days of the camp, can read this answer.</q>'],
+  ['Find the phone box.', 'Under it: <q>Your phone is for the camp’s staff, and an instructor of your child’s session, to reach you during the camp.</q> Leave the form without sending.'],
+ ]},
+ { h: 'H · A question an instructor can’t see', lede: 'The owner’s window.', steps: [
+  ['Open the clinic page.', '<q>Instructors and helpers</q> reads <q>No instructors or helpers yet.</q>, with an amber line <q>1 child has a health answer your instructors can’t see.</q> and <q>Edit questions</q>.'],
+  ['Press <q>Edit questions</q> and open <q>Allergies or a medical need</q>.', 'The switch <q>An instructor may see this answer</q> is off and greyed, with <q>People have answered it, so an instructor can’t be given it now. To ask it so an instructor sees it, archive it and add a new question.</q> (/legal’s lock, recommended; see the question below the walk.)'],
+  ['Open the camp’s questions (the camp page, then its questions) and open <q>Who picks up</q>.', 'The switch is on, with <q>The child’s instructor sees it from the day before their session to the day after. A health answer shows as a Health button, and each opening is recorded; another answer shows when they tap the child’s name. The form tells families.</q>'],
+ ]},
+ { h: 'I · Sam accepts the invite', lede: 'The private window, signed out. Open Sam’s invite link.', steps: [
+  ['Open Sam’s invite link.', '<q>You’re invited to instruct Instructor walk camp</q>, then <q>UAT Rep Club added you as an instructor for Week B, Jan 18–22. You’ll see the children accepted into your sessions on your phone, from the day before each starts to the day after it ends, and tick who is here each day. When you open a child’s health answer, UAT Rep Club can see that you did. Opening a guardian’s phone number is usually recorded too.</q> Sam already has an account, so it offers <q>Sign in to accept</q>.'],
+  ['Press <q>Sign in to accept</q> and sign in as Sam.', 'Back on the invite: <q>Signed in as uat-camp-instructor2@uat-rep-club.local</q>, a tick <q>I am 18 or older.</q>, <q>Accept</q>, and under it <q>Your access ends the day after Week B ends, or sooner if UAT Rep Club removes you.</q>'],
+  ['Press <q>Accept</q> without the tick.', '<q>Tick that you are 18 or older to accept.</q>'],
+  ['Tick <q>I am 18 or older.</q> and press <q>Accept</q>.', 'The instructor’s page: <q>Instructor walk camp</q>, <q>Week B</q>, and <q>Week B starts Mon, Jan 18. Your list opens Sun, Jan 17.</q> No children yet.'],
+  ['Open Sam’s invite link again.', '<q>Already accepted</q>, <q>You’ve already accepted this invite.</q>, a button <q>Open your sessions</q>, and <q>To open them in one tap, add your sessions page to your phone’s home screen.</q>'],
+  ['Press <q>Open your sessions</q>.', 'Sam’s page again, as in the step before last.'],
+  ['In the owner’s window, reload the camp page.', 'Sam’s row reads <q>Signed in</q>, with only <q>Remove</q> beside it.'],
+ ]},
+ { h: 'J · Remove ends camp access only', lede: 'Owner’s window, then Sam’s.', steps: [
+  ['On Sam’s row press <q>Remove</q>, then <q>Remove</q>.', '<q>Sam Rivera was removed.</q>'],
+  ['In Sam’s window, reload the instructor’s page.', '<q>You’re no longer an instructor for Instructor walk camp.</q> The top bar still has <q>Sign out</q>: Sam is still signed in.'],
+ ]},
+];
+const KEY = 'camps-s5-walk-v1';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+let n = 0;
+const all = [];
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
+  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h });
+  return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button><button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
+}).join('')}</ol></section>`).join('');
+const paint = () => {
+  let done = 0;
+  for (const s of all) {
+    const v = st[s.id] || {}; const li = document.getElementById(s.id);
+    document.getElementById(s.id + 'c').checked = !!v.ok;
+    const t = document.getElementById(s.id + 't'); if (document.activeElement !== t) t.value = v.note || '';
+    li.classList.toggle('done', !!v.ok); li.classList.toggle('fail', !!v.fail); li.classList.toggle('noted', !!v.open || !!v.note);
+    if (v.ok) done++;
+  }
+  document.getElementById('count').textContent = `${done} of ${all.length}`;
+  document.getElementById('fill').style.width = (100 * done / all.length) + '%';
+};
+document.addEventListener('change', e => { const id = e.target.id; if (id.endsWith('c')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), ok: e.target.checked, fail: e.target.checked ? false : (st[k] || {}).fail }; save(); paint(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id.endsWith('t')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), note: e.target.value }; save(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return; const k = b.dataset.id; const v = st[k] || {};
+  if (b.classList.contains('no')) st[k] = { ...v, fail: !v.fail, ok: false }; else st[k] = { ...v, open: !v.open };
+  save(); paint(); if (st[k].fail || st[k].open) document.getElementById(k + 't').focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const pass = all.filter(s => (st[s.id] || {}).ok).length;
+  const fails = all.filter(s => (st[s.id] || {}).fail);
+  const notes = all.filter(s => (st[s.id] || {}).note && !(st[s.id] || {}).fail);
+  const open = all.filter(s => !(st[s.id] || {}).ok && !(st[s.id] || {}).fail);
+  const line = s => `  ${s.n}. ${plain(s.d).slice(0, 90)}${(st[s.id] || {}).note ? `\n     Note: ${(st[s.id] || {}).note}` : ''}`;
+  const text = [`Camps Session 5 walk (first half): ${pass} of ${all.length} passed.`,
+    fails.length ? `Didn't pass (${fails.length}):\n${fails.map(line).join('\n')}` : 'Didn\'t pass: none.',
+    notes.length ? `Notes on passed steps:\n${notes.map(line).join('\n')}` : '',
+    open.length ? `Not walked: ${open.map(s => s.n).join(', ')}` : 'Every step walked.'].filter(Boolean).join('\n\n');
+  const say = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; } catch (e) { say.textContent = 'Copy was blocked. Select the steps by hand.'; }
+  setTimeout(() => { say.textContent = ''; }, 3000);
+});
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(s => ({ Step: s.n, Section: s.sec, Do: plain(s.d), Passed: (st[s.id] || {}).ok ? 'yes' : (st[s.id] || {}).fail ? 'no' : '', Note: (st[s.id] || {}).note || '' }))));
+paint();
+}
+</script>
+</body>
+</html>

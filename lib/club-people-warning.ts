@@ -11,13 +11,13 @@
 import { roleMatchesKey, type NeedRole } from './club-document-types';
 import { documentStatus, type HeldDoc, type TypeRule } from './club-people-documents';
 
-/** The role a team window is about to give: a house-league coach, or a rep seat. */
-export type TeamRole = 'league_coach' | 'head_coach' | 'assistant_coach';
+/** The role a window is about to give: a house-league coach, a rep seat, or a camp's Instructor or Helper (Board Ready Stage 7 C12d). */
+export type TeamRole = 'league_coach' | 'head_coach' | 'assistant_coach' | 'camp_instructor' | 'camp_helper';
 
 export function needRoleOf(role: TeamRole): NeedRole {
-  return role === 'league_coach'
-    ? { source: 'league_coach', seat: 'coach', roleNameId: null, live: true }
-    : { source: 'rep_seat', seat: role, roleNameId: null, live: true };
+  if (role === 'league_coach') return { source: 'league_coach', seat: 'coach', roleNameId: null, live: true };
+  if (role === 'camp_instructor' || role === 'camp_helper') return { source: 'camp', seat: role, roleNameId: null, live: true };
+  return { source: 'rep_seat', seat: role, roleNameId: null, live: true };
 }
 
 export interface Shortfall { missing: string[]; expired: { doc: string; on: string }[] }

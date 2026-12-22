@@ -14,6 +14,8 @@ import type { DisputeRecord } from '@/lib/online-payment-dispute';
 import { useDeferredLoad } from '../RepKit';
 import { eventsApi } from './api';
 import { openSignedFile } from '../openSignedFile';
+import type { CampStaffRead } from '@/lib/club-camp-staff-server';
+import { STAFF_WORDS } from '@/lib/club-camp-staff-words';
 
 export type { CampSignupsRead, CampRecord, CampDecideAct };
 export type { CampAdminCamp, CampAdminRow, CampAdminSession } from '@/lib/club-camp-signup';
@@ -127,3 +129,51 @@ export const sendCampMoney = (slug: string, eventId: string, signupId: string, b
 /** One child's receipt, as the club opens it. */
 export const campReceiptHref = (slug: string, eventId: string, signupId: string, childKey: string) =>
   `${eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}/receipt`)}&child=${childKey}`;
+
+// ─── The camp's instructors and helpers (Session 5) ────────────────────────────────────────────────────────────────
+
+export type { CampStaffRead, CampStaffLine, CampStaffPerson } from '@/lib/club-camp-staff-server';
+
+const staffPath = (slug: string, eventId: string, staffId?: string) => eventsApi(slug, `/${eventId}/camp-staff${staffId ? `/${staffId}` : ''}`);
+
+/** The camp page's part: its lines, the People to pick from and C19's count. `held`: the server answered nothing (camps held). */
+export function useCampStaff(slug: string, eventId: string) {
+  const [read, setRead] = useState<CampStaffRead | null>(null);
+  const [failed, setFailed] = useState(false);
+  const reload = useCallback(async () => {
+    if (!slug) return;
+    try {
+      const r = await moneyFetch<CampStaffRead>(staffPath(slug, eventId));
+      if (r.ok) { setRead(r.data); setFailed(false); } else setFailed(true);
+    } catch {
+      setFailed(true);
+    }
+  }, [slug, eventId]);
+  useDeferredLoad(!!slug, reload);
+  return { read, failed, reload };
+}
+
+type StaffSent<T> = { ok: true; value: T } | { ok: false; error: string };
+async function staffSend<T>(url: string, method: 'POST' | 'PATCH' | 'DELETE', body?: unknown): Promise<StaffSent<T>> {
+  try {
+    const r = await moneyFetch<T & { error?: string }>(url, body === undefined ? { method } : jsonInit(method, body));
+    return r.ok ? { ok: true, value: r.data } : { ok: false, error: refusalText(r.data, STAFF_WORDS.say.failed) };
+  } catch {
+    return { ok: false, error: STAFF_WORDS.say.failed };
+  }
+}
+
+/** Put a person on the camp: `mailed` is whether the instructor's invite went (null for a helper). */
+export const sendCampStaffAdd = (slug: string, eventId: string, body: {
+  kind: 'instructor' | 'helper'; personId?: string | null; add?: { first: string; last: string; email: string; under18: boolean } | null;
+  sessionIds: string[]; ageTicked: boolean;
+}) => staffSend<{ mailed: boolean | null }>(staffPath(slug, eventId), 'POST', body);
+
+export const sendCampStaffSessions = (slug: string, eventId: string, staffId: string, sessionIds: string[]) =>
+  staffSend<{ sessionIds: string[] }>(staffPath(slug, eventId, staffId), 'PATCH', { act: 'sessions', sessionIds });
+
+export const sendCampStaffInviteAgain = (slug: string, eventId: string, staffId: string) =>
+  staffSend<{ mailed: boolean }>(staffPath(slug, eventId, staffId), 'PATCH', { act: 'send_again' });
+
+export const sendCampStaffRemove = (slug: string, eventId: string, staffId: string) =>
+  staffSend<{ removed: true }>(staffPath(slug, eventId, staffId), 'DELETE');

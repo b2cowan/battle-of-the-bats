@@ -228,7 +228,7 @@ const CLUB_PAGES: { route: string; component: string; branches: number; form?: t
   { route: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, component: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, branches: 4, form: true },
   // Part 4 Session 3 added two paid branches (back from Stripe too late; left Stripe's page), each in the same form wrapper.
   // Board Ready Stage 7 Session 3 added a camp's two (a camp's Your sign-up and its dead link), in the same form wrapper.
-  { route: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, component: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, branches: 7, form: true },
+  { route: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, component: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, branches: 8, form: true },
   // The club's News page (Club Website Stage 4C, N4): before it, a shortcut to the running tournament; an org without a public
   // site still forwards before it draws.
   { route: `${CLUB}/news/page.tsx`, component: `${CLUB}/news/page.tsx`, branches: 1 },
@@ -251,6 +251,7 @@ const CLUB_ROUTE_EXCEPTIONS: Record<string, string> = {
   [`${CLUB}/official/page.tsx`]: 'a redirect to the scorekeeper',
   [`${CLUB}/official/score/page.tsx`]: 'a redirect to the scorekeeper',
   [`${CLUB}/scorekeeper/page.tsx`]: 'the scorekeeper\'s tool, not a page a family reads',
+  [`${CLUB}/instructor/page.tsx`]: 'a camp instructor\'s phone tool (Board Ready Stage 7 Session 5), signed in, not a page a family reads',
   [`${CLUB}/check-in/page.tsx`]: 'the gate volunteer\'s check-in tool, not a page a family reads',
   [`${CLUB}/league/[seasonSlug]/team/[teamId]/page.tsx`]: 'the coach\'s house-league team page: signed in, out of the club round (plan §5b scope); it keeps the old league column',
 };

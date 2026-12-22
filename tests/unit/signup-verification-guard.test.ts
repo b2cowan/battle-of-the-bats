@@ -55,7 +55,9 @@ describe('the coach sign-up', () => {
     assert.ok(gate < at(route, 'supabaseAdmin.auth.admin.createUser('), 'the instant path comes after the verify branch');
     assert.match(route, /if \(invite\) return invite\.status === 'pending' && !invite\.expired && invite\.invitedEmail\.trim\(\)\.toLowerCase\(\) === email;/);
     // Club Tier 9c: a house-league coach's invite proves the inbox on the same terms (live, unexpired, this address).
-    assert.match(route, /return leagueCoachInviteProvesEmail\(inviteToken, email\);/);
+    // Board Ready Stage 7 Session 5: a camp instructor's invite proves it the same way.
+    assert.match(route, /return \(await leagueCoachInviteProvesEmail\(inviteToken, email\)\) \|\| campInviteProvesEmail\(inviteToken, email\);/);
+    assert.match(readCode('lib/club-camp-instructor-server.ts'), /invite\.status === 'pending' && !invite\.expired && invite\.invitedEmail === email\.trim\(\)\.toLowerCase\(\)/);
     assert.match(readCode('lib/house-league-coach-invites.ts'),
       /invite\.status === 'pending' && !invite\.expired && invite\.invitedEmail === email\.trim\(\)\.toLowerCase\(\)/);
   });

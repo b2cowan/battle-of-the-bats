@@ -209,6 +209,10 @@ export type CampRecord = {
   id: string; ref: string; name: string; email: string; phone: string | null; byHand: boolean; guardianAt: string | null;
   children: { id: string; position: number; firstName: string; lastName: string; age: string; byHand: boolean; withdrawn: boolean; answers: CampRecordAnswer[] }[];
   once: CampRecordAnswer[];
+  /** Health answers opened (C12c, mig 671): who and when, newest first. Only for a reader who may read health answers. */
+  openings?: { who: string; as: 'instructor' | 'club'; at: string }[];
+  /** This reader may read health answers, but the opening couldn't be recorded, so none are shown (C12c fail-closed). */
+  healthUnrecorded?: boolean;
 };
 
 export type CampDecideAct = 'approve' | 'decline' | 'waitlist' | 'offer' | 'more_time' | 'take_back';
@@ -366,14 +370,18 @@ export const CAMP_SIGNUP_WORDS = {
     email: 'Email',
     emailHint: 'We email your sign-up link here.', // the shipped event form's hint
     phone: 'Phone',
-    phoneHint: 'Your phone is for the camp’s staff to reach you during the camp.',
+    phoneHint: 'Your phone is for the camp’s staff, and an instructor of your child’s session, to reach you during the camp.',
     before: 'Before you sign up',
     guardianHint: (club: string) => `${club} needs this to sign up a child.`,
     questionsFor: (club: string, child: string) => `Questions from ${club} · ${child}`, // dot-join-ok: drawn (tab 4)
     questionsOnce: (club: string) => `Questions from ${club}`, // (not drawn) the once-per-sign-up questions
     healthWhoOnce: 'your family',
-    /** C7, /legal MUST 4: the health hint follows who can read it. Session 3 has no instructor view (Session 5). */
+    /** C7, /legal MUST 4: the health hint follows who can read it. */
     healthStaff: (club: string) => `A health answer. Only the staff at ${club} who run sign-ups can read it.`,
+    /** Session 5 (C20): a question the club marked "An instructor may see this answer" (/legal S1 MUST 4's words). */
+    healthInstructor: (club: string) => `A health answer. ${possessive(club)} staff, and your child’s instructor on the days of the camp, can read it.`,
+    // /legal S5 M1: a question that isn't a health one, marked for the instructor, tells the family too.
+    instructorNote: (club: string) => `${possessive(club)} staff, and your child’s instructor on the days of the camp, can read this answer.`,
     photoFoot: (club: string) => `Optional. Your choice doesn’t affect the sign-up. You can change it any time by writing to ${club}.`,
     nothingToPay: (club: string) => `Nothing to pay yet. ${club} accepts each child, then your sign-up page shows what to pay.`,
     keptFor: (club: string) => `${club} removes this sign-up 90 days after the camp.`, // (not drawn) the event form's line

@@ -256,6 +256,7 @@ const HOSTS: Record<string, string> = {
 /** The shells that mount the sign-in screen (Chunk B). */
 const SCREEN_SHELLS = [
   'app/(consumer)/layout.tsx', 'app/[orgSlug]/admin/layout.tsx', 'app/[orgSlug]/check-in/layout.tsx', 'app/[orgSlug]/coaches/layout.tsx',
+  'app/[orgSlug]/instructor/layout.tsx',
   'app/[orgSlug]/league/[seasonSlug]/team/[teamId]/layout.tsx', 'app/[orgSlug]/scorekeeper/layout.tsx', 'app/coaches/layout.tsx',
 ];
 

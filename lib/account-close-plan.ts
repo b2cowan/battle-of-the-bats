@@ -128,6 +128,15 @@ export const CLASSIFIED_LINKS: Readonly<Record<LinkKey, Exclude<CloseVerdict, 'k
   'club_camp_refunds.by_user': 'keeps-account',
   'club_camp_signups.added_by_user_id': 'blank',
   'club_camp_withdraw_requests.answered_by': 'blank',
+  // Board Ready Stage 7 Session 5 (mig 671): a camp's instructors and helpers. The opening record keeps the opener's name as typed
+  // (opened_by_name), as the club's audit log keeps its actor; the account link itself blanks.
+  'club_camp_health_openings.opened_by': 'blank',
+  'club_camp_here.set_by': 'blank',
+  'club_camp_staff.added_by': 'blank',
+  'club_camp_staff.club_age_by': 'blank',
+  'club_camp_staff.invited_by': 'blank',
+  'club_camp_staff.removed_by': 'blank',
+  'club_camp_staff.user_id': 'blank',
   'club_document_types.created_by': 'blank',
   'club_event_moves.moved_by': 'blank',
   'club_event_payment_marks.by_user': 'keeps-account',

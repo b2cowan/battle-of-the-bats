@@ -14,7 +14,8 @@ import { hasShortfall, shortfallFor, type Shortfall, type TeamRole } from './clu
 import { heldFromRow, type HeldDoc, type HeldDocRow } from './club-people-documents';
 import { tournamentToday } from './timezone';
 
-export interface WarnEntry { key: string; email: string | null; userId: string | null; name: string | null; role: TeamRole }
+/** Who is about to get the role: an address, an account, or (a camp's window, which picks from People) the person's own id. */
+export interface WarnEntry { key: string; email: string | null; userId: string | null; name: string | null; role: TeamRole; personId?: string | null }
 export interface WarnResult extends Shortfall { key: string; name: string; first: string; personId: string | null }
 
 export const WARN_MAX_ENTRIES = 40;
@@ -35,7 +36,8 @@ export async function checkTeamPeople(orgId: string, entries: readonly WarnEntry
     if (h.user_id) byUser.set(h.user_id, root);
     if (h.email && !h.under_18) byEmail.set(h.email, root); // a person under 18 is never found by an address (mig 670)
   }
-  const rootFor = (e: WarnEntry) => (e.userId ? byUser.get(e.userId) : undefined) ?? (normEmail(e.email) ? byEmail.get(normEmail(e.email)!) : undefined) ?? null;
+  const rootFor = (e: WarnEntry) => (e.personId && byId.has(e.personId) ? rootOf(e.personId, byId) : undefined)
+    ?? (e.userId ? byUser.get(e.userId) : undefined) ?? (normEmail(e.email) ? byEmail.get(normEmail(e.email)!) : undefined) ?? null;
   const roots = new Set(entries.map(rootFor).filter((r): r is string => !!r));
   // Every row of the people found (a person's documents sit under any row joined into them).
   const ids = helpers.filter(h => roots.has(rootOf(h.id, byId))).map(h => h.id);

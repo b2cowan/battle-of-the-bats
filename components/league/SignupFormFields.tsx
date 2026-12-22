@@ -61,6 +61,8 @@ type FieldProps = {
   who: string;
   /** A health question's line when the sign-up has its own words for who reads the answer (a camp's, /legal S1 MUST 4). */
   healthNote?: string;
+  /** A line under a question that is NOT a health one but is shared beyond the club (a camp's instructor sees it, /legal S5 M1). */
+  shareNote?: string;
   /** The error box's name for this field ("T-shirt size for Leo"). */
   errorName: string;
   orgSlug: string;
@@ -77,7 +79,7 @@ const fieldId = (idBase: string, questionId: string) => `${idBase}-${questionId.
 export const errorAttrs = (on: unknown, name: string, target: string) =>
   (on ? { 'data-field-error': 'true', 'data-field-name': name, 'data-field-target': target } : {});
 
-export function QuestionField({ q, idBase, value, onChange, error, club, who, healthNote, errorName, orgSlug, seasonSlug, filesUrl }: FieldProps) {
+export function QuestionField({ q, idBase, value, onChange, error, club, who, healthNote, shareNote, errorName, orgSlug, seasonSlug, filesUrl }: FieldProps) {
   const id = fieldId(idBase, q.id);
   const helpId = `${id}-help`;
   const errId = `${id}-err`;
@@ -142,6 +144,7 @@ export function QuestionField({ q, idBase, value, onChange, error, club, who, he
       {control}
       {q.type === 'file' && <p className={formKit.hint}>{W.fileHint}</p>}
       {q.health && <p className={styles.healthLine}>{healthNote ?? W.healthLine(club, who)}</p>}
+      {!q.health && shareNote && <p className={styles.healthLine}>{shareNote}</p>}
       {error && <p id={errId} className={formKit.errorMsg}>{error}</p>}
     </Wrap>
   );

@@ -19,8 +19,8 @@ import { DRAFT_VERSION, currentVersion, isVersionDate } from './legal-documents.
 
 /**
  * Every door that records a tick — one per account door of the B1 census, plus the sign-in screen, the purchase window and the
- * script/dev-seed fixture. The CHECK `legal_acceptances_door_check` (migration 455) lists the same ids; the unit test reads the
- * migration and fails when the two differ.
+ * script/dev-seed fixture. The CHECK `legal_acceptances_door_check` (migration 455, widened by 671) lists the same ids; the unit
+ * test reads the newest migration that defines it and fails when the two differ.
  */
 export const ACCEPTANCE_DOORS = [
   'signup',
@@ -35,6 +35,8 @@ export const ACCEPTANCE_DOORS = [
   'sign_in_screen',
   'purchase_window',
   'fixture',
+  // Board Ready Stage 7 C12b (mig 671): a camp instructor's account made from their invite.
+  'camp_instructor_invite',
 ] as const;
 export type AcceptanceDoor = (typeof ACCEPTANCE_DOORS)[number];
 export const isAcceptanceDoor = (v: unknown): v is AcceptanceDoor =>

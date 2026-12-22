@@ -351,7 +351,8 @@ export default function ClubCampSignupForm(p: {
                     <>
                       <h3 className={formKit.label}>{W.form.questionsFor(p.clubName, name)}</h3>
                       {perChild.map(q => (
-                        <QuestionField key={q.id} q={q} idBase={`c${c.key}`} value={answers[answerKey(i + 1, q.id)]} {...fieldProps}
+                        <QuestionField key={q.id} q={q} idBase={`c${c.key}`} value={answers[answerKey(i + 1, q.id)]} {...fieldProps} healthNote={q.instructorSees ? W.form.healthInstructor(p.clubName) : W.form.healthStaff(p.clubName)}
+                  shareNote={q.instructorSees ? W.form.instructorNote(p.clubName) : undefined}
                           who={name} errorName={`${q.label} for ${name}`} error={answerErrors[answerKey(i + 1, q.id)]}
                           onChange={next => setAnswers(a => ({ ...a, [answerKey(i + 1, q.id)]: next }))} />
                       ))}
@@ -393,7 +394,8 @@ export default function ClubCampSignupForm(p: {
             <h2 className={formKit.sectionTitle}>{W.form.questionsOnce(p.clubName)}</h2>
             {once.map(q => (
               <Fragment key={q.id}>
-                <QuestionField q={q} idBase="once" value={answers[answerKey(null, q.id)]} {...fieldProps}
+                <QuestionField q={q} idBase="once" value={answers[answerKey(null, q.id)]} {...fieldProps} healthNote={q.instructorSees ? W.form.healthInstructor(p.clubName) : W.form.healthStaff(p.clubName)}
+                  shareNote={q.instructorSees ? W.form.instructorNote(p.clubName) : undefined}
                   who={W.form.healthWhoOnce} errorName={q.label} error={answerErrors[answerKey(null, q.id)]}
                   onChange={next => setAnswers(a => ({ ...a, [answerKey(null, q.id)]: next }))} />
               </Fragment>

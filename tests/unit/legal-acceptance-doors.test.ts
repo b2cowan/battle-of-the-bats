@@ -61,7 +61,7 @@ const filesMatching = (re: RegExp) => SOURCE.filter(f => re.test(sourceOf.get(f)
 /** A server door: refuses before it creates anything, records after. */
 const DOOR_ROUTES: Record<string, string> = {
   'app/api/auth/signup/route.ts': 'signup + follow — Run a tournament, the account-only sign-up, the follow nudge',
-  'app/api/auth/coach-signup/route.ts': 'coach_signup + registration + assistant_invite + league_coach_invite',
+  'app/api/auth/coach-signup/route.ts': 'coach_signup + registration + assistant_invite + league_coach_invite + camp_instructor_invite',
   'app/api/auth/team-signup/route.ts': 'team_signup — the Coaches Portal start',
 };
 /** Makes the login in a library or the browser; the named route holds the refusal and the record. */
@@ -161,6 +161,8 @@ const FORMS: Record<string, string> = {
   'app/team/TeamSignupClient.tsx': '/api/auth/team-signup',
   'app/(consumer)/auth/accept-assistant-invite/page.tsx': '/api/auth/coach-signup',
   'app/(consumer)/auth/accept-league-coach/page.tsx': '/api/auth/coach-signup',
+  // Board Ready Stage 7 Session 5: a camp instructor's invite makes an account through the coach sign-up, as the coach invites do.
+  'app/(consumer)/auth/accept-camp-instructor/AcceptCampInstructor.tsx': '/api/auth/coach-signup',
   'app/(consumer)/auth/accept-invite/AcceptInviteForm.tsx': '/api/auth/accept-invite',
   'app/(consumer)/family/claim/[token]/ClaimClient.tsx': '/api/family/claim/',
 };
@@ -187,7 +189,7 @@ describe('the forms (B1): the box and the server refusal land together', () => {
   it('a form whose 409 means "this email has an account" reads the Terms refusal FIRST', () => {
     for (const form of ['app/(consumer)/start/StartDoorForm.tsx', 'app/(consumer)/auth/signup/AccountOnlySignup.tsx',
       'app/coaches/join/page.tsx', 'app/team/TeamSignupClient.tsx', 'app/(consumer)/auth/accept-assistant-invite/page.tsx',
-      'app/(consumer)/auth/accept-league-coach/page.tsx']) {
+      'app/(consumer)/auth/accept-league-coach/page.tsx', 'app/(consumer)/auth/accept-camp-instructor/AcceptCampInstructor.tsx']) {
       const src = sourceOf.get(form)!;
       const terms = src.indexOf('terms.refusal(');
       const exists = src.search(/status === 409/);
@@ -220,6 +222,8 @@ const MOUNTS = [
   'app/[orgSlug]/admin/layout.tsx',
   'app/[orgSlug]/check-in/layout.tsx',
   'app/[orgSlug]/coaches/layout.tsx',
+  // Board Ready Stage 7 Session 5: a camp instructor's phone, a signed-in staff tool with no club membership.
+  'app/[orgSlug]/instructor/layout.tsx',
   'app/[orgSlug]/league/[seasonSlug]/team/[teamId]/layout.tsx',
   'app/[orgSlug]/scorekeeper/layout.tsx',
   'app/coaches/layout.tsx',

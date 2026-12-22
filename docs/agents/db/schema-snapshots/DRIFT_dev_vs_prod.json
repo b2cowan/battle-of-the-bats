@@ -1,15 +1,23 @@
 {
   "generated": "2026-12-22",
-  "total": 329,
+  "total": 431,
   "counts": {
-    "tables": 10,
-    "columns": 150,
-    "indexes": 46,
-    "constraints": 56,
-    "rls": 67,
+    "tables": 14,
+    "columns": 191,
+    "indexes": 69,
+    "constraints": 80,
+    "rls": 77,
     "policies": 0
   },
   "items": [
+    {
+      "key": "check:changed:club_helper_roles.club_helper_roles_source_check",
+      "sig": "(source = ANY (ARRAY['member'::text, 'rep_seat'::text, 'rep_invite'::text, 'league_coach'::text, 'club'::text, 'camp'::text])) :: (source = ANY (ARRAY['member'::text, 'rep_seat'::text, 'rep_invite'::text, 'league_coach'::text, 'club'::text]))"
+    },
+    {
+      "key": "check:changed:legal_acceptances.legal_acceptances_door_check",
+      "sig": "(door = ANY (ARRAY['signup'::text, 'follow'::text, 'coach_signup'::text, 'registration'::text, 'team_signup'::text, 'assistant_invite'::text, 'league_coach_invite'::text, 'staff_invite'::text, 'family_accept'::text, 'sign_in_screen'::text, 'purchase_window'::text, 'fixture'::text, 'camp_instructor_invite'::text])) :: (door = ANY (ARRAY['signup'::text, 'follow'::text, 'coach_signup'::text, 'registration'::text, 'team_signup'::text, 'assistant_invite'::text, 'league_coach_invite'::text, 'staff_invite'::text, 'family_accept'::text, 'sign_in_screen'::text, 'purchase_window'::text, 'fixture'::text]))"
+    },
     {
       "key": "check:changed:online_payments.online_payments_flow_chk",
       "sig": "(flow = ANY (ARRAY['tournament_team'::text, 'league_signup'::text, 'sponsorship'::text, 'event'::text, 'camp'::text])) :: (flow = ANY (ARRAY['tournament_team'::text, 'league_signup'::text, 'sponsorship'::text, 'event'::text]))"
@@ -20,6 +28,18 @@
     },
     {
       "key": "check:only-dev:club_camp_child_sessions.club_camp_child_sessions_deposit_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_health_openings.club_camp_health_openings_instructor",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_health_openings.club_camp_health_openings_opened_as_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_health_openings.club_camp_health_openings_opened_by_name_check",
       "sig": ""
     },
     {
@@ -239,6 +259,26 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:club_camp_staff.club_camp_staff_accepted",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_staff.club_camp_staff_email_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_staff.club_camp_staff_helper_is_a_name",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_staff.club_camp_staff_instructor_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_camp_staff.club_camp_staff_kind_check",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:club_camp_withdraw_requests.club_camp_withdraw_requests_answer_note_check",
       "sig": ""
     },
@@ -284,6 +324,66 @@
     },
     {
       "key": "column:only-dev:club_camp_child_sessions.deposit_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_health_openings.child_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_health_openings.event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_health_openings.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_health_openings.opened_as",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_health_openings.opened_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_health_openings.opened_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_health_openings.opened_by_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_health_openings.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_health_openings.session_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_health_openings.signup_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_here.child_session_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_here.day",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_here.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_here.set_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_here.set_by",
       "sig": ""
     },
     {
@@ -811,6 +911,106 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_camp_staff_sessions.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff_sessions.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff_sessions.session_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff_sessions.staff_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.accepted_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.added_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.club_age_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.club_age_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.email",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.expires_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.helper_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.invite_failed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.invited_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.invited_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.removed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.removed_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.self_age_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.token_hash",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.updated_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_staff.user_id",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_camp_withdraw_requests.answer_note",
       "sig": ""
     },
@@ -863,6 +1063,10 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_form_questions.instructor_sees",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_helpers.parent_email",
       "sig": ""
     },
@@ -876,6 +1080,50 @@
     },
     {
       "key": "column:only-dev:org_venues.province",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_health_openings.club_camp_health_openings_child_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_health_openings.club_camp_health_openings_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_health_openings.club_camp_health_openings_opened_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_health_openings.club_camp_health_openings_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_health_openings.club_camp_health_openings_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_health_openings.club_camp_health_openings_session_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_health_openings.club_camp_health_openings_signup_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_here.club_camp_here_child_session_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_here.club_camp_here_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_here.club_camp_here_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_here.club_camp_here_set_by_fkey",
       "sig": ""
     },
     {
@@ -1083,6 +1331,58 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_camp_staff_sessions.club_camp_staff_sessions_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff_sessions.club_camp_staff_sessions_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff_sessions.club_camp_staff_sessions_session_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff_sessions.club_camp_staff_sessions_staff_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff.club_camp_staff_added_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff.club_camp_staff_club_age_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff.club_camp_staff_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff.club_camp_staff_helper_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff.club_camp_staff_invited_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff.club_camp_staff_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff.club_camp_staff_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff.club_camp_staff_removed_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_camp_staff.club_camp_staff_user_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_camp_withdraw_requests.club_camp_withdraw_requests_answered_by_fkey",
       "sig": ""
     },
@@ -1100,6 +1400,46 @@
     },
     {
       "key": "constraint:only-dev:online_payments.online_payments_club_camp_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_health_openings_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_health_openings_child_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_health_openings_event_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_health_openings_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_health_openings_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_health_openings_session_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_health_openings_signup_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_here_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_here_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_here_set_by_idx",
       "sig": ""
     },
     {
@@ -1263,6 +1603,58 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_camp_staff_added_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_club_age_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_helper_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_invited_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_live_uniq",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_removed_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_sessions_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_sessions_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_sessions_session_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_token_uniq",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_staff_user_idx",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_camp_withdraw_requests_by_idx",
       "sig": ""
     },
@@ -1284,6 +1676,14 @@
     },
     {
       "key": "index:only-dev:online_payments_one_per_camp_payment",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_health_openings",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_here",
       "sig": ""
     },
     {
@@ -1320,6 +1720,14 @@
     },
     {
       "key": "table:only-dev:club_camp_refunds",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_staff",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_camp_staff_sessions",
       "sig": ""
     },
     {

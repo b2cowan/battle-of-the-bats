@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-21 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-22 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-21
+# DB Schema Reference — 2026-12-22
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -862,6 +862,14 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club
 id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, signup_id (uuid) → club_camp_signups.id NOT NULL, first_name NOT NULL, last_name NOT NULL, birth_year NOT NULL, position (integer) NOT NULL, added_by_club (boolean), answers_cleared_at, created_at, updated_at
 - Indexes: club_camp_children_event_idx, club_camp_children_org_idx, club_camp_children_position_uniq
 
+### club_camp_health_openings
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, signup_id (uuid) → club_camp_signups.id NOT NULL, child_id (uuid) → club_camp_children.id, session_id (uuid) → club_event_sessions.id, opened_by (uuid), opened_by_name NOT NULL, opened_as NOT NULL, opened_at
+- Indexes: club_camp_health_openings_by_idx, club_camp_health_openings_child_idx, club_camp_health_openings_event_idx, club_camp_health_openings_org_idx, club_camp_health_openings_session_idx, club_camp_health_openings_signup_idx
+
+### club_camp_here
+child_session_id (uuid) → club_camp_child_sessions.id NOT NULL, day NOT NULL, org_id (uuid) → organizations.id NOT NULL, set_by (uuid), set_at
+- Indexes: club_camp_here_org_idx, club_camp_here_set_by_idx
+
 ### club_camp_money_words
 org_id (uuid) → organizations.id NOT NULL, category_id (uuid) → budget_categories.id NOT NULL, fees_item_id (uuid) → budget_items.id NOT NULL, processing_item_id (uuid) → budget_items.id NOT NULL, created_at
 - Indexes: club_camp_money_words_category_idx, club_camp_money_words_fees_idx, club_camp_money_words_processing_idx
@@ -901,6 +909,14 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → clu
 ### club_camp_signups
 id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, submission_id (uuid) → club_form_submissions.id, ref NOT NULL, contact_name NOT NULL, contact_email NOT NULL, guardian_phone, guardian_words, guardian_version, guardian_at, added_by_club (boolean), added_by_user_id (uuid), link_version (integer), created_at, updated_at
 - Indexes: club_camp_signups_added_by_idx, club_camp_signups_event_idx, club_camp_signups_org_idx, club_camp_signups_ref_uniq, club_camp_signups_submission_idx
+
+### club_camp_staff
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, helper_id (uuid) → club_helpers.id NOT NULL, kind NOT NULL, email, token_hash, invited_at, expires_at, invited_by (uuid), invite_failed_at, club_age_by (uuid), club_age_at, user_id (uuid), accepted_at, self_age_at, removed_at, removed_by (uuid), added_by (uuid), created_at, updated_at
+- Indexes: club_camp_staff_added_by_idx, club_camp_staff_club_age_by_idx, club_camp_staff_helper_idx, club_camp_staff_invited_by_idx, club_camp_staff_live_uniq, club_camp_staff_org_idx, club_camp_staff_removed_by_idx, club_camp_staff_token_uniq, club_camp_staff_user_idx
+
+### club_camp_staff_sessions
+staff_id (uuid) → club_camp_staff.id NOT NULL, session_id (uuid) → club_event_sessions.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, created_at
+- Indexes: club_camp_staff_sessions_org_idx, club_camp_staff_sessions_session_idx
 
 ### club_camp_withdraw_requests
 id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → club_camp_records.id NOT NULL, line_ids NOT NULL, state, asked_at, answered_at, answered_by (uuid), answered_by_name, answer_note, club_told_at, family_told_at
@@ -1002,7 +1018,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, form_id (uuid) → club_
 - Indexes: club_form_files_form_idx, club_form_files_org_idx, club_form_files_path_key, club_form_files_pending_idx, club_form_files_question_idx, club_form_files_subject_idx, club_form_files_submission_idx
 
 ### club_form_questions
-id (uuid), org_id (uuid) → organizations.id NOT NULL, form_id (uuid) → club_forms.id NOT NULL, question_type NOT NULL, label NOT NULL, help_text, choices (jsonb), required (boolean), asked, health (boolean), on_board (boolean), sort_order (integer), archived_at, created_by (uuid), created_at, updated_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, form_id (uuid) → club_forms.id NOT NULL, question_type NOT NULL, label NOT NULL, help_text, choices (jsonb), required (boolean), asked, health (boolean), on_board (boolean), sort_order (integer), archived_at, created_by (uuid), created_at, updated_at, instructor_sees (boolean)
 - Indexes: club_form_questions_created_by_idx, club_form_questions_form_idx, club_form_questions_org_idx
 
 ### club_form_storage_removals
@@ -1058,7 +1074,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, helper_id (uuid) → clu
 - Indexes: club_helper_roles_helper_idx, club_helper_roles_org_id_idx, club_helper_roles_role_name_idx, club_helper_roles_source_key
 
 ### club_helpers
-id (uuid), org_id (uuid) → organizations.id NOT NULL, user_id (uuid), email NOT NULL, first_name, last_name, joined_into (uuid) → club_helpers.id, joined_by (uuid), joined_at, reminders_on (boolean), created_by (uuid), added_by_name, created_at, updated_at, first_mail_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, user_id (uuid), email, first_name, last_name, joined_into (uuid) → club_helpers.id, joined_by (uuid), joined_at, reminders_on (boolean), created_by (uuid), added_by_name, created_at, updated_at, first_mail_at, under_18 (boolean), parent_email
 - Indexes: club_helpers_joined_into_idx, club_helpers_org_email_key, club_helpers_org_user_key, club_helpers_user_idx
 
 ### club_opening_email_signups
@@ -1571,7 +1587,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **390 tables** across 10 modules.
+Total: **394 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1582,4 +1598,4 @@ Total: **390 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 203 tables
+- Other: 207 tables

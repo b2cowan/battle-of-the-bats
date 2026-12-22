@@ -28,6 +28,8 @@ export type SignupQuestion = {
   required: boolean;
   asked: QuestionAsked;
   health: boolean;
+  /** "An instructor may see this answer" (Board Ready Stage 7 C20, mig 671): present (true) only on a camp question that carries it. */
+  instructorSees?: true;
 };
 
 export type SignupDocument = {

@@ -1,9 +1,10 @@
 # Board Ready · Stage 7: camps and clinics
 
-> **Written 2026-12-17** (owner: "yes, write the build prompt"); **Session 2 built on dev 2026-12-18; Session 3 built on dev 2026-12-19 (`2070443c4`; walk §703 passed 43 of 43, 2026-12-21); Session 4 built on dev 2026-12-21, committed `81d291871` after /simplify and /review (walk §708 owed); Session 5 written 2026-12-21.** Session 2 written 2026-12-17 (owner: "i agree with all
+> **Written 2026-12-17** (owner: "yes, write the build prompt"); **Session 2 built on dev 2026-12-18; Session 3 built on dev 2026-12-19 (`2070443c4`; walk §703 passed 43 of 43, 2026-12-21); Session 4 built on dev 2026-12-21, committed `81d291871` after /simplify and /review (walk §708 passed 47 of 47, 2026-12-21); Session 5 written 2026-12-21.** Session 2 written 2026-12-17 (owner: "i agree with all
 > of your recommendations, get me the build prompt"). Run it in a fresh `/clear` chat:
-> *"Read and follow `docs/projects/active/BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 5."* (after the owner has walked §708
-> (Session 4 is committed, `81d291871`), and after People stops filing a teen under their parent's email: see "Before Session 5")
+> *"Read and follow `docs/projects/active/BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 5."* (Ready: the owner walked §708 and
+> it passed 47 of 47 on 2026-12-21, and People now keeps a person under 18 as their own row, never under a parent's email: walk §713
+> passed 37 of 37 on 2026-12-21; see "Before Session 5")
 > Sessions 4 to 6 are sketched below and written after the one before lands, from what actually shipped
 > (`BOARD_READY_PROMPTS_INDEX.md`).
 > Plan of record: `BOARD_READY_PLAN.md` §5 "Stage 7 — Camps and clinics" (rulings 11 to 18, the Session 1 rulings of
@@ -414,7 +415,8 @@ The owner's yes to commit Session 4 is given (2026-12-21), on the conditions bel
 ## Session 5: the instructor and helpers (still held; its own release)
 
 **Before you start:** People must stop filing a teen under their parent's email (`/legal`, "Junior helpers"; see "Before
-Session 5" below). It is planned on its own. If it has not landed, stop and tell the owner: helpers are not built on top of it.
+Session 5" below). **It has landed on dev** (ledger §713, walk passed 37 of 37, 2026-12-21; database step 670 is on dev, not yet
+on production). Confirm it in the code, not just here; if it is somehow missing, stop and tell the owner: helpers are not built on top of it.
 
 Read first: the plan's §5 Stage 7 ruling 15 and C12a to C12d, C19, C20, C23, C24 in the Session 1 drawing's `ASKS` (each ruled
 A, full words there); `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md` (the instructor sections and the policy version
@@ -455,6 +457,44 @@ prompt; the code beats the plan.**
 
 Every new door asks `campsOpen()` first and joins the census in `tests/unit/camps-switch-guard.test.ts`.
 
+### Ruled at Session 5's start (owner 2026-12-21, every one as recommended)
+
+1. **Two halves, each with its own walk.** First half: items 1 to 5 (instructors, helpers, the invite, the phone roster, Here, the
+   health window and the club's recorded openings, the question switch, C19, the documents groups and warning) and the policy
+   draft. Second half: items 6 to 10 and S3 A3 and A5.
+2. **C23 changed: Remove ends camp access only, it does not sign the person out everywhere.** An instructor keeps their own account
+   and club; every instructor screen checks access when it opens, so Remove shuts the camp view at once on every phone.
+3. **The invite email is written in this session** on the house-league coach invite's shipped email, its words checked by `/legal`
+   and `/marketing` and shown to the owner in the walk (the S1 review's "draw it first" is met that way; no drawing).
+4. **One new database step on dev** for the session (both halves' needs), at the owner's yes.
+
+Found at the start (code): S3 A1's staff door to a family's file is already built (`openCampFile`: one-hour link, the audit line
+first, a health file only for health readers); the one gap against A1's letter is that a non-health file opens to anyone who opens
+Events, for `/legal` to confirm at hand-off. `club_camp_records.link_version` exists and nothing reads it (item 10).
+
+### The first half, built on dev 2026-12-22 (walk §717, 41 steps)
+
+Items 1 to 5 as listed: database step 671 (dev, owner yes); the camp page's "Instructors and helpers" and its window; the invite
+(`lib/email.ts` `campInstructorInviteHtml`, kind `camp_instructor_invite`) and the accept page `/auth/accept-camp-instructor`; the
+phone page `/{org}/instructor` (warm kit, no membership; `lib/club-camp-instructor-server.ts`); the question switch; the recorded
+openings (instructor and club, the club's on opening the sign-up window, one line per person per half hour); People's two camp
+document groups. Words in `lib/club-camp-staff-words.ts`. Reviews: /legal (`docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S5_REVIEW.md`,
+draft `docs/agents/legal/drafts/CAMPS_S5_INSTRUCTORS_POLICY_VERSION_DRAFT.md`: M1 and M2 built, every word change in), /marketing
+(words in), /ux at 390 (the must-fix and the should-fixes in). **A finding beyond the ask:** no camp audit line reached the
+club's Audit log (written, never on `AUDIT_LOG_ACTIONS`); Session 5's four are listed now (`CAMP_STAFF_AUDIT_ACTIONS`).
+
+**The second half carries** items 6 to 10, S3 A3 and A5, and these from the first half:
+- Sessions 3 and 4's camp audit lines onto the club's log (`camp_signup_*`, `camp_session_*`, `camp_payment_*`, `camp_withdraw_*`,
+  `camp_refund*`, written in `lib/club-camp-admin-server.ts`, `-money-server.ts`, `-refund-server.ts`): each with a sentence and a
+  "To", the same pattern and test as Session 5's (`tests/unit/camp-staff.test.ts`, last describe).
+- /legal's owner questions, as answered in §717: O-5-1 (the switch's lock, built as recommended), O-5-2 (camp files to every
+  Events opener, kept as built), O-5-3 (one policy version the day camps open, recommended: then Session 6 carries the draft).
+- Amend migration 671 and re-run it (ruling 4); the dictionary, snapshots and `MANUAL_PROD_STEPS.json` with it.
+- Left from /ux, deliberately: the accept page keeps the consumer shell's bottom bar (shared shell); the phone keeps nothing on
+  the device, so with no signal at opening it says so and offers Try again.
+
+Session 6 is written when the second half lands (C18).
+
 ### Done when
 
 - On dev an instructor signs in on a phone, sees only their sessions, ticks Here, opens a marked health answer inside its window
@@ -473,8 +513,8 @@ Every new door asks `campsOpen()` first and joins the census in `tests/unit/camp
 | Session | What | Policy |
 |---|---|---|
 | 3 | **Built on dev 2026-12-19; walk §703 passed 2026-12-21.** The family's sign-up: year of birth and its check, sessions per child, guardian phone, the camp form (guardian line, photo, files, documents), Sign-ups and Approve, "Accept sign-ups while there are spots", the waitlist and the offer, Your sign-up, withdraw before paying, move / cancel a session, the clean-up clock | Drafted |
-| 4 | **Built on dev 2026-12-21; walk §708 owed.** Money: owed on acceptance, deposit or all, card and bank debit as the camp flow, Mark received with an amount, the Camps and clinics heading, the tax lock, Ask to withdraw and refunds, credit notes, receipts per child, the receipts-only page | Drafted |
-| 5 | **Written 2026-12-21, above.** The instructor and helpers: invite and sign-in, sessions given, helpers on a session, the phone roster, Here, the guardian tap, the recorded health window, the question switch, the documents warning. **Own release** | Its own version, in force before the first instructor signs in |
+| 4 | **Built on dev 2026-12-21; walk §708 passed 47 of 47, 2026-12-21.** Money: owed on acceptance, deposit or all, card and bank debit as the camp flow, Mark received with an amount, the Camps and clinics heading, the tax lock, Ask to withdraw and refunds, credit notes, receipts per child, the receipts-only page | Drafted |
+| 5 | **Written 2026-12-21, above; first half built on dev 2026-12-22 (walk §717 owed), second half next.** The instructor and helpers: invite and sign-in, sessions given, helpers on a session, the phone roster, Here, the guardian tap, the recorded health window, the question switch, the documents warning. **Own release** | Its own version, in force before the first instructor signs in |
 | 6 | Help, the plan-facts rider, the release list for `/release`, the `/legal` close; the hold comes off and production opens 2 to 4 | One version dated the promote day |
 
 The policy sections owed are in `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md`; the money and receipt rules in

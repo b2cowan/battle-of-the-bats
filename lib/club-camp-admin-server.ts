@@ -175,6 +175,47 @@ export async function readCampRecord(orgId: string, eventId: string, signupId: s
   };
 }
 
+/** A reader's own opening within this long is not recorded twice (the window reads again after each press). */
+const OPENING_AGAIN_MS = 30 * 60 * 1000;
+
+/**
+ * The sign-up's window for the club (C12c, mig 671). For a reader who may read health answers, opening a sign-up that HAS one
+ * is recorded first, with its audit line (`club_camp_health_opened`, the person, the time, the sign-up's reference, never a child's
+ * name); if that can't be written the health answers are left out and `healthUnrecorded` says why. The same reader opening it
+ * again within half an hour is not recorded twice. The openings, the child's instructor's too, are listed for that reader.
+ */
+export async function openCampRecordForClub(input: { orgId: string; eventId: string; signupId: string; health: boolean; userId: string; name: string }): Promise<CampRecord | null> {
+  if (!campsOpen()) return null;
+  const record = await readCampRecord(input.orgId, input.eventId, input.signupId, input.health);
+  if (!record || !input.health) return record;
+  const hasHealth = record.once.some(a => a.health) || record.children.some(c => c.answers.some(a => a.health));
+  if (hasHealth) {
+    const since = new Date(Date.now() - OPENING_AGAIN_MS).toISOString();
+    const { data: recent, error: rErr } = await supabaseAdmin.from('club_camp_health_openings').select('id')
+      .eq('org_id', input.orgId).eq('signup_id', record.id).eq('opened_by', input.userId).eq('opened_as', 'club').gte('opened_at', since).limit(1);
+    if (rErr) throw rErr;
+    if (!recent?.length) {
+      const { error } = await supabaseAdmin.rpc('club_camp_health_opened', {
+        p_org: input.orgId, p_event: input.eventId, p_signup: record.id, p_child: null, p_session: null, p_user: input.userId,
+        p_name: input.name, p_as: 'club',
+      });
+      if (error) {
+        console.error('[club-camp-admin] a health opening could not be recorded; the answers stay closed:', error.message);
+        return {
+          ...record, healthUnrecorded: true,
+          once: record.once.filter(a => !a.health),
+          children: record.children.map(c => ({ ...c, answers: c.answers.filter(a => !a.health) })),
+        };
+      }
+    }
+  }
+  const { data: rows, error: oErr } = await supabaseAdmin.from('club_camp_health_openings').select('opened_by_name, opened_as, opened_at')
+    .eq('org_id', input.orgId).eq('signup_id', record.id).order('opened_at', { ascending: false }).limit(200);
+  if (oErr) throw oErr;
+  return { ...record, openings: ((rows ?? []) as { opened_by_name: string; opened_as: 'instructor' | 'club'; opened_at: string }[])
+    .map(r => ({ who: r.opened_by_name, as: r.opened_as, at: r.opened_at })) };
+}
+
 /**
  * A one-hour DOWNLOAD link to a file a family attached to this camp sign-up (house league's `openFamilyFile`, for camps), or
  * null. Only a file the sign-up's window shows opens: an attached file answering a live question of this camp's form, a health

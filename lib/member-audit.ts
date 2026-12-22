@@ -4,6 +4,7 @@ import { volunteerJobOf, type VolunteerJob } from './volunteer-jobs';
 import { HELPING_WITH } from './volunteer-words';
 import { joinWithAnd } from './utils';
 import { CLEAR_DETAILS_WORDS } from './registration-words';
+import { STAFF_WORDS } from './club-camp-staff-words';
 
 /**
  * THE BOARD'S HISTORY, AS SENTENCES (Club Tier Stage 1, specimen 11): "Invited as Admin",
@@ -83,6 +84,22 @@ export const isPeopleAuditAction = (action: string): boolean =>
   (PEOPLE_AUDIT_ACTIONS as readonly string[]).includes(action);
 
 /**
+ * A camp's instructors and helpers (Board Ready Stage 7 Session 5, C12c, C24): a health answer opened (`{ eventId, signupRef,
+ * sessionId, session, as }`, the lasting record of who read it: never a child's name or an answer), a guardian's phone shown
+ * (`{ eventId, sessionId, staffId }`), a person put on or taken off a camp (`{ eventId, staffId, kind }`). The target is the
+ * camp, never a person. The constants are the writers' own (lib/club-camp-*-server.ts and mig 671's function).
+ */
+export const CAMP_STAFF_AUDIT_ACTIONS = ['camp_health_opened', 'camp_guardian_phone_opened', 'camp_staff_added', 'camp_staff_removed'] as const;
+export const isCampStaffAuditAction = (action: string): boolean =>
+  (CAMP_STAFF_AUDIT_ACTIONS as readonly string[]).includes(action);
+/** The "To" of a camp line: the camp, and for a health opening its session and the sign-up's reference (no child). */
+export function campStaffAuditTarget(action: string, payload: Record<string, unknown> | null, campName: string | null): string {
+  const camp = campName ?? 'Deleted event';
+  if (action !== 'camp_health_opened') return camp;
+  return [camp, asText(payload?.session), asText(payload?.signupRef) ? `sign-up ${asText(payload?.signupRef)}` : null].filter(Boolean).join(', ');
+}
+
+/**
  * The club's privacy-policy link added, changed or removed (Board Ready 4.P; owner ruling 2026-11-21, "Show it on the
  * log"): it decides what families are told at sign-up. The row holds `{ change }` only, never the address; no target.
  */
@@ -148,7 +165,7 @@ export function clubTeamAuditTarget(payload: Record<string, unknown> | null): st
 
 /** Everything the owner's log lists (the route's `?scope=members`): the member changes, the pay-link and the form actions,
  *  the club's privacy link, its GST/HST registration, its levels, age groups and labels, and every club-side team change. */
-export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...CLUB_TIME_AUDIT_ACTIONS, ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS, ...PEOPLE_AUDIT_ACTIONS, TEAM_DETAILS_CLEARED_ACTION] as const;
+export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...CLUB_TIME_AUDIT_ACTIONS, ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS, ...PEOPLE_AUDIT_ACTIONS, TEAM_DETAILS_CLEARED_ACTION, ...CAMP_STAFF_AUDIT_ACTIONS] as const;
 
 const asText = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const asAge = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -399,6 +416,14 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
       return 'Emailed people about their documents';
     case PEOPLE_UNDER_18_SET_ACTION:
       return p.under18 === false ? 'Took “Under 18” off a person' : 'Marked a person as under 18';
+    case 'camp_health_opened':
+      return p.as === 'club' ? STAFF_WORDS.audit.healthOpenedClub : STAFF_WORDS.audit.healthOpened;
+    case 'camp_guardian_phone_opened':
+      return STAFF_WORDS.audit.phoneOpened;
+    case 'camp_staff_added':
+      return STAFF_WORDS.audit.staffAdded(p.kind === 'helper' ? 'helper' : 'instructor');
+    case 'camp_staff_removed':
+      return STAFF_WORDS.audit.staffRemoved(p.kind === 'helper' ? 'helper' : 'instructor');
     case HEALTH_EXPORT_ACTION:
       // Board Ready Stage 5 Part 3 Session 3B: the same log line for an event's sign-ups (`{ eventId }`).
       return p.eventId ? 'Exported an event’s sign-ups with health answers' : 'Exported registrations with health answers';

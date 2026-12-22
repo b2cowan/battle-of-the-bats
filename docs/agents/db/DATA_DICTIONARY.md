@@ -1013,7 +1013,7 @@ Publish and a club team's rep Send invitation refuse until the club has both thi
 **`box_text`** (text, NOT NULL, ≤ 1,000 characters) — **the exact sentence ticked**, both promises (`ACCEPTANCE_BOX_TEXT`, Terms §20 (1) with the link markup stripped), like the family consent record's `guardianConsentText`.
 
 <!-- dict:col:legal_acceptances.door -->
-**`door`** (text, NOT NULL, CHECK `legal_acceptances_door_check`) — where the tick happened: `signup`, `follow`, `coach_signup`, `registration`, `team_signup`, `assistant_invite`, `league_coach_invite`, `staff_invite`, `family_accept` (the account doors), `sign_in_screen`, `purchase_window`, `fixture` (scripts and dev seed routes). The list is `ACCEPTANCE_DOORS` in `lib/legal-acceptance-rules.ts`; `tests/unit/legal-acceptance.test.ts` fails when the two differ.
+**`door`** (text, NOT NULL, CHECK `legal_acceptances_door_check`) — where the tick happened: `signup`, `follow`, `coach_signup`, `registration`, `team_signup`, `assistant_invite`, `league_coach_invite`, `staff_invite`, `family_accept` (the account doors), `sign_in_screen`, `purchase_window`, `fixture` (scripts and dev seed routes), `camp_instructor_invite` (mig 671: a camp instructor's account made from their invite). The list is `ACCEPTANCE_DOORS` in `lib/legal-acceptance-rules.ts`; `tests/unit/legal-acceptance.test.ts` fails when the two differ.
 
 <!-- dict:col:legal_acceptances.accepted_at -->
 **`accepted_at`** (timestamptz, NOT NULL, default now()) — when. Index `legal_acceptances_user_idx (user_id, accepted_at DESC)` reads a person's latest.
@@ -8158,6 +8158,8 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_form_questions.created_at -->
 <!-- dict:col:club_form_questions.updated_at -->
 **`sort_order`** (int; one order across both groups) / **`archived_at`** (nullable: off the sign-up page, answers kept) / **`created_by`** (FK → `auth.users` SET NULL) / **`created_at`** / **`updated_at`** (set by the routes).
+<!-- dict:col:club_form_questions.instructor_sees -->
+**`instructor_sees`** (bool, default false; **mig 671**): "An instructor may see this answer" (Board Ready Stage 7 C12c, C20), offered on a camp or clinic form only. The child's instructor sees the answer from the day before their session to the day after: a Health one behind Health, each opening recorded first (`club_camp_health_opened`); any other one when the child's name is tapped, unrecorded.
 
 ## `club_form_documents`
 <!-- dict:table:club_form_documents -->
@@ -9267,6 +9269,86 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_camp_money_words.created_at -->
 **`org_id`** (PK; FK → `organizations` CASCADE) / **`category_id`** (FK → `budget_categories`) / **`fees_item_id`** / **`processing_item_id`** (FK → `budget_items`) / **`created_at`**.
 
+## `club_camp_staff`
+<!-- dict:table:club_camp_staff -->
+
+**Purpose:** **A person on a camp: Instructor or Helper** (Board Ready Stage 7 C12a, **mig 671**; build prompt Session 5). A People person (`helper_id`) put on a camp, with the sessions in `club_camp_staff_sessions`. An **instructor** is 18 or older (the club's tick `club_age_at`, then their own `self_age_at` on accepting), is invited by ONE email as the house-league coach is (C12b: `token_hash` made by `lib/assistant-invite-token.ts`, 7 days, the signed-in address must equal `email`) and becomes **no club member**. Signed in, they see on a phone only their sessions' ACCEPTED children, from the day before a session to the day after (`lib/club-camp-instructor-server.ts`). A **helper** is a name only: any age, no email, no invite, no sign-in, no child's information; seen by club staff on the camp's page and by that session's instructors.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` only. Written by the camp staff door (`lib/club-camp-staff-server.ts`, every export behind `campsOpen()`) and the accept route.
+
+**Gotchas:**
+1. **Remove ends camp access only** (`removed_at`; C23 as changed 2026-12-21): the person's account and any club of their own are untouched; every instructor read checks the row, so a removed instructor's phone shows nothing from the next tap.
+2. **One live line per person per camp** (`club_camp_staff_live_uniq`): to change Instructor to Helper, Remove and add again.
+3. **Deleted with the person** (FK CASCADE): "Delete this person" in People takes them off the camp (/legal S1 SHOULD).
+4. **The People role** is a `club_helper_roles` row with `source = 'camp'`, `source_key` = this id, written and ended by the camp code (never the People sync).
+
+<!-- dict:col:club_camp_staff.id -->
+<!-- dict:col:club_camp_staff.org_id -->
+<!-- dict:col:club_camp_staff.event_id -->
+<!-- dict:col:club_camp_staff.helper_id -->
+<!-- dict:col:club_camp_staff.kind -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`event_id`** (FK → `club_events` CASCADE) / **`helper_id`** (FK → `club_helpers` CASCADE) / **`kind`** (`instructor` | `helper`).
+<!-- dict:col:club_camp_staff.email -->
+<!-- dict:col:club_camp_staff.token_hash -->
+<!-- dict:col:club_camp_staff.invited_at -->
+<!-- dict:col:club_camp_staff.expires_at -->
+<!-- dict:col:club_camp_staff.invited_by -->
+<!-- dict:col:club_camp_staff.invite_failed_at -->
+**`email`** (an instructor's invited address as People held it; null for a helper) / **`token_hash`** (the live invite's hash, unique; cleared on accept) / **`invited_at`** / **`expires_at`** (7 days after the send) / **`invited_by`** (FK → `auth.users` SET NULL) / **`invite_failed_at`** (the send failed: the line reads "Invite didn't send · Send again").
+<!-- dict:col:club_camp_staff.club_age_by -->
+<!-- dict:col:club_camp_staff.club_age_at -->
+<!-- dict:col:club_camp_staff.user_id -->
+<!-- dict:col:club_camp_staff.accepted_at -->
+<!-- dict:col:club_camp_staff.self_age_at -->
+**`club_age_by`** / **`club_age_at`** ("{Name} is 18 or older." ticked by the club; required for an instructor) / **`user_id`** (the account that accepted; FK SET NULL) / **`accepted_at`** / **`self_age_at`** ("I am 18 or older." ticked by the person; required once accepted).
+<!-- dict:col:club_camp_staff.removed_at -->
+<!-- dict:col:club_camp_staff.removed_by -->
+<!-- dict:col:club_camp_staff.added_by -->
+<!-- dict:col:club_camp_staff.created_at -->
+<!-- dict:col:club_camp_staff.updated_at -->
+**`removed_at`** / **`removed_by`** (Remove: ends camp access at once) / **`added_by`** / **`created_at`** / **`updated_at`**.
+
+## `club_camp_staff_sessions`
+<!-- dict:table:club_camp_staff_sessions -->
+
+**Purpose:** The sessions given to one `club_camp_staff` line (mig 671). PK (`staff_id`, `session_id`); both CASCADE (a session removed from the camp, possible only with nobody signed up, takes its staff lines with it). Server-only, service role.
+
+<!-- dict:col:club_camp_staff_sessions.staff_id -->
+<!-- dict:col:club_camp_staff_sessions.session_id -->
+<!-- dict:col:club_camp_staff_sessions.org_id -->
+<!-- dict:col:club_camp_staff_sessions.created_at -->
+**`staff_id`** (FK → `club_camp_staff` CASCADE) / **`session_id`** (FK → `club_event_sessions` CASCADE) / **`org_id`** (FK → `organizations` CASCADE) / **`created_at`**.
+
+## `club_camp_here`
+<!-- dict:table:club_camp_here -->
+
+**Purpose:** **An instructor's Here tick** (ruling 15, mig 671): this accepted child was here on this session day. A row is a tick; taking it off deletes the row. FK → `club_camp_child_sessions` CASCADE, so the camp clean-up clears it with the sign-up (C13). Server-only, service role.
+
+<!-- dict:col:club_camp_here.child_session_id -->
+<!-- dict:col:club_camp_here.day -->
+<!-- dict:col:club_camp_here.org_id -->
+<!-- dict:col:club_camp_here.set_by -->
+<!-- dict:col:club_camp_here.set_at -->
+**`child_session_id`** (FK → `club_camp_child_sessions` CASCADE) / **`day`** (date, a session day; PK with the child's session) / **`org_id`** / **`set_by`** (the instructor's account, SET NULL) / **`set_at`**.
+
+## `club_camp_health_openings`
+<!-- dict:table:club_camp_health_openings -->
+
+**Purpose:** **Each opening of a camp child's health answers** (C12c, mig 671): by the child's instructor (one child, in their session's window) or by club staff who read health answers (the whole sign-up). Written FIRST by `club_camp_health_opened(...)` (SECURITY DEFINER, service role), which writes the club's `org_audit_log` line (`camp_health_opened`: the person, the time, the session and the sign-up's reference, never a child's name or an answer, C24) in the same statement; nothing shows if the call fails. Listed on the sign-up for the club ("Health answers opened"); deleted with the sign-up, while the audit line lasts as the log's other entries do.
+
+<!-- dict:col:club_camp_health_openings.id -->
+<!-- dict:col:club_camp_health_openings.org_id -->
+<!-- dict:col:club_camp_health_openings.event_id -->
+<!-- dict:col:club_camp_health_openings.signup_id -->
+<!-- dict:col:club_camp_health_openings.child_id -->
+<!-- dict:col:club_camp_health_openings.session_id -->
+**`id`** (uuid PK) / **`org_id`** / **`event_id`** (CASCADE) / **`signup_id`** (FK → `club_camp_signups` CASCADE) / **`child_id`** (FK → `club_camp_children` CASCADE; null when club staff opened the whole sign-up) / **`session_id`** (the instructor's session, SET NULL).
+<!-- dict:col:club_camp_health_openings.opened_by -->
+<!-- dict:col:club_camp_health_openings.opened_by_name -->
+<!-- dict:col:club_camp_health_openings.opened_as -->
+<!-- dict:col:club_camp_health_openings.opened_at -->
+**`opened_by`** (FK → `auth.users` SET NULL) / **`opened_by_name`** (the name as it stood) / **`opened_as`** (`instructor` | `club`; an instructor's row names a child and a session, CHECK) / **`opened_at`**.
+
 ## `club_helpers`
 <!-- dict:table:club_helpers -->
 
@@ -9339,7 +9421,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_helper_roles.source -->
 <!-- dict:col:club_helper_roles.source_key -->
 <!-- dict:col:club_helper_roles.seat -->
-**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`helper_id`** (FK → `club_helpers` CASCADE) / **`source`** (text: `member` | `rep_seat` | `rep_invite` | `league_coach` | `club`) / **`source_key`** (text, nullable: the seat's own id — `{member id}:{role}`, the staff membership id, the invite token id, the league coach row id) / **`seat`** (text, nullable: the seat's kind as copied, e.g. the org role or the staff kind).
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`helper_id`** (FK → `club_helpers` CASCADE) / **`source`** (text: `member` | `rep_seat` | `rep_invite` | `league_coach` | `club` | `camp` — **mig 671**: an Instructor or Helper line on a camp, `source_key` = `club_camp_staff.id`, seat `camp_instructor` | `camp_helper`, written and ended by the camp code, never the People sync) / **`source_key`** (text, nullable: the seat's own id — `{member id}:{role}`, the staff membership id, the invite token id, the league coach row id) / **`seat`** (text, nullable: the seat's kind as copied, e.g. the org role or the staff kind).
 
 <!-- dict:col:club_helper_roles.role_name_id -->
 <!-- dict:col:club_helper_roles.role_label -->

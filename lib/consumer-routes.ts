@@ -62,8 +62,9 @@ export function isWarmSkinPath(pathname: string): boolean {
 // different halves, so a section added to the wrong half is a visible bug rather than a
 // silent drift between two hand-maintained copies. Keep in sync with the app/[orgSlug]/ directory.
 
-/** Day-of ops + operator shells. These render their own chrome and never take consumer bars. */
-const ORG_OPERATOR_SECTIONS = ['admin', 'check-in', 'coaches', 'official', 'scorekeeper'] as const;
+/** Day-of ops + operator shells. These render their own chrome and never take consumer bars. 'instructor' is a camp
+ *  instructor's phone page (Board Ready Stage 7 Session 5), a staff tool in the warm kit like the scorekeeper's. */
+const ORG_OPERATOR_SECTIONS = ['admin', 'check-in', 'coaches', 'instructor', 'official', 'scorekeeper'] as const;
 
 /** Fan-facing org pages — the org's own public site. */
 const ORG_PUBLIC_SECTIONS = [

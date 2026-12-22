@@ -3485,6 +3485,141 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_camp_health_openings",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "pos": 3,
+        "column_name": "event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "pos": 4,
+        "column_name": "signup_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "pos": 5,
+        "column_name": "child_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "pos": 6,
+        "column_name": "session_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "pos": 7,
+        "column_name": "opened_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "pos": 8,
+        "column_name": "opened_by_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "pos": 9,
+        "column_name": "opened_as",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "pos": 10,
+        "column_name": "opened_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_camp_here",
+        "pos": 1,
+        "column_name": "child_session_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_here",
+        "pos": 2,
+        "column_name": "day",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_here",
+        "pos": 3,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_here",
+        "pos": 4,
+        "column_name": "set_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_here",
+        "pos": 5,
+        "column_name": "set_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_camp_money_words",
         "pos": 1,
         "column_name": "org_id",
@@ -4802,6 +4937,231 @@
         "table_name": "club_camp_signups",
         "pos": 16,
         "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 3,
+        "column_name": "event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 4,
+        "column_name": "helper_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 5,
+        "column_name": "kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 6,
+        "column_name": "email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 7,
+        "column_name": "token_hash",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 8,
+        "column_name": "invited_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 9,
+        "column_name": "expires_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 10,
+        "column_name": "invited_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 11,
+        "column_name": "invite_failed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 12,
+        "column_name": "club_age_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 13,
+        "column_name": "club_age_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 14,
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 15,
+        "column_name": "accepted_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 16,
+        "column_name": "self_age_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 17,
+        "column_name": "removed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 18,
+        "column_name": "removed_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 19,
+        "column_name": "added_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 20,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_camp_staff",
+        "pos": 21,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_camp_staff_sessions",
+        "pos": 1,
+        "column_name": "staff_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff_sessions",
+        "pos": 2,
+        "column_name": "session_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff_sessions",
+        "pos": 3,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_camp_staff_sessions",
+        "pos": 4,
+        "column_name": "created_at",
         "data_type": "timestamp with time zone",
         "udt_name": "timestamptz",
         "is_nullable": "NO",
@@ -9225,6 +9585,15 @@
         "udt_name": "timestamptz",
         "is_nullable": "NO",
         "column_default": "now()"
+      },
+      {
+        "table_name": "club_form_questions",
+        "pos": 17,
+        "column_name": "instructor_sees",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
       },
       {
         "table_name": "club_form_storage_removals",
@@ -46428,6 +46797,69 @@
         "constraint_name": "club_camp_children_signup_id_fkey"
       },
       {
+        "table_name": "club_camp_health_openings",
+        "column_name": "child_id",
+        "foreign_table": "club_camp_children",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_health_openings_child_id_fkey"
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "column_name": "event_id",
+        "foreign_table": "club_events",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_health_openings_event_id_fkey"
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "column_name": "opened_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_camp_health_openings_opened_by_fkey"
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_health_openings_org_id_fkey"
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "column_name": "session_id",
+        "foreign_table": "club_event_sessions",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_health_openings_session_id_fkey"
+      },
+      {
+        "table_name": "club_camp_health_openings",
+        "column_name": "signup_id",
+        "foreign_table": "club_camp_signups",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_health_openings_signup_id_fkey"
+      },
+      {
+        "table_name": "club_camp_here",
+        "column_name": "child_session_id",
+        "foreign_table": "club_camp_child_sessions",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_here_child_session_id_fkey"
+      },
+      {
+        "table_name": "club_camp_here",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_here_org_id_fkey"
+      },
+      {
+        "table_name": "club_camp_here",
+        "column_name": "set_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_camp_here_set_by_fkey"
+      },
+      {
         "table_name": "club_camp_money_words",
         "column_name": "category_id",
         "foreign_table": "budget_categories",
@@ -46720,6 +47152,83 @@
         "foreign_table": "club_form_submissions",
         "foreign_column": "id",
         "constraint_name": "club_camp_signups_submission_id_fkey"
+      },
+      {
+        "table_name": "club_camp_staff",
+        "column_name": "added_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_camp_staff_added_by_fkey"
+      },
+      {
+        "table_name": "club_camp_staff",
+        "column_name": "club_age_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_camp_staff_club_age_by_fkey"
+      },
+      {
+        "table_name": "club_camp_staff",
+        "column_name": "event_id",
+        "foreign_table": "club_events",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_staff_event_id_fkey"
+      },
+      {
+        "table_name": "club_camp_staff",
+        "column_name": "helper_id",
+        "foreign_table": "club_helpers",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_staff_helper_id_fkey"
+      },
+      {
+        "table_name": "club_camp_staff",
+        "column_name": "invited_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_camp_staff_invited_by_fkey"
+      },
+      {
+        "table_name": "club_camp_staff",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_staff_org_id_fkey"
+      },
+      {
+        "table_name": "club_camp_staff",
+        "column_name": "removed_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_camp_staff_removed_by_fkey"
+      },
+      {
+        "table_name": "club_camp_staff",
+        "column_name": "user_id",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_camp_staff_user_id_fkey"
+      },
+      {
+        "table_name": "club_camp_staff_sessions",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_staff_sessions_org_id_fkey"
+      },
+      {
+        "table_name": "club_camp_staff_sessions",
+        "column_name": "session_id",
+        "foreign_table": "club_event_sessions",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_staff_sessions_session_id_fkey"
+      },
+      {
+        "table_name": "club_camp_staff_sessions",
+        "column_name": "staff_id",
+        "foreign_table": "club_camp_staff",
+        "foreign_column": "id",
+        "constraint_name": "club_camp_staff_sessions_staff_id_fkey"
       },
       {
         "table_name": "club_camp_withdraw_requests",
@@ -55632,6 +56141,56 @@
         "indexdef": "CREATE UNIQUE INDEX club_camp_children_position_uniq ON public.club_camp_children USING btree (signup_id, \"position\")"
       },
       {
+        "tablename": "club_camp_health_openings",
+        "indexname": "club_camp_health_openings_by_idx",
+        "indexdef": "CREATE INDEX club_camp_health_openings_by_idx ON public.club_camp_health_openings USING btree (opened_by) WHERE (opened_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_camp_health_openings",
+        "indexname": "club_camp_health_openings_child_idx",
+        "indexdef": "CREATE INDEX club_camp_health_openings_child_idx ON public.club_camp_health_openings USING btree (child_id) WHERE (child_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_camp_health_openings",
+        "indexname": "club_camp_health_openings_event_idx",
+        "indexdef": "CREATE INDEX club_camp_health_openings_event_idx ON public.club_camp_health_openings USING btree (event_id)"
+      },
+      {
+        "tablename": "club_camp_health_openings",
+        "indexname": "club_camp_health_openings_org_idx",
+        "indexdef": "CREATE INDEX club_camp_health_openings_org_idx ON public.club_camp_health_openings USING btree (org_id)"
+      },
+      {
+        "tablename": "club_camp_health_openings",
+        "indexname": "club_camp_health_openings_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_camp_health_openings_pkey ON public.club_camp_health_openings USING btree (id)"
+      },
+      {
+        "tablename": "club_camp_health_openings",
+        "indexname": "club_camp_health_openings_session_idx",
+        "indexdef": "CREATE INDEX club_camp_health_openings_session_idx ON public.club_camp_health_openings USING btree (session_id) WHERE (session_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_camp_health_openings",
+        "indexname": "club_camp_health_openings_signup_idx",
+        "indexdef": "CREATE INDEX club_camp_health_openings_signup_idx ON public.club_camp_health_openings USING btree (signup_id, opened_at)"
+      },
+      {
+        "tablename": "club_camp_here",
+        "indexname": "club_camp_here_org_idx",
+        "indexdef": "CREATE INDEX club_camp_here_org_idx ON public.club_camp_here USING btree (org_id)"
+      },
+      {
+        "tablename": "club_camp_here",
+        "indexname": "club_camp_here_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_camp_here_pkey ON public.club_camp_here USING btree (child_session_id, day)"
+      },
+      {
+        "tablename": "club_camp_here",
+        "indexname": "club_camp_here_set_by_idx",
+        "indexdef": "CREATE INDEX club_camp_here_set_by_idx ON public.club_camp_here USING btree (set_by) WHERE (set_by IS NOT NULL)"
+      },
+      {
         "tablename": "club_camp_money_words",
         "indexname": "club_camp_money_words_category_idx",
         "indexdef": "CREATE INDEX club_camp_money_words_category_idx ON public.club_camp_money_words USING btree (category_id)"
@@ -55860,6 +56419,71 @@
         "tablename": "club_camp_signups",
         "indexname": "club_camp_signups_submission_idx",
         "indexdef": "CREATE INDEX club_camp_signups_submission_idx ON public.club_camp_signups USING btree (submission_id) WHERE (submission_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_camp_staff",
+        "indexname": "club_camp_staff_added_by_idx",
+        "indexdef": "CREATE INDEX club_camp_staff_added_by_idx ON public.club_camp_staff USING btree (added_by) WHERE (added_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_camp_staff",
+        "indexname": "club_camp_staff_club_age_by_idx",
+        "indexdef": "CREATE INDEX club_camp_staff_club_age_by_idx ON public.club_camp_staff USING btree (club_age_by) WHERE (club_age_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_camp_staff",
+        "indexname": "club_camp_staff_helper_idx",
+        "indexdef": "CREATE INDEX club_camp_staff_helper_idx ON public.club_camp_staff USING btree (helper_id)"
+      },
+      {
+        "tablename": "club_camp_staff",
+        "indexname": "club_camp_staff_invited_by_idx",
+        "indexdef": "CREATE INDEX club_camp_staff_invited_by_idx ON public.club_camp_staff USING btree (invited_by) WHERE (invited_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_camp_staff",
+        "indexname": "club_camp_staff_live_uniq",
+        "indexdef": "CREATE UNIQUE INDEX club_camp_staff_live_uniq ON public.club_camp_staff USING btree (event_id, helper_id) WHERE (removed_at IS NULL)"
+      },
+      {
+        "tablename": "club_camp_staff",
+        "indexname": "club_camp_staff_org_idx",
+        "indexdef": "CREATE INDEX club_camp_staff_org_idx ON public.club_camp_staff USING btree (org_id)"
+      },
+      {
+        "tablename": "club_camp_staff",
+        "indexname": "club_camp_staff_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_camp_staff_pkey ON public.club_camp_staff USING btree (id)"
+      },
+      {
+        "tablename": "club_camp_staff",
+        "indexname": "club_camp_staff_removed_by_idx",
+        "indexdef": "CREATE INDEX club_camp_staff_removed_by_idx ON public.club_camp_staff USING btree (removed_by) WHERE (removed_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_camp_staff",
+        "indexname": "club_camp_staff_token_uniq",
+        "indexdef": "CREATE UNIQUE INDEX club_camp_staff_token_uniq ON public.club_camp_staff USING btree (token_hash) WHERE (token_hash IS NOT NULL)"
+      },
+      {
+        "tablename": "club_camp_staff",
+        "indexname": "club_camp_staff_user_idx",
+        "indexdef": "CREATE INDEX club_camp_staff_user_idx ON public.club_camp_staff USING btree (user_id) WHERE (user_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_camp_staff_sessions",
+        "indexname": "club_camp_staff_sessions_org_idx",
+        "indexdef": "CREATE INDEX club_camp_staff_sessions_org_idx ON public.club_camp_staff_sessions USING btree (org_id)"
+      },
+      {
+        "tablename": "club_camp_staff_sessions",
+        "indexname": "club_camp_staff_sessions_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_camp_staff_sessions_pkey ON public.club_camp_staff_sessions USING btree (staff_id, session_id)"
+      },
+      {
+        "tablename": "club_camp_staff_sessions",
+        "indexname": "club_camp_staff_sessions_session_idx",
+        "indexdef": "CREATE INDEX club_camp_staff_sessions_session_idx ON public.club_camp_staff_sessions USING btree (session_id)"
       },
       {
         "tablename": "club_camp_withdraw_requests",
@@ -64361,6 +64985,36 @@
         "check_clause": null
       },
       {
+        "kind": "CHECK",
+        "table_name": "club_camp_health_openings",
+        "detail": "club_camp_health_openings_instructor",
+        "check_clause": "((opened_as = 'club'::text) OR ((child_id IS NOT NULL) AND (session_id IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_camp_health_openings",
+        "detail": "club_camp_health_openings_opened_as_check",
+        "check_clause": "(opened_as = ANY (ARRAY['instructor'::text, 'club'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_camp_health_openings",
+        "detail": "club_camp_health_openings_opened_by_name_check",
+        "check_clause": "((char_length(opened_by_name) >= 1) AND (char_length(opened_by_name) <= 160))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_camp_health_openings",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_camp_here",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
         "kind": "RLS",
         "table_name": "club_camp_money_words",
         "detail": "ENABLED",
@@ -64789,6 +65443,48 @@
       {
         "kind": "RLS",
         "table_name": "club_camp_signups",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_camp_staff",
+        "detail": "club_camp_staff_accepted",
+        "check_clause": "((accepted_at IS NULL) OR (self_age_at IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_camp_staff",
+        "detail": "club_camp_staff_email_check",
+        "check_clause": "((email IS NULL) OR ((email = lower(btrim(email))) AND (email <> ''::text) AND (char_length(email) <= 254)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_camp_staff",
+        "detail": "club_camp_staff_helper_is_a_name",
+        "check_clause": "((kind = 'instructor'::text) OR ((email IS NULL) AND (token_hash IS NULL) AND (invited_at IS NULL) AND (expires_at IS NULL) AND (club_age_at IS NULL) AND (user_id IS NULL) AND (accepted_at IS NULL) AND (self_age_at IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_camp_staff",
+        "detail": "club_camp_staff_instructor_shape",
+        "check_clause": "((kind = 'helper'::text) OR ((email IS NOT NULL) AND (club_age_at IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_camp_staff",
+        "detail": "club_camp_staff_kind_check",
+        "check_clause": "(kind = ANY (ARRAY['instructor'::text, 'helper'::text]))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_camp_staff",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_camp_staff_sessions",
         "detail": "ENABLED",
         "check_clause": null
       },
@@ -66524,7 +67220,7 @@
         "kind": "CHECK",
         "table_name": "club_helper_roles",
         "detail": "club_helper_roles_source_check",
-        "check_clause": "(source = ANY (ARRAY['member'::text, 'rep_seat'::text, 'rep_invite'::text, 'league_coach'::text, 'club'::text]))"
+        "check_clause": "(source = ANY (ARRAY['member'::text, 'rep_seat'::text, 'rep_invite'::text, 'league_coach'::text, 'club'::text, 'camp'::text]))"
       },
       {
         "kind": "CHECK",
@@ -69488,7 +70184,7 @@
         "kind": "CHECK",
         "table_name": "legal_acceptances",
         "detail": "legal_acceptances_door_check",
-        "check_clause": "(door = ANY (ARRAY['signup'::text, 'follow'::text, 'coach_signup'::text, 'registration'::text, 'team_signup'::text, 'assistant_invite'::text, 'league_coach_invite'::text, 'staff_invite'::text, 'family_accept'::text, 'sign_in_screen'::text, 'purchase_window'::text, 'fixture'::text]))"
+        "check_clause": "(door = ANY (ARRAY['signup'::text, 'follow'::text, 'coach_signup'::text, 'registration'::text, 'team_signup'::text, 'assistant_invite'::text, 'league_coach_invite'::text, 'staff_invite'::text, 'family_accept'::text, 'sign_in_screen'::text, 'purchase_window'::text, 'fixture'::text, 'camp_instructor_invite'::text]))"
       },
       {
         "kind": "CHECK",

@@ -23,6 +23,8 @@ const ORG = 'app/[orgSlug]';
 /** Not club pages: the tournament subtree (a dynamic segment), and the signed-in tools. */
 const NOT_CLUB = [`${ORG}/[tournamentSlug]/`, `${ORG}/admin/`, `${ORG}/coaches/`, `${ORG}/check-in/`, `${ORG}/official/`,
   `${ORG}/scorekeeper/`,
+  // Board Ready Stage 7 Session 5: a camp instructor's phone page — signed in, held with camps, never public.
+  `${ORG}/instructor/`,
   // Club Tier 9c: a house-league coach's team page — signed in, answered by the coach column of the gate, never public.
   `${ORG}/league/[seasonSlug]/team/`];
 

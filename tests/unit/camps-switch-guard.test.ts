@@ -92,6 +92,12 @@ describe('every camp door asks the one question (source holds)', () => {
       'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/receipt/route.ts',
       'lib/club-camp-money-club-server.ts',
       'lib/club-camp-money-server.ts',
+      // Session 5: the instructor and helpers. The club's staff doors, the instructor's own doors, their phone page and the invite's page.
+      'app/[orgSlug]/instructor/layout.tsx',
+      'app/[orgSlug]/instructor/page.tsx',
+      'app/(consumer)/auth/accept-camp-instructor/page.tsx',
+      'lib/club-camp-instructor-server.ts',
+      'lib/club-camp-staff-server.ts',
       'lib/club-camp-receipt-server.ts',
       'lib/club-camp-refund-server.ts',
       'lib/club-event-shut-server.ts',
@@ -157,6 +163,18 @@ describe('every camp door asks the one question (source holds)', () => {
       assert.doesNotMatch(first(landed), /campsOpen\(\)/, `${landed} never asks the hold`);
     }
     assert.doesNotMatch(code('lib/online-payment-landing.ts'), /campsOpen/);
+  });
+  it('Session 5: every instructor and helper door asks it first, and the routes reach only held doors', () => {
+    const src = code('lib/club-camp-staff-server.ts') + '\n' + code('lib/club-camp-instructor-server.ts');
+    const doors = [...src.matchAll(/export async function (\w+)\([^]*?\{\n([^]*?)\n\}/g)];
+    assert.ok(doors.length >= 11, `the doors are found (${doors.length})`);
+    for (const [, name, body] of doors) assert.match(body.split('\n').slice(0, 3).join('\n'), /campsOpen\(\)/, `${name} asks the hold first`);
+    for (const f of [...walk('app/api/admin/events').filter(f => /camp-staff/.test(f)), ...walk('app/api/instructor'), ...walk('app/api/auth/accept-camp-instructor')]) {
+      assert.doesNotMatch(code(f), /supabaseAdmin|club_camp_/, `${f} reads through the held doors only`);
+    }
+    // The phone page and the invite's page answer nothing while held.
+    assert.match(code('app/[orgSlug]/instructor/page.tsx'), /if \(!campsOpen\(\)\) notFound\(\);/);
+    assert.match(code('app/(consumer)/auth/accept-camp-instructor/page.tsx'), /if \(!campsOpen\(\)\) notFound\(\);/);
   });
   it('the help is held with it', () => {
     assert.match(read('lib/help-content/held.ts'), /\.\.\.\(campsOpen\(\) \? \[\] : \['club-events-camps'\]\)/);

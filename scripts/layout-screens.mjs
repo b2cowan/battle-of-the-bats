@@ -1983,6 +1983,12 @@ export const SCREENS = [
     // The camp's own page answers 200 either way, so Sign-ups (a real 404 while camps are held) is asked for both.
     servedAt: (c) => `/${c.clubSlug}/admin/events/sign-ups`,
     onlyWhereServed: 'Camps are held on every production build (lib/camps-open.ts); there a camp has no Sign-ups by design' },
+  // Board Ready Stage 7 Session 5: the camp page's Instructors and helpers part with its Add window open over it (nothing saved).
+  { id: 'admin-event-camp-staff-add',  area: 'families', session: 'repClubOwner', ready: 'text=Spots taken', route: 'app/[orgSlug]/admin/events/[eventId]',
+    path: (c) => `/${c.clubSlug}/admin/events/${c.clubCampId ?? 'none-yet'}`,
+    interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Add an instructor or helper', exact: true }).first()), scope: '[data-kit-dialog]',
+    servedAt: (c) => `/${c.clubSlug}/admin/events/sign-ups`,
+    onlyWhereServed: 'Camps are held on every production build (lib/camps-open.ts); there a camp has no instructors by design' },
   { id: 'admin-event-whos-coming',     area: 'families', session: 'repClubOwner', ready: 'text=Who’s coming', route: 'app/[orgSlug]/admin/events/[eventId]',
     path: (c) => `/${c.clubSlug}/admin/events/${c.clubEventId ?? 'none-yet'}` },
   { id: 'club-event',                  session: 'anon', needsAdminContext: true, ready: 'a[href*="/sign-up"]', widths: ['320'], route: 'app/[orgSlug]/events/[eventSlug]/page',

@@ -50,6 +50,9 @@ export const PEOPLE_WORDS = {
       'group:board': { label: 'The board', hint: 'Owner, admins, league admin, registrar, treasurer' },
       'seat:staff': { label: 'Staff', hint: 'Members with the Staff seat, such as a VP limited to rep teams' },
       'seat:official': { label: 'Volunteer', hint: '' },
+      // Board Ready Stage 7 C12d: a camp's two groups, set apart from each other.
+      'group:camp_instructors': { label: 'Camp instructors', hint: 'Instructors on a camp or clinic' },
+      'group:camp_helpers': { label: 'Camp helpers', hint: 'Helpers on a camp or clinic, any age' },
     } as Record<string, { label: string; hint: string }>,
     submit: 'Add the type',
     // The foot says what the type does before it is added.

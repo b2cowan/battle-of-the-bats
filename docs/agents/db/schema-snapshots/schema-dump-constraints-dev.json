@@ -1300,6 +1300,126 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_camp_health_openings",
+    "constraint_name": "club_camp_health_openings_child_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "child_id",
+    "foreign_table": "club_camp_children",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_health_openings",
+    "constraint_name": "club_camp_health_openings_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "event_id",
+    "foreign_table": "club_events",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_health_openings",
+    "constraint_name": "club_camp_health_openings_opened_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "opened_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_health_openings",
+    "constraint_name": "club_camp_health_openings_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_health_openings",
+    "constraint_name": "club_camp_health_openings_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_health_openings",
+    "constraint_name": "club_camp_health_openings_session_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "session_id",
+    "foreign_table": "club_event_sessions",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_health_openings",
+    "constraint_name": "club_camp_health_openings_signup_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "signup_id",
+    "foreign_table": "club_camp_signups",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_here",
+    "constraint_name": "club_camp_here_child_session_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "child_session_id",
+    "foreign_table": "club_camp_child_sessions",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_here",
+    "constraint_name": "club_camp_here_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_here",
+    "constraint_name": "club_camp_here_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "child_session_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_here",
+    "constraint_name": "club_camp_here_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "day",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_here",
+    "constraint_name": "club_camp_here_set_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "set_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "club_camp_money_words",
     "constraint_name": "club_camp_money_words_category_id_fkey",
     "constraint_type": "FOREIGN KEY",
@@ -1917,6 +2037,146 @@
     "foreign_table": "club_form_submissions",
     "foreign_column": "id",
     "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_staff",
+    "constraint_name": "club_camp_staff_added_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "added_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_staff",
+    "constraint_name": "club_camp_staff_club_age_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "club_age_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_staff",
+    "constraint_name": "club_camp_staff_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "event_id",
+    "foreign_table": "club_events",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_staff",
+    "constraint_name": "club_camp_staff_helper_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "helper_id",
+    "foreign_table": "club_helpers",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_staff",
+    "constraint_name": "club_camp_staff_invited_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "invited_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_staff",
+    "constraint_name": "club_camp_staff_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_staff",
+    "constraint_name": "club_camp_staff_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_staff",
+    "constraint_name": "club_camp_staff_removed_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "removed_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_staff",
+    "constraint_name": "club_camp_staff_user_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "user_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_staff_sessions",
+    "constraint_name": "club_camp_staff_sessions_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_staff_sessions",
+    "constraint_name": "club_camp_staff_sessions_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "staff_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_staff_sessions",
+    "constraint_name": "club_camp_staff_sessions_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "session_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_camp_staff_sessions",
+    "constraint_name": "club_camp_staff_sessions_session_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "session_id",
+    "foreign_table": "club_event_sessions",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_camp_staff_sessions",
+    "constraint_name": "club_camp_staff_sessions_staff_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "staff_id",
+    "foreign_table": "club_camp_staff",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
     "update_rule": "NO ACTION"
   },
   {
