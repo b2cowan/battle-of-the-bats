@@ -169,6 +169,25 @@ week of January.
 - **Your decisions:** A12 (documentation), A13 (short folder names) and A15 (the screen's image copy) recommended
   yes; A14 (package layout) recommended no for now; A16 (untangling) not now; A17 a measuring session later.
 
+### Done the same night — your three yeses: 14 MB more off
+
+**In one line:** the documentation, the short folder names and the studio's image copy are all off, proven on
+staging. Room is **58.5 MB**, up from 40.7 this morning, and the 10 MB reserve moves from late January to about
+**16 February**.
+
+- **What you see:** nothing, except one platform-admin screen. On the live site the Pitch deck studio can no longer
+  check whether each slide's picture file is there, and says so instead. Every image on the site still loads.
+- **What came off:** the documentation 3.4 MB, the studio's image copy 2.4 MB, the short folder names 8.5 MB (a little
+  more than the 8 MB measured, because the screens' component lists carry the same names). With the Help guides
+  earlier, Stage 8 took **17.8 MB**.
+- **One surprise, handled:** after the folder-name change, the build's own size line read 0.09 MB higher than what
+  the host actually stored. The cause was a small allowance for files the host adds itself, which also got shorter. I
+  re-measured it rather than undo a working 8.5 MB cut; the next build matched to the byte.
+- **Still yours to decide, none urgent:** the different package layout (recommended no), untangling the events and
+  money code (not now), and measuring how screens are split into browser files (later).
+- **The hosting trial still starts in the first week of January.** This buys it about three weeks more room, not a
+  way around the limit.
+
 ### The per-page file lists, in plain words
 
 - **What they are.** When the app is built, the framework writes a small text file for every screen and every server
