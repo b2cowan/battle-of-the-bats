@@ -39,7 +39,7 @@ export default function ClubEventSheet({ event, onClose, onOpenList }: {
     <button type="button" className="btn btn-lime" onClick={onOpenList}>{list.answer === 'sent' && list.open ? S.changeList : S.ourList}</button>
   ) : undefined;
   return (
-    <QuestionShell kind="question" open onClose={onClose} ariaLabel={event.name}
+    <QuestionShell open onClose={onClose} ariaLabel={event.name}
       eyebrow={W.type}
       title={event.cancelled ? <span className={own.struck}>{event.name}</span> : event.name}
       subtitle={event.cancelled ? <span className={styles.eventChipCancelled}>{W.cancelled}</span> : undefined}
