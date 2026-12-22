@@ -3269,7 +3269,7 @@ export function buildEventReceiptDoc(jsPDFClass: any, autoTable: any, opts: Even
   const body: string[][] = [];
   for (const r of L.rows) { body.push([r.sub ? `${r.label}\n${r.sub}` : r.label, r.price, r.amount]); kinds.push(r.kind); }
   body.push([L.total.label, '', L.total.amount]); kinds.push('total');
-  for (const t of L.taxRows) { body.push([t.label, '', t.amount]); kinds.push('tax'); }
+  for (const t of L.taxRows) { body.push([t.label, '', t.amount]); kinds.push(t.strong ? 'total' : 'tax'); }
   autoTable(doc, {
     theme: 'plain',
     styles: { font: 'helvetica', fontSize: 9, cellPadding: { top: 2, right: 4, bottom: 2, left: 4 }, overflow: 'linebreak', textColor: [20, 20, 35] },

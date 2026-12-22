@@ -76,7 +76,7 @@ export type ReceiptLayout = {
   rows: ReceiptRow[];
   total: { label: string; amount: string };
   /** The tax rows under the total; none on an exempt or unregistered sign-up. */
-  taxRows: { label: string; amount: string }[];
+  taxRows: { label: string; amount: string; /** Drawn like the total: bold on its tint (a camp receipt's "Total paid"). */ strong?: boolean }[];
   reversed: string | null;
   /** A team bill's version 2 or later: what it replaces and what changed (part 3). Absent elsewhere. */
   lead?: string | null;

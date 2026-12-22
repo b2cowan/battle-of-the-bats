@@ -170,12 +170,12 @@ describe('a receipt is one child\'s (C15), money received and never prices', () 
   it('names the child, the camp and each payment on its day; the card fee is apart', () => {
     const r = buildCampReceipt(v(), null);
     assert.equal(r.title, 'Receipt for camp fees');
-    assert.deepEqual(r.keys.map(k => k.value), ['Jordan Chen', 'Maya Chen', 'Summer skills camp, day camp']);
+    assert.deepEqual(r.keys.map(k => k.value).slice(0, 3), ['Jordan Chen', 'Maya Chen', 'Summer skills camp, day camp']);
     assert.equal(r.total.amount, '$100.00');
     assert.ok(r.taxRows.some(x => x.label.startsWith('Card fee, paid by Jordan Chen') && x.amount === '$5.00'));
   });
   it('a day camp, an overnight camp and a clinic are said apart (a parent needs which)', () => {
-    const line = (o: Partial<CampReceiptBody>) => buildCampReceipt(v(o), null).keys.at(-1)!.value;
+    const line = (o: Partial<CampReceiptBody>) => buildCampReceipt(v(o), null).keys.find(k => k.label === 'Camp')!.value;
     assert.equal(line({ overnight: true }), 'Summer skills camp, overnight camp');
     assert.equal(line({ kind: 'clinic', camp: 'Pitching clinic' }), 'Pitching clinic');
   });
@@ -186,15 +186,60 @@ describe('a receipt is one child\'s (C15), money received and never prices', () 
     assert.match(said, /This replaces version 1/);
   });
   it('a refund shows as money back; nothing left says so; the name cleared six years on leaves the receipt readable', () => {
-    const r = buildCampReceipt(v({ refunds: [{ day: '2027-05-09', method: 'card', cents: 10000 }], total: 0, child: null, payer: null }, 2), null);
+    const r = buildCampReceipt(v({ refunds: [{ day: '2027-05-09', method: 'card', cents: 10000 }], total: 0, fee: 0, child: null, payer: null }, 2), null);
     assert.ok(r.taxRows.some(x => x.amount === '−$100.00'));
     assert.equal(r.reversed, 'Nothing is held on this receipt now.');
     assert.deepEqual(r.keys.map(k => k.label), ['Camp']);
   });
   it('a family-paid card fee states the tax inside it on a taxable camp (/accounting S4 finding 1)', () => {
     const hst = { name: 'HST', bp: 1300, number: '123456789 RT0001', cents: 1150 };
-    assert.ok(buildCampReceipt(v({ tax: hst, feeTax: 58 }), null).taxRows.some(x => x.label === 'Card fee, paid by Jordan Chen, includes $0.58 HST' && x.amount === '$5.00'));
-    assert.ok(buildCampReceipt(v({ feeTax: 0 }), null).taxRows.some(x => x.label === 'Card fee, paid by Jordan Chen, not part of the camp fees'));
+    assert.ok(buildCampReceipt(v({ tax: hst, feeTax: 58 }), null).taxRows.some(x => x.label === 'Card fee, paid by Jordan Chen, added on top of the camp fees, includes $0.58 HST' && x.amount === '$5.00'));
+    assert.ok(buildCampReceipt(v({ feeTax: 0 }), null).taxRows.some(x => x.label === 'Card fee, paid by Jordan Chen, added on top of the camp fees'));
+  });
+  describe('the receipt says what was inside the camp fees, what was added on top, and the one total paid', () => {
+    const hst = { name: 'HST', bp: 1300, number: '123456789 RT0001', cents: 1150 };
+    it('camp fees with HST inside, a card fee on top: the total paid is both, and the HST in it is added up', () => {
+      const r = buildCampReceipt(v({ tax: hst, fee: 388, feeTax: 45 }), null);
+      assert.deepEqual(r.taxRows.map(x => [x.label, x.amount, !!x.strong]), [
+        ['Camp fees include HST (13%)', '$11.50', false],
+        ['Card fee, paid by Jordan Chen, added on top of the camp fees, includes $0.45 HST', '$3.88', false],
+        ['Total paid', '$103.88', true],
+        ['HST in the total paid: $11.50 in the camp fees and $0.45 in the card fee', '$11.95', false],
+      ]);
+    });
+    it('one payment is said once, up with who paid, so the $100 is not listed a third time', () => {
+      const r = buildCampReceipt(v({ tax: hst, fee: 388, feeTax: 45 }), null);
+      assert.deepEqual(r.keys.at(-1), { label: 'Paid on', value: 'Sat, May 1, card' });
+      assert.ok(!r.taxRows.some(x => x.amount === '$100.00'));
+    });
+    it('several payments are each listed, camp fees only, after the total', () => {
+      const r = buildCampReceipt(v({ fee: 500, payments: [{ day: '2027-05-01', method: 'card', cents: 4000 }, { day: '2027-06-01', method: 'card', cents: 6000 }] }), null);
+      assert.ok(!r.keys.some(k => k.label === 'Paid on'));
+      const labels = r.taxRows.map(x => x.label);
+      assert.ok(labels.indexOf('Total paid') < labels.findIndex(l => l.startsWith('Camp fees paid')));
+      assert.equal(r.taxRows.filter(x => x.label.startsWith('Camp fees paid')).length, 2);
+    });
+    it('no card fee means no second total: the camp fees already are what was paid', () => {
+      const r = buildCampReceipt(v({ fee: 0 }), null);
+      assert.ok(!r.taxRows.some(x => x.strong));
+    });
+    it('all the camp fees back but the family\'s card fee kept: it never says nothing is held, and the refund comes before "less refunds"', () => {
+      const r = buildCampReceipt(v({ fee: 500, total: 0, refunds: [{ day: '2027-05-09', method: 'card', cents: 10000 }] }, 2), null);
+      assert.equal(r.reversed, null);
+      const labels = r.taxRows.map(x => x.label);
+      assert.ok(labels.findIndex(l => l.startsWith('Refunded')) < labels.indexOf('Total paid, less refunds'));
+      assert.equal(r.taxRows.find(x => x.strong)?.amount, '$5.00');
+    });
+    it('a refund reads "less refunds"; a fully reversed receipt has no total paid', () => {
+      assert.ok(buildCampReceipt(v({ fee: 500, total: 5000, refunds: [{ day: '2027-05-09', method: 'card', cents: 5000 }] }), null).taxRows.some(x => x.label === 'Total paid, less refunds' && x.amount === '$55.00'));
+      assert.ok(!buildCampReceipt(v({ fee: 0, total: 0, refunds: [{ day: '2027-05-09', method: 'card', cents: 10000 }] }, 2), null).taxRows.some(x => x.strong));
+    });
+    it('a child\'s HST share that is a cent off the straight rate says why; one that is not says nothing', () => {
+      const off = buildCampReceipt(v({ tax: { ...hst, cents: 1151 }, fee: 388, feeTax: 45 }), null).foot.join(' ');
+      assert.match(off, /worked out once on each whole payment/);
+      assert.match(off, /combined amount/);
+      assert.doesNotMatch(buildCampReceipt(v({ tax: hst }), null).foot.join(' '), /worked out once/);
+    });
   });
   it('the file is named by the reference, never the child', () => {
     assert.equal(campReceiptFilename('CP-4F2A', 1), 'camp-receipt-CP-4F2A.pdf');

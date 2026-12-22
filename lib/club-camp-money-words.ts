@@ -10,6 +10,7 @@
  * No `server-only` import: the family's page and the club's windows render these.
  */
 import { money, ratePct } from './club-event-price';
+import { taxInside } from './club-event-price'; // a guard pins the line above to money() and ratePct() only
 import { formatRecordDay, formatShortWeekdayDate } from './timezone';
 import { joinWithAnd, possessive } from './utils';
 import { askLine, backTo, questionsLine, railPlace, type Rail } from './club-event-refund-words';
@@ -415,6 +416,10 @@ const R = {
   title: 'Receipt for camp fees',
   filename: (ref: string, version: number) => `camp-receipt-${ref}${version > 1 ? `-v${version}` : ''}.pdf`,
   toDate: 'Camp fees received to date',
+  paid: 'Total paid',
+  paidLessRefunds: 'Total paid, less refunds',
+  taxShare: (name: string) => `${name} is worked out once on each whole payment and shared across the children and sessions it covered, so one child's share can differ by a cent from the rate applied to the camp fees alone.`,
+  sharedCharge: 'If other children or sessions were paid in the same payment, your card or bank statement shows the combined amount.',
   head: ['Session', '', 'Received'] as [string, string, string], // (not drawn) the shipped table's head row
   reversedNothing: 'Nothing is held on this receipt now.', // (not drawn) every payment went back
 };
@@ -444,11 +449,24 @@ export function campNoteLines(n: CampNote): string[] {
 export function buildCampReceipt(v: CampReceiptVersion, before: Pick<CampReceiptVersion, 'version' | 'issuedOn' | 'totalCents'> | null, notes: readonly CampNote[] = []): ReceiptLayout {
   const b = v.body;
   const who = b.payer ? `, ${b.payer}` : '';
-  const under: { label: string; amount: string }[] = [
-    ...b.payments.map(p => ({ label: `${day(p.day)}, ${HOW[p.method]}${who}`, amount: money(p.cents) })),
+  const feeTax = b.tax ? (b.feeTax ?? 0) : 0;
+  // One payment and nothing back is said once, up with who paid; more than that is listed after the totals, each on its day.
+  const single = b.payments.length === 1 && b.refunds.length === 0 ? b.payments[0] : null;
+  const paidAll = b.total + b.fee;
+  const closes = b.fee > 0 && paidAll > 0; // no card fee: the camp fees above already are the total
+  const history: ReceiptLayout['taxRows'] = [
+    ...(single ? [] : b.payments.map(p => ({ label: `Camp fees paid ${day(p.day)}, ${HOW[p.method]}${who}`, amount: money(p.cents) }))),
     ...b.refunds.map(p => ({ label: `Refunded ${day(p.day)}, ${HOW[p.method]}`, amount: `−${money(p.cents)}` })),
-    ...(b.tax ? [{ label: `Includes ${b.tax.name} (${ratePct(b.tax.bp)}%)`, amount: money(b.tax.cents) }] : []),
-    ...(b.fee > 0 ? [{ label: b.tax && (b.feeTax ?? 0) > 0 ? `Card fee, paid by ${b.payer ?? 'you'}, includes ${money(b.feeTax ?? 0)} ${b.tax.name}` : `Card fee, paid by ${b.payer ?? 'you'}, not part of the camp fees`, amount: money(b.fee) }] : []),
+  ];
+  const under: ReceiptLayout['taxRows'] = [
+    // What the camp fees hold, then what was added on top of them, then the one figure the family paid.
+    ...(b.tax ? [{ label: `Camp fees include ${b.tax.name} (${ratePct(b.tax.bp)}%)`, amount: money(b.tax.cents) }] : []),
+    ...(b.fee > 0 ? [{ label: `Card fee, paid by ${b.payer ?? 'you'}, added on top of the camp fees${feeTax > 0 && b.tax ? `, includes ${money(feeTax)} ${b.tax.name}` : ''}`, amount: money(b.fee) }] : []),
+    // Money back is listed before "less refunds" so the reader sees it first; a plain list of payments follows the total.
+    ...(b.refunds.length ? history : []),
+    ...(closes ? [{ label: b.refunds.length ? R.paidLessRefunds : R.paid, amount: money(paidAll), strong: true }] : []),
+    ...(closes && b.tax && feeTax > 0 ? [{ label: `${b.tax.name} in the total paid: ${money(b.tax.cents)} in the camp fees and ${money(feeTax)} in the card fee`, amount: money(b.tax.cents + feeTax) }] : []),
+    ...(b.refunds.length ? [] : history),
   ];
   return {
     seller: { name: b.seller, address: b.address, taxLine: b.tax?.number ? `GST/HST number ${b.tax.number}` : null },
@@ -459,17 +477,21 @@ export function buildCampReceipt(v: CampReceiptVersion, before: Pick<CampReceipt
       ...(b.payer ? [{ label: 'Paid by', value: b.payer }] : []),
       ...(b.child ? [{ label: 'Child', value: b.child }] : []),
       { label: 'Camp', value: campLine(b) },
+      ...(single ? [{ label: 'Paid on', value: `${day(single.day)}, ${HOW[single.method]}` }] : []),
     ],
     head: R.head,
     rows: b.sessions.map(s => ({ kind: 'line' as const, label: `${s.name}, ${span(s.first, s.last)}`, price: '', amount: money(s.cents) })),
     total: { label: R.toDate, amount: money(b.total) },
     taxRows: under,
-    reversed: v.version > 1 && b.total === 0 ? R.reversedNothing : null,
+    // "Nothing is held" is only true when the family's card fee went back too; a kept card fee is still money held.
+    reversed: v.version > 1 && b.total === 0 && b.fee === 0 ? R.reversedNothing : null,
     lead: before ? `This replaces version ${before.version} of ${formatRecordDay(before.issuedOn)} (${money(before.totalCents)} received to date).` : null,
     notesHeading: b.tax && notes.length ? 'Credit notes' : null,
     notes: b.tax ? notes.map(campNoteLines) : [],
     foot: [
       'All amounts are in Canadian dollars.',
+      ...(b.tax && b.tax.cents !== taxInside(b.total, b.tax.bp) ? [R.taxShare(b.tax.name)] : []),
+      ...(closes ? [R.sharedCharge] : []),
       `${b.tax ? '' : 'No GST/HST was charged on these fees. '}This is a receipt for camp fees, not a donation receipt. Whether it supports a claim on your tax return is up to you and the CRA.`,
       `Sold by ${b.seller}. FieldLogicHQ provides this receipt and is not part of the sale.`,
     ],
