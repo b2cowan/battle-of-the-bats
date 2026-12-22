@@ -23,6 +23,7 @@ import { cap, CLUB_SECTIONS, humanize, limitWords, sectionLabel, STORY_KINDS } f
 import { daysLeft, formatShortDay, freeThroughShort, type GiveBlock, type PlanBlock } from '@/lib/free-time';
 import { pluralize, possessive } from '@/lib/utils';
 import StoryTable from '../../StoryTable';
+import LinkRow from '../../LinkRow';
 import { mergeMoneyIntoStory } from '@/lib/console-money-story';
 import type { OurMoneyRecord } from '@/lib/console-money';
 import { PAYING_CLUB_PLAN_REFUSAL } from '@/lib/stripe-billing-state';
@@ -1095,7 +1096,7 @@ function PeopleTab(props: ClubRecordProps & { onMakeOwner: (m: ClubRecordProps['
               <tbody>
                 {props.members.length === 0 && <tr><td colSpan={5} className={kit.empty}>Nobody belongs to this club.</td></tr>}
                 {props.members.map(m => (
-                  <tr key={m.userId}>
+                  <LinkRow key={m.userId} href={`/platform-admin/customer-users/${m.userId}`}>
                     <td>
                       <Link href={`/platform-admin/customer-users/${m.userId}`} className={kit.nameLink}>{m.name ?? m.email}</Link>
                       {m.name && <span className={kit.sub}>{m.email}</span>}
@@ -1108,7 +1109,7 @@ function PeopleTab(props: ClubRecordProps & { onMakeOwner: (m: ClubRecordProps['
                         <button type="button" className={`${kit.door} ${kit.doorSm}`} onClick={() => props.onMakeOwner(m)}>Make owner</button>
                       )}
                     </td>
-                  </tr>
+                  </LinkRow>
                 ))}
               </tbody>
             </table>

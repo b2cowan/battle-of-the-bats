@@ -622,8 +622,6 @@
   vertical-align: middle;
 }
 
-.scheduleTable tr:hover td { background: rgba(255,255,255,0.02); }
-
 .scoreCell {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -868,7 +866,6 @@
   color: var(--text-secondary);
   border-bottom-color: var(--home-line);
 }
-:global([data-admin-kit]) .scheduleTable tr:hover td { background: var(--home-olive-soft); }
 
 
 /* ── Standings (House League 9e-1, frame s6) ─────────────────────────────────────────────────────────────────────────

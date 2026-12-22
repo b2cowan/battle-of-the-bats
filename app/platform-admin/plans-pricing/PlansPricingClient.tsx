@@ -18,6 +18,7 @@ import kit from '../console.module.css';
 import { cap } from '../chips';
 import { stripeModeWord } from '@/lib/platform-labels';
 import styles from './plans-pricing.module.css';
+import { rowDoor } from '@/lib/row-door';
 import { pluralize } from '@/lib/utils';
 import { fmtAbsoluteDate, fmtAbsoluteDateTime } from '@/lib/format-date';
 import DateInput from '@/components/shared/DateInput';
@@ -1233,17 +1234,11 @@ export default function PlansPricingClient({
         <tr
           key={planId}
           className={kit.clickableRow}
-          onClick={() => setSelectedPlanId(planId)}
-          onKeyDown={event => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              setSelectedPlanId(planId);
-            }
-          }}
-          tabIndex={0}
-          title="Open plan details"
+          onClick={rowDoor(() => setSelectedPlanId(planId))}
         >
-          <td className="table-cards-title"><span className={kit.nameLink}>{meta.label}</span></td>
+          <td className="table-cards-title">
+            <button type="button" className={`${kit.nameLink} ${kit.nameButton}`} aria-haspopup="dialog" title="Open plan details" onClick={() => setSelectedPlanId(planId)}>{meta.label}</button>
+          </td>
           <td data-label="Status">
             <span className={`${kit.chip} ${isLive ? kit.chipOk : gating ? kit.chipWarn : kit.chipQuiet}`}>
               {gating ? (isLive ? 'Live' : 'Early access') : 'Not configured'}
@@ -1257,7 +1252,6 @@ export default function PlansPricingClient({
               <Link
                 className={styles.pendingLink}
                 href="/platform-admin/change-requests"
-                onClick={event => event.stopPropagation()}
               >
                 {pending.length} pending
               </Link>
@@ -1322,9 +1316,9 @@ export default function PlansPricingClient({
           const pendingCount = group.rows.filter(row => pendingStripePriceRequestByRow.has(row.id)).length;
 
           return (
-            <tr key={group.planId} className={kit.clickableRow} onClick={() => setSelectedPriceProductId(group.planId)}>
+            <tr key={group.planId} className={kit.clickableRow} onClick={rowDoor(() => setSelectedPriceProductId(group.planId))}>
               <td className="table-cards-title">
-                <span className={kit.nameLink}>{group.label}</span>
+                <button type="button" className={`${kit.nameLink} ${kit.nameButton}`} aria-haspopup="dialog" onClick={() => setSelectedPriceProductId(group.planId)}>{group.label}</button>
                 <span className={kit.sub}>{cleanProductName(group.productName)}</span>
               </td>
               <td data-label="Scope">{group.planId === 'rep_team' || group.planId === 'org_team_addon' ? 'Add-on purchases' : impactSummary(planImpact)}</td>
@@ -1359,15 +1353,7 @@ export default function PlansPricingClient({
             <Fragment key={row.id}>
               <tr
                 className={isEditing ? undefined : kit.clickableRow}
-                onClick={() => !isEditing && startPriceEdit(row)}
-                onKeyDown={event => {
-                  if (isEditing) return;
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    startPriceEdit(row);
-                  }
-                }}
-                tabIndex={isEditing ? undefined : 0}
+                onClick={isEditing ? undefined : rowDoor(() => startPriceEdit(row))}
                 title={isEditing ? undefined : 'Click to edit'}
               >
                 <td className={kit.muted}>
@@ -1385,13 +1371,14 @@ export default function PlansPricingClient({
                         if (event.key === 'Enter') savePrice(row);
                         if (event.key === 'Escape') cancelPriceEdit(row.id);
                       }}
-                      onClick={event => event.stopPropagation()}
                     />
                   ) : (
                     <>
-                      {row.price_id
-                        ? <span className={kit.code}>{row.price_id}</span>
-                        : <span className={kit.muted}>Not set - click to edit</span>}
+                      <button type="button" className={kit.nameButton} aria-label={row.price_id ? `Edit price ID ${row.price_id}` : 'Not set - click to edit'} onClick={() => startPriceEdit(row)}>
+                        {row.price_id
+                          ? <span className={kit.code}>{row.price_id}</span>
+                          : <span className={kit.muted}>Not set - click to edit</span>}
+                      </button>
                       {pendingRequest && (
                         <span className={`${kit.sub} ${styles.pendingText}`}>
                           {optionLabel(CHANGE_REQUEST_STATUSES, pendingRequest.status)} request: {pendingProposal?.proposedPriceId ?? 'clear price ID'}

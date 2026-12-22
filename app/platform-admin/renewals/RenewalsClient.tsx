@@ -19,6 +19,7 @@ import {
   rangeFace, rangeWords,
   type ComingRow, type ComingView, type PriceCell, type RenewalsParams, type UnpaidRow, type UnpaidView,
 } from '@/lib/renewals';
+import LinkRow from '../LinkRow';
 import kit from '../console.module.css';
 import styles from './renewals.module.css';
 
@@ -190,7 +191,7 @@ function ComingUp({ data, params, go, viewSwitch, planSelect, exportMenu }: View
                     : explainId?.endsWith(':price') ? RW.explain.noPrice : null;
                   return (
                     <Fragment key={r.key}>
-                      <tr className={r.kind === 'stale_trial' ? styles.rowWarn : undefined}>
+                      <LinkRow href={r.door.href} className={r.kind === 'stale_trial' ? styles.rowWarn : undefined}>
                         <td data-label={RW.coming.col.date} className={kit.nowrap}>{consoleDate(r.date)}</td>
                         <td data-label={RW.coming.col.what}>{chip(kindId, RW.kinds[r.kind], KIND_TONE[r.kind])}</td>
                         <td className="table-cards-title">
@@ -200,7 +201,7 @@ function ComingUp({ data, params, go, viewSwitch, planSelect, exportMenu }: View
                         <td data-label={RW.coming.col.plan} className={kit.nowrap}>{r.plan}</td>
                         <td data-label={RW.coming.col.price} className={`${kit.num} ${kit.nowrap}`}><PriceCellView id={r.key} price={r.price} chip={chip} /></td>
                         <td className={`${kit.rowDoor} ${styles.doorCell}`}><Link href={r.door.href} className={kit.door}>{r.door.label}</Link></td>
-                      </tr>
+                      </LinkRow>
                       {explainText && (
                         <tr id={`explain-${explainId}`} className={styles.explainRow}><td colSpan={6}>{explainText}</td></tr>
                       )}
@@ -268,7 +269,8 @@ function Unpaid({ data, params, go, viewSwitch, planSelect, exportMenu }: ViewPr
                   const explainText = open === billId ? RW.explain.noBill : open === planId ? r.chip?.explain ?? null : null;
                   return (
                     <Fragment key={r.key}>
-                      <tr className={r.bill ? undefined : styles.rowWarn}>
+                      {/* An unpaid bill with no club behind it has no door: a plain row. */}
+                      <LinkRow href={r.door?.href} className={r.bill ? undefined : styles.rowWarn}>
                         <td data-label={RW.unpaid.col.issued} className={kit.nowrap}>{r.bill ? consoleDate(r.bill.issued) : dash}</td>
                         <td className="table-cards-title">
                           {r.door ? <Link href={r.door.href} className={kit.nameLink}>{r.name}</Link> : r.name}
@@ -289,7 +291,7 @@ function Unpaid({ data, params, go, viewSwitch, planSelect, exportMenu }: ViewPr
                           </span>
                         </td>
                         <td className={`${kit.rowDoor} ${styles.doorCell}`}>{r.door ?<Link href={r.door.href} className={kit.door}>{r.door.label}</Link> : null}</td>
-                      </tr>
+                      </LinkRow>
                       {explainText && (
                         <tr id={`explain-${open}`} className={styles.explainRow}><td colSpan={8}>{explainText}</td></tr>
                       )}

@@ -1,6 +1,7 @@
 'use client';
 import { use, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
+import { openRowLink } from '@/lib/row-door';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { TrendingUp, Plus, HelpCircle, ArrowRight, ChevronRight } from 'lucide-react';
 import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
@@ -949,7 +950,7 @@ function MetricsView({ base, types, canWrite, positionOptions }: { base: string;
   const row = (t: RepTeamMeasurableType) => {
     const meaning = t.isActive ? recordMeaning(t) : `retired · ${recordMeaning(t)}`;
     return (
-      <tr key={t.id} className={t.isActive ? undefined : styles.devRetiredRow}>
+      <tr key={t.id} className={`${styles.rowTappable}${t.isActive ? '' : ` ${styles.devRetiredRow}`}`} onClick={openRowLink}>
         <td>
           <Link href={editorHref(t.id)} className={styles.devCellLink}>{t.name}</Link>
           {t.kind === 'skill' && <span className={styles.listRowSub}>Skill</span>}

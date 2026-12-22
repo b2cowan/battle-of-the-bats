@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { MoreHorizontal, Plus } from 'lucide-react';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { rowDoor } from '@/lib/row-door';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { kitCountText } from '@/lib/admin-kit-nav';
 import { formatShortWeekdayDate, orgDayKey } from '@/lib/timezone';
@@ -331,7 +332,7 @@ export default function CampSignupsScreen() {
           </thead>
           <tbody>
             {rows.map(r => (
-              <tr key={r.id} data-selected={selected.has(r.id) || undefined}>
+              <tr key={r.id} className={repKit.rowOpens} onClick={rowDoor(() => setOpened(r))} data-selected={selected.has(r.id) || undefined}>
                 {selectable && (
                   <td className={rg.tickCol}>
                     {acts(r).primary === 'approve' && (

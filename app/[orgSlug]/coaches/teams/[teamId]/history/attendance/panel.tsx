@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback, use, Fragment } from 'react';
 import Link from 'next/link';
+import { openRowLink } from '@/lib/row-door';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { CalendarCheck, ArrowRight, ChevronRight, ChevronDown } from 'lucide-react';
 import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
@@ -499,7 +500,8 @@ export function AttendancePanel({
                       const receiptsId = `att-receipts-${r.playerId}`;
                       return (
                         <Fragment key={r.playerId}>
-                        <tr className={styles.tr}>
+                        {/* The row presses the name's link; the chevron beside the name keeps its own job, the sessions missed. */}
+                        <tr className={`${styles.tr} ${styles.rowTappable}`} onClick={openRowLink}>
                           <td className={`${styles.td} ${att.nameCell}`}>
                             <div className={att.nameRow}>
                               <Link href={`${base}/roster/${r.playerId}`} className={att.name}>

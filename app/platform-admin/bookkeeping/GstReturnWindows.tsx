@@ -16,6 +16,7 @@
 import { useMemo, useState } from 'react';
 import KitDialog from '@/components/shared/KitDialog';
 import kit from '../console.module.css';
+import { rowDoor } from '@/lib/row-door';
 import { consoleDate, consoleDay } from '@/lib/console-dates';
 import { csvCell, type ExpenseRevision } from '@/lib/bookkeeping-expenses';
 import { formatCad, TAX_TYPES } from '@/lib/bookkeeping-gst';
@@ -41,13 +42,24 @@ const STATUS: Record<string, { label: string; tone: string }> = {
 const csv = (rows: (string | number)[][]) => rows.map(row => row.map(csvCell).join(',')).join('\n');
 const groupKey = (g: Pick<TaxGroup, 'taxType' | 'rate' | 'region'>) => `${g.taxType}|${g.rate}|${g.region ?? ''}`;
 
+/** Where an invoice's club shows it: that club's Money tab, or null when no club's tab does. */
+const invoiceHref = (invoiceId: string, clubs: Clubs, needsLook?: boolean): string | null => {
+  const club = clubs?.[invoiceId];
+  return club ? `/platform-admin/orgs/${encodeURIComponent(club.orgId)}?tab=money${needsLook ? '&show=needs_look' : ''}` : null;
+};
+/** The row's shortcut to the same new tab its invoice number opens (TABLE_AND_LIST_STANDARD §3.6); nothing when no club shows the invoice. */
+const invoiceRow = (invoiceId: string, clubs: Clubs, needsLook?: boolean) => {
+  const href = invoiceHref(invoiceId, clubs, needsLook);
+  return href ? { className: kit.clickableRow, onClick: rowDoor(() => { window.open(href, '_blank', 'noopener,noreferrer'); }) } : {};
+};
+
 /** The invoice number, as a door to its club's Money tab when a club's tab shows it. */
 function InvoiceRef({ invoiceId, number, clubs, needsLook }: { invoiceId: string; number: string | null; clubs: Clubs; needsLook?: boolean }) {
   const label = number ?? invoiceId;
   const club = clubs?.[invoiceId];
-  if (club) {
-    return <a className={kit.nameLink} target="_blank" rel="noopener noreferrer"
-      href={`/platform-admin/orgs/${encodeURIComponent(club.orgId)}?tab=money${needsLook ? '&show=needs_look' : ''}`}
+  const href = invoiceHref(invoiceId, clubs, needsLook);
+  if (club && href) {
+    return <a className={kit.nameLink} target="_blank" rel="noopener noreferrer" href={href}
       title={`Opens ${possessive(club.name)} Money tab in a new tab`}>{label}</a>;
   }
   return <span>{label}{clubs && club === null && <span className={kit.sub}>On no club’s list (its Stripe customer is shared)</span>}</span>;
@@ -98,7 +110,7 @@ function SalesWindow({ worksheet, line, group, clubs, periodLabel, onClose }: {
     <p className={kit.caption}>A voided or uncollectible invoice stays in this line: the tax was owed when it was issued. Only a credit note or a write-off takes it off, on line 107.</p>
     <div className={`table-cards ${styles.frame}`}><table className={styles.table}>
       <thead><tr><th>Issued</th><th>Invoice</th><th>Buyer</th><th>Taxed in</th><th className={kit.num}>{line === 101 && !group ? 'Before tax' : 'Tax'}</th><th>Status</th></tr></thead>
-      <tbody>{shown.length ? shown.map(s => <tr key={s.invoiceId}>
+      <tbody>{shown.length ? shown.map(s => <tr key={s.invoiceId} {...invoiceRow(s.invoiceId, clubs, missing.has(s.invoiceId))}>
         <td data-label="Issued">{consoleDay(s.issuedOn)}</td>
         <td className="table-cards-title"><InvoiceRef invoiceId={s.invoiceId} number={s.invoiceNumber} clubs={clubs} needsLook={missing.has(s.invoiceId)} /></td>
         <td data-label="Buyer">{buyerOf(s, clubs)}</td>
@@ -132,7 +144,7 @@ function ReliefWindow({ worksheet, line, part, clubs, periodLabel, onClose }: {
     </dl>
     <div className={`table-cards ${styles.frame}`}><table className={styles.table}>
       <thead><tr><th>Date</th><th>Invoice</th><th>What</th><th className={kit.num}>GST/HST</th></tr></thead>
-      <tbody>{rows.length ? rows.map(r => <tr key={`${r.what}-${r.noteId ?? r.invoiceId}-${r.on}`}>
+      <tbody>{rows.length ? rows.map(r => <tr key={`${r.what}-${r.noteId ?? r.invoiceId}-${r.on}`} {...invoiceRow(r.invoiceId, clubs)}>
         <td data-label="Date">{consoleDay(r.on)}</td>
         <td className="table-cards-title"><InvoiceRef invoiceId={r.invoiceId} number={r.invoiceNumber} clubs={clubs} /></td>
         <td data-label="What">{r.what}{r.share && r.share.writtenOff !== r.share.total && <span className={kit.sub}>{formatCad(r.share.writtenOff)} of {formatCad(r.share.total)} written off</span>}</td>
@@ -235,7 +247,7 @@ function UnresolvedWindow({ worksheet, item, clubs, periodLabel, expenses, onOpe
     <div className={`table-cards ${styles.frame}`}><table className={styles.table}>
       <thead><tr><th>Date</th><th>{sale ? 'Invoice' : 'Supplier'}</th>{!sale && <th className={kit.num}>Amount</th>}<th className={kit.num}>{figureHead}</th>{!sale && <th aria-label="Open expense" />}</tr></thead>
       <tbody>{items.map((u, i) => {
-        if (sale) return <tr key={`${u.invoiceId}-${u.noteId ?? ''}-${i}`}>
+        if (sale) return <tr key={`${u.invoiceId}-${u.noteId ?? ''}-${i}`} {...invoiceRow(u.invoiceId!, clubs, item === 'sale_missing_answer')}>
           <td data-label="Date">{u.on ? consoleDay(u.on) : '—'}</td>
           <td className="table-cards-title"><InvoiceRef invoiceId={u.invoiceId!} number={u.noteNumber ? `${u.invoiceNumber ?? u.invoiceId} · note ${u.noteNumber}` : u.invoiceNumber ?? null} clubs={clubs} needsLook={item === 'sale_missing_answer'} />
             {u.why && item !== 'sale_no_rate' && <span className={kit.sub}>{u.why.replaceAll('_', ' ')}</span>}</td>

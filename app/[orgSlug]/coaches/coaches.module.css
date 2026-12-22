@@ -4584,11 +4584,11 @@ a.oneChip:hover { border-color: currentColor; }
   font-weight: 600;
   font-size: var(--type-body);
   color: var(--text-primary);
-  /* ⚠ THE NAME IS THE DOOR, AND NOW SAYS SO AT REST (hub F01, 2026-09-13). The standard's rule
-     for a row that navigates is name-as-link, never a row click — the roster followed it, but bold
-     body text with nothing under it reads as a label, on the one list where every row is a door.
-     The row itself stays inert on purpose: the Family cell holds tap-to-contact links a row click
-     would swallow. */
+  /* ⚠ THE NAME IS THE DOOR, AND NOW SAYS SO AT REST (hub F01, 2026-09-13): bold body text with
+     nothing under it reads as a label, on the one list where every row is a door. The name stays
+     the real link; since 2026-12-22 the whole row is the pointer shortcut on top of it (the standard
+     as amended 2026-09-29). The row used to stay inert so it would not swallow the Family cell's
+     tap-to-contact links — `rowDoor` (lib/row-door.ts) skips any link or button in the row. */
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -9335,6 +9335,24 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 /* A toolbar control on a Development card (the session search, the Players "Show") at the floor. */
 .devToolbarControl { min-height: var(--tap-min, 44px); }
 .devCellLink:hover { text-decoration: underline; }
+/* A row's name that opens a window rather than a page: the same look and tap box as `.devCellLink`, as a <button>.
+   It is the real control under a row that opens on a click anywhere (TABLE_AND_LIST_STANDARD §3.6) — without it the
+   row was mouse-only (the dues list, 2026-12-22). */
+/* ⚠ It composes `rowTapLink` DIRECTLY, not `.devCellLink`: a chained compose (`devCellLink` → `rowTapLink`) did not carry
+   the 44px box through, and every name stood 22px tall (check:layout, 2026-12-22). */
+.rowNameButton {
+  composes: rowTapLink;
+  background: none;
+  border: none;
+  padding-left: 0;
+  padding-right: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.rowNameButton:hover { text-decoration: underline; }
 .devDisclosureSummary { display: flex; align-items: center; min-height: var(--tap-min, 44px); cursor: pointer; }
 
 /* (The "Then go look" band rule and its label retired with the band stack — Skills & goals is

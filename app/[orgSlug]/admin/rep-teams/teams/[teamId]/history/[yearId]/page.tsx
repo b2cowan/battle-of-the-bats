@@ -266,9 +266,8 @@ export default function PastYearDetailPage({
                 {roster.map(p => {
                   const opens = childDoor && p.childId && p.status !== 'callup';
                   return (
-                  // This table is not the kit's, so the pointer is set here; a row that opens nothing does not tint (F-03).
-                  <tr key={p.id} className={opens ? styles.tr : `${styles.tr} ${styles.trStill}`}
-                    style={opens ? { cursor: 'pointer' } : undefined} onClick={opens ? openRowLink : undefined}>
+                  // A row that opens nothing takes no pointer and no tint (F-03).
+                  <tr key={p.id} className={opens ? `${styles.tr} ${styles.rowOpens}` : styles.tr} onClick={opens ? openRowLink : undefined}>
                     <td className={styles.td} style={numberCell}>
                       {p.playerNumber ?? '—'}
                     </td>

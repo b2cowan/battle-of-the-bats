@@ -9,6 +9,7 @@ import { fmtAbsoluteDate } from '@/lib/format-date';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import { consoleDate } from '@/lib/console-dates';
 import type { OverdueEnding } from '@/lib/plan-ending';
+import LinkRow from '../LinkRow';
 import kit from '../console.module.css';
 import styles from './retention.module.css';
 
@@ -79,14 +80,14 @@ function OverdueEndings({ overdue }: { overdue: OverdueEnding[] | 'failed' }) {
                 {overdue.map(row => {
                   const href = `/platform-admin/orgs/${row.orgId}`;
                   return (
-                    <tr key={row.orgId}>
+                    <LinkRow key={row.orgId} href={href}>
                       <td className="table-cards-title"><Link href={href} className={kit.nameLink}>{row.orgName}</Link></td>
                       <td data-label="Plan">{row.planLabel} · {row.movesTo ? `move to ${row.movesTo}` : 'cancel'}</td>
                       <td data-label={row.movesTo ? 'Should have moved' : 'Should have ended'} className={kit.nowrap}>{consoleDate(row.shouldHaveEnded)}</td>
                       <td data-label="Days over" className={kit.num}>{row.daysOver}</td>
                       <td data-label="Asked by">{askedBy(row)}</td>
                       <td className={kit.rowDoor}><Link href={href} className={kit.rowDoorLink} tabIndex={-1} aria-hidden>›</Link></td>
-                    </tr>
+                    </LinkRow>
                   );
                 })}
               </tbody>
@@ -254,7 +255,9 @@ export default function RetentionQueueClient({ rows, overdue, canManageBilling }
                 </thead>
                 <tbody>
                   {rows.map(row => (
-                    <tr key={row.id}>
+                    // The row opens the club's Billing tab like its name does, except while this row's extension form is open: a stray click on
+                    // the form's padding must not walk away from a half-typed reason.
+                    <LinkRow key={row.id} href={extendId === row.id ? null : `/platform-admin/orgs/${row.orgId}?tab=billing`}>
                       <td className="table-cards-title">
                         <Link href={`/platform-admin/orgs/${row.orgId}?tab=billing`} className={kit.nameLink}>
                           {row.orgName}
@@ -320,7 +323,7 @@ export default function RetentionQueueClient({ rows, overdue, canManageBilling }
                           </button>
                         )}
                       </td>
-                    </tr>
+                    </LinkRow>
                   ))}
                 </tbody>
               </table>

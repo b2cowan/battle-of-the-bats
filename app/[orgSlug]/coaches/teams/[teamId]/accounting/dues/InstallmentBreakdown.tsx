@@ -47,6 +47,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRe
 import { ChevronRight, AlertTriangle, CheckCircle2, CircleDashed } from 'lucide-react';
 import CoachScrollX from '@/components/coaches/CoachScrollX';
 import { fmt } from '@/lib/coach-money-summary';
+import { rowDoor } from '@/lib/row-door';
 import { tournamentToday, formatStoredDate } from '@/lib/timezone';
 import { isInstallmentOverdue } from '@/lib/dues-status';
 import {
@@ -533,9 +534,11 @@ const InstallmentBreakdown = forwardRef<InstallmentGridHandle, {
                 <tr
                   key={p.player.id}
                   className={`${styles.tr} ${styles.rowTappable}`}
-                  onClick={() => onOpenPlayer(p.player.id)}
+                  onClick={rowDoor(() => onOpenPlayer(p.player.id))}
                 >
-                  <td className={`${styles.td} ${styles.duesPlayerCell}`}>{playerName(p)}</td>
+                  <td className={`${styles.td} ${styles.duesPlayerCell}`}>
+                    <button type="button" className={styles.rowNameButton} aria-haspopup="dialog" onClick={() => onOpenPlayer(p.player.id)}>{playerName(p)}</button>
+                  </td>
                   {/* The date, alone — see `dueNextDate`. */}
                   <td className={`${styles.td} ${styles.tdNum} ${styles.duesDueNextCell}`}>
                     {due ? (
@@ -568,7 +571,7 @@ const InstallmentBreakdown = forwardRef<InstallmentGridHandle, {
                     );
                   })}
                   <td className={styles.td}>
-                    <ChevronRight size={14} style={{ color: 'var(--home-dim, rgba(255,255,255,0.3))' }} />
+                    <ChevronRight size={14} aria-hidden style={{ color: 'var(--home-dim, rgba(255,255,255,0.3))' }} />
                   </td>
                 </tr>
               );

@@ -7,6 +7,7 @@ import { readOnlinePaymentsHealth, type HealthRow } from '@/lib/platform-online-
 import { PA_WORDS } from '@/lib/online-payment-words';
 import { consoleDay } from '@/lib/console-dates';
 import { formatStoredDate } from '@/lib/timezone';
+import LinkRow from '../LinkRow';
 import kit from '../console.module.css';
 
 export const metadata: Metadata = { title: 'Online payments — Support console' };
@@ -54,11 +55,11 @@ export default async function OnlinePaymentsHealthPage() {
                 <thead><tr><th>{H.col.club}</th><th>{H.col.what}</th><th>{H.col.since}</th></tr></thead>
                 <tbody>
                   {rows.map(r => (
-                    <tr key={`${r.orgId}:${r.kind}`}>
+                    <LinkRow key={`${r.orgId}:${r.kind}`} href={`/platform-admin/orgs/${r.orgId}?tab=payments`}>
                       <td><Link href={`/platform-admin/orgs/${r.orgId}?tab=payments`}>{r.club || 'A club'}</Link></td>
                       <td>{what(r)}</td>
                       <td>{consoleDay(r.since)}</td>
-                    </tr>
+                    </LinkRow>
                   ))}
                 </tbody>
               </table>

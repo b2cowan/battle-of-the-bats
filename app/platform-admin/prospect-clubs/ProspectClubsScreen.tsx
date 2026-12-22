@@ -15,6 +15,7 @@ import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
 import { MAKE_WORDS, OPEN_PREVIEW_CAP, prospectCountLine, prospectCounts, type ProspectRow } from '@/lib/prospect-clubs';
 import { possessive } from '@/lib/utils';
 import kit from '../console.module.css';
+import { rowDoor } from '@/lib/row-door';
 import styles from './prospect-clubs.module.css';
 import MakeClubWindow from './MakeClubWindow';
 import RoomWindow from './RoomWindow';
@@ -130,16 +131,12 @@ function Row({ r, facts, onOpen }: { r: ProspectRow; facts: ClaimedFacts | null;
   const pill = <span className={`${kit.chip} ${r.state === 'open' ? styles.pillOpen : r.state === 'claimed' ? kit.chipOk : kit.chipQuiet}`}>{STATE_LABEL[r.state]}</span>;
   // The name opens the row's window; a claimed row's line under it goes straight into Clubs & portals (tab 2).
   const name = href
-    ? <button type="button" className={`${kit.nameLink} ${styles.nameButton}`} onClick={onOpen}>{r.name}</button>
+    ? <button type="button" className={`${kit.nameLink} ${kit.nameButton}`} onClick={onOpen}>{r.name}</button>
     : <span className={styles.plainName}>{r.name}</span>;
   const planLine = r.claimedDay ? `${r.claimedDay} · ${facts?.plan ?? 'No plan yet'}` : null;
   return (
     <tr className={`${href ? kit.clickableRow : ''} ${styles.row} ${r.state === 'removed' ? styles.removed : ''}`}
-      onClick={e => {
-        if (!href || (e.target as HTMLElement).closest('a, button, input')) return;
-        if ((window.getSelection()?.toString() ?? '').length > 0) return;
-        onOpen();
-      }}>
+      onClick={href ? rowDoor(onOpen) : undefined}>
       <td className="table-cards-title">
         <span className={styles.nameLine}>{name}<span className={styles.phonePill}>{pill}</span></span>
         {r.state === 'claimed' && href

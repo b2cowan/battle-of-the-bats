@@ -166,6 +166,13 @@ button.bandCell:focus-visible { outline: 2px solid var(--home-olive); outline-of
 
 /* ── Tables: the product's global table baseline owns size, heading face, rule and density; these are the cells' roles ── */
 .tableWrap { overflow-x: auto; min-width: 0; }
+/* A row's name (or value) that opens a window or starts an edit: a <button> with no button chrome. It sits BEFORE
+   `.nameLink` on purpose — paired with it (`nameLink nameButton`), the link's weight and colour win over `font: inherit`;
+   alone, it reads as the text around it. The real control under a whole-row click (TABLE_AND_LIST_STANDARD §3.6). */
+.nameButton { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+@media (min-width: 641px) and (max-width: 768px) {
+  .nameButton { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+}
 .nameLink { color: var(--text-primary); font-weight: 600; text-decoration: underline; text-decoration-color: var(--home-line-strong); text-underline-offset: 3px; }
 .nameLink:hover { text-decoration-color: var(--home-olive); color: var(--home-olive); }
 .sub { display: block; font-size: var(--type-support); color: var(--text-tertiary); font-weight: 400; }

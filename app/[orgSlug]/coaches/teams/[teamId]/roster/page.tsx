@@ -1,6 +1,7 @@
 'use client';
 import { use, useState, useEffect, useCallback, useRef } from 'react';
 import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
+import { openRowLink } from '@/lib/row-door';
 import DateInput from '@/components/shared/DateInput';
 import Link from 'next/link';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
@@ -1304,7 +1305,7 @@ function SortableRow({
   const fieldPositions = [p.primaryPosition, p.secondaryPosition].filter(Boolean).join(' / ');
   const hasPositions = Boolean(pitchLabel || fieldPositions);
   return (
-    <tr ref={setNodeRef} style={style} className={styles.tr}>
+    <tr ref={setNodeRef} style={style} className={`${styles.tr} ${styles.rowTappable}`} onClick={openRowLink}>
       <td className={`${styles.td} ${styles.gripTd}`}>
         <button
           type="button"

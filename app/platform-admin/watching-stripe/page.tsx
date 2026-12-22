@@ -12,6 +12,7 @@ import {
 } from '@/lib/watching-stripe-words';
 import { stripeDashboardBase } from '@/lib/stripe-mode';
 import { consoleWhen } from '@/lib/console-dates';
+import LinkRow from '../LinkRow';
 import kit from '../console.module.css';
 import styles from './watching-stripe.module.css';
 
@@ -151,15 +152,17 @@ function Drift({ drift, now }: { drift: DriftRead | null; now: Date }) {
             <table className={kit.comfortable}>
               <thead><tr><th>{WS.drift.col.club}</th><th>{WS.drift.col.what}</th></tr></thead>
               <tbody>
+                {/* A known club's row opens its Money tab like its name does; the unknown-club row's link opens Stripe in a new
+                    tab, which a row click from here cannot, so that row has no door of its own. */}
                 {drift.lines.map((l, i) => (
-                  <tr key={`${l.subscriptionId}:${l.kind}:${i}`}>
+                  <LinkRow key={`${l.subscriptionId}:${l.kind}:${i}`} href={l.orgId ? `/platform-admin/orgs/${l.orgId}?tab=money` : null}>
                     <td>
                       {l.orgId
                         ? <Link href={`/platform-admin/orgs/${l.orgId}?tab=money`}>{l.name || WS.drift.aClub}</Link>
                         : <a href={`${stripeDashboardBase()}/subscriptions/${l.subscriptionId}`} target="_blank" rel="noreferrer">{WS.drift.unknownClub}</a>}
                     </td>
                     <td>{l.words}</td>
-                  </tr>
+                  </LinkRow>
                 ))}
               </tbody>
             </table>

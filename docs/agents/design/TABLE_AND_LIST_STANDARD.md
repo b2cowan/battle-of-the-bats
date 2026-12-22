@@ -271,6 +271,21 @@ the basis, the caveats and the doors — never a sentence inside a money column.
     own click stops propagation so one gesture never opens twice; the chevron is a mark
     (`aria-hidden`), not a second control. A control inside the row that goes somewhere *else*
     stops propagation too (K-19's second door).
+  - **Since 2026-12-22 the recipe has one home: `lib/row-door.ts`.** A row whose name is a LINK uses
+    `openRowLink` (it presses the row's own first link, so the row does exactly what the name does,
+    with no href repeated; the club kit re-exports it from `RepKit`); a row that opens a window, a
+    fold or a new tab uses `rowDoor(open)`; the platform console's `LinkRow` wraps the same rule and
+    renders a plain row when its `href` is empty. All three skip a click on any control inside the
+    row (so the name, a tick box, an action button and a ⋯ trigger need no `stopPropagation`), a
+    click that came through a portal (a menu or confirm window the row opened bubbles through
+    React's tree, not the row's DOM), and a text selection. New rows use them; the ~40 hand-written
+    copies that predate them move over when their file is next touched. **Only a row that opens
+    takes the pointer and the tint** — the class is the row's claim, never a default every row must
+    opt out of (the rep-team history table had it backwards until this sweep). The 2026-12-22 sweep (owner: "fix
+    them all") brought the drifted tables in: Events → Sign-ups, the coach Roster (no longer inert —
+    the helper keeps the Family cell's contact links working), Attendance, Skills & goals → Metrics,
+    Player dues (list, By installment, settlement — their names became real buttons), eight platform
+    console lists, and Plans & pricing; three rows that tinted but opened nothing stopped tinting.
   - **Known limit, accepted:** a middle-click or Ctrl+click on the row's blank area opens in the same
     tab; only the name opens a new one. The portal has the same limit.
 - **The chevron sits in the last column, right-aligned, and appears only where something opens.**

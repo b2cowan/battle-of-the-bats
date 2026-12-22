@@ -4,6 +4,7 @@ import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { fmt } from '@/lib/coach-money-summary';
 import type { SettlementSheetRow } from '@/lib/season-settlement';
 import { possessive } from '@/lib/utils';
+import { rowDoor } from '@/lib/row-door';
 
 /**
  * One family's line on the season settlement sheet — and, when it is open, the breakdown that
@@ -40,9 +41,10 @@ export default function SettlementRow({
 
   return (
     <Fragment>
-      <tr className={styles.tr} onClick={onToggle} style={{ cursor: 'pointer' }}>
+      <tr className={`${styles.tr} ${styles.rowTappable}`} onClick={rowDoor(onToggle)}>
         <td className={styles.td} data-label="Player">
-          {name}
+          <button type="button" className={styles.rowNameButton} aria-expanded={isOpen}
+            aria-label={`${possessive(name)} breakdown`} onClick={onToggle}>{name}</button>
           {row.departed && <span className={styles.mutedInline} style={{ fontSize: '0.72rem' }}> · left the team</span>}
         </td>
         <td

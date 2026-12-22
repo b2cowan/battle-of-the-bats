@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef, use, Fragment } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { rowDoor } from '@/lib/row-door';
 /* (ChevronDown went with the settlement accordion's twist — it had no other caller here.) */
 import { ChevronDown, X, CheckCircle2, AlertTriangle, ChevronRight, Plus, Trash2, Bell, ArrowLeft, DollarSign, Banknote, Pencil } from 'lucide-react';
 import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
@@ -1495,6 +1496,11 @@ export function PlayerDuesPanel({
     setConfirmRemindFor(null);
   }
 
+  /** Opens a player's dues drawer — the list row, its name button and the By installment view all use this. */
+  function openPlayer(p: PlayerWithDues) {
+    setSelected(p); setEditingSchedule(false); setSaveError(''); closeMoneySheets();
+  }
+
   // ── The discard guards (owner Q21, QA §123 Phase F4) ─────────────────────────────────────────
   // The generator's protection, brought to the drawer's two build-a-thing forms: measured before
   // this, typing a total and clicking the backdrop closed the drawer with no confirmation and the
@@ -2789,8 +2795,7 @@ export function PlayerDuesPanel({
               onViewportChange={setGridViewport}
               onOpenPlayer={id => {
                 const p = players.find(x => x.player.id === id);
-                if (!p) return;
-                setSelected(p); setEditingSchedule(false); setSaveError(''); closeMoneySheets();
+                if (p) openPlayer(p);
               }}
             />
           )}
@@ -2822,10 +2827,12 @@ export function PlayerDuesPanel({
                     <tr
                       key={p.player.id}
                       className={`${styles.tr} ${styles.rowTappable}`}
-                      onClick={() => { setSelected(p); setEditingSchedule(false); setSaveError(''); closeMoneySheets(); }}
+                      onClick={rowDoor(() => openPlayer(p))}
                     >
                       <td className={styles.td} data-label="Player">
-                        {[p.player.playerFirstName, p.player.playerLastName].filter(Boolean).join(' ')}
+                        <button type="button" className={styles.rowNameButton} aria-haspopup="dialog" onClick={() => openPlayer(p)}>
+                          {[p.player.playerFirstName, p.player.playerLastName].filter(Boolean).join(' ')}
+                        </button>
                         {/* ⚰ "sent $X more than billed" LIVED HERE FOR ONE DAY — added by §148
                             2026-09-06, retired by the dues ladder 2026-09-07. SUPERSEDED, NOT
                             REVERSED, and the distinction matters to whoever reads this next.
@@ -2916,7 +2923,7 @@ export function PlayerDuesPanel({
                         </span>
                       </td>
                       <td className={styles.td}>
-                        <ChevronRight size={14} style={{ color: 'var(--home-dim, rgba(255,255,255,0.3))' }} />
+                        <ChevronRight size={14} aria-hidden style={{ color: 'var(--home-dim, rgba(255,255,255,0.3))' }} />
                       </td>
                     </tr>
                   );
