@@ -41,6 +41,10 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
   const [health, setHealth] = useState<Health | null>(null);
   // Here ticks the server hasn't taken yet, by row: shown as ticked (or not) with "Not sent yet" until they go.
   const [waiting, setWaiting] = useState<Map<string, Tick>>(() => new Map());
+  // Of those, the ones a send has already failed for. Only these say "Not sent yet": a tick merely on its way (the ordinary
+  // half-second round trip) says nothing, or the bar above the list would flash in and out on every tap and shove the boxes down
+  // under the finger (owner 2026-12-22).
+  const [unsent, setUnsent] = useState<Set<Tick>>(() => new Set());
   // The sign-in ended while ticks waited: they cannot go until the instructor signs in again, so the page says so.
   const [signedOut, setSignedOut] = useState(false);
   const waitingRef = useRef(waiting);
@@ -67,20 +71,27 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
     method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   }), [api]);
 
+  /** The tick stops waiting: taken, or refused for good. */
+  const settle = useCallback((t: Tick) => {
+    setWaiting(prev => { const next = new Map(prev); if (next.get(t.rowId) === t) next.delete(t.rowId); return next; });
+    setUnsent(prev => { if (!prev.has(t)) return prev; const next = new Set(prev); next.delete(t); return next; });
+  }, []);
+  const markUnsent = useCallback((t: Tick) => { setUnsent(prev => (prev.has(t) ? prev : new Set(prev).add(t))); }, []);
+
   // Send what waits: on coming back online, and every 20 seconds while anything waits.
   const flush = useCallback(async () => {
     for (const t of [...waitingRef.current.values()]) {
       try {
         const res = await post({ act: 'here', sessionId: t.sessionId, rowId: t.rowId, day: t.day, here: t.here });
-        if (res.status === 401) { setSignedOut(true); return; }
+        if (res.status === 401) { markUnsent(t); setSignedOut(true); return; }
         // Taken, or refused for good (the window closed, the child left): either way it stops waiting.
         if (res.ok || res.status === 404 || res.status === 409) {
-          setWaiting(prev => { const next = new Map(prev); if (next.get(t.rowId) === t) next.delete(t.rowId); return next; });
+          settle(t);
           if (!res.ok) void load();
-        }
-      } catch { /* still no signal: it keeps waiting */ }
+        } else markUnsent(t);
+      } catch { markUnsent(t); /* still no signal: it keeps waiting */ }
     }
-  }, [post, load]);
+  }, [post, load, settle, markUnsent]);
 
   const sessions = home?.kind === 'sessions' ? home.sessions : [];
   const session: InstructorSession | undefined = sessions.find(s => s.sessionId === picked) ?? sessions[0];
@@ -110,24 +121,25 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
   const children = session.children ?? [];
   const isHere = (c: RosterChild) => waiting.get(c.rowId)?.here ?? c.here;
   const hereCount = children.filter(isHere).length;
-  const waitingHere = [...waiting.values()].filter(t => t.sessionId === sessionId).length;
+  const waitingHere = [...waiting.values()].filter(t => t.sessionId === sessionId && unsent.has(t)).length;
 
   async function tick(c: RosterChild) {
     const t: Tick = { sessionId, rowId: c.rowId, day: today, here: !isHere(c) };
-    // Shown at once; it waits until the server takes it.
+    // The box shows the tick at once; it waits until the server takes it, and says "Not sent yet" only once a send has failed.
+    const before = waiting.get(c.rowId);
+    if (before) setUnsent(prev => { if (!prev.has(before)) return prev; const next = new Set(prev); next.delete(before); return next; });
     setWaiting(prev => new Map(prev).set(c.rowId, t));
     try {
       const res = await post({ act: 'here', sessionId, rowId: t.rowId, day: t.day, here: t.here });
-      if (res.status === 401) { setSignedOut(true); return; }
-      if (res.ok || res.status === 404 || res.status === 409) {
-        setWaiting(prev => { const next = new Map(prev); if (next.get(c.rowId) === t) next.delete(c.rowId); return next; });
-        if (res.ok) {
-          setHome(h => h?.kind !== 'sessions' ? h : { ...h, sessions: h.sessions.map(s => s.sessionId !== sessionId ? s : {
-            ...s, children: (s.children ?? []).map(x => (x.rowId === c.rowId ? { ...x, here: t.here } : x)),
-          }) });
-        } else void load();
-      }
-    } catch { /* no signal: it waits */ }
+      if (res.status === 401) { markUnsent(t); setSignedOut(true); return; }
+      if (!(res.ok || res.status === 404 || res.status === 409)) { markUnsent(t); return; }
+      settle(t);
+      if (res.ok) {
+        setHome(h => h?.kind !== 'sessions' ? h : { ...h, sessions: h.sessions.map(s => s.sessionId !== sessionId ? s : {
+          ...s, children: (s.children ?? []).map(x => (x.rowId === c.rowId ? { ...x, here: t.here } : x)),
+        }) });
+      } else void load();
+    } catch { markUnsent(t); /* no signal: it waits */ }
   }
 
   async function openHealth(c: RosterChild) {
@@ -198,11 +210,12 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
             <ul className={css.roster} aria-label={session.sessionName}>
               {children.map(c => {
                 const w = waiting.get(c.rowId);
+                const notSent = !!w && unsent.has(w);
                 return (
                   <li key={c.rowId} className={css.row}>
                     <button type="button" className={css.name} aria-haspopup="dialog" onClick={() => openName(c)}>
                       <span className={css.nameText}>{c.name}</span>
-                      <span className={w ? css.subWaiting : css.sub}>{w ? P.notSent : c.age}</span>
+                      <span className={notSent ? css.subWaiting : css.sub}>{notSent ? P.notSent : c.age}</span>
                     </button>
                     {c.health ? <button type="button" className={css.health} aria-haspopup="dialog" onClick={() => void openHealth(c)}>{P.health}</button> : <span />}
                     {session.today ? (
