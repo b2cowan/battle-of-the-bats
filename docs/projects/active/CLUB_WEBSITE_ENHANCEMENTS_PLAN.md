@@ -3911,7 +3911,7 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 - [ ] Stale records met on the way: `BRAND_STRATEGY.md` and `PRODUCT_ROADMAP.md` still read as if Club is not on sale ◦;
   `lib/club-shortcut.ts:15` still says `/teams` forwards "until Stage 4b" though the club Teams page exists ◦.
 - [ ] IDEAS_BACKLOG "Public Site Offering Evaluation" now points here.
-- [x] *(Ticked 2026-12-21: all four parts built in loose ends Session A, `aa62f4433` and the freshness line; part 4's field half left by the 2026-10-29 ruling; Walk A, ledger §712, owed.)* **From the Stage 7 walk (2026-12-06; the Big Board closed, these stand without it), for `/plan`:** (1) **a public page never says its
+- [x] *(Ticked 2026-12-21: all four parts built in loose ends Session A, `aa62f4433` and the freshness line (`91281abc8`); part 4's field half left by the 2026-10-29 ruling; Walk A, ledger §712, owed.)* **From the Stage 7 walk (2026-12-06; the Big Board closed, these stand without it), for `/plan`:** (1) **a public page never says its
   scores are old**: offline, a server error, a slow host or an unpublished tournament all leave the last scores up with nothing on screen,
   checks never back off or stop, and no public surface shows when it last updated (`lib/hooks/usePublicTournamentLive.ts:58-69`); (2)
   **a takedown never reaches an open page**: an unpublished tournament's open schedule keeps its games forever (`/legal`, Stage 7 review:
@@ -3924,7 +3924,7 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   coaches portal's live schedule just stops. (1) failures back off (twice the pace from the second in a row, capped at
   two minutes) and the check keeps when it last had a good answer; **the visible freshness line: drawn and RULED
   2026-12-21 (ask 7, all five recommendations;** design decisions log 2026-12-21; build prompt
-  `CLUB_WEBSITE_FRESHNESS_LINE_BUILD_PROMPT.md`) **and built 2026-12-21**: "Updated 3:42 p.m." on the tournament
+  `CLUB_WEBSITE_FRESHNESS_LINE_BUILD_PROMPT.md`) **and built 2026-12-21** (`91281abc8`): "Updated 3:42 p.m." on the tournament
   Schedule (under the day buttons) and the club home's games heading, amber with "Showing the last scores we received.
   We keep trying." from the second failed check in a row (`lib/public-freshness.ts`, the shared check's status
   listener; tests `club-website-freshness-line.test.ts`). (3) the club home reads once when the club day turns (Eastern until ask 1), on a day with no games too, and
