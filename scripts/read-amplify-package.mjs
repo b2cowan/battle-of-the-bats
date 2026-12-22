@@ -162,7 +162,8 @@ function jobFacts(branch, job, env) {
 }
 
 async function ranged(url, range) {
-  const r = await fetch(url, { headers: { Range: range } });
+  // A stalled download must not hang the caller: the 7:30 a.m. health check awaits this before it records or alerts.
+  const r = await fetch(url, { headers: { Range: range }, signal: AbortSignal.timeout(90_000) });
   if (r.status !== 206 && r.status !== 200) throw new Error(`the stored package answered ${r.status} (a failed build keeps none)`);
   const total = Number((r.headers.get('content-range') || '').split('/')[1]);
   return { buf: Buffer.from(await r.arrayBuffer()), total };
@@ -202,27 +203,38 @@ export function jobToCompare(jobs, days, now = Date.now()) {
 }
 
 /**
- * The jobs to sample for growth: the finished job at or before each `stepDays` mark back to `days` (0, 7, 14, 21, 28 for
- * the defaults), measured from `from` (the newest job's start). Distinct, newest first.
+ * The jobs to sample for growth: the newest finished job at `from` (the newest job's start), then the newest finished job
+ * at or before each `stepDays` mark back over `days`. The marks sit on fixed calendar boundaries (whole multiples of
+ * `stepDays` since 1970, UTC), not on distances from `from`, so tomorrow's marks are today's marks less the oldest: the
+ * same jobs are sampled day after day and a size cache hits on all but the new ones. Distinct, newest first.
  */
 export function sampleJobs(jobs, from, days = 30, stepDays = 7) {
+  const DAY = 86_400_000, step = stepDays * DAY;
+  const done = jobs.filter((j) => j.status === 'SUCCEED' && Number.isFinite(Date.parse(j.start)));
+  const marks = [from];
+  for (let t = Math.floor(from / step) * step; t > from - days * DAY; t -= step) if (t < from) marks.push(t);
   const picked = [];
-  for (let d = 0; d < days; d += stepDays) {
-    const j = jobToCompare(jobs, d, from);
+  for (const t of marks) {
+    const j = done.find((x) => Date.parse(x.start) <= t);
     if (j && !picked.some((p) => p.id === j.id)) picked.push(j);
   }
   return picked;
 }
 
 /**
- * How fast the server folder is GROWING across samples [{ server, start }] (newest first): the increases between
- * neighbouring samples, added up, with any decrease left out, because a decrease is a size cut (Stages 1–2 took 58 MB
- * out between two builds) and a plain first-to-last difference with a cut inside it reads as shrinking. Returns the bytes and the
- * days they span, and the net change for the report.
+ * How fast the server folder is GROWING across samples [{ server, start }] (newest first): the changes between
+ * neighbouring samples, added up, except a drop of `cutBytes` or more, which is a size cut (Stages 1–2 took 58 MB out
+ * between two builds) and is left out, because a plain first-to-last difference with a cut inside it reads as shrinking.
+ * Smaller drops are build-to-build wobble and count against the growth, so wobble does not ratchet the pace up. Returns
+ * the bytes (never below 0) and the days they span, and the net change for the report.
  */
-export function grossGrowth(samples) {
+export function grossGrowth(samples, cutBytes = 2e6) {
   let grew = 0;
-  for (let i = 0; i < samples.length - 1; i++) grew += Math.max(0, samples[i].server - samples[i + 1].server);
+  for (let i = 0; i < samples.length - 1; i++) {
+    const d = samples[i].server - samples[i + 1].server;
+    if (d > -cutBytes) grew += d;
+  }
+  grew = Math.max(0, grew);
   const overDays = samples.length > 1 ? (Date.parse(samples[0].start) - Date.parse(samples.at(-1).start)) / 86_400_000 : 0;
   const net = samples.length > 1 ? samples[0].server - samples.at(-1).server : 0;
   return { grew, overDays, net };
@@ -240,8 +252,10 @@ export function roomVerdict({ spare, grewBytes, overDays }, { tripwireMB, growth
   const perMonth = Number.isFinite(grewBytes) && overDays >= minDays ? (grewBytes / overDays) * 30 : null;
   const fast = perMonth != null && perMonth > growthMBPerMonth * MB;
   const line = (fast ? tripwireMB : floorMB) * MB;
-  const daysToTripwire = perMonth > 0 ? Math.max(0, (spare - line) / (perMonth / 30)) : null;
-  const daysToFull = perMonth > 0 ? Math.max(0, spare / (perMonth / 30)) : null;
+  // Beyond ten years is "not due": a near-zero pace would otherwise give a date past what a Date can hold.
+  const within = (days) => (days <= 3650 ? days : null);
+  const daysToTripwire = perMonth > 0 ? within(Math.max(0, (spare - line) / (perMonth / 30))) : null;
+  const daysToFull = perMonth > 0 ? within(Math.max(0, spare / (perMonth / 30))) : null;
   const fired = spare < floorMB * MB || (spare < tripwireMB * MB && fast);
   const status = fired ? 'red'
     : spare < tripwireMB * MB || (daysToTripwire != null && daysToTripwire <= warnDays) ? 'amber'

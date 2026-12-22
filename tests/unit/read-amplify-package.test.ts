@@ -215,7 +215,7 @@ describe('jobToCompare (the deploy room\'s growth baseline)', () => {
 describe('roomVerdict (the tripwire)', () => {
   const L = { tripwireMB: 35, growthMBPerMonth: 10, floorMB: 20, warnDays: 30, minDays: 7 };
   const MB = 1e6;
-  it('today\'s reading: 58.5 MB of room growing about 26 MB a month is fine, with the tripwire about four weeks out', () => {
+  it('58.5 MB of room growing about 26 MB a month: not fired, but amber, with the tripwire about four weeks out', () => {
     const v = roomVerdict({ spare: 58.5 * MB, grewBytes: 25.7 * MB, overDays: 30 }, L);
     assert.equal(v.fired, false);
     assert.equal(v.status, 'amber'); // (58.5 - 35) / (25.7 / 30) = 27 days: inside the 30-day warning
@@ -239,6 +239,10 @@ describe('roomVerdict (the tripwire)', () => {
     assert.equal(v.perMonth, null);
     assert.deepEqual([v.status, v.fired], ['amber', false]);
   });
+  it('a near-zero pace is "not due" rather than a date no calendar holds', () => {
+    const v = roomVerdict({ spare: 58 * MB, grewBytes: 1, overDays: 28 }, L);
+    assert.deepEqual([v.status, v.daysToTripwire, v.daysToFull], ['green', null, null]);
+  });
   it('a shrinking build has no tripwire date', () => {
     const v = roomVerdict({ spare: 60 * MB, grewBytes: -10 * MB, overDays: 30 }, L);
     assert.deepEqual([v.status, v.daysToTripwire], ['green', null]);
@@ -248,9 +252,22 @@ describe('roomVerdict (the tripwire)', () => {
 describe('growth across weekly samples (a size cut is not read as shrinking)', () => {
   const now = Date.parse('2026-12-22T12:00:00Z');
   const at = (d: number) => new Date(now - d * 86_400_000).toISOString();
-  it('picks one finished job per week back over 30 days, newest first, without repeats', () => {
-    const jobs = [0, 2, 6, 8, 13, 15, 22, 29, 35].map((d, i) => ({ id: 100 - i, status: 'SUCCEED', start: at(d) }));
-    assert.deepEqual(sampleJobs(jobs, now, 30, 7).map((j) => j.id), [100, 97, 95, 94, 93]);
+  it('starts at the newest job and takes one finished job per mark, newest first, without repeats', () => {
+    const jobs = Array.from({ length: 40 }, (_, d) => ({ id: 1000 - d, status: d === 5 ? 'FAILED' : 'SUCCEED', start: at(d) }));
+    const got = sampleJobs(jobs, now, 30, 2);
+    assert.equal(got[0].id, 1000);
+    assert.equal(new Set(got.map((j) => j.id)).size, got.length);
+    assert.ok(got.every((j, i) => i === 0 || j.id < got[i - 1].id));
+    assert.ok(!got.some((j) => j.id === 995), 'a failed build is never sampled');
+    assert.ok(got.length >= 15 && got.length <= 16);
+  });
+  it('tomorrow samples the same older jobs as today, so a size cache keeps hitting', () => {
+    const today = Array.from({ length: 40 }, (_, d) => ({ id: 1000 - d, status: 'SUCCEED', start: at(d) }));
+    const tomorrow = [{ id: 1001, status: 'SUCCEED', start: at(-1) }, ...today];
+    const a = sampleJobs(today, now, 30, 2).map((j) => j.id).slice(1);
+    const b = sampleJobs(tomorrow, now + 86_400_000, 30, 2).map((j) => j.id).slice(1);
+    const shared = a.filter((id) => b.includes(id));
+    assert.ok(shared.length >= a.length - 2, `only ${shared.length} of ${a.length} older samples carried over`);
   });
   it('adds up the increases and leaves a cut out; the net change is kept for the report', () => {
     const MB = 1e6;
@@ -261,6 +278,14 @@ describe('growth across weekly samples (a size cut is not read as shrinking)', (
     assert.equal(g.grew, 18 * MB); // 6 + 6 + 6; the 36 MB cut between day 21 and day 14 is left out
     assert.equal(g.net, -18 * MB);
     assert.equal(g.overDays, 28);
+  });
+  it('small drops are wobble and net against the growth; only a drop of 2 MB or more is a cut', () => {
+    const MB = 1e6;
+    const g = grossGrowth([
+      { server: 101 * MB, start: at(0) }, { server: 100 * MB, start: at(2) },
+      { server: 100.5 * MB, start: at(4) }, { server: 100 * MB, start: at(6) },
+    ]);
+    assert.equal(Math.round(g.grew), 1 * MB); // +1, −0.5, +0.5: the wobble cancels
   });
   it('one sample is no growth reading', () => {
     assert.deepEqual(grossGrowth([{ server: 1, start: at(0) }]), { grew: 0, overDays: 0, net: 0 });

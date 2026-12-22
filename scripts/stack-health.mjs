@@ -4,7 +4,8 @@
  * efficient as possible … without taking up a lot of time or resources").
  * Plan: docs/projects/active/STACK_HEALTH_CHECK_PLAN.md.
  *
- *   npm run health                        report on yesterday (UTC); read-only, no history, no alerts
+ *   npm run health                        report on yesterday (UTC); read-only, no history, no alerts (it does
+ *                                         keep .health/deploy-sizes.json, a cache of build sizes, current)
  *   npm run health -- --scheduled         the 7:30 a.m. task (scripts/stack-health-schedule.ps1):
  *                                         also records .health/ history, and on red shows a desktop
  *                                         notification + emails; Mondays, a digest (the heartbeat)
@@ -460,7 +461,8 @@ function checkDeploys() {
 // back over 30 days (a few MB of each zip's tail, never the package), and judges the room and its growth. Growth adds up
 // only the increases between samples: a size cut inside the window would otherwise read as the build shrinking (there
 // were two in December), and the two-day step keeps what a cut's interval hides to about two days of growth. Each job's
-// size is cached in .health/deploy-sizes.json (written by the recording run), so a day reads only its new builds.
+// size is cached in .health/deploy-sizes.json (written by any run: a build's size never changes, so it is a cache, not
+// history), so a day reads only its new builds. A sample that cannot be read is skipped and counted in the line.
 async function checkDeployRoom() {
   const area = 'Deploys', name = 'Room under the size cap';
   const awsEnv = { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' };
@@ -471,6 +473,7 @@ async function checkDeployRoom() {
   try {
     job = newestFinishedJob('dev', awsEnv);
     now = summarizePackage((await packageIndex('dev', job, awsEnv)).entries);
+    if (!(now.server > 0)) throw new Error(`job ${job}'s stored package has no server folder`);
   } catch (e) {
     const reason = String(e?.stderr ?? '').trim() || String(e?.message ?? e);
     console.error(`Deploy room lookup failed:\n${reason}`);
@@ -479,15 +482,28 @@ async function checkDeployRoom() {
     return;
   }
   Object.assign(metrics.dev, { deployJob: job, deployServerBytes: now.server, deploySpareBytes: now.spare });
-  const sizes = readJson(P.deploySizes, {});
+  const cached = readJson(P.deploySizes, {});
+  const sizes = cached && typeof cached === 'object' && !Array.isArray(cached) ? cached : {};
   sizes[job] = now.server;
-  let g = { grew: null, overDays: 0, net: 0 }, samples = [], why = '';
+  let g = { grew: null, overDays: 0, net: 0 }, samples = [], why = '', skipped = 0;
   try {
     const jobs = recentJobs('dev', awsEnv);
     const mine = jobs.find((j) => j.id === job);
     if (!mine) throw new Error(`job ${job} is not among the recent dev jobs`);
     for (const j of sampleJobs(jobs, Date.parse(mine.start), L.compareDays, L.sampleDays)) {
-      const server = sizes[j.id] ?? (sizes[j.id] = summarizePackage((await packageIndex('dev', j.id, awsEnv)).entries).server);
+      // One unreadable build (no stored package, an expired link) is skipped, not allowed to blank the whole reading.
+      // A size of 0 is never a real server folder: it is neither trusted from the cache nor stored in it.
+      let server = sizes[j.id] > 0 ? sizes[j.id] : null;
+      if (server == null) {
+        try {
+          server = summarizePackage((await packageIndex('dev', j.id, awsEnv)).entries).server;
+        } catch (e) {
+          console.error(`Deploy room: job ${j.id} skipped: ${String(e?.stderr || e?.message || e).trim().split('\n').pop()}`);
+          skipped++; continue;
+        }
+        if (!(server > 0)) { skipped++; continue; }
+        sizes[j.id] = server;
+      }
       samples.push({ id: j.id, start: j.start, server });
     }
     if (samples.length > 1) g = grossGrowth(samples);
@@ -495,15 +511,15 @@ async function checkDeployRoom() {
   } catch (e) {
     why = `an earlier package could not be read: ${String(e?.stderr || e?.message || e).trim().split('\n').pop().slice(0, 160)}`;
   }
-  if (RECORD) {
+  {
     const keep = new Set([job, ...samples.map((x) => x.id)]);
-    const kept = Object.fromEntries(Object.entries(sizes).filter(([id]) => keep.has(Number(id)) || Number(id) > job - 400));
+    const kept = Object.fromEntries(Object.entries(sizes).filter(([id, n]) => n > 0 && (keep.has(Number(id)) || Number(id) > job - 400)));
     try { fs.mkdirSync(HEALTH_DIR, { recursive: true }); fs.writeFileSync(P.deploySizes, JSON.stringify(kept, null, 1), 'utf8'); } catch { /* a cache */ }
   }
   const { grew, overDays } = g;
   const v = roomVerdict({ spare: now.spare, grewBytes: grew, overDays }, L);
   const pace = v.perMonth != null
-    ? `growing ${MB(v.perMonth)} MB a month (${MB(grew)} MB of increases over ${overDays.toFixed(0)} days since job ${samples.at(-1).id}${g.net < grew - 1e5 ? `; net ${g.net < 0 ? '−' : '+'}${MB(Math.abs(g.net))} MB, size cuts left out` : ''})`
+    ? `growing ${MB(v.perMonth)} MB a month (${MB(grew)} MB of increases over ${overDays.toFixed(0)} days since job ${samples.at(-1).id}${g.net < grew - 1e5 ? `; net ${g.net < 0 ? '−' : '+'}${MB(Math.abs(g.net))} MB, size cuts left out` : ''}${skipped ? `; ${skipped} build${skipped === 1 ? '' : 's'} could not be read and ${skipped === 1 ? 'was' : 'were'} skipped` : ''})`
     : `growth unknown (${why || `only ${overDays.toFixed(0)} days of builds to compare`})`;
   const due = v.daysToTripwire != null
     ? ` · at this pace the tripwire is due ${v.daysToTripwire < 1 ? 'now' : `about ${new Date(Date.now() + v.daysToTripwire * 86_400_000).toISOString().slice(0, 10)}`}`
@@ -568,7 +584,11 @@ for (const env of ENVS) {
   if (!REPLAY) jobs.push(checkVitals(env), checkHeavyQueries(env), checkAdvisors(env), checkAccessRules(env));
 }
 await Promise.all(jobs);
-if (!REPLAY) { checkDrift(); checkDeploys(); await checkDeployRoom(); }
+if (!REPLAY) {
+  checkDrift(); checkDeploys();
+  // A fault in the room check must cost its own line, never the morning's report, history and alerts.
+  await checkDeployRoom().catch((e) => unknown('Deploys', 'dev', 'Room under the size cap', e));
+}
 checkAgentTooling();
 const seconds = ((Date.now() - t0) / 1000).toFixed(0);
 
