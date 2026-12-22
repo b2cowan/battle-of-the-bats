@@ -10456,7 +10456,7 @@
         "column_name": "email",
         "data_type": "text",
         "udt_name": "text",
-        "is_nullable": "NO",
+        "is_nullable": "YES",
         "column_default": null
       },
       {
@@ -10555,6 +10555,24 @@
         "column_name": "first_mail_at",
         "data_type": "timestamp with time zone",
         "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helpers",
+        "pos": 16,
+        "column_name": "under_18",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "club_helpers",
+        "pos": 17,
+        "column_name": "parent_email",
+        "data_type": "text",
+        "udt_name": "text",
         "is_nullable": "YES",
         "column_default": null
       },
@@ -66567,6 +66585,18 @@
         "table_name": "club_helpers",
         "detail": "club_helpers_not_joined_into_itself",
         "check_clause": "((joined_into IS NULL) OR (joined_into <> id))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_helpers",
+        "detail": "club_helpers_parent_email_shape",
+        "check_clause": "((parent_email IS NULL) OR (under_18 AND (parent_email = lower(btrim(parent_email))) AND (parent_email <> ''::text) AND (char_length(parent_email) <= 254)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_helpers",
+        "detail": "club_helpers_under_18_shape",
+        "check_clause": "((under_18 AND (email IS NULL) AND (user_id IS NULL) AND (joined_into IS NULL)) OR ((NOT under_18) AND (email IS NOT NULL) AND (parent_email IS NULL)))"
       },
       {
         "kind": "RLS",

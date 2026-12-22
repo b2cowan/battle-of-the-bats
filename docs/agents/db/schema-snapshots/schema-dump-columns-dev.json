@@ -10453,7 +10453,7 @@
     "column_name": "email",
     "data_type": "text",
     "udt_name": "text",
-    "is_nullable": "NO",
+    "is_nullable": "YES",
     "column_default": null,
     "ordinal_position": 4
   },
@@ -10555,6 +10555,24 @@
     "is_nullable": "YES",
     "column_default": null,
     "ordinal_position": 15
+  },
+  {
+    "table_name": "club_helpers",
+    "column_name": "under_18",
+    "data_type": "boolean",
+    "udt_name": "bool",
+    "is_nullable": "NO",
+    "column_default": "false",
+    "ordinal_position": 16
+  },
+  {
+    "table_name": "club_helpers",
+    "column_name": "parent_email",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 17
   },
   {
     "table_name": "club_opening_email_signups",

@@ -1,16 +1,16 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-21 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-22 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 324 divergence(s)** across dev/prod.
+**⚠️ 329 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 10 | 0 | — |
-| Columns | 147 | 0 | 0 |
+| Columns | 149 | 0 | 1 |
 | Indexes | 46 | 0 | 0 |
 | Constraints | 56 | 0 | — |
-| RLS / CHECK | 62 | 1 | 0 (RLS state) |
+| RLS / CHECK | 64 | 1 | 0 (RLS state) |
 | Access rules | 0 | 0 | 0 |
 
 ## Tables
@@ -30,7 +30,7 @@
 _none_
 
 ## Columns
-### Only in DEV (147)
+### Only in DEV (149)
 - `club_camp_child_sessions.deposit_cents`
 - `club_camp_money_words.category_id`
 - `club_camp_money_words.created_at`
@@ -176,14 +176,16 @@ _none_
 - `club_camp_withdraw_requests.record_id`
 - `club_camp_withdraw_requests.state`
 - `club_event_sessions.deposit_cents`
+- `club_helpers.parent_email`
+- `club_helpers.under_18`
 - `online_payments.club_camp_payment_id`
 - `org_venues.province`
 
 ### Only in PROD (0)
 _none_
 
-### Type/nullability/default changed (0)
-_none_
+### Type/nullability/default changed (1)
+- `club_helpers.email` — dev: `text|text|YES|` | prod: `text|text|NO|`
 
 ## Indexes
 ### Only in DEV (46)
@@ -306,7 +308,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (62)
+### CHECK only in DEV (64)
 - `club_camp_child_sessions.club_camp_child_sessions_deposit_cents_check`
 - `club_camp_payment_shares.club_camp_payment_shares_amount_cents_check`
 - `club_camp_payment_shares.club_camp_payment_shares_fee_cents_check`
@@ -368,6 +370,8 @@ _none_
 - `club_camp_withdraw_requests.club_camp_withdraw_requests_line_ids_check`
 - `club_camp_withdraw_requests.club_camp_withdraw_requests_state_check`
 - `club_event_sessions.club_event_sessions_deposit`
+- `club_helpers.club_helpers_parent_email_shape`
+- `club_helpers.club_helpers_under_18_shape`
 - `org_venues.org_venues_province_code`
 
 ### CHECK only in PROD (1)

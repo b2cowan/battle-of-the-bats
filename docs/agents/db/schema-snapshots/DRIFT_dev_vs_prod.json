@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-21",
-  "total": 324,
+  "generated": "2026-12-22",
+  "total": 329,
   "counts": {
     "tables": 10,
-    "columns": 147,
+    "columns": 150,
     "indexes": 46,
     "constraints": 56,
-    "rls": 65,
+    "rls": 67,
     "policies": 0
   },
   "items": [
@@ -263,12 +263,24 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:club_helpers.club_helpers_parent_email_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_helpers.club_helpers_under_18_shape",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:org_venues.org_venues_province_code",
       "sig": ""
     },
     {
       "key": "check:only-prod:club_events.club_events_rest_due_with_deposit",
       "sig": ""
+    },
+    {
+      "key": "column:changed:club_helpers.email",
+      "sig": "text|text|YES| :: text|text|NO|"
     },
     {
       "key": "column:only-dev:club_camp_child_sessions.deposit_cents",
@@ -848,6 +860,14 @@
     },
     {
       "key": "column:only-dev:club_event_sessions.deposit_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helpers.parent_email",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helpers.under_18",
       "sig": ""
     },
     {
