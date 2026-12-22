@@ -203,21 +203,21 @@ function RulesEditor({ rules, rulesDirty, savingRules, onRuleChange, onSaveRules
       <label className={styles.healthRule}>
         <span>Max games / day</span>
         <input
-          type="number" min={1} max={10} value={rules.maxGamesPerDay}
+          type="number" inputMode="numeric" min={1} max={10} value={rules.maxGamesPerDay}
           onChange={event => onRuleChange?.({ maxGamesPerDay: clampInt(event.target.value, 1, 10, rules.maxGamesPerDay) })}
         />
       </label>
       <label className={styles.healthRule}>
         <span>Min rest between games (min)</span>
         <input
-          type="number" min={0} max={600} step={5} value={rules.minRestMinutes}
+          type="number" inputMode="numeric" min={0} max={600} step={5} value={rules.minRestMinutes}
           onChange={event => onRuleChange?.({ minRestMinutes: clampInt(event.target.value, 0, 600, rules.minRestMinutes) })}
         />
       </label>
       <label className={styles.healthRule}>
         <span>Target games / team</span>
         <input
-          type="number" min={1} max={99} placeholder="No target"
+          type="number" inputMode="numeric" min={1} max={99} placeholder="No target"
           value={rules.targetGamesPerTeam ?? ''}
           onChange={event => onRuleChange?.({ targetGamesPerTeam: event.target.value === '' ? null : clampInt(event.target.value, 1, 99, rules.targetGamesPerTeam ?? 1) })}
         />

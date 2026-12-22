@@ -1610,7 +1610,7 @@ export default function CoachPracticePlanPage({
               {COPY_SOURCES.find(s => s.id === copySource)?.hint}
             </p>
 
-            <input className={styles.input} value={copyQuery} onChange={e => setCopyQuery(e.target.value)}
+            <input className={styles.input} enterKeyHint="search" value={copyQuery} onChange={e => setCopyQuery(e.target.value)}
               placeholder={copySource === 'template' ? 'Search templates…' : 'Search practices…'}
               aria-label={copySource === 'template' ? 'Search templates' : 'Search practices'} />
 

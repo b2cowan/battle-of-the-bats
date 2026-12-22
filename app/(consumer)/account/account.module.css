@@ -122,7 +122,8 @@
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.row:hover { border-color: var(--home-line-strong); box-shadow: var(--home-shadow); }
+@media (hover: hover) { .row:hover { border-color: var(--home-line-strong); box-shadow: var(--home-shadow); } }
+@media (hover: none) { .row:active:not(:disabled) { background: var(--home-olive-soft); } } /* the press (One app C2-B, owner 2026-12-21) */
 .row:disabled { opacity: 0.6; cursor: default; box-shadow: var(--home-shadow-sm); }
 
 .rowIcon {

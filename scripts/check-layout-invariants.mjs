@@ -1197,6 +1197,24 @@ function probeInPage(opts) {
     }
   }
 
+  // ── Field size (One app Track C, owner ruling H1, 2026-12-19) ─────────────────────────────
+  //
+  // An iPhone zooms the whole page into any field whose text is under 16px the moment it is
+  // tapped. H1: "field text is 16px on a phone in every portal; computers keep today's size".
+  // So at touch widths (the tap floor's band, which is also where `--field-min` turns on in
+  // globals.css) no visible typed-in field may compute under 16px. Read from the computed size,
+  // not from a class, so a field that takes its container's size, or an inline style, is judged
+  // the same. Boxes, buttons, sliders and file pickers are not typed into and never zoom.
+  if (wanted('field-size') && tapFloor > 0) {
+    const NOT_TYPED = new Set(['checkbox', 'radio', 'range', 'color', 'file', 'hidden', 'button', 'submit', 'reset', 'image']);
+    for (const el of Array.from(root.querySelectorAll('input, select, textarea'))) {
+      if (el.tagName === 'INPUT' && NOT_TYPED.has((el.getAttribute('type') || 'text').toLowerCase())) continue;
+      if (!visible(el) || isExempt(el)) continue;
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      if (size < 15.95) add('field-size', sigOf(el), `${Math.round(size * 10) / 10}px field text at phone width (16px, or an iPhone zooms in on a tap)`);
+    }
+  }
+
   // ── R6 · nothing usable may hide under fixed chrome ────────────────────────
   //
   // ⚠ THIS RULE IS DELIBERATELY CONSERVATIVE, and the reason is worth keeping. A first version
@@ -2309,6 +2327,7 @@ if (mode === 'report') {
   md += `| \`sticky-no-travel\` | Anything sticky can actually stick. |\n`;
   md += `| \`contrast\` | Text is readable against what is painted behind it. |\n`;
   md += `| \`hidden-behind-chrome\` | Nothing usable hides under a fixed bar. |\n`;
+  md += `| \`field-size\` | A typed-in field reads at 16px or more — at touch widths only, so an iPhone does not zoom on a tap. |\n`;
   md += `| \`control-width\` | An icon-only control is ${TAP_FLOOR}px wide as well as tall — at touch widths only. |\n`;
   md += `| \`type-ladder\` | Every table cell — and every line of a row list — reads at a size on the type ladder (membership, not pixels). |\n`;
   md += `| \`list-ground\` | A row list sits on the card: the first painted ancestor behind a row IS the card token, painted by exactly one thing; at ≤ 640 each row is its own card and nothing paints a slab behind the stack. Read from the ancestor, never the row (F-24). |\n\n`;

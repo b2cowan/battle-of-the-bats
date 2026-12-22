@@ -251,7 +251,7 @@
   background: var(--white-5);
   color: var(--white-90);
   font-family: var(--font-data);
-  font-size: 0.85rem;
+  font-size: max(0.85rem, var(--field-min));
 }
 
 .healthRule input:focus,
@@ -930,7 +930,7 @@
   border-radius: 2px;
   color: var(--fl-text);
   font-family: var(--font-data);
-  font-size: 0.78rem;
+  font-size: max(0.78rem, var(--field-min));
   letter-spacing: 0.02em;
   color-scheme: dark;
 }
@@ -955,7 +955,7 @@
   border-radius: 2px;
   color: var(--fl-text);
   font-family: var(--font-data);
-  font-size: 0.78rem;
+  font-size: max(0.78rem, var(--field-min));
   letter-spacing: 0.02em;
   resize: none;
   min-height: 50px;

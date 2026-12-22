@@ -18,6 +18,7 @@ import PendingInvitationsCard from '@/components/home/PendingInvitationsCard';
 import {
   useHideWorkspace, PastFollows, HiddenWorkspaces, HideRow, LapsedCard, WorkspaceCard, WaitingWorkspaceCard, FollowCard, OrgCard,
 } from './HomePersonalization';
+import PageNotice from '@/components/shared/PageNotice';
 import home from './HomePersonalization.module.css';
 import warm from './warmTheme.module.css';
 import styles from './TodayClient.module.css';
@@ -227,7 +228,7 @@ export default function TodayClient() {
         )}
 
         <HiddenWorkspaces rows={hidden} busyOrg={busyOrg} setHidden={setWorkspaceHidden} />
-        {hideError && <p className={home.hideError} role="status">{hideError}</p>}
+        {hideError && <PageNotice notice={{ tone: 'bad', text: hideError }} />}
       </div>
     </div>
   );

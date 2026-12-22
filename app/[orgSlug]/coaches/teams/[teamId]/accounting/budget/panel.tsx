@@ -2698,7 +2698,7 @@ export function BudgetPlanPanel({
                 id="budget-estimated-total"
                 className={`${styles.input} ${shared.inlineField}`}
                 style={{ '--inline-field-w': '120px' } as React.CSSProperties}
-                type="number"
+                type="number" inputMode="decimal"
                 min={0}
                 step="0.01"
                 value={seasonInput}
@@ -3893,7 +3893,7 @@ export function BudgetPlanPanel({
           <input
             id={FOCUS_TOTAL}
             className={`${styles.input} ${flagged('total') ? styles.inputBad : ''}`}
-            type="number"
+            type="number" inputMode="decimal"
             min="0.01"
             step="0.01"
             value={form.totalAmount}
@@ -4209,7 +4209,7 @@ export function BudgetPlanPanel({
                   <input
                     id={focusPeriodAmount(i)}
                     className={`${styles.input} ${flagged(`period-${i}`) ? styles.inputBad : ''}`}
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="0.01"
                     step="0.01"
                     placeholder={form.periodMode === 'percent' ? '%' : '$'}

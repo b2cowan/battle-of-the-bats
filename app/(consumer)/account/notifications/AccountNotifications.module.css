@@ -206,20 +206,6 @@
 
 .customizeBody { padding: 0 0.85rem 0.85rem; }
 
-/* ── Error banner (warm danger chip — .wlLoss recipe) ────────────────────────── */
-
-.errorBanner {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 0.9rem;
-  border-radius: var(--home-radius-sm);
-  background: var(--home-live-soft);
-  border: 1px solid rgba(var(--home-live-rgb), 0.28);
-  color: var(--home-live);
-  font-size: 0.83rem;
-}
-
 /* ── Empty state ─────────────────────────────────────────────────────────────── */
 
 .emptyState {
@@ -333,7 +319,7 @@
   border-radius: var(--home-radius-pill);
   padding: 0.15rem 0.5rem;
 }
-.pauseError { padding: 0 1rem 0.85rem; font-size: 0.75rem; color: var(--home-live); }
+.pauseError { padding: 0 1rem; } /* holds the shared notice line inside the pause card (One app C2-B) */
 
 /* Quiet "everything's paused" note above the cards while paused. */
 .pausedNote {

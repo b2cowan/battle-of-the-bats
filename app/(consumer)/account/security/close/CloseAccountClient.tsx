@@ -19,6 +19,7 @@ import {
 } from '@/lib/account-close-words';
 import type { CloseScreenView, PaidTeam } from '@/lib/account-close-screen-server';
 import { Callout, CloseFacts, ClosedScreen, PaidTeamCard, type ClosedResult } from './CloseFacts';
+import PageNotice from '@/components/shared/PageNotice';
 import accountStyles from '../../account.module.css';
 import styles from './close.module.css';
 
@@ -204,7 +205,8 @@ export default function CloseAccountClient({ view, viewerUserId }: { view: Close
         </Callout>
       )}
 
-      {error && <p className={styles.noticeBad} role="alert">{error}</p>}
+      {/* The product's one notice line (One app Track C, C2-B): an error stays and is announced. */}
+      {error && <PageNotice notice={{ tone: 'bad', text: error }} />}
 
       {/* D1: the one lime is Keep my account; Close my account is the white button, easy to find, hard to hit by accident. */}
       <div className={styles.ctas}>

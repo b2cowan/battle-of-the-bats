@@ -114,7 +114,7 @@
 .pchip {
   min-height: 34px; display: inline-flex; align-items: center; /* dense-grid touch target */
   padding: 4px 26px 4px 12px; border-radius: 999px; border: 1px solid var(--best-bd);
-  background: var(--best-bg); color: var(--best-fg); font-weight: 800; font-size: var(--type-support); cursor: pointer;
+  background: var(--best-bg); color: var(--best-fg); font-weight: 800; font-size: max(var(--type-support), var(--field-min)); cursor: pointer;
   appearance: none; -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23bef264'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 10px center;
@@ -130,7 +130,7 @@
 .capUnit > span { font-size: var(--type-label); font-weight: 800; letter-spacing: 0.04em; color: var(--ink-45); }
 .capInput {
   width: 48px; min-height: 30px; text-align: center; background: var(--home-card, rgba(255, 255, 255, 0.04)); border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm); color: var(--ink); font-size: var(--type-label); font-weight: 600; padding: 3px 4px;
+  border-radius: var(--radius-sm); color: var(--ink); font-size: max(var(--type-label), var(--field-min)); font-weight: 600; padding: 3px 4px;
   font-variant-numeric: tabular-nums;
 }
 .capInput::placeholder { color: var(--ink-45); font-weight: 400; }
@@ -183,7 +183,7 @@
 @media (max-width: 768px) {
   .cellbtn { height: 44px; }
   .pchip { min-height: 44px; }
-  .capInput { min-height: 44px; }
+  .capInput { min-height: 44px; width: 60px; } /* 16px text in the touch band (C2-B): "no cap" fits */
 }
 
 @media (max-width: 640px) {
@@ -235,7 +235,7 @@
 .checkLabel { display: inline-flex; align-items: center; gap: 8px; font-size: var(--type-body); cursor: pointer; color: var(--ink); min-height: 40px; }
 .rankSelect, .capNum {
   background: var(--home-card, rgba(255, 255, 255, 0.05)); border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
-  color: var(--ink); font-size: var(--type-body); padding: 9px 10px; min-height: 40px;
+  color: var(--ink); font-size: max(var(--type-body), var(--field-min)); padding: 9px 10px; min-height: 40px;
 }
 .rankSelect:focus, .capNum:focus { outline: none; border-color: var(--line); }
 .fieldMini { display: flex; flex-direction: column; gap: 5px; }

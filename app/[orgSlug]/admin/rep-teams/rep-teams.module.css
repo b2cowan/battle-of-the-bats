@@ -112,7 +112,7 @@
   border-radius: 7px;
   color: var(--text-primary);
   padding: 0.5rem 0.75rem;
-  font-size: 0.9rem;
+  font-size: max(0.9rem, var(--field-min));
   width: 100%;
 }
 .input::placeholder,

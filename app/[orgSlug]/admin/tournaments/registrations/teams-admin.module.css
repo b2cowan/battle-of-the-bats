@@ -521,7 +521,7 @@
   background: var(--home-card);
 }
 .repLinkSearch > svg { flex-shrink: 0; color: var(--text-tertiary); }
-.repLinkSearch input { width: 100%; border: 0; background: none; font: inherit; font-size: var(--type-body); color: var(--text-primary); outline: none; }
+.repLinkSearch input { width: 100%; border: 0; background: none; font: inherit; font-size: max(var(--type-body), var(--field-min)); color: var(--text-primary); outline: none; }
 .repLinkList { flex: 1 1 auto; min-height: 3.5rem; max-height: 13rem; overflow-y: auto; overscroll-behavior: contain; padding: 0 0.35rem 0.5rem; }
 .repLinkItem {
   display: flex;

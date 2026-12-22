@@ -30,6 +30,8 @@ export interface HelpSubtopic {
   content: ReactNode;
   /** Hidden inside the FieldLogicHQ store app (One app, Stage A2). See `HelpSection.hideInApp`. */
   hideInApp?: boolean;
+  /** Not offered at phone width. See `HelpSection.computerOnly`. */
+  computerOnly?: boolean;
 }
 
 export interface HelpSection {
@@ -59,6 +61,13 @@ export interface HelpSection {
    *  A single sentence inside a section that stays is hidden with the `data-store-hidden` marker on its element instead.
    *  Plain facts about what a plan INCLUDES never need it. Build-checked: tests/unit/app-store-no-plans-guard.test.ts. */
   hideInApp?: boolean;
+  /** ⚖ A TOPIC ABOUT A COMPUTER-ONLY CONTROL (One app Track C, ruling P5, owner 2026-12-19: "a topic about a computer-only
+   *  control is not offered on a phone"; built C2-B). Set on a section or a sub-topic that teaches a control a phone does
+   *  not have (the sidebar's Collapse row). At 900px and under — where the sidebar gives way to the bottom bar — it leaves
+   *  the contents list, its own page, the "?" panel and search together (`sectionsForWidth`, lib/help-content/app-hidden.ts);
+   *  a computer sees it as ever. Anything a phone reader also needs does NOT belong in such a topic: move it to one that
+   *  stays. Build-checked: tests/unit/one-app-c2b-touch-guard.test.ts. */
+  computerOnly?: boolean;
 }
 
 export interface HelpPageContent {

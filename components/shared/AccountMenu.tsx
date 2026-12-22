@@ -368,11 +368,12 @@ export default function AccountMenu({
             href="/changelog"
             className={rowClass()}
             role={itemRole(inSheet)}
-            // Inside the store app the same window, never a new tab: its web view has no second window. (This menu's sheet
-            // holds no Back step, so its delayed close is safe; the More sheet's is not — `MoreSheetFoot`.)
+            // Inside the store app the same window, never a new tab: its web view has no second window. There the sheet
+            // closes IN the click, like every same-window row: the phone sheet holds a Back step (One app C2-B), and a
+            // close a beat later would run its history.back() over the page still loading and cancel it (`MoreSheetFoot`).
             target={inApp ? undefined : '_blank'}
             rel={inApp ? undefined : 'noopener noreferrer'}
-            onClick={() => { markReleasesSeen(); window.setTimeout(() => setOpen(false)); }}
+            onClick={() => { markReleasesSeen(); if (inApp) setOpen(false); else window.setTimeout(() => setOpen(false)); }}
           >
             <Sparkles size={15} aria-hidden />
             What’s new

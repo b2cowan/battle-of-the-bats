@@ -78,12 +78,15 @@
   box-shadow: var(--shadow-sm), var(--highlight-top);
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
 }
-.cardDoor:hover {
-  border-color: var(--home-line-strong, var(--border));
-  box-shadow: var(--glow-sm), var(--shadow-sm), var(--highlight-top);
-  transform: translateY(-1px);
+/* Hover lift only where a device can hover (One app Track C, C2-B, owner 2026-12-21): a tap leaves no lift behind. */
+@media (hover: hover) {
+  .cardDoor:hover {
+    border-color: var(--home-line-strong, var(--border));
+    box-shadow: var(--glow-sm), var(--shadow-sm), var(--highlight-top);
+    transform: translateY(-1px);
+  }
+  .cardDoor:hover .eyeArrow { opacity: 1; transform: translateX(2px); }
 }
-.cardDoor:hover .eyeArrow { opacity: 1; transform: translateX(2px); }
 /* Something due announces itself on the card edge, not with a button (Money's overdue rule). */
 .cardAlert { border-left: 3px solid var(--home-live, var(--danger)); }
 /* An ACCENT edge whose meaning is the screen's: the One Thing card's colour-by-kind, the

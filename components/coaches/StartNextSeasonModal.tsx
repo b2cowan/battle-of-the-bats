@@ -479,7 +479,7 @@ export default function StartNextSeasonModal({
             </div>
             <div className={styles.field}>
               <label className={styles.label} htmlFor="snsYear">Year</label>
-              <input id="snsYear" className={styles.input} type="number" value={year} min={2000} max={2100}
+              <input id="snsYear" className={styles.input} type="number" inputMode="numeric" value={year} min={2000} max={2100}
                 onChange={e => { const v = e.target.value; setYear(v); if (!nameTouched) setName(v ? `${v} Season` : ''); }} required />
             </div>
           </div>

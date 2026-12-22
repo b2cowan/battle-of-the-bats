@@ -1126,7 +1126,7 @@ export default function RosterPage({
           )}
           <div className={styles.field}>
             <label className={styles.label} htmlFor="add-num">Jersey #</label>
-            <input id="add-num" className={styles.input} type="text"
+            <input id="add-num" className={styles.input} type="text" inputMode="numeric"
               value={addForm.playerNumber}
               onChange={e => setAddForm(f => ({ ...f, playerNumber: e.target.value }))}
               maxLength={10} />

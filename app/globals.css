@@ -465,8 +465,10 @@ html:has([data-warm-base="marketing"]) select option {
   border-color: rgba(15, 17, 35, 0.12);
 }
 
+@media (hover: hover) {
 [data-color-mode="light"] .btn-ghost:hover:where(:not(:disabled)) {
   background: rgba(15, 17, 35, 0.12);
+}
 }
 
 /* ─── Reset & Base ──────────────────────────────────────────────────────────── */
@@ -717,12 +719,27 @@ body:has([data-chat-fullbleed]) {
   --type-support: 0.75rem;   /* 12px — meta text, filter chips, table column headings */
   --type-label:   0.6875rem; /* 11px — uppercase eyebrows: reads like a label, must still be READ */
   --type-token:   0.625rem;  /* 10px — badges, inline table actions: recognised, never read */
+  /* The least a typed-in field's text may be. 0 on a computer, so every field keeps the size its
+     own rule gives it; 16px at 768px and under (the touch band, below), because an iPhone zooms the
+     page into any field under 16px when it is tapped (owner ruling H1, One app Track C, 2026-12-19:
+     "field text is 16px on a phone in every portal; computers keep today's size"). A field rule
+     writes its size as `max(<its size>, var(--field-min))`, and a field that takes its container's
+     size as `max(1em, var(--field-min))`. NOT a type step: `--type-body` stays 14px, so body copy,
+     buttons and labels do not move. The layout sweep's `field-size` rule fails any visible field
+     under 16px at phone width. */
+  --field-min: 0px;
 
   /* Ink for text sitting ON a name-hash team/opponent colour badge (avatars, monograms).
      Those backgrounds are theme-STABLE saturated colours, so the text must stay light in
      EVERY theme — it must NOT flow through the white→ink warm remap (which would render it
      dark-on-colour). Kept as a fixed value so a single reference themes all such badges. */
   --on-team-color: #ffffff;
+}
+
+/* Field text 16px on a phone (H1; the token's note is beside `--type-token`). After the :root above
+   so it wins at equal weight; 768px is the touch band, where the 44px tap floor starts. */
+@media (max-width: 768px) {
+  :root { --field-min: 1rem; }
 }
 
 /* Light surfaces: the pastel --gold (#F5C451) washes out as small text/glyphs, so gold
@@ -1446,10 +1463,12 @@ html[data-user-theme="warm"] [data-coach-warm-enabled] .btn-lime:where(:not([dat
   border-color: var(--home-lime);
   color: var(--home-lime-ink);
 }
+@media (hover: hover) {
 :root [data-guest-kit] .btn-lime:where(:not([data-public-preview] *)):hover:where(:not(:disabled)),
 html[data-user-theme="warm"] [data-coach-warm-enabled] .btn-lime:where(:not([data-public-preview] *)):hover:where(:not(:disabled)) {
   background: rgba(var(--home-lime-rgb), 0.82);
   border-color: rgba(var(--home-lime-rgb), 0.82);
+}
 }
 
 /* Warm default PRIMARY button (.btn-primary) — the platform navy primary would otherwise keep its
@@ -1463,11 +1482,13 @@ html[data-user-theme="warm"] [data-coach-warm-enabled] .btn-primary:where(:not([
   color: var(--home-lime-ink);
   box-shadow: none;
 }
+@media (hover: hover) {
 :root [data-guest-kit] .btn-primary:where(:not([data-public-preview] *)):hover:where(:not(:disabled)),
 html[data-user-theme="warm"] [data-coach-warm-enabled] .btn-primary:where(:not([data-public-preview] *)):hover:where(:not(:disabled)) {
   background: rgba(var(--home-lime-rgb), 0.82);
   box-shadow: none;
   filter: none;
+}
 }
 
 /* ⚰ The warm OLIVE outline (.btn-outline: olive border + olive words) — retired 2026-10-01 (owner): on
@@ -1484,17 +1505,21 @@ html[data-user-theme="warm"] [data-coach-warm-enabled] .btn-primary:where(:not([
 html[data-user-theme="warm"] [data-coach-warm-enabled] .btn-ghost:where(:not([data-public-preview] *)) {
   background: var(--home-fill);
 }
+@media (hover: hover) {
 :root [data-guest-kit] .btn-ghost:where(:not([data-public-preview] *)):hover:where(:not(:disabled)),
 html[data-user-theme="warm"] [data-coach-warm-enabled] .btn-ghost:where(:not([data-public-preview] *)):hover:where(:not(:disabled)) {
   background: var(--home-line);
 }
+}
 
 /* Warm card hover — the global .card hover borders in platform navy; soften to a warm hairline + drop
    the cold blue glow so hovering a card on cream doesn't flash a navy edge. */
+@media (hover: hover) {
 :root [data-guest-kit] .card:where(:not([data-public-preview] *)):hover,
 html[data-user-theme="warm"] [data-coach-warm-enabled] .card:where(:not([data-public-preview] *)):hover {
   border-color: var(--home-line-strong);
   box-shadow: var(--highlight-top);
+}
 }
 
 /* ─── FieldLogic HUD Utilities ──────────────────────────────────────────────── */
@@ -1545,6 +1570,14 @@ a { color: inherit; text-decoration: none; }
 button { cursor: pointer; font-family: inherit; background: transparent; }
 img { max-width: 100%; display: block; }
 input, textarea, select { font-family: inherit; }
+/* A field no class sizes takes the browser's ~13.3px; on a phone it takes its container's size, never
+   under 16px (H1, beside `--field-min`). `:where` keeps this at element weight, so any field rule
+   with a class still wins and says its own size through `max(…, var(--field-min))`. */
+@media (max-width: 768px) {
+  input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"])),
+  textarea,
+  select { font-size: max(1em, var(--field-min)); }
+}
 ul, ol { list-style: none; }
 
 /* ─── Branded Checkbox ───────────────────────────────────────────────────── */
@@ -1730,10 +1763,14 @@ h1, h2, h3, h4, h5, h6 {
   transition: var(--transition);
 }
 
-.card:hover {
-  border-color: var(--primary);
-  box-shadow: var(--glow-sm), var(--highlight-top);
-  transform: translateY(-2px);
+/* Only where a device can hover (One app C2-B, owner 2026-12-21): a phone keeps `:hover` on whatever was last
+   tapped, so the lift stayed stuck on a card after the finger left it. */
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--primary);
+    box-shadow: var(--glow-sm), var(--highlight-top);
+    transform: translateY(-2px);
+  }
 }
 
 /* Tap/press feedback — gentle settle on touch (snaps instantly under reduced motion). */
@@ -1771,9 +1808,11 @@ h1, h2, h3, h4, h5, h6 {
   border: none;
   box-shadow: none;
 }
+@media (hover: hover) {
 [data-card-style="flat"] .card:where(:not([data-admin-kit] .card), [data-public-preview] .card):where(:not([data-public-frame] .card)):hover {
   box-shadow: none;
   transform: none;
+}
 }
 [data-card-style="flat"] .card:where(:not([data-admin-kit] .card), [data-public-preview] .card):active {
   transform: none;
@@ -1802,11 +1841,16 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: var(--glow-sm);
 }
 
-.btn-primary:hover:where(:not(:disabled)) {
-  background: var(--primary);
-  box-shadow: var(--glow);
-  transform: translateY(-1px);
-  filter: brightness(1.08);
+/* ⚖ Every shared `.btn` hover below sits in `@media (hover: hover)` (One app C2-B, owner 2026-12-21): a phone keeps
+   `:hover` on the last button tapped, so the lift and the tint stayed stuck after the finger left. A phone answers a
+   press instead — "The press", after the disabled face below. */
+@media (hover: hover) {
+  .btn-primary:hover:where(:not(:disabled)) {
+    background: var(--primary);
+    box-shadow: var(--glow);
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+  }
 }
 
 .btn-outline {
@@ -1815,9 +1859,11 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid var(--primary);
 }
 
-.btn-outline:hover:where(:not(:disabled)) {
-  background: var(--primary-faint);
-  box-shadow: var(--glow-sm);
+@media (hover: hover) {
+  .btn-outline:hover:where(:not(:disabled)) {
+    background: var(--primary-faint);
+    box-shadow: var(--glow-sm);
+  }
 }
 
 .btn-ghost {
@@ -1826,7 +1872,7 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid var(--border-2);
 }
 
-.btn-ghost:hover:where(:not(:disabled)) { background: var(--white-30); }
+@media (hover: hover) { .btn-ghost:hover:where(:not(:disabled)) { background: var(--white-30); } }
 
 .btn-danger {
   background: rgba(var(--danger-rgb), 0.15);
@@ -1834,7 +1880,7 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid rgba(var(--danger-rgb), 0.3);
 }
 
-.btn-danger:hover:where(:not(:disabled)) { background: rgba(var(--danger-rgb), 0.25); }
+@media (hover: hover) { .btn-danger:hover:where(:not(:disabled)) { background: rgba(var(--danger-rgb), 0.25); } }
 
 /* Confirm/finalize action — green-tinted parallel to btn-danger (semantic --success). */
 .btn-success {
@@ -1843,7 +1889,7 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid rgba(var(--success-rgb), 0.3);
 }
 
-.btn-success:hover:where(:not(:disabled)) { background: rgba(var(--success-rgb), 0.25); }
+@media (hover: hover) { .btn-success:hover:where(:not(:disabled)) { background: rgba(var(--success-rgb), 0.25); } }
 
 .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.875rem; }
 .btn-xs {
@@ -1881,11 +1927,13 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--logic-lime);
   box-shadow: none;
 }
-.btn-lime:hover:where(:not(:disabled)) {
-  background: rgba(var(--logic-lime-rgb), 0.82);
-  border-color: rgba(var(--logic-lime-rgb), 0.82);
-  box-shadow: none;
-  transform: none;
+@media (hover: hover) {
+  .btn-lime:hover:where(:not(:disabled)) {
+    background: rgba(var(--logic-lime-rgb), 0.82);
+    border-color: rgba(var(--logic-lime-rgb), 0.82);
+    box-shadow: none;
+    transform: none;
+  }
 }
 
 /* ─── A switched-off button reads switched off (owner + /design, 2026-10-11, §296 W1) ──────────────
@@ -1901,6 +1949,27 @@ h1, h2, h3, h4, h5, h6 {
   cursor: not-allowed;
 }
 
+/* ─── The press (One app Track C, C2-B, owner 2026-12-21: "the olive tint the bar's back arrow already uses") ───
+   Under a finger a button answers at once. A see-through button (outline, ghost) takes the soft olive that the coach
+   bar's back arrow wears when pressed (`.teamBarBack:active`); a filled one darkens a step, because an olive tint over
+   lime cannot be seen in Dark. `hover: none` is a phone or a tablet, so a computer is unchanged: its mouse still has
+   the hover above. A dead button does not answer. The portal's own buttons and the shared door rows carry the same
+   press in their own files (`coaches.module.css` "The press", `ClubKit.module.css`, the app's own rows). */
+@media (hover: none) {
+  .btn-outline:where(:not(:disabled)):active,
+  .btn-ghost:where(:not(:disabled)):active {
+    /* !important: each theme (warm, the club kit, guest pages, light mode) gives these buttons a resting fill at a
+       heavier selector; a press lasts a moment and must show over every one of them. A dead button is excluded above. */
+    background: var(--home-olive-soft, rgba(var(--primary-rgb), 0.14)) !important;
+  }
+  .btn-primary:where(:not(:disabled)):active,
+  .btn-lime:where(:not(:disabled)):active,
+  .btn-danger:where(:not(:disabled)):active,
+  .btn-success:where(:not(:disabled)):active {
+    filter: brightness(0.92);
+  }
+}
+
 /* Public tournament color modes: bright accents work on dark surfaces, while
    light surfaces need the darker primary for readable buttons, badges, and links. */
 [data-color-mode] .btn-primary {
@@ -1912,9 +1981,11 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 10px 24px rgba(var(--primary-rgb), 0.22);
 }
 
+@media (hover: hover) {
 [data-color-mode] .btn-primary:hover:where(:not(:disabled)) {
   background: color-mix(in srgb, var(--primary) 88%, #000 12%);
   box-shadow: 0 12px 30px rgba(var(--primary-rgb), 0.28);
+}
 }
 
 [data-color-mode="light"] .btn-outline {
@@ -1923,8 +1994,10 @@ h1, h2, h3, h4, h5, h6 {
   border-color: rgba(var(--primary-rgb), 0.55);
 }
 
+@media (hover: hover) {
 [data-color-mode="light"] .btn-outline:hover:where(:not(:disabled)) {
   background: rgba(var(--primary-rgb), 0.08);
+}
 }
 
 [data-color-mode="light"] .badge-primary,
@@ -2044,9 +2117,11 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--home-lime);
   color: var(--home-lime-ink);
 }
+@media (hover: hover) {
 [data-admin-kit] .btn-primary:where(:not([data-public-preview] *)):hover:where(:not(:disabled)) {
   background: rgba(var(--home-lime-rgb), 0.82);
   filter: none;
+}
 }
 /* `.btn-secondary` has never had a rule (33 admin uses render as bare text). On the kit it is the
    portal's secondary button — the card, a strong hairline, the secondary ink. */
@@ -2055,7 +2130,9 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-secondary);
   border: 1px solid var(--home-line-strong);
 }
+@media (hover: hover) {
 [data-admin-kit] .btn-secondary:where(:not([data-public-preview] *)):hover:where(:not(:disabled)) { background: var(--home-olive-soft); color: var(--text-primary); }
+}
 /* `.btn-outline` IS the portal's secondary button too (owner, 2026-10-01: "go ahead with the button
    change") — an action that is not the page's one main action: Add ledger, Send reminders, New payee,
    Audit log, the Export trigger, the tournament screens' outlined buttons. It was an OLIVE outline (the
@@ -2071,11 +2148,13 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-secondary);
   border: 1px solid var(--home-line-strong);
 }
+@media (hover: hover) {
 [data-admin-kit] .btn-outline:where(:not([data-public-preview] *)):hover:where(:not(:disabled)),
 [data-coach-warm-enabled] .btn-outline:where(:not([data-public-preview] *)):hover:where(:not(:disabled)) {
   background: var(--home-olive-soft);
   color: var(--text-primary);
   box-shadow: none;
+}
 }
 /* `.btn-danger` (slice 4c): the LIGHT red as ink, as `KIT_BUTTON.danger` (slice 3) — the base red on
    its own tint measured 4.09:1 on the kit's Dark ground (the bracket editor's Clear bracket). In Warm
@@ -2131,8 +2210,10 @@ h1, h2, h3, h4, h5, h6 {
 /* ── The card → the kit's card: 8px corner, no lift, no glow. Colours stay on the tokens (a card
    that names its own border — an error card — keeps it). ── */
 [data-admin-kit] .card:where(:not([data-public-preview] *)) { border-radius: 8px; box-shadow: none; }
+@media (hover: hover) {
 [data-admin-kit] .card:where(:not([data-public-preview] *)):hover,
 [data-admin-kit] .card:where(:not([data-public-preview] *)):active { transform: none; box-shadow: none; }
+}
 
 /* ── The palette's FIXED utility colours → the theme (Tailwind's `colors` are hex, not tokens) ──
    Only the ones admin code uses today (Organization overview, Coaches portal links, the hub's
@@ -2175,7 +2256,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--radius-sm);
   color: var(--white);
   padding: 0.625rem 0.875rem;
-  font-size: 0.9375rem;
+  font-size: max(0.9375rem, var(--field-min)); /* 15px; 16px on a phone (H1) */
   transition: var(--transition);
   width: 100%;
 }
@@ -2819,6 +2900,14 @@ html[data-app-shell] a:is([href="/for-leagues"], [href^="/for-leagues/"], [href^
 html[data-app-shell] a:is([href="/for-tournament-organizers"], [href^="/for-tournament-organizers/"], [href^="/for-tournament-organizers?"], [href^="/for-tournament-organizers#"]),
 html[data-app-shell] a:is([href="/for-coaches"], [href^="/for-coaches/"], [href^="/for-coaches?"], [href^="/for-coaches#"]),
 html[data-app-shell] a:is([href="/pitch"], [href^="/pitch/"], [href^="/pitch?"], [href^="/pitch#"]) { display: none !important; }
+
+/* ⚖ A HELP TOPIC ABOUT A COMPUTER-ONLY CONTROL IS NOT OFFERED ON A PHONE (One app Track C, ruling P5, owner 2026-12-19; built
+   C2-B). At 900px and under, where the sidebar gives way to the bottom bar, what the server drew for a `computerOnly` topic
+   (its contents row, its landing card) is hidden before first paint; once the page wakes, `sectionsForWidth` cuts it from
+   the contents, its page, the "?" panel and search together (lib/help-content/app-hidden.ts). A computer is unchanged. */
+@media (max-width: 900px) {
+  [data-computer-only] { display: none !important; }
+}
 
 /* ⚖ INSIDE THE APP A TOURNAMENT'S AND A CLUB'S PAGES END WHERE THEIR CONTENT ENDS (One app C1-B, owner rulings P3 and P4
    2026-12-19): the website's footer (`data-web-footer`: TournamentFooter, ClubFooter) is not drawn. "Inside the app" is the

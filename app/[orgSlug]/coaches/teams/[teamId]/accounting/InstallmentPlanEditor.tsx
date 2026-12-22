@@ -273,7 +273,7 @@ export default function InstallmentPlanEditor({
               <label className={styles.repeatField}>
                 <span className={shared.label}>Payments</span>
                 <input
-                  className={shared.input} type="number" min={1} max={MAX_MONTHLY_OCCURRENCES}
+                  className={shared.input} type="number" inputMode="numeric" min={1} max={MAX_MONTHLY_OCCURRENCES}
                   value={count} onChange={e => setCount(e.target.value)}
                 />
               </label>
@@ -293,7 +293,7 @@ export default function InstallmentPlanEditor({
             <label className={styles.repeatField}>
               <span className={shared.label}>{amountMode === 'each' ? 'Amount each ($)' : 'Total ($)'}</span>
               <input
-                className={shared.input} type="number" min="0.01" step="0.01" placeholder="0.00"
+                className={shared.input} type="number" inputMode="decimal" min="0.01" step="0.01" placeholder="0.00"
                 value={amountMode === 'each' ? each : total}
                 onChange={e => (amountMode === 'each' ? setEach : setTotal)(e.target.value)}
               />
@@ -366,7 +366,7 @@ export default function InstallmentPlanEditor({
               <span className={styles.amountAutoField}>
                 <input
                   className={shared.input}
-                  type="number" min="0.01" step="0.01" placeholder="0.00"
+                  type="number" inputMode="decimal" min="0.01" step="0.01" placeholder="0.00"
                   aria-label={`Amount for installment ${at + 1}`}
                   value={row.amount}
                   /* ⚠ THE BADGE LEAVES THIS ROW ONLY. Typing over December's figure must not make

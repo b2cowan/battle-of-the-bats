@@ -151,7 +151,7 @@
   background: var(--home-card, var(--white-05));
   color: var(--text-primary);
   font: inherit;
-  font-size: var(--type-support);
+  font-size: max(var(--type-support), var(--field-min));
 }
 .cellInput:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 1px; }
 .cellInputNum { text-align: right; font-variant-numeric: tabular-nums; min-width: 84px; }
@@ -230,7 +230,7 @@
 /* ── the content breakpoint ──────────────────────────────────────────────── */
 @media (max-width: 640px) {
   .reviewTable { font-size: var(--type-support); min-width: 560px; }
-  .cellInput { min-width: 92px; font-size: var(--type-support); }
+  .cellInput { min-width: 92px; font-size: max(var(--type-support), var(--field-min)); }
   .why { max-width: 26ch; }
   .templateRow { flex-direction: column; align-items: stretch; }
   .templateBtns { display: flex; }

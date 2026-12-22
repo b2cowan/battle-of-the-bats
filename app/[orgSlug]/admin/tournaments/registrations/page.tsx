@@ -1882,7 +1882,7 @@ export default function UnifiedTeamsPage() {
             </div>
             <div className={styles.repLinkSearch}>
               <Search size={13} aria-hidden />
-              <input autoFocus value={repLinkSearch} onChange={e => setRepLinkSearch(e.target.value)}
+              <input autoFocus enterKeyHint="search" value={repLinkSearch} onChange={e => setRepLinkSearch(e.target.value)}
                 placeholder="Search rep teams…" aria-label="Search rep teams" />
             </div>
             <div className={styles.repLinkList}>

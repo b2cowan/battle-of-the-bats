@@ -118,7 +118,7 @@
 }
 .hexInput {
   font-family: var(--font-data, ui-monospace, monospace);
-  font-size: var(--type-support);
+  font-size: max(var(--type-support), var(--field-min));
   width: 92px;
 }
 .chipBtn {

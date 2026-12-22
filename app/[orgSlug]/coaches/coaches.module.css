@@ -5087,7 +5087,7 @@ a.oneChip:hover { border-color: currentColor; }
   border-radius: 6px;
   color: var(--text-primary);
   padding: 0.5rem 0.75rem;
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   width: 100%;
 }
 .input:focus, .select:focus, .textarea:focus {
@@ -5221,7 +5221,7 @@ a.oneChip:hover { border-color: currentColor; }
    `.segChoice` base they modify. Declared above the base at equal specificity, every property it
    set was overridden by the very class it exists to modify. Moved 2026-08-24. */
 
-.bulkPasteArea { min-height: 130px; font-family: var(--font-data); font-size: var(--type-body); line-height: 1.6; }
+.bulkPasteArea { min-height: 130px; font-family: var(--font-data); line-height: 1.6; }
 
 /* ⚠ THE SHEET MUST NOT RESIZE WHEN THE COACH TOUCHES THE PASTE/UPLOAD SWITCH (owner call,
    2026-08-24). The two panes were swapped in and out, and the Upload pane is a good deal taller
@@ -5280,7 +5280,7 @@ a.oneChip:hover { border-color: currentColor; }
 /* # · first · last · remove. Same shape at every width — a roster preview must never become a
    sideways-scrolling table on a phone. */
 .bulkRow { display: grid; grid-template-columns: 52px 1fr 1fr 28px; gap: 0.3rem; align-items: center; }
-.bulkRow .input { padding: 0.38rem 0.45rem; font-size: var(--type-body); }
+.bulkRow .input { padding: 0.38rem 0.45rem; }
 .bulkRowRemove {
   background: none; border: none; cursor: pointer; padding: 0.2rem;
   color: var(--text-tertiary); line-height: 0;
@@ -7000,7 +7000,7 @@ a.noteAbout:hover, a.noteAbout:focus-visible { color: var(--text-primary); borde
   border-radius: 6px;
   color: var(--text-primary);
   padding: 0.35rem 0.55rem;
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
 }
 
 .attendanceNoteInput:focus {
@@ -7946,7 +7946,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   border-radius: 6px;
   color: var(--text-primary);
   padding: 0.25rem 0.35rem;
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
 }
 
 .lineupOrderInput:disabled {
@@ -8165,7 +8165,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   border-radius: 6px;
   color: var(--text-primary);
   padding: 0.25rem 0.35rem;
-  font-size: var(--type-support);
+  font-size: max(var(--type-support), var(--field-min));
   box-sizing: border-box;
 }
 .lineupPositionSelect:hover { border-color: var(--text-secondary); }
@@ -8380,7 +8380,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   border: none; border-radius: 6px; padding: 0.45rem 0.9rem;
   font-size: var(--type-body); font-weight: 700; cursor: pointer; transition: opacity 0.15s;
 }
-.btnPrimary:hover { opacity: 0.88; }
+@media (hover: hover) { .btnPrimary:hover { opacity: 0.88; } } /* hover only where a device hovers (C2-B; "The press" below) */
 .btnPrimary:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Warm coaches portal (dev-gated) — .btnPrimary is THE shared coaches CTA (every
@@ -8394,9 +8394,11 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 /* ⚠ NOT ON A DISABLED ONE (/review, One Window 2d): this weighs more than `.btnPrimary:disabled`, so a dead CTA under
    the mouse went back to full lime at full strength — against the ruling that a disabled button fades with its hover
    off. Every coaches CTA, not just the season settlement's Pay that showed it. */
-:global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .btnPrimary:hover:not(:disabled) {
-  background: rgba(var(--home-lime-rgb), 0.82);
-  opacity: 1;
+@media (hover: hover) {
+  :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .btnPrimary:hover:not(:disabled) {
+    background: rgba(var(--home-lime-rgb), 0.82);
+    opacity: 1;
+  }
 }
 
 .btnSecondary {
@@ -8405,7 +8407,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   border: 1px solid var(--home-line-strong, rgba(255,255,255,0.12)); border-radius: 6px;
   padding: 0.45rem 0.9rem; font-size: var(--type-body); font-weight: 600; cursor: pointer;
 }
-.btnSecondary:hover { background: var(--home-olive-soft, rgba(255,255,255,0.11)); }
+@media (hover: hover) { .btnSecondary:hover { background: var(--home-olive-soft, rgba(255,255,255,0.11)); } }
 
 /* One control height (owner, 2026-10-03): on a computer the portal's two buttons are ONE height, 34px.
    The lime has no border, so it sat 2px under the white beside it (31.4 vs 33.4) — and the admin's
@@ -8422,7 +8424,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   background: none; border: none; color: var(--text-tertiary);
   font-size: var(--type-body); cursor: pointer; padding: 0.3rem 0.5rem;
 }
-.btnGhost:hover { color: var(--text-primary); }
+@media (hover: hover) { .btnGhost:hover { color: var(--text-primary); } }
 
 .btnDanger {
   display: inline-flex; align-items: center; gap: 0.35rem;
@@ -8430,8 +8432,20 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   border: 1px solid rgba(var(--danger-rgb), 0.25); border-radius: 6px;
   padding: 0.4rem 0.85rem; font-size: var(--type-body); font-weight: 600; cursor: pointer;
 }
-.btnDanger:hover { background: rgba(var(--danger-rgb), 0.2); }
+@media (hover: hover) { .btnDanger:hover { background: rgba(var(--danger-rgb), 0.2); } }
 .btnDanger:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* The press (One app Track C, C2-B, owner 2026-12-21). Under a finger the portal's buttons answer at once, the way the
+   bar's back arrow does (`.teamBarBack:active`): the white and the quiet button take the soft olive, the lime and the
+   red darken a step (an olive tint over lime cannot be seen in Dark). `hover: none` is a phone or a tablet; a
+   computer keeps its hover above and is unchanged. The shared `.btn` set has the same press in globals.css. */
+@media (hover: none) {
+  .btnSecondary:active:not(:disabled),
+  .btnGhost:active:not(:disabled) { background: var(--home-olive-soft, rgba(255,255,255,0.11)); }
+  .btnGhost:active:not(:disabled) { color: var(--text-primary); }
+  .btnPrimary:active:not(:disabled),
+  .btnDanger:active:not(:disabled) { filter: brightness(0.92); }
+}
 
 .errorText { color: var(--danger); font-size: var(--type-body); margin: 0; }
 
@@ -10544,7 +10558,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 .ppDrawRow { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.5rem; font-size: var(--type-support); color: var(--text-secondary); }
 .ppDrawWay { display: inline-flex; gap: 0.25rem; }
 /* The count as a menu — the native select in the row's own size. */
-.ppDrawSelect { width: auto; min-height: 2rem; padding: 0.2rem 1.6rem 0.2rem 0.5rem; font-size: var(--type-support); font-weight: 600; }
+.ppDrawSelect { width: auto; min-height: 2rem; padding: 0.2rem 1.6rem 0.2rem 0.5rem; font-size: max(var(--type-support), var(--field-min)); font-weight: 600; }
 .ppDrawBtn { composes: btnSecondary; min-height: 2rem; padding: 0.2rem 0.7rem; font-size: var(--type-support); }
 .ppGroupCols { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; min-width: 0; }
 .ppGroupCol {
@@ -12445,7 +12459,8 @@ ul.rowListInset { border: 0; border-radius: 0; background: none; }
 /* Hover only on a row that opens (F-03) — the tint and the pointer, nothing else: no lift, no
    shadow, no border change (those were the card idiom the seven lists borrowed). */
 .rowListDoor { cursor: pointer; transition: background 0.1s; }
-.rowListDoor:hover { background: var(--home-olive-soft, rgba(255,255,255,0.04)); }
+@media (hover: hover) { .rowListDoor:hover { background: var(--home-olive-soft, rgba(255,255,255,0.04)); } }
+@media (hover: none) { .rowListDoor:active { background: var(--home-olive-soft, rgba(255,255,255,0.06)); } } /* the press (C2-B) */
 .rowListDoor:focus-visible { outline: 2px solid var(--primary-light); outline-offset: -2px; }
 /* The one lead mark (§3.10.7) — a type icon, a status dot — and the date column beside it. */
 .rowListMark { display: inline-flex; align-items: center; flex: none; color: var(--text-tertiary); }
@@ -12698,7 +12713,7 @@ ul.rowListInset { border: 0; border-radius: 0; background: none; }
   border: 0;
   resize: vertical;
   color: var(--text-primary);
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   line-height: 1.5;
   font-family: inherit;
 }
@@ -12760,7 +12775,7 @@ ul.rowListInset { border: 0; border-radius: 0; background: none; }
   border: 1px solid var(--border-2);
   border-radius: 10px;
   color: var(--text-primary);
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   line-height: 1.45;
   resize: vertical;
   font-family: inherit;
@@ -13256,7 +13271,7 @@ div.gdRow { cursor: default; }
   display: grid; place-items: center; cursor: pointer; flex: 0 0 auto;
 }
 .gdPosSelect {
-  font-family: var(--font-data); font-size: var(--type-body); font-weight: 700;
+  font-family: var(--font-data); font-size: max(var(--type-body), var(--field-min)); font-weight: 700;
   background: var(--home-olive-soft, rgba(190,242,100,0.12)); color: var(--home-olive, var(--logic-lime));
   border: 1.5px solid var(--home-olive, var(--logic-lime)); border-radius: 7px;
   min-width: 3.9rem; min-height: var(--tap-min, 44px); padding: 0 0.4rem;
@@ -13578,7 +13593,7 @@ div.gdRow { cursor: default; }
   width: 100%; margin-top: 0.55rem; resize: vertical; min-height: 4.4em;
   background: var(--home-paper, var(--bg)); color: var(--text-primary);
   border: 1px solid var(--border-2); border-radius: 9px; padding: 0.65rem 0.7rem;
-  font: inherit; font-size: var(--type-support);
+  font: inherit; font-size: max(var(--type-support), var(--field-min));
 }
 .gdMomentMeta {
   display: flex; justify-content: space-between; align-items: center; gap: 0.6rem;
@@ -15185,7 +15200,7 @@ div.gdRow { cursor: default; }
 /* `width: auto` + the input's `size` (set in CommitmentView) sizes the field to the name; a fixed
    `width: 100%` resolved against the shrink-to-fit title row and stopped at ~20 characters. */
 .commitTitleInput {
-  font: inherit; color: inherit; flex: 1 1 auto; min-width: 0; width: auto;
+  font: inherit; font-size: max(1em, var(--field-min)); color: inherit; flex: 1 1 auto; min-width: 0; width: auto;
   background: transparent; border: 0; border-bottom: 1px dashed var(--border-2);
   padding: 0 0 2px; margin: 0; border-radius: 0;
 }
@@ -15982,6 +15997,8 @@ th.gridColNow.gridColNow.gridColNow .duesThDate { color: var(--primary-light); }
 .managerShelf { display: flex; flex-direction: column; }
 .managerHead { border-bottom: 1px solid var(--home-line-strong, rgba(255,255,255,0.12)); padding-block: 0.3rem; }
 .managerHead .tagManagerName { font-weight: 600; font-size: var(--type-body); }
+/* …and when the head's name is being typed (the rename field), 16px on a phone (H1, `--field-min`). */
+.managerHead :is(input, select, textarea).tagManagerName { font-size: max(var(--type-body), var(--field-min)); }
 .managerItem { padding: 0.25rem 0 0.25rem 1rem; }
 .managerSub { display: block; font-size: var(--type-support); color: var(--text-tertiary); margin-top: 0.05rem; }
 .managerSub[role="alert"] { color: var(--danger); font-weight: 400; margin-top: 0.35rem; }

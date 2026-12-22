@@ -23,7 +23,7 @@
   background-color: var(--home-card);
   color: var(--text-primary);
   font: inherit;
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   font-weight: 600;
   text-overflow: ellipsis;
 }

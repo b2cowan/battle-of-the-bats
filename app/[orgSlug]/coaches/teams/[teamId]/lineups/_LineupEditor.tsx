@@ -924,7 +924,7 @@ export default function LineupEditor(props: LineupEditorProps) {
       ] as const).map(f => (
         <label key={f.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--home-ink-soft, rgba(255,255,255,0.7))' }}>
           <span>{f.label}</span>
-          <input type="number" min={f.min} max={12} className={styles.input} style={{ width: 128 }}
+          <input type="number" inputMode="numeric" min={f.min} max={12} className={styles.input} style={{ width: 128 }}
             placeholder={f.def != null ? `Season default (${f.def})` : 'Off'}
             value={gameRules[f.key]}
             onChange={e => onGameRulesChange({ ...gameRules, [f.key]: e.target.value })} />

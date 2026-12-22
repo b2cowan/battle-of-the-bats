@@ -41,3 +41,14 @@ function getServerSnapshot(): boolean {
 export function useIsPhoneNav(): boolean {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
+
+/** The same ≤900px answer with the OTHER default: FALSE on the server and through hydration, the media query's answer
+ *  after. For what the server must draw in the computer's form and the stylesheet hides at the same width before first
+ *  paint — Help's computer-only topics (One app Track C, ruling P5, owner 2026-12-19; built C2-B: `data-computer-only` in
+ *  app/globals.css, `sectionsForWidth` in lib/help-content/app-hidden.ts). One query, so the cut cannot drift from the nav. */
+function getSnapshotAfterHydration(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(QUERY).matches;
+}
+export function useIsPhoneNavAfterHydration(): boolean {
+  return useSyncExternalStore(subscribe, getSnapshotAfterHydration, () => false);
+}

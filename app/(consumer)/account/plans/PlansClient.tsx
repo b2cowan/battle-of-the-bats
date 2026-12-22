@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
 import { PLANS_YOU_PAY_FOR_WORDS as W, type PlanYouPayFor } from '@/lib/team-payer';
 import { STORE_APP_WORDS } from '@/lib/store-app-words';
@@ -19,7 +20,8 @@ export default function PlansClient({ cards }: { cards: PlanCard[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [asking, setAsking] = useState<PlanCard | null>(null);
-  const [notice, setNotice] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
+  // The product's one notice line (One app Track C, C2-B, 2026-12-21): a success fades, an error stays and is an alert.
+  const [notice, setNotice] = useNotice();
   const [stopError, setStopError] = useState<string | null>(null);
 
   // Back from Stripe's page through the browser's back-forward cache: the page is restored as it was left ("Opening Stripe…").
@@ -81,7 +83,7 @@ export default function PlansClient({ cards }: { cards: PlanCard[] }) {
 
   return (
     <div className={security.stack}>
-      {notice && <p className={notice.tone === 'good' ? security.noticeGood : security.noticeBad} role="status">{notice.text}</p>}
+      {notice && <PageNotice notice={notice} />}
       {cards.map(card => (
         <section key={card.orgId} className={security.card} aria-label={card.teamName}>
           <h3 className={security.head}>

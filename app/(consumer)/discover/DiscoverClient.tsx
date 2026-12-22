@@ -378,6 +378,7 @@ export default function DiscoverClient({ initial }: { initial: DirectoryResult }
               <Search size={15} className={styles.searchIcon} />
               <input
                 type="text"
+                enterKeyHint="search"
                 aria-label="Find a tournament, team, or organization"
                 placeholder="Find a Tournament, Team, or Organization"
                 value={searchInput}

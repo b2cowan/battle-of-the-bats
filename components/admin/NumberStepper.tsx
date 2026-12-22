@@ -48,7 +48,7 @@ export default function NumberStepper({
         <Minus size={14} aria-hidden />
       </button>
       <input
-        type="number"
+        type="number" inputMode="numeric"
         className={styles.input}
         value={value}
         min={min}

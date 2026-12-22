@@ -450,7 +450,7 @@
   margin: 0.2rem 0 0.3rem;
   font: inherit;
   font-weight: 700;
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   color: var(--text-primary);
   background: var(--surface-2, var(--surface));
   border: 1px solid var(--border-2);

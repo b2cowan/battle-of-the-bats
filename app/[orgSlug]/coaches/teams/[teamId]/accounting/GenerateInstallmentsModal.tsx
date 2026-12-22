@@ -1134,7 +1134,7 @@ export default function GenerateInstallmentsModal({
                     ) : (
                       <input
                         className={styles.input}
-                        type="number"
+                        type="number" inputMode="decimal"
                         min="0.01"
                         step="0.01"
                         placeholder="Amount per player ($)"

@@ -9,7 +9,7 @@
  * itself lives on the warm Account tab, so it repaints with the chosen theme via the tab dark-gate.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import {
   applyTheme,
@@ -17,6 +17,7 @@ import {
   THEME_CHANGE_EVENT,
   type UserTheme,
 } from '@/lib/user-theme';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import styles from './AppearanceCard.module.css';
 
 const OPTIONS: { value: UserTheme; label: string }[] = [
@@ -24,10 +25,13 @@ const OPTIONS: { value: UserTheme; label: string }[] = [
   { value: 'dark', label: 'Dark' },
 ];
 
+const THEME_NOT_SAVED = 'This device shows it now, but it couldn’t be saved to your account. Choose it again to retry.';
+
 export default function AppearanceCard({ signedIn }: { signedIn: boolean }) {
   // SSR renders the consumer default (warm); reconcile to the real active theme after mount, and
   // stay in sync if the account reconcile (ConsumerThemeManager) flips it a beat later.
   const [selected, setSelected] = useState<UserTheme>('warm');
+  const [notice, setNotice] = useNotice();
 
   useEffect(() => {
     const sync = () => setSelected(getEffectiveTheme() ?? 'warm');
@@ -36,18 +40,24 @@ export default function AppearanceCard({ signedIn }: { signedIn: boolean }) {
     return () => window.removeEventListener(THEME_CHANGE_EVENT, sync);
   }, []);
 
+  const saveSeq = useRef(0);
+
   function choose(theme: UserTheme) {
-    if (theme === selected) return;
+    if (theme === selected && !notice) return; // a failed save is retried by choosing the same one again
     setSelected(theme);
     applyTheme(theme); // instant: <html> attribute + device fast-path + change event
     if (signedIn) {
-      // Persist to the account (source of truth, cross-device). Local is already applied, so this
-      // is fire-and-forget — a failed save just means it won't follow to other devices.
+      // Persist to the account (source of truth, cross-device). Local is already applied, so a failed save means only
+      // that it won't follow to other devices — and the page says so on the one notice line (One app Track C, C2-B).
+      setNotice(null);
+      const seq = ++saveSeq.current; // only the latest choice may report: an earlier one failing late is not this one
       fetch('/api/account/theme', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ theme }),
-      }).catch(() => {});
+      })
+        .then(res => { if (!res.ok) throw new Error(String(res.status)); })
+        .catch(() => { if (seq === saveSeq.current) setNotice({ tone: 'bad', text: THEME_NOT_SAVED }); });
     }
   }
 
@@ -87,6 +97,7 @@ export default function AppearanceCard({ signedIn }: { signedIn: boolean }) {
         Applies to your FieldLogicHQ app, your coaches workspace and your organization&rsquo;s admin.
         Public pages always show each organization&rsquo;s own colours.
       </p>
+      {notice && <PageNotice notice={notice} />}
     </section>
   );
 }

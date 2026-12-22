@@ -1245,7 +1245,7 @@ function OnboardingPageLegacy() {
                   />
                   <input
                     className="form-input"
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="1"
                     value={row.capacity}
                     onChange={e => updateLeagueDivisionRow(row.id, current => ({ ...current, capacity: e.target.value }))}
@@ -1294,7 +1294,7 @@ function OnboardingPageLegacy() {
                 Registration fee{' '}
                 <input
                   className="form-input"
-                  type="number"
+                  type="number" inputMode="decimal"
                   min="0"
                   step="0.01"
                   value={leagueSeasonForm.registrationFee}

@@ -53,7 +53,7 @@ export default function SeasonTeamNameWindow({ season, shown, today, onClose, sa
       <form className={ck.field} onSubmit={e => { e.preventDefault(); if (ready) void go(next); }}>
         <label className={ck.label} htmlFor="season-team-name-field">{W.field}<span className={ck.required} aria-hidden>*</span></label>
         <input
-          id="season-team-name-field" className={ck.input} type="text" value={value} maxLength={100}
+          id="season-team-name-field" className={ck.input} type="text" enterKeyHint="done" value={value} maxLength={100}
           onChange={e => { setValue(e.target.value); setError(''); }} required autoComplete="off" data-autofocus=""
         />
         <p className={ck.hint}>{W.hint(today)} {value.length} / 100</p>

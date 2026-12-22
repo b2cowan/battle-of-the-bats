@@ -33,7 +33,7 @@
   background: transparent;
   border: 1px solid transparent;
   color: var(--logic-lime);
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   font-weight: 700;
   line-height: 1.25;
   flex: 1;
@@ -131,7 +131,7 @@
   border: 1px solid transparent;
   color: var(--white);
   font-family: var(--font-data); /* type-ok: code */
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   font-weight: 400;
   width: 76px;
   min-height: var(--admin-control-h);
@@ -203,7 +203,7 @@
   border-radius: 7px;
   padding: 0 0.6rem;
   color: var(--text-primary);
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   font-weight: 400;
 }
 

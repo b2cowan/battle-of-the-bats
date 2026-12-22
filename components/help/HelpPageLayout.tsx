@@ -7,8 +7,9 @@ import { usePublicPathname } from '@/lib/use-public-pathname';
 import { Search, X, ChevronRight } from 'lucide-react';
 import type { HelpFaq, HelpSection, HelpSubtopic } from '@/lib/help-content';
 import { resolveSectionId, resolveFaqId, resolveSubtopicId } from '@/lib/help-content';
-import { pageFaqsForApp, sectionsForApp } from '@/lib/help-content/app-hidden';
+import { pageFaqsForApp, sectionsForApp, sectionsForWidth } from '@/lib/help-content/app-hidden';
 import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { useIsPhoneNavAfterHydration } from '@/lib/hooks/useIsPhoneNav';
 import {
   buildHelpArticles,
   buildHelpHashIndex,
@@ -112,7 +113,10 @@ export default function HelpPageLayout({
      never drawn by the server (the page opens on the landing page), so it needs no marker. A hash naming a hidden
      article finds no article and the reader stays on the contents, never a blank page. */
   const inApp = useInStoreApp();
-  const sections = useMemo(() => sectionsForApp(allSections, inApp), [allSections, inApp]);
+  /* …and a topic about a computer-only control is not offered at phone width (One app Track C, ruling P5, built C2-B):
+     the same one cut, decided by the width after hydration; the server's rows for it carry `data-computer-only`. */
+  const phone = useIsPhoneNavAfterHydration();
+  const sections = useMemo(() => sectionsForWidth(sectionsForApp(allSections, inApp), phone), [allSections, inApp, phone]);
   const faqs = useMemo(() => pageFaqsForApp(allFaqs, inApp), [allFaqs, inApp]);
   /** The answer count a landing card says in each form: [browser, app]. Differs only where a sub-topic is hidden in the app. */
   const answerCounts = useMemo(() => new Map(allSections.map((section, i) => [
@@ -487,7 +491,7 @@ export default function HelpPageLayout({
                       const isCurrentSection = article?.sectionId === id;
                       const isCurrentArticle = article?.id === id;
                       return (
-                        <div key={id} data-store-hidden={section.hideInApp ? '' : undefined}>
+                        <div key={id} data-store-hidden={section.hideInApp ? '' : undefined} data-computer-only={section.computerOnly ? '' : undefined}>
                           <a
                             {...hashLink(id)}
                             aria-current={isCurrentArticle ? 'page' : undefined}
@@ -760,7 +764,7 @@ export default function HelpPageLayout({
                         {items.map(({ section, id }) => {
                           const answers = answersOfSection(id);
                           return (
-                            <a key={id} {...hashLink(id)} className={styles.helpLandingCard} data-store-hidden={section.hideInApp ? '' : undefined}>
+                            <a key={id} {...hashLink(id)} className={styles.helpLandingCard} data-store-hidden={section.hideInApp ? '' : undefined} data-computer-only={section.computerOnly ? '' : undefined}>
                               <strong>{section.heading}</strong>
                               {section.summary && <em>{section.summary}</em>}
                               {answers.length > 0 && (() => {

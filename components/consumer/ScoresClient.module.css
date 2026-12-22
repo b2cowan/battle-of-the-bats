@@ -105,10 +105,13 @@
   min-width: 0;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
-.eventTile:hover {
-  border-color: var(--home-line-strong);
-  box-shadow: var(--home-shadow);
-  transform: translateY(-1px);
+/* Hover lift only where a device can hover (One app Track C, C2-B, owner 2026-12-21): a tap leaves no lift behind. */
+@media (hover: hover) {
+  .eventTile:hover {
+    border-color: var(--home-line-strong);
+    box-shadow: var(--home-shadow);
+    transform: translateY(-1px);
+  }
 }
 .eventTileCompleted { opacity: 0.6; }
 
@@ -228,11 +231,14 @@
   color: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
-.gameRow:hover {
-  border-color: var(--home-line-strong);
-  box-shadow: var(--home-shadow);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .gameRow:hover {
+    border-color: var(--home-line-strong);
+    box-shadow: var(--home-shadow);
+    transform: translateY(-1px);
+  }
 }
+@media (hover: none) { .gameRow:active { background: var(--home-olive-soft); } } /* the press (One app C2-B, owner 2026-12-21) */
 .gameRowLive { border-color: rgba(var(--home-live-rgb), 0.35); }
 .gameRowPast { opacity: 0.82; }
 
@@ -359,7 +365,10 @@
   color: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
-.boardCard:hover { border-color: var(--home-line-strong); box-shadow: var(--home-shadow); transform: translateY(-1px); }
+/* Hover lift only where a device can hover (One app Track C, C2-B, owner 2026-12-21): a tap leaves no lift behind. */
+@media (hover: hover) {
+  .boardCard:hover { border-color: var(--home-line-strong); box-shadow: var(--home-shadow); transform: translateY(-1px); }
+}
 .boardLogo {
   width: 40px;
   height: 40px;

@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, BellOff, ChevronRight } from 'lucide-react';
+import { BellOff, ChevronRight } from 'lucide-react';
 import { isStandalonePWA } from '@/lib/device';
 import PushDeviceTester from '@/components/notifications/PushDeviceTester';
 import PreferencesTable, { type PreferenceSection } from '@/components/notifications/PreferencesTable';
@@ -22,6 +22,7 @@ import { useOrgPreferences } from '@/components/notifications/useOrgPreferences'
 import { NOTIFICATION_SECTIONS, simpleGroupsFor } from '@/lib/notification-labels';
 import { CHAT_PAUSED } from '@/lib/chat-pause';
 import type { NotificationEventType } from '@/lib/types';
+import PageNotice from '@/components/shared/PageNotice';
 import styles from './AccountNotifications.module.css';
 
 export type NotificationCard = {
@@ -133,7 +134,7 @@ function OrgCard({ card }: { card: NotificationCard }) {
       <CardHeader card={card} />
       <div className={styles.cardBody}>
         {p.error && (
-          <div className={styles.errorBanner}><AlertCircle size={14} />{p.error}</div>
+          <PageNotice notice={{ tone: 'bad', text: p.error }} />
         )}
         {p.loading ? (
           <PreferencesTable
@@ -230,7 +231,7 @@ function CoachCard({ card }: { card: NotificationCard }) {
       <CardHeader card={card} />
       <div className={styles.cardBody}>
         {p.error && (
-          <div className={styles.errorBanner}><AlertCircle size={14} />{p.error}</div>
+          <PageNotice notice={{ tone: 'bad', text: p.error }} />
         )}
         {p.loading ? (
           <PreferencesTable
@@ -314,7 +315,7 @@ function PauseMasterCard({ paused, onChange }: { paused: boolean; onChange: (v: 
         <span className={styles.protectedChip}>Failed payment · still on</span>
         <span className={styles.protectedChip}>@mentions · still on</span>
       </div>
-      {error && <div className={styles.pauseError}>{error}</div>}
+      {error && <div className={styles.pauseError}><PageNotice notice={{ tone: 'bad', text: error }} /></div>}
     </div>
   );
 }

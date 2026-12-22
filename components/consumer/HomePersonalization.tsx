@@ -23,6 +23,7 @@ import { WORKSPACE_KIND_LABEL } from '@/lib/workspace-labels';
 import { WAITING_WORKSPACE, START_DOOR_PATH, type StartDoor } from '@/lib/start-door';
 import { teamColor, teamInitials } from '@/lib/team-color';
 import PendingInvitationsCard from '@/components/home/PendingInvitationsCard';
+import PageNotice from '@/components/shared/PageNotice';
 import styles from './HomePersonalization.module.css';
 
 const KIND_ICON: Record<UserAccessContextKind, LucideIcon> = {
@@ -250,7 +251,7 @@ export default function HomePersonalization() {
       )}
 
       <HiddenWorkspaces rows={hiddenWorkspaces} busyOrg={busyOrg} setHidden={setWorkspaceHidden} where="on Home " />
-      {hideError && <p className={styles.hideError} role="status">{hideError}</p>}
+      {hideError && <PageNotice notice={{ tone: 'bad', text: hideError }} />}
     </div>
   );
 }

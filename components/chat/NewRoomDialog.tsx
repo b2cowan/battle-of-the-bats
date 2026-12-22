@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Plus, Loader2, Check } from 'lucide-react';
+import { useBackStep } from '@/components/coaches/useBackStep';
 import styles from './NewRoomDialog.module.css';
 
 /**
@@ -40,6 +41,8 @@ export default function NewRoomDialog({ divisions, busy, error, onCancel, onCrea
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [busy, onCancel]);
+  // The phone's Back cancels the window as Escape does, and holds while it is creating (One app Track C, C2-B, 2026-12-21).
+  useBackStep(true, () => { if (!busy) onCancel(); });
 
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const coveredTeams = useMemo(

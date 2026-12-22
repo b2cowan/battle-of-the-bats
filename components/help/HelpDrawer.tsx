@@ -11,6 +11,7 @@ import { useTournament } from '@/lib/tournament-context';
 import { hasPlayoffs, isGameDay } from '@/lib/tournament-phase';
 import { daysUntilStart, getStageShortcuts, resolveGuidanceStage, type TaskShortcut } from '@/lib/tournament-guidance';
 import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { useIsPhoneNavAfterHydration } from '@/lib/hooks/useIsPhoneNav';
 import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import { PortalKitRoot } from '@/components/admin/AdminKitProvider';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
@@ -50,6 +51,8 @@ export default function HelpDrawer({
   const open = request !== null;
   // Inside the store app the panel shows no plan to buy, no price, no link to buy (One app A2, owner 2026-12-14).
   const inApp = useInStoreApp();
+  // A topic about a computer-only control is not offered at phone width (One app Track C, ruling P5, built C2-B).
+  const phone = useIsPhoneNavAfterHydration();
 
   useEffect(() => {
     if (!open) return;
@@ -146,7 +149,7 @@ export default function HelpDrawer({
     return sameWindow ? { href: to, onClick: () => onCloseRef.current() } : { href: to, target, rel };
   };
 
-  const sections = getHelpSections(request.module, request.sectionIds, { inApp });
+  const sections = getHelpSections(request.module, request.sectionIds, { inApp, phone });
   const headerTitle = request.label ?? 'Help';
 
   // Admin Design Continuity (ruling R4): the drawer portals to <body>, a SIBLING of the shell, so no

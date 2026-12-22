@@ -92,7 +92,7 @@
   font-size: 0.9rem;
 }
 
-.noticeGood,
+/* An error INSIDE a window (a new password refused, a stop that failed); page-level notices use PageNotice. */
 .noticeBad {
   margin: 0;
   padding: 0.6rem 0.8rem;
@@ -100,7 +100,6 @@
   font-size: 0.88rem;
   color: var(--home-ink);
 }
-.noticeGood { background: var(--home-olive-soft, rgba(92, 107, 46, 0.12)); }
 .noticeBad { background: rgba(var(--danger-rgb, 180, 35, 24), 0.08); border-left: 3px solid var(--danger, #b42318); } /* token-exempt: fallback for a token defined only inside the warm portal scopes, so no root token to use */
 
 .dialogText { margin: 0; }

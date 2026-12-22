@@ -33,6 +33,7 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { rescueFocusTo, rovingMenuKey, scrollingAncestor, useDismissable } from '@/lib/overlay-hooks';
 import { isSidebarStrip } from '@/lib/sidebar-strip';
+import { useBackStep } from '@/components/coaches/useBackStep';
 import strip from './SidebarStrip.module.css';
 
 /** A menu's rows, every user's alike (a disabled row is skipped by the arrows and never picks). */
@@ -74,6 +75,9 @@ export default function SidebarMenu({
 
   const onCloseRef = useRef(onClose);
   useLayoutEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+  // Back closes the window and leaves the page as it was (One app Track C, C2-B, 2026-12-21: the shared Back stack).
+  // One step here covers every user of the window: the event list, the team and player switchers, the strip menu.
+  useBackStep(open, onClose);
 
   useLayoutEffect(() => {
     if (!open) return;

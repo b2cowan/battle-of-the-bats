@@ -804,7 +804,7 @@ export default function TeamSettingsPage({
                     <input
                       id={`cap-${f.key}`}
                       className={styles.input}
-                      type="number"
+                      type="number" inputMode="numeric"
                       min={1}
                       max={12}
                       placeholder="Off"
@@ -932,7 +932,7 @@ export default function TeamSettingsPage({
                     <span className={styles.unitField} style={{ maxWidth: 140 }}>
                       <input
                         className={styles.input}
-                        type="number"
+                        type="number" inputMode="decimal"
                         min={0}
                         max={100}
                         step="0.01"

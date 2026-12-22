@@ -113,7 +113,8 @@
   color: var(--home-ink);
   text-decoration: none;
 }
-.row:hover { background: var(--home-olive-soft); }
+@media (hover: hover) { .row:hover { background: var(--home-olive-soft); } }
+@media (hover: none) { .row:active { background: var(--home-olive-soft); } } /* the press (One app C2-B, owner 2026-12-21) */
 .row:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -2px; }
 
 .rowBody {

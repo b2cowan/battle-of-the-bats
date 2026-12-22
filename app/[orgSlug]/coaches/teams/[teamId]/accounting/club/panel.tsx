@@ -2772,7 +2772,7 @@ export function ClubPanel({
                   <input
                     id="club-amount"
                     className={styles.input}
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="0.01"
                     step="0.01"
                     value={formAmount}

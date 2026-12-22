@@ -77,7 +77,7 @@
   background: var(--home-card);
   color: var(--text-primary);
   font-family: var(--font-data); /* type-ok: code */
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   font-weight: 400;
   letter-spacing: normal;
 }

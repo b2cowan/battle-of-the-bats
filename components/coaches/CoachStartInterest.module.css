@@ -82,7 +82,7 @@
 
 .input,
 .textarea {
-  font: inherit;
+  font: inherit; font-size: max(1em, var(--field-min));
   color: var(--text-primary);
   background: var(--home-paper);
   border: 1px solid var(--home-field-edge);

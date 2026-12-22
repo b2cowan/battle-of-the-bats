@@ -106,7 +106,9 @@
 }
 .row:first-child { border-top: 0; }
 button.row, a.row { cursor: pointer; }
-button.row:hover, a.row:hover { background: var(--home-olive-soft); }
+@media (hover: hover) { button.row:hover, a.row:hover { background: var(--home-olive-soft); } }
+/* The press (One app C2-B, owner 2026-12-21): a phone answers a finger on a door row with the same tint. */
+@media (hover: none) { button.row:active:not(:disabled), a.row:active { background: var(--home-olive-soft); } }
 .rowMain { flex: 1; min-width: 0; }
 .rowTitle {
   display: flex;
@@ -161,7 +163,8 @@ button.row:hover, a.row:hover { background: var(--home-olive-soft); }
 .rowMuted td { opacity: 0.62; }
 /* A row that opens its record is a pointer shortcut and the only row that tints (table standard §3.6). */
 .table tr.rowOpens { cursor: pointer; }
-.table tr.rowOpens:hover > td { background: var(--home-olive-soft); }
+@media (hover: hover) { .table tr.rowOpens:hover > td { background: var(--home-olive-soft); } }
+@media (hover: none) { .table tr.rowOpens:active > td { background: var(--home-olive-soft); } } /* the press (C2-B) */
 
 /* ── A collapsed section (details/summary): quieter than the list above it ── */
 .collapse {
@@ -210,7 +213,7 @@ button.row:hover, a.row:hover { background: var(--home-olive-soft); }
   border-radius: 6px;
   color: var(--text-primary);
   font: inherit;
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
 }
 .textarea { min-height: 5rem; resize: vertical; }
 /* A file field: its "Choose File" is the portal's secondary button (card ground, strong hairline), not the browser's

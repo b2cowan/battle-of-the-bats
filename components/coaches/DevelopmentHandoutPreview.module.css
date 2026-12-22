@@ -58,7 +58,7 @@
 .nextStep textarea {
   min-height: 5.5rem; padding: 0.55rem 0.7rem; resize: vertical;
   border: 1px solid var(--border-2); border-radius: 8px; background: var(--white-8, var(--card-bg));
-  color: var(--text-primary); font: inherit; font-size: var(--type-body); font-weight: 400; text-transform: none; letter-spacing: 0;
+  color: var(--text-primary); font: inherit; font-size: max(var(--type-body), var(--field-min)); font-weight: 400; text-transform: none; letter-spacing: 0;
 }
 .keepLink { margin: 0; font-size: var(--type-support); color: var(--text-tertiary); }
 .keepLink a { color: var(--blueprint-light); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }

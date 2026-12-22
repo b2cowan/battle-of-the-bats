@@ -3276,11 +3276,11 @@ export function PlayerDuesPanel({
                           <span style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
                             <input
                               className={styles.input}
-                              type="number" min={0} max={settlement.pot.holdBackCap} step="0.01"
+                              type="number" inputMode="decimal" min={0} max={settlement.pot.holdBackCap} step="0.01"
                               aria-label="Amount to hold back for next season"
                               value={holdBackInput}
                               onChange={e => { setHoldBackInput(e.target.value); setHoldBackError(''); }}
-                              style={{ width: 110, fontSize: '0.8rem' }}
+                              style={{ width: 110, fontSize: 'max(0.8rem, var(--field-min))' }}
                             />
                             <button className={styles.btnPrimary} disabled={holdBackSaving || payAllBusy} onClick={saveHoldBack} style={{ fontSize: '0.75rem', minHeight: 44 }}>
                               {holdBackSaving ? '…' : 'Save'}
@@ -4623,7 +4623,7 @@ export function PlayerDuesPanel({
                 <input
                   id="credit-amount"
                   className={styles.input}
-                  type="number"
+                  type="number" inputMode="decimal"
                   min={0}
                   step="0.01"
                   placeholder="e.g. 300"
@@ -4767,7 +4767,7 @@ export function PlayerDuesPanel({
                             <label className={styles.label}>Amount received *</label>
                             <input
                               className={styles.input}
-                              type="number"
+                              type="number" inputMode="decimal"
                               min={0}
                               step="0.01"
                               placeholder="e.g. 100"
@@ -4937,7 +4937,7 @@ export function PlayerDuesPanel({
                     <label className={styles.label}>Their share</label>
                     <input
                       className={styles.input}
-                      type="number" min={0} step="0.01"
+                      type="number" inputMode="decimal" min={0} step="0.01"
                       value={choiceAmount}
                       onChange={e => setChoiceAmount(e.target.value)}
                       style={{ maxWidth: 160 }}
@@ -5130,7 +5130,7 @@ function ScheduleForm({
               <span className={budgetStyles.periodFieldLabelText}>Amount ($)</span>
               <input
                 className={styles.input}
-                type="number"
+                type="number" inputMode="decimal"
                 min={0}
                 step="0.01"
                 placeholder="Amount"

@@ -642,7 +642,7 @@ export function ArrivalQuestion({
             <input
               id="arrival-amount"
               className={styles.input}
-              type="number" min={0} step="0.01"
+              type="number" inputMode="decimal" min={0} step="0.01"
               value={amount}
               onChange={e => setAmount(e.target.value)}
               autoFocus
@@ -830,7 +830,7 @@ export function EditSponsorshipSheet({
           </div>
           <div className={styles.field}>
             <label className={styles.label}>Pledged amount *</label>
-            <input className={styles.input} type="number" min={0} step="0.01" value={pledged} onChange={e => setPledged(e.target.value)} />
+            <input className={styles.input} type="number" inputMode="decimal" min={0} step="0.01" value={pledged} onChange={e => setPledged(e.target.value)} />
             <p className={styles.formHint}>
               {sponsor.totalRaised > 0.005
                 ? `${fmt(sponsor.totalRaised)} has arrived — dollar shares re-figure against the new promise.`

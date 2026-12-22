@@ -1193,7 +1193,7 @@ export default function TournamentEventSettingsPage() {
                   <input
                     id="roster-min"
                     className={ck.input}
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="1" max="99" step="1"
                     placeholder="No minimum"
                     value={rosterMinPlayers}
@@ -1210,7 +1210,7 @@ export default function TournamentEventSettingsPage() {
                   <input
                     id="roster-max"
                     className={ck.input}
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="1" max="99" step="1"
                     placeholder="No maximum"
                     value={rosterMaxPlayers}
@@ -1297,7 +1297,7 @@ export default function TournamentEventSettingsPage() {
               <div className={es.two}>
                 <label className={ck.field} htmlFor="fee-deposit">
                   <span className={ck.label}>Deposit amount ($)</span>
-                  <input id="fee-deposit" className={ck.input} type="number" min="0" step="0.01" placeholder="e.g. 200" value={depositAmount} onChange={e => setDepositAmount(e.target.value)} />
+                  <input id="fee-deposit" className={ck.input} type="number" inputMode="decimal" min="0" step="0.01" placeholder="e.g. 200" value={depositAmount} onChange={e => setDepositAmount(e.target.value)} />
                 </label>
                 <label className={ck.field} htmlFor="fee-deposit-due">
                   <span className={ck.label}>Deposit due date</span>
@@ -1305,7 +1305,7 @@ export default function TournamentEventSettingsPage() {
                 </label>
                 <label className={ck.field} htmlFor="fee-total">
                   <span className={ck.label}>Total fee ($)</span>
-                  <input id="fee-total" className={ck.input} type="number" min="0" step="0.01" placeholder="e.g. 500" value={totalFeeAmount} onChange={e => setTotalFeeAmount(e.target.value)} />
+                  <input id="fee-total" className={ck.input} type="number" inputMode="decimal" min="0" step="0.01" placeholder="e.g. 500" value={totalFeeAmount} onChange={e => setTotalFeeAmount(e.target.value)} />
                 </label>
                 <label className={ck.field} htmlFor="fee-total-due">
                   <span className={ck.label}>Total fee due date</span>
@@ -1609,7 +1609,7 @@ export default function TournamentEventSettingsPage() {
                   <input
                     id="game-duration"
                     className={ck.input}
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="1" max="600" step="5"
                     value={gameDurationMinutes}
                     onChange={e => { setLengthRefusal(null); const n = parseInt(e.target.value, 10); if (!isNaN(n) && n > 0) setGameDurationMinutes(n); }}
@@ -1622,7 +1622,7 @@ export default function TournamentEventSettingsPage() {
                   <input
                     id="game-turnover"
                     className={ck.input}
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="0" max="120" step="5"
                     value={bufferMinutes}
                     onChange={e => { const n = parseInt(e.target.value, 10); if (!isNaN(n) && n >= 0) setBufferMinutes(n); }}
@@ -1648,7 +1648,7 @@ export default function TournamentEventSettingsPage() {
               <input
                 id="venue-buffer"
                 className={ck.input}
-                type="number"
+                type="number" inputMode="numeric"
                 min="0"
                 max="240"
                 step="5"
@@ -1661,7 +1661,7 @@ export default function TournamentEventSettingsPage() {
               <input
                 id="facility-buffer"
                 className={ck.input}
-                type="number"
+                type="number" inputMode="numeric"
                 min="0"
                 max="240"
                 step="5"

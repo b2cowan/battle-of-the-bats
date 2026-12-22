@@ -419,7 +419,7 @@ export default function DepthChartBoard({ orgSlug, teamId }: { orgSlug: string; 
                                 </select>
                                 {pp.isPitcher && (
                                   <span className={styles.capUnit}>
-                                    <input className={styles.capInput} type="number" min={1} max={20} placeholder="no cap" value={pp.maxInnings}
+                                    <input className={styles.capInput} type="number" inputMode="numeric" min={1} max={20} placeholder="no cap" value={pp.maxInnings}
                                       disabled={!canEdit} aria-label={`Max innings per game for ${p.playerFirstName}`}
                                       onChange={e => mutate(p.id, x => ({ ...x, maxInnings: e.target.value }), false)} />
                                     <span aria-hidden>IP</span>
@@ -531,7 +531,7 @@ export default function DepthChartBoard({ orgSlug, teamId }: { orgSlug: string; 
                           </div>
                           <div className={styles.fieldMini}>
                             <label htmlFor={`cap-${sheet.p.id}`}>Max IP / game</label>
-                            <input id={`cap-${sheet.p.id}`} className={styles.capNum} type="number" min={1} max={20} placeholder="No cap" value={sheet.pp.maxInnings}
+                            <input id={`cap-${sheet.p.id}`} className={styles.capNum} type="number" inputMode="numeric" min={1} max={20} placeholder="No cap" value={sheet.pp.maxInnings}
                               disabled={!canEdit} onChange={e => mutate(sheet.p.id, x => ({ ...x, maxInnings: e.target.value }), false)} />
                           </div>
                         </>

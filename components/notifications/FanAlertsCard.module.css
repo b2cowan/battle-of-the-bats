@@ -1,6 +1,6 @@
 /* The "Followed teams" fan card on the unified notifications page (Phase 2 Slice 3).
    Warm-light consumer skin (Unified Home R1-4). The card anatomy (header/badge/body/
-   footNote/errorBanner) comes from the page's own AccountNotifications.module.css via
+   footNote) comes from the page's own AccountNotifications.module.css via
    cross-import in the component — only the fan-specific pieces live here. Tokens only,
    inherited from the enclosing `.warm` shell. */
 

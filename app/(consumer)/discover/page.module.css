@@ -257,10 +257,13 @@
   text-decoration: none;
   color: inherit;
 }
-.card:hover {
-  border-color: var(--home-line-strong);
-  box-shadow: var(--home-shadow);
-  transform: translateY(-1px);
+/* Hover lift only where a device can hover (One app Track C, C2-B, owner 2026-12-21): a tap leaves no lift behind. */
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--home-line-strong);
+    box-shadow: var(--home-shadow);
+    transform: translateY(-1px);
+  }
 }
 
 .cardTop {
@@ -536,10 +539,13 @@
   color: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
-.resultRow:hover {
-  border-color: var(--home-line-strong);
-  box-shadow: var(--home-shadow);
-  transform: translateY(-1px);
+/* Hover lift only where a device can hover (One app Track C, C2-B, owner 2026-12-21): a tap leaves no lift behind. */
+@media (hover: hover) {
+  .resultRow:hover {
+    border-color: var(--home-line-strong);
+    box-shadow: var(--home-shadow);
+    transform: translateY(-1px);
+  }
 }
 .resultLogo {
   width: 38px;

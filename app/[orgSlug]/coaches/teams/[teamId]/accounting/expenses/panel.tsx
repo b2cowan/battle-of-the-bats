@@ -5847,7 +5847,7 @@ function MoneyRecordsPanel({
       <div className={styles.field}>
         <label className={styles.label}>{label}</label>
         <input
-          className={styles.input} type="number" min={0} step="0.01" placeholder="0.00"
+          className={styles.input} type="number" inputMode="decimal" min={0} step="0.01" placeholder="0.00"
           value={form.amount}
           onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
         />
@@ -8687,7 +8687,7 @@ function MoneyRecordsPanel({
                 <label className={styles.label}>Amount *</label>
                 <input
                   className={styles.input}
-                  type="number"
+                  type="number" inputMode="decimal"
                   min={0}
                   step="0.01"
                   value={form.amount}

@@ -59,7 +59,7 @@ export default function RenameTeamWindow({ identity, hint, current, maxLength, h
         <div className={ck.field}>
           <label className={ck.label} htmlFor="rename-team-field">{W.field}<span className={ck.required} aria-hidden>*</span></label>
           <input
-            id="rename-team-field" className={ck.input} type="text" value={value} maxLength={maxLength}
+            id="rename-team-field" className={ck.input} type="text" enterKeyHint="done" value={value} maxLength={maxLength}
             onChange={e => { setValue(e.target.value); setError(''); }} required autoComplete="off" data-autofocus=""
           />
           <p className={ck.hint}>{hint} {value.length} / {maxLength}</p>

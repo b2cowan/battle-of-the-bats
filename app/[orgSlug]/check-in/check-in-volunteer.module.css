@@ -39,7 +39,7 @@
   background: var(--card-bg);
   color: var(--text-primary);
   font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
 }
 
 .msg {

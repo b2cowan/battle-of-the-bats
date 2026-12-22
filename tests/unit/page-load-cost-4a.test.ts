@@ -84,7 +84,9 @@ describe('Stage 4a — the portals’ chrome asks once', () => {
   it('the overview asks for lineup analytics once the first setup read has settled', () => {
     const page = read('app/[orgSlug]/coaches/teams/[teamId]/page.tsx');
     assert.match(page, /if \(loading \|\| isClosedTeam \|\| !setupSettled\) return;\n\s+const a = assignments\.find/);
-    assert.match(page, /setSetupLoading\(false\);\n\s+setSetupSettled\(true\);/);
+    // Moved deliberately (One app C2-A's /review, 2026-12-21, committed c8d8a1216): a quiet re-read on return never ends an
+    // ordinary read's loading state, so the first read still settles it, now behind `!quiet`. Same order, same meaning.
+    assert.match(page, /if \(!quiet\) \{ setSetupLoading\(false\); setSetupSettled\(true\); \}/);
   });
 
   it('a window focus within 30 s of the last worklist answer asks nothing', () => {

@@ -126,7 +126,7 @@
   border-radius: 2px;
   padding: 0.55rem 0.75rem;
   color: var(--white-90);
-  font-size: 0.9rem;
+  font-size: max(0.9rem, var(--field-min));
   box-sizing: border-box;
   transition: border-color 0.15s;
   font-family: var(--font-data);
@@ -347,7 +347,7 @@
   border-radius: 2px;
   padding: 0.4rem 0.65rem;
   color: var(--white-90);
-  font-size: 0.85rem;
+  font-size: max(0.85rem, var(--field-min));
   font-family: var(--font-data);
   cursor: pointer;
 }

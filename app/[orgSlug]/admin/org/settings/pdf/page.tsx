@@ -316,7 +316,7 @@ export default function PdfSettingsPage() {
                 type="text"
                 value={form.accentColor}
                 onChange={e => set('accentColor', e.target.value)}
-                style={{ width: '120px', fontFamily: 'var(--font-data)', fontWeight: 400, fontSize: '0.88rem' }} /* type-ok: code */
+                style={{ width: '120px', fontFamily: 'var(--font-data)', fontWeight: 400, fontSize: 'max(0.88rem, var(--field-min))' }} /* type-ok: code */
                 maxLength={7}
                 placeholder="#1e293b"
               />

@@ -877,6 +877,7 @@ export default function ScorekeeperPage() {
           <Search size={16} aria-hidden />
           <input
             type="search"
+            enterKeyHint="search"
             value={teamSearch}
             onChange={event => setTeamSearch(event.target.value)}
             placeholder="Search team"

@@ -140,7 +140,7 @@
   background: var(--home-card, var(--white-05));
   color: var(--text-primary);
   font: inherit;
-  font-size: var(--type-support);
+  font-size: max(var(--type-support), var(--field-min));
   min-width: 0;
 }
 .cellDate { flex: 1.2; }

@@ -13,6 +13,7 @@ import { followStatusText, GROUP_RANK, type TournamentFollowCard, type OrgFollow
 import { teamColor, teamInitials } from '@/lib/team-color';
 import type { FollowedTeamAccount, FollowedRepTeamAccount } from '@/lib/fan-follows';
 import type { FollowFeedEntry } from '@/lib/follow-feed';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import warm from './warmTheme.module.css';
 import styles from './FollowingList.module.css';
 
@@ -24,6 +25,13 @@ import styles from './FollowingList.module.css';
  * offer to CLAIM any device-only follows (all three types) onto the account. Score alerts are
  * managed in Account · Notifications (single-home rule) — one quiet pointer, never here.
  */
+
+/** What the page says after an unfollow or an add (One app Track C, C2-B, 2026-12-21: the product's one notice line). */
+const NOTICE_WORDS = {
+  unfollowed: (name: string) => `You no longer follow ${name}.`,
+  claimed: 'Your device follows are on your account now.',
+  claimFailed: 'Your device follows couldn’t be added just now. Try again.',
+} as const;
 
 export default function FollowingList({
   accountFollows,
@@ -54,6 +62,7 @@ export default function FollowingList({
   const { orgs: deviceOrgs } = useAllFollowedOrgs();
   const [claiming, setClaiming] = useState(false);
   const [claimHidden, setClaimHidden] = useState(false);
+  const [notice, setNotice] = useNotice();
   // Optimistic unfollow — hide immediately; the server list catches up on refresh/sync.
   const [unfollowedTeams, setUnfollowedTeams] = useState<Set<string>>(new Set());
   const [unfollowedTourn, setUnfollowedTourn] = useState<Set<string>>(new Set());
@@ -82,18 +91,21 @@ export default function FollowingList({
     if (unfollowedTeams.has(entry.teamId)) return;
     unfollowTeamEverywhere(entry.orgSlug, entry.tournamentSlug, entry.teamId);
     setUnfollowedTeams(prev => new Set(prev).add(entry.teamId));
+    setNotice({ tone: 'good', text: NOTICE_WORDS.unfollowed(entry.teamName) });
     if (signedIn) router.refresh();
   }
   function handleUnfollowTournament(card: TournamentFollowCard) {
     if (unfollowedTourn.has(card.key)) return;
     clearFollowedTournament(card.orgSlug, card.tournamentSlug);
     setUnfollowedTourn(prev => new Set(prev).add(card.key));
+    setNotice({ tone: 'good', text: NOTICE_WORDS.unfollowed(card.tournamentName) });
     if (signedIn) router.refresh();
   }
   function handleUnfollowOrg(card: OrgFollowCard) {
     if (unfollowedOrgs.has(card.orgSlug)) return;
     clearFollowedOrg(card.orgSlug);
     setUnfollowedOrgs(prev => new Set(prev).add(card.orgSlug));
+    setNotice({ tone: 'good', text: NOTICE_WORDS.unfollowed(card.orgName) });
     if (signedIn) router.refresh();
   }
 
@@ -109,9 +121,14 @@ export default function FollowingList({
           orgs: deviceOnlyOrgs.map(o => ({ orgSlug: o.orgSlug })),
         }),
       });
-      if (res.ok) router.refresh();
+      if (res.ok) {
+        setNotice({ tone: 'good', text: NOTICE_WORDS.claimed });
+        router.refresh();
+      } else {
+        setNotice({ tone: 'bad', text: NOTICE_WORDS.claimFailed }); // the offer stays up, so they can retry
+      }
     } catch {
-      /* leave the offer up so they can retry */
+      setNotice({ tone: 'bad', text: NOTICE_WORDS.claimFailed });
     } finally {
       setClaiming(false);
     }
@@ -173,6 +190,8 @@ export default function FollowingList({
           All following <span className={styles.titleCount}>· {followCount}</span>
         </h1>
       </div>
+
+      {notice && <PageNotice notice={notice} />}
 
       {showClaim && (
         <div className={styles.claim}>

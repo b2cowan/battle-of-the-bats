@@ -197,7 +197,9 @@ describe('help in the store app: the doors are closed with it', () => {
     assert.match(layout, /pageFaqsForApp\(allFaqs, inApp\)/);
     const drawer = readSource('components/help/HelpDrawer.tsx');
     assert.match(drawer, /const inApp = useInStoreApp\(\);/);
-    assert.match(drawer, /getHelpSections\(request\.module, request\.sectionIds, \{ inApp \}\)/);
+    // Moved deliberately (One app Track C, ruling P5, built C2-B): the panel also passes the phone width, so a computer-only
+    // topic leaves it too (tests/unit/one-app-c2b-touch-guard.test.ts). The store app's cut is unchanged.
+    assert.match(drawer, /getHelpSections\(request\.module, request\.sectionIds, \{ inApp, phone \}\)/);
     assert.match(readSource('lib/help-content/registry.ts'), /sectionsForApp\(mod\.sections, opts\?\.inApp === true\)/);
   });
 

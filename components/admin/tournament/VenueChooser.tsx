@@ -89,6 +89,7 @@ export default function VenueChooser({
             id={`${idPrefix}-search`}
             className={`${ck.input} ${styles.searchInput}`}
             type="search"
+            enterKeyHint="search"
             value={query}
             placeholder={searchPlaceholder}
             autoComplete="off"

@@ -151,7 +151,7 @@ export default function PastPlayersPicker({
       ) : (
         <>
           {season && <p className={`${styles.pastHint} ${styles.pastHintDesk}`}>{pickerHint(team, season)}</p>}
-          <input type="search" className={`${styles.input} ${styles.pastSearch}`} placeholder={PICKER_SEARCH}
+          <input type="search" enterKeyHint="search" className={`${styles.input} ${styles.pastSearch}`} placeholder={PICKER_SEARCH}
             aria-label={PICKER_SEARCH} value={search} onChange={e => setSearch(e.target.value)} />
           {shown.length === 0 ? (
             <p className={styles.formHint}>{PICKER_NO_MATCH}</p>

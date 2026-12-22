@@ -47,6 +47,7 @@ export default function SearchField({
         <input
           ref={input}
           type="search"
+          enterKeyHint="search"
           value={value}
           onChange={e => onChange(e.target.value)}
           placeholder={`${label}…`}

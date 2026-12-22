@@ -139,6 +139,8 @@
 }
 .inlineLink { color: var(--home-olive); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; width: max-content; }
 
+/* The emailed close-account page's error (auth/close-account/confirm). The close screen itself uses the shared
+   notice line, PageNotice (One app Track C, C2-B). */
 .noticeBad {
   margin: 0;
   padding: 0.6rem 0.8rem;

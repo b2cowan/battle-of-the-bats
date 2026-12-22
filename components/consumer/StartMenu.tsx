@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import { ChevronDown } from 'lucide-react';
 import { useDismissable } from '@/lib/overlay-hooks';
+import { useBackStep } from '@/components/coaches/useBackStep';
 import styles from './ConsumerShell.module.css';
 
 export default function StartMenu({
@@ -32,6 +33,8 @@ export default function StartMenu({
   const wrapRef = useRef<HTMLDivElement>(null);
   useDismissable(open, wrapRef, () => setOpen(false));
   const close = () => setOpen(false);
+  // The phone's Back closes the menu first (One app Track C, C2-B, 2026-12-21: the shared Back stack).
+  useBackStep(open, close);
 
   // Close on ANY route change, not just item clicks — this component lives in persistent
   // layout chrome, so browser Back/Forward (no pointerdown, no click) would otherwise

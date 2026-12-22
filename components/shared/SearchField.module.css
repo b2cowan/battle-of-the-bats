@@ -49,7 +49,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   color: var(--text-primary);
   outline: none;
   -webkit-appearance: none;

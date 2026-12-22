@@ -7,7 +7,7 @@ import repTeamsHelp from './rep-teams';
 import accountingHelp from './accounting';
 import orgHelp from './org';
 import { withoutHeldHelp } from './held';
-import { sectionsForApp } from './app-hidden';
+import { sectionsForApp, sectionsForWidth } from './app-hidden';
 import exportsHelp from './exports';
 import houseLeagueHelp from './house-league';
 import familiesHelp from './families';
@@ -56,7 +56,7 @@ export interface ResolvedHelpSection {
  * requested order. Unknown ids are skipped (with a dev-only warning) rather than
  * thrown — a help lookup must never break the work page it sits on.
  */
-export function getHelpSections(moduleKey: HelpModuleKey, ids: string[], opts?: { inApp?: boolean }): ResolvedHelpSection[] {
+export function getHelpSections(moduleKey: HelpModuleKey, ids: string[], opts?: { inApp?: boolean; phone?: boolean }): ResolvedHelpSection[] {
   const mod = helpModules[moduleKey];
   if (!mod) {
     if (process.env.NODE_ENV !== 'production') {
@@ -67,7 +67,8 @@ export function getHelpSections(moduleKey: HelpModuleKey, ids: string[], opts?: 
 
   const byId = new Map<string, ResolvedHelpSection>();
   // Inside the store app a section/sub-topic/FAQ marked `hideInApp` is gone from the panel (app-hidden.ts); a browser gets the module as is.
-  sectionsForApp(mod.sections, opts?.inApp === true).forEach((section, index) => {
+  // At phone width a topic marked `computerOnly` is gone too (One app Track C, ruling P5, built C2-B).
+  sectionsForWidth(sectionsForApp(mod.sections, opts?.inApp === true), opts?.phone === true).forEach((section, index) => {
     const id = resolveSectionId(section, index);
     byId.set(id, { section, id });
   });

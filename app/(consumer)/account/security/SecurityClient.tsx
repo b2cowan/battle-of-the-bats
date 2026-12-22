@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import PasswordInput from '@/components/auth/PasswordInput';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
 import { alertAddressToKeep } from '@/lib/push-client';
@@ -38,7 +39,8 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
   const router = useRouter();
   const [ask, setAsk] = useState<Ask>(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
+  // The product's one notice line (One app Track C, C2-B, 2026-12-21): a success fades, an error stays.
+  const [notice, setNotice] = useNotice();
 
   async function run(url: string, body: Record<string, unknown>, done: string, endsOtherSessions = false): Promise<boolean> {
     setBusy(true);
@@ -63,7 +65,10 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
         return true;
       }
       if (data.needsCode) router.refresh();
-      setNotice({ tone: 'good', text: data.othersSignedOut === false ? `${done} We couldn’t sign out your other devices: use “Sign out everywhere else”.` : done });
+      // A half-done change stays on screen (the bad tone does not fade): it asks the person to do something more.
+      setNotice(data.othersSignedOut === false
+        ? { tone: 'bad', text: `${done} We couldn’t sign out your other devices: use “Sign out everywhere else”.` }
+        : { tone: 'good', text: done });
       return true;
     } catch {
       setNotice({ tone: 'bad', text: 'Something went wrong. Try again.' });
@@ -93,7 +98,8 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
         </div>
       )}
 
-      {notice && !(ask === 'password' && notice.tone === 'bad') && <p className={notice.tone === 'good' ? styles.noticeGood : styles.noticeBad} role={notice.tone === 'good' ? 'status' : 'alert'}>{notice.text}</p>}
+      {/* A failed new password says so inside its window, so it is not said twice. */}
+      {notice && !(ask === 'password' && notice.tone === 'bad') && <PageNotice notice={notice} />}
 
       <section className={styles.card} aria-labelledby="sec-two-step">
         <h3 id="sec-two-step" className={styles.head}>

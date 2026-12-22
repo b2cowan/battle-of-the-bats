@@ -97,7 +97,7 @@
   padding: 0.15rem 1.6rem 0.15rem 0.6rem;
   border-radius: 4px;
   font: inherit;
-  font-size: var(--type-support);
+  font-size: max(var(--type-support), var(--field-min));
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;

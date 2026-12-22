@@ -845,7 +845,7 @@
   border-radius: 8px;
   padding: 0.55rem 0.75rem;
   color: var(--text-primary);
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   box-sizing: border-box;
   transition: border-color 0.15s;
 }

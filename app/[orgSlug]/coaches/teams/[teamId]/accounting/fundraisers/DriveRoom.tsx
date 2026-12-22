@@ -590,7 +590,7 @@ export function DriveEntryQuestion({
             <input
               id="drive-entry-amount"
               className={styles.input}
-              type="number" min={0} step="0.01"
+              type="number" inputMode="decimal" min={0} step="0.01"
               value={amount}
               onChange={e => setAmount(e.target.value)}
               placeholder="0.00"
@@ -752,7 +752,7 @@ export function EditDriveSheet({
           </div>
           <div className={styles.field}>
             <label className={styles.label}>Player credit %</label>
-            <input className={styles.input} type="number" min={0} max={100} step="0.01" value={rebate} onChange={e => setRebate(e.target.value)} />
+            <input className={styles.input} type="number" inputMode="decimal" min={0} max={100} step="0.01" value={rebate} onChange={e => setRebate(e.target.value)} />
             <p className={styles.formHint}>Only applies to new entries — existing entries keep their snapshotted rate</p>
           </div>
           <div className={styles.field}>

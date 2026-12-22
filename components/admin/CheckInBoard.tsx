@@ -707,7 +707,7 @@ function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, onActi
           <div className={styles.rosterEditor}>
             {rows.map((r, i) => (
               <div key={i} className={styles.editRow}>
-                <input className={styles.numInput} placeholder="#" value={r.jerseyNumber ?? ''} onChange={e => setRow(i, { jerseyNumber: e.target.value })} />
+                <input className={styles.numInput} inputMode="numeric" placeholder="#" value={r.jerseyNumber ?? ''} onChange={e => setRow(i, { jerseyNumber: e.target.value })} />
                 <input className={styles.nameInput} placeholder="Player name" value={r.name} onChange={e => setRow(i, { name: e.target.value })} />
                 <button type="button" className={styles.removeRow} onClick={() => removeRow(i)} aria-label="Remove player"><Trash2 size={14} /></button>
               </div>

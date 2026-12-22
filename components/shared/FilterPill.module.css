@@ -314,7 +314,7 @@
 .dateRangeCustomRow { display: flex; align-items: center; gap: 0.35rem; }
 .dateRangeInput {
   background: var(--white-8); border: 1px solid var(--border-2); border-radius: 6px;
-  color: var(--text-secondary); font-size: var(--type-support); padding: 0.22rem 0.35rem;
+  color: var(--text-secondary); font-size: max(var(--type-support), var(--field-min)); padding: 0.22rem 0.35rem;
   font-family: inherit; min-width: 0; flex: 1;
 }
 .dateRangeCustomSep { color: var(--text-tertiary); }

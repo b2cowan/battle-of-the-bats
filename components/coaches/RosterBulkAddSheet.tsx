@@ -378,7 +378,7 @@ export default function RosterBulkAddSheet({
                     className={`${styles.bulkRow}${row.errors.length ? ` ${styles.bulkRowError}` : ''}`}
                   >
                     <input
-                      className={styles.input} value={row.playerNumber} maxLength={10}
+                      className={styles.input} inputMode="numeric" value={row.playerNumber} maxLength={10}
                       aria-label={`Jersey number, row ${index + 1}`} placeholder="#"
                       onChange={e => updateRow(index, { playerNumber: e.target.value })}
                     />

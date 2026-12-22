@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One app · Track C · Session C2-B walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks that phone fields read at 16px, buttons answer a finger with a tint, the phone’s Back closes open sheets and menus, fields open the matching keyboard, account pages use one notice line, and a computer-only help topic leaves the phone. Each step has a box to tick, and a button copies the summary to paste back.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+.redflag { background: var(--bad-soft); border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk · One app · Track C · Session C2-B · 2026-12-21</span>
+    <h1>Fields, presses and Back feel like a phone app</h1>
+    <p class="lead">One purpose: confirm the touch work. On a phone, field text is 16px, so an iPhone no longer zooms in when you tap a field. A button tints or darkens under a finger, and no hover is left behind after a tap. The phone’s Back closes the sheet or menu that is open and keeps you on the page. Number, email and search fields open the matching keyboard. The app’s own account pages report on the shared notice line. Help no longer offers a phone the topic about collapsing the sidebar. A computer is unchanged, except that a computer’s Back now closes an open menu first. Walks A to F run in Chrome at phone width, pretending to be the app. Walk G waits until this is on staging.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card" aria-labelledby="proved-h">
+    <h2 id="proved-h">What Claude already proved</h2>
+    <ul class="plain">
+      <li>A new layout rule now fails any visible typed-in field under 16px at phone and tablet widths. Its first run, on the 28 screens this touched, found what the first pass missed: the shared search box, the date-range pill, Help’s search box and the depth chart’s pitching chip. It also found the dues “Credits reduce” picker pushed 7px off a narrow phone. All are fixed, and the re-run found nothing new.</li>
+      <li>The type check is clean, the 50 pinned checks for this work pass, and so do 151 more that read the shared stylesheet. Lint shows no errors.</li>
+      <li>Three reviewers read the change. Fixed from it:
+        <ul>
+          <li>Buttons in the warm portal, the club kit, the guest pages and light mode now drop their hover after a tap too, and they show the press.</li>
+          <li>In the app, “What’s new” on the Account sheet closes the sheet as you tap, so the new Back step cannot cancel the page that is loading.</li>
+          <li>Security’s “couldn’t sign out your other devices” now stays on screen.</li>
+          <li>A late failure from an earlier theme choice no longer reports over your latest one.</li>
+        </ul>
+      </li>
+      <li>Correction 5 was half wrong: the call-up sheet and the plan-move window already closed on Back, and a second Back step would have doubled the entry.</li>
+    </ul>
+  </section>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Browser and logins</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><b>http://localhost:3000</b> in Chrome, in the “FieldLogicHQ app” phone you set up below. Walk G: the Android app on staging.</dd>
+      <dt>Password</dt><dd><code>UATPassword2026!</code> for the test logins below</dd>
+      <dt>Club coach</dt><dd><code>uat-club-coach-15aaa@uat-rep-club.local</code></dd>
+      <dt>Club owner</dt><dd><code>uat-club-owner@uat-rep-club.local</code></dd>
+      <dt>Tournament organizer</dt><dd><code>uat-owner@uat-test-org.local</code> (also an owner of <b>uat-plus-org</b>, which Walk D uses: Check-in needs Tournament Plus)</dd>
+    </dl>
+    <p class="lead">Test sign-ins only. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start: make Chrome pretend to be the app (once)</h2>
+    <p class="note"><b>These are not boxes.</b> If one does not work, stop and tell me.</p>
+    <ul class="plain">
+      <li>If you set up the <b>FieldLogicHQ app</b> device for the C2-A walk, pick it in the device menu and skip the next line. Otherwise: press <b>F12</b>, then the <b>phone icon</b>. In the device menu choose <b>Edit…</b>, then <b>Add custom device…</b>.</li>
+      <li>Name it <b>FieldLogicHQ app</b>, width <b>390</b>, height <b>844</b>, device pixel ratio <b>2</b>, type <b>Mobile</b>. In <b>User agent string</b> paste:<pre>Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 FieldLogicHQApp/1.0</pre>Press <b>Add</b>, close the settings, and pick <b>FieldLogicHQ app</b>.</li>
+      <li>Reload the page after you switch device. The type <b>Mobile</b> is what makes Chrome act as a touchscreen, and a press is the mouse button held down.</li>
+      <li><b>“Back”</b> in Walks A to F is Chrome’s own back arrow (or <b>Alt + ←</b>). <b>“Computer view”</b> means pressing the phone icon again to turn the device off, then reloading.</li>
+      <li>To switch login: <b>Sign out</b> (at the foot of <b>More</b> in a workspace, or on <b>Account</b>), then sign in at http://localhost:3000/auth/login.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Copy the summary below and paste it to Claude. Nothing here sends an email or charges anything. Set Chrome’s network back to <b>No throttling</b>, choose your usual theme again on Account, and switch Chrome back to a plain view.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "one-app-c2b-walk-v1";
+  var PAGE = "One app · Track C · Session C2-B walk · 2026-12-21";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Field text on a phone",
+  "job": "Chrome as the app · a club coach",
+  "forText": "Every field you type into reads at 16px on a phone, so an iPhone does not zoom in when you tap it. On a computer, fields keep today’s size.",
+  "passes": "Typed letters in a field are a size larger than on the computer; nothing pokes past the right edge; the computer view is as it was.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!",
+  "where": "http://localhost:3000, Chrome in the FieldLogicHQ app device.",
+  "steps": [
+   { "who": "Browser", "d": "<b>Sign in</b> as the club coach and <b>open</b> http://localhost:3000/uat-rep-club/coaches. Wait until it has loaded.", "s": "The team’s Overview, with the bottom bar Overview · Schedule · Practices · Roster · More." },
+   { "who": "Roster", "d": "<b>Tap Roster</b>, then <b>Add Player</b>, and <b>type</b> Test in the first-name field.", "s": "The typed letters are clearly larger than the field’s label above them (16px), not the smaller size of before." },
+   { "who": "Add player", "d": "<b>Close</b> the window. <b>Tap More</b>, then <b>Money</b>, then the <b>Ledger</b> tab, and <b>type</b> fee in <b>Search entries</b>.", "s": "The search box’s letters are the same larger size." },
+   { "who": "Settings", "d": "<b>Tap More</b>, then <b>Settings</b> (under Team), and <b>open</b> the <b>Money</b> section.", "s": "The <b>Credits reduce</b> picker takes the whole row under its words and sits inside the screen. Nothing pokes past the right edge and the page does not scroll sideways." },
+   { "who": "Settings", "d": "<b>Switch to the computer view</b> (the phone icon off) and <b>reload</b>. Open the Money section again.", "s": "The picker sits at the right of its row at its usual size, and field text is as small as it was before this work. Control heights look unchanged." },
+   { "who": "Browser", "d": "<b>Switch back</b> to the FieldLogicHQ app device and <b>reload</b>.", "s": "The phone layout again, with the bottom bar." }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "A press under a finger",
+  "job": "Chrome as the app · a club coach",
+  "forText": "A button or a row answers a finger: a see-through button or a row takes the soft olive tint while held, a filled button darkens a step, and nothing stays raised or tinted once the finger lifts.",
+  "passes": "Each press shows while held and is gone the moment you let go; a computer’s mouse still gets its hover.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!",
+  "where": "http://localhost:3000, Chrome in the FieldLogicHQ app device. A press is the mouse button held down.",
+  "steps": [
+   { "who": "Account", "d": "<b>Open</b> http://localhost:3000/account and <b>press and hold</b> on the <b>Notification settings</b> row.", "s": "The row takes the soft olive tint while held." },
+   { "who": "Account", "d": "<b>Move the pointer off</b> the row before letting go, then <b>let go</b>.", "s": "The tint is gone. No hover colour is left behind." },
+   { "who": "Roster", "d": "<b>Open</b> the coach’s <b>Roster</b> and <b>press and hold</b> on the lime <b>Add Player</b> button, then slide off and let go.", "s": "The button darkens a step while held (no olive over the lime), and goes back to its colour after." },
+   { "who": "Today", "d": "<b>Open</b> http://localhost:3000/today and <b>press and hold</b> on any row, then slide off and let go. (If Today shows no rows, skip this box and say so.)", "s": "Olive tint while held; nothing raised or tinted after." },
+   { "who": "Computer view", "d": "<b>Switch to the computer view</b>, reload Today, and <b>point the mouse</b> at a row without clicking. Then switch back to the app device.", "s": "The row shows its usual hover on the computer, as it did before." }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "Back closes the sheet: the app’s own pages",
+  "job": "Chrome as the app · a club coach",
+  "forText": "The phone’s Back closes a sheet that is open and keeps you on the page, on the one shared Back stack every other sheet uses.",
+  "passes": "Each Back closes the sheet and leaves the page as it was; only the next Back leaves the page.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!",
+  "where": "http://localhost:3000, Chrome in the FieldLogicHQ app device. Back = Chrome’s back arrow.",
+  "steps": [
+   { "who": "Today", "d": "On http://localhost:3000/today <b>tap the person icon</b> (Account) in the top bar.", "s": "The Account sheet slides up from the bottom." },
+   { "who": "Account sheet", "d": "<b>Press Back.</b>", "s": "The sheet closes and you are still on Today." },
+   { "who": "Schedule", "d": "<b>Tap Schedule</b> in the bottom bar, scroll a little, and <b>tap any game or practice row</b>.", "s": "A sheet opens titled with that row, with its date and time under the title." },
+   { "who": "Schedule sheet", "d": "<b>Press Back.</b>", "s": "The sheet closes; Schedule is still there, scrolled where you left it." },
+   { "who": "Schedule", "d": "<b>Press Back</b> once more.", "s": "Now you leave Schedule for the page before it (Today). One Back for the sheet, one for the page." }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "Back closes the sheet: the organizer’s screens",
+  "job": "Chrome as the app, then a computer · a tournament organizer",
+  "forText": "On the organizer’s phone screens the check-in board’s team sheet, the schedule’s move sheet and the Teams filter close on Back. On a computer, Back closes an open menu before it leaves the page.",
+  "passes": "Every sheet and the computer’s tournament menu close on Back and the page stays.",
+  "who": "uat-owner@uat-test-org.local, password UATPassword2026!",
+  "where": "http://localhost:3000/uat-plus-org/admin/tournaments, Chrome in the FieldLogicHQ app device; the last two steps in the computer view. If a page says there is nothing to show, tap the line under the page name and pick the championship tournament (the one with games).",
+  "steps": [
+   { "who": "Browser", "d": "<b>Sign out</b>, <b>sign in</b> as the tournament organizer and <b>open</b> http://localhost:3000/uat-plus-org/admin/tournaments/check-in.", "s": "The check-in board, a list of teams, each row with a Check in button beside it." },
+   { "who": "Check-in", "d": "<b>Tap a team’s name</b> (the row, not its Check in button).", "s": "A sheet opens titled with the team’s name." },
+   { "who": "Team sheet", "d": "<b>Press Back.</b>", "s": "The sheet closes; the board is still there and nobody was checked in." },
+   { "who": "Schedule", "d": "<b>Open</b> http://localhost:3000/uat-plus-org/admin/tournaments/schedule, tap the view pill (it reads <b>Day</b>), choose <b>Timeline</b>, and <b>tap a game</b>.", "s": "A sheet opens titled “<i>Away</i> vs <i>Home</i>”, for changing its time or field." },
+   { "who": "Move sheet", "d": "<b>Press Back.</b>", "s": "The sheet closes without moving anything; the timeline stays." },
+   { "who": "Teams", "d": "<b>Open</b> http://localhost:3000/uat-plus-org/admin/tournaments/registrations and <b>tap the sliders icon</b> (Filter).", "s": "The filter sheet opens, with Done at its foot." },
+   { "who": "Filter sheet", "d": "<b>Press Back.</b>", "s": "The sheet closes; Teams stays." },
+   { "who": "Computer view", "d": "<b>Switch to the computer view</b>, reload, and <b>click the tournament’s name</b> at the top of the sidebar.", "s": "The list of your tournaments opens." },
+   { "who": "Tournament list", "d": "<b>Press Back.</b>", "s": "The list closes and you are still on the same page. (Before this work, Back left the page with the list open.)" }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "The notice line on the app’s own pages",
+  "job": "Chrome as the app · a club coach",
+  "forText": "The app’s account pages report on the shared notice line: a problem is a red line with a warning sign that stays until you act; a choice that saved quietly says nothing.",
+  "passes": "Offline, the alert switch and the theme each say so on the shared line, inside their card; back online, choosing again clears it.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!",
+  "where": "http://localhost:3000, Chrome in the FieldLogicHQ app device. F12’s Network tab has the Offline switch (in the throttling menu).",
+  "steps": [
+   { "who": "Notifications", "d": "<b>Open</b> http://localhost:3000/account/notifications, set Chrome’s network to <b>Offline</b>, and <b>flip any switch</b>.", "s": "A red line with a warning sign appears inside that card, saying it could not save. It stays." },
+   { "who": "Notifications", "d": "Set the network back to <b>No throttling</b>, <b>reload</b>, and flip the same switch.", "s": "The switch moves and nothing else appears (the switch is the answer)." },
+   { "who": "Account", "d": "<b>Open</b> http://localhost:3000/account, set the network to <b>Offline</b>, and choose <b>Dark</b> under Appearance.", "s": "The page turns dark at once, and the card says: “This device shows it now, but it couldn’t be saved to your account. Choose it again to retry.”" },
+   { "who": "Account", "d": "Set the network back to <b>No throttling</b> and choose <b>Dark</b> again.", "s": "The red line goes away; the page stays dark." },
+   { "who": "Account", "d": "<b>Choose Warm</b> to put the theme back.", "s": "The page is warm again, with no notice." }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "Help on a phone",
+  "job": "Chrome as the app, then a computer · a club coach and the club owner",
+  "forText": "A help topic about a control a phone does not have is not offered on a phone: “How to collapse the sidebar” leaves the coach’s and the club’s guides at phone width, and comes back on a computer. The club’s phone note moved to “Finding your way”.",
+  "passes": "The collapse topic is absent on a phone and present on a computer; the club’s “On a phone” note sits in Finding your way.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, then uat-club-owner@uat-rep-club.local, password UATPassword2026!",
+  "where": "http://localhost:3000, Chrome in the FieldLogicHQ app device.",
+  "steps": [
+   { "who": "Coach guide", "d": "As the club coach, <b>tap More</b>, then <b>Help</b> at the foot, and read the guide’s contents.", "s": "No topic called “How to collapse the sidebar”. The guide’s opening line says “your home base”, with no “free”." },
+   { "who": "Coach guide", "d": "<b>Type</b> collapse in the guide’s search box.", "s": "“How to collapse the sidebar” is not among the results, and the search box’s text is the larger phone size." },
+   { "who": "Club guide", "d": "<b>Sign out</b>, sign in as the club owner, <b>tap More</b>, then <b>Help</b>, and <b>open</b> “Finding your way”.", "s": "It has an “On a phone” note about the bottom bar and the More tiles. There is no “How to collapse the sidebar” in the contents." },
+   { "who": "Computer view", "d": "<b>Switch to the computer view</b> and <b>reload</b> the guide.", "s": "“How to collapse the sidebar” is back in the contents." }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "The Android app",
+  "job": "The Android app against staging (after a push) · a club coach",
+  "forText": "On a real phone, number, email and search fields open the matching keyboard, a press tints under a real finger, and the phone’s own Back gesture closes sheets.",
+  "passes": "Each field opens its keyboard; the press shows and clears; Back closes the sheet and stays on the page; unfollowing says so.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!",
+  "where": "The FieldLogicHQ test app on your Android phone, pointing at staging. Only after this work is pushed and staging has built it.",
+  "steps": [
+   { "who": "Android app", "d": "<b>Open</b> the app signed in as the club coach. <b>Tap Roster</b>, then <b>Add Player</b>, and <b>tap the jersey number</b> field.", "s": "The number pad opens, not the letter keyboard." },
+   { "who": "Android app", "d": "<b>Close</b> the window, <b>tap a player</b>, and in the <b>Guardians</b> card tap the guardian email field.", "s": "The email keyboard opens, with @ and .com on it." },
+   { "who": "Android app", "d": "<b>Tap More</b>, <b>Money</b>, the <b>Ledger</b> tab, and tap <b>Search entries</b>.", "s": "The keyboard’s Enter key is a search key (a magnifier)." },
+   { "who": "Android app", "d": "<b>Press and hold</b> a row in More, then slide your finger away.", "s": "The olive tint shows under your finger and is gone after; nothing stays highlighted." },
+   { "who": "Android app", "d": "<b>Open Today</b>, tap the <b>person icon</b>, then use the phone’s <b>Back</b> gesture.", "s": "The Account sheet closes and the app stays on Today." },
+   { "who": "Android app", "d": "From <b>Home</b>, <b>open</b> any tournament, then its <b>Teams</b> page, and tap a team’s <b>star</b> to follow it, then tap the star again, then use <b>Back</b>.", "s": "“Unfollow team?” opens and Back closes it; the team is still followed." },
+   { "who": "Android app", "d": "<b>Open</b> your following list (Account › Following) and <b>unfollow</b> that team.", "s": "The row goes and the notice line says “You no longer follow <i>team</i>.”" }
+  ]
+ }
+];
+  var CALLS = [
+ { "id": "1", "q": "Filled buttons darken rather than tint", "why": "Your ruling was the olive tint. On the lime, red and green filled buttons an olive tint cannot be seen in Dark, so those darken a step instead; see-through buttons and rows take the olive. As built; Change it says what the filled ones should do." },
+ { "id": "2", "q": "The press shows on phones and tablets only", "why": "It shows only on a device whose main pointer cannot hover, so a touchscreen laptop keeps its mouse hover and gets no press. As built; Change it shows the press on every device." },
+ { "id": "3", "q": "Jersey number fields open the number pad", "why": "A jersey is digits, so the number pad opens. On an iPhone that pad has no letters, so a jersey like “00A” could not be typed. As built; Change it keeps the letter keyboard for jerseys." },
+ { "id": "4", "q": "Alert settings errors stay inside their card", "why": "An error on Notification settings sits inside the card whose switch failed, so you can tell which one; the page-wide notices (Security, Plans, Close account, Following) sit at the top. As built; Change it moves them all to the top." },
+ { "id": "5", "q": "A switch that saved says nothing", "why": "On alert settings the switch moving is the answer; only a failure speaks. As built; Change it adds a “Saved” line." },
+ { "id": "6", "q": "Unfollow says so, with no Undo", "why": "Unfollowing on your following list says “You no longer follow X.” and the line fades; to follow again you go to the team’s page. As built; Change it adds an Undo." },
+ { "id": "7", "q": "Help’s phone cut is at 900px", "why": "The collapse topic disappears where the sidebar does (900px and under), not at the 768px where fields grow. As built; Change it says which width." },
+ { "id": "8", "q": "A computer’s Back closes an open menu first", "why": "Every sheet and menu now sits on the one Back stack, including the computer’s dropdowns (the tournament list, the team and player switchers), so a computer’s Back closes an open menu before it leaves the page. As built; Change it keeps computers out of it." },
+ { "id": "9", "q": "Hide the tournaments guide’s collapse topic on a phone too", "why": "Your ruling named the coach and club guides first. The tournaments guide has the same topic, but it also holds the phone’s only lines on where the club door and the tournament switcher are, which need a new home first. Do it (recommended, a small help change next session) or Leave it." },
+ { "id": "10", "q": "Stop every hover sticking after a tap, product-wide", "why": "This session fixed the shared buttons, rows and cards and the app’s own screens. About 1,100 other hovers, mostly a colour change, can still stick after a tap. One build step can fix them all, after checking for anything that only appears on hover. Do it as a follow-up (recommended) or Leave it." }
+];
+  var NOTIN = [
+ "The word “click” in help: you ruled it goes to a “select” ruling and sweep of its own, later.",
+ "The new-chat-room window: Chat is paused, so the page is not reachable. Its Back step is in place for when Chat returns.",
+ "The coach’s team switcher on a phone: it appears only with two or more teams, and the test coach has one.",
+ "An iPhone: there is no iPhone build yet. The 16px floor is what stops an iPhone’s zoom, and the layout check measures it on every touched screen.",
+ "Platform admin: staff work on a computer, so its fields keep their size."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Sign in as", w.who], ["Where", w.where]].forEach(function (m) {
+        if (!m[1]) return;
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + (s.who ? "(" + s.who + ") " : "") + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

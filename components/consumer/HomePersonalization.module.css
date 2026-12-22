@@ -61,11 +61,14 @@
   color: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
-.wsCard:hover {
-  border-color: var(--home-line-strong);
-  box-shadow: var(--home-shadow);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .wsCard:hover {
+    border-color: var(--home-line-strong);
+    box-shadow: var(--home-shadow);
+    transform: translateY(-1px);
+  }
 }
+@media (hover: none) { .wsCard:active, .followCard:active { background: var(--home-olive-soft); } } /* the press (One app C2-B, owner 2026-12-21) */
 
 .wsIcon {
   width: 38px;
@@ -227,7 +230,6 @@
   color: var(--home-dim);
 }
 .hiddenName { min-width: 0; overflow-wrap: anywhere; }
-.hideError { font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.8rem; color: var(--home-amber); padding: 0.3rem 0.2rem 0; }
 
 /* ── Following (tournament-first) card ───────────────────────────────────── */
 .followCard {
@@ -244,10 +246,12 @@
   color: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
-.followCard:hover {
-  border-color: var(--home-line-strong);
-  box-shadow: var(--home-shadow);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .followCard:hover {
+    border-color: var(--home-line-strong);
+    box-shadow: var(--home-shadow);
+    transform: translateY(-1px);
+  }
 }
 .followCardPast { opacity: 0.72; }
 

@@ -153,7 +153,10 @@
   text-decoration: none;
   transition: border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
 }
-.door:hover { border-color: var(--home-line-strong); box-shadow: var(--home-shadow); transform: translateY(-1px); }
+/* Hover lift only where a device can hover (One app Track C, C2-B, owner 2026-12-21): a tap leaves no lift behind. */
+@media (hover: hover) {
+  .door:hover { border-color: var(--home-line-strong); box-shadow: var(--home-shadow); transform: translateY(-1px); }
+}
 
 .doorKicker {
   font-family: var(--font-data);

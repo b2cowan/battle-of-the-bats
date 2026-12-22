@@ -271,7 +271,7 @@ export default function SponsorCreditPlanEditor({
               <div className={styles.unitField}>
                 <input
                   className={`${styles.input} ${own.shareValue}`}
-                  type="number"
+                  type="number" inputMode="decimal"
                   min={0}
                   step="0.01"
                   value={row.value}

@@ -63,6 +63,7 @@ export default function NameWindow({ title, identity, field, hint, saveLabel, ca
           id="name-window-field"
           className={ck.input}
           type="text"
+          enterKeyHint="done"
           value={value}
           onChange={e => { setValue(e.target.value); setError(''); }}
           maxLength={NAME_MAX}

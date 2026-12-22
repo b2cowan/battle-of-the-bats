@@ -474,6 +474,67 @@ the same way as the rest of the product. Help no longer offers a phone a topic a
 **Not here:** asking an iPhone for the full screen (`viewportFit` in `app/layout.tsx`). It changes the layout in every
 phone browser and cannot be checked without an iPhone. It belongs to the iPhone half; do not add it blind.
 
+**Ruled (owner, 2026-12-21; both as recommended).** (1) The pressed look is the olive tint the bar's back arrow uses; the
+hover lift only where a device can hover. (2) "Click" stays in this session; "select" goes to the owner with `/marketing`,
+then a `/docs` sweep, as its own piece.
+
+**As built (2026-12-21).** *Fields:* one token, `--field-min` (0 on a computer, 16px at 768px and under, beside
+`--type-token` in `app/globals.css`; NOT a type step, `--type-body` stays 14px). Every field rule says its size as
+`max(<its size>, var(--field-min))` (a field that takes its container's size: `max(1em, …)`): the global `.form-*`, the
+coach, club-kit, budget, house-league, rep-teams, schedule-admin, bracket, check-in, scorekeeper and check-in-volunteer
+field rules, about 45 in all, plus four inline sizes; a field no class sizes takes `max(1em, var(--field-min))` at element
+weight. New layout rule `field-size` (`scripts/check-layout-invariants.mjs`): at touch widths no visible typed-in field
+computes under 16px. Platform admin left out (staff, a computer). *Press:* `@media (hover: none)` press blocks on the
+shared `.btn-*` set and the portal's `.btn*` (see-through: the soft olive; lime, red: `brightness(0.92)`, because olive
+over lime is invisible in Dark), `.rowListDoor`, the club kit's `button.row`/`a.row` and `tr.rowOpens`, and the app's own
+rows (Today, Account, Scores, the Home workspace and follow cards); their hovers, and `.card`'s lift, moved under
+`@media (hover: hover)`. *Back:* `useBackStep` in `BottomSheet` (its seven callers), `SidebarMenu` (the event switcher,
+team and player switchers, strip menu), `StartMenu` and `NewRoomDialog`. Correction 5 was half wrong: `CallUpSheet` and
+`PlanMoveDialog` were already on the stack through their hosts (`SheetFrame`, `KitDialog`), and a second step would have
+doubled the entry. *Keyboards:* `inputMode` on the 44 number fields that lacked it (all refuse a negative, so the iPhone pad
+with no minus is safe), the four jersey fields, the guardian invite email; `enterKeyHint="search"` on `SearchField` (about
+38 call sites) and the plain search boxes; `"done"` on the club's three one-name windows. Combobox filters (Enter picks a
+match) left as they were. *Notices:* `PageNotice`/`useNotice` on Security, Plans, alert settings (the pause card, the per-
+club and per-coach cards, Followed teams), close account, Appearance (a failed account save now says so, and choosing the
+same theme again retries), All following ("You no longer follow X.", the device-follows add, both ways) and Today/Home's
+hide-a-workspace error. Errors inside a window stay in the window. *Help (P5):* `computerOnly` on the help model beside
+`hideInApp`, cut by `sectionsForWidth` (`lib/help-content/app-hidden.ts`) at 900px and under via `useIsPhoneNavAfterHydration` (`lib/hooks/useIsPhoneNav.ts`)
+(false through hydration) and hidden before first paint by `[data-computer-only]`; first uses: "How to collapse the
+sidebar", coach and club. The club topic also held the only "On a phone" bar and tiles note: moved to "Finding your way"
+(via `/docs`), with its phone search terms. "your free home base" → "your home base". Tests: new
+`one-app-c2b-touch-guard`; `app-store-help-hidden` moved deliberately (the panel passes the width). No schema.
+The new `field-size` rule's first run (28 touched screens) caught what the per-rule pass missed: the shared search box
+(`SearchField`), the date-range pill's two dates, Help's search box and the depth chart's pitching chip now say their size
+through the floor; the dues "Credits reduce" picker takes the whole row on a phone (`settingRowCtlWide`, the row's own
+pattern), since 16px text pushed it 7px off a 361px screen. Eight more hover lifts on the app's own screens moved under
+`@media (hover: hover)` (Scores' event tile and board card, chat's doors, Discover's cards and result rows, the coach kit's
+card door, the install prompt, Help's hub cards). `/simplify`: the width hook folded into `useIsPhoneNav.ts`
+(`useIsPhoneNavAfterHydration`, one 900px query); `BottomSheet`/`SidebarMenu` pass their close straight to `useBackStep`.
+`/review` (three lenses), fixed: the themed hovers (warm, guest kit, admin kit, light mode, the flat card) also moved under
+`@media (hover: hover)`, and the see-through press background is `!important` because every theme's resting fill sits at
+a heavier selector; the account sheet's "What's new" row closes in the click inside the app (a delayed close would now
+run the sheet's Back step over the loading page); Security's "couldn't sign out your other devices" stays on screen (bad
+tone); a late failure of an earlier theme choice no longer reports over the latest one; the depth chart's cap field is
+60px wide in the touch band; `field-size` fails under 15.95px and is in the report's table; the People "months" label
+left as it was (a span, not a field).
+**Defaults the owner has not seen (owner calls in the walk):** filled buttons darken rather than tint; the press shows on a
+phone or tablet only (`hover: none`), so a touchscreen laptop keeps its mouse hover; jersey fields open the number pad (no
+letters on an iPhone); per-card errors on alert settings stay inside their card; a toggle that saved says nothing (the switch
+is the answer); unfollow says "You no longer follow X." with no Undo; Help's computer-only cut is at 900px (where the sidebar
+goes), not the 768px field band.
+**Left as known:** the public tournament pages' own `[data-color-mode]` button hovers still stick after a tap (a website
+rule, not a portal one); "Finding your way" was over the length standard before this (718 words now) and is not split here.
+The rest of the product's hovers (about 1,100 rules, most a colour change) are still gated rule by rule; the deeper fix is
+one build step that puts every `:hover` under `@media (hover: hover)`, after a check for hover-only reveals (a row's actions
+that appear on hover), which today a phone reaches only through the stuck hover. Not built here: a follow-up for the owner.
+`NewRoomDialog` keeps its own Escape and Back rather than moving onto `useDialogFloor` (that changes its focus handling).
+From `/review`, left: the tournaments guide's own "Collapse the sidebar" is not `computerOnly` yet (it holds the phone's
+club-door and switch-tournament lines, which need a new home first: an owner call in the walk); the follow nudge sheet
+can open from another tab's change with no tap, so the browser may skip its Back step (Back then leaves the page, as it
+did before); a sub-topic-level or whole-group `computerOnly` has no server marker (nothing uses either); unfollow's
+notice trusts the device-side unfollow, as the list already did; every computer dropdown on `SidebarMenu`/`StartMenu`
+now takes a history entry, so a computer's Back closes an open menu first.
+
 ## Session C2-C — the shell
 
 In `C:\flhq-app\cap`, the app's private repository. **Keys and signing files live only in `C:\flhq-keys`: never in a

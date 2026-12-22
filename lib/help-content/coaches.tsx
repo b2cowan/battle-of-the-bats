@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { HelpPageContent } from './index';
 import { HelpDefs, HelpDef, HelpSteps, HelpNote } from '@/components/help/HelpBlocks';
 import HelpScreenshot from '@/components/help/HelpScreenshot';
@@ -8,7 +9,7 @@ const coachesHelp: HelpPageContent = {
   title: 'Coaches Portal',
   role: 'Coach',
   intro:
-    'The Coaches Portal is your free home base for the teams you coach — your roster, schedule, team fees, and parent announcements in one place, year-round and between tournaments. Turn on only the tools you need. Premium Coaches Portal adds the serious-operator extras on top.',
+    'The Coaches Portal is your home base for the teams you coach — your roster, schedule, team fees, and parent announcements in one place, year-round and between tournaments. Turn on only the tools you need. Premium Coaches Portal adds the serious-operator extras on top.',
   // Placeholders name the guide and stop. The examples that used to trail this one
   // ("— roster, schedule, fees…") were cut off mid-word in the 272px search column,
   // which reads as a bug rather than as a hint. The guide's own contents list sits
@@ -151,6 +152,8 @@ const coachesHelp: HelpPageContent = {
       id: 'collapse-sidebar',
       group: 'Getting started',
       heading: 'How to collapse the sidebar',
+      // The Collapse row is drawn only beside a computer's sidebar, so a phone is not offered this topic (One app P5, C2-B).
+      computerOnly: true,
       summary: 'Fold the sidebar on the left to a narrow strip of icons so the page beside it gets more room, and open it again.',
       keywords: ['sidebar', 'collapse sidebar', 'collapse', 'expand sidebar', 'expand', 'icons', 'icon strip', 'strip', 'more room', 'more space', 'hide the sidebar', 'smaller sidebar', 'laptop', 'team tile', 'switch team', 'no live season'],
       searchText: 'collapse the sidebar fold the sidebar shrink the sidebar hide the sidebar make the sidebar smaller list on the left narrow strip of icons icon strip more room for the page laptop small screen wider page expand sidebar open the sidebar again get the sidebar back last row of the sidebar point at an icon to see its name tab to an icon every page an icon season progress money communication team thin lines team cell team crest team colour team initials team picker tile switch team list of your teams no live season team name in the header free portal team header remembered on this computer this browser club admin tournaments never collapses by itself phone tablet bottom bar unchanged',
@@ -347,7 +350,7 @@ const coachesHelp: HelpPageContent = {
                 <li>Type your password, or the 6-digit code from your authenticator app if two-step sign-in is on, and confirm.</li>
               </HelpSteps>
               <p>If you never set a password (you came in from an invitation), the screen asks you to set one first.</p>
-              <p><strong>When you can&rsquo;t sign in</strong>, or would rather not open the app, go to <a href="/auth/close-account">the close-your-account page</a>. Type your email address and press <strong>Send me a link</strong>. The same message appears whether or not an account uses that address. If one does, the email&rsquo;s <strong>Review and close my account</strong> button opens a page that shows what closing does; the link works once, for about an hour. Press <strong>Continue</strong>, type your two-step code if you use one, and press <strong>Close my account</strong>. Nothing closes until you do.</p>
+              <p><strong>When you can&rsquo;t sign in</strong>, or would rather not open the app, go to <Link href="/auth/close-account">the close-your-account page</Link>. Type your email address and press <strong>Send me a link</strong>. The same message appears whether or not an account uses that address. If one does, the email&rsquo;s <strong>Review and close my account</strong> button opens a page that shows what closing does; the link works once, for about an hour. Press <strong>Continue</strong>, type your two-step code if you use one, and press <strong>Close my account</strong>. Nothing closes until you do.</p>
               <HelpNote variant="info" title="Changed your mind on the page?">Press <strong>Keep my account</strong>. Nothing has changed and you stay signed in.</HelpNote>
             </>
           ),

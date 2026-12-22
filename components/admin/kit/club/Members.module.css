@@ -88,7 +88,7 @@
   font-size: var(--type-support);
   color: var(--text-secondary);
 }
-.foldSelect { width: auto; height: 32px; min-height: 32px; padding: 0.2rem 0.4rem; font-size: var(--type-support); }
+.foldSelect { width: auto; height: 32px; min-height: 32px; padding: 0.2rem 0.4rem; font-size: max(var(--type-support), var(--field-min)); }
 .checkRow { display: flex; align-items: center; gap: 0.5rem; font-size: var(--type-support); color: var(--text-secondary); cursor: pointer; }
 /* Team Structure Stage 2a (tab 4): the Rep teams fold — which levels, then Run the teams or Look only. It holds two choices
    and a list, so it is not capped like a tick list. */

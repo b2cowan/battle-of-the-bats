@@ -87,14 +87,14 @@ export default function DuesMoneySettingRows({
             {CREDIT_MODE_HINTS[creditMode]}.{creditNote ? ` ${creditNote}` : ''}
           </span>
         </div>
-        <div className={styles.settingRowCtl}>
+        <div className={`${styles.settingRowCtl} ${styles.settingRowCtlWide}`}>
           {canWrite ? (
             <select
               className={styles.input}
               aria-label="How credits reduce dues"
               value={creditMode}
               disabled={creditModeSaving}
-              style={{ width: 'auto', fontSize: '0.8rem', minHeight: 44 }}
+              style={{ width: 'auto', maxWidth: '100%', fontSize: 'max(0.8rem, var(--field-min))', minHeight: 44 }}
               onChange={e => onChangeCreditMode(e.target.value as CreditApplicationMode)}
             >
               {/* One source for the three sentences — the picker, the settings page and the

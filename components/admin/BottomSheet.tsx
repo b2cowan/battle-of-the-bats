@@ -22,6 +22,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { PortalKitRoot } from './AdminKitProvider';
+import { useBackStep } from '@/components/coaches/useBackStep';
 import styles from './BottomSheet.module.css';
 
 export default function BottomSheet({
@@ -58,6 +59,10 @@ export default function BottomSheet({
   // mid-keystroke and dismissing the mobile keyboard on every character (2026-07-17).
   const onCloseRef = useRef(onClose);
   useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+
+  // The phone's Back closes the sheet and leaves the page where it was (One app Track C, C2-B, 2026-12-21), on the one
+  // shared Back stack every other sheet and window uses. The caller's own close runs, so a guarded close stays guarded.
+  useBackStep(open, onClose);
 
   useEffect(() => {
     if (!open) return;

@@ -848,6 +848,7 @@ export default function BudgetItemManagerModal({
           <input
             className={styles.input}
             type="search"
+            enterKeyHint="search"
             value={query}
             placeholder="Find a category or item"
             aria-label="Find a category or item"

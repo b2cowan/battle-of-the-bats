@@ -209,7 +209,9 @@ export default function PlayerGuardiansCard({
               <div style={{ display: 'flex', alignItems: 'stretch', gap: '0.7rem', flexWrap: 'wrap' }}>
                 <input
                   className={styles.linkOut}
-                  style={{ flex: '1 1 12rem', minWidth: 0, fontFamily: 'inherit', fontSize: '0.85rem' }}
+                  style={{ flex: '1 1 12rem', minWidth: 0, fontFamily: 'inherit', fontSize: 'max(0.85rem, var(--field-min))' }}
+                  type="email"
+                  inputMode="email"
                   value={inviteEmail}
                   onChange={e => setInviteEmail(e.target.value)}
                   placeholder="parent@example.com"

@@ -47,7 +47,7 @@
   background: none;
   color: var(--text-primary);
   font: inherit;
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   outline: none;
 }
 .addressInputFull { padding-left: 0.05rem; }

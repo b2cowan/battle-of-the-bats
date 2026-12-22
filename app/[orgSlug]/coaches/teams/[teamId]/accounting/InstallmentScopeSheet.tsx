@@ -182,7 +182,7 @@ export default function InstallmentScopeSheet({
               <div className={shared.field}>
                 <label className={shared.label}>Amount ($)</label>
                 <input
-                  className={shared.input} type="number" min="0.01" step="0.01"
+                  className={shared.input} type="number" inputMode="decimal" min="0.01" step="0.01"
                   value={amount} onChange={e => setAmount(e.target.value)}
                 />
               </div>
