@@ -32,6 +32,7 @@ const KIND_ICON: Record<UserAccessContextKind, LucideIcon> = {
   coaches_basic: Trophy,
   coaches_premium: Users,
   house_league_coach: Users,
+  camp_instructor: ClipboardCheck,
   fan: Star,
 };
 // One shared kind→label vocabulary with the Workspaces popover doors (lib/workspace-labels)

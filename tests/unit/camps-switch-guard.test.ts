@@ -97,6 +97,8 @@ describe('every camp door asks the one question (source holds)', () => {
       'app/[orgSlug]/instructor/page.tsx',
       'app/(consumer)/auth/accept-camp-instructor/page.tsx',
       'lib/club-camp-instructor-server.ts',
+      // The instructor's card on Today (owner 2026-12-22, after walk §717 E).
+      'lib/club-camp-instructor-places.ts',
       'lib/club-camp-staff-server.ts',
       'lib/club-camp-receipt-server.ts',
       'lib/club-camp-refund-server.ts',

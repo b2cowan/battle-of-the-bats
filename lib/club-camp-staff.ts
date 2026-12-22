@@ -99,3 +99,23 @@ export function staffLineState(row: { kind: CampStaffKind; acceptedAt: string | 
   if (!row.expiresAt || new Date(row.expiresAt).getTime() <= now.getTime()) return 'expired';
   return 'invited';
 }
+
+// ─── The instructor's card on Today (owner 2026-12-22, after walk §717 E; read in club-camp-instructor-places.ts) ─────────────
+
+export type PlaceLine = { id: string; org_id: string; club_events: { name: string; cancelled_at: string | null } | null };
+export type PlaceSession = { staff_id: string; club_event_sessions: { days: string[]; cancelled_at: string | null } | null };
+
+/** The card's rule: each club's camp names, from the person's accepted live lines and their sessions, on `today`. */
+export function instructorCampsByOrg(lines: readonly PlaceLine[], sessions: readonly PlaceSession[], today: string): Map<string, string[]> {
+  const liveLines = new Set(sessions
+    .filter(r => r.club_event_sessions && !r.club_event_sessions.cancelled_at && windowState(r.club_event_sessions.days, today) !== 'after')
+    .map(r => r.staff_id));
+  const byOrg = new Map<string, Set<string>>();
+  for (const l of lines) {
+    if (l.club_events?.cancelled_at || !liveLines.has(l.id)) continue;
+    const camps = byOrg.get(l.org_id) ?? new Set<string>();
+    if (l.club_events?.name) camps.add(l.club_events.name);
+    byOrg.set(l.org_id, camps);
+  }
+  return new Map([...byOrg].map(([org, camps]) => [org, [...camps].sort((x, y) => x.localeCompare(y))]));
+}

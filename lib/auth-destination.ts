@@ -3,6 +3,7 @@ import { isPlatformAdminEmail } from './platform-auth';
 import { getUserAccessContexts, findSuspendedMembershipOrg, filterWorkspaceContexts } from './user-contexts';
 import { reconcilePendingInvitesForUser, listPendingInvitesForUser } from './invite-reconciliation';
 import { getSignedInUser } from './two-step-session';
+import { isOwnWorkspace } from './workspace-labels';
 
 export type { MemberRow, OrgRelation } from './user-contexts';
 export { getDestinationForMembership } from './user-contexts';
@@ -56,10 +57,12 @@ export async function getAuthDestinationDetail(): Promise<AuthDestinationDetail>
   // and the invited-membership fallback below (mig 128).
   await reconcilePendingInvitesForUser({ id: user.id, email: user.email, emailConfirmedAt: user.email_confirmed_at });
 
-  const contexts = await getUserAccessContexts({
+  // A camp instructor's card is a door on Home, never a place of their own (isOwnWorkspace, owner 2026-12-22): sign-in leaves
+  // it out, so an instructor with no other place lands on Home, where the card is, and keeps the no-workspace `next` rule.
+  const contexts = (await getUserAccessContexts({
     id: user.id,
     email: user.email,
-  });
+  })).filter(isOwnWorkspace);
 
   if (contexts.length === 0) {
     // J10-019: a SUSPENDED member authenticates fine but resolves to zero active contexts. Detect

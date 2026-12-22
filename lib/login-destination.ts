@@ -28,6 +28,11 @@ const CLAIM_DOOR = /^\/start\/claim\/[a-z0-9-]{1,100}$/;
  *  to sign in there comes back. */
 const SIGNED_IN_TABS: ReadonlySet<string> = new Set(['/today', '/schedule', '/inbox']);
 
+/** A camp instructor's page (owner 2026-12-22): every signed-in person can open it (it says "none" to anyone who isn't one,
+ *  and never bounces to sign-in), and an instructor holds no workspace, so without this an instructor asked to sign in there
+ *  landed on Home. */
+const INSTRUCTOR_DOOR = /^\/[a-z0-9-]{1,100}\/instructor$/;
+
 /** A recovery destination wins over any `next`: a suspended member is shown why, not sent on to a start door. */
 const RECOVERY_DESTINATIONS = new Set(['/auth/suspended', '/auth/login']);
 
@@ -41,7 +46,8 @@ export function startDoorNext(next: string | null | undefined): string | null {
 
 function signedInTabNext(next: string | null | undefined): string | null {
   const safe = safeNextPath(next ?? null, null);
-  return safe && SIGNED_IN_TABS.has(safe.split(/[?#]/)[0]) ? safe : null;
+  const path = safe ? safe.split(/[?#]/)[0] : '';
+  return safe && (SIGNED_IN_TABS.has(path) || INSTRUCTOR_DOOR.test(path)) ? safe : null;
 }
 
 /**

@@ -6,6 +6,7 @@
 import { supabaseAdmin } from './supabase-admin';
 import { getUserAccessContextsCached, filterWorkspaceContexts } from './user-contexts';
 import { readStartDoor, type StartDoor, type StartStepViewer } from './start-door';
+import { isOwnWorkspace } from './workspace-labels';
 
 type AuthUserLike = { id: string; email?: string | null; user_metadata?: unknown };
 
@@ -37,6 +38,7 @@ export async function clearStartDoor(userId: string, fulfils: readonly StartDoor
  */
 export async function startStepViewer(user: AuthUserLike | null): Promise<StartStepViewer | null> {
   if (!user?.email) return null;
-  const workspaces = filterWorkspaceContexts(await getUserAccessContextsCached(user.id, user.email));
+  // An instructor's card is not a place of their own (isOwnWorkspace): starting a club is still their first day.
+  const workspaces = filterWorkspaceContexts(await getUserAccessContextsCached(user.id, user.email)).filter(isOwnWorkspace);
   return { email: user.email, firstRun: workspaces.length === 0 };
 }

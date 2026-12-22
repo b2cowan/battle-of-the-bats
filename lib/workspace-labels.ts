@@ -13,8 +13,21 @@ export const WORKSPACE_KIND_LABEL: Record<UserAccessContextKind, string> = {
   coaches_basic: 'Coaches Portal',
   coaches_premium: 'Coaches Portal',
   house_league_coach: 'Team page',
+  // Names the page the card opens, as "Team page" does (owner 2026-12-22); the badge says "Instructor".
+  camp_instructor: 'My sessions',
   fan: 'Following',
 };
+
+/**
+ * ⚖ A CAMP INSTRUCTOR'S CARD IS A DOOR, NOT A WORKSPACE OF THEIR OWN (owner 2026-12-22): it shows on Home / Today's "Your
+ * places" and in the Workspaces menu, but an instructor holds no club membership, so everything that asks "does this person
+ * run something here?" leaves it out: sign-in's one-place landing and its `next` rule (another club's scorekeeper page would
+ * bounce them back to sign-in, J8-018), the suspended-account explanation, the start pages' first day, and the nav's operator
+ * state (they keep Pricing and Start, as anyone with no place of their own does). Client-safe, so both sides ask the same.
+ */
+export function isOwnWorkspace(c: { kind: UserAccessContextKind }): boolean {
+  return c.kind !== 'camp_instructor';
+}
 
 /**
  * ⚖ THE ADMIN STRIP'S PORTAL WORD (owner 2026-11-09, navigation Phase 1; replaced D4's "Admin" of 2026-11-08): the word

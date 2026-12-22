@@ -125,8 +125,8 @@ export async function acceptCampInvite(token: string, userId: string, email: str
   return { ok: true, orgSlug: invite.orgSlug };
 }
 
-/** Where an instructor's sessions live. Signed in; never public, never cached. */
-export const instructorPath = (orgSlug: string) => `/${encodeURIComponent(orgSlug)}/instructor`;
+/** Where an instructor's sessions live: one definition, beside the door that opens it. */
+export { instructorPath } from './club-camp-instructor-places';
 
 // ─── What the instructor sees ────────────────────────────────────────────────────────────────────────────────────────
 

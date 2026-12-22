@@ -5,6 +5,7 @@ import { findSuspendedMembershipOrg, getUserAccessContexts } from '@/lib/user-co
 import SignOutButton from './SignOutButton';
 import SystemScreen from '@/components/shared/SystemScreen';
 import { getSignedInUser } from '@/lib/two-step-session';
+import { isOwnWorkspace } from '@/lib/workspace-labels';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +34,8 @@ export default async function SuspendedPage() {
 
   // If the user has any active workspace, they're not locked out — don't show a suspended wall.
   // Home (/discover) carries the workspaces list now, so land them there.
-  const contexts = await getUserAccessContexts({ id: user.id, email: user.email });
+  // A camp instructor's card is not a place of their own (isOwnWorkspace): a suspended member who also instructs is still shown why.
+  const contexts = (await getUserAccessContexts({ id: user.id, email: user.email })).filter(isOwnWorkspace);
   if (contexts.length > 0) redirect('/discover');
 
   const suspended = await findSuspendedMembershipOrg(user.id);

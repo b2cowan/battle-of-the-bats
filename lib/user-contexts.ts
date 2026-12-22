@@ -20,6 +20,8 @@ import { officialHome, volunteerHome, volunteerJobOf } from './volunteer-jobs';
 import { volunteerDuties } from './volunteer-words';
 import { getCoachTeamCards } from './house-league-coach';
 import { coachTeamPath as leagueCoachTeamPath } from './house-league-coach-invites';
+import { instructorPath, readInstructorPlaces } from './club-camp-instructor-places';
+import { joinWithAnd } from './utils';
 import type { OrgAccountKind, OrgPlan, OrgRole } from './types';
 
 export type OrgRelation = {
@@ -50,6 +52,11 @@ export type UserAccessContextKind =
   | 'coaches_premium'
   /** A house-league team's coach (Club Tier 9c): one card per team, opening that team's page — never the Coaches Portal. */
   | 'house_league_coach'
+  /** A camp instructor (Board Ready Stage 7 Session 5; owner 2026-12-22): one card per club, opening My sessions. Carries no
+   *  orgId/orgSlug on purpose: an instructor is not a member, so no club bell, club work or Scores reaches them by it. A door
+   *  on Home, never a place of their own: sign-in, the suspended check, the start pages and the nav's operator state leave it
+   *  out (`isOwnWorkspace` in lib/workspace-labels.ts). */
+  | 'camp_instructor'
   | 'fan';
 
 export type UserAccessContext = {
@@ -723,7 +730,7 @@ export async function getUserAccessContexts(user: {
   id: string;
   email?: string | null;
 }): Promise<UserAccessContext[]> {
-  const [members, registrationSummary, fanSummary, leagueTeams, hidden] = await Promise.all([
+  const [members, registrationSummary, fanSummary, leagueTeams, hidden, instructorPlaces] = await Promise.all([
     getActiveMembershipRows(user.id),
     getBasicCoachTournamentSummary({ userId: user.id, email: user.email }),
     getFanFollowSummary(user.id),
@@ -732,6 +739,8 @@ export async function getUserAccessContexts(user: {
     getCoachTeamCards(user.id).catch(() => []),
     // The paused workspaces this person chose to hide (hide-a-paused-workspace, mig 456) — never fails the sign-in.
     getHiddenWorkspaceState(user.id).catch(() => ({ applying: new Set<string>(), list: [] as HiddenWorkspace[] })),
+    // A camp instructor's clubs (owner 2026-12-22): from their own accepted lines, never a membership. A failed read costs the card.
+    readInstructorPlaces(user.id).catch(err => { console.error('[user-contexts] instructor places read failed:', err); return []; }),
   ]);
 
   const assignmentEntries = await Promise.all(
@@ -804,6 +813,22 @@ export async function getUserAccessContexts(user: {
     const claimableCount = await countClaimableRegistrationsForUser(user.id, user.email);
     const claimableContext = buildClaimableContext(claimableCount);
     if (claimableContext) contexts.push(claimableContext);
+  }
+
+  // A camp instructor's card per club (owner 2026-12-22, after walk §717 E): opens My sessions. Pushed AFTER the zero-context scan
+  // so an instructor's card never changes who pays for it; sign-in leaves it out (`isOwnWorkspace`), so they land on Home, where it is.
+  for (const place of instructorPlaces) {
+    contexts.push({
+      id: `camp-instructor:${place.orgSlug}`,
+      kind: 'camp_instructor',
+      title: place.orgName,
+      subtitle: joinWithAnd(place.camps),
+      detail: '',
+      badgeLabel: 'Instructor',
+      destination: instructorPath(place.orgSlug),
+      sortOrder: 35,
+      // No orgId / orgSlug: see the kind's note.
+    });
   }
 
   // Fan-follows are a peer relationship (cross-org, not a membership) — surfaced after the

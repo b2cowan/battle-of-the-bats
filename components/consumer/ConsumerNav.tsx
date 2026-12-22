@@ -42,6 +42,7 @@ import flip from '@/components/shared/FlipPill.module.css';
 import WorkspacesPill from '@/components/shared/WorkspacesPill';
 import AccountMenu from '@/components/shared/AccountMenu';
 import type { WorkspaceDoor } from '@/lib/user-contexts';
+import { isOwnWorkspace } from '@/lib/workspace-labels';
 import { isWarmSkinPath, showsTournamentChrome } from '@/lib/consumer-routes';
 import StartMenu from './StartMenu';
 import styles from './ConsumerShell.module.css';
@@ -350,7 +351,8 @@ export default function ConsumerNav({
   // Operators reach plans where billing lives — their in-app plan & billing screen carries the one
   // "Compare all plans →" door out, and the now viewer-aware pricing page (R4) deep-links back
   // into billing rather than the sign-up funnel.
-  const holdsWorkspace = signedIn && (workspaces.length > 0 || !!adminHref || isCoach);
+  // A camp instructor's card is not a place of their own (isOwnWorkspace): an instructor keeps the prospect's doors.
+  const holdsWorkspace = signedIn && (workspaces.some(isOwnWorkspace) || !!adminHref || isCoach);
 
   // ⚖ AT PHONE WIDTH THE BAR NAMES THE PAGE (One app C1-A, owner 2026-12-19): the mark or the back arrow, the page's name and
   // its own button (ConsumerPageBar); the lockup row below is the computer's and folds away at 900px and under. A page the map
