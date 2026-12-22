@@ -529,14 +529,17 @@ function staffOpensSentence(capabilities: Record<string, boolean> | null | undef
     ? looksAfterFields({ role: 'staff', capabilities: caps })
     : hasCapability('staff', caps, c);
   const places = STAFF_PLACE_WORDS.filter(([c]) => holds(c)).map(([c, words]) => {
+    // A head of a level's email names their level where it narrows the place, as the invite's Opens box does (3B /review).
+    if (c === 'module_communications' && levelNames?.length) return `Communications to ${andList(levelNames)} families and coaches`;
     if (c !== 'module_rep_teams') return words;
     if (caps?.runs_every_level === true) return 'Rep teams at every level';
     return levelNames?.length ? `Rep teams for ${andList(levelNames)}` : 'Rep teams';
   });
   const gameDay = hasCapability('staff', caps, 'module_tournaments');
   if (places.length === 0 && gameDay) return null;
-  if (places.length === 0) return "You'd help the club, as the club sets up your access.";
-  return `You'd help run the club: ${andList(gameDay ? [...places, 'game day in tournaments'] : places)}.`;
+  // "the organization", as the Admin sentence says: Manage can give a Staff member switches on an account that isn't a club.
+  if (places.length === 0) return "You'd help the organization, as it sets up your access.";
+  return `You'd help run the organization: ${andList(gameDay ? [...places, 'game day in tournaments'] : places)}.`;
 }
 
 /**

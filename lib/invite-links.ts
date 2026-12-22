@@ -7,6 +7,7 @@ import { volunteerJobOf } from './volunteer-jobs';
 import { isInvitationToOwnAccount } from './member-account-keep';
 import { waitingBoardRole } from './waiting-board-role';
 import { INVITE_EMAIL_ACTION, VOLUNTEER_EMAIL_NOTE } from './volunteer-words';
+import { memberLevelNames } from './member-level-names';
 
 function getActionLink(data: unknown) {
   return (data as { properties?: { action_link?: string | null } }).properties?.action_link ?? null;
@@ -125,6 +126,8 @@ export async function sendPendingInviteLink(params: {
       pending_role: string | null; pending_capabilities: Record<string, boolean> | null;
     }>();
   const sender = memberRow ? await invitationSender(memberRow.organization_id, userId) : null;
+  // A head of a level's resend names their level, as the first invitation did (3B /review).
+  const levelNames = (await memberLevelNames([memberId])).get(memberId);
 
   // A club's coach with a board role WAITING (trust close-out 13 P2b): it goes again as it was first sent (sign in and accept
   // on Home, "your coaching stays as it is"), naming the waiting role and its access, and the waiting role's date restarts.
@@ -166,6 +169,7 @@ export async function sendPendingInviteLink(params: {
     await sendExistingAccountInvite({
       account: authUser,
       email, orgId: memberRow.organization_id, orgName, role, capabilities: memberRow.capabilities, inviterName: sender?.name ?? null, askedBy,
+      levelNames,
     });
     return { ok: true, existingAccount: true };
   }
@@ -173,7 +177,7 @@ export async function sendPendingInviteLink(params: {
   // same quiet answer as sendExistingAccountInvite: the club is not told the person closed their account.
   if (!accountIsReachable(authUser)) return { ok: true, existingAccount: true };
   const job = role === 'official' ? volunteerJobOf(memberRow?.capabilities) : null;
-  const opens = memberOpensSentence(role, memberRow?.capabilities);
+  const opens = memberOpensSentence(role, memberRow?.capabilities, levelNames);
   const next = encodeURIComponent(acceptInvitePath({ orgSlug, role, inviterName: sender?.name }));
   const redirectTo = `${appUrl}/auth/callback?next=${next}`;
 

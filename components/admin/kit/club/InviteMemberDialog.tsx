@@ -101,6 +101,13 @@ export function RolePicker({ id, roles, noun, value, onChange, extra, placeholde
 /** What the window needs about the club's levels: the list, or why there isn't one. */
 export type InviteLevels = { state: 'loading' | 'failed' } | { state: 'ready'; levels: RepGroupOption[] };
 
+
+/** Why "Head of a level" can't be answered yet: still reading, a failed read (opening the window again tries again), or none. */
+function levelsWaitWords(state: InviteLevels['state']): string {
+  if (state === 'loading') return 'Reading the levels…';
+  if (state === 'failed') return 'The levels didn’t load. Close this and open it again.';
+  return INVITE_CHOICE_WORDS.noLevels;
+}
 export default function InviteMemberDialog({
   org,
   placeName,
@@ -161,11 +168,12 @@ export default function InviteMemberDialog({
   const chosen = !!choice && (!needsLevel || !!level);
 
   const options: SublinedOption<InviteChoiceKey>[] = (choices ? INVITE_CHOICES.filter(c => choices.includes(c.key)) : []).map(c => {
-    const noLevel = !!c.level && levels.state !== 'loading' && levelList.length === 0;
+    // Greyed until the levels are read, so "Head of a level" is never chosen with no "Which level?" to answer (3B /review).
+    const noLevel = !!c.level && levelList.length === 0;
     return {
       value: c.key,
       name: c.name,
-      sub: noLevel ? (levels.state === 'failed' ? 'The levels didn’t load. Close this and open it again.' : INVITE_CHOICE_WORDS.noLevels) : c.hint,
+      sub: noLevel ? levelsWaitWords(levels.state) : c.hint,
       group: choiceGroupLabel(c.group, noun),
       ...(noLevel ? { disabled: true } : {}),
     };
@@ -259,6 +267,7 @@ export default function InviteMemberDialog({
             <LoadingState inline label="Loading the choices…" />
           )}
         </div>
+        {needsLevel && levelList.length === 0 && <p className={ck.hint} role="status">{levelsWaitWords(levels.state)}</p>}
         {needsLevel && levelList.length > 1 && (
           <div className={ck.field}>
             <label className={ck.label} htmlFor="kit-invite-level">{INVITE_CHOICE_WORDS.level}<span className={ck.required} aria-hidden>*</span></label>

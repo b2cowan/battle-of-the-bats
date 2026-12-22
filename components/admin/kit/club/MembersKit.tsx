@@ -150,6 +150,25 @@ export default function MembersKit() {
     }
   }, [orgQuery, canManage]);
 
+  // The levels for Manage and the invite's "Which level?" (3B). Read again whenever the invite opens after a failed read
+  // (3B /review): the window's words for a failed read say to open it again, so opening it again must try again.
+  const loadLevels = useCallback(() => {
+    if (!orgQuery || !canManage || !currentOrg || !hasModuleEntitlement(currentOrg, 'module_rep_teams')) return;
+    setRepGroupsState('loading');
+    fetch(`/api/admin/rep-teams/groups${orgQuery}${orgQuery ? '&' : '?'}counts=1`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!d) { setRepGroupsState('failed'); return; }
+        setRepGroups(((d.groups ?? []) as { id: string; name: string; teamCount?: number }[]).map(g => ({ id: g.id, name: g.name, teamCount: g.teamCount })));
+        setRepGroupsState('ready');
+      })
+      .catch(() => setRepGroupsState('failed'));
+  }, [orgQuery, canManage, currentOrg]);
+  const openInvite = () => {
+    if (repGroupsState === 'failed') loadLevels();
+    setInviteOpen(true);
+  };
+
   useEffect(() => {
     if (!currentOrg || !canSee) return;
     void loadMembers();
@@ -160,18 +179,9 @@ export default function MembersKit() {
         .then(r => (r.ok ? r.json() : []))
         .then((rows: { id: string; name: string; year: number | null }[]) => setTournaments(rows.map(r => ({ id: r.id, name: r.name, year: r.year ?? null }))))
         .catch(() => {});
-      if (hasModuleEntitlement(currentOrg, 'module_rep_teams')) {
-        fetch(`/api/admin/rep-teams/groups${orgQuery}${orgQuery ? '&' : '?'}counts=1`)
-          .then(r => (r.ok ? r.json() : null))
-          .then(d => {
-            if (!d) { setRepGroupsState('failed'); return; }
-            setRepGroups(((d.groups ?? []) as { id: string; name: string; teamCount?: number }[]).map(g => ({ id: g.id, name: g.name, teamCount: g.teamCount })));
-            setRepGroupsState('ready');
-          })
-          .catch(() => setRepGroupsState('failed'));
-      }
+      loadLevels();
     }
-  }, [currentOrg, canSee, canManage, orgQuery, loadMembers, loadRoles]);
+  }, [currentOrg, canSee, canManage, orgQuery, loadMembers, loadRoles, loadLevels]);
 
   if (loading || !currentOrg || !userRole) return <LoadingState label={`Loading ${pageTitle.toLowerCase()}…`} />;
 
@@ -393,7 +403,7 @@ export default function MembersKit() {
               <button
                 type="button"
                 className={`btn btn-lime ${ck.iconOnlyPhone}`}
-                onClick={() => setInviteOpen(true)}
+                onClick={openInvite}
                 aria-label="Invite"
                 id="members-invite-btn"
               >
@@ -438,7 +448,7 @@ export default function MembersKit() {
             {board.length <= 1 && scorekeepers.length === 0 && canManage && (
               <p className={ck.lede}>
                 Nobody else is on the board yet.{' '}
-                <button type="button" className={ck.link} onClick={() => setInviteOpen(true)}>Invite someone</button>{' '}
+                <button type="button" className={ck.link} onClick={openInvite}>Invite someone</button>{' '}
                 so the work isn’t all yours.
               </p>
             )}

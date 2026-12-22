@@ -85,7 +85,7 @@ describe('B2. every invite email says what the role opens', () => {
     assert.match(route, /const opens = memberOpensSentence\(role, capabilities, level \? \[level\.name\] : undefined\);/);
     assert.match(route, /orgInviteHtml\(\{[^)]*\bopens\b/);
     const links = readCode('lib/invite-links.ts');
-    assert.match(links, /const opens = memberOpensSentence\(role, memberRow\?\.capabilities\);/);
+    assert.match(links, /const opens = memberOpensSentence\(role, memberRow\?\.capabilities, levelNames\);/);
     assert.match(links, /orgInviteHtml\(\{[^)]*\bopens, inviterName/);
     assert.match(links, /opens: memberOpensSentence\(p\.role, p\.capabilities, p\.levelNames\),/);
   });

@@ -164,7 +164,7 @@ describe('the morning brief (J4-041) — counts, never money (C04)', () => {
     // (Navigation Phase 1 Part B: the route and the admin layout's first paint read the shape through the one `readClubShape`,
     // which asks `orgRunsHouseLeague`.)
     assert.match(route, /readClubShape\(\{ \.\.\.org, id: org\.id \}\)/,
-      'the hub, the sidebar\'s first paint and the role dropdown answer "does this club run a house league" with ONE function (Ask 2)');
+      'the hub and the sidebar\'s first paint answer "does this club run a house league" with ONE function (Ask 2; the role dropdown offers the league roles by plan since Club seats Stage 3)');
     assert.match(readCode('lib/club-shape-read.ts'), /orgRunsHouseLeague\(org\)/);
   });
 

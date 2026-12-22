@@ -225,8 +225,10 @@ describe('the Opens lines are true at send time (/legal [5])', () => {
 
 describe('the invitation email tells a new choice what it opens, never "game day" (3B)', () => {
   it('Head of rep teams and the website volunteer get their places; plain Staff keeps the role’s sentence', () => {
-    assert.match(memberOpensSentence('staff', inviteChoice('head_rep')!.capabilities), /^You'd help run the club: Schedules and Permits & venues, Rep teams at every level, People and Communications\.$/);
-    assert.match(memberOpensSentence('staff', inviteChoice('head_level')!.capabilities, ['Senior']), /Rep teams for Senior/);
+    assert.match(memberOpensSentence('staff', inviteChoice('head_rep')!.capabilities), /^You'd help run the organization: Schedules and Permits & venues, Rep teams at every level, People and Communications\.$/);
+    // A head of a level is told their level where it narrows the place (3B /review), as the invite's Opens box says.
+    assert.equal(memberOpensSentence('staff', inviteChoice('head_level')!.capabilities, ['Senior']),
+      "You'd help run the organization: Rep teams for Senior, People and Communications to Senior families and coaches.");
     assert.doesNotMatch(memberOpensSentence('staff', inviteChoice('website')!.capabilities), /game day/);
     assert.equal(memberOpensSentence('staff', null), "You'd help on game day: schedules, scores and check-in.");
   });
@@ -261,3 +263,11 @@ function between(src: string, from: string, to: string): string {
   const j = src.indexOf(to, i + from.length);
   return i < 0 ? '' : src.slice(i, j < 0 ? undefined : j);
 }
+
+describe('the resend, the accept page and Home’s card name a head of a level’s level, as the first email does (3B /review)', () => {
+  it('each reads the member’s level names for the sentence', () => {
+    assert.match(readCode('lib/invite-links.ts'), /const levelNames = \(await memberLevelNames\(\[memberId\]\)\)\.get\(memberId\);[\s\S]*memberOpensSentence\(role, memberRow\?\.capabilities, levelNames\)/);
+    assert.match(readCode('app/api/auth/accept-invite/route.ts'), /memberOpensSentence\(member\.role, member\.capabilities as Record<string, boolean> \| null, levelNames\)/);
+    assert.match(readCode('lib/invite-reconciliation.ts'), /memberOpensSentence\(invite\.role, capsByMember\.get\(invite\.memberId\), levelsByMember\.get\(invite\.memberId\)\)/);
+  });
+});

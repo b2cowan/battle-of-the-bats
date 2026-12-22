@@ -5,6 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForInvitee } from '@/lib/org-membership-policy';
 import { roleLabel, memberOpensSentence } from '@/lib/member-access';
 import { invitationSender } from '@/lib/member-names';
+import { memberLevelNames } from '@/lib/member-level-names';
 import { destinationAfterAccept } from '@/lib/invite-acceptance';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { accountDoorRefusal, checkAcceptance, recordDoorAcceptance } from '@/lib/legal-acceptance';
@@ -86,7 +87,7 @@ export const GET = withObservability(async (req: Request) => {
   }
   let query = supabaseAdmin
     .from('organization_members')
-    .select('role, status, organization_id, capabilities, invited_at, organizations!inner(slug, name)')
+    .select('id, role, status, organization_id, capabilities, invited_at, organizations!inner(slug, name)')
     .eq('user_id', user.id)
     .in('status', ['invited', 'active']);
   if (linkOrg) query = query.eq('organizations.slug', linkOrg);
@@ -104,6 +105,8 @@ export const GET = withObservability(async (req: Request) => {
   const sender = member?.status === 'invited' && member.organization_id
     ? await invitationSender(member.organization_id as string, user.id)
     : null;
+  // A head of a level's page names their level, as the invitation email did (3B /review).
+  const levelNames = member?.id ? (await memberLevelNames([member.id as string])).get(member.id as string) : undefined;
   // A run-out invitation (P2c) reads as 'lapsed', so the page says so before a password is set for nothing.
   const status = member?.status === 'invited' && invitationHasLapsed(member.invited_at as string | null) ? 'lapsed' : member?.status ?? null;
   return NextResponse.json({
@@ -113,7 +116,7 @@ export const GET = withObservability(async (req: Request) => {
     status,
     orgName: org?.name ?? null,
     roleLabel: member?.role ? roleLabel(member.role) : null,
-    roleOpens: member?.role ? memberOpensSentence(member.role, member.capabilities as Record<string, boolean> | null) : null,
+    roleOpens: member?.role ? memberOpensSentence(member.role, member.capabilities as Record<string, boolean> | null, levelNames) : null,
     inviterName: sender?.name ?? null,
     inviterRole: sender?.role ? roleLabel(sender.role) : null,
   });

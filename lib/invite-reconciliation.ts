@@ -3,6 +3,7 @@ import { roleLabel, memberOpensSentence } from './member-access';
 import { invitationSender } from './member-names';
 import { waitingBoardRole } from './waiting-board-role';
 import { invitationLapseCutoff, livePendingInvitationFilter } from './invitation-lapse';
+import { memberLevelNames } from './member-level-names';
 
 /**
  * Invite reconciliation (mig 128).
@@ -265,13 +266,15 @@ export async function withInvitationDetails(invites: ReconciledInvite[]): Promis
     r.id as string,
     ((keepsCoaching.has(r.id as string) ? r.pending_capabilities : r.capabilities) ?? null) as Record<string, boolean> | null,
   ]));
+  // A head of a level's card names their level, as the invitation email did (3B /review). A coach's waiting role holds none.
+  const levelsByMember = await memberLevelNames(invites.filter(i => !i.keepsCoaching).map(i => i.memberId));
   return Promise.all(invites.map(async invite => {
     const userId = userByMember.get(invite.memberId);
     const sender = userId ? await invitationSender(invite.organizationId, userId) : null;
     return {
       ...invite,
       roleLabel: roleLabel(invite.role),
-      roleOpens: memberOpensSentence(invite.role, capsByMember.get(invite.memberId)),
+      roleOpens: memberOpensSentence(invite.role, capsByMember.get(invite.memberId), levelsByMember.get(invite.memberId)),
       inviterName: sender?.name ?? null,
       inviterRole: sender?.role ? roleLabel(sender.role) : null,
       invitedAt: sender?.sentAt ?? null,

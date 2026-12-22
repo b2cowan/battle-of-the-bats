@@ -414,8 +414,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
         { status: 403 },
       );
     }
-    // A13 / A02: the board roles are assignable (treasurer; the league roles when the club runs a
-    // house league — Ask 2), and anything else is REFUSED. This used to coerce every unrecognised
+    // A13 / A02: the board roles are assignable (treasurer; the league roles whenever the plan carries
+    // house league, before the first season too — Club seats Stage 3), and anything else is REFUSED. This used to coerce every unrecognised
     // role to 'staff', so choosing Treasurer silently demoted the person (J4-039).
     if (!(await isAssignableRole({ ...org, id: org.id }, body.role))) {
       return NextResponse.json(
