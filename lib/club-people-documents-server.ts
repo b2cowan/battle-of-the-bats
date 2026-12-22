@@ -379,6 +379,8 @@ export interface DocumentsTabRow {
   key: string;
   personId: string;
   person: string;
+  /** A person under 18: nothing is sent to them, so nobody chases this document (mig 670). */
+  nobodyToRemind: boolean;
   typeId: string;
   typeName: string;
   status: DocStatus;
@@ -461,7 +463,7 @@ export async function readDocumentsTab(org: AgeOrg): Promise<DocumentsTabRead> {
     const groups = groupKeys.filter(k => liveRoles.some(r => roleMatchesKey(r, k)));
     for (const l of lines) {
       out.rows.push({
-        key: `${p.id}:${l.type.id}`, personId: p.id, person: p.name, typeId: l.type.id, typeName: l.type.name, status: l.status,
+        key: `${p.id}:${l.type.id}`, personId: p.id, person: p.name, nobodyToRemind: p.under18, typeId: l.type.id, typeName: l.type.name, status: l.status,
         expiresOn: l.doc?.expiresOn ?? null, receivedOn: l.doc?.receivedOn ?? null, role: l.neededFor.length ? l.neededFor.join(', ') : firstRole,
         groups, needed: l.neededFor.length > 0,
       });
@@ -541,7 +543,8 @@ export async function personHeldPage(org: AgeOrg, orgName: string, actor: Actor,
   ].join('');
   const gone = person.live ? '' : person.notHelpingSince ? W.person.notHelpingSince(person.notHelpingSince) : W.list.notHelping;
   // dot-join-ok: the printed sheet’s quiet caption under the name: the address and, for someone no longer helping, since when (two items)
-  const caption = gone ? `${person.email} · ${gone}` : person.email;
+  const address = person.email || (person.parentEmail ? `Parent: ${person.parentEmail}` : '');
+  const caption = gone ? `${address} · ${gone}` : address;
   const missing = docs.lines.filter(l => !l.doc).map(l => `<li>${esc(l.typeName)}</li>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>${esc(W.person.held(person.name))}</title>
 <style>body{font:15px/1.45 system-ui,sans-serif;color:#111;max-width:860px;margin:32px auto;padding:0 20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}p{margin:4px 0}.q{color:#555}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}th{font-weight:600;border-bottom:2px solid #999}@media print{body{margin:0}}</style></head><body>

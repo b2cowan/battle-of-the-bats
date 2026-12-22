@@ -10,11 +10,12 @@
  */
 import { getCell } from './import/tabular';
 import type { ParsedImportFile } from './import/types';
-import { looksLikeEmail, normEmail } from './club-people-model';
+import { looksLikeEmail, minorKey, normEmail } from './club-people-model';
 
 export const PEOPLE_IMPORT_MAX_ROWS = 500;
 
-export interface ImportInputRow { line: number; first: string; last: string; email: string; role: string; team: string }
+/** `under18`: the row's "Under 18" cell says yes; its email is then a parent's (optional) and never matches anyone (mig 670). */
+export interface ImportInputRow { line: number; first: string; last: string; email: string; role: string; team: string; under18?: boolean }
 export type ImportProblem = 'no_email' | 'bad_email' | 'no_name' | 'no_role' | 'no_team' | 'twice';
 export interface CheckedImportRow extends ImportInputRow {
   problem: ImportProblem | null;
@@ -32,7 +33,10 @@ const HEADERS = {
   email: ['email', 'email address', 'e-mail'],
   role: ['role', 'job', 'position'],
   team: ['team', 'where'],
+  under18: ['under 18', 'under18', 'under-18', 'minor', 'youth'],
 };
+
+const YES = new Set(['yes', 'y', 'true', '1', 'x', '✓']);
 
 export function rowsFromParsed(file: ParsedImportFile): ImportInputRow[] {
   return file.rows.map(r => ({
@@ -42,6 +46,7 @@ export function rowsFromParsed(file: ParsedImportFile): ImportInputRow[] {
     email: getCell(r, HEADERS.email).value.trim(),
     role: getCell(r, HEADERS.role).value.trim().replace(/\s+/g, ' '),
     team: getCell(r, HEADERS.team).value.trim(),
+    under18: YES.has(getCell(r, HEADERS.under18).value.trim().toLowerCase()),
   })).filter(r => r.first || r.last || r.email || r.role || r.team);
 }
 
@@ -49,6 +54,8 @@ export interface ImportCheckContext {
   /** Every address already in People → that person's name. */
   people: ReadonlyMap<string, string>;
   roleNames: readonly string[];
+  /** People under 18 already in People, by `minorKey` (name and parent address) → that person's name. */
+  minors?: ReadonlyMap<string, string>;
   /** The "Where" choices (value, label). */
   where: readonly { value: string; label: string; kind: string }[];
 }
@@ -60,6 +67,7 @@ export function checkImportRows(rows: readonly ImportInputRow[], ctx: ImportChec
   const seen = new Set<string>();
   return rows.map(r => {
     const email = normEmail(r.email);
+    if (r.under18) return checkUnder18Row(r, email, ctx, roles, seen);
     const joins = email ? ctx.people.get(email) ?? null : null;
     const teamKey = fold(r.team);
     // One match or none: a name two places share (a rep and a house-league team, two running seasons) is held, never guessed.
@@ -79,4 +87,27 @@ export function checkImportRows(rows: readonly ImportInputRow[], ctx: ImportChec
       ...r, email: email ?? r.email, problem, joins, newRole: !!r.role && !roles.has(fold(r.role)), where: place?.value ?? '',
     };
   });
+}
+
+/**
+ * A row marked Under 18: the email is a parent's and optional, it never matches anyone, and the same name with the same parent
+ * address is the same person (a second file, or a second row, adds the role instead of a second teen). With no parent address
+ * there is nothing to say two rows are one person, so each is its own.
+ */
+function checkUnder18Row(r: ImportInputRow, email: string | null, ctx: ImportCheckContext, roles: ReadonlySet<string>, seen: Set<string>): CheckedImportRow {
+  const teamKey = fold(r.team);
+  const named = ctx.where.filter(w => fold(w.label) === teamKey);
+  const leagues = teamKey === 'house league' && !named.length ? ctx.where.filter(w => w.kind === 'league') : [];
+  const matches = named.length ? named : leagues;
+  const place = teamKey && matches.length === 1 ? matches[0] : undefined;
+  const key = minorKey(r.first, r.last, email);
+  const joins = key ? ctx.minors?.get(key) ?? null : null;
+  let problem: ImportProblem | null = null;
+  if (r.email && (!email || !looksLikeEmail(email))) problem = 'bad_email';
+  else if (!r.first || !r.last) problem = 'no_name';
+  else if (!r.role) problem = 'no_role';
+  else if (key && seen.has(key)) problem = 'twice';
+  else if (teamKey && !place) problem = 'no_team';
+  if (key && !problem) seen.add(key);
+  return { ...r, email: email ?? r.email, problem, joins, newRole: !!r.role && !roles.has(fold(r.role)), where: place?.value ?? '' };
 }

@@ -115,7 +115,7 @@ export default function PeopleDocumentsBoard() {
 
   const deskRow = (r: DocumentsTabRow) => (
     <tr key={r.key} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; router.push(hrefOf(r)); }}>
-      <td><Link href={hrefOf(r)} className={repKit.nameLink} onClick={e => e.stopPropagation()}>{r.person}</Link></td>
+      <td><Link href={hrefOf(r)} className={repKit.nameLink} onClick={e => e.stopPropagation()}>{r.person}</Link>{r.nobodyToRemind && <span className={css.email}>{W.person.nobodyToRemind}</span>}</td>
       <td>{r.typeName}</td>
       <td><StatusChip status={r.status} /></td>
       <td>{expiresWord(r)}</td>
@@ -167,7 +167,7 @@ export default function PeopleDocumentsBoard() {
     </div>
   );
 
-  const phoneCaption = (r: DocumentsTabRow) => `${STATUS_WORDS[r.status]}${r.status === 'missing' ? '' : `, ${r.expiresOn ? `expires ${formatStoredDate(r.expiresOn)}` : W.docs.never.toLowerCase()}`}`;
+  const phoneCaption = (r: DocumentsTabRow) => `${STATUS_WORDS[r.status]}${r.status === 'missing' ? '' : `, ${r.expiresOn ? `expires ${formatStoredDate(r.expiresOn)}` : W.docs.never.toLowerCase()}`}${r.nobodyToRemind ? `, ${W.person.nobodyToRemind.toLowerCase()}` : ''}`;
   const phone = (
     <ClubRowFrame>
       {STATUS_ORDER.map(s => {

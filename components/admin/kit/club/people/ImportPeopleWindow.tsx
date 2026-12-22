@@ -52,7 +52,7 @@ export default function ImportPeopleWindow({ slug, onClose, onDone }: {
     setBusy(true);
     setError(null);
     const res = await send<{ added: number }>(peopleApi(slug, '/import'), 'POST', {
-      rows: ready.map(({ line, first, last, email, role, team }) => ({ line, first, last, email, role, team })),
+      rows: ready.map(({ line, first, last, email, role, team, under18 }) => ({ line, first, last, email, role, team, under18: under18 === true })),
     });
     setBusy(false);
     if (!res.ok) { setError(res.error); return; }

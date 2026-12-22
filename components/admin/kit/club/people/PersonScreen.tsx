@@ -44,6 +44,44 @@ function RoleCell({ r }: { r: RoleView }) {
   );
 }
 
+/**
+ * "Under 18" (mig 670, /legal H1): the person is never matched by email and has no sign-in. Ticked, their old address becomes the
+ * parent's; unticked (they turned 18) it asks for their own address first. A refusal says why (an account, a seat).
+ */
+function PersonUnder18({ slug, personId, initial, parentEmail, onChanged }: {
+  slug: string; personId: string; initial: boolean; parentEmail: string | null; onChanged: (line: string) => void;
+}) {
+  const [asking, setAsking] = useState(false);
+  const [own, setOwn] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function save(next: boolean, email?: string) {
+    setBusy(true);
+    setError(null);
+    const r = await send<{ under18: boolean }>(peopleApi(slug, `/${encodeURIComponent(personId)}`), 'PATCH', { under18: next, ...(email ? { email } : {}) });
+    setBusy(false);
+    if (!r.ok) { setError(r.error); return; }
+    onChanged(next ? W.person.markedUnder18 : W.person.unmarkedUnder18);
+  }
+  return (
+    <ClubSection even>
+      <SwitchRow id="person-under18" name={W.person.under18Label} hint={W.person.under18Hint} on={initial} disabled={busy}
+        onChange={v => { if (v) void save(true); else setAsking(true); }} />
+      {initial && parentEmail && <p className={ck.hint}>{W.person.parentEmailLine(parentEmail)}</p>}
+      {initial && <p className={ck.hint}>{W.person.noReminders}</p>}
+      {asking && initial && (
+        <div className={ck.field}>
+          <label className={ck.label} htmlFor="person-own-email">{W.person.ownEmail}</label>
+          <input id="person-own-email" className={ck.input} type="email" inputMode="email" autoComplete="off" maxLength={254} value={own} onChange={e => setOwn(e.target.value)} aria-describedby="person-own-email-hint" />
+          <p id="person-own-email-hint" className={ck.hint}>{W.person.ownEmailHint}</p>
+          <button type="button" className="btn btn-lime" disabled={busy || !own.trim()} onClick={() => void save(false, own.trim())}>{W.person.saveOwnEmail}</button>
+        </div>
+      )}
+      {error && <p className={css.error} role="alert">{error}</p>}
+    </ClubSection>
+  );
+}
+
 /** "Send {name} reminders" (Session 3, ruling 10; tab 3): the person's own switch, saved the moment it is pressed. */
 function PersonReminders({ slug, personId, first, initial, onSaid }: {
   slug: string; personId: string; first: string; initial: boolean; onSaid: (text: string) => void;
@@ -77,7 +115,7 @@ export default function PersonScreen({ personId }: { personId: string }) {
   const [said, setSaid] = useState<string | null>(null);
   const p = data?.person ?? null;
 
-  useHandNamedPlace(p ? { title: p.name, detail: p.email } : null);
+  useHandNamedPlace(p ? { title: p.name, detail: p.under18 ? W.person.under18Label : p.email } : null);
   // dot-join-ok: the browser tab's "record · place" title, the house form (the deal page's).
   usePageTitle(p ? `${p.name} · ${W.place}` : null);
 
@@ -143,7 +181,7 @@ export default function PersonScreen({ personId }: { personId: string }) {
     <>
       {said && <NoticePill message={said} onDone={() => setSaid(null)} />}
       {/* A phone's bar cuts the address short; the page says it whole (the /ux pass at 390). */}
-      {isPhone && p.email && <p className={`${ck.hint} ${css.email}`}>{p.email}</p>}
+      {isPhone && (p.email || p.parentEmail) && <p className={`${ck.hint} ${css.email}`}>{p.email || W.person.parentEmailLine(p.parentEmail!)}</p>}
       {allEnded && p.notHelpingSince && <p className={css.notHelping}>{W.person.notHelpingSince(p.notHelpingSince)}</p>}
       <ClubSection title={W.person.roles} list={isPhone}
         actions={(
@@ -154,7 +192,8 @@ export default function PersonScreen({ personId }: { personId: string }) {
         {p.roles.length === 0 ? <p className={ck.hint}>{W.person.noRoles}</p> : isPhone ? phone : desk}
       </ClubSection>
       <PersonDocuments person={p} slug={slug} />
-      <PersonReminders key={`${p.id}:${p.remindersOn}`} slug={slug} personId={p.id} first={firstWord(p.name)} initial={p.remindersOn} onSaid={setSaid} />
+      <PersonUnder18 key={`${p.id}:${p.under18}`} slug={slug} personId={p.id} initial={p.under18} parentEmail={p.parentEmail} onChanged={line => { setSaid(line); void reload(); }} />
+      {!p.under18 && <PersonReminders key={`${p.id}:${p.remindersOn}`} slug={slug} personId={p.id} first={firstWord(p.name)} initial={p.remindersOn} onSaid={setSaid} />}
       <ClubSection title={W.person.held(p.name)}>
         <p className={`${ck.hint} ${ck.noteAbove}`}>{W.person.heldHint}</p>
         <a className={`btn btn-outline ${css.startBtn}`} href={peopleApi(slug, `/${encodeURIComponent(p.id)}/held`)} target="_blank" rel="noopener">

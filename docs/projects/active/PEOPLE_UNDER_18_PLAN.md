@@ -1,6 +1,6 @@
 # People: a person under 18 is never matched by email (plan)
 
-**Status: planned 2026-12-21; A1 to A4 RULED 2026-12-21, all the recommended option (§4); the live hint is fixed on dev 2026-12-21 (uncommitted); the rest is not built.** Board line: Board Ready. PM brief: [PEOPLE_UNDER_18_PM_BRIEF.md](PEOPLE_UNDER_18_PM_BRIEF.md).
+**Status: planned 2026-12-21; A1 to A4 RULED 2026-12-21, all the recommended option (§4); the live hint wording is committed `39426b369` (2026-12-21); the screens and rules are BUILT on dev 2026-12-21 (database step 670 on dev), not committed; `/legal` read it with no MUST (`docs/agents/legal/PEOPLE_UNDER_18_REVIEW.md`); the walk is owed; A5 ruled (reminders to a parent stay off).** Board line: Board Ready. PM brief: [PEOPLE_UNDER_18_PM_BRIEF.md](PEOPLE_UNDER_18_PM_BRIEF.md).
 **Why it exists:** `/legal` "Junior helpers" H1 (`docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md`, MUST, "before the helper is built"). The camps build prompt (Session 5) will not start until this lands.
 
 ## 1. The fault (read from the code 2026-12-21)
@@ -43,3 +43,10 @@
 3. Model, server, import, reminders, UI at 390 and desktop; words; guard test that no code path matches a minor by email.
 4. `/docs` for the People help article; `npm run verify:changed`, `typecheck`, `check:layout -- --only=` the People screens; probe; a checkable walk.
 5. Board line replaced in the same commit as the work; camps Session 5's "Before you start" is ticked by this landing on dev AND its database step on production before Session 5's code.
+
+## 6. Built on dev 2026-12-21 (what differs from §2)
+
+- **Reminders to a parent are OFF (ask A5, RULED 2026-12-21).** Every reminder is written to the person ("one of yours needs attention", "you got this because you're on…"), so it cannot go to a parent about their child without new words. The parent's address is kept and nothing is sent to it; the Add hint says so ("Kept with their record. FieldLogicHQ doesn’t send anything to it."), not the "Used only for reminders" line /legal H1 drafted. `/legal` recommends this and drafted the parent words for later (review §3). **A5 RULED 2026-12-21: keep reminders off (the recommended option); nothing is sent to a parent’s address.**
+- The Documents list says "Under 18, nobody to remind" under the name (§2.5), the person page has an Under 18 switch (§2.6; refused for an account or a seat-made row), the import takes an "Under 18" column (§2.7), and two teens with the same name and parent address are one person (a repeat adds the role), never two by name alone.
+- Policy sentences (Privacy §5, Data Terms §12) are drafted in the review §2 and ride the same promote as this code. The S1 sentence "any email about their documents goes to it" must NOT be used.
+- Tests: `tests/unit/people-under-18.test.ts` (the model rules, the import, and source guards that every address match leaves a teen alone).

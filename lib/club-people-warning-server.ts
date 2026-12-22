@@ -19,21 +19,21 @@ export interface WarnResult extends Shortfall { key: string; name: string; first
 
 export const WARN_MAX_ENTRIES = 40;
 
-type HelperLite = { id: string; user_id: string | null; email: string; first_name: string; last_name: string; joined_into: string | null };
+type HelperLite = { id: string; user_id: string | null; email: string | null; under_18: boolean; first_name: string; last_name: string; joined_into: string | null };
 
 export async function checkTeamPeople(orgId: string, entries: readonly WarnEntry[]): Promise<WarnResult[]> {
   if (entries.length === 0) return [];
   const [types, settings] = await Promise.all([readTypeRules(orgId), readPeopleSettings(orgId)]);
   if (!types.some(t => !t.retired && t.neededBy.length > 0)) return [];
   const helpers = await fetchAll<HelperLite>((a, b) => supabaseAdmin.from('club_helpers')
-    .select('id, user_id, email, first_name, last_name, joined_into').eq('org_id', orgId).order('id').range(a, b));
+    .select('id, user_id, email, under_18, first_name, last_name, joined_into').eq('org_id', orgId).order('id').range(a, b));
   const byId = new Map(helpers.map(h => [h.id, { id: h.id, joinedInto: h.joined_into }]));
   const byUser = new Map<string, string>();
   const byEmail = new Map<string, string>();
   for (const h of helpers) {
     const root = rootOf(h.id, byId);
     if (h.user_id) byUser.set(h.user_id, root);
-    byEmail.set(h.email, root);
+    if (h.email && !h.under_18) byEmail.set(h.email, root); // a person under 18 is never found by an address (mig 670)
   }
   const rootFor = (e: WarnEntry) => (e.userId ? byUser.get(e.userId) : undefined) ?? (normEmail(e.email) ? byEmail.get(normEmail(e.email)!) : undefined) ?? null;
   const roots = new Set(entries.map(rootFor).filter((r): r is string => !!r));

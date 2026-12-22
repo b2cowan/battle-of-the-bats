@@ -42,7 +42,11 @@ export interface SourceSeat {
 export interface HelperRow {
   id: string;
   userId: string | null;
-  email: string;
+  /** The person's own address. EMPTY for a person under 18 (mig 670): a teen is never matched, merged or joined by email. */
+  email: string | null;
+  /** Ticked "Under 18": no email, no account, no join; reminders go to `parentEmail` when there is one. */
+  under18?: boolean;
+  parentEmail?: string | null;
   first: string;
   last: string;
   joinedInto: string | null;
@@ -85,6 +89,15 @@ export function normEmail(e: string | null | undefined): string | null {
   return v && v.includes('@') ? v : null;
 }
 
+/** Who a person under 18 is: their name AND a parent's address (case and spacing aside). Null with no parent address, because a
+ *  name alone is not enough to say two teens are one person. Never an email match: this is the only way two entries meet. */
+export function minorKey(first: string, last: string, parentEmail: string | null): string | null {
+  const parent = normEmail(parentEmail);
+  const f = first.trim().toLowerCase().replace(/\s+/g, ' ');
+  const l = last.trim().toLowerCase().replace(/\s+/g, ' ');
+  return parent && f && l ? `${f}\u0000${l}\u0000${parent}` : null;
+}
+
 /** The one email shape check (lib/auth-errors.ts), on the trimmed address. */
 export const looksLikeEmail = (e: string): boolean => isValidEmail(e.trim());
 
@@ -96,7 +109,14 @@ export function splitName(whole: string | null | undefined): { first: string; la
   return { first: parts.slice(0, -1).join(' '), last: parts[parts.length - 1] };
 }
 
-export const fullName = (p: { first: string; last: string; email?: string }) =>
+/**
+ * Where a person's reminders and document emails go: their own address; null for a person under 18. OWNER CALL OPEN (plan A5):
+ * every reminder is written to the person ("one of yours needs attention", "you got this because you're on…"), so it cannot go
+ * to a parent about their child without new words from /legal. Until those exist the parent's address is kept and nothing is sent to it.
+ */
+export const reminderAddress = (h: { email?: string | null; under18?: boolean }): string | null => (h.under18 ? null : h.email || null);
+
+export const fullName = (p: { first: string; last: string; email?: string | null }) =>
   [p.first, p.last].map(s => s.trim()).filter(Boolean).join(' ') || p.email || '';
 
 /** The row a person resolves to: follow joined_into to the end (a guard stops a cycle; the join takes itself back rather than make one). */
@@ -154,7 +174,7 @@ export function planSync({ seats, helpers, roles, goneAt, finishedSeasons, now }
   const userOf = new Map<string, string | null>();
   for (const h of helpers) {
     if (h.userId) byUser.set(h.userId, h.id);
-    byEmail.set(h.email, h.id);
+    if (h.email && !h.under18) byEmail.set(h.email, h.id); // a person under 18 is never found by an address (mig 670, /legal H1)
     userOf.set(h.id, h.userId);
   }
   const roleByKey = new Map<string, RoleRow>();
@@ -272,7 +292,14 @@ export interface PersonView {
   first: string;
   last: string;
   name: string;
+  /** The person's own address; empty for a person under 18. */
   email: string;
+  /** Ticked "Under 18": never matched or joined by email, no account. */
+  under18: boolean;
+  /** A parent's address for a person under 18, used only for document reminders. */
+  parentEmail: string | null;
+  /** Where reminders go: the person's own address; null for a person under 18 (see `reminderAddress`). */
+  reminderTo: string | null;
   userId: string | null;
   live: boolean;
   /** The day the last role ended, for a person not helping now. */
@@ -322,7 +349,7 @@ export function buildPeople(helpers: readonly HelperRow[], roles: readonly RoleR
     if (!h.joinedInto || !byId.has(h.joinedInto)) continue;
     const root = rootOf(h.id, byId);
     const list = joinedOf.get(root) ?? [];
-    list.push({ id: h.id, name: fullName(h), email: h.email });
+    list.push({ id: h.id, name: fullName(h), email: h.email ?? '' });
     joinedOf.set(root, list);
   }
   const out: PersonView[] = [];
@@ -333,7 +360,8 @@ export function buildPeople(helpers: readonly HelperRow[], roles: readonly RoleR
     const live = rs.some(r => r.live);
     const ends = rs.map(r => r.endedAt).filter((d): d is string => !!d).sort();
     out.push({
-      id: h.id, first: h.first, last: h.last, name: fullName(h), email: h.email, userId: h.userId, live,
+      id: h.id, first: h.first, last: h.last, name: fullName(h), email: h.email ?? '', under18: !!h.under18, parentEmail: h.parentEmail ?? null,
+      reminderTo: reminderAddress(h), userId: h.userId, live,
       notHelpingSince: live ? null : ends[ends.length - 1] ?? null, roles: rs, joined: joinedOf.get(h.id) ?? [],
       remindersOn: h.remindersOn !== false,
     });
@@ -405,6 +433,7 @@ export function joinMixesAccounts(sideA: Iterable<string>, sideB: Iterable<strin
 export function proposeDuplicates(people: readonly PersonView[], rejected: ReadonlySet<string>): DuplicatePair[] {
   const byLast = new Map<string, PersonView[]>();
   for (const p of people) {
+    if (p.under18) continue; // a person under 18 is never joined (mig 670 CHECK); a real double is deleted, not joined
     const l = fold(p.last);
     if (!l) continue;
     const list = byLast.get(l) ?? [];

@@ -22,7 +22,7 @@ export const POST = withObservability(async (req: Request) => {
   const b = (await req.json().catch(() => null) ?? {}) as Record<string, unknown>;
   const str = (k: string) => (typeof b[k] === 'string' ? (b[k] as string) : undefined);
   const out = await addPerson(await actorOf(gate.ctx), {
-    first: str('first'), last: str('last'), email: str('email'), roleNameId: str('roleNameId') ?? null,
+    first: str('first'), last: str('last'), email: str('email'), under18: b.under18 === true, roleNameId: str('roleNameId') ?? null,
     newRoleName: str('newRoleName') ?? null, where: str('where') ?? null, endsWithSeason: b.endsWithSeason !== false,
   });
   if (!out.ok) return refuseCode(out);

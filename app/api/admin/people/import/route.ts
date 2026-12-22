@@ -31,7 +31,7 @@ export const POST = withObservability(async (req: Request) => {
     const str = (v: unknown) => (typeof v === 'string' ? v.slice(0, 254) : '');
     const rows: ImportInputRow[] = b.rows.map((r, i) => {
       const o = (r ?? {}) as Record<string, unknown>;
-      return { line: typeof o.line === 'number' ? o.line : i + 2, first: str(o.first), last: str(o.last), email: str(o.email), role: str(o.role), team: str(o.team) };
+      return { line: typeof o.line === 'number' ? o.line : i + 2, first: str(o.first), last: str(o.last), email: str(o.email), role: str(o.role), team: str(o.team), under18: o.under18 === true };
     });
     return NextResponse.json(await addImport(await actorOf(gate.ctx), rows));
   }

@@ -26,7 +26,7 @@ import { VOLUNTEER_DUTY } from './volunteer-words';
 import { writeOrgAudit } from './org-audit';
 import { PEOPLE_REMINDERS_SET_ACTION } from './member-audit';
 import {
-  buildPeople, looksLikeEmail, normEmail, pairKey, planSync, proposeDuplicates, rootOf, splitName,
+  buildPeople, fullName, looksLikeEmail, minorKey, normEmail, pairKey, planSync, proposeDuplicates, rootOf, splitName,
   joinMixesAccounts, type HelperRow, type PersonView, type RoleRow, type SourceSeat,
 } from './club-people-model';
 import { isUuid } from './utils';
@@ -36,7 +36,7 @@ import type { OrgRole } from './types';
 /** The member seats People lists (ruling 1, ruling 15): the board, Staff and the Volunteer seat. Never a coach row. */
 export const PEOPLE_MEMBER_ROLES: readonly OrgRole[] = ['owner', 'admin', 'league_admin', 'league_registrar', 'treasurer', 'staff', 'official'];
 
-const HELPER_COLS = 'id, user_id, email, first_name, last_name, joined_into, joined_at, created_by, added_by_name, created_at, reminders_on';
+const HELPER_COLS = 'id, user_id, email, first_name, last_name, joined_into, joined_at, created_by, added_by_name, created_at, reminders_on, under_18, parent_email';
 const ROLE_COLS = 'id, helper_id, source, source_key, seat, role_name_id, role_label, title, team_label, season_label, rep_team_id, league_team_id, league_season_id, ends_with_season, started_at, ended_at, ended_by, ended_by_sync, added_by_name, created_at';
 
 type Raw = Record<string, unknown>;
@@ -44,7 +44,7 @@ const s = (v: unknown) => (v == null ? null : String(v));
 
 function helperFrom(r: Raw): HelperRow {
   return {
-    id: String(r.id), userId: s(r.user_id), email: String(r.email), first: String(r.first_name ?? ''), last: String(r.last_name ?? ''),
+    id: String(r.id), userId: s(r.user_id), email: s(r.email), under18: r.under_18 === true, parentEmail: s(r.parent_email), first: String(r.first_name ?? ''), last: String(r.last_name ?? ''),
     joinedInto: s(r.joined_into), joinedAt: s(r.joined_at), createdBy: s(r.created_by), addedByName: s(r.added_by_name),
     createdAt: String(r.created_at), remindersOn: r.reminders_on !== false,
   };
@@ -494,22 +494,36 @@ async function insertClubRole(actor: Actor, helperId: string, input: RoleInput):
 async function rowByEmail(orgId: string, email: string): Promise<HelperRow | null> {
   const { helpers } = await syncPeople(orgId);
   const byId = new Map(helpers.map(h => [h.id, h]));
-  const hit = helpers.find(h => h.email === email);
+  const hit = helpers.find(h => !h.under18 && h.email === email); // a person under 18 is never found by an address (mig 670)
   return hit ? byId.get(rootOf(hit.id, byId)) ?? null : null;
 }
 
-export interface AddPersonInput extends RoleInput { first?: string; last?: string; email?: string }
+export interface AddPersonInput extends RoleInput { first?: string; last?: string; email?: string; /** Ticked "Under 18": the email is a parent's, optional, and never matches anyone (mig 670, /legal H1). */ under18?: boolean }
 
 /**
  * Add a person (ruling 16): a new row with the club's role — or, when the address is already in People, the role added to
  * that person's row (`joined: true`).
  */
+/** The person under 18 already in People with this name and this parent address (case and spacing aside); none when no parent address. */
+async function minorByNameAndParent(orgId: string, first: string, last: string, parent: string | null): Promise<HelperRow | null> {
+  if (!parent || !first || !last) return null;
+  const { helpers } = await syncPeople(orgId);
+  const k = minorKey(first, last, parent);
+  return helpers.find(h => h.under18 && !h.joinedInto && minorKey(h.first, h.last, h.parentEmail ?? null) === k) ?? null;
+}
+
 export async function addPerson(actor: Actor, input: AddPersonInput, retried = false): Promise<Outcome<{ personId: string; joined: boolean }>> {
-  const email = normEmail(input.email);
-  if (!email || !looksLikeEmail(email)) return no(400, email ? 'bad_email' : 'no_email');
+  const under18 = input.under18 === true;
+  const typed = normEmail(input.email);
+  // A person under 18 may have no address; one that is typed is a parent's and is checked for its shape only.
+  if (under18) {
+    if ((input.email ?? '').trim() && (!typed || !looksLikeEmail(typed))) return no(400, 'bad_email');
+  } else if (!typed || !looksLikeEmail(typed)) return no(400, typed ? 'bad_email' : 'no_email');
+  const email = under18 ? null : typed;
   const first = (input.first ?? '').trim().slice(0, 80).trim();
   const last = (input.last ?? '').trim().slice(0, 80).trim();
-  const existing = await rowByEmail(actor.orgId, email);
+  // An adult is the row their address is filed under; a person under 18 is the same person only by name AND the same parent address.
+  const existing = under18 ? await minorByNameAndParent(actor.orgId, first, last, typed) : await rowByEmail(actor.orgId, email!);
   if (existing) {
     const r = await insertClubRole(actor, existing.id, input);
     if (!r.ok) return r;
@@ -522,7 +536,8 @@ export async function addPerson(actor: Actor, input: AddPersonInput, retried = f
   if (!first || !last) return no(400, 'no_name');
   if (!input.roleNameId && !(input.newRoleName ?? '').trim()) return no(400, 'no_role');
   const { data, error } = await supabaseAdmin.from('club_helpers').insert({
-    org_id: actor.orgId, email, first_name: first, last_name: last, created_by: actor.userId, added_by_name: actor.name.slice(0, 120),
+    org_id: actor.orgId, email, under_18: under18, parent_email: under18 ? typed : null, first_name: first, last_name: last,
+    created_by: actor.userId, added_by_name: actor.name.slice(0, 120),
   }).select('id').single();
   // The address arrived a moment ago: add the role to that row (once; the row is there now, so the second pass joins it).
   if (error?.code === '23505' && !retried) return addPerson(actor, input, true);
@@ -545,6 +560,45 @@ export async function addPerson(actor: Actor, input: AddPersonInput, retried = f
     return r;
   }
   return { ok: true, value: { personId, joined: false } };
+}
+
+/**
+ * "Under 18" on a person already in People (plan §2.6). Ticking moves their address to the parent's field and takes them out of
+ * every email match; it is refused for anyone with an account, anyone another row was joined into, and anyone a seat or an
+ * invitation made (those are matched by their address and would come back as a second person): the club adds the teen fresh.
+ * Unticking (they turned 18) needs their own address, which must not already be someone else's.
+ */
+export async function setPersonUnder18(actor: Actor, personId: string, under18: boolean, ownEmail?: string | null): Promise<Outcome<{ under18: boolean }>> {
+  if (!isUuid(personId)) return no(404, 'gone');
+  const { data: row } = await supabaseAdmin.from('club_helpers').select('id, user_id, email, parent_email, under_18, joined_into')
+    .eq('org_id', actor.orgId).eq('id', personId).maybeSingle();
+  if (!row) return no(404, 'gone');
+  if (row.joined_into) return no(409, 'joined');
+  const now = new Date().toISOString();
+  if (under18) {
+    if (row.under_18) return { ok: true, value: { under18: true } };
+    if (row.user_id) return no(409, 'has_account');
+    const [{ count: joinedIn }, { count: seatRoles }] = await Promise.all([
+      supabaseAdmin.from('club_helpers').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('joined_into', personId),
+      supabaseAdmin.from('club_helper_roles').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('helper_id', personId).neq('source', 'club'),
+    ]);
+    if (joinedIn || seatRoles) return no(409, 'from_a_seat');
+    const { data, error } = await supabaseAdmin.from('club_helpers')
+      .update({ under_18: true, parent_email: row.email, email: null, updated_at: now })
+      .eq('org_id', actor.orgId).eq('id', personId).eq('under_18', false).is('user_id', null).is('joined_into', null).select('id');
+    if (error) throw error;
+    return data?.length ? { ok: true, value: { under18: true } } : no(409, 'changed');
+  }
+  if (!row.under_18) return { ok: true, value: { under18: false } };
+  const email = normEmail(ownEmail);
+  if (!email || !looksLikeEmail(email)) return no(400, email ? 'bad_email' : 'no_email');
+  if (await rowByEmail(actor.orgId, email)) return no(409, 'email_taken');
+  const { data, error } = await supabaseAdmin.from('club_helpers')
+    .update({ under_18: false, email, parent_email: null, updated_at: now })
+    .eq('org_id', actor.orgId).eq('id', personId).eq('under_18', true).select('id');
+  if (error?.code === '23505') return no(409, 'email_taken');
+  if (error) throw error;
+  return data?.length ? { ok: true, value: { under18: false } } : no(409, 'changed');
 }
 
 /** ＋ Add a role, on a person's page (ruling 16). */
@@ -621,6 +675,7 @@ async function stillProposed(orgId: string, keepId: string, otherId: string) {
 export async function joinPeople(actor: Actor, keepId: string, otherId: string): Promise<Outcome<{ keepId: string; otherId: string }>> {
   const pair = await stillProposed(actor.orgId, keepId, otherId);
   if (!pair) return no(409, 'changed');
+  if (pair.a.under18 || pair.b.under18) return no(409, 'under_18'); // a person under 18 is never joined (mig 670)
   // Two people who each sign in with their own account are two people (walk §675, call 4): refuse, whichever rows hold the
   // accounts (a person's joined rows count). Judged per SIDE, so a legacy two-account person is not locked out of every join.
   const sideA = [pair.a.id, ...pair.a.joined.map(j => j.id)];
@@ -693,9 +748,14 @@ async function readImportCheck(orgId: string, rows: readonly ImportInputRow[]) {
   const emails = new Map<string, string>();
   for (const h of helpers) {
     const n = nameOf.get(rootOf(h.id, byId));
-    if (n) emails.set(h.email, n);
+    if (n && h.email && !h.under18) emails.set(h.email, n); // a person under 18 has no address to be found by
   }
-  const checked = checkImportRows(rows, { people: emails, roleNames: roleNames.map(r => r.name), where });
+  const minors = new Map<string, string>();
+  for (const h of helpers) {
+    const key = h.under18 && !h.joinedInto ? minorKey(h.first, h.last, h.parentEmail ?? null) : null;
+    if (key) minors.set(key, fullName(h));
+  }
+  const checked = checkImportRows(rows, { people: emails, minors, roleNames: roleNames.map(r => r.name), where });
   return { checked, helpers, roleNames, where };
 }
 
@@ -724,7 +784,7 @@ export async function addImport(actor: Actor, rows: readonly ImportInputRow[]): 
   }
 
   // The new people, in one insert; an address that arrived meanwhile keeps its row.
-  const fresh = [...new Map(ready.filter(r => !r.joins).map(r => [r.email, r])).values()];
+  const fresh = [...new Map(ready.filter(r => !r.joins && !r.under18).map(r => [r.email, r])).values()];
   let all = helpers;
   if (fresh.length) {
     const { error } = await supabaseAdmin.from('club_helpers').upsert(fresh.map(r => ({
@@ -735,13 +795,33 @@ export async function addImport(actor: Actor, rows: readonly ImportInputRow[]): 
     all = await readHelpers(actor.orgId);
   }
   const byId = new Map(all.map(h => [h.id, h]));
-  const rowOf = new Map(all.map(h => [h.email, rootOf(h.id, byId)]));
+  const rowOf = new Map(all.filter(h => h.email && !h.under18).map(h => [h.email as string, rootOf(h.id, byId)]));
+  // People under 18, one row each (they have no address to key on): a repeat of a name and parent address joins the row that is there.
+  const minorRow = new Map<string, string>();
+  for (const h of all) {
+    const key = h.under18 ? minorKey(h.first, h.last, h.parentEmail ?? null) : null;
+    if (key) minorRow.set(key, h.id);
+  }
+  const lineRow = new Map<number, string>();
+  for (const r of ready.filter(x => x.under18)) {
+    const parent = r.email ? normEmail(r.email) : null;
+    const key = minorKey(r.first, r.last, parent);
+    const there = key ? minorRow.get(key) : undefined;
+    if (there) { lineRow.set(r.line, there); continue; }
+    const { data, error } = await supabaseAdmin.from('club_helpers').insert({
+      org_id: actor.orgId, email: null, under_18: true, parent_email: parent, first_name: r.first.slice(0, 80), last_name: r.last.slice(0, 80),
+      created_by: actor.userId, added_by_name: actor.name.slice(0, 120),
+    }).select('id').single();
+    if (error || !data) throw error;
+    lineRow.set(r.line, String(data.id));
+    if (key) minorRow.set(key, String(data.id));
+  }
 
   const roleRows = [];
   for (const r of ready) {
     const name = names.get(roleNameOf(r.role).toLowerCase());
     const opt = r.where ? optionOf.get(r.where) : null;
-    const personId = rowOf.get(r.email);
+    const personId = r.under18 ? lineRow.get(r.line) : rowOf.get(r.email);
     if (!name || !personId || (r.where && !opt)) continue;
     roleRows.push(clubRoleRow(actor, personId, name, opt ? placeOf(opt) : NO_PLACE, true));
   }

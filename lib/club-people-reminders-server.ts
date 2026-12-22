@@ -70,7 +70,7 @@ async function remindClub(org: OrgRow, today: string, out: ReminderSweepResult):
       .eq('org_id', org.id).is('superseded_by', null),
   ]);
   if (docsRes.error) throw docsRes.error;
-  const people = buildPeople(helpers, roles).filter(p => p.live && p.remindersOn);
+  const people = buildPeople(helpers, roles).filter(p => p.live && p.remindersOn && p.reminderTo); // a person with nobody to remind is skipped (the Documents list says so)
   const rootOf = new Map<string, string>();
   for (const p of people) { rootOf.set(p.id, p.id); for (const j of p.joined) rootOf.set(j.id, p.id); }
   const docsOf = new Map<string, HeldDoc[]>();
@@ -121,7 +121,7 @@ interface DueItem { documentId: string; doc: ReminderDoc; reasons: ReturnType<ty
 /** One person's email for the day. Each (document, milestone) is CLAIMED first; only the ones this run claimed are listed, so a
  *  milestone already sent (another run, a retry) is never said twice and one already claimed never blocks the others. */
 async function remindOnce(
-  org: OrgRow, contact: string, person: { id: string; first: string; email: string }, adder: string | null, due: DueItem[],
+  org: OrgRow, contact: string, person: { id: string; first: string; reminderTo: string | null }, adder: string | null, due: DueItem[],
 ): Promise<'sent' | 'failed' | 'already'> {
   const claims: { id: string; item: DueItem }[] = [];
   for (const item of due) {
@@ -144,7 +144,7 @@ async function remindOnce(
   let r: Awaited<ReturnType<typeof sendEmail>> | null = null;
   try {
     const mail = renderReminder({ club: org.name, first: person.first, docs, reasons, addedBy: adder });
-    r = await sendEmail(person.email, mail.subject, mail.html, {
+    r = await sendEmail(person.reminderTo!, mail.subject, mail.html, {
       kind: 'people_reminder', orgId: org.id, replyTo: contact, fromName: mail.fromName, text: mail.text,
       // The claims' own ids: claims given back and taken again tomorrow are a new send, never the mail service's stored answer.
       idempotencyKey: `people-reminder:${createHash('sha256').update([...claimIds].sort().join(',')).digest('hex').slice(0, 40)}`, timeoutMs: 15_000,

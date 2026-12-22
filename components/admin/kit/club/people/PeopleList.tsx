@@ -82,7 +82,7 @@ export default function PeopleList() {
   const { live, notHelping, roles } = useMemo(() => {
     const q = query.trim().toLowerCase();
     const all = data?.people ?? [];
-    const match = (p: PersonView) => (!q || p.name.toLowerCase().includes(q) || p.email.includes(q)
+    const match = (p: PersonView) => (!q || p.name.toLowerCase().includes(q) || p.email.includes(q) || (p.parentEmail ?? '').includes(q)
       || p.roles.some(r => r.label.toLowerCase().includes(q) || (r.title ?? '').toLowerCase().includes(q) || (r.team ?? '').toLowerCase().includes(q)))
       && (role === EVERYONE || p.roles.some(r => r.live && r.label === role));
     return {
@@ -108,7 +108,7 @@ export default function PeopleList() {
     <tr key={p.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; router.push(hrefOf(p)); }}>
       <td>
         <Link href={hrefOf(p)} className={repKit.nameLink} onClick={e => e.stopPropagation()}>{p.name}</Link>
-        <span className={css.email}>{p.email}</span>
+        <span className={css.email}>{p.under18 ? W.person.under18Label : p.email}</span>
       </td>
       <td className={p.live ? undefined : css.ended}><RoleLines person={p} /></td>
       <td className={repKit.go}><ChevronRight size={16} aria-hidden /></td>

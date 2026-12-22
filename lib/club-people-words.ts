@@ -250,6 +250,19 @@ export const PEOPLE_WORDS = {
 
   // ── A person's page (tab 3, tab 9) ──
   person: {
+    under18Label: 'Under 18',
+    markedUnder18: 'Marked under 18.',
+    unmarkedUnder18: 'Saved their own email.',
+    under18Hint: 'Not matched with anyone by email, and no sign-in. FieldLogicHQ sends nothing to their parent’s email.',
+    parentEmailLine: (email: string) => `Parent’s email: ${email}`,
+    ownEmail: 'Their own email',
+    ownEmailHint: 'They are 18 now. Enter the address they sign in and get reminders with.',
+    saveOwnEmail: 'Save',
+    noReminders: 'No reminders: nothing is emailed to a person under 18.',
+    nobodyToRemind: 'Under 18, nobody to remind',
+    hasAccount: 'This person has an account, so they can’t be marked under 18. Add them again as a new person.',
+    fromSeat: 'This person came from a member, team or invitation, so they can’t be marked under 18. Add them again as a new person.',
+    emailTaken: 'That address already belongs to someone in People.',
     roles: 'Roles',
     addRole: 'Add a role',
     colRole: 'Role',
@@ -289,6 +302,10 @@ export const PEOPLE_WORDS = {
     last: 'Last name',
     email: 'Email',
     emailHint: 'Reminders go to this address.',
+    under18: 'Under 18',
+    under18Hint: 'They aren’t matched with anyone by email, and they get no sign-in.',
+    parentEmail: 'Parent’s email (optional)',
+    parentEmailHint: 'Kept with their record. FieldLogicHQ doesn’t send anything to it.',
     role: 'Role',
     where: 'Where',
     nowhere: 'Not a team',
@@ -353,7 +370,7 @@ export const PEOPLE_WORDS = {
   // ── Add people from a file (tab 2's note: First name, Last name, Email, Role and Team; check, then add) ──
   import: {
     title: 'Add people from a file',
-    intro: 'A spreadsheet with the columns First name, Last name, Email, Role and Team. Team can be left empty.',
+    intro: 'A spreadsheet with the columns First name, Last name, Email, Role and Team. Team can be left empty. For someone under 18, add a column called Under 18 and write yes: their Email is then a parent’s, and can be left empty.',
     choose: 'Choose a file',
     kinds: 'CSV or Excel',
     check: 'Check',

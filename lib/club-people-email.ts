@@ -46,9 +46,10 @@ interface MailPerson { id: string; name: string; first: string; email: string; u
  *  the stored rows; the send brings People up to date first, and its recount refuses if that changed anyone. */
 async function world(ctx: AuthContextWithRole, read: 'stored' | 'synced' = 'stored'): Promise<MailPerson[]> {
   const { people } = await readLiveDocLines(ctx.org, read);
-  return people.map(({ person: p, lines }) => ({
-    id: p.id, name: p.name, first: p.first, email: p.email, userId: p.userId, remindersOn: p.remindersOn, lines,
-  }));
+  // A person with nobody to remind (a person under 18 with no parent address) cannot be emailed: they are not in the send.
+  return people.flatMap(({ person: p, lines }) => (p.reminderTo ? [{
+    id: p.id, name: p.name, first: p.first, email: p.reminderTo, userId: p.userId, remindersOn: p.remindersOn, lines,
+  }] : []));
 }
 
 /** One person as a response may show them: a key, a name and how many of their documents need attention. Never an address. */

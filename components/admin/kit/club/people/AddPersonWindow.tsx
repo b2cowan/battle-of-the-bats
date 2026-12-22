@@ -51,6 +51,7 @@ export default function AddPersonWindow({ slug, read, person, onClose, onDone }:
   const [first, setFirst] = useState('');
   const [last, setLast] = useState('');
   const [email, setEmail] = useState('');
+  const [under18, setUnder18] = useState(false);
   const startRole = read.roleNames.length ? '' : NEW;
   const [roleId, setRoleId] = useState(startRole);
   const [newRole, setNewRole] = useState('');
@@ -59,7 +60,7 @@ export default function AddPersonWindow({ slug, read, person, onClose, onDone }:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const existing = useMemo(() => (person ? null : personWithEmail(read.people, email)), [person, read.people, email]);
+  const existing = useMemo(() => (person || under18 ? null : personWithEmail(read.people, email)), [person, under18, read.people, email]);
   const place = read.where.find(w => w.value === where) ?? null;
   const leaguePlace = !!place && place.kind !== 'rteam';
   const whereOptions = useMemo(() => whereChoices(read.where), [read.where]);
@@ -73,8 +74,9 @@ export default function AddPersonWindow({ slug, read, person, onClose, onDone }:
     setError(null);
     if (!person && !existing) {
       if (!first.trim() || !last.trim()) { setError(W.add.needName); return; }
-      if (!email.trim()) { setError(W.add.needEmail); return; }
-      if (!looksLikeEmail(email)) { setError(W.add.badEmail); return; }
+      // A person under 18 may have no address; one typed is a parent's.
+      if (!under18 && !email.trim()) { setError(W.add.needEmail); return; }
+      if (email.trim() && !looksLikeEmail(email)) { setError(W.add.badEmail); return; }
     }
     if (!roleId || (roleId === NEW && !newRole.trim())) { setError(W.add.needRole); return; }
     const role = roleId === NEW ? { newRoleName: newRole.trim() } : { roleNameId: roleId };
@@ -82,7 +84,7 @@ export default function AddPersonWindow({ slug, read, person, onClose, onDone }:
     setBusy(true);
     const res = person
       ? await send<{ roleId: string }>(peopleApi(slug, `/${encodeURIComponent(person.id)}`), 'POST', body)
-      : await send<{ personId: string; joined: boolean }>(peopleApi(slug), 'POST', { ...body, first, last, email });
+      : await send<{ personId: string; joined: boolean }>(peopleApi(slug), 'POST', { ...body, first, last, email, under18 });
     setBusy(false);
     if (!res.ok) { setError(res.error); return; }
     if (person) { onDone(person.id, W.add.roleAdded(person.name)); return; }
@@ -92,7 +94,7 @@ export default function AddPersonWindow({ slug, read, person, onClose, onDone }:
   }
 
   // The role the window opens on is not an edit (a club with no roles yet opens on "＋ New role").
-  const dirty = !!(first || last || email || newRole || where) || roleId !== startRole;
+  const dirty = !!(first || last || email || newRole || where) || under18 || roleId !== startRole;
   const title = person ? W.addRole.title(person.name) : W.add.title;
   const button = person ? W.addRole.submit : existing ? W.add.addToRow(existing.name) : W.add.submit;
 
@@ -107,10 +109,19 @@ export default function AddPersonWindow({ slug, read, person, onClose, onDone }:
       <div className={css.form}>
         {!person && (
           <div className={ck.field}>
-            <label className={ck.label} htmlFor="pp-email">{W.add.email} <span className={ck.required} aria-hidden>*</span></label>
+            <label className={css.choice}>
+              <input type="checkbox" checked={under18} onChange={e => setUnder18(e.target.checked)} aria-describedby="pp-under18-hint" />
+              {W.add.under18}
+            </label>
+            <p id="pp-under18-hint" className={ck.hint}>{W.add.under18Hint}</p>
+          </div>
+        )}
+        {!person && (
+          <div className={ck.field}>
+            <label className={ck.label} htmlFor="pp-email">{under18 ? W.add.parentEmail : W.add.email} {!under18 && <span className={ck.required} aria-hidden>*</span>}</label>
             <input id="pp-email" className={ck.input} type="email" inputMode="email" autoComplete="off" maxLength={254} value={email}
-              onChange={e => setEmail(e.target.value)} required aria-describedby="pp-email-hint" />
-            <p id="pp-email-hint" className={ck.hint}>{W.add.emailHint}</p>
+              onChange={e => setEmail(e.target.value)} required={!under18} aria-describedby="pp-email-hint" />
+            <p id="pp-email-hint" className={ck.hint}>{under18 ? W.add.parentEmailHint : W.add.emailHint}</p>
           </div>
         )}
         {existing && (

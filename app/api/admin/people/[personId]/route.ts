@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { refuseCode, requirePeople } from '@/lib/club-people-auth';
-import { actorOf, addRole, readPerson, setPersonReminders } from '@/lib/club-people-server';
+import { actorOf, addRole, readPerson, setPersonReminders, setPersonUnder18 } from '@/lib/club-people-server';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
 import { deletePerson, liveRoleEnds } from '@/lib/club-people-documents-server';
 
@@ -44,6 +44,12 @@ export const PATCH = withObservability(async (req: Request, { params }: Ctx) => 
   if ('failure' in gate) return gate.failure;
   const { personId } = await params;
   const b = (await req.json().catch(() => null) ?? {}) as Record<string, unknown>;
+  // "Under 18" (mig 670): { under18: boolean, email? } — unticking needs the person's own address.
+  if (typeof b.under18 === 'boolean') {
+    const out = await setPersonUnder18(await actorOf(gate.ctx), personId, b.under18, typeof b.email === 'string' ? b.email : null);
+    if (!out.ok) return refuseCode(out);
+    return NextResponse.json(out.value);
+  }
   if (typeof b.remindersOn !== 'boolean') return refuseCode({ status: 400, code: 'bad_setting' });
   const out = await setPersonReminders(await actorOf(gate.ctx), personId, b.remindersOn);
   if (!out.ok) return refuseCode(out);
