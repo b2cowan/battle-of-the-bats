@@ -77,7 +77,7 @@ export default function ImportPeopleWindow({ slug, onClose, onDone }: {
   const phoneRows = rows && (
     <ClubRowList inset label={W.import.colResult}>
       {rows.map(r => (
-        <ClubRow key={r.line} title={[r.first, r.last].filter(Boolean).join(' ') || r.email || '—'}
+        <ClubRow key={r.line} title={`${[r.first, r.last].filter(Boolean).join(' ') || r.email || '—'}${r.under18 ? `, ${W.import.under18Row.toLowerCase()}` : ''}`}
           caption={<>
             {[r.email, r.role && (r.newRole && !r.problem ? `${r.role} (${W.import.newRole})` : r.role), r.team].filter(Boolean).join(', ')}
             <br /><span className={r.problem ? css.held : css.readyWord}>{resultOf(r)}</span>
@@ -101,7 +101,7 @@ export default function ImportPeopleWindow({ slug, onClose, onDone }: {
           <tbody>
             {rows.map(r => (
               <tr key={r.line}>
-                <td>{[r.first, r.last].filter(Boolean).join(' ') || '—'}</td>
+                <td>{[r.first, r.last].filter(Boolean).join(' ') || '—'}{r.under18 && <span className={css.email}>{W.import.under18Row}</span>}</td>
                 <td>{r.email || '—'}</td>
                 <td>{r.role || '—'}{r.role && r.newRole && !r.problem && <span className={css.email}>{W.import.newRole}</span>}</td>
                 <td>{r.team || '—'}</td>

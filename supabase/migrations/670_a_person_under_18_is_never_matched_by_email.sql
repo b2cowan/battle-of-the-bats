@@ -1,7 +1,8 @@
 -- ---------------------------------------------------------------
 -- 670 · People: a person under 18 is never matched by email (docs/projects/active/PEOPLE_UNDER_18_PLAN.md, `/legal` H1)
 --
--- DRAFT 2026-12-21: NOT applied anywhere. It goes to dev only at the owner's yes (AGENCY_RULES: schema changes).
+-- Applied to DEV 2026-12-21 at the owner's yes. NOT on production: apply it there BEFORE any promote carrying the People under-18 code
+-- (every People read selects the new columns).
 --
 -- People keeps one row per email per club and matches, merges and joins a seat by that email. A teen filed under a parent's
 -- email therefore became the parent's row. This gives a row an `under_18` tick and moves a teen's reminder address to its own

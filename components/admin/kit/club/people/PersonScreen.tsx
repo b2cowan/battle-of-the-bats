@@ -48,8 +48,8 @@ function RoleCell({ r }: { r: RoleView }) {
  * "Under 18" (mig 670, /legal H1): the person is never matched by email and has no sign-in. Ticked, their old address becomes the
  * parent's; unticked (they turned 18) it asks for their own address first. A refusal says why (an account, a seat).
  */
-function PersonUnder18({ slug, personId, initial, parentEmail, onChanged }: {
-  slug: string; personId: string; initial: boolean; parentEmail: string | null; onChanged: (line: string) => void;
+function PersonUnder18({ slug, personId, initial, parentEmail, onChanged, onRefused }: {
+  slug: string; personId: string; initial: boolean; parentEmail: string | null; onChanged: (line: string) => void; onRefused: () => void;
 }) {
   const [asking, setAsking] = useState(false);
   const [own, setOwn] = useState('');
@@ -60,7 +60,8 @@ function PersonUnder18({ slug, personId, initial, parentEmail, onChanged }: {
     setError(null);
     const r = await send<{ under18: boolean }>(peopleApi(slug, `/${encodeURIComponent(personId)}`), 'PATCH', { under18: next, ...(email ? { email } : {}) });
     setBusy(false);
-    if (!r.ok) { setError(r.error); return; }
+    if (!r.ok) { setError(r.error); onRefused(); return; } // the page is read again, so what it shows is what is stored
+    setAsking(false);
     onChanged(next ? W.person.markedUnder18 : W.person.unmarkedUnder18);
   }
   return (
@@ -74,7 +75,8 @@ function PersonUnder18({ slug, personId, initial, parentEmail, onChanged }: {
           <label className={ck.label} htmlFor="person-own-email">{W.person.ownEmail}</label>
           <input id="person-own-email" className={ck.input} type="email" inputMode="email" autoComplete="off" maxLength={254} value={own} onChange={e => setOwn(e.target.value)} aria-describedby="person-own-email-hint" />
           <p id="person-own-email-hint" className={ck.hint}>{W.person.ownEmailHint}</p>
-          <button type="button" className="btn btn-lime" disabled={busy || !own.trim()} onClick={() => void save(false, own.trim())}>{W.person.saveOwnEmail}</button>
+          <button type="button" className="btn btn-lime" disabled={busy || !own.trim()} onClick={() => void save(false, own.trim())}>{W.person.saveOwnEmail}</button>{' '}
+          <button type="button" className="btn btn-outline" disabled={busy} onClick={() => { setAsking(false); setOwn(''); setError(null); }}>{W.person.cancelOwnEmail}</button>
         </div>
       )}
       {error && <p className={css.error} role="alert">{error}</p>}
@@ -192,7 +194,11 @@ export default function PersonScreen({ personId }: { personId: string }) {
         {p.roles.length === 0 ? <p className={ck.hint}>{W.person.noRoles}</p> : isPhone ? phone : desk}
       </ClubSection>
       <PersonDocuments person={p} slug={slug} />
-      <PersonUnder18 key={`${p.id}:${p.under18}`} slug={slug} personId={p.id} initial={p.under18} parentEmail={p.parentEmail} onChanged={line => { setSaid(line); void reload(); }} />
+      {/* Only a person the club typed in alone can be marked: one with an account, or from a member, team or invitation, is matched by an address. */}
+      {(p.under18 || (!p.userId && p.roles.every(r => r.source === 'club'))) && (
+        <PersonUnder18 key={`${p.id}:${p.under18}`} slug={slug} personId={p.id} initial={p.under18} parentEmail={p.parentEmail}
+          onChanged={line => { setSaid(line); void reload(); }} onRefused={() => void reload()} />
+      )}
       {!p.under18 && <PersonReminders key={`${p.id}:${p.remindersOn}`} slug={slug} personId={p.id} first={firstWord(p.name)} initial={p.remindersOn} onSaid={setSaid} />}
       <ClubSection title={W.person.held(p.name)}>
         <p className={`${ck.hint} ${ck.noteAbove}`}>{W.person.heldHint}</p>

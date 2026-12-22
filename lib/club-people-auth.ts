@@ -32,7 +32,8 @@ export function refuseCode(o: { status: number; code: string }) {
     role_taken: W.add.roleTaken, gone: W.say.gone, joined: W.say.gone, changed: W.duplicates.changed, both_sign_in: W.duplicates.bothSignIn,
     no_place_choice: W.say.placeGone, not_changeable: W.say.roleEnded,
     // A person under 18 (mig 670).
-    has_account: W.person.hasAccount, from_a_seat: W.person.fromSeat, email_taken: W.person.emailTaken, under_18: W.duplicates.changed,
+    has_account: W.person.hasAccount, from_a_seat: W.person.fromSeat, has_joined: W.person.hasJoined, email_taken: W.person.emailTaken,
+    person_changed: W.person.changedMeanwhile, under_18: W.person.changedMeanwhile,
     // Document types (Session 2).
     type_no_name: W.types.needName, bad_lasts: W.types.badLasts, type_taken: W.types.taken, retired: W.types.isRetired,
     type_gone: W.types.gone,

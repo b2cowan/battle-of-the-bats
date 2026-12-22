@@ -6,6 +6,7 @@ import {
   type HelperRow, type RoleRow, type SourceSeat,
 } from '../../lib/club-people-model.ts';
 import { checkImportRows } from '../../lib/club-people-import.ts';
+import { auditChangeSentence, PEOPLE_AUDIT_ACTIONS } from '../../lib/member-audit.ts';
 
 /**
  * PEOPLE UNDER 18 (mig 670, /legal "Junior helpers" H1; plan PEOPLE_UNDER_18_PLAN.md): a person under 18 is never matched,
@@ -106,7 +107,7 @@ describe('adding from a file', () => {
     const [r] = checkImportRows([row({ under18: true, email: 'p@example.ca' })], { ...ctx, people });
     assert.equal(r.joins, null);
   });
-  it('the same name and parent address twice in a file is one person; a name with no parent address twice is two', () => {
+  it('the same name and parent address twice in one file holds the second row; a name with no parent address twice is two people', () => {
     const same = checkImportRows([row({ under18: true, email: 'p@example.ca' }), row({ line: 3, under18: true, email: 'p@example.ca' })], ctx);
     assert.equal(same[1].problem, 'twice');
     const noAddress = checkImportRows([row({ under18: true }), row({ line: 3, under18: true })], ctx);
@@ -160,5 +161,39 @@ describe('the Documents list says when nobody chases a document (source guard)',
     const board = read('components/admin/kit/club/people/PeopleDocumentsBoard.tsx');
     assert.match(board, /r\.nobodyToRemind && <span className=\{css\.email\}>/);
     assert.match(board, /r\.nobodyToRemind \? `, \$\{W\.person\.nobodyToRemind\.toLowerCase\(\)\}`/);
+  });
+});
+
+describe('after the /review of 2026-12-21: what it found stays fixed', () => {
+  it('a cell in the Under 18 column that is not a plain no marks the row (it never falls back to an adult row)', () => {
+    const src = read('lib/club-people-import.ts');
+    assert.match(src, /const isMarked = \(cell: string\): boolean =>/);
+    assert.match(src, /under18: isMarked\(getCell\(r, HEADERS\.under18\)\.value\)/);
+  });
+  it('the key a teen is matched by is cut at the length they are stored at', () => {
+    const long = 'A'.repeat(100);
+    assert.equal(minorKey(long, 'Moss', 'p@example.ca'), minorKey('A'.repeat(80), 'Moss', 'p@example.ca'));
+  });
+  it('the sync and a join cannot write to a row that was ticked under 18 meanwhile', () => {
+    const server = read('lib/club-people-server.ts');
+    assert.match(server, /\.is\('user_id', null\)\.eq\('under_18', false\); \/\/ a row ticked under 18 meanwhile/);
+    assert.match(server, /\.is\('joined_into', null\)\.eq\('under_18', false\)\.select\('id'\)/);
+  });
+  it('the tick looks again after it writes, takes itself back for a seat or a join, and is written to the Audit log', () => {
+    const server = read('lib/club-people-server.ts');
+    assert.match(server, /if \(joinedLate \|\| seatLate\)/);
+    assert.match(server, /PEOPLE_UNDER_18_SET_ACTION, \{ under18: true \}/);
+    assert.match(server, /PEOPLE_UNDER_18_SET_ACTION, \{ under18: false \}/);
+  });
+  it('the import adds each marked row to the person made for THAT row, not by a line number a request can repeat', () => {
+    assert.match(read('lib/club-people-server.ts'), /lineRow\.get\(r\)/);
+  });
+});
+
+describe('the Audit log says when a person is marked or unmarked under 18', () => {
+  it('is a People action with its own sentence', () => {
+    assert.ok((PEOPLE_AUDIT_ACTIONS as readonly string[]).includes('people_under_18_set'));
+    assert.equal(auditChangeSentence('people_under_18_set', { under18: true }), 'Marked a person as under 18');
+    assert.equal(auditChangeSentence('people_under_18_set', { under18: false }), 'Took “Under 18” off a person');
   });
 });

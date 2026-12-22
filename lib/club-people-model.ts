@@ -44,7 +44,7 @@ export interface HelperRow {
   userId: string | null;
   /** The person's own address. EMPTY for a person under 18 (mig 670): a teen is never matched, merged or joined by email. */
   email: string | null;
-  /** Ticked "Under 18": no email, no account, no join; reminders go to `parentEmail` when there is one. */
+  /** Ticked "Under 18": no email, no account, no join. Nothing is sent to `parentEmail` (owner 2026-12-21). */
   under18?: boolean;
   parentEmail?: string | null;
   first: string;
@@ -93,8 +93,9 @@ export function normEmail(e: string | null | undefined): string | null {
  *  name alone is not enough to say two teens are one person. Never an email match: this is the only way two entries meet. */
 export function minorKey(first: string, last: string, parentEmail: string | null): string | null {
   const parent = normEmail(parentEmail);
-  const f = first.trim().toLowerCase().replace(/\s+/g, ' ');
-  const l = last.trim().toLowerCase().replace(/\s+/g, ' ');
+  // The stored name is cut at 80 letters, so the key is too: the same teen is the same key before and after they are saved.
+  const f = first.trim().slice(0, 80).trim().toLowerCase().replace(/\s+/g, ' ');
+  const l = last.trim().slice(0, 80).trim().toLowerCase().replace(/\s+/g, ' ');
   return parent && f && l ? `${f}\u0000${l}\u0000${parent}` : null;
 }
 
@@ -296,7 +297,7 @@ export interface PersonView {
   email: string;
   /** Ticked "Under 18": never matched or joined by email, no account. */
   under18: boolean;
-  /** A parent's address for a person under 18, used only for document reminders. */
+  /** A parent's address for a person under 18, kept with their record. Nothing is sent to it (owner 2026-12-21). */
   parentEmail: string | null;
   /** Where reminders go: the person's own address; null for a person under 18 (see `reminderAddress`). */
   reminderTo: string | null;

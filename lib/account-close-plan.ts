@@ -433,6 +433,9 @@ export type ScrubCopy = {
 export const SCRUB_COPIES: ReadonlyArray<ScrubCopy> = [
   { table: 'family_links', columns: ['invited_email', 'claimed_email'], byColumn: 'user_id', note: 'the row itself is deleted at wipe (suspend-then-delete)', required: { invited_email: 'placeholder' } },
   { table: 'family_invitations', columns: ['email'], byColumn: 'used_by_user_id', note: 'an invitation they claimed', required: { email: 'placeholder' } },
+  // `email` is nullable since mig 670 (a person under 18 has none) but the table's CHECK keeps an adult's filled, and only a row
+  // with an account is reached here, so it takes the placeholder. A parent's address (`parent_email`) is the club's record on a
+  // person who has no account: never scrubbed here, removed with the person (/legal PEOPLE_UNDER_18_REVIEW.md).
   { table: 'club_helpers', columns: ['email', 'first_name', 'last_name'], byColumn: 'user_id', note: 'only a row the person made themselves (created_by null); a club-typed row is the club\'s', required: { email: 'placeholder', first_name: 'empty', last_name: 'empty' }, onlyWhereNull: 'created_by' },
   { table: 'feedback_submissions', columns: ['user_email', 'submitter_name'], byColumn: 'user_id', note: 'their feedback to us keeps its words, not who sent it' },
   { table: 'games', columns: ['score_submitted_by_email'], byColumn: 'score_submitted_by_user_id', note: 'the scorekeeper\'s address copied onto the game' },

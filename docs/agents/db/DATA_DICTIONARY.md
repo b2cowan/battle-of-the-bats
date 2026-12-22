@@ -9278,7 +9278,7 @@ is read as stopped after the grace period (gotcha 4).
 3. **A row the sync made with no roles left is hidden**, not deleted (`buildPeople`); a row the club added (`created_by` set) stays as Not helping now. A hidden row is still that person: Add a person with its address adds the role to it (and gives it the typed name when it has none).
 4. **SERVICE ROLE ONLY** (RLS on, no policies, revoked from anon and authenticated).
 5. **Names fill in, never change:** a row with no name yet (an invitation's address) takes the name its accepted seat brings (`setName`); a row that has a name keeps it.
-6. **A person under 18 is never matched by email** (**mig 670**, `/legal` H1, plan `PEOPLE_UNDER_18_PLAN.md`): `under_18` true means `email` is NULL, `user_id` is NULL and `joined_into` is NULL (CHECK `club_helpers_under_18_shape`); the optional parent address sits in `parent_email` (only a teen has one: CHECK `club_helpers_parent_email_shape`). Every match, merge and seat join reads `email` only, so a teen is never matched. An adult row has an `email` and no `parent_email`. Reminders send to `email`, else `parent_email`. The unique index on (org_id, email) is unchanged (several empty emails do not collide).
+6. **A person under 18 is never matched by email** (**mig 670**, `/legal` H1, plan `PEOPLE_UNDER_18_PLAN.md`): `under_18` true means `email` is NULL, `user_id` is NULL and `joined_into` is NULL (CHECK `club_helpers_under_18_shape`); the optional parent address sits in `parent_email` (only a teen has one: CHECK `club_helpers_parent_email_shape`). Every match, merge and seat join reads `email` only, so a teen is never matched. An adult row has an `email` and no `parent_email`. Reminders and document emails go to `email` only, so a person under 18 gets none: nothing is sent to `parent_email` (owner 2026-12-21; `docs/agents/legal/PEOPLE_UNDER_18_REVIEW.md`). The unique index on (org_id, email) is unchanged (several empty emails do not collide).
 
 <!-- dict:col:club_helpers.id -->
 <!-- dict:col:club_helpers.org_id -->
@@ -9290,7 +9290,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_helpers.parent_email -->
 **`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`user_id`** (FK → auth.users SET NULL, nullable: a person the club added who has no account; unique per club where set) / **`email`** (text, lower-cased and trimmed by CHECK, unique per club) / **`first_name`**, **`last_name`** (text, up to 80, may be empty for a seat whose account has no name yet).
 
-**`under_18`** (boolean NOT NULL default false; mig 670): the club ticked "Under 18"; the person is never matched by email, never joined to a seat, never given an account. **`parent_email`** (text, nullable, lower-cased and trimmed; mig 670): a parent's address for a person under 18, used only for document reminders; null for an adult. `email` is now nullable, and null only when `under_18`.
+**`under_18`** (boolean NOT NULL default false; mig 670): the club ticked "Under 18"; the person is never matched by email, never joined to a seat, never given an account. **`parent_email`** (text, nullable, lower-cased and trimmed; mig 670): a parent's address for a person under 18, kept with their record for the club; nothing is sent to it; null for an adult. `email` is now nullable, and null only when `under_18`.
 
 <!-- dict:col:club_helpers.joined_into -->
 <!-- dict:col:club_helpers.joined_by -->

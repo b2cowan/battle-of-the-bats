@@ -1,6 +1,6 @@
 # People: a person under 18 is never matched by email (plan)
 
-**Status: planned 2026-12-21; A1 to A4 RULED 2026-12-21, all the recommended option (§4); the live hint wording is committed `39426b369` (2026-12-21); the screens and rules are BUILT on dev 2026-12-21 (database step 670 on dev), not committed; `/legal` read it with no MUST (`docs/agents/legal/PEOPLE_UNDER_18_REVIEW.md`); the walk is owed; A5 ruled (reminders to a parent stay off).** Board line: Board Ready. PM brief: [PEOPLE_UNDER_18_PM_BRIEF.md](PEOPLE_UNDER_18_PM_BRIEF.md).
+**Status: planned 2026-12-21; A1 to A4 RULED 2026-12-21, all the recommended option (§4); the live hint wording is committed `39426b369` (2026-12-21); the screens and rules are BUILT on dev 2026-12-21 (database step 670 on dev), not committed; `/legal` read it with no MUST (`docs/agents/legal/PEOPLE_UNDER_18_REVIEW.md`); the walk is written and owed (ledger §713, artifact https://claude.ai/artifact/FTXbjbTizri24XV5dDz4ym, 37 steps); A5 ruled (reminders to a parent stay off).** Board line: Board Ready. PM brief: [PEOPLE_UNDER_18_PM_BRIEF.md](PEOPLE_UNDER_18_PM_BRIEF.md).
 **Why it exists:** `/legal` "Junior helpers" H1 (`docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md`, MUST, "before the helper is built"). The camps build prompt (Session 5) will not start until this lands.
 
 ## 1. The fault (read from the code 2026-12-21)

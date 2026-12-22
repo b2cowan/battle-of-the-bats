@@ -154,6 +154,9 @@ describe('the contact-detail copies a wipe clears', () => {
   });
   // Stage 2: a NOT NULL copy cannot be cleared to null (the wipe would fail on it every night): `required` names exactly
   // those columns, an email taking the account's placeholder address and a name ''.
+  // Nullable in the database, but a CHECK keeps it filled for every row the wipe touches: an adult's People address (mig 670 lets
+  // a person under 18 have none, and a teen never has an account, so the wipe never reaches one). It keeps its placeholder.
+  const CHECK_REQUIRED = new Set(['club_helpers.email']);
   it('`required` names exactly the NOT NULL copies, in dev and prod', () => {
     for (const env of ['dev', 'prod'] as const) {
       const envColumns = snapshot<Column & { is_nullable: string }>(`schema-dump-columns-${env}.json`);
@@ -163,7 +166,7 @@ describe('the contact-detail copies a wipe clears', () => {
         for (const c of s.columns) {
           const key = `${s.table}.${c}`;
           if (!present.has(key)) continue; // a table not on this environment yet (a dev-only migration)
-          assert.equal(!!s.required?.[c], notNull.has(key), `${env}: ${key} ${notNull.has(key) ? 'is NOT NULL: add it to required' : 'is nullable: clear it to null'}`);
+          assert.equal(!!s.required?.[c], notNull.has(key) || CHECK_REQUIRED.has(key), `${env}: ${key} ${notNull.has(key) ? 'is NOT NULL: add it to required' : 'is nullable: clear it to null'}`);
           if (s.required?.[c] === 'placeholder') assert.match(c, /email/, `${key}: only an email takes the placeholder address`);
         }
       }

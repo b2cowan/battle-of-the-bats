@@ -38,7 +38,7 @@ export const POST = withObservability(async (req: Request, { params }: Ctx) => {
   return NextResponse.json(out.value, { status: 201 });
 }, { route: '/api/admin/people/[personId]' });
 
-/** "Send {name} reminders" (Session 3, ruling 10): { remindersOn: boolean }. */
+/** "Send {name} reminders" (Session 3, ruling 10): { remindersOn: boolean }; or "Under 18" (mig 670): { under18: boolean, email? }. */
 export const PATCH = withObservability(async (req: Request, { params }: Ctx) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;

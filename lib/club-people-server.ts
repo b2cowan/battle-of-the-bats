@@ -24,7 +24,7 @@ import { ROLE_LABEL } from './member-access';
 import { volunteerJobOf } from './volunteer-jobs';
 import { VOLUNTEER_DUTY } from './volunteer-words';
 import { writeOrgAudit } from './org-audit';
-import { PEOPLE_REMINDERS_SET_ACTION } from './member-audit';
+import { PEOPLE_REMINDERS_SET_ACTION, PEOPLE_UNDER_18_SET_ACTION } from './member-audit';
 import {
   buildPeople, fullName, looksLikeEmail, minorKey, normEmail, pairKey, planSync, proposeDuplicates, rootOf, splitName,
   joinMixesAccounts, type HelperRow, type PersonView, type RoleRow, type SourceSeat,
@@ -227,7 +227,7 @@ export async function syncPeople(orgId: string, attempt = 0): Promise<{ helpers:
     }
     for (const u of plan.setUser) {
       const { error } = await supabaseAdmin.from('club_helpers').update({ user_id: u.userId, updated_at: now })
-        .eq('org_id', orgId).eq('id', u.id).is('user_id', null);
+        .eq('org_id', orgId).eq('id', u.id).is('user_id', null).eq('under_18', false); // a row ticked under 18 meanwhile is left alone
       if (error) throw error;
     }
     for (const n of plan.setName) {
@@ -570,6 +570,7 @@ export async function addPerson(actor: Actor, input: AddPersonInput, retried = f
  */
 export async function setPersonUnder18(actor: Actor, personId: string, under18: boolean, ownEmail?: string | null): Promise<Outcome<{ under18: boolean }>> {
   if (!isUuid(personId)) return no(404, 'gone');
+  await syncPeople(actor.orgId); // a seat or invitation that arrived since the last read is seen before the checks below
   const { data: row } = await supabaseAdmin.from('club_helpers').select('id, user_id, email, parent_email, under_18, joined_into')
     .eq('org_id', actor.orgId).eq('id', personId).maybeSingle();
   if (!row) return no(404, 'gone');
@@ -582,12 +583,28 @@ export async function setPersonUnder18(actor: Actor, personId: string, under18: 
       supabaseAdmin.from('club_helpers').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('joined_into', personId),
       supabaseAdmin.from('club_helper_roles').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('helper_id', personId).neq('source', 'club'),
     ]);
-    if (joinedIn || seatRoles) return no(409, 'from_a_seat');
+    if (joinedIn) return no(409, 'has_joined');
+    if (seatRoles) return no(409, 'from_a_seat');
     const { data, error } = await supabaseAdmin.from('club_helpers')
       .update({ under_18: true, parent_email: row.email, email: null, updated_at: now })
       .eq('org_id', actor.orgId).eq('id', personId).eq('under_18', false).is('user_id', null).is('joined_into', null).select('id');
     if (error) throw error;
-    return data?.length ? { ok: true, value: { under18: true } } : no(409, 'changed');
+    if (!data?.length) return no(409, 'person_changed');
+    // A seat's role or a join can land between the checks above and the update (one sync, one tab). Looked for again now, and the
+    // tick taken back if either did: the person is then not one the club typed in alone.
+    const [{ count: joinedLate }, { count: seatLate }] = await Promise.all([
+      supabaseAdmin.from('club_helpers').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('joined_into', personId),
+      supabaseAdmin.from('club_helper_roles').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).eq('helper_id', personId).neq('source', 'club'),
+    ]);
+    if (joinedLate || seatLate) {
+      const { error: undo } = await supabaseAdmin.from('club_helpers')
+        .update({ under_18: false, email: row.email, parent_email: null, updated_at: new Date().toISOString() })
+        .eq('org_id', actor.orgId).eq('id', personId).eq('under_18', true);
+      if (undo) console.error('[club-people] an Under 18 tick could not be taken back (check the person by hand):', undo.message);
+      return no(409, seatLate ? 'from_a_seat' : 'has_joined');
+    }
+    await writeOrgAudit(actor.orgId, actor.userId, personId, PEOPLE_UNDER_18_SET_ACTION, { under18: true });
+    return { ok: true, value: { under18: true } };
   }
   if (!row.under_18) return { ok: true, value: { under18: false } };
   const email = normEmail(ownEmail);
@@ -598,7 +615,9 @@ export async function setPersonUnder18(actor: Actor, personId: string, under18: 
     .eq('org_id', actor.orgId).eq('id', personId).eq('under_18', true).select('id');
   if (error?.code === '23505') return no(409, 'email_taken');
   if (error) throw error;
-  return data?.length ? { ok: true, value: { under18: false } } : no(409, 'changed');
+  if (!data?.length) return no(409, 'person_changed');
+  await writeOrgAudit(actor.orgId, actor.userId, personId, PEOPLE_UNDER_18_SET_ACTION, { under18: false });
+  return { ok: true, value: { under18: false } };
 }
 
 /** ＋ Add a role, on a person's page (ruling 16). */
@@ -688,7 +707,7 @@ export async function joinPeople(actor: Actor, keepId: string, otherId: string):
   const now = new Date().toISOString();
   const { data, error } = await supabaseAdmin.from('club_helpers')
     .update({ joined_into: keepId, joined_by: actor.userId, joined_at: now, updated_at: now })
-    .eq('org_id', actor.orgId).eq('id', otherId).is('joined_into', null).select('id');
+    .eq('org_id', actor.orgId).eq('id', otherId).is('joined_into', null).eq('under_18', false).select('id');
   if (error) throw error;
   if (!data?.length) return no(409, 'changed');
   // The opposite join pressed at the same moment (a second tab) would leave each row joined into the other, and both would
@@ -802,18 +821,18 @@ export async function addImport(actor: Actor, rows: readonly ImportInputRow[]): 
     const key = h.under18 ? minorKey(h.first, h.last, h.parentEmail ?? null) : null;
     if (key) minorRow.set(key, h.id);
   }
-  const lineRow = new Map<number, string>();
+  const lineRow = new Map<(typeof ready)[number], string>(); // keyed by the row itself: a line number is the client's to repeat
   for (const r of ready.filter(x => x.under18)) {
     const parent = r.email ? normEmail(r.email) : null;
     const key = minorKey(r.first, r.last, parent);
     const there = key ? minorRow.get(key) : undefined;
-    if (there) { lineRow.set(r.line, there); continue; }
+    if (there) { lineRow.set(r, there); continue; }
     const { data, error } = await supabaseAdmin.from('club_helpers').insert({
-      org_id: actor.orgId, email: null, under_18: true, parent_email: parent, first_name: r.first.slice(0, 80), last_name: r.last.slice(0, 80),
+      org_id: actor.orgId, email: null, under_18: true, parent_email: parent, first_name: r.first.trim().slice(0, 80), last_name: r.last.trim().slice(0, 80),
       created_by: actor.userId, added_by_name: actor.name.slice(0, 120),
     }).select('id').single();
     if (error || !data) throw error;
-    lineRow.set(r.line, String(data.id));
+    lineRow.set(r, String(data.id));
     if (key) minorRow.set(key, String(data.id));
   }
 
@@ -821,7 +840,7 @@ export async function addImport(actor: Actor, rows: readonly ImportInputRow[]): 
   for (const r of ready) {
     const name = names.get(roleNameOf(r.role).toLowerCase());
     const opt = r.where ? optionOf.get(r.where) : null;
-    const personId = r.under18 ? lineRow.get(r.line) : rowOf.get(r.email);
+    const personId = r.under18 ? lineRow.get(r) : rowOf.get(r.email);
     if (!name || !personId || (r.where && !opt)) continue;
     roleRows.push(clubRoleRow(actor, personId, name, opt ? placeOf(opt) : NO_PLACE, true));
   }

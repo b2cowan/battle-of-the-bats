@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People under 18 walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks that a person under 18 added to a club’s People list is never matched, merged or joined to a sign-in by email, that a parent’s email is optional and kept apart, that nothing is emailed to it, and that the same rules hold on the person’s page, the file import, the Documents list and the Audit log. Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>People under 18 walk</h1>
+  <p class="lead">A person under 18 added to People is kept apart from every adult: never matched, merged or joined to a sign-in by email, with a parent’s email that is optional and never emailed. 37 steps, one action each. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn’t.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev). Password for every sign-in: <code>UATPassword2026!</code></p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 of 37 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Not part of this walk</h2>
+    <p>Reminders to a parent: none are sent, by your ruling; the walk checks that nothing is. The Privacy Policy and Data Terms sentences about under-18 helpers go in the next dated policy version. The camp helper (Session 5) is not built yet. The other dev data in People (Jordan Patel and the rest) is not touched. The same database step has to reach production before this code does.</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [
+  {"head":"A · Add a person under 18, on a computer","login":["uat-club-owner@uat-rep-club.local","UAT Rep Club (owner)","A full-width browser window"]},
+  {"do":"Sign in and click People in the sidebar.","see":"The People list. Marcus Bell is on it (a coach with a sign-in)."},
+  {"do":"Press ＋ Add a person.","see":"A window with an Under 18 tick at the top, a short line under it, then Email with a red star, then First name and Last name."},
+  {"do":"Tick Under 18.","see":"The Email label becomes “Parent’s email (optional)” with no star, and its line reads “Kept with their record. FieldLogicHQ doesn’t send anything to it.”"},
+  {"do":"Type First name Walk, Last name TeenOne, and Parent’s email uat-club-coach-11aa@uat-rep-club.local (Marcus Bell’s own address).","see":"No line saying this address is already in People. (Before this change, it would have said Marcus Bell is.)"},
+  {"do":"Under Role choose ＋ New role, type Walk helper, leave Where on Not a team, and press Add the person.","see":"The window closes and a pill says “Walk TeenOne is in People.”"},
+  {"do":"Look at the list.","see":"Walk TeenOne is a row of their own. Under their name it says Under 18, where other people show an email."},
+  {"do":"Open Marcus Bell.","see":"One person with his own coach seat. No Walk helper role, and nothing about Walk TeenOne."},
+  {"do":"Press ← People, then open Walk TeenOne.","see":"The page shows an Under 18 switch that is on, the line “Parent’s email: uat-club-coach-11aa@uat-rep-club.local”, and “No reminders: nothing is emailed to a person under 18.” There is no “Send Walk reminders” switch."},
+  {"head":"B · Brothers and sisters, and the same person twice","login":["uat-club-owner@uat-rep-club.local","UAT Rep Club (owner)","A full-width browser window"]},
+  {"do":"Press ← People, then ＋ Add a person. Tick Under 18. Type First name Walk, Last name TeenTwo and the same parent’s email as before. Role: Walk helper. Press Add the person.","see":"A pill says “Walk TeenTwo is in People.”"},
+  {"do":"Look at the list.","see":"Walk TeenOne and Walk TeenTwo are two separate rows, both marked Under 18."},
+  {"do":"Press ＋ Add a person, tick Under 18, and type First name Walk, Last name TeenOne and the same parent’s email. Don’t press Add yet.","see":"A line says Walk TeenOne is already in People, and the button reads “Add the role to Walk”."},
+  {"do":"Change the First name to Wren.","see":"The line goes and the button reads Add the person again."},
+  {"do":"Choose the role Walk helper and press Add the person.","see":"A pill says “Wren TeenOne is in People.” The list now has three people marked Under 18."},
+  {"do":"Press ＋ Add a person. Leave Under 18 off. Type Marcus Bell’s address, uat-club-coach-11aa@uat-rep-club.local, in Email.","see":"A line says Marcus Bell is already in People. It does not mention any Walk person. Close the window without adding."},
+  {"head":"C · The Under 18 switch on a person’s page","login":["uat-club-owner@uat-rep-club.local","UAT Rep Club (owner)","A full-width browser window"]},
+  {"do":"Press ＋ Add a person. Leave Under 18 off. Type First name Walk, Last name Adult, Email walk.adult@example.test, role Walk helper, and press Add the person.","see":"A pill says “Walk Adult is in People.”"},
+  {"do":"Open Walk Adult.","see":"An Under 18 switch that is off, and under it the “Send Walk reminders” switch."},
+  {"do":"Turn Under 18 on.","see":"A pill says “Marked under 18.” The page now reads “Parent’s email: walk.adult@example.test” and “No reminders…”. The reminders switch has gone."},
+  {"do":"Press ← People.","see":"Walk Adult now shows Under 18 where their email was."},
+  {"do":"Open Walk Adult again and turn Under 18 off.","see":"A box asks for “Their own email”, with “They are 18 now. Enter the address they sign in and get reminders with.” and Save and Cancel buttons."},
+  {"do":"Press Cancel.","see":"The box closes and the switch is still on."},
+  {"do":"Turn Under 18 off again, type walk.adult2@example.test, and press Save.","see":"A pill says “Saved their own email.” The switch is off, the reminders switch is back, and the list shows the new address."},
+  {"do":"Open Marcus Bell, then Jordan Reyes.","see":"Neither page has an Under 18 switch (each has a sign-in and a seat, so they can’t be marked)."},
+  {"head":"D · Add people from a file","login":["uat-club-owner@uat-rep-club.local","UAT Rep Club (owner)","A full-width browser window, and a spreadsheet or text editor"]},
+  {"do":"Press the button below to copy the walk’s file text, paste it into a plain text file named people-under-18-walk.csv (the six lines show under the button), then on the People list open Tools and choose Add people from a file.","see":"The window explains the columns and says that for someone under 18 you add a column called Under 18 and write yes.","button":"sample"},
+  {"do":"Choose the downloaded file and press Check.","see":"Six rows. ImportTeenA, ImportTeenB, ImportTeenC and ImportTeenD each show Under 18 under their name. All four read Ready (ImportTeenA has no email at all). ImportAdult reads Ready. ImportBad reads “Needs an email” (its Under 18 cell says no)."},
+  {"do":"Look at ImportTeenD’s row.","see":"Its email is Marcus Bell’s address, and it reads Ready, not “Added to Marcus’s row”."},
+  {"do":"Press the button that reads Add and a number.","see":"The window closes with a pill that says five people were added. The list has ImportTeenA to ImportTeenD under Under 18, and ImportAdult with an email."},
+  {"do":"Open Marcus Bell once more.","see":"He is unchanged: no Walk role, no extra people joined into him."},
+  {"do":"Open Tools › Add people from a file again, choose the same file and press Check.","see":"ImportTeenB, ImportTeenC and ImportTeenD read “Added to … row” (same name and same parent’s email). ImportTeenA reads Ready (no parent’s email, so nothing says it is the same person). Close the window without adding."},
+  {"head":"E · The Documents list, the Audit log, and nothing emailed","login":["uat-club-owner@uat-rep-club.local","UAT Rep Club (owner)","A full-width browser window"]},
+  {"do":"Open Walk TeenOne and, in the Documents card, add a First aid certificate (received today, any expiry).","see":"The document is listed on their page."},
+  {"do":"Press ← People, then open the Documents tab.","see":"Walk TeenOne is in the list, and under their name it says “Under 18, nobody to remind”."},
+  {"do":"Open Tools or the email door on the Documents tab (“Email everyone who needs a document”) if it shows.","see":"Walk TeenOne is not counted among the people it will email. Close it without sending."},
+  {"do":"Click Audit log in the sidebar.","see":"Lines say “Marked a person as under 18” and “Took “Under 18” off a person”, with the time and who did it."},
+  {"head":"F · On a phone","login":["uat-club-owner@uat-rep-club.local","UAT Rep Club (owner)","A phone, or the browser’s phone view at about 390 wide"]},
+  {"do":"Open People.","see":"Walk TeenOne’s row says Under 18 under the name. Nothing runs off the side."},
+  {"do":"Tap ＋ Add a person and tick Under 18.","see":"The window fits the screen. The label changes to “Parent’s email (optional)”. Close it."},
+  {"do":"Open Walk TeenOne.","see":"The Parent’s email line sits under the page title. The Under 18 switch and its lines are readable and the switch is easy to tap."},
+  {"do":"Open the Documents tab.","see":"Walk TeenOne’s row reads like “Missing, under 18, nobody to remind” (or the document’s own status first)."},
+  {"head":"G · Put the data back","login":["(a terminal in the project folder)","The dev database","—"]},
+  {"do":"Run: node --env-file=.env.local .probe/people-under-18-walk-clean.mjs","see":"It prints how many people and role names it removed. The People list has no one whose first name is Walk. You can walk again from the top."}
+];
+const KEY = 'people-under-18-walk';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  const sampleBtn = s.button === 'sample' ? '<div class="row"><button type="button" class="ghost" data-sample="1">Copy the walk’s file text</button></div>' : '';
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p>${sampleBtn}<div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section>';
+document.getElementById('walk').innerHTML = html;
+const CSV = ['First name,Last name,Email,Role,Team,Under 18','Walk,ImportTeenA,,Walk helper,,yes','Walk,ImportTeenB,imp.parent@example.test,Walk helper,,✔','Walk,ImportTeenC,imp.parent@example.test,Walk helper,,Youth','Walk,ImportTeenD,uat-club-coach-11aa@uat-rep-club.local,Walk helper,,yes','Walk,ImportAdult,walk.import.adult@example.test,Walk helper,,','Walk,ImportBad,,Walk helper,,no'].join('\r\n');
+document.getElementById('walk').addEventListener('click', async e => { if (!e.target?.dataset?.sample) return; const row = e.target.parentElement; let pre = row.querySelector('pre'); if (!pre) { pre = document.createElement('pre'); pre.style.cssText = 'white-space:pre;overflow:auto;font-size:12px;margin:8px 0 0;padding:8px;background:var(--plane);border-radius:6px;user-select:all'; pre.textContent = CSV; row.appendChild(pre); } try { await navigator.clipboard.writeText(CSV); e.target.textContent = 'Copied. Paste it into a text file named people-under-18-walk.csv'; } catch (err) { e.target.textContent = 'Copy blocked: select the text below and save it as people-under-18-walk.csv'; } });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('input', e => { const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `People under 18 walk: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

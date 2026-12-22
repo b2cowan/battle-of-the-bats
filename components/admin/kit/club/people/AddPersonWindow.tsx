@@ -15,7 +15,7 @@ import { useMemo, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
-import { looksLikeEmail, normEmail, roleLine, type PersonView } from '@/lib/club-people-model';
+import { looksLikeEmail, minorKey, normEmail, roleLine, type PersonView } from '@/lib/club-people-model';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import { peopleApi, send, whereChoices, type PeopleRead } from './people-api';
 import css from './People.module.css';
@@ -61,6 +61,12 @@ export default function AddPersonWindow({ slug, read, person, onClose, onDone }:
   const [error, setError] = useState<string | null>(null);
 
   const existing = useMemo(() => (person || under18 ? null : personWithEmail(read.people, email)), [person, under18, read.people, email]);
+  // A person under 18 is the same person only by name AND the same parent address; said before the club presses Add.
+  const existingTeen = useMemo(() => {
+    const k = person || !under18 ? null : minorKey(first, last, email);
+    return k ? read.people.find(p => p.under18 && minorKey(p.first, p.last, p.parentEmail) === k) ?? null : null;
+  }, [person, under18, first, last, email, read.people]);
+  const already = existing ?? existingTeen;
   const place = read.where.find(w => w.value === where) ?? null;
   const leaguePlace = !!place && place.kind !== 'rteam';
   const whereOptions = useMemo(() => whereChoices(read.where), [read.where]);
@@ -89,14 +95,14 @@ export default function AddPersonWindow({ slug, read, person, onClose, onDone }:
     if (!res.ok) { setError(res.error); return; }
     if (person) { onDone(person.id, W.add.roleAdded(person.name)); return; }
     const out = res.data as { personId: string; joined: boolean };
-    const name = out.joined && existing ? existing.name : `${first.trim()} ${last.trim()}`;
+    const name = out.joined && already ? already.name : `${first.trim()} ${last.trim()}`;
     onDone(out.personId, out.joined ? W.add.roleAdded(name) : W.add.added(name));
   }
 
   // The role the window opens on is not an edit (a club with no roles yet opens on "＋ New role").
   const dirty = !!(first || last || email || newRole || where) || under18 || roleId !== startRole;
   const title = person ? W.addRole.title(person.name) : W.add.title;
-  const button = person ? W.addRole.submit : existing ? W.add.addToRow(existing.name) : W.add.submit;
+  const button = person ? W.addRole.submit : already ? W.add.addToRow(already.name) : W.add.submit;
 
   return (
     <KitDialog kind="form" size="medium" title={title} onClose={onClose} busy={busy} dirty={dirty}
@@ -124,8 +130,8 @@ export default function AddPersonWindow({ slug, read, person, onClose, onDone }:
             <p id="pp-email-hint" className={ck.hint}>{under18 ? W.add.parentEmailHint : W.add.emailHint}</p>
           </div>
         )}
-        {existing && (
-          <p className={css.already} role="status">{W.add.already(existing.name, rolesSentence(existing))}</p>
+        {already && (
+          <p className={css.already} role="status">{W.add.already(already.name, rolesSentence(already))}</p>
         )}
         {!person && !existing && (
           <div className={css.pair}>

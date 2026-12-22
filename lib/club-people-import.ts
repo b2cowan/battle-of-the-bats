@@ -36,7 +36,10 @@ const HEADERS = {
   under18: ['under 18', 'under18', 'under-18', 'minor', 'youth'],
 };
 
-const YES = new Set(['yes', 'y', 'true', '1', 'x', '✓']);
+// A marked row is read as under 18 unless the cell plainly says no: a club's own spelling ("✔", "Youth", "yes (16)") must never
+// turn a teen into an adult row that is matched by an address.
+const NO = new Set(['no', 'n', 'false', '0', '-', '–', '—', 'none', 'n/a', 'na']);
+const isMarked = (cell: string): boolean => { const t = cell.trim().toLowerCase(); return t !== '' && !NO.has(t); };
 
 export function rowsFromParsed(file: ParsedImportFile): ImportInputRow[] {
   return file.rows.map(r => ({
@@ -46,7 +49,7 @@ export function rowsFromParsed(file: ParsedImportFile): ImportInputRow[] {
     email: getCell(r, HEADERS.email).value.trim(),
     role: getCell(r, HEADERS.role).value.trim().replace(/\s+/g, ' '),
     team: getCell(r, HEADERS.team).value.trim(),
-    under18: YES.has(getCell(r, HEADERS.under18).value.trim().toLowerCase()),
+    under18: isMarked(getCell(r, HEADERS.under18).value),
   })).filter(r => r.first || r.last || r.email || r.role || r.team);
 }
 
@@ -91,8 +94,9 @@ export function checkImportRows(rows: readonly ImportInputRow[], ctx: ImportChec
 
 /**
  * A row marked Under 18: the email is a parent's and optional, it never matches anyone, and the same name with the same parent
- * address is the same person (a second file, or a second row, adds the role instead of a second teen). With no parent address
- * there is nothing to say two rows are one person, so each is its own.
+ * address is the same person: a second FILE adds the role to the teen already in People, and a second ROW in one file is held as
+ * "Already earlier in the file", as an adult's is. With no parent address there is nothing to say two rows are one person, so
+ * each is its own.
  */
 function checkUnder18Row(r: ImportInputRow, email: string | null, ctx: ImportCheckContext, roles: ReadonlySet<string>, seen: Set<string>): CheckedImportRow {
   const teamKey = fold(r.team);

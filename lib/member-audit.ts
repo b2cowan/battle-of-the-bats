@@ -73,9 +73,11 @@ export const PEOPLE_FILE_OPENED_ACTION = 'people_file_opened';
  *  reached, failed }`; the send's own record, in Communications, holds who). */
 export const PEOPLE_REMINDERS_SET_ACTION = 'people_reminders_set';
 export const PEOPLE_EMAILED_ACTION = 'people_emailed';
+/** "Under 18" turned on or off for a person (`{ under18 }`): it moves their address between their own and a parent's. */
+export const PEOPLE_UNDER_18_SET_ACTION = 'people_under_18_set';
 export const PEOPLE_AUDIT_ACTIONS = [
   PEOPLE_FILE_OPENED_ACTION, 'people_file_added', 'people_file_deleted', 'people_deleted', 'people_exported',
-  'people_joined', 'people_join_undone', 'people_not_same', PEOPLE_REMINDERS_SET_ACTION, PEOPLE_EMAILED_ACTION,
+  'people_joined', 'people_join_undone', 'people_not_same', PEOPLE_REMINDERS_SET_ACTION, PEOPLE_EMAILED_ACTION, PEOPLE_UNDER_18_SET_ACTION,
 ] as const;
 export const isPeopleAuditAction = (action: string): boolean =>
   (PEOPLE_AUDIT_ACTIONS as readonly string[]).includes(action);
@@ -391,6 +393,8 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
       return p.on === false ? 'Turned a person’s document reminders off' : 'Turned a person’s document reminders on';
     case PEOPLE_EMAILED_ACTION:
       return 'Emailed people about their documents';
+    case PEOPLE_UNDER_18_SET_ACTION:
+      return p.under18 === false ? 'Took “Under 18” off a person' : 'Marked a person as under 18';
     case HEALTH_EXPORT_ACTION:
       // Board Ready Stage 5 Part 3 Session 3B: the same log line for an event's sign-ups (`{ eventId }`).
       return p.eventId ? 'Exported an event’s sign-ups with health answers' : 'Exported registrations with health answers';
