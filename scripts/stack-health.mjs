@@ -20,7 +20,7 @@
  *
  * Cost per run: about 0.2 s of database work per project (one vitals read, one pg_stat_statements
  * read, two catalog reads for the access rules: schema only); everything else reads Supabase's log and advisor services, AWS Amplify, git and local
- * files. Read-only everywhere; the only writes are .health/ and the email.
+ * files. The deploy room reads the index (a few MB of the tail) of two of Amplify's stored dev packages. Read-only everywhere; the only writes are .health/ and the email.
  *
  * Every check returns ✅ green / 🟡 amber / 🔴 red / ❔ unknown with one line of detail, and a
  * "what to do" for anything not green. Anomalies are judged against the median of the last 7
@@ -37,6 +37,7 @@ import { sql, logs, advisors } from './lib/supabase-ops.mjs';
 import { automationChanges } from './check-agent-automation.mjs';
 import { buildDashboard } from './stack-health-dashboard.mjs';
 import { POLICIES_SQL, RLS_STATE_SQL, judgeDatabase } from './lib/access-rules-core.mjs';
+import { newestFinishedJob, packageIndex, summarizePackage, recentJobs, sampleJobs, grossGrowth, roomVerdict } from './read-amplify-package.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ENVS = ['dev', 'prod'];
@@ -59,6 +60,9 @@ const LIMITS = {
   p95AmberX: 2,
   hookErrorsRed: 20,
   buildSlowX: 1.5,
+  // Deploy room (DEPLOY_SIZE_PLAN.md Stage 11): MB under Amplify's 230,686,720-byte cap, from the dev package. Red is the
+  // container move's tripwire (HOSTING_CONTAINER_MOVE_PLAN.md §2); change it there and here together.
+  room: { tripwireMB: 35, growthMBPerMonth: 10, floorMB: 20, warnDays: 30, minDays: 7, compareDays: 30, sampleDays: 2 },
   anomalyX: 3, historyDays: 7, historyMin: 3,
 };
 
@@ -79,6 +83,7 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(DAY)) { console.error('--day must be YYYY-MM-DD'
 const P = {
   history: path.join(HEALTH_DIR, 'history.jsonl'),
   state: path.join(HEALTH_DIR, 'state.json'),
+  deploySizes: path.join(HEALTH_DIR, 'deploy-sizes.json'), // { jobId: server folder bytes }: a job's package never changes
   latest: path.join(HEALTH_DIR, 'latest.md'),
   reports: path.join(HEALTH_DIR, 'reports'),
 };
@@ -450,6 +455,66 @@ function checkDeploys() {
   }
 }
 
+// ── DevOps: room under Amplify's size cap (live; DEPLOY_SIZE_PLAN.md Stage 11, owner A26 2026-12-22) ─────────────────
+// Reads the index of the package Amplify stored for the newest finished dev job and for one finished job every two days
+// back over 30 days (a few MB of each zip's tail, never the package), and judges the room and its growth. Growth adds up
+// only the increases between samples: a size cut inside the window would otherwise read as the build shrinking (there
+// were two in December), and the two-day step keeps what a cut's interval hides to about two days of growth. Each job's
+// size is cached in .health/deploy-sizes.json (written by the recording run), so a day reads only its new builds.
+async function checkDeployRoom() {
+  const area = 'Deploys', name = 'Room under the size cap';
+  const awsEnv = { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' };
+  delete awsEnv.AWS_PROFILE; // the same reason as checkDeploys above
+  const MB = (n) => (n / 1e6).toFixed(1);
+  const L = LIMITS.room;
+  let now, job;
+  try {
+    job = newestFinishedJob('dev', awsEnv);
+    now = summarizePackage((await packageIndex('dev', job, awsEnv)).entries);
+  } catch (e) {
+    const reason = String(e?.stderr ?? '').trim() || String(e?.message ?? e);
+    console.error(`Deploy room lookup failed:\n${reason}`);
+    add(area, 'dev', name, 'unknown', `could not read the stored package (${reason.replace(/\s+/g, ' ').slice(0, 300)})`,
+      'Run `npm run check:deploy-package` by hand: it reads the same package and says why it cannot.');
+    return;
+  }
+  Object.assign(metrics.dev, { deployJob: job, deployServerBytes: now.server, deploySpareBytes: now.spare });
+  const sizes = readJson(P.deploySizes, {});
+  sizes[job] = now.server;
+  let g = { grew: null, overDays: 0, net: 0 }, samples = [], why = '';
+  try {
+    const jobs = recentJobs('dev', awsEnv);
+    const mine = jobs.find((j) => j.id === job);
+    if (!mine) throw new Error(`job ${job} is not among the recent dev jobs`);
+    for (const j of sampleJobs(jobs, Date.parse(mine.start), L.compareDays, L.sampleDays)) {
+      const server = sizes[j.id] ?? (sizes[j.id] = summarizePackage((await packageIndex('dev', j.id, awsEnv)).entries).server);
+      samples.push({ id: j.id, start: j.start, server });
+    }
+    if (samples.length > 1) g = grossGrowth(samples);
+    else why = 'no earlier finished build to compare with';
+  } catch (e) {
+    why = `an earlier package could not be read: ${String(e?.stderr || e?.message || e).trim().split('\n').pop().slice(0, 160)}`;
+  }
+  if (RECORD) {
+    const keep = new Set([job, ...samples.map((x) => x.id)]);
+    const kept = Object.fromEntries(Object.entries(sizes).filter(([id]) => keep.has(Number(id)) || Number(id) > job - 400));
+    try { fs.mkdirSync(HEALTH_DIR, { recursive: true }); fs.writeFileSync(P.deploySizes, JSON.stringify(kept, null, 1), 'utf8'); } catch { /* a cache */ }
+  }
+  const { grew, overDays } = g;
+  const v = roomVerdict({ spare: now.spare, grewBytes: grew, overDays }, L);
+  const pace = v.perMonth != null
+    ? `growing ${MB(v.perMonth)} MB a month (${MB(grew)} MB of increases over ${overDays.toFixed(0)} days since job ${samples.at(-1).id}${g.net < grew - 1e5 ? `; net ${g.net < 0 ? '−' : '+'}${MB(Math.abs(g.net))} MB, size cuts left out` : ''})`
+    : `growth unknown (${why || `only ${overDays.toFixed(0)} days of builds to compare`})`;
+  const due = v.daysToTripwire != null
+    ? ` · at this pace the tripwire is due ${v.daysToTripwire < 1 ? 'now' : `about ${new Date(Date.now() + v.daysToTripwire * 86_400_000).toISOString().slice(0, 10)}`}`
+    : '';
+  add(area, 'dev', name, v.status,
+    `${MB(now.spare)} MB under the cap (server folder ${MB(now.server)} MB, job ${job}) · ${pace}${due}`,
+    v.fired
+      ? `TRIPWIRE: the room is under ${L.tripwireMB} MB at more than ${L.growthMBPerMonth} MB a month, or under ${L.floorMB} MB. Tell the owner today; the container move's Stage 1 starts (docs/projects/active/HOSTING_CONTAINER_MOVE_PLAN.md).`
+      : 'The room is getting close to the tripwire: take the next size cut in the order DEPLOY_SIZE_PLAN.md Stage 11 gives.');
+}
+
 // ── Agent tooling: hook errors in sessions, automation changes (local; replayable) ─────────────
 function transcriptsDir() {
   const enc = ROOT.replace(/^([A-Za-z]):/, (_, d) => d.toLowerCase()).replace(/^([a-z])[\\/]/, '$1--').replace(/[\\/\s]+/g, '-');
@@ -503,7 +568,7 @@ for (const env of ENVS) {
   if (!REPLAY) jobs.push(checkVitals(env), checkHeavyQueries(env), checkAdvisors(env), checkAccessRules(env));
 }
 await Promise.all(jobs);
-if (!REPLAY) { checkDrift(); checkDeploys(); }
+if (!REPLAY) { checkDrift(); checkDeploys(); await checkDeployRoom(); }
 checkAgentTooling();
 const seconds = ((Date.now() - t0) / 1000).toFixed(0);
 

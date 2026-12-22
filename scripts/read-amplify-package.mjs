@@ -141,23 +141,24 @@ export function parseArgs(argv) {
 
 // ── the AWS side (not unit-tested: it is two read-only CLI calls and a ranged fetch) ─────────────────────────────────────
 
-const aws = (args) => JSON.parse(execFileSync('aws', [...args, '--region', AMPLIFY.region, '--output', 'json'], {
-  encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
+// `env` lets a caller choose the AWS sign-in: the health check passes one without .env.local's AWS_PROFILE.
+const aws = (args, env = process.env) => JSON.parse(execFileSync('aws', [...args, '--region', AMPLIFY.region, '--output', 'json'], {
+  encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000, env,
 }));
 
 /** The newest job on the branch whose build finished (so a package exists). Only ids and statuses are asked for. */
-function newestFinishedJob(branch) {
+export function newestFinishedJob(branch, env) {
   const jobs = aws(['amplify', 'list-jobs', '--app-id', AMPLIFY.app, '--branch-name', branch, '--max-results', '25',
-    '--query', 'jobSummaries[].{id:jobId,status:status}']);
+    '--query', 'jobSummaries[].{id:jobId,status:status}'], env);
   const ok = jobs.find((j) => j.status === 'SUCCEED');
   if (!ok) throw new Error(`no finished job among the last ${jobs.length} on ${branch}`);
   return Number(ok.id);
 }
 
 /** A job's facts and the link to its stored package. The commit message is never asked for (it can hold any character). */
-function jobFacts(branch, job) {
+function jobFacts(branch, job, env) {
   return aws(['amplify', 'get-job', '--app-id', AMPLIFY.app, '--branch-name', branch, '--job-id', String(job),
-    '--query', "job.{status:summary.status,commit:summary.commitId,start:summary.startTime,url:steps[?stepName=='BUILD'].artifactsUrl|[0]}"]);
+    '--query', "job.{status:summary.status,commit:summary.commitId,start:summary.startTime,url:steps[?stepName=='BUILD'].artifactsUrl|[0]}"], env);
 }
 
 async function ranged(url, range) {
@@ -168,8 +169,8 @@ async function ranged(url, range) {
 }
 
 /** The index of a job's stored package. */
-async function packageIndex(branch, job) {
-  const facts = jobFacts(branch, job);
+export async function packageIndex(branch, job, env) {
+  const facts = jobFacts(branch, job, env);
   if (!facts.url) throw new Error(`job ${job} on ${branch} has no stored package`);
   const tail = await ranged(facts.url, 'bytes=-4000000');
   const offset = Number.isFinite(tail.total) ? tail.total - tail.buf.length : 0;
@@ -179,6 +180,73 @@ async function packageIndex(branch, job) {
     read = readZipIndex(whole.buf, read.need.start);
   }
   return { facts, entries: read.entries, zipBytes: tail.total };
+}
+
+// ── the room and its growth (the daily health check's "Deploy room", DEPLOY_SIZE_PLAN.md Stage 11, A26) ────────────────
+
+/** The branch's recent jobs, newest first: [{ id, status, start }]. --max-items caps the CLI's paging (about 5 weeks of dev). */
+export function recentJobs(branch, env, items = 150) {
+  return aws(['amplify', 'list-jobs', '--app-id', AMPLIFY.app, '--branch-name', branch, '--max-items', String(items),
+    '--query', 'jobSummaries[].{id:jobId,status:status,start:startTime}'], env)
+    .map((j) => ({ id: Number(j.id), status: j.status, start: j.start }));
+}
+
+/**
+ * The job to measure growth against: the newest finished job started at least `days` before `now`; failing that, the
+ * oldest finished job in the list. `jobs` newest first, as recentJobs gives them. Null when none finished.
+ */
+export function jobToCompare(jobs, days, now = Date.now()) {
+  const done = jobs.filter((j) => j.status === 'SUCCEED' && Number.isFinite(Date.parse(j.start)));
+  const cutoff = now - days * 86_400_000;
+  return done.find((j) => Date.parse(j.start) <= cutoff) ?? done.at(-1) ?? null;
+}
+
+/**
+ * The jobs to sample for growth: the finished job at or before each `stepDays` mark back to `days` (0, 7, 14, 21, 28 for
+ * the defaults), measured from `from` (the newest job's start). Distinct, newest first.
+ */
+export function sampleJobs(jobs, from, days = 30, stepDays = 7) {
+  const picked = [];
+  for (let d = 0; d < days; d += stepDays) {
+    const j = jobToCompare(jobs, d, from);
+    if (j && !picked.some((p) => p.id === j.id)) picked.push(j);
+  }
+  return picked;
+}
+
+/**
+ * How fast the server folder is GROWING across samples [{ server, start }] (newest first): the increases between
+ * neighbouring samples, added up, with any decrease left out, because a decrease is a size cut (Stages 1–2 took 58 MB
+ * out between two builds) and a plain first-to-last difference with a cut inside it reads as shrinking. Returns the bytes and the
+ * days they span, and the net change for the report.
+ */
+export function grossGrowth(samples) {
+  let grew = 0;
+  for (let i = 0; i < samples.length - 1; i++) grew += Math.max(0, samples[i].server - samples[i + 1].server);
+  const overDays = samples.length > 1 ? (Date.parse(samples[0].start) - Date.parse(samples.at(-1).start)) / 86_400_000 : 0;
+  const net = samples.length > 1 ? samples[0].server - samples.at(-1).server : 0;
+  return { grew, overDays, net };
+}
+
+/**
+ * The verdict on the room (`spare`, bytes under the cap) given how much the server folder grew (`grewBytes`) over
+ * `overDays`. Thresholds in MB come from the caller (stack-health.mjs LIMITS). Growth over fewer than `minDays` is not
+ * trusted and counts as unknown. The tripwire (HOSTING_CONTAINER_MOVE_PLAN.md §2): room under `tripwireMB` while
+ * growth is above `growthMBPerMonth`, or under `floorMB` at any pace. Amber: under `tripwireMB` at a slower or
+ * unknown pace, or the tripwire due within `warnDays` at today's pace.
+ */
+export function roomVerdict({ spare, grewBytes, overDays }, { tripwireMB, growthMBPerMonth, floorMB, warnDays, minDays }) {
+  const MB = 1e6;
+  const perMonth = Number.isFinite(grewBytes) && overDays >= minDays ? (grewBytes / overDays) * 30 : null;
+  const fast = perMonth != null && perMonth > growthMBPerMonth * MB;
+  const line = (fast ? tripwireMB : floorMB) * MB;
+  const daysToTripwire = perMonth > 0 ? Math.max(0, (spare - line) / (perMonth / 30)) : null;
+  const daysToFull = perMonth > 0 ? Math.max(0, spare / (perMonth / 30)) : null;
+  const fired = spare < floorMB * MB || (spare < tripwireMB * MB && fast);
+  const status = fired ? 'red'
+    : spare < tripwireMB * MB || (daysToTripwire != null && daysToTripwire <= warnDays) ? 'amber'
+      : 'green';
+  return { status, fired, perMonth, daysToTripwire, daysToFull };
 }
 
 function printSummary(branch, job, { facts, entries }) {

@@ -8,7 +8,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  readZipIndex, serverPiece, summarizePackage, comparePackages, pieceChanges, parseArgs,
+  readZipIndex, serverPiece, summarizePackage, comparePackages, pieceChanges, parseArgs, jobToCompare, roomVerdict, sampleJobs, grossGrowth,
 } from '../../scripts/read-amplify-package.mjs';
 import { AMPLIFY_CAP_BYTES } from '../../scripts/check-deploy-size.mjs';
 
@@ -193,5 +193,76 @@ describe('parseArgs', () => {
     assert.throws(() => parseArgs(['--job=abc']), /job number/);
     assert.throws(() => parseArgs(['--branch=a b']), /branch name/);
     assert.throws(() => parseArgs(['--fail-under=10']), /unknown argument/);
+  });
+});
+
+describe('jobToCompare (the deploy room\'s growth baseline)', () => {
+  const now = Date.parse('2026-12-22T12:00:00Z');
+  const at = (d: number) => new Date(now - d * 86_400_000).toISOString();
+  it('takes the newest finished job at least 30 days old, skipping failed builds', () => {
+    const jobs = [
+      { id: 9, status: 'SUCCEED', start: at(0) }, { id: 8, status: 'SUCCEED', start: at(20) },
+      { id: 7, status: 'FAILED', start: at(31) }, { id: 6, status: 'SUCCEED', start: at(33) }, { id: 5, status: 'SUCCEED', start: at(40) },
+    ];
+    assert.equal(jobToCompare(jobs, 30, now)?.id, 6);
+  });
+  it('falls back to the oldest finished job when none is old enough, and to null when none finished', () => {
+    assert.equal(jobToCompare([{ id: 9, status: 'SUCCEED', start: at(0) }, { id: 8, status: 'SUCCEED', start: at(12) }, { id: 7, status: 'FAILED', start: at(14) }], 30, now)?.id, 8);
+    assert.equal(jobToCompare([{ id: 7, status: 'FAILED', start: at(40) }], 30, now), null);
+  });
+});
+
+describe('roomVerdict (the tripwire)', () => {
+  const L = { tripwireMB: 35, growthMBPerMonth: 10, floorMB: 20, warnDays: 30, minDays: 7 };
+  const MB = 1e6;
+  it('today\'s reading: 58.5 MB of room growing about 26 MB a month is fine, with the tripwire about four weeks out', () => {
+    const v = roomVerdict({ spare: 58.5 * MB, grewBytes: 25.7 * MB, overDays: 30 }, L);
+    assert.equal(v.fired, false);
+    assert.equal(v.status, 'amber'); // (58.5 - 35) / (25.7 / 30) = 27 days: inside the 30-day warning
+    assert.ok(Math.abs((v.daysToTripwire ?? 0) - 27.4) < 0.5);
+  });
+  it('plenty of room at a slow pace is green', () => {
+    assert.equal(roomVerdict({ spare: 80 * MB, grewBytes: 5 * MB, overDays: 30 }, L).status, 'green');
+  });
+  it('fires under 35 MB while growing faster than 10 MB a month, and under 20 MB at any pace', () => {
+    assert.equal(roomVerdict({ spare: 34 * MB, grewBytes: 12 * MB, overDays: 30 }, L).status, 'red');
+    assert.equal(roomVerdict({ spare: 19 * MB, grewBytes: 0, overDays: 30 }, L).status, 'red');
+    assert.equal(roomVerdict({ spare: 19 * MB, grewBytes: null, overDays: 0 }, L).fired, true);
+  });
+  it('under 35 MB at a slow or unknown pace is amber, not the tripwire', () => {
+    const slow = roomVerdict({ spare: 30 * MB, grewBytes: 4 * MB, overDays: 30 }, L);
+    assert.deepEqual([slow.status, slow.fired], ['amber', false]);
+    assert.equal(roomVerdict({ spare: 30 * MB, grewBytes: null, overDays: 0 }, L).status, 'amber');
+  });
+  it('growth over fewer than 7 days is not trusted', () => {
+    const v = roomVerdict({ spare: 34 * MB, grewBytes: 20 * MB, overDays: 3 }, L);
+    assert.equal(v.perMonth, null);
+    assert.deepEqual([v.status, v.fired], ['amber', false]);
+  });
+  it('a shrinking build has no tripwire date', () => {
+    const v = roomVerdict({ spare: 60 * MB, grewBytes: -10 * MB, overDays: 30 }, L);
+    assert.deepEqual([v.status, v.daysToTripwire], ['green', null]);
+  });
+});
+
+describe('growth across weekly samples (a size cut is not read as shrinking)', () => {
+  const now = Date.parse('2026-12-22T12:00:00Z');
+  const at = (d: number) => new Date(now - d * 86_400_000).toISOString();
+  it('picks one finished job per week back over 30 days, newest first, without repeats', () => {
+    const jobs = [0, 2, 6, 8, 13, 15, 22, 29, 35].map((d, i) => ({ id: 100 - i, status: 'SUCCEED', start: at(d) }));
+    assert.deepEqual(sampleJobs(jobs, now, 30, 7).map((j) => j.id), [100, 97, 95, 94, 93]);
+  });
+  it('adds up the increases and leaves a cut out; the net change is kept for the report', () => {
+    const MB = 1e6;
+    const g = grossGrowth([
+      { server: 172 * MB, start: at(0) }, { server: 166 * MB, start: at(7) },
+      { server: 160 * MB, start: at(14) }, { server: 196 * MB, start: at(21) }, { server: 190 * MB, start: at(28) },
+    ]);
+    assert.equal(g.grew, 18 * MB); // 6 + 6 + 6; the 36 MB cut between day 21 and day 14 is left out
+    assert.equal(g.net, -18 * MB);
+    assert.equal(g.overDays, 28);
+  });
+  it('one sample is no growth reading', () => {
+    assert.deepEqual(grossGrowth([{ server: 1, start: at(0) }]), { grew: 0, overDays: 0, net: 0 });
   });
 });
