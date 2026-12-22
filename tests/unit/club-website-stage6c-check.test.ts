@@ -295,6 +295,41 @@ describe('one shared check per tab (S3, 6C build 4)', () => {
     assert.equal([...h.timers.values()][0].ms, IDLE_MS, 'a good answer brings the pace back');
     leave();
   });
+  it('the freshness line hears the check\'s status on every good or failed answer, with no request of its own (ask 7)', async () => {
+    const h = harness();
+    type Status = { lastGoodAt: number | null; failures: number };
+    const heard: Status[] = [];
+    const sub = h.mod.subscribePublicTournamentCheck as (o: string, t: string, s: string, l: (d: unknown) => void,
+      g?: () => void, st?: (s: Status) => void) => () => void;
+    const dock = sub('club', 'cup', 'schedule-preview', () => {});
+    const leave = sub('club', 'cup', 'schedule-preview', () => {}, undefined, s => heard.push(s));
+    assert.equal(heard.length, 0, 'nothing to say before the first answer');
+    await h.fire();
+    assert.equal(h.requests(), 1, 'the two parts still make one request');
+    assert.equal(heard.length, 1);
+    const good = heard[0].lastGoodAt;
+    assert.ok(good !== null && heard[0].failures === 0, 'a good answer: its time, no failures');
+    h.answer(null);
+    await h.fire();
+    await h.fire();
+    assert.deepEqual(heard.slice(1), [{ lastGoodAt: good, failures: 1 }, { lastGoodAt: good, failures: 2 }],
+      'each failure is told, and the time stays the last good answer\'s');
+    h.answer({ tournament: { startDate: DAY, endDate: DAY }, games: [] });
+    await h.fire();
+    assert.equal(heard.at(-1)!.failures, 0, 'the first good answer resets it');
+    assert.equal(h.requests(), 4, 'one request per check, the listener adds none');
+    // A part joining a running check hears where it stands at once.
+    const late: Status[] = [];
+    const third = sub('club', 'cup', 'schedule-preview', () => {}, undefined, s => late.push(s));
+    assert.equal(late.length, 1);
+    assert.equal(late[0].failures, 0);
+    assert.equal(h.requests(), 4, 'joining asks nothing');
+    leave(); third();
+    h.answer(null);
+    await h.fire();
+    assert.equal(heard.at(-1)!.failures, 0, 'a part that left hears nothing more');
+    dock();
+  });
   it('the back-off rule: the live pace doubles from the second failure and stops at two minutes', () => {
     const h = harness();
     assert.equal(h.mod.backedOffMs(LIVE_MS, 0), LIVE_MS);

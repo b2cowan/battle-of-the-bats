@@ -21,8 +21,10 @@
  * WHEN CHECKS FAIL OR THE TOURNAMENT GOES (Club Website loose ends, plan §9 3912, 2026-12-21):
  *   · Failures back off: the second failure in a row waits twice the pace, then four times, never past
  *     {@link BACKOFF_CAP_MS} (or the pace itself when that is longer). The first good answer brings the pace back.
- *   · The check keeps when it last had a good answer and how many failed since (`lastGoodAt`, `failures`), which the
- *     freshness line reads (ask 7, drawn before it is built).
+ *   · The check keeps when it last had a good answer and how many failed since (`lastGoodAt`, `failures`) and tells
+ *     them to a part that asks (`onStatus`) on every good or failed answer, and at once when it joins a check that has
+ *     already heard one: the freshness line reads them (ask 7, ruled 2026-12-21, lib/public-freshness.ts), with no request
+ *     of its own.
  *   · A "gone" answer (the route's 404: taken down, unpublished, the club cancelled) stops the check for good and tells
  *     every part; by default the page reloads once, so it shows what a fresh visit would (not found). A tab reloads for
  *     this at most once in {@link GONE_RELOAD_GUARD_MS} per address, so a page that still renders never loops.
@@ -38,6 +40,10 @@ import type {
 
 type Listener = (data: PublicTournamentPageData) => void;
 type GoneListener = () => void;
+/** What the freshness line reads: when the last good answer arrived (ms; null before the first) and the failed checks in
+ *  a row since. */
+export interface CheckStatus { lastGoodAt: number | null; failures: number }
+type StatusListener = (status: CheckStatus) => void;
 
 // Both numbers are the one rhythm file's (lib/public-score-check.ts), re-exported for the tests.
 export { BACKOFF_CAP_MS, GONE_RELOAD_GUARD_MS };
@@ -48,6 +54,7 @@ interface SharedCheck {
   section: PublicTournamentSection;
   listeners: Set<Listener>;
   goneListeners: Set<GoneListener>;
+  statusListeners: Set<StatusListener>;
   timer: ReturnType<typeof setTimeout> | null;
   /** The pace the last good answer set (`tournamentCheckMs`); null once the event is over or the tournament is gone. */
   baseMs: number | null;
@@ -72,6 +79,14 @@ export function backedOffMs(baseMs: number, failures: number): number {
 
 /** The tab's running checks, one per tournament section (exported for the tests only). */
 export const sharedChecks = new Map<string, SharedCheck>();
+
+/** Tell every part that asked when the last good answer came and how many failed since. */
+function tellStatus(check: SharedCheck): void {
+  const status: CheckStatus = { lastGoodAt: check.lastGoodAt, failures: check.failures };
+  for (const told of [...check.statusListeners]) {
+    try { told(status); } catch (error) { console.error('[public score check] a part failed on a status', error); }
+  }
+}
 
 /** Set the next check (clearing any set one); false when none is due — nobody listening, a hidden tab, the event over. */
 function schedule(check: SharedCheck): boolean {
@@ -108,6 +123,7 @@ async function run(check: SharedCheck): Promise<void> {
       check.paceMs = backedOffMs(check.baseMs, check.failures);
       schedule(check);
     }
+    tellStatus(check); // the freshness line turns amber from the second failure in a row
     return;
   }
   const { data } = answer;
@@ -122,6 +138,7 @@ async function run(check: SharedCheck): Promise<void> {
   for (const listener of [...check.listeners]) {
     try { listener(data); } catch (error) { console.error('[public score check] a part failed on an answer', error); }
   }
+  tellStatus(check);
 }
 
 /** Join the tab's one check for a tournament section; returns the leave. */
@@ -131,11 +148,12 @@ export function subscribePublicTournamentCheck(
   section: PublicTournamentSection,
   listener: Listener,
   onGone?: GoneListener,
+  onStatus?: StatusListener,
 ): () => void {
   const key = `${orgSlug}\n${tournamentSlug}\n${section}`;
   const firstMs = tournamentCheckMs(null, tournamentToday());
   const check: SharedCheck = sharedChecks.get(key) ?? {
-    orgSlug, tournamentSlug, section, listeners: new Set(), goneListeners: new Set(), timer: null,
+    orgSlug, tournamentSlug, section, listeners: new Set(), goneListeners: new Set(), statusListeners: new Set(), timer: null,
     // No answer yet: the first check comes at the live pace, and its answer sets the pace from then on.
     baseMs: firstMs, paceMs: firstMs, sent: 0, delivered: 0, lastGoodAt: null, failures: 0, gone: false,
     // Back in view: one catch-up check at once, then the rhythm. Hidden: the timer stops.
@@ -147,12 +165,18 @@ export function subscribePublicTournamentCheck(
   }
   check.listeners.add(listener);
   if (onGone) check.goneListeners.add(onGone);
+  if (onStatus) {
+    check.statusListeners.add(onStatus);
+    // A part joining a check that has already heard an answer hears where it stands at once (its line never starts behind).
+    if (check.lastGoodAt !== null || check.failures > 0) onStatus({ lastGoodAt: check.lastGoodAt, failures: check.failures });
+  }
   // A part joining a check that already heard "gone" hears it at once.
   if (check.gone) onGone?.();
   else if (check.timer === null) schedule(check);
   return () => {
     check.listeners.delete(listener);
     if (onGone) check.goneListeners.delete(onGone);
+    if (onStatus) check.statusListeners.delete(onStatus);
     if (check.listeners.size > 0) return;
     schedule(check); // nobody listening: clears the timer
     document.removeEventListener('visibilitychange', check.onVisibility);
@@ -170,6 +194,9 @@ interface Options {
   /** The tournament is no longer public. Default: reload the page once ({@link reloadForTakeDown}), so it shows what a
    *  fresh visit would. */
   onGone?: () => void;
+  /** When the check last had a good answer and how many failed since, on every good or failed answer (the freshness
+   *  line, lib/public-freshness.ts). */
+  onStatus?: StatusListener;
 }
 
 /** Reload so the page shows what a fresh visit would — at most once per address in {@link GONE_RELOAD_GUARD_MS}, so a
@@ -193,19 +220,22 @@ export function usePublicTournamentLive({
   enabled,
   onData,
   onGone = reloadForTakeDown,
+  onStatus,
 }: Options): void {
   // Keep the latest callbacks in refs so joining the check doesn't reset on every render (onData is typically an inline
   // closure).
   const onDataRef = useRef(onData);
   const onGoneRef = useRef(onGone);
+  const onStatusRef = useRef(onStatus);
   useEffect(() => {
     onDataRef.current = onData;
     onGoneRef.current = onGone;
-  }, [onData, onGone]);
+    onStatusRef.current = onStatus;
+  }, [onData, onGone, onStatus]);
 
   useEffect(() => {
     if (!enabled || !orgSlug || !tournamentSlug) return;
     return subscribePublicTournamentCheck(orgSlug, tournamentSlug, section, data => onDataRef.current(data),
-      () => onGoneRef.current());
+      () => onGoneRef.current(), status => onStatusRef.current?.(status));
   }, [orgSlug, tournamentSlug, section, enabled]);
 }

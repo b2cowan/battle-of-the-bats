@@ -4,7 +4,8 @@ import { CalendarPlus, Search, Star, X } from 'lucide-react';
 import type { Game } from '@/lib/types';
 import type { PublicTournamentPageData } from '@/lib/public-tournament-data';
 import { fetchPublicTournamentData } from '@/lib/public-tournament-client';
-import { usePublicTournamentLive } from '@/lib/hooks/usePublicTournamentLive';
+import { usePublicTournamentLive, type CheckStatus } from '@/lib/hooks/usePublicTournamentLive';
+import { freshnessView } from '@/lib/public-freshness';
 import { isTournamentInProgress, readFollowedTeamId, useFollowedTeam } from '@/lib/follow';
 import { getDivisionPref, setDivisionPref } from '@/lib/division-cookie';
 import { tournamentToday, formatShortWeekdayDate, formatStoredDate } from '@/lib/timezone';
@@ -28,6 +29,7 @@ import PublicDoorRow, { PublicLinkList } from './PublicDoorRow';
 import { PublicGameRow } from './PublicGameRow';
 import PublicLiveCard from './PublicLiveCard';
 import PublicSectionHead from './PublicSectionHead';
+import { PublicFreshnessLine, PublicFreshnessSay } from './PublicFreshness';
 import PublicPage from './PublicPage';
 import DivisionPill from './DivisionPill';
 import parts from './PublicParts.module.css';
@@ -55,6 +57,9 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   const { marked: flipped, mark: markFlipped } = usePublicMarks();
   const { marked: settling, mark: markSettling } = usePublicMarks();
   const [clock, setClock] = useState<Date | null>(null);
+  // The freshness line (loose ends ask 7): the shared check's last good answer and failures in a row. Until the check first
+  // answers, the time is when the page's own data arrived (set with the first clock), so the line never starts empty.
+  const [checkStatus, setCheckStatus] = useState<CheckStatus>({ lastGoodAt: null, failures: 0 });
   const previous = useRef(initialData);
   const initialized = useRef(false);
   const pendingHighlight = useRef<string | null | undefined>(undefined);
@@ -89,8 +94,12 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
     return () => { cancelled = true; };
   }, [orgSlug, tournamentSlug, initialData]);
 
+  // The page checks only on the event's dates, never in the admin preview; the freshness line shows only while it does.
+  const checking = !isPreview && isTournamentInProgress(data?.tournament ?? null);
   usePublicTournamentLive({ orgSlug, tournamentSlug, section: 'schedule-preview',
-    enabled: !isPreview && isTournamentInProgress(data?.tournament ?? null),
+    enabled: checking,
+    // A check with failures before any good answer keeps the page's own arrival time.
+    onStatus: status => setCheckStatus(shown => ({ lastGoodAt: status.lastGoodAt ?? shown.lastGoodAt, failures: status.failures })),
     onData: next => {
       const before = previous.current?.games ?? [];
       const changed = changedScheduleGameIds(before, next.games);
@@ -120,6 +129,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
     setDay(pick.day);
     setHighlight(pick.highlight);
     setClock(now);
+    setCheckStatus(shown => (shown.lastGoodAt === null ? { ...shown, lastGoodAt: now.getTime() } : shown));
     if (!isPreview && pick.division && (pick.highlight || followId)) {
       setDivisionPref(orgSlug, data.divisions.find(d => d.id === pick.division)?.name ?? '');
     }
@@ -232,6 +242,8 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   // The band's own "Finished" rule (lib/club-site-home.ts): a finished event never promises games still to come.
   const finished = tournamentFinished(tournament, today);
   const notices = isTournamentInProgress(tournament) ? (data.announcements ?? []).filter(a => a.pinned && !dismissed.has(a.id)) : [];
+  const fresh = checking ? freshnessView({ today, failures: checkStatus.failures,
+    lastGoodAt: checkStatus.lastGoodAt === null ? null : new Date(checkStatus.lastGoodAt).toISOString() }) : null;
   const heldBackDoors = !isPreview && (isPublicPageEnabled(tournament, 'teams') || canRegister) && <PublicLinkList>
     {isPublicPageEnabled(tournament, 'teams') && <PublicDoorRow href={orgHref(`${basePath}/teams`)} label="Teams" />}
     {canRegister && <PublicDoorRow href={orgHref(`${basePath}/register`)} label="Register" />}
@@ -269,7 +281,9 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
         {selection.dates.map(d => <button type="button" key={d} aria-pressed={effectiveDay === d} data-today={d === today || undefined} onClick={() => setDay(d)}>
           {d === today ? 'Today' : formatShortWeekdayDate(d).split(',')[0]}<small>{formatStoredDate(d, { withYear: false })}</small>
         </button>)}
-      </div>}</div>
+      </div>}
+      {/* The freshness line: a row of its own under the day buttons, right-aligned; the amber sentence under it, above the games. */}
+      {fresh && <><PublicFreshnessLine view={fresh} className={styles.freshRow} /><PublicFreshnessSay view={fresh} /></>}</div>
       {divisionWithheld ? <div className={styles.state}><h2>{finished ? 'No schedule posted' : 'Division schedule coming soon'}</h2><p>{finished ? 'This tournament is finished. The organizer did not post this division’s schedule.' : 'The organizer has not posted this division’s schedule yet.'}</p></div> : <>
         {effectiveStage === 'playoff' && activeDivisions.filter(d => d.playoffConfig?.format === 'placement').map(d => {
           const standings = computePlacementStandings(games.filter(g => g.divisionId === d.id && g.isPlayoff), teams);

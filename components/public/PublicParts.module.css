@@ -47,6 +47,23 @@
   text-decoration: none;
 }
 .headLink:hover { text-decoration: underline; }
+/* The freshness line (Club Website loose ends ask 7, ruled 2026-12-21; PublicFreshness.tsx): the heading note's look,
+   right-aligned just above the games — the club home's games heading's right end, the Schedule's own row under the day
+   buttons. Amber after two failed checks in a row is the Unofficial pill's warn ink; the sentence under it too. */
+.fresh {
+  display: flex;
+  justify-content: flex-end;
+  font: 400 0.875rem/1.25 var(--club-text-face);
+  color: var(--club-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fresh[data-warn] { color: var(--club-warn); }
+.freshSay {
+  margin: 0;
+  font: 400 0.875rem/1.4 var(--club-text-face);
+  color: var(--club-warn);
+}
 
 /* ── A wide game list's frame (the Schedule's day groups): PublicGameRow rows in it ──────────────── */
 .rows {

@@ -17,7 +17,8 @@ export default function PublicSectionHead({ title, count, note, link, action, id
   division?: boolean;
   count?: number;
   link?: { href: string; label: string };
-  /** A control in the right slot instead of a link (a club team's Schedule keeps its Subscribe there, 2026-10-20). */
+  /** A control in the right slot instead of a link (a club team's Schedule keeps its Subscribe there, 2026-10-20), or a
+   *  quiet fact that is not a link (the club home's freshness line, loose ends ask 7, 2026-12-21). */
   action?: ReactNode;
   /** The heading's id, for a section's `aria-labelledby`. */
   id?: string;

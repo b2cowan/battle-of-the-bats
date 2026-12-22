@@ -12,12 +12,15 @@ import { MARK_WORDS } from '@/lib/place-closures';
 import { directionsHref } from '@/lib/family-schedule-format';
 import { sideResult } from '@/lib/public-game-row';
 import { fetchClubGames, useClubGamesCheck } from '@/lib/hooks/useClubGamesCheck';
+import { freshnessView } from '@/lib/public-freshness';
+import { tournamentToday } from '@/lib/timezone';
 import { usePublicMarks } from '@/lib/hooks/usePublicMarks';
 import { ScheduleMatchup, type GameRowState, type MatchupSide } from './PublicGameRow';
 import DirectionsLink from './DirectionsLink';
 import ClubMoreRow, { useShowMore } from './ClubMoreRow';
 import scheduleStyles from './PublicSchedule.module.css';
 import PublicSectionHead from './PublicSectionHead';
+import { PublicFreshnessLine, PublicFreshnessSay } from './PublicFreshness';
 import kit from './ClubKit.module.css';
 import parts from './PublicParts.module.css';
 import styles from './ClubGamesPart.module.css';
@@ -33,7 +36,11 @@ import styles from './ClubGamesPart.module.css';
  *     (R9); the edge is the status green, never the club's colour.
  *   · Four rows a band, then one row opening the rest in place; "Show fewer" closes it and brings its heading back.
  *   · `initial === null`: the first read failed (G11 · A) — titled "Games", one line and Try again. All or nothing: the
- *     read never hands over a partial day. A failed check says nothing and keeps what is on screen.
+ *     read never hands over a partial day. A failed check keeps what is on screen.
+ *   · The freshness line (loose ends ask 7, ruled 2026-12-21): "Updated 3:42 p.m." at the games heading's right end, the
+ *     shown read's `asOf`, on a day that checks (`checkWindow`) — kept after the day's checks stop, gone once the club
+ *     day turns to a day with none. From the second failed check in a row the time turns amber and one sentence sits
+ *     between the heading and the list. Never on the failed-first-read face.
  */
 export default function ClubGamesPart({ orgSlug, ownHost, initial, leagueHref }: {
   orgSlug: string;
@@ -48,8 +55,8 @@ export default function ClubGamesPart({ orgSlug, ownHost, initial, leagueHref }:
     setRead(shown => (!shown || isNewerGamesRead(incoming, shown) ? incoming : shown));
   }, []);
   // `today`: a tab left open past midnight reads the new day (Club Website loose ends, 2026-12-21).
-  useClubGamesCheck({ orgSlug, window: read?.checkWindow ?? null, since: initial?.asOf ?? new Date(0).toISOString(),
-    today: read?.today, onRead });
+  const { failures } = useClubGamesCheck({ orgSlug, window: read?.checkWindow ?? null,
+    since: initial?.asOf ?? new Date(0).toISOString(), today: read?.today, onRead });
   const view = useMemo(() => (read ? homeGamesView(read, Date.parse(read.asOf)) : null), [read]);
   const href = (path: string) => orgHref({ slug: orgSlug, ownHost }, path);
   // Quiet motion (Club Website Stage 6, S5): a row whose score or state changed since the last answer rings where it stands; a row
@@ -101,9 +108,13 @@ export default function ClubGamesPart({ orgSlug, ownHost, initial, leagueHref }:
   }
 
   if (!view) return null;
+  // Today is the club's own, not the read's: a read from before midnight says its day once the day has turned.
+  const fresh = read.checkWindow ? freshnessView({ lastGoodAt: read.asOf, today: tournamentToday(), failures }) : null;
   return (
     <section className={kit.section} aria-labelledby="games">
-      <PublicSectionHead id="games" title={view.title} note={view.date ?? undefined} />
+      <PublicSectionHead id="games" title={view.title} note={view.date ?? undefined}
+        action={fresh ? <PublicFreshnessLine view={fresh} /> : undefined} />
+      {fresh && <PublicFreshnessSay view={fresh} />}
       <div className={kit.list}>
         {view.bands.map(band => <Band key={band.key} band={band} today={view.today} href={href} ringing={ringing} landed={landed} />)}
         {view.doors.length > 0 && (

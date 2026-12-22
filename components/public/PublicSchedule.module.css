@@ -161,6 +161,8 @@ a.gameName:focus-visible { outline: 2px solid var(--club-edge); outline-offset: 
   .calendarButton, .myGames { width: auto; gap: 6px; padding: 0 8px; font: 600 0.875rem/1.3 var(--club-text-face); }
   .desktopLabel { display: inline; }
   .days { max-width: 560px; }
+  /* The freshness line stands at the right end of the controls column, under the day buttons (drawing tab 3). */
+  .freshRow { max-width: 560px; }
   /* Equal outer columns (time left, division and state right) put the "vs" / score dash on the card's exact centre; they are
      sized to what they hold, never a share of the card, so the team names keep all the remaining room. */
   .wideForm { display: grid; grid-template-columns: 104px minmax(0, 1fr) 104px; align-items: center; gap: 8px 12px; min-height: 60px; padding: 10px 14px; }

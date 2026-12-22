@@ -446,7 +446,7 @@ describe('the tab: one held answer per address, the same object back when unchan
     // (pinned in club-website-stage6c-check.test.ts); a good answer still goes to every part, changed or not.
     assert.match(hook, /if \(sent < check\.delivered \|\| check\.gone\) return;/);
     assert.match(hook, /const \{ data \} = answer;\s+check\.delivered = sent;\s+check\.failures = 0;\s+check\.lastGoodAt = Date\.now\(\);\s+check\.baseMs = tournamentCheckMs\(data, tournamentToday\(\)\);\s+check\.paceMs = check\.baseMs;\s+schedule\(check\);\s+for \(const listener of \[\.\.\.check\.listeners\]\) \{\s+try \{ listener\(data\); \}/);
-    assert.match(hook, /subscribePublicTournamentCheck\(orgSlug, tournamentSlug, section, data => onDataRef\.current\(data\),\s+\(\) => onGoneRef\.current\(\)\)/);
+    assert.match(hook, /subscribePublicTournamentCheck\(orgSlug, tournamentSlug, section, data => onDataRef\.current\(data\),\s+\(\) => onGoneRef\.current\(\), status => onStatusRef\.current\?\.\(status\)\)/);
     assert.doesNotMatch(hook, /lastDelivered|!== last/);
     for (const page of ['PublicSchedule', 'PublicStandings', 'PublicPlayoffs', 'PublicTeams']) {
       // Stage 6D: the Schedule reads the clock once into `now` (the same instant the ended-game check and the clock use).

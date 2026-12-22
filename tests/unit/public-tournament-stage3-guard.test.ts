@@ -69,7 +69,9 @@ describe('the Schedule has one body', () => {
     const schedule = readCode('components/public/PublicSchedule.tsx');
     assert.match(schedule, /isPreview \? undefined : orgHref/);
     assert.doesNotMatch(schedule, /gameDirections|DirectionsLink|resolveGameFieldLabel/);
-    assert.match(schedule, /enabled: !isPreview && isTournamentInProgress/);
+    // Since the freshness line (2026-12-21) the gate is named, because the line shows only while the page checks.
+    assert.match(schedule, /const checking = !isPreview && isTournamentInProgress\(/);
+    assert.match(schedule, /enabled: checking,/);
     assert.match(schedule, /if \(initialData\) return/);
   });
 

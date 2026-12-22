@@ -14,8 +14,11 @@
  * the close). A day with no window never checks, except once when the club day turns (`today`). A check gives up after
  * 30 seconds, so a hung one cannot stop the rest. A failed check is swallowed (G11: it says nothing and the page
  * keeps what it shows). It fetches the games-only check (`/api/public/club-games/{club}`), never the page.
+ *
+ * It answers how many checks in a row have failed (a null read), back to 0 on the first good one: the club home's
+ * freshness line turns amber from the second (loose ends ask 7, ruled 2026-12-21, lib/public-freshness.ts).
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ClubGamesRead } from '@/lib/club-games-read';
 import { isGameDayCheckOn } from '@/lib/club-game-live';
 import { useVisiblePoll } from '@/lib/hooks/useVisiblePoll';
@@ -59,8 +62,9 @@ export function useClubGamesCheck({ orgSlug, window: checkWindow, since, today, 
    *  too, and on coming back to a tab hidden through midnight. */
   today?: string;
   onRead: (read: ClubGamesRead) => void;
-}): void {
+}): { failures: number } {
   const busy = useRef(false);
+  const [failures, setFailures] = useState(0);
   const mounted = useRef(true);
   const seenAsOf = useRef(Date.parse(since));
   useEffect(() => {
@@ -84,8 +88,11 @@ export function useClubGamesCheck({ orgSlug, window: checkWindow, since, today, 
     busy.current = true;
     const read = await fetchClubGames(orgSlug);
     busy.current = false;
-    if (!mounted.current || !read) return;
+    if (!mounted.current) return;
+    if (!read) { setFailures(count => count + 1); return; }
+    setFailures(0);
     seenAsOf.current = Math.max(seenAsOf.current, Date.parse(read.asOf));
     onRead(read);
   }, { enabled: !!checkWindow || turnMs !== null });
+  return { failures };
 }
