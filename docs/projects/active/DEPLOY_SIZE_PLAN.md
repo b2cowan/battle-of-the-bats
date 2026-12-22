@@ -31,8 +31,9 @@
 > [HOSTING_CONTAINER_MOVE_PLAN.md](HOSTING_CONTAINER_MOVE_PLAN.md).
 > Prompts so far: [DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md](DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md)
 > (Stages 0–1 were [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md)); the A11 test is
-> [DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md](DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md); Stages 9 and 10 are
-> [DEPLOY_SIZE_STAGE9_ENGINE_AND_R4_PROMPT.md](DEPLOY_SIZE_STAGE9_ENGINE_AND_R4_PROMPT.md)
+> [DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md](DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md); Stage 9 is
+> [DEPLOY_SIZE_STAGE9_ENGINE_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE9_ENGINE_MEASURE_PROMPT.md) and Stage 10 is
+> [DEPLOY_SIZE_STAGE10_R4_PROMPT.md](DEPLOY_SIZE_STAGE10_R4_PROMPT.md)
 > **Created:** 2026-12-02 · **Branch:** dev · **Board:** "Shrink the deployed build" (`deploy-size`)
 > **PM brief:** [DEPLOY_SIZE_PM_BRIEF.md](DEPLOY_SIZE_PM_BRIEF.md)
 > **Came from:** [NEXTJS_UPGRADE_PLAN.md](NEXTJS_UPGRADE_PLAN.md) §8 (V7: staging job 430 refused at 237,404,909 bytes)
@@ -586,7 +587,8 @@ ships a smaller server folder than the older one we pin (`next build --webpack`)
 - **Why it might be smaller:** the client-list defect fixed in Stage 1 was webpack's, and our two webpack plugins
   (`server-chunking.js`, `client-list-fix.js`) do not apply to Turbopack. **Not known.**
 
-Prompt: [DEPLOY_SIZE_STAGE9_ENGINE_AND_R4_PROMPT.md](DEPLOY_SIZE_STAGE9_ENGINE_AND_R4_PROMPT.md).
+Prompt: [DEPLOY_SIZE_STAGE9_ENGINE_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE9_ENGINE_MEASURE_PROMPT.md) (local only;
+it can run any time, ahead of Stage 10).
 
 - [ ] A local production build of the same commit on each engine. The server folder of each is measured by Stage 5's
       method (the standalone folder plus `AMPLIFY_ADDS_BYTES`), with the pieces split as §12.2 does (trace lists,
@@ -601,6 +603,8 @@ Prompt: [DEPLOY_SIZE_STAGE9_ENGINE_AND_R4_PROMPT.md](DEPLOY_SIZE_STAGE9_ENGINE_A
       Otherwise record "measured, not taken" and why.
 
 ### Stage 10 — R4: framework files the server should not need (A22, now a planned step, 2026-12-22)
+
+Prompt: [DEPLOY_SIZE_STAGE10_R4_PROMPT.md](DEPLOY_SIZE_STAGE10_R4_PROMPT.md).
 
 - [ ] Re-measure the §12.3 R4 candidates in the newest stored package (`npm run check:deploy-package`): developer
       tools, the three unused runtime variants, Babel and the font measurements. That is up to ~10 MB, realistically
