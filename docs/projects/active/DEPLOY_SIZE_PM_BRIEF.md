@@ -1,6 +1,6 @@
 # Shrink the deployed build — PM Brief
 
-Plan: [DEPLOY_SIZE_PLAN.md](DEPLOY_SIZE_PLAN.md). Written 2026-12-02. Updated 2026-12-21 (the section below; the
+Plan: [DEPLOY_SIZE_PLAN.md](DEPLOY_SIZE_PLAN.md). Written 2026-12-02. Updated 2026-12-21 (the sections below; the
 rest is the brief as first written, and its "2 MB" and "58 MB" figures are from before the limit was measured exactly).
 
 ## Update, 21 December 2026 — the limit, measured exactly, and where we could host instead
@@ -136,6 +136,38 @@ writes once for every screen and every server action, and that is also where mos
   does not remove the ceiling. The hosting trial still starts in the first week of January.
 - **Your step:** start the session from [DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md)
   when no release is under way.
+
+### Done 21 December 2026 — Stage 8: one cut taken, and what each page costs, measured
+
+**In one line:** 3.6 MB came off with nothing visible to anyone, the room is now 44 MB, and the measuring found about
+14 MB more that is cheap and safe to take, which is less than we hoped. The hosting trial still starts in the first
+week of January.
+
+- **What came off:** the Help guides were being built twice after the 21 December Help change. They are now built
+  once. 3.6 MB, proven on staging. Club admins and coaches see no change; the platform admin's guides open the way
+  the club guides do.
+- **What did not:** the framework's own documentation is not ours to switch off in our settings. The host adds it on
+  its own. Removing it takes one line in the host's build that deletes it first. That needs your yes (A12).
+- **Where the size comes from:** more than half of the per-page file lists is the framework naming its own files
+  again in every list, and on the host each of those names is about twice as long as on our machines, because the
+  host spells out the full names of the package folders.
+- **What a code-level effort can still buy:**
+  - **Three small changes, low risk, one staging test each: about 14 MB, roughly two more weeks of growth.** Shorter
+    package-folder names on the host (8 MB, and it slows growth by about 1 MB a month), the documentation (3.4 MB),
+    and the copy of the site's images kept for one platform-admin screen (2.4 MB; that screen would stop checking
+    whether each slide's picture file is there on the live site, and would say so instead).
+  - **Two bigger ones, not recommended now:** a different package layout (about 14 MB more, but it changes how every
+    package installs), and untangling the club events and money code so pages stop carrying the image tools they never
+    use (3 to 5 MB, two to four sessions on code that moves money).
+  - **One to measure later:** how screens are split into browser files (perhaps 10 MB, unmeasured, and it touches how
+    fast pages load).
+- **Honest total:** 3.6 MB taken, about 14 MB more for little risk, about 35 MB at most. Less than the 30 to 45 MB
+  hoped for, because the pages that pull in the image tools do it through one knot of about 40 connected pieces of
+  the events and money code, not one stray link.
+- **Dates:** room is 44.3 MB. At today's pace the 10 MB reserve is reached about 30 January and the limit about
+  11 February. With the three small changes, both move about 16 days later.
+- **Your decisions:** A12 (documentation), A13 (short folder names) and A15 (the screen's image copy) recommended
+  yes; A14 (package layout) recommended no for now; A16 (untangling) not now; A17 a measuring session later.
 
 ### The per-page file lists, in plain words
 

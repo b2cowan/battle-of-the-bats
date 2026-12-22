@@ -18,7 +18,10 @@
 > 7's hosting trial starts in the first week of January 2027** (A9). A separate platform-admin deployment was measured
 > the same day and is not a size lever (§12.9). **Stage 8 written 2026-12-21** (owner yes): two small cuts (~8 MB),
 > then a measuring session on what each route costs; prompt
-> [DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md).
+> [DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md). **Stage 8 run 2026-12-21:** the Help
+> guides are built once (b38495093, dev job 513: **186.4 MB, 44.3 MB to spare**, 10 MB line about **30 January 2027**);
+> Next's documentation is added by Amplify itself, so no config line removes it; the measuring found 13.8 MB more for
+> low risk (asks **A12, A13, A15**, recommended yes) and about 35 MB at most (§7).
 > Prompts so far: [DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md](DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md)
 > (Stages 0–1 were [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md)); the A11 test is
 > [DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md](DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md)
@@ -206,9 +209,9 @@ Stages 1–2 land.**
 | C1 | **Correct the client-list defect** (§3.3) | **36.3 MB** now; lists then grow ~3.6 instead of ~16 MB a month | A screen missing a component would error loudly at render; the correction depends on Next internals | Nothing | §5 ladder; build-time assertion that the correction ran | **Do: Stage 1** (owner ask A1) |
 | C2 | **Share small server helpers instead of copying them** (lower webpack's server `minSize`, lift the per-entry cap) | **19.7 MB** on top of C1: route and screen code 38.8 → 17.4 MB, shared chunks 22.1 → 17.9; trace lists +5.9 because routes list more shared files; 0 repeat copies left | More, smaller server files (474 → 1,606); slightly more file reads on a cold start | Nothing (a cold start may differ by milliseconds; measured in Stage 2) | §5 ladder plus a cold-start timing | **Built 2026-12-02 (Stage 2)**: −19.4 MB under the Amplify rule, §8 |
 | C3 | Remove API routes nothing calls | ~1 MB (15–20 routes of ~54 KB; census 2026-12-02) | An outside caller (an old email link, a webhook) breaks | Nothing, if the census is right | Per-route confirmation; the endpoint guard tests | ~~Do, low priority~~ **Skipped 2026-12-03**: ~0.6 MB after Stage 2 |
-| C4 | Flat (`hoisted`) package layout, which shortens every path in the trace lists | 12.4 MB (simulated) | Changes how every package is installed: phantom dependencies, sharp, Amplify's own bundling (pnpm symlinks have broken Amplify builds before) | Nothing | Full ladder | **Reserve**, revisit if room falls under 25 MB after Stage 2 |
-| C5 | Shorter package-store folder names | 3.8 MB (simulated) | Install layout change, small gain | Nothing | Full ladder | Reserve (weaker C4) |
-| C6 | Merge rarely used API routes into fewer handlers | ~50 KB per route merged | Large refactor; access-check regressions | Nothing, if right | Full ladder plus every endpoint's tests | Reserve, only if the trend demands it |
+| C4 | Flat (`hoisted`) package layout, which shortens every path in the trace lists | 12.4 MB (simulated); **re-measured 2026-12-21 on Amplify-named lists: 21.9 MB**, ~2.9 MB a month less growth (Stage 8 L3) | Changes how every package is installed: phantom dependencies, sharp, Amplify's own bundling (pnpm symlinks have broken Amplify builds before) | Nothing | Full ladder | **Reserve**, revisit if room falls under 25 MB after Stage 2 |
+| C5 | Shorter package-store folder names | 3.8 MB (simulated); **measured 2026-12-21: 8.0 MB** for a 60-character cap (`virtual-store-dir-max-length=60`, the Windows default; Amplify uses 120), ~1.1 MB a month less growth (Stage 8 L2) | Install layout change, folder names only | Nothing | Stored package, full ladder | **Ask A13, recommended yes** (2026-12-21) |
+| C6 | Merge rarely used API routes into fewer handlers | ~50 KB per route merged; **re-measured 2026-12-21: ~38 KB** (trace list plus client list; the code moves, it does not vanish) | Large refactor; access-check regressions | Nothing, if right | Full ladder plus every endpoint's tests | Reserve, only if the trend demands it |
 | C7 | Rewrite the client lists after the build | same as C1 | Rewrites framework output with more code and more fragility than C1 | Nothing | — | Rejected in favour of C1 |
 | C8 | Delete the trace lists after the build | 29.6 MB on paper | The size match says Amplify reads them to choose which packages to ship, so deleting them would likely ship a server without its packages | Possibly every page | — | **Rejected 2026-12-02. Reopened as ask A11 and tested 2026-12-21 (dev job 510): REJECTED FOR GOOD.** The 2 December reading was right. With the originals deleted (both copies), Amplify's stored package lost the 1,321 lists and also 184 `node_modules` files (all of `libheif-js`, 2.5 MB of `next`), the 48-file second copy of `public/` and 38 traced repo files: 59.3 MB against 49.8 of lists. Build, deploy and verify all succeeded, so only the package comparison caught it. Do not re-propose a delete of the lists in any form (Stage 6) |
 | C9 | Production build on Turbopack | **−1.2 GB (larger)**: 1.43 GB of `.next` plus 0.32 GB of traced repo files | sharp's native library still not traced (0.4 of 20 MB), which is the June 2026 photo outage | Photos, logos, PDFs break | — | **Rejected** (measured 2026-12-02) |
@@ -443,19 +446,80 @@ keeps the file out of Amplify's package consistently. Deleting lists is closed (
 Owner, 2026-12-21: "yes, write the stage and the measuring prompt", on the recommendation "the small fixes first, then
 the analysis". Prompt: [DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md).
 
-- [ ] **A1. Next's own documentation out of the package** (`next/dist/docs`, ~3.4 MB, §12.3 R3): first find out which
-  list, if any, names it; if one does, a tracing exclude in `next.config.ts`; proven against the stored package.
-- [ ] **A2. The Help guides built once** (~4.4 MB, §12.2): measure the inferred mechanism first; the covered fix changes
-  nothing a club admin or coach sees (likely: the platform-admin guide pages draw the way the other two do since
-  d6333eba2); proven against the stored package, then the §5 staging ladder.
-- [ ] **B. Measure, on a calibrated local production build, changing nothing:** what the lists are made of by bytes
-  (B1); what shorter package paths would save, re-measured (C4, C5; B2); routes listing packages and chunks they do
-  not use, and the import that causes it (B3); the client lists, including the ~930 that API routes seem to carry
-  (B4); why `public/` ships a second copy (B5); the route count (B6). Output: a table of levers (MB now, MB a month
-  saved, risk, effort, proof) and asks A12 onwards for any lever that needs one.
-- **What it can buy, honestly:** perhaps 30 to 45 MB if everything works, six to seven weeks plus slower growth. It
-  does not remove the cap. Stage 7's trial starts in the first week of January 2027 regardless (A9); this stage lets
-  that trial run without a deadline over it.
+- [x] **A1. Next's own documentation: no list names it, so a tracing exclude cannot remove it; nothing changed**
+  (2026-12-21). On the local build no list names `next/dist/docs`: 0 of the 1,323 route lists and 0 in the four
+  server lists, and `.next/standalone` lacks it. Amplify's package for job 512 holds it anyway: **517 Next files,
+  3.79 MB, that no list names**, all of them the `next upgrade` command's graph: the documentation (475 files, 3.39 MB),
+  `dist/lib/upgrade`, `dist/cli/next-upgrade.js`, its spinner and prompt libraries, three `dist/pages` files.
+  Amplify's own server lists match the local ones to within 209 bytes on 336,334 (the documentation alone would add
+  about 100 KB), so **Amplify adds these files itself**, from something other than Next's lists. Inferred: a trace
+  that starts at Next's command-line entry (`next-upgrade.js` line 369 builds a path into `docs/`, which makes a tracer
+  take the folder; Next's own tracer ignores `**/next/dist/lib/upgrade/**`, Amplify's evidently does not). An
+  `outputFileTracingExcludes` entry only rewrites Next's lists, so it would change nothing. The remaining lever is a
+  delete before packaging, which edits what Amplify ships: ask **A12**.
+- [x] **A2. The Help guides built once** (b38495093, 2026-12-21; dev job 513). **The mechanism was not the one
+  inferred.** A page drawn in the browser still keeps a server copy for its first draw (the server pre-draws it), so
+  after d6333eba2 each guide sat in the server once per drawing layer: the three coach-guide pages drawn in the
+  browser shared one 1.43 MB server chunk while the platform-admin coach guide carried its own 1.44 MB copy in its
+  page file; org (0.77), tournaments (0.51), house league (0.42) and six smaller guides the same. **Fix:** the eleven
+  platform-admin guide topic pages draw in the browser too (their hub page still draws on the server); a platform
+  admin sees the same guides, club admins and coaches see no change. Guarded:
+  `tests/unit/help-open-feedback-guard.test.ts` ("the platform admin guide topics draw the same way"). **Local:**
+  screen bundles 14.11 → 8.54 MB, shared server chunks 17.96 → 20.00, lists unchanged in count: **−3.5 MB net**.
+  **Staging (dev job 513, with six other sessions' commits that rode along with the owner's yes):** server folder 189,961,354 → **186,376,431 bytes, −3.6 MB, room 44.3 MB**; by piece screen bundles −5.6, shared chunks +2.0, nothing else; packages identical file for file; 1,325 lists, none gone or new; the log's `Deployed size:` equals the package to the byte. Ladder: the eight staging checks 8 of 8 against the before set, share images byte-identical; signed-in crawl 37 + 102 + 35 screens, 0 failures; compute logs 01:05–02:05 UTC (968 lines): 0 `Cannot find module`, 0 `Could not find the module`, 0 `ERROR`. **A2 stays.** Not run: a signed-in render of a platform-admin guide (the UAT platform-admin login needs
+  its two-step code; the same components already draw this way on the club side and the build prerendered them);
+  the layout sweep catalogues no platform-admin guide screen.
+- [x] **B. Measured on a calibrated local production build, changing nothing** (2026-12-21). Method and every figure:
+  §8, "2026-12-21, Stage 8 B". **Calibration:** local lists are 41.6 MB against Amplify's 49.8, 16% short with the
+  same counts, because pnpm caps store-folder names at 60 characters on Windows and 120 on Linux (`next`'s folder is
+  60 characters here, 118 on Amplify, and Next's runtime is named 135,519 times). With Amplify's folder names
+  substituted the local lists read **49.59 MB against Amplify's 49.85** (0.5%), so every figure below is "local, with
+  Amplify's store names". The gap is itself lever L2.
+
+| # | Lever | Measured now | Saves a month as routes grow | Risk | Effort | What proves it | Ask |
+|---|---|---:|---:|---|---|---|---|
+| L1 | **Help guides built once** (A2) | **3.6 MB** (staging, job 513) | ~0 | None for customers | Done | Stored package | covered |
+| L2 | **Store-folder names capped at 60 characters on Amplify** (C5: `virtual-store-dir-max-length=60` in `.npmrc`; pnpm 9 reads it) | **8.0 MB** (the measured Amplify-to-local gap) | ~6 KB a new route, **~1.1 MB** | Low to medium: changes Amplify's install layout, folder names only; it is the layout every Windows build here already uses, including the local production builds that passed the full ladder | One line, a staging build, the ladder | Stored package: same `node_modules` files under shorter folders, lists −8 MB, nothing else | **A13** |
+| L3 | Flat package layout (C4: `node-linker=hoisted`) | **21.9 MB** (simulated on the real lists; includes L2's 8.0) | ~16.6 KB a route, **~2.9 MB** | High: every install changes; phantom dependencies; sharp's native packages; Amplify has failed on pnpm layout before | Days, the full ladder | Stored package and full ladder | **A14** |
+| L4 | Next's documentation out of the package: delete `next/dist/docs` from the installed package before Amplify packages it | **3.39 MB** | 0 | Low: markdown no server code reads; but Amplify's packaging surprised us twice (Stage 6) | One line in `amplify.yml`, a staging build | Stored package: only `next/dist/docs` gone | **A12** |
+| L5 | Second copy of `public/`: a tracing exclude for the one screen whose list names it (platform admin → Pitch deck studio, which lists `public/` folders at request time to say whether each slide's picture is on disk) | **2.38 MB**, more with every image added | grows with images | On the deployed site the studio can no longer tell whether a slide's picture is on disk and says so, the case the screen was written for | One config line, a staging build | Stored package: `public/` copy gone, nothing else | **A15** |
+| L6 | **Untangle the club events / camps / money / payments import loop** so screens and routes that never send mail stop listing sharp and the loop's chunks | ceiling **7.0 MB** (sharp, semver, detect-libc, colour and sharp's native package in 726 lists); realistic **3–5 MB** (inferred) | ~9.6 KB a route kept out | Medium: about 40 server modules that move money and send email | Two to four sessions, the full ladder, the money tests | Census and stored package | **A16** |
+| L7 | Fewer browser chunks per screen (each component in a screen's client list repeats the screen's whole chunk list) | chunk lists are **19.4 of 29.4 MB** of screens' client lists; halving them ~10 MB (inferred) | ~10 KB a screen | Medium: changes how screens load in the browser; framework internals | A measuring session first | Browser timings plus stored package | **A17** |
+| L8 | Merge API routes (C6) | ~38 KB a route merged (trace list plus client list); 100 merges ≈ 3.8 MB | ~38 KB a route not added | High: access checks across hundreds of routes | Large | Full ladder plus every endpoint's tests | none: not recommended |
+
+  **What each B question found:**
+  - **B1, what the lists are made of** (1,323 route lists, 49.59 MB): Next's runtime **30.5 MB (62%)**, 102 entries in
+    every list, our shared chunks 10.5 MB (230 chunk entries a route on average), sharp and its helpers 7.0 MB in 726
+    lists (semver alone 3.5 MB: 50 files), `@swc/helpers` 0.9, everything else under 1 MB together. An API route's
+    list is about as long as a screen's because both name the same ~100 runtime files; a screen adds Next's share-image
+    renderer. Neither is a drag-in.
+  - **B2, shorter paths (C4, C5)**: the `.pnpm/<folder>/node_modules/` prefix is **21.9 MB** of the lists, 15.1 MB of
+    it peer suffixes in folder names. Flat layout saves all 21.9 (L3); the 60-character cap saves 8.0 (L2); dropping
+    peer suffixes entirely would be 15.1 (no setting does exactly that). This replaces §12.3's "about 20 MB, scaled".
+  - **B3, drag-ins**: 726 routes (309 screens, 417 API) list sharp; 275 list the HEIC reader (239 screens). Our four
+    sharp importers are the logo measurer, the PDF settings resolver, the image re-save and the stock-logo renderer.
+    The logo measurer reaches 708 routes through `club-email-context`, which sits in a loop of about 40 server modules
+    (club events, camps, receipts, refunds, team payments, plan moves, "needs attention", the schedule) that import
+    one another and travel together into 672 routes; the consumer layout reaches it through `user-contexts` →
+    `house-league-coach`. The image re-save reaches 239 screens through `club-photos-news` → `club-news-server` →
+    `club-news-door`. **Measured, two probe builds in the throwaway copy, nothing committed:** the seven share-image
+    files out: sharp still in 719 lists (−7, the image routes themselves), so they are not the cause; the
+    contact-address read split out of `club-email-context` (17 importers rewired): 726 → 715, about 0.1 MB, because
+    the loop carries the logo code in anyway. No single cheap edge carries it: the loop does (L6). The cloud storage
+    client is listed by 18 platform-admin routes only (bookkeeping), Stripe and the spreadsheet library are bundled,
+    not traced; nothing else heavy is dragged.
+  - **B4, client lists**: the 929 API routes' client lists are **0.38 MB in all** (0.4 KB each, empty shells), so
+    the 31 MB is screens': 391 lists, 74 KB each. The 47 client modules listed by 300 or more screens are the root
+    layout's (legitimate). Two thirds of a screen's list is the chunk list repeated per component (L7).
+    `npm run check:client-lists` passes: the Stage 1 correction still holds and is still needed on 16.4.6.
+  - **B5, `public/`**: one list names all 48 files, the Pitch deck studio screen (L5).
+  - **B6, route count**: 930 API routes (`api/admin` 376, `api/coaches` 231, `api/platform-admin` 115, `api/public` 31,
+    the rest 177), 10.8 MB of code, 26.4 MB of trace lists at local names; no route bundle is under 8 KB. Merging is
+    not worth its risk for size (L8).
+- **What this stage bought, honestly:** **3.6 MB taken (A2, job 513).** The asks recommended yes (A12, A13, A15) are **13.8 MB**
+  more, low risk, a staging build each. With the flat layout and the loop untangled the ceiling is about **35 MB**.
+  The prompt's "30 to 45" assumed the drag-ins were cheap edges; they are one loop. Stage 7's trial starts in the first
+  week of January 2027 regardless.
 
 ## 7. Owner asks
 
@@ -584,6 +648,59 @@ its push and its removal; it covers no other deletion. The ask as it was put:
   minutes. Production cannot be touched: it only changes at a release.
 - **If the answer is no, or the test fails:** A9 already rules it. The hosting trial starts in the first week of
   January 2027.
+
+### Asks of 2026-12-21, from Stage 8's measuring — **A12 to A17, open**
+
+Figures: Stage 8's lever table and §8 "Stage 8 B". Each "yes" covers one change, its own commit, pushed to `dev`, proven
+against the package Amplify stores, and removed the same hour if anything but the intended files moves or the §5
+staging ladder fails. None touches `master`.
+
+**A12 — Delete Next's documentation from the installed package before Amplify packages it (3.4 MB).** *Recommend yes.*
+- **What:** one `amplify.yml` line after the build, `rm -rf node_modules/.pnpm/next@*/node_modules/next/dist/docs`.
+  No list names these 475 markdown files; Amplify adds them itself (Stage 8 A1). No server code reads them; agents read
+  them from the local install, which this does not touch.
+- **Risk:** Amplify's packaging surprised us twice (Stage 6), so this is a staging test with the same rule: the
+  stored-package comparison must show `next/dist/docs` gone and nothing else.
+- **Buys:** about 4 days of growth.
+
+**A13 — Cap pnpm's store-folder names at 60 characters on Amplify (8.0 MB, and ~1.1 MB a month less growth).**
+*Recommend yes.*
+- **What:** one `.npmrc` line, `virtual-store-dir-max-length=60`. pnpm already does this on every Windows machine:
+  Next's folder is 60 characters here and 118 on Amplify, and Next's runtime is named 135,519 times across the lists.
+  The figure is measured, not simulated: it is exactly the difference between the local and Amplify lists.
+- **Risk:** low to medium. It changes how Amplify installs (folder names only, the same packages and files), and
+  Amplify's pnpm has broken builds before (an unexpected `pnpm-workspace.yaml`). The layout itself is the one every
+  local build here uses, including the local production builds that passed the full ladder in Stages 1 and 2.
+- **Proof:** the stored package keeps the same `node_modules` files under shorter folder names; lists fall about 8 MB;
+  nothing else moves; the §5 ladder passes.
+- **Buys:** about 9 days now and a slower pace after.
+
+**A14 — The flat package layout (`node-linker=hoisted`, 21.9 MB including A13's 8.0).** *Recommend no, for now.*
+- It changes every install, here and on Amplify: phantom dependencies, sharp's native packages, the pnpm history
+  above. A13 takes 8 of its 21.9 MB at a fraction of the risk. Revisit only if Stage 7's trial slips past February.
+
+**A15 — Keep `public/` out of the Pitch deck studio's list (2.4 MB, more with every image added).** *Recommend yes.*
+- **What:** an `outputFileTracingExcludes` entry for `/platform-admin/pitch-deck-studio` covering `public/**`. That
+  screen lists `public/` folders at request time to show whether each slide's picture file is on disk; the tracer
+  cannot tell which folders, so it names all 48 files and Amplify ships a second copy of the site's images.
+- **What you would see:** on the deployed site the studio can no longer tell whether a slide's picture file is on disk,
+  and says so instead of ticking it (the case the screen was written for: it then leaves that to the build check).
+  Locally it still checks. Nobody else sees a change.
+- **Proof:** the stored package loses the 48 `public/` files from the server folder and nothing else; the share
+  images, the rules PDF and the image route stay byte-identical on the §5 checks.
+
+**A16 — Untangle the club events, camps, money and payments server code (realistic 3–5 MB, ceiling 7 MB).**
+*Recommend not now.*
+- About 40 server modules import one another in a loop and travel together into 672 routes, carrying the email-logo
+  and receipt-PDF code, and through them the image library, into screens and routes that never send mail. Untangling it
+  is two to four sessions on code that moves money and sends family email. Size alone does not justify that risk;
+  take it when that code is next reshaped for its own reasons, with the census to measure it.
+
+**A17 — Measure whether fewer browser chunks per screen would shorten the screens' client lists (up to ~10 MB,
+inferred).** *Recommend: a measuring session only, after A12, A13 and A15.*
+- Each component in a screen's client list repeats the screen's whole chunk list: 19.4 of the 29.4 MB. Fewer, larger
+  browser chunks would shorten it but change how screens load in the browser. The session would measure both and
+  change nothing.
 
 **Route A note (Next.js upgrade hotfix):** none of this needs to ride the hotfix. `master` plus the bump plus the
 `.next/types` line is what that plan already covers. Stages 1–2 reach `master` in the next full release.
@@ -737,6 +854,42 @@ module`, 0 `sharp`, 0 `heic`, 0 `ERROR` , and the same five at 0 for the full ho
 - `public/fan-push/subscribe` (answers 410)
 - `public/fan-push/unsubscribe`
 
+**2026-12-21, Stage 8 B (what each route costs; local, calibrated, nothing changed).** Builds: `next build --webpack`
+in the `C:\tmp\deploy-size` worktree at f32ef2737 (then plus A2), `NEXT_PRIVATE_STANDALONE=true`, dev env, 7 GB heap,
+0 casing warnings, client-list correction applied (probe `.probe/deploy-size/s8-prodbuild.cjs`). Probes, all
+gitignored: `s8-census.mjs` (every list's entries costed by bytes and grouped; with a stored-package index it renames
+each pnpm store folder to Amplify's name), `s8-index.mjs` (a stored package's index only: names and sizes, never
+contents), `s8-b456.mjs` (client lists, `public/`, route areas), `s8-stats-plugin.cjs` (a webpack plugin used only in
+the worktree: chunk → modules, external → importers, module → importers) and `s8-dragin.mjs` (route counts up an import
+chain).
+
+- **Calibration against job 512:** the same 1,325 list files. Local bytes 41.89 MB against Amplify's 50.21; per-list
+  median gap 6.3 KB. Cause: pnpm's `virtual-store-dir-max-length` is 60 on Windows and 120 on Linux. Amplify's
+  folder for Next is `next@16.4.6_@babel+core@7.29.0_@playwright+test@1.60.0_@types+node@20.19.39_react-dom@19.2.4_react@19.2.4__react@19.2.4`
+  (118 characters); locally it is `next@16.4.6_@babel+core@7.2_2fd1d4ccd412adcb8595bf29b32525ed` (60). It is the only
+  traced folder whose name passes 60 characters (the others match by name, except sharp's platform packages). Renamed, the local route lists read 49.59 MB against Amplify's 49.85 (0.5%), and
+  Amplify's `next-server.js.nft.json` is 336,334 bytes against 336,125 simulated.
+- **B1 by group, 1,323 route lists, Amplify names** (MB in lists · entries · lists naming it · distinct files · MB of
+  those files): Next runtime 30.51 · 135,519 · 1,323 · 106 · 3.87 | our `.next/server/chunks` 10.51 · 303,832 · 1,322 ·
+  1,815 · 17.96 | semver 3.50 · 36,300 · 726 · 50 · 0.09 | sharp 2.29 · 20,569 · 726 · 29 · 0.45 | `@swc/helpers`
+  0.89 · 1,323 lists | sharp's native package 0.46 · 726 | detect-libc 0.44 · 726 | `@img/colour` 0.29 · 726 |
+  libheif-js 0.11 · 275 | heic-decode 0.09 · 275 | our repo files 0.07 · 1,165 | AWS SDK packages ~0.3 in all · 18 |
+  `public/` 0.00 · 1 list, 48 files, 2.38 MB. Per list: a screen 22.9 KB of Next runtime and 13.0 of chunks; an API
+  route 23.1 and 5.8.
+- **B2:** `.pnpm/<folder>/node_modules/` = 21.94 MB of entry bytes; peer suffixes 15.12; leading `../` 10.10.
+- **B3 probe builds (worktree only, reverted):** (1) the seven `opengraph-image.tsx` files set aside: lists 49.59 →
+  49.02 MB, routes listing sharp 726 → 719 (the seven image routes), screen bundles −0.07; (2) `clubPublicContact` and
+  `clubContactAndMailingAddress` moved to their own file, 17 importers rewired: routes listing sharp 726 → 715, lists
+  49.59 → 49.48.
+- **B4:** client lists, screens 391 = 29.05 MB (74.3 KB each; `clientModules` 23.83 MB, of which chunk arrays 19.37,
+  module paths 2.87; 13.5 chunks a module on average); API routes 929 = 0.38 MB. 519 distinct client modules across
+  screens; 47 listed by 300 or more screens, all from the root layout.
+- **B6:** API routes by area (routes · code MB · lists MB at local names): `api/admin` 376 · 4.55 · 10.99;
+  `api/coaches` 231 · 2.66 · 6.33; `api/platform-admin` 115 · 1.36 · 3.34; `api/public` 31; `api/auth` 28; 22 smaller
+  areas 149. Total 930 · 10.84 · 26.42.
+- **A2 local:** server folder pieces before → after: screen bundles 14.11 → 8.54, shared chunks 17.96 → 20.00 (1,815 →
+  1,817 files), trace lists 41.61 → 41.58, client lists 29.43 → 29.42, route bundles and prerendered pages unchanged.
+
 ## 9. Decisions
 
 - **Decision:** the target is "room that lasts", read from the trend, not a fixed number.
@@ -768,6 +921,9 @@ None. No customer-visible words change.
   with them deleted it left out 184 package files, the server's copy of `public/` and 38 traced repo files (Stage 6).
 - [x] A11 (§7), put and ruled yes 2026-12-21.
 - [x] Will AWS raise the limit for one app on request? Not asked: A10 ruled no, 2026-12-21.
+- [x] Does a list name Next's documentation? **No** (Stage 8 A1, 2026-12-21): Amplify adds it, with the rest of the
+  `next upgrade` command, from something other than Next's lists.
+- [ ] A12–A17 (§7), put 2026-12-21.
 
 ## 12. The hosting limit and our options (investigation 2026-12-21)
 
@@ -874,16 +1030,23 @@ hosting trial starts in the first week of January (Stage 7), with about 30 MB of
   growth, is at stake.
 - Camps Session 4 (money) cost 0.35 MB (job 507 against 506).
 
+**After Stage 8 A2 (2026-12-21, late evening).** Dev job 513 is 186,376,431 bytes, **44.3 MB to spare**: the Help
+guides built once took 3.6 MB off (the job also carried six other sessions' commits, which moved nothing measurable).
+At 0.86 MB a day **the 10 MB line is about 30 January 2027 and the limit about 11 February** (22 and 31 January at
+1.10 a day). If A12, A13 and A15 are taken (13.8 MB), both move about 16 days later, and growth slows by about 1.1 MB
+a month. The 4.4 MB first read for the Help guides was 3.6 MB of duplicate guide text plus other growth in the same
+range; the mechanism was a second server copy per drawing layer, not the one inferred above (Stage 8 A2).
+
 ### 12.3 Room left inside Amplify (measured on the package stored for job 502)
 
 | # | Cut | Saves | Risk | Effort | Buys at 0.86 MB a day |
 |---|---|---:|---|---|---|
 | R1 | **Correct the reading** (A6, Stage 5) | 0 real; removes a 34.3 MB over-count | None for customers | One session | Moves the false stop from ~23 Dec to the true late January |
 | R2 | **Trace lists out of the shipped folder** (A7, Stage 6) | **49.5 MB**, and growth 0.86 → 0.51 a day | Low and staging-only: unknown whether Amplify's packaging reads them; a stored-package comparison shows it before anyone opens a page | One session | **None: rejected for good 2026-12-21.** Dev job 508: 0 MB saved (the standalone copy is not the one Amplify packages). Dev job 510 (A11, both copies): Amplify's package lost 184 package files, the server's `public/` and 38 traced files with the lists, so its packaging reads the originals. Removed the same hour both times (Stage 6) |
-| R3 | Next's own documentation shipped in the bundle (`next/dist/docs`, 515 files) | 3.4 MB | Low | A config line, if a list names it (Stage 8 A1 finds out first) | 4 days |
+| R3 | Next's own documentation shipped in the bundle (`next/dist/docs`, 475 files) | 3.4 MB | Low | **No list names it (Stage 8 A1): Amplify adds it, so only a delete before packaging removes it: ask A12** | 4 days |
 | R4 | Other framework files the server should not need (dev tools 0.9, three unused runtime variants 2.2, Babel 2.9, font metrics 4.3) | up to ~10 MB | Medium: a wrong exclusion fails only when that code path runs | A session plus the full ladder | ~12 days. Reserve |
-| C4 | Flat package layout | Nothing if R2 works. If R2 fails, about 20 MB **scaled, not re-measured** (12.4 MB simulated on 29.6 MB of lists; the lists are 49.5 on Amplify) | High: changes every install | Days | ~3 weeks. Reserve for an R2 failure |
-| — | Second copy of `public/` in the server folder | 2.4 MB | Low to medium (server code may read it) | Small | 3 days. Not worth it |
+| C4 | Flat package layout | **21.9 MB measured** on Amplify-named lists (Stage 8 B2); the store-folder cap alone (C5, ask A13) is 8.0 of it | High: changes every install | Days | ~25 days. Ask A14, recommended no for now |
+| — | Second copy of `public/` in the server folder | 2.4 MB | Low: one screen's list names it (the Pitch deck studio, Stage 8 B5) | One config line | 3 days. Ask A15, recommended yes |
 | C6 | Merge API routes | ~12 KB a route after R2 | High | Large | Not worth it |
 
 C4 was not re-measured because that needs a local production build and R2 makes the answer irrelevant. Nothing else
