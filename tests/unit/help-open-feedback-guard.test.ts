@@ -26,4 +26,15 @@ describe('opening Help answers the tap', () => {
       assert.match(readFileSync(page, 'utf8'), /^'use client';/, `${page} must start with 'use client'`);
     }
   });
+
+  // The platform admin's guide topics show the SAME guide text as the club and coach guides. Drawn one way on the server
+  // and the other way here, each guide was built twice into the deployed server (about 3.6 MB; DEPLOY_SIZE_PLAN.md
+  // Stage 8 A2). Drawn the same way, a guide is one shared copy. Its hub page draws on the server and is not a topic.
+  it('the platform admin guide topics draw the same way, so each guide is built once', () => {
+    const topics = pagesUnder('app/platform-admin/help').filter(page => page !== 'app/platform-admin/help/page.tsx');
+    assert.ok(topics.length >= 11, `expected the platform admin's guide topics, found ${topics.length}`);
+    for (const page of topics) {
+      assert.match(readFileSync(page, 'utf8'), /^'use client';/, `${page} must start with 'use client'`);
+    }
+  });
 });
