@@ -121,6 +121,22 @@ the lists is missing.
 - **What happens next.** Your ruling A9 covers it: **the trial of a new hosting home starts in the first week of
   January 2027**, on staging only, as its own project with its own plan.
 
+### Next — Stage 8, written 21 December 2026: make each page cheaper
+
+**You asked** whether a deep look at the code could lower what we ship, or whether the size is simply the number of
+features. **Our own feature code is under a quarter of the build.** The biggest share, 43%, is bookkeeping the framework
+writes once for every screen and every server action, and that is also where most of our growth comes from.
+
+- **First, two small cuts (about 8 MB):** the framework's own documentation, which ships with the app, and the Help
+  guides, which one change on 21 December caused to be built twice. Nothing a club or coach sees changes.
+- **Then one measuring session, changing nothing:** which shared pieces are pulled into hundreds of pages that never
+  use them, what shorter package names inside the file lists would save, and why the server keeps a copy of the site's
+  images. It ends with a list of possible cuts, each with its size, its risk, and a decision for you where one is needed.
+- **What it can buy, honestly:** perhaps 30 to 45 MB if everything works, six to seven weeks plus slower growth. It
+  does not remove the ceiling. The hosting trial still starts in the first week of January.
+- **Your step:** start the session from [DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md)
+  when no release is under way.
+
 ### The per-page file lists, in plain words
 
 - **What they are.** When the app is built, the framework writes a small text file for every screen and every server

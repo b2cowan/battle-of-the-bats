@@ -16,7 +16,9 @@
 > against 49.8 of lists. **Amplify's packaging reads the original lists to choose what to ship.** The line came out
 > the same hour (0dd35fa8f). Real room is **40.7 MB** (dev job 509), the 10 MB line about **26 January 2027**. **Stage
 > 7's hosting trial starts in the first week of January 2027** (A9). A separate platform-admin deployment was measured
-> the same day and is not a size lever (§12.9).
+> the same day and is not a size lever (§12.9). **Stage 8 written 2026-12-21** (owner yes): two small cuts (~8 MB),
+> then a measuring session on what each route costs; prompt
+> [DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md).
 > Prompts so far: [DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md](DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md)
 > (Stages 0–1 were [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md)); the A11 test is
 > [DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md](DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md)
@@ -427,6 +429,33 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
 - [ ] The trial is its own project with its own plan and PM brief, staging only, and proves four things before any
   commitment: a photo upload (sharp and the HEIC reader), a server action that runs longer than 60 seconds, a club's
   own web address, and the settings (31 copied values, 4.7 KB today).
+
+### Stage 8 — Make each route cheaper: two small cuts, then measure (owner 2026-12-21)
+
+The owner asked, after Stage 6 closed, whether a deep look at the code could lower what ships or whether the size is
+simply the number of features. **The answer from job 512's package: our own feature code is under a quarter of it**
+(46.3 MB: shared chunks 18.0, screen bundles 14.3, API route bundles 10.9, prerendered pages 3.1). **43% is framework
+bookkeeping written once per route** (trace lists 50.2, client lists 31.0, for 1,321 routes = 391 screens + 930 API
+routes), 30% is packages (57.7) and 3% the rest. About three quarters of growth is the per-route part (§12.2). Since
+Stage 6, the trace lists are a lever of one kind only: anything that stops a list NAMING a file shrinks the list and
+keeps the file out of Amplify's package consistently. Deleting lists is closed (C8).
+
+Owner, 2026-12-21: "yes, write the stage and the measuring prompt", on the recommendation "the small fixes first, then
+the analysis". Prompt: [DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md).
+
+- [ ] **A1. Next's own documentation out of the package** (`next/dist/docs`, ~3.4 MB, §12.3 R3): first find out which
+  list, if any, names it; if one does, a tracing exclude in `next.config.ts`; proven against the stored package.
+- [ ] **A2. The Help guides built once** (~4.4 MB, §12.2): measure the inferred mechanism first; the covered fix changes
+  nothing a club admin or coach sees (likely: the platform-admin guide pages draw the way the other two do since
+  d6333eba2); proven against the stored package, then the §5 staging ladder.
+- [ ] **B. Measure, on a calibrated local production build, changing nothing:** what the lists are made of by bytes
+  (B1); what shorter package paths would save, re-measured (C4, C5; B2); routes listing packages and chunks they do
+  not use, and the import that causes it (B3); the client lists, including the ~930 that API routes seem to carry
+  (B4); why `public/` ships a second copy (B5); the route count (B6). Output: a table of levers (MB now, MB a month
+  saved, risk, effort, proof) and asks A12 onwards for any lever that needs one.
+- **What it can buy, honestly:** perhaps 30 to 45 MB if everything works, six to seven weeks plus slower growth. It
+  does not remove the cap. Stage 7's trial starts in the first week of January 2027 regardless (A9); this stage lets
+  that trial run without a deadline over it.
 
 ## 7. Owner asks
 
@@ -851,7 +880,7 @@ hosting trial starts in the first week of January (Stage 7), with about 30 MB of
 |---|---|---:|---|---|---|
 | R1 | **Correct the reading** (A6, Stage 5) | 0 real; removes a 34.3 MB over-count | None for customers | One session | Moves the false stop from ~23 Dec to the true late January |
 | R2 | **Trace lists out of the shipped folder** (A7, Stage 6) | **49.5 MB**, and growth 0.86 → 0.51 a day | Low and staging-only: unknown whether Amplify's packaging reads them; a stored-package comparison shows it before anyone opens a page | One session | **None: rejected for good 2026-12-21.** Dev job 508: 0 MB saved (the standalone copy is not the one Amplify packages). Dev job 510 (A11, both copies): Amplify's package lost 184 package files, the server's `public/` and 38 traced files with the lists, so its packaging reads the originals. Removed the same hour both times (Stage 6) |
-| R3 | Next's own documentation shipped in the bundle (`next/dist/docs`, 515 files) | 3.4 MB | Low | A config line, with R2 | 4 days |
+| R3 | Next's own documentation shipped in the bundle (`next/dist/docs`, 515 files) | 3.4 MB | Low | A config line, if a list names it (Stage 8 A1 finds out first) | 4 days |
 | R4 | Other framework files the server should not need (dev tools 0.9, three unused runtime variants 2.2, Babel 2.9, font metrics 4.3) | up to ~10 MB | Medium: a wrong exclusion fails only when that code path runs | A session plus the full ladder | ~12 days. Reserve |
 | C4 | Flat package layout | Nothing if R2 works. If R2 fails, about 20 MB **scaled, not re-measured** (12.4 MB simulated on 29.6 MB of lists; the lists are 49.5 on Amplify) | High: changes every install | Days | ~3 weeks. Reserve for an R2 failure |
 | — | Second copy of `public/` in the server folder | 2.4 MB | Low to medium (server code may read it) | Small | 3 days. Not worth it |
