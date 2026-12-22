@@ -47,8 +47,11 @@ export const AMPLIFY_CAP_BYTES = 230_686_720;
  * script read it in the same build: 4,197,211 bytes on dev jobs 437, 438 and 449, 4,197,209 on 458 and 478, 4,215,411 on
  * 499 and 502 (2026-12-02 to 2026-12-21). It does not grow with the app. If `npm run check:deploy-package` ever disagrees
  * with the first line by more than a few KB, this is the number to re-measure.
+ * 829,313 since 2026-12-21: 4,215,411 less Next's documentation (`next/dist/docs`, 475 files, 3,386,098 bytes on dev job
+ * 513), which amplify.yml now deletes before Amplify packages (owner ask A12; DEPLOY_SIZE_PLAN.md Stage 8). Keep the two
+ * together: restoring the docs without restoring this number makes the reading 3.4 MB short.
  */
-export const AMPLIFY_ADDS_BYTES = 4_215_411;
+export const AMPLIFY_ADDS_BYTES = 829_313;
 const EXCLUDED_TOP = new Set(['trace', 'types', 'dev']);
 
 const mb = (n) => (n / 1e6).toFixed(1);

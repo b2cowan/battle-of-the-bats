@@ -165,6 +165,12 @@ frontend:
         # ~1,200 route bundles (~98MB of .next/server/app) — the board's "Shrink the deployed build".
         # ⚠ NOT `.next/cache`: it holds the build's prerendered fetch data, which the server reads.
         - rm -rf .next/types
+        # Next's own documentation (`next/dist/docs`, 475 markdown files, 3,386,098 bytes on dev job 513). No server code reads
+        # it and NO trace list names it: Amplify adds it to the server folder itself, with the rest of the `next upgrade`
+        # command, so a tracing exclude cannot remove it; only deleting it before Amplify packages can (DEPLOY_SIZE_PLAN.md
+        # Stage 8 A1, owner ask A12 yes 2026-12-21). Agents read these docs from a local install; this touches only the build
+        # machine's copy. scripts/check-deploy-size.mjs's AMPLIFY_ADDS_BYTES fell by the same bytes; keep the two together.
+        - rm -rf node_modules/.pnpm/next@*/node_modules/next/dist/docs
         # ⛔ DO NOT DELETE THE PER-ROUTE TRACE LISTS (`*.nft.json`). TRIED TWICE ON STAGING, BOTH REMOVED THE SAME HOUR
         # (DEPLOY_SIZE_PLAN.md Stage 6, §4 row C8: rejected for good 2026-12-21).
         # 1. Dev job 508 (owner ruling A7) deleted standalone's copy (`.next/standalone/.next/server/app`) alone. Amplify's
@@ -182,7 +188,8 @@ frontend:
         # size of the SERVER FOLDER Amplify is about to package against its 230,686,720-byte cap, so the next squeeze shows
         # weeks ahead in the log instead of as a refused release.
         # What Amplify counts (proven 2026-12-21 against the packages it stores for each job, DEPLOY_SIZE_PLAN.md §12.1): only
-        # the server folder, which is `.next/standalone` as it stands at this point plus a fixed 4.2MB Amplify adds itself. The
+        # the server folder, which is `.next/standalone` as it stands at this point plus a fixed 0.8MB Amplify adds itself (4.2MB
+        # until Next's documentation was deleted above, 2026-12-21). The
         # browser files (`.next/static`, `public`) ship beside it and are NOT counted. The stored server folder of the refused
         # dev job 430 is the figure Amplify printed, to the byte. Until 2026-12-21 the reading added the browser files, which
         # over-counted by about 34MB.
