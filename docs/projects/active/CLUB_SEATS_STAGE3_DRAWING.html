@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 3 drawing</title>
+<meta name="claude:search" content="A tabbed drawing of a sports club admin product: inviting a volunteer by the job they will do, drawn at true size for a laptop and a phone. Tabs show the invite window with its list of jobs, the manage window with access switches, four job-shaped sidebars, a level head's view of coaches' paperwork, emailing every family, an owner stepping down, and a role guide. Each tab carries questions for the product owner with a recommendation and a copy-summary button.">
+<style>
+/* The page around the drawings: the house drawing chrome. The drawings inside .k are the shipped club kit at 1:1. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#EDEFF1,#14171B);--panel:light-dark(#fff,#1C2026);--ink:light-dark(#1C2127,#E8ECF0);--soft:light-dark(#4C5560,#A9B2BC);
+ --line:light-dark(rgba(28,33,39,.12),rgba(232,236,240,.12));--acc:light-dark(#2F5D8A,#8DB6DE);--acc-bg:light-dark(rgba(47,93,138,.10),rgba(141,182,222,.14));
+ --new:light-dark(#2E6B2F,#8FD18F);--new-bg:light-dark(rgba(46,107,47,.12),rgba(143,209,143,.14));
+ --re:light-dark(#8A5A0B,#E3B465);--re-bg:light-dark(rgba(138,90,11,.12),rgba(227,180,101,.14));
+ --same:light-dark(#4C5560,#A9B2BC);--same-bg:light-dark(rgba(76,85,96,.10),rgba(169,178,188,.12));
+ --red:light-dark(#A3261B,#F19A8F);--red-bg:light-dark(rgba(163,38,27,.10),rgba(241,154,143,.14))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1440px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.08;margin:0 0 6px}
+h2{font-size:22px;line-height:1.2;margin:28px 0 8px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:78ch}
+.lede{color:var(--soft);max-width:90ch}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:16px 0 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{font:inherit;font-weight:600;font-size:14px;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);padding:12px 12px 9px;min-height:44px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button:focus-visible,.dbtn:focus-visible,.tag:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.panel[hidden]{display:none!important}
+.dbtn{font:inherit;font-weight:600;font-size:14px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.dbtn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.fig{margin:16px 0 6px}
+.figcap{font-size:13px;color:var(--soft);margin:6px 0 0;max-width:110ch}
+.scroll{overflow-x:auto;padding-bottom:8px}
+.row{display:flex;gap:20px;align-items:flex-start;width:max-content}
+.lbl{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 6px}
+ul.tight{margin:4px 0 10px;padding-left:20px}ul.tight li{margin:3px 0}
+table.doc{border-collapse:collapse;width:100%;font-size:14px}
+table.doc th,table.doc td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.doc th{font-size:13px;color:var(--soft);font-weight:600}
+/* tags: clickable, each opens what it stands for */
+.tag{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:999px;padding:2px 9px;cursor:pointer;white-space:nowrap;vertical-align:middle;line-height:1.5}
+.tag.new{color:var(--new);background:var(--new-bg)}.tag.re{color:var(--re);background:var(--re-bg)}.tag.same{color:var(--same);background:var(--same-bg)}.tag.ask{color:var(--acc);background:var(--acc-bg)}.tag.samp{color:var(--red);background:var(--red-bg)}
+.on{position:relative}
+.pin{position:absolute;z-index:3}
+.hl{outline:3px solid #3B82F6;outline-offset:2px;border-radius:6px}
+/* asks */
+.askc{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:14px 16px;margin:14px 0}
+.askc h4{margin:0 0 6px;font-size:16px}
+.askc .rec{font-size:14px;margin:6px 0}
+.askc .rec b{color:var(--acc)}
+.askc .why{font-size:13.5px;color:var(--soft)}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.choices label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:44px;cursor:pointer;font-size:14px;font-weight:600}
+.choices input{width:18px;height:18px;accent-color:var(--acc)}
+.askc textarea{width:100%;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.ph{border-bottom:2px dotted #3B82F6}
+dialog#why{max-width:min(560px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px 20px}
+dialog#why::backdrop{background:rgba(0,0,0,.35)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;display:none;z-index:20}
+
+/* ── THE KIT, AS SHIPPED (measured on staging 2026-12-18 at 1366 × 768) ─────────────────────────────────────────── */
+.k{--paper:#F8F4ED;--card:#fff;--ink:#241E15;--isoft:#4A4235;--dim:#615A54;--tert:#6B6258;--kl:rgba(70,55,30,.12);--kl2:rgba(70,55,30,.22);
+ --olive:#57651E;--olive-soft:rgba(87,101,30,.10);--lime:#D9F99D;--amber:#8A5A0B;--amber-bg:rgba(227,162,26,.16);
+ color-scheme:light;color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif;background:var(--paper);
+ background-image:linear-gradient(rgba(170,120,100,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(170,120,100,.07) 1px,transparent 1px);background-size:40px 40px;
+ border:1px solid var(--kl2);border-radius:4px;overflow:hidden;flex:none;position:relative}
+.k a{color:inherit;text-decoration:none}
+.k svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.k svg.i16{width:16px;height:16px}.k svg.i18{width:18px;height:18px}.k svg.i22{width:22px;height:22px}
+.desk{display:grid;grid-template-columns:240px 1fr;grid-template-rows:48px 1fr}
+.strip{grid-column:1/-1;display:grid;grid-template-columns:240px 1fr auto;align-items:center;background:#fff;border-bottom:1px solid var(--kl);height:48px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 20px;font-weight:700;font-size:15px;border-right:1px solid var(--kl);height:100%}
+.brand .hq{color:var(--olive)}.brand small{font-size:11px;letter-spacing:.12em;color:var(--dim);font-weight:600;border-left:1px solid var(--kl2);padding-left:10px}
+.stitle{padding:0 32px;font-size:17px;font-weight:600;display:flex;align-items:center;gap:12px}
+.stitle .back{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:var(--isoft);padding-right:12px;border-right:1px solid var(--kl2)}
+.sicons{display:flex;gap:18px;align-items:center;padding:0 20px;color:var(--isoft)}
+.viewsite{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border:1px solid var(--kl2);border-radius:999px;padding:4px 12px;background:#f6f4ef}
+/* the rail */
+.desk .rail{height:auto!important}
+.rail{background:#fff;border-right:1px solid var(--kl);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.clubcell{display:flex;align-items:center;gap:8px;padding:0 14px;height:45px;border-bottom:1px solid var(--kl);font-weight:700;font-size:14px;line-height:16px;flex:none}
+.logo{width:26px;height:26px;border-radius:50%;background:#1E5E6E;flex:none;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700}
+.rlist{flex:1;overflow-y:auto;padding:12px 0 16px;min-height:0;scrollbar-width:thin}
+.rlist.fade{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent)}
+.rlab{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tert);padding:12px 20px 5.6px}
+.ritem{display:flex;align-items:center;gap:8px;padding:8px 20px;font-size:14px;line-height:22.4px;color:#3D3830;white-space:nowrap}
+.ritem.on{background:var(--olive-soft);color:var(--olive);font-weight:600}
+.cnt{margin-left:auto;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--amber-bg);color:var(--amber);border:1px solid rgba(227,162,26,.45);display:grid;place-items:center;line-height:1}
+.rfoot{flex:none;border-top:1px solid var(--kl);padding:6px 0 8px;background:#fff}
+.rfoot .ritem{font-size:12px;padding:7px 20px}
+.fsep{height:1px;background:var(--kl);margin:4px 20px}
+.newrow{box-shadow:inset 3px 0 0 #3B82F6}
+/* page body */
+.body{padding:24px 32px 32px;min-width:0;overflow:hidden}
+.ktabs{display:flex;gap:28px;padding:0 32px;background:#fff;border-bottom:1px solid var(--kl);height:45px;align-items:stretch;grid-column:2}
+.ktabs span{display:flex;align-items:center;font-size:15px;font-weight:500;color:var(--isoft);border-bottom:2px solid transparent}
+.ktabs span.on{color:var(--olive);font-weight:600;border-bottom-color:var(--olive)}
+.tool{display:flex;align-items:center;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+.tool .sp{flex:1}
+.kb{font:inherit;font-size:14px;font-weight:600;border-radius:8px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--kl2);background:#fff;color:var(--ink);white-space:nowrap}
+.kb.lime{background:var(--lime);border-color:var(--lime)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--kl2);border-radius:999px;padding:5px 12px;background:#fff;color:var(--isoft);white-space:nowrap}
+.pill.yr{background:rgba(87,101,30,.08);border-color:rgba(87,101,30,.35)}
+.pill b{color:var(--ink)}
+.srch{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--kl2);border-radius:8px;background:#fff;min-height:38px;padding:0 12px;width:240px;color:var(--dim);font-size:14px}
+.kcard{background:#fff;border:1px solid var(--kl);border-radius:10px}
+.ktab{width:100%;border-collapse:collapse;font-size:14px}
+.ktab th{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--isoft);text-align:left;padding:10px 16px;border-bottom:1px solid var(--kl);white-space:nowrap}
+.ktab td{padding:11px 16px;border-bottom:1px solid var(--kl);vertical-align:top}
+.ktab tr:last-child td{border-bottom:0}
+.ktab .n{text-align:right;white-space:nowrap}
+.ktab .c{text-align:center}
+.ktab .go{width:36px;color:var(--dim);text-align:right}
+.nm{font-weight:700}
+.sub{font-size:13px;color:var(--dim)}
+.vlink{color:var(--olive);font-weight:600;text-decoration:underline;text-decoration-color:rgba(87,101,30,.35);text-underline-offset:3px}
+.band{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--isoft);margin:18px 0 8px}
+.band:first-child{margin-top:0}
+.eyebrow{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--isoft);margin:0 0 10px}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 14px;font-size:14px;margin:0}
+.kv dt{color:var(--dim)}.kv dd{margin:0;font-weight:500}
+.door{display:inline-flex;align-items:center;gap:4px;color:var(--olive);font-weight:600;font-size:14px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:rgba(76,85,96,.10);color:var(--isoft)}
+.empty{padding:20px}
+.empty b{display:block;font-size:16px;margin:6px 0 4px}
+.empty p{font-size:15px;color:var(--isoft);max-width:60ch;margin:0}
+/* phone */
+.phone{width:390px;display:flex;flex-direction:column;border-radius:22px}
+.phead{height:56px;background:#fff;border-bottom:1px solid var(--kl);display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:700;font-size:17px;flex:none}
+.phead .sp{flex:1}
+.pbody{flex:1;padding:16px;overflow:hidden}
+.pbar{flex:none;height:72px;background:#fff;border-top:1px solid var(--kl);display:grid;grid-template-columns:repeat(5,1fr);font-size:11px;font-weight:600;color:var(--isoft)}
+.pbar span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pbar span.on{color:var(--olive)}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:8px 16px 12px;flex:1;overflow:hidden}
+.grab{width:40px;height:4px;border-radius:4px;background:#c9c3b8;margin:4px auto 12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.tile{border:1px solid var(--kl2);background:#FBF8F2;border-radius:10px;padding:10px 10px 12px;font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:8px;color:var(--isoft);position:relative}
+.slab{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tert);margin:14px 0 2px}
+.srow{display:flex;align-items:center;gap:12px;min-height:46px;font-size:16px;font-weight:600;color:#3D3830}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.shr{height:1px;background:var(--kl);margin:8px 0}
+.prow{border-bottom:1px solid var(--kl);padding:12px 0}
+.prow:last-child{border-bottom:0}
+.prow .l1{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+</style>
+<style>
+/* Stage 2 additions: setup rows, record windows, the who-reads table */
+.win,.backdrop{--paper:#F8F4ED;--card:#fff;--ink:#241E15;--isoft:#4A4235;--dim:#615A54;--tert:#6B6258;--kl:rgba(70,55,30,.12);--kl2:rgba(70,55,30,.22);--olive:#57651E;--lime:#D9F99D}
+.win svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.win svg.i16{width:16px;height:16px}.win svg.i18{width:18px;height:18px}
+.win .kb{font:inherit;font-size:14px;font-weight:600;border-radius:8px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--kl2);background:#fff;color:var(--ink);white-space:nowrap}.win .kb.lime{background:var(--lime);border-color:var(--lime)}
+.k.desk.tall{height:auto!important}
+.win .door2,.k .door2{color:#57651E;font-weight:600;text-decoration:underline;text-decoration-color:rgba(87,101,30,.35);text-underline-offset:3px}
+.srows{background:#fff;border:1px solid var(--kl);border-radius:10px;overflow:hidden}
+.srow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px) 24px;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--kl);min-height:64px}
+.srow2:last-child{border-bottom:0}
+.srow2 .t{font-weight:600;font-size:15px;color:var(--ink);line-height:1.35}
+.srow2 .c{font-size:13px;color:var(--dim);line-height:1.4}
+.srow2 .v{font-size:14px;color:var(--ink);line-height:1.4}
+.srow2 .v .c{display:block}
+.srow2 .chev{color:var(--dim)}
+.srow2.danger .t{color:#A3261B}
+.k .grp{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--isoft);margin:20px 0 8px}
+.k .grp:first-child{margin-top:0}
+.k .note{font-size:13px;color:var(--dim);margin:10px 2px 0;max-width:80ch}
+.win{width:640px;background:#fff;border:1px solid var(--kl2);border-radius:12px;box-shadow:0 18px 50px rgba(36,30,21,.18);flex:none;color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif}
+.win.ph390{width:390px;border-radius:18px 18px 0 0}
+.whead{display:flex;align-items:flex-start;gap:10px;padding:22px 24px 14px;border-bottom:1px solid var(--kl)}
+.whead .tt{flex:1}
+.whead .ey{font-family:"Space Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--isoft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.whead h5{margin:4px 0 0;font-size:18px;font-weight:700;line-height:1.3}
+.whead .ib{width:36px;height:36px;display:grid;place-items:center;color:var(--isoft);border-radius:8px}
+.wbody{padding:18px 24px 22px;position:relative}
+.wfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--kl)}
+.wkv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px;font-size:14px;margin:0}
+.wkv dt{color:var(--dim)}.wkv dd{margin:0;color:var(--ink)}
+.wkv dd .c{display:block;font-size:13px;color:var(--dim)}
+.whint{font-size:13px;color:var(--dim);margin:12px 0 0}
+.fld{margin:0 0 14px}
+.fld label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:0 0 6px}
+.inp{border:1px solid var(--kl2);border-radius:8px;background:#F8F4ED;min-height:40px;padding:8px 12px;font-size:15px;color:var(--ink)}
+.inp.ta{min-height:84px}
+.sw{width:40px;height:22px;border-radius:999px;background:#d8d2c7;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:var(--olive)}.sw.on::after{left:21px}
+.swrow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--kl)}
+.swrow:first-child{border-top:0}
+.swrow b{font-size:14px;display:block}.swrow span.c{font-size:13px;color:var(--dim)}
+.wbody:has(.savepill){padding-bottom:46px}
+.savepill{position:absolute;right:20px;bottom:14px;font-size:12px;font-weight:600;color:var(--olive);background:rgba(87,101,30,.10);border-radius:999px;padding:2px 10px}
+.kchip{font-family:"Space Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--kl2);border-radius:999px;padding:1px 8px;color:var(--isoft)}
+.kchip.test{color:#2F5D8A;border-color:rgba(47,93,138,.35)}
+.callout{border:1px solid var(--kl);border-left:4px solid var(--olive);border-radius:8px;padding:10px 14px;font-size:14px;background:#fff;margin:14px 0 0}
+.months{display:flex;gap:4px;margin:12px 0 0}
+.months span{flex:1;text-align:center;font-size:12px;font-weight:600;border:1px solid var(--kl);border-radius:4px;padding:4px 0;background:#F3EFE6;color:var(--isoft)}
+.months span.on{border:2px solid var(--olive);background:#fff;color:var(--ink)}
+.disc{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--kl)}
+.backdrop{background:rgba(36,30,21,.10);padding:28px;border-radius:6px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;max-width:1400px}
+.radio{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.radio i{width:16px;height:16px;border-radius:50%;border:2px solid var(--kl2);flex:none;margin-top:3px}
+.radio i.on{border:5px solid var(--olive)}
+.radio b{font-size:14px;font-weight:600;display:block}
+.k .door2{color:var(--olive);font-weight:600;text-decoration:underline;text-decoration-color:rgba(87,101,30,.35);text-underline-offset:3px}
+.ruler{position:absolute;top:0;height:45px;border-left:2px dashed #3B82F6;pointer-events:none}
+.ruler b{position:absolute;top:47px;right:4px;font:700 11px/1.2 Inter,sans-serif;color:#3B82F6;white-space:nowrap;background:#fff;padding:1px 4px;border-radius:3px}
+.quote{border-left:3px solid var(--line);padding:4px 0 4px 12px;color:var(--soft);font-size:14px;margin:6px 0 10px}
+table.doc td.chg{color:var(--new);font-weight:600}
+@media (max-width:760px){table.doc{display:block;overflow-x:auto}}
+</style>
+<style>
+/* Stage 3 additions: the invite list, the reach box, the program table, folds, the role guide, code boxes */
+.win{width:600px}
+.win.wide{width:680px}
+.lbox{border:1px solid var(--kl2);border-radius:8px;background:#fff;box-shadow:0 10px 30px rgba(36,30,21,.16);margin:4px 0 0;overflow:hidden}
+.lbg{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tert);padding:10px 14px 3px}
+.lbo{padding:6px 14px 7px;line-height:1.35}
+.lbo b{font-size:14px;display:block;font-weight:600}
+.lbo span{font-size:12.5px;color:var(--dim)}
+.lbo.new{box-shadow:inset 3px 0 0 #3B82F6}
+.lbo.hov{background:rgba(87,101,30,.08)}
+.dd{display:flex;justify-content:space-between;align-items:center}
+.reach{border:1px solid var(--kl);border-radius:8px;background:#FBF8F2;padding:12px 14px;font-size:14px;margin:2px 0 0}
+.reach dt{font-weight:700;font-size:13px;color:var(--ink)}
+.reach dd{margin:2px 0 10px;color:var(--isoft);line-height:1.45}
+.reach dd:last-child{margin-bottom:0}
+table.pt{width:100%;border-collapse:collapse;font-size:14px}
+table.pt th{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--isoft);text-align:left;padding:6px 0;border-bottom:1px solid var(--kl)}
+table.pt td{padding:8px 0;border-bottom:1px solid var(--kl);vertical-align:top}
+table.pt td:last-child{text-align:right;white-space:nowrap;width:150px}
+table.pt .c{display:block;font-size:12.5px;color:var(--dim);line-height:1.4;margin-top:1px}
+table.pt tr.newp td:first-child{box-shadow:inset 3px 0 0 #3B82F6;padding-left:10px}
+.sel{border:1px solid var(--kl2);border-radius:8px;padding:3px 10px;font-size:13px;background:#fff;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+.sel.off{color:var(--dim)}
+.chgd{font-size:11px;font-weight:700;color:#8A5A0B;background:rgba(227,162,26,.16);border-radius:999px;padding:1px 8px;margin-right:6px}
+.barred{font-size:12.5px;color:var(--dim);white-space:normal;text-align:right;display:block;max-width:180px;margin-left:auto}
+.fold{padding:6px 0 4px 14px;border-left:2px solid var(--kl);margin:6px 0 2px 2px;font-size:13.5px}
+.fold .swrow{padding:7px 0}
+.fold .swrow b{font-size:13.5px}
+.cb{display:flex;gap:8px;align-items:center;margin:5px 0;font-size:13.5px}
+.cb i{width:16px;height:16px;border:2px solid var(--kl2);border-radius:4px;flex:none}
+.cb i.on{background:var(--olive);border-color:var(--olive)}
+.door3{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--kl);font-size:14px;font-weight:600;color:#57651E}
+.door3 .red{color:#A3261B}
+.codebox{display:flex;gap:8px;margin:10px 0}
+.codebox span{width:44px;height:52px;border:1px solid var(--kl2);border-radius:8px;display:grid;place-items:center;font-size:22px;font-weight:700;background:#F8F4ED}
+.mx{border-collapse:collapse;font-size:13px;background:#fff}
+.mx th,.mx td{border-bottom:1px solid var(--kl);padding:8px 10px;text-align:center;vertical-align:top}
+.mx th{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--isoft);white-space:normal;width:96px}
+.mx td:first-child,.mx th:first-child{text-align:left;font-weight:600;width:170px;white-space:nowrap}
+.mx th.nw{box-shadow:inset 0 3px 0 #3B82F6}
+.mx .no{color:#B5ADA2}
+.mx td.w{font-size:12px;color:var(--isoft)}
+.railbox{width:240px;height:620px;display:flex}
+.railbox .rail{flex:1}
+.seatlab{font-size:13px;font-weight:700;margin:0 0 6px}
+.stat{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px}
+.stat.miss{background:rgba(163,38,27,.10);color:#A3261B}.stat.exp{background:rgba(163,38,27,.10);color:#A3261B}.stat.due{background:rgba(227,162,26,.16);color:#8A5A0B}.stat.ok{background:rgba(87,101,30,.10);color:#57651E}
+.opt3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.optc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.optc h4{margin:0 0 6px;font-size:15px}
+.optc.rec{border:2px solid var(--acc)}
+.dimnote{font-size:12.5px;color:var(--dim)}
+.win .kb.pri,.k .kb.pri{background:#57651E;border-color:#57651E;color:#fff}
+.win .kb.danger,.k .kb.danger{background:#A3261B;border-color:#A3261B;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div>
+   <h1>Club seats, Stage 3: invite someone by what they will do</h1>
+   <p class="lede">A drawing, not a build. Drawn at true size from the shipped club screens, computer and phone. Each tag opens what it stands for; each ask sits beside the drawing it concerns, and all of them are on <b>Your answers</b> with a Copy summary button. Words with a blue underline are the brand voice’s proposals, for you to rule. The club, its levels and its people are sample content.</p>
+  </div>
+  <div style="display:flex;gap:8px"><button class="dbtn" type="button" id="themeBtn">Dark / light</button></div>
+ </div>
+ <nav class="tabs" id="tabs" role="tablist" aria-label="Drawing tabs">
+  <button role="tab" data-p="sum" aria-selected="true">Summary</button>
+  <button role="tab" data-p="inv" aria-selected="false">Invite</button>
+  <button role="tab" data-p="mng" aria-selected="false">Manage</button>
+  <button role="tab" data-p="side" aria-selected="false">Four new sidebars</button>
+  <button role="tab" data-p="ppl" aria-selected="false">People for a level head</button>
+  <button role="tab" data-p="send" aria-selected="false">Email every family</button>
+  <button role="tab" data-p="own" aria-selected="false">Stepping down</button>
+  <button role="tab" data-p="guide" aria-selected="false">Role guide</button>
+  <button role="tab" data-p="ans" aria-selected="false">Your answers</button>
+ </nav>
+
+<!-- ═════════════ SUMMARY ═════════════ -->
+<section class="panel" id="p-sum">
+ <h2>What each person sees and does differently</h2>
+ <div class="grid2">
+  <div class="card"><h3 style="margin-top:0">A president inviting someone</h3><p>Picks what the person will do from ten choices in five groups, picks a level when the choice needs one, can give them a title for the board, and reads two lines before Send: what they will open and what they won’t. Today the president picks from six role names and sets the title, the level and the switches afterwards in Manage.</p></div>
+  <div class="card"><h3 style="margin-top:0">A head of rep teams, a fields volunteer, a website volunteer</h3><p>Each gets a sidebar of five to eight places, not the whole club. Today the only way to give one of these jobs is Admin, which opens every program.</p></div>
+  <div class="card"><h3 style="margin-top:0">A head of a level</h3><p>Checks their own coaches’ paperwork in People: the coaches of their level’s teams and their document dates, and no one else’s. Today People is closed to anyone limited to some levels.</p></div>
+  <div class="card"><h3 style="margin-top:0">The website volunteer</h3><p>Emails every family from Communications, with the same unsubscribe and the same three-a-day limit as everyone. They see how many families it reached, never who. They never open the Families book.</p></div>
+  <div class="card"><h3 style="margin-top:0">Whoever manages members</h3><p>An Admin, or anyone given “Invite and manage members”, sets roles and access for anyone below the owner, as the product already lets them since your ruling of December 19. The Manage window gains two switches: Fields and permits, and Website and announcements.</p></div>
+  <div class="card"><h3 style="margin-top:0">A president handing over</h3><p>Makes an Admin a co-owner (as today), then opens their own row and steps down: to Admin, or out of the club. They confirm with a code, the other owners are told, and the window says who the plan is billed to. The last owner can’t step down, and the window says how to make a co-owner first.</p></div>
+ </div>
+ <p>A club that invites no one new sees no change except the invite window’s list. Nobody’s access changes when this ships: every member keeps exactly what they have. No plan gate or price changes, and every new choice counts against the plan’s staff seats exactly as Staff does today.</p>
+
+ <h2>What the walk and the code census found (2026-12-21)</h2>
+ <table class="doc">
+  <tr><th style="width:36%">Found</th><th>What it means for this stage</th></tr>
+  <tr><td><b>Staff can never open Communications</b>, even with the switch on. A member who runs rep teams emails families only if they are limited to some levels.</td><td>A <b>Head of a level</b> already works on today’s switches. A <b>Head of rep teams</b> over every level could not email a rep family on any switch today. Ask 11.</td></tr>
+  <tr><td><b>A person’s documents belong to the person, not to the role.</b> A coach in two levels is one person with two roles; a coach who is also the treasurer is one person.</td><td>A level head who can see a coach sees every document of that coach, including ones another role needs. Drawn that way, and put to you in ask 2.</td></tr>
+  <tr><td><b>Nothing ties People to a level today</b>, but each coach’s role on a rep team is recorded with its team, and each team with its level.</td><td>“Their own level’s coaches” = anyone helping now on a team in their level. Board members, staff and house-league coaches are tied to no rep team and never appear for a level head.</td></tr>
+  <tr><td><b>Document types are editable by anyone who opens People</b>, with no owner or Admin check behind it.</td><td>Harmless today (only owners, Admins and the house-league seats open People). Before a level head opens People, the build closes it: document rules stay with the owner and Admins.</td></tr>
+  <tr><td><b>The fields switch would merge three rules:</b> permits are changed by the owner and Admins; venues also by the league admin and tournament organizers; Close a place also by the league admin.</td><td>Drawn as adding the holder to all three and taking nothing from anyone. Ask 13.</td></tr>
+  <tr><td><b>The Calendar shows only to someone who opens a program</b> (rep teams, house league, tournaments or events).</td><td>The fields volunteer drawn in December with a Calendar would get none. Ask 9: the fields switch opens the Calendar.</td></tr>
+  <tr><td><b>The two-step code check asks nothing of anyone who has two-step off.</b> Every fixture login has it off.</td><td>Making an Admin, making a co-owner and stepping down are all “confirmed with a code” that most owners never type. Ask 5 widens to all three.</td></tr>
+  <tr><td><b>The club’s plan bills the first paying owner’s card and email</b>, held at Stripe. Demoting or removing that owner changes nothing; closing their account moves the email to another owner but leaves the card.</td><td>A president who steps down keeps paying until someone changes the card. Ask 7.</td></tr>
+  <tr><td><b>Only owners and Admins see who has two-step on</b>, in the list and in Manage. A member manager below Admin gets no Two-step column at all.</td><td>The privacy policy’s sentence already holds. Drawn as it is; the build keeps it.</td></tr>
+  <tr><td><b>Not drawn, and why:</b> each invitee’s first screen (the Overview), the invite at the plan’s seat limit, and a club with no levels.</td><td>The Overview and the seat limit behave as today for the role underneath. A club with no levels sees Head of a level greyed in the list with “Add a level in Rep teams first”. The build’s walk checks all three.</td></tr>
+  <tr><td><b>Fixtures:</b> UAT Rep Club has one owner, no second owner, one level-limited member (a league admin limited to Senior, look only) and no member manager below Admin. Kestrel Bay has no levels.</td><td>The walk for this stage needs a second owner, a level head and a member manager below Admin added to UAT Rep Club.</td></tr>
+ </table>
+
+ <h2>The asks</h2>
+ <p>Thirteen, each with a recommendation (four of them found by the walk and the census). Ask 1 comes first because it puts two of your rulings, December 18 and December 19, side by side.</p>
+ <div id="askIndex" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+ <h3>The checks</h3>
+ <div id="checks"></div>
+</section>
+
+<!-- ═════════════ INVITE ═════════════ -->
+<section class="panel" id="p-inv" hidden>
+ <h2>The invite window: <span class="ph">What will they do for the club?</span></h2>
+ <p class="lede">The window keeps today’s place (Organization › The board › Invite) and today’s two buttons. The Role list becomes ten choices in five groups; a level and a title can be set before sending; two lines say what the person opens and what they don’t.</p>
+ <div class="fig"><p class="lbl">Computer: the list open <button class="tag re" type="button" data-why="Changed (A1, ruled): the list is grouped by what the person will do. Four choices are new (blue bar): Head of rep teams, Head of a level, Fields and permits, Website and announcements. Each is a starting set of today’s switches on an existing role, not a new kind of member: after sending, Manage shows every switch, and any can be changed.">CHANGED</button> <button class="tag new" type="button" data-why="New (brand voice): “Role” leaves the invite. The question is the field. “Role” stays in Manage and on The board, where it names what someone already is.">NEW question</button> <button class="tag ask" type="button" data-go="ask-10" data-why="Ask 10">Ask 10</button></p>
+  <div class="scroll"><div class="backdrop" id="f-inv-list"></div></div></div>
+ <div class="fig"><p class="lbl">Computer: Head of a level chosen, and Website and announcements chosen <button class="tag new" type="button" data-why="New: the level field, asked only for Head of a level. It is today’s level limit (Manage › Rep teams › Only these levels), set before sending. The opens line names the level, as /legal requires.">NEW level field</button> <button class="tag new" type="button" data-why="New at invite: today’s member title, offered before sending. Not required. Today it is set only afterwards in Manage.">NEW title</button> <button class="tag new" type="button" data-why="New: the two lines, true at the moment of sending (/legal MUST). They change with the choice and the level. Where a choice opens documents or family answers, the line says so.">NEW opens lines</button> <button class="tag ask" type="button" data-go="ask-2" data-why="Ask 2">Ask 2</button> <button class="tag ask" type="button" data-go="ask-4" data-why="Ask 4">Ask 4</button></p>
+  <div class="scroll"><div class="backdrop" id="f-inv-two"></div></div></div>
+ <div class="grid2">
+  <div class="fig"><p class="lbl">Phone: Head of a level chosen</p><div class="scroll" id="f-inv-phone"></div></div>
+  <div class="fig"><p class="lbl">A house league choice before the club’s first season <button class="tag re" type="button" data-why="Changed: today League admin and League registrar are offered only once the club has a season (or is on the League plan). Drawn: offered whenever the plan carries house league. The opens line says House league is empty until the first season is made, so it is true when sent.">CHANGED</button></p><div class="scroll"><div class="backdrop" id="f-inv-hl"></div></div></div>
+ </div>
+ <p class="figcap">The invite email keeps today’s words with the choice’s name and its opens line, and stays free of any plan, price or sign-up link (CASL). Invited people who already have an account accept on their Home page, as today.</p>
+ <div id="ask-slot-10"></div>
+ <div id="ask-slot-12"></div>
+</section>
+
+<!-- ═════════════ MANAGE ═════════════ -->
+<section class="panel" id="p-mng" hidden>
+ <h2>The Manage window: every switch it has, and two new ones</h2>
+ <p class="lede">The same window as today, opened from a row of The board. A choice made at invite shows here as today’s role with some switches changed. Two rows are new: Fields and permits (its own row) and Website and announcements (under Public site).</p>
+ <div class="fig"><p class="lbl">The president, managing a head of a level and the website volunteer <button class="tag new" type="button" data-why="New switch: Fields and permits. Change permits and venues, close a place, hand out field time in Schedules, and open the Calendar. Today all of it is owner and Admin by role (Close a place and venues also the league admin). Ask 13.">NEW Fields and permits</button> <button class="tag new" type="button" data-why="New switch: Website and announcements, under Public site. Edit the public site, and email every family. Today a member given Public site can open the editor but not change it, and only the owner and Admins email every family.">NEW Website and announcements</button> <button class="tag re" type="button" data-why="Changed (ask 2): People for a member limited to some levels. Today barred with “Can’t be given to a member limited to some teams: it lists everyone in the club.” Drawn: their level’s coaches only. Open saved files stays a separate switch, off by default.">CHANGED People</button> <button class="tag ask" type="button" data-go="ask-3" data-why="Ask 3">Ask 3</button></p>
+  <div class="scroll"><div class="backdrop" id="f-mng-pres"></div></div></div>
+ <div class="fig"><p class="lbl">An Admin managing members (or anyone given “Invite and manage members”) <button class="tag same" type="button" data-why="As today since your ruling of December 19 (ledger §697): whoever manages members gives any access in Manage, even access they don’t hold themselves, below the owner. Never on their own row or an owner’s. Plan & billing and the club’s settings are never handed out. Suspend stays the owner’s.">AS TODAY (12-19)</button> <button class="tag ask" type="button" data-go="ask-1" data-why="Ask 1">Ask 1</button></p>
+  <div class="scroll"><div class="backdrop" id="f-mng-admin"></div></div>
+  <p class="figcap">Left: Jordan Lee, an Admin, manages the website volunteer. Every row is offered, Families included, though Jordan doesn’t open Families. Making someone an Admin asks for Jordan’s code. There is no Suspend door. Right: what Jordan reads on an owner’s row and on their own row.</p></div>
+ <div id="ask-slot-1"></div>
+ <div id="ask-slot-13"></div>
+ <div id="ask-slot-8"></div>
+</section>
+
+<!-- ═════════════ SIDEBARS ═════════════ -->
+<section class="panel" id="p-side" hidden>
+ <h2>The four new choices’ sidebars</h2>
+ <p class="lede">Each sidebar is what the starting switches open; nothing is drawn that the switches don’t give. Group headings and order as shipped in Stage 1. Plan & billing and Tournaments stay out of the foot: the new choices start with Tournaments off. The phone follows today’s one bar: Overview, Calendar, Rep teams, Accounting, More, each slot shown only to someone who opens it; More lists the rest.</p>
+ <div class="fig"><p class="lbl">Computer, 1366 × 768: the sidebar alone, top to bottom <button class="tag ask" type="button" data-go="ask-9" data-why="Ask 9">Ask 9</button></p><div class="scroll"><div class="row" id="f-rails"></div></div></div>
+ <div class="fig"><p class="lbl">Phone: the bar and the More sheet for each <button class="tag same" type="button" data-why="As shipped: the More sheet follows the sidebar’s groups, and the bar is filled by the programs’ own order; a place added to the sidebar never takes a bar slot (NAV_STANDARD N8, N10). Where a choice opens no program, the bar holds Overview, its first places and More.">AS SHIPPED</button></p><div class="scroll"><div class="row" id="f-sheets"></div></div></div>
+ <div id="ask-slot-9"></div>
+ <div id="ask-slot-11"></div>
+</section>
+
+<!-- ═════════════ PEOPLE ═════════════ -->
+<section class="panel" id="p-ppl" hidden>
+ <h2>People, for a head of a level: their own coaches, and no one else</h2>
+ <p class="lede">Sam Okafor runs Select. People opens on its Documents tab, listing the coaches of Select’s four teams and what each is missing. The People tab lists the same coaches. Document types, Duplicates and Setup are not theirs.</p>
+ <div class="fig"><p class="lbl">Computer, 1366 × 768: People › Documents, as Sam <button class="tag re" type="button" data-why="Changed (ask 2): today a member limited to some levels has no People row and People refuses them. Drawn: the list, the Documents tab, the export, the reminders and the warning on a team’s coach page all read Select’s coaches only, decided on the server for every door (/legal MUST).">CHANGED</button> <button class="tag ask" type="button" data-go="ask-2" data-why="Ask 2">Ask 2</button></p><div class="scroll" id="f-ppl-desk"></div></div>
+ <div class="fig"><p class="lbl">A coach in two levels: her page, one level down, as Sam <button class="tag new" type="button" data-why="Drawn from the code: a person is one record with all their roles, and their documents belong to them. Dana coaches in Select and in Junior, so both level heads see Dana and every one of Dana’s documents. Her Junior role shows as a name only. The File column says Saved with no link: Open saved files is off.">NEW</button></p><div class="scroll" id="f-ppl-person"></div></div>
+ <h3>The three ways to rule it</h3>
+ <div class="opt3" id="f-ppl-opts"></div>
+ <div id="ask-slot-2"></div>
+</section>
+
+<!-- ═════════════ SEND ═════════════ -->
+<section class="panel" id="p-send" hidden>
+ <h2>Email every family, as the website volunteer</h2>
+ <p class="lede">The same family email the owner and Admins send today, through the same path: the family’s unsubscribe, the opt-out list and the club’s three emails in any 24 hours, shared by everyone who sends. What changes is who may press Send, and what they read afterwards.</p>
+ <div class="fig"><p class="lbl">Computer: the window, written <button class="tag same" type="button" data-why="As today, and it meets /legal’s SHOULD: the window already asks where replies go (to the club, or to me) and offers a copy to the club’s inbox. A volunteer who picks “Replies come to me” sees their own address named before Send.">AS TODAY replies</button> <button class="tag re" type="button" data-why="Changed (/legal MUST): the “who can read this” line names this reader, and says they see counts, not names.">CHANGED who-reads line</button></p><div class="scroll"><div class="backdrop" id="f-send-win"></div></div></div>
+ <div class="fig"><p class="lbl">After it is sent: the sent record as Riley, and as an Admin <button class="tag new" type="button" data-why="New (/legal MUST): a sender who doesn’t open the Families book sees how many it reached and how many it missed, never a family’s name, as the registrar rule does today for club-wide emails.">NEW counts only</button></p><div class="scroll"><div class="backdrop" id="f-send-rec"></div></div>
+  <p class="figcap">If the club also gives Riley the Families book, Riley sees names as an Admin does. “Families from a list” stays refused to Riley without the book. Riley never reads an email sent to the board. Re-sending to the families it missed works from the record without naming them.</p></div>
+ <div id="ask-slot-4"></div>
+</section>
+
+<!-- ═════════════ OWNERS ═════════════ -->
+<section class="panel" id="p-own" hidden>
+ <h2>Handing the club on: <span class="ph">Step down as owner</span></h2>
+ <p class="lede">Morgan Ashby is the president. Jordan Lee was an Admin and is now a co-owner, made through today’s “Make co-owner…” door. Morgan opens their own row of The board.</p>
+ <div class="fig"><p class="lbl">Step 1: Morgan’s own row, with another owner in the club <button class="tag re" type="button" data-why="Changed (H1, ruled): today an owner’s own row reads “Ownership can’t be changed here. Contact support if the organization’s owner needs to change.” Drawn: a door, Step down as owner…, among the doors at the foot of your own row. With no other owner it still shows, and opens the refusal below.">CHANGED</button></p><div class="scroll"><div class="backdrop" id="f-own-row"></div></div></div>
+ <div class="fig"><p class="lbl">Before step 1: making Jordan a co-owner, as today <button class="tag same" type="button" data-why="As today: the co-owner window built for Close my account. Only an owner sees the door, only an active Admin can be picked, and it asks for the owner’s code (ask 5: an emailed code when the owner has no two-step).">AS TODAY</button></p><div class="scroll"><div class="backdrop" id="f-own-co"></div></div></div>
+ <div class="fig"><p class="lbl">Step 2: the window, then the code <button class="tag ask" type="button" data-go="ask-7" data-why="Ask 7">Ask 7</button> <button class="tag ask" type="button" data-go="ask-6" data-why="Ask 6">Ask 6</button> <button class="tag ask" type="button" data-go="ask-5" data-why="Ask 5">Ask 5</button></p><div class="scroll"><div class="backdrop" id="f-own-win"></div></div>
+  <p class="figcap">Become an Admin keeps Morgan on the board with an Admin’s access, as a co-owner made Jordan an owner. Leave the club removes Morgan from the club. Either way the server checks again that another active owner exists at the moment of the change, so no door leaves a club with no owner.</p></div>
+ <div class="fig"><p class="lbl">After stepping down, and on a phone</p><div class="scroll"><div class="backdrop" id="f-own-after"></div></div></div>
+ <div class="fig"><p class="lbl">The last owner: refused, with the way out <button class="tag new" type="button" data-why="New: the door is not hidden from a sole owner. It opens this window, which says why and offers the co-owner step. Fails closed: the server refuses the change too.">NEW</button></p><div class="scroll"><div class="backdrop" id="f-own-last"></div></div></div>
+ <div id="ask-slot-5"></div>
+ <div id="ask-slot-6"></div>
+ <div id="ask-slot-7"></div>
+</section>
+
+<!-- ═════════════ ROLE GUIDE ═════════════ -->
+<section class="panel" id="p-guide" hidden>
+ <h2>The role guide: every place the sidebar holds, by choice</h2>
+ <p class="lede">Today’s guide sits under The board with one column per role and nine rows. Drawn: one column per choice in the invite list, and one row per sidebar place in the sidebar’s order. The phone keeps today’s shape: pick a choice, read Opens, If you turn it on, and Doesn’t open.</p>
+ <div class="fig"><p class="lbl">Computer <button class="tag re" type="button" data-why="Changed: columns follow the invite list (the four new ones marked blue); rows follow the sidebar (Overview through Organization). Today’s guide has no Calendar, Schedules, Permits & venues or Communications rows.">CHANGED</button> <button class="tag ask" type="button" data-go="ask-3" data-why="Ask 3">Ask 3</button></p><div class="scroll" id="f-guide"></div>
+  <p class="figcap">The owner opens everything. Only the owner opens Plan & billing, the club’s settings and the Audit log, as the guide’s first line says today.</p></div>
+ <div id="ask-slot-3"></div>
+</section>
+
+<!-- ═════════════ ANSWERS ═════════════ -->
+<section class="panel" id="p-ans" hidden>
+ <h2>Your answers</h2>
+ <p class="lede">Pick one per ask, add a note if you want, then Copy summary and paste it back. Agreeing the drawing is not a go to build: the build prompt is written after you rule.</p>
+ <div id="askAll"></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0"><button class="dbtn pri" type="button" id="copyBtn">Copy summary</button></div>
+ <textarea id="sumOut" aria-label="Summary" style="width:100%;min-height:160px;font:13px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel);color:var(--ink)" readonly></textarea>
+</section>
+</div>
+<dialog id="why"><p id="why-text" style="white-space:pre-line"></p><form method="dialog" style="text-align:right"><button class="dbtn">Close</button></form></dialog>
+<div id="toast">Copied</div>
+<script>
+{
+const IC={"layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v4\"/><path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"/><path d=\"M3 10h5\"/><path d=\"M8 2v4\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","chart-gantt":"<path d=\"M10 6h8\"/><path d=\"M12 16h6\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M8 11h7\"/>","file-check":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m9 15 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","calendar-days":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","party-popper":"<path d=\"M5.8 11.3 2 22l10.7-3.79\"/><path d=\"M4 3h.01\"/><path d=\"M22 8h.01\"/><path d=\"M15 2h.01\"/><path d=\"M22 20h.01\"/><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\"/><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\"/><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\"/><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\"/>","dollar-sign":"<line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"22\"/><path d=\"M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>","contact":"<path d=\"M16 2v2\"/><path d=\"M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2\"/><path d=\"M8 2v2\"/><circle cx=\"12\" cy=\"11\" r=\"3\"/><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/>","user-check":"<path d=\"m16 11 2 2 4-4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>","building-2":"<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/>","trophy":"<path d=\"M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978\"/><path d=\"M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978\"/><path d=\"M18 9h1.5a1 1 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6 9H4.5a1 1 0 0 1 0-5H6\"/>","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","cloud-rain":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"M16 14v6\"/><path d=\"M8 14v6\"/><path d=\"M12 16v6\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","circle-question-mark":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","diamond":"<path d=\"M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z\"/>","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","calendar-x":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"m14 14-4 4\"/><path d=\"m10 14 4 4\"/>"};
+IC["file-clock"]="<path d=\"M16 22h2a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v2.85\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 14v2.2l1.6 1\"/><circle cx=\"8\" cy=\"16\" r=\"6\"/>";
+IC["check"]="<path d=\"M20 6 9 17l-5-5\"/>";
+IC["lock"]="<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>";
+IC["settings"]="<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>";
+const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+IC["user-plus"]="<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>";
+IC["log-out"]="<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>";
+IC["send"]="<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>";
+IC["chevron-up"]="<path d=\"m18 15-6-6-6 6\"/>";
+const $=id=>document.getElementById(id);
+const kv=rows=>`<dl class="wkv">${rows.map(([a,b,c])=>`<dt>${a}</dt><dd>${b}${c?`<span class="c">${c}</span>`:''}</dd>`).join('')}</dl>`;
+const ph=s=>`<span class="ph">${esc(s)}</span>`;
+
+/* ── tags open what they stand for ── */
+const why=$('why');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-why]');if(!t)return;
+ if(t.dataset.go){const a=document.getElementById(t.dataset.go);if(a){show(a.closest('.panel').id.slice(2));a.scrollIntoView({behavior:'smooth',block:'start'});return;}}
+ $('why-text').textContent=t.dataset.why;why.showModal();});
+
+/* ── tabs ── */
+const tabs=[...document.querySelectorAll('#tabs button')];
+function show(p){tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.p===p)));document.querySelectorAll('.panel').forEach(s=>{s.hidden=s.id!=='p-'+p;});}
+tabs.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.p);window.scrollTo({top:0});}));
+$('themeBtn').addEventListener('click',()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';});
+
+/* ── the brand voice’s words (placeholders, ask 10) ── */
+const W={q:'What will they do for the club?',title:'Title on the board',titleHint:'Shown under their name on the board. It doesn’t change what they can open.',opens:'Opens',not:'Doesn’t open',level:'Which level?',step:'Step down as owner'};
+const CLUB='Kestrel Bay Softball Association';
+
+/* ── the invite list: five groups, ten choices (A1, ruled) ── */
+const SEATS=[
+ ['Runs the club',[
+  {k:'admin',n:'Admin',h:'every program'},
+  {k:'treas',n:'Treasurer',h:'the money'},
+  {k:'staff',n:'Staff',h:'game-day help'}]],
+ ['Rep teams',[
+  {k:'rephead',n:'Head of rep teams',h:'every rep team',nw:1},
+  {k:'lvl',n:'Head of a level',h:'one level, such as Select',nw:1}]],
+ ['House league',[
+  {k:'la',n:'League admin',h:'runs the house league'},
+  {k:'reg',n:'League registrar',h:'league sign-ups'}]],
+ ['Fields and website',[
+  {k:'fields',n:'Fields and permits',h:'permits, venues and field time',nw:1},
+  {k:'web',n:'Website and announcements',h:'the site, news and every family',nw:1}]],
+ ['Volunteers',[
+  {k:'vol',n:'Volunteer',h:'scores or the gate'}]]];
+
+/* what each choice opens, line by line (ask 3); used by the invite lines and the table */
+const REACH={
+ admin:['Every program on the plan, People and its saved files, the board, and inviting and managing members.','The Families book, Plan & billing, and the club’s settings.'],
+ treas:['Accounting, Sponsorships, email to the board, and the board.','Rep teams, House league, the Families book and People.'],
+ staff:['Game day in tournaments: schedules, scores and check-in.','The club’s programs, Communications, People and the Families book.'],
+ rephead:['Rep teams, every level. Schedules and Permits & venues. People: rep coaches and their document dates, not the saved files. Communications to rep families and coaches.','The saved files, the Families book, Accounting, House league and Public site.'],
+ lvl:['Rep teams for Select only. Communications to Select families and coaches. People: Select’s coaches and their document dates, not the saved files.','The other levels, the saved files, the Families book, Accounting and Schedules.'],
+ la:['House league, which stays empty until you make the club’s first season. Events. People, not the saved files. Communications to the season’s families and coaches. The board.','Rep teams, Accounting, the Families book and the saved files.'],
+ reg:['House league sign-ups, which stay empty until you make the club’s first season. Events. People, not the saved files. Communications to the season’s families.','Rep teams, Accounting, the Families book and the saved files.'],
+ fields:['Permits & venues: change permits and venues, and close a place. Schedules: hand out field time. The Calendar.','Teams and players, People, Communications, the Families book and Accounting.'],
+ web:['Public site: its pages, look and notice. News and photos, including every family’s answer about photos of their children. Communications to every family. Sponsorships.','The Families book, family names in what was sent, Accounting, and the site’s web address and on/off switch.'],
+ vol:['Game day from their phone: scores, the gate, or both.','Everything else.']};
+
+/* ── shared pieces ── */
+function win({ey,title,sub,body,foot,cls='',edit}){
+ return `<div class="win ${cls}"><div class="whead"><div class="tt"><div class="ey">${ey}</div><h5>${title}</h5>${sub?`<div class="sub" style="margin-top:2px">${sub}</div>`:''}</div>${edit?`<span class="ib">${ic('pencil','i i18')}</span>`:''}<span class="ib">${ic('x','i i18')}</span></div><div class="wbody">${body}</div>${foot?`<div class="wfoot">${foot}</div>`:''}</div>`;}
+const fld=(l,v,o={})=>`<div class="fld"><label>${l}</label><div class="inp${o.dd?' dd':''}"${o.muted?' style="color:#8a8378"':''}>${v}${o.dd?ic('chevron-down','i i16'):''}</div>${o.hint?`<p class="whint" style="margin-top:4px">${o.hint}</p>`:''}</div>`;
+const reach=k=>`<dl class="reach"><dt>${W.opens}</dt><dd>${esc(REACH[k][0])}</dd><dt>${W.not}</dt><dd>${esc(REACH[k][1])}</dd></dl>`;
+const btns=(go,dis)=>`<span class="kb">Cancel</span><span class="kb lime"${dis?' style="opacity:.45"':''}>${go}</span>`;
+const lbl=(t)=>`<p class="lbl" style="margin:0 0 8px">${t}</p>`;
+
+/* ═════ INVITE ═════ */
+const listOpen=`<div class="lbox">${SEATS.map(([g,opts])=>`<div class="lbg">${esc(g)}</div>${opts.map(o=>`<div class="lbo${o.nw?' new':''}${o.k==='lvl'?' hov':''}"><b>${esc(o.n)}</b><span>${esc(o.h)}</span></div>`).join('')}`).join('')}</div>`;
+$('f-inv-list').innerHTML=`<div>${lbl('The president: the list open')}`+win({ey:'The board',title:`Invite someone to ${CLUB}`,body:fld('Email *','name@example.com',{muted:1})+`<div class="fld" style="margin:0"><label>${ph(W.q)} *</label><div class="inp dd" style="color:#8a8378">Choose what they’ll do${ic('chevron-up','i i16')}</div>${listOpen}</div>`,foot:btns('Send invite',1)})+`</div>`
+ +`<div style="width:320px"><p class="lbl" style="margin:0 0 6px">Today’s list, for comparison</p><div class="kcard" style="padding:4px 0">${[['Runs the club',[['Admin','every program'],['Treasurer','the money'],['Staff','game-day help']]],['House league',[['League admin','runs the house league'],['League registrar','league sign-ups']]],['Volunteers',[['Volunteer','scores or the gate']]]].map(([g,o])=>`<div class="lbg">${g}</div>${o.map(([a,b])=>`<div class="lbo"><b>${a}</b><span>${b}</span></div>`).join('')}`).join('')}</div><p class="figcap">Today the field is labelled Role, its placeholder “Choose a role”. House league choices show only once the club has a season. The level, the title and the switches are set afterwards in Manage.</p></div>`;
+const lvlBody=fld('Email *','sam.okafor@example.com')+fld(ph(W.q)+' *','Head of a level',{dd:1})+fld(ph(W.level)+' *','Select',{dd:1,hint:'4 teams. One level here; add more in Manage.'})+fld(ph(W.title),'Select director',{hint:esc(W.titleHint)})+reach('lvl');
+const webBody=fld('Email *','riley.chen@example.com')+fld(ph(W.q)+' *','Website and announcements',{dd:1})+fld(ph(W.title),'Website and announcements',{hint:'Filled with the choice’s name until you type another (ask 12). '+esc(W.titleHint)})+reach('web');
+$('f-inv-two').innerHTML=`<div>${lbl('Head of a level, Select')}`+win({ey:'The board',title:`Invite someone to ${CLUB}`,body:lvlBody,foot:btns('Send invite')})+`</div><div>${lbl('Website and announcements')}`+win({ey:'The board',title:`Invite someone to ${CLUB}`,body:webBody,foot:btns('Send invite')})+`</div>`;
+const phoneShell=(title,body,foot)=>`<div class="k phone" style="height:844px;background:rgba(36,30,21,.35)"><div style="flex:1"></div><div class="win ph390" style="max-height:800px;overflow:hidden;display:flex;flex-direction:column"><div class="grab"></div><div class="whead" style="padding:4px 18px 12px"><div class="tt"><div class="ey">The board</div><h5>${title}</h5></div><span class="ib">${ic('x','i i18')}</span></div><div class="wbody" style="padding:14px 18px;overflow:auto">${body}</div><div class="wfoot" style="padding:12px 18px">${foot}</div></div></div>`;
+$('f-inv-phone').innerHTML=phoneShell('Invite someone',lvlBody,btns('Send invite'));
+$('f-inv-hl').innerHTML=win({ey:'The board',title:`Invite someone to ${CLUB}`,body:fld('Email *','priya.raman@example.com')+fld(ph(W.q)+' *','League admin',{dd:1})+fld(ph(W.title),'House league director')+reach('la'),foot:btns('Send invite')});
+
+/* ═════ MANAGE ═════ */
+const sw=(on)=>`<span class="sw${on?' on':''}"></span>`;
+const selv=(v,chg)=>`${chg?'<span class="chgd">Changed for them</span>':''}<span class="sel${v==='Off'?' off':''}">${v}${ic('chevron-down','i')}</span>`;
+const prow=(name,cap,val,o={})=>`<tr${o.nw?' class="newp"':''}><td><b>${name}</b>${cap?`<span class="c">${cap}</span>`:''}${o.fold?`<div class="fold">${o.fold}</div>`:''}</td><td>${o.barred?`<span class="barred">${o.barred}</span>`:selv(val,o.chg)}</td></tr>`;
+const BAR='Can’t be given to a member limited to some levels.';
+const lvlTable=`<table class="pt"><tr><th>Program</th><th style="text-align:right">For Sam</th></tr>
+${prow('Rep teams','Teams, tryouts, coaches, allocations','On',{chg:1,fold:`<div class="radio" style="margin:2px 0"><i></i><span><b>Every level</b></span></div><div class="radio"><i class="on"></i><span><b>Only these levels</b></span></div><div style="padding-left:26px"><div class="cb"><i class="on"></i>Select <span class="dimnote">4 teams</span></div><div class="cb"><i></i>Junior <span class="dimnote">3 teams</span></div><div class="cb"><i></i>Senior <span class="dimnote">2 teams</span></div></div><div style="font-size:13px;font-weight:600;margin:8px 0 2px">In Select, Sam can</div><div class="radio"><i class="on"></i><span><b>Run the teams</b><span class="whint" style="margin:0;display:block">Team details, seasons, coaches, tryouts and documents. With Communications on, email their families and coaches.</span></span></div><div class="radio"><i></i><span><b>Look only</b></span></div>`})}
+${prow('Accounting','','',{barred:BAR})}
+${prow('Sponsorships','','',{barred:BAR})}
+${prow('Families','Household records','',{barred:BAR})}
+${prow('People','Select’s coaches only: the coaches of Select’s teams, and their document dates','On',{chg:1,nw:1,fold:`<div class="swrow"><div><b>Open saved files</b><span class="c">Each open is written on the owner’s Audit log first.</span></div>${sw(0)}</div>`})}
+${prow('Communications','Select’s families and coaches','On',{chg:1})}
+${prow('Public site','','Off')}
+${prow('Fields and permits','It reaches every venue and every booking in the club.','',{nw:1,barred:BAR})}
+${prow('Website and announcements','It emails every family in the club.','',{nw:1,barred:BAR})}
+${prow('House league','','Off')}
+${prow('Events','','Off')}
+${prow('Tournaments','','Off',{chg:1})}
+${prow('Members','','',{barred:BAR})}</table>`;
+const webTable=`<table class="pt"><tr><th>Program</th><th style="text-align:right">For Riley</th></tr>
+${prow('Rep teams','','Off')}
+${prow('Accounting','','Off')}
+${prow('Sponsorships','Packages, deals and the logos on the site','On',{chg:1})}
+${prow('Families','Household records','Off')}
+${prow('People','','Off')}
+${prow('Communications','Every family, through Website and announcements below','On',{chg:1})}
+${prow('Public site','','On',{chg:1,fold:`<div class="swrow"><div><b>News and Photos</b><span class="c">Choose and take down your site’s photos, and see each player’s photo answer by name. No family contact details.</span></div>${sw(1)}</div>`})}
+${prow('Fields and permits','Change permits and venues, close a place, hand out field time in Schedules','Off',{nw:1})}
+${prow(ph('Website and announcements'),'Edit the site’s pages, look and notice, and email every family. Turning it on opens Public site and Communications for them. The web address and the on/off switch stay with the owner.','On',{nw:1,chg:1})}
+${prow('House league','','Off')}
+${prow('Events','','Off')}
+${prow('Tournaments','','Off',{chg:1})}
+${prow('Members','','Off')}</table>`;
+const mFoot=`<p class="whint">Plan & billing and organization settings stay with the owner; they can’t be handed out here.</p>`;
+const roleBlock=(name,role,title)=>`<div class="fld"><label>Role</label><div class="inp dd">${role}${ic('chevron-down','i i16')}</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">`+fld('Title',title,{hint:'Shown under their name on this list.'})+fld('Display name','',{hint:'Shown instead of their email.'})+`</div>`;
+const START='Each program starts the way every staff member has it. “Changed for them” marks what the invite set differently.';
+$('f-mng-pres').innerHTML=`<div>${lbl('Sam Okafor, invited as Head of a level')}`+win({cls:'wide',ey:'The board',title:'Manage Sam Okafor',sub:'sam.okafor@example.com · Staff since December 2026',body:roleBlock('Head of a level','Staff','Select director')+`<div style="font-weight:700;font-size:15px;margin:6px 0 2px">What Sam can open</div><p class="whint" style="margin:0 0 8px">${START}</p>`+lvlTable+mFoot+`<div class="door3"><span>Suspend…</span><span class="red">Remove…</span></div>`,foot:btns('Save')})+`</div><div>${lbl('Riley Chen, invited as Website and announcements')}`+win({cls:'wide',ey:'The board',title:'Manage Riley Chen',sub:'riley.chen@example.com · Staff since December 2026',body:roleBlock('Website and announcements','Staff','Website and announcements')+`<div style="font-weight:700;font-size:15px;margin:6px 0 2px">What Riley can open</div><p class="whint" style="margin:0 0 8px">${START}</p>`+webTable+mFoot+`<div class="door3"><span>Suspend…</span><span class="red">Remove…</span></div>`,foot:btns('Save')})+`</div>`;
+const roleList=`<div class="lbox" style="margin:4px 0 0">${[['Admin',''],['Treasurer',''],['Staff',''],['League admin',''],['League registrar',''],['Volunteer','']].map(([a,b])=>`<div class="lbo${a==='Admin'?' hov':''}"><b>${a}</b>${b?`<span>${b}</span>`:''}</div>`).join('')}</div>`;
+$('f-mng-admin').innerHTML=`<div>${lbl('Jordan Lee (Admin) manages Riley Chen')}`+win({cls:'wide',ey:'The board',title:'Manage Riley Chen',sub:'riley.chen@example.com · Staff since December 2026',body:`<div class="fld"><label>Role</label><div class="inp dd">Staff${ic('chevron-up','i i16')}</div>${roleList}</div><div style="font-weight:700;font-size:15px;margin:12px 0 2px">What Riley can open</div><table class="pt"><tr><th>Program</th><th style="text-align:right">For Riley</th></tr>${prow('Families','Household records. You don’t open Families yourself; you can still give it.','Off')}${prow('Accounting','','Off')}${prow('Public site','','On',{chg:1})}${prow('…and every other row','As the president sees them','')}</table>`+mFoot+`<div class="door3"><span class="red">Remove…</span></div>`,foot:btns('Save')})+`</div>`
+ +`<div style="width:360px">${lbl('Jordan opens an owner’s row')}<div class="kcard" style="padding:14px 16px;font-size:14px"><b>Morgan Ashby</b><div class="sub">President · Owner</div><p class="whint">Only an owner changes an owner’s name, title or role. Owners step down themselves.</p></div>${lbl('<span style="display:block;margin-top:16px">Jordan opens their own row</span>')}<div class="kcard" style="padding:14px 16px;font-size:14px"><b>Jordan Lee</b><div class="sub">Vice-president · Admin</div><p class="whint">You can’t change your own role or access. Another Admin or an owner can.</p></div><p class="figcap">Suspend… stays the owner’s. Making someone an Admin asks the person making the change for their code (ask 5: an emailed code when they have no two-step).</p></div>`;
+
+/* ═════ SIDEBARS ═════ */
+const P={overview:['Overview','layout-grid'],calendar:['Calendar','calendar-clock'],schedules:['Schedules','chart-gantt'],pv:['Permits & venues','file-check'],
+ rep:['Rep teams','users'],hl:['House league','calendar-days'],events:['Events','party-popper'],fam:['Families','contact'],people:['People','user-check'],
+ site:['Public site','globe'],comms:['Communications','mail'],spons:['Sponsorships','handshake'],acct:['Accounting','dollar-sign'],org:['Organization','building-2']};
+const GROUPS=[[null,['overview']],['Where & when',['calendar','schedules','pv']],['Programs',['rep','hl','events']],['Community',['fam','people']],['Get the word out',['site','comms','spons']],['Club office',['acct','org']]];
+function rail(keys,on){return `<div class="rail"><div class="clubcell"><span class="logo">KB</span><span>${CLUB}</span></div><div class="rlist">${GROUPS.map(([g,ks])=>{const have=ks.filter(k=>keys.includes(k));if(!have.length)return '';return (g?`<div class="rlab">${esc(g)}</div>`:'')+have.map(k=>`<div class="ritem${k===on?' on':''}">${ic(P[k][1])}<span>${esc(P[k][0])}</span></div>`).join('');}).join('')}</div></div>`;}
+const SB=[
+ ['Head of rep teams',['overview','calendar','schedules','pv','rep','people','comms','org'],'rep'],
+ ['Head of a level (Select)',['overview','calendar','rep','people','comms','org'],'rep'],
+ ['Fields and permits',['overview','calendar','schedules','pv','org'],'pv'],
+ ['Website and announcements',['overview','site','comms','spons','org'],'site']];
+$('f-rails').innerHTML=SB.map(([n,ks,on])=>`<div><p class="seatlab">${esc(n)}</p><div class="k railbox">${rail(ks,on)}</div></div>`).join('');
+const tabsOf=ks=>{const t=['calendar','rep','acct'].filter(k=>ks.includes(k));for(const k of ['hl','events'])if(t.length<3&&ks.includes(k))t.push(k);return t;};
+const srowI=(i,l)=>`<div class="srow">${ic(i,'i i22')}<span>${esc(l)}</span></div>`;
+function sheet(ks){const tb=tabsOf(ks);const more=ks.filter(k=>k!=='overview'&&!tb.includes(k));return `<div class="sheet"><div class="grab"></div>${srowI('bell','Notifications')}${GROUPS.slice(1).map(([g,gk])=>{const have=gk.filter(k=>more.includes(k));if(!have.length)return '';return `<div class="slab">${esc(g)}</div>`+have.map(k=>srowI(P[k][1],P[k][0])).join('');}).join('')}<div class="slab">You</div><div class="sgrid">${srowI('user','Account')}${srowI('sparkles','What’s new')}</div><div class="shr"></div><div class="sgrid">${srowI('circle-question-mark','Help')}${srowI('mail','Send feedback')}${srowI('download','Download app')}${srowI('log-out','Sign out')}</div></div>`;}
+function bar(ks){const tb=tabsOf(ks);return `<div class="pbar" style="grid-template-columns:repeat(${tb.length+2},1fr)"><span>${ic('layout-grid','i i22')}Overview</span>${tb.map(k=>`<span>${ic(P[k][1],'i i22')}${esc(P[k][0])}</span>`).join('')}<span class="on">${ic('ellipsis','i i22')}More</span></div>`;}
+$('f-sheets').innerHTML=SB.map(([n,ks])=>`<div><p class="seatlab">${esc(n)}</p><div class="k phone" style="height:820px;background:rgba(36,30,21,.35)"><div style="height:40px"></div>${sheet(ks)}${bar(ks)}</div></div>`).join('');
+
+/* ═════ PEOPLE ═════ */
+const DOCS=[
+ ['Marc Tremblay','Screening check','miss','Missing','—','—','Head coach, Select 16U'],
+ ['Aisha Khan','Screening check','exp','Expired','Nov 30, 2026','Nov 30, 2023','Assistant coach, Select 12U'],
+ ['Dana Whitfield','First aid','due','Due soon','Jan 15, 2027','Jan 15, 2024','Head coach, Select 14U'],
+ ['Ben Novak','Respect in Sport','due','Due soon','Feb 2, 2027','Feb 2, 2024','Assistant coach, Select 14U'],
+ ['Lucie Gagnon','Screening check','miss','Missing','—','—','Assistant coach, Select 18U']];
+const drow=r=>`<tr><td><span class="nm">${r[0]}</span></td><td>${r[1]}</td><td><span class="stat ${r[2]}">${r[3]}</span></td><td>${r[4]}</td><td>${r[5]}</td><td class="sub" style="font-size:14px">${r[6]}</td><td class="go">${ic('chevron-right','i i16')}</td></tr>`;
+const bandR=(t,n,open=1)=>`<tr><td colspan="7" style="background:#FBF8F2;font-weight:700;font-size:13px;padding:8px 16px">${open?'':ic('chevron-right','i')+' '}${t} <span class="chip">${n}</span></td></tr>`;
+const docRows=bandR('Missing',2)+drow(DOCS[0])+drow(DOCS[4])+bandR('Expired',1)+drow(DOCS[1])+bandR('Due soon',2)+drow(DOCS[2])+drow(DOCS[3])+bandR('Up to date',9,0);
+const pplBody=`<div style="max-width:1062px"><div class="tool"><span class="pill">Status: <b>Everything</b></span><span class="pill">Group: <b>Select’s coaches</b></span><span class="srch">${ic('search','i i16')}Search documents</span><span class="sp"></span><span class="kb">Email everyone who needs a document</span><span class="kb">${ic('download','i i16')}Export</span></div><p class="note" style="margin:0 2px 10px">Last sent Dec 2 by Sam Okafor, to 4 people.</p><div class="kcard"><table class="ktab"><tr><th>Person</th><th>Document</th><th>Status</th><th>Expires</th><th>Received</th><th>Role</th><th></th></tr>${docRows}</table></div><p class="note">Select’s coaches are everyone helping now on Select’s four teams: 14 people. Due soon means it expires within 60 days. A coach not yet on a team appears once they are added to its staff.</p></div>`;
+function desk({place,tb,on,side,sideOn,body,h=768}){
+ const t=tb?`<div class="ktabs">${tb.map(x=>`<span class="${x===on?'on':''}">${x}</span>`).join('')}</div>`:'';
+ return `<div class="k desk tall" style="width:1366px;min-height:${h}px;grid-template-rows:48px ${tb?'45px ':''}1fr"><div class="strip"><div class="brand"><span>FieldLogic<span class="hq">HQ</span></span><small>CLUB</small></div><div class="stitle">${place}</div><div class="sicons"><span class="viewsite">${ic('globe')}View site</span>${ic('bell','i i18')}${ic('circle-question-mark','i i18')}${ic('user','i i18')}</div></div><div style="grid-row:2/${tb?4:3};grid-column:1;display:flex;min-height:0">${rail(side,sideOn)}</div>${t}<div class="body" style="grid-column:2">${body}</div></div>`;}
+$('f-ppl-desk').innerHTML=desk({place:'People',tb:['People','Documents'],on:'Documents',side:SB[1][1],sideOn:'people',body:pplBody,h:560});
+$('f-ppl-person').innerHTML=`<div class="row">`+desk({place:`<span class="back">${ic('arrow-left','i i16')}People</span>Dana Whitfield`,side:SB[1][1],sideOn:'people',h:620,body:`<div style="max-width:880px"><p class="sub" style="margin:0 0 12px;font-size:14px">dana.w@example.com</p><div class="band">Helping now</div><div class="kcard"><table class="ktab"><tr><th>Role</th><th>Team</th><th>Level</th></tr><tr><td>Head coach</td><td>Select 14U</td><td>Select</td></tr><tr><td>Assistant coach</td><td class="sub" style="font-size:14px">A Junior team</td><td>Junior</td></tr></table></div><div class="band">Documents</div><div class="kcard"><table class="ktab"><tr><th>Document</th><th>Status</th><th>Expires</th><th>File</th></tr><tr><td>Screening check</td><td><span class="stat ok">Up to date</span></td><td>Sep 1, 2028</td><td class="sub" style="font-size:14px">Saved</td></tr><tr><td>First aid</td><td><span class="stat due">Due soon</span></td><td>Jan 15, 2027</td><td class="sub" style="font-size:14px">Saved</td></tr></table></div><p class="whint">The saved files are opened by those the club allows to open them. Sam can change a document’s dates and add a renewal; deleting a file or a person stays with those who open saved files.</p></div>`})
+ +`<div style="width:330px"><p class="lbl" style="margin:0 0 6px">Who appears for Sam</p><ul class="tight" style="font-size:14px"><li>Anyone helping now on a Select team (head coach, assistant, team manager).</li><li>A coach in Select and in Junior appears for both level heads, with all their documents. Their Junior team shows as “A Junior team”.</li><li>A board member, staff member or house-league coach who coaches no Select team never appears.</li><li>A person who stopped helping drops off the list.</li></ul></div></div>`;
+const OPTS=[
+ ['A. Barred, as ruled December 9','No People row for a member limited to some levels, as today. The level head asks an Admin whether the paperwork is in. The warning on a team’s coach page stays silent for them.',0],
+ ['B. Their coaches, their document dates (recommended)','The People and Documents tabs, the export, reminders and the coach-page warning, for their level’s coaches only. The File column says Saved; Open saved files is off by default and a club can turn it on in Manage.',1],
+ ['C. Their coaches, and the files too','As B, with Open saved files on from the start. The invite’s opens line names the files. Every open is written on the owner’s Audit log first, as today.',0]];
+$('f-ppl-opts').innerHTML=OPTS.map(([h,p,r])=>`<div class="optc${r?' rec':''}"><h4>${h}</h4><p style="font-size:14px;margin:0">${p}</p></div>`).join('');
+
+/* ═════ SEND ═════ */
+const rad=(on,t,h)=>`<div class="radio"><i class="${on?'on':''}"></i><span><b>${t}</b>${h?`<span class="whint" style="margin:0;display:block">${h}</span>`:''}</span></div>`;
+$('f-send-win').innerHTML=win({cls:'wide',ey:'Communications',title:'Email families',body:`<div class="eyebrow" style="margin:0 0 4px">Who</div>`+rad(1,'Every family · 412')+rad(0,'A level')+rad(0,'Some rep teams')+rad(0,'A house league season')+`<div style="opacity:.5">`+rad(0,'Families from a list','Needs the Families book.')+`</div><div style="height:10px"></div>`+fld('Subject *','Registration opens March 1')+fld('Message *','Spring registration for house league and rep tryouts opens Saturday, March 1, at 8:00 a.m. on our website…')+`<p class="whint" style="margin:0 0 12px">Who can read this in Communications: the owner, the club’s admins, and Riley Chen, who sees how many families it reached, not who.</p><div class="eyebrow" style="margin:0 0 4px">Replies</div>`+rad(1,'Replies go to '+CLUB)+rad(0,'Replies come to me','riley.chen@example.com, your own address, goes to every family who replies.')+`<div class="cb" style="margin-top:6px"><i class="on"></i>Send a copy to the club’s inbox (info@kestrelbay.example)</div><p class="whint">412 families get it. The club can send 3 emails in any 24 hours; 2 are left.</p>`,foot:btns('Send to 412')});
+$('f-send-rec').innerHTML=`<div>${lbl('Riley Chen (Website and announcements)')}`+win({ey:'Communications · Sent',title:'Registration opens March 1',body:kv([['Sent','Feb 12, 2027, 8:00 a.m., by Riley Chen'],['To','Every family'],['Reached','405 families'],['Didn’t reach','7 families','Their address bounced or was refused.']])+`<div style="margin-top:14px"><span class="kb">Send again to the 7</span></div><p class="whint">An Admin can see who it missed and fix their addresses.</p>`})+`</div><div>${lbl('An Admin who opens the Families book')}`+win({ey:'Communications · Sent',title:'Registration opens March 1',body:kv([['Sent','Feb 12, 2027, 8:00 a.m., by Riley Chen'],['To','Every family'],['Reached','405 families'],['Didn’t reach','7 families','Okafor, Tremblay, Nguyen, Lam and 3 more']])+`<div style="margin-top:14px"><span class="kb">Send again to the 7</span></div>`})+`</div>`;
+
+/* ═════ OWNERS ═════ */
+$('f-own-row').innerHTML=`<div>${lbl('Today')}`+win({ey:'The board',title:'Manage Morgan Ashby',sub:'morgan@example.com · Owner since March 2025',body:`<div class="fld"><label>Role</label><p style="font-size:14px;margin:0">Owner</p><p class="whint" style="margin-top:4px">Ownership can’t be changed here. Contact support if the organization’s owner needs to change.</p></div>`,foot:btns('Save')})+`</div><div>${lbl('Drawn: Jordan Lee is a co-owner')}`+win({ey:'The board',title:'Manage Morgan Ashby',sub:'morgan@example.com · Owner since March 2025',body:`<div class="fld"><label>Role</label><p style="font-size:14px;margin:0">Owner, with Jordan Lee</p></div><div class="door3"><span>${ph(W.step+'…')}</span></div>`,foot:btns('Save')})+`</div>`;
+$('f-own-win').innerHTML=win({ey:'The board',title:ph(W.step),body:`<p style="font-size:14px;margin:0 0 12px">You’ll stop being an owner of ${CLUB}. Jordan Lee stays an owner. Choose what happens next.</p><div class="radio"><i class="on"></i><span><b>Become an Admin</b><span class="whint" style="margin:0;display:block">You stay on the board with an Admin’s access.</span></span></div><div class="radio"><i></i><span><b>Leave the club</b><span class="whint" style="margin:0;display:block">You lose access to ${CLUB} altogether.</span></span></div><div class="callout"><b>Before you step down: the club’s plan</b><br>Plan & billing is billed to morgan@example.com and charged to the card you entered. After you step down you can’t open Plan & billing; Jordan Lee can. The billing email moves to Jordan. If the card is yours, change it first. <span class="door2">Open Plan & billing</span></div><p class="whint">We’ll email Jordan Lee that you stepped down, and send you a copy.</p>`,foot:`<span class="kb">Cancel</span><span class="kb danger">Step down</span>`})
+ +`<div>`+lbl('The code window, as shipped, with one new line (ask 5)')+win({ey:'',title:'Type your code to continue',body:`<p style="font-size:14px;margin:0 0 12px;box-shadow:inset 3px 0 0 #3B82F6;padding-left:10px">You don’t use two-step sign-in, so we emailed a 6-digit code to m•••••@example.com. It works for 10 minutes.</p>`+fld('Code','6-digit code',{muted:1})+`<p class="whint"><span class="door2">Email a new code</span></p><p class="whint">With two-step on, this window reads as today: “For your security, this needs a fresh code from your authenticator app.”</p>`,foot:`<span class="kb">Cancel</span><span class="kb pri">Continue</span>`})+`</div>`;
+$('f-own-co').innerHTML=win({ey:'The board',title:'Make an admin a co-owner',body:`<p style="font-size:14px;margin:0 0 12px">Pick one of ${CLUB}’s admins. They become an owner with you, and we email them. You stay an owner too.</p>`+rad(1,'Jordan Lee','Vice-president')+rad(0,'Chris Patel','Registrar coordinator')+`<p class="whint">Only active admins are listed.</p>`,foot:`<span class="kb">Cancel</span><span class="kb pri">Make co-owner</span>`})
+ +`<div>`+lbl('A club with no Admin yet')+win({ey:'The board',title:'Make an admin a co-owner',body:`<p style="font-size:14px;margin:0">This club has no active admins. Invite someone as an admin first; once they’ve joined, you can make them a co-owner.</p>`,foot:`<span class="kb">Close</span>`})+`</div>`;
+$('f-own-after').innerHTML=`<div style="width:360px">`+lbl('Become an Admin: The board, a moment later')+`<div class="kcard" style="padding:14px 16px;font-size:14px"><b>You’re now an Admin of ${CLUB}. Jordan Lee is its owner.</b><p class="whint">Plan & billing and the Audit log leave your sidebar. Jordan can make you an owner again.</p></div>`+lbl('<span style="display:block;margin-top:16px">Leave the club: your Home page</span>')+`<div class="kcard" style="padding:14px 16px;font-size:14px"><b>You left ${CLUB}.</b><p class="whint">Your account stays. Jordan Lee can invite you again.</p></div></div>`
+ +phoneShell(ph(W.step),`<p style="font-size:14px;margin:0 0 12px">You’ll stop being an owner of ${CLUB}. Jordan Lee stays an owner.</p>`+rad(1,'Become an Admin','You stay on the board with an Admin’s access.')+rad(0,'Leave the club','You lose access to the club altogether.')+`<div class="callout"><b>Before you step down: the club’s plan</b><br>Billed to morgan@example.com, on the card you entered. After you step down, only Jordan Lee can change it. <span class="door2">Open Plan & billing</span></div>`,`<span class="kb">Cancel</span><span class="kb danger">Step down</span>`);
+$('f-own-last').innerHTML=win({ey:'The board',title:ph(W.step),body:`<p style="font-size:14px;margin:0">You’re the only owner. Make an Admin a co-owner first, then you can step down.</p><p class="whint">Jordan Lee is an Admin and can be made a co-owner.</p>`,foot:`<span class="kb">Close</span><span class="kb lime">Make co-owner…</span>`})
+ +`<div>`+lbl('The only owner, and no Admin yet')+win({ey:'The board',title:ph(W.step),body:`<p style="font-size:14px;margin:0">You’re the only owner, and the club has no Admin yet. Invite someone as an Admin; once they’ve joined, make them a co-owner, then you can step down.</p>`,foot:`<span class="kb">Close</span><span class="kb lime">Invite someone</span>`})+`</div>`;
+
+/* ═════ ROLE GUIDE ═════ */
+const COLS=[['Admin'],['Treasurer'],['Staff'],['Head of rep teams',1],['Head of a level',1],['League admin'],['League registrar'],['Fields and permits',1],['Website and announcements',1],['Volunteer'],['Coach']];
+const Y='✓',N='<span class="no">—</span>';
+const ROWS=[
+ ['Overview',[Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,N]],
+ ['Calendar',[Y,N,'tournaments',Y,'their level',Y,Y,'every booking',N,N,N]],
+ ['Schedules',[Y,N,N,Y,N,N,N,Y,N,N,N]],
+ ['Permits & venues',[Y,'view',N,Y,N,'view ¹',N,Y,N,N,N]],
+ ['Rep teams',[Y,N,N,'every level','their level',N,N,N,N,N,'their team, in the portal']],
+ ['House league',[Y,N,N,N,N,Y,'registrations',N,N,N,N]],
+ ['Events',[Y,N,N,N,N,Y,Y,N,N,N,N]],
+ ['Families',['if you turn it on',N,N,N,N,N,N,N,N,N,N]],
+ ['People',['with files',N,N,'rep coaches','their level’s coaches',Y,Y,N,N,N,N]],
+ ['Public site',[Y,N,N,N,N,N,N,N,'edit ²',N,N]],
+ ['Communications',[Y,'the board',N,'rep families','their level',Y+' season','season families',N,'every family ³',N,N]],
+ ['Sponsorships',[Y,Y,N,N,N,N,N,N,Y,N,N]],
+ ['Accounting',[Y,Y,N,N,N,N,N,N,N,N,'their team’s money']],
+ ['Organization: The board',['manage','list','names','names','names','list','names','names','names','names',N]],
+ ['Sign-in and privacy',[Y,N,N,N,N,N,N,N,N,N,N]],
+ ['Tournaments',[Y,N,'game day',N,N,N,N,N,N,'scores & gate',N]]];
+$('f-guide').innerHTML=`<div class="k" style="width:1126px;padding:24px 32px;background:var(--paper)"><div class="eyebrow">What each role can open</div><p class="sub" style="margin:0 0 12px;font-size:14px">The owner can open everything. Only the owner can change the club’s details and rules or delete the club, and only the owner opens the Audit log and, by default, Plan & billing. Every switch can be changed for one person in Manage.</p><div style="overflow-x:auto;border:1px solid var(--kl);border-radius:10px"><table class="mx"><tr><th style="position:sticky;left:0;background:#fff;z-index:1"></th>${COLS.map(([c,n])=>`<th class="${n?'nw':''}">${esc(c)}</th>`).join('')}</tr>${ROWS.map(([r,v])=>`<tr><td style="position:sticky;left:0;background:#fff">${esc(r)}</td>${v.map(x=>`<td class="${x.length>2&&!x.startsWith('<')?'w':''}">${x}</td>`).join('')}</tr>`).join('')}</table></div><p class="sub" style="margin:10px 0 0;font-size:13px">¹ Reads permits, changes venues and closes a place, as today. ² Edits the site’s pages, look and notice, and posts news and photos. ³ Counted, never named. The board: manage = invites and sets access; list = everyone with what each opens; names = names and roles only. The table scrolls sideways; the row names stay.</p></div>`;
+
+/* ═════ THE CHECKS ═════ */
+const CHECKS=[
+ ['/billing','Confirmed: each choice is a starting set of switches on an existing role, and only the role is counted against the plan’s staff seats. The four new choices ride Staff, so each counts exactly as one Staff member does today. Switches and level limits play no part in the count. A pending invitation holds its seat for 30 days, as today; a suspended member still holds one. No plan gate or price changes.'],
+ ['/dba','No database change. The two new switches are two new keys in the existing per-member switch list, which the database does not restrict. The level is today’s level limit; the title is today’s title. A stored “invited as” value would be the one new column, and ask 12 recommends against it. The data dictionary’s switch entry gains the two keys.'],
+ ['/legal','Done before the drawing (2026-12-21); its musts are drawn as the product’s behaviour. Re-read for two things the drawing adds: ask 11 lets a head of rep teams email every rep family (the same as a level lead, at every level), and ask 5’s emailed code. Neither touches a published sentence; the build’s as-built check re-reads the “who can read” lines and the two-step sentence.'],
+ ['/marketing','Every new word is the brand voice’s proposal, underlined in blue: the question, the ten names and hints, “Which level?”, “Title on the board”, the Opens and Doesn’t open lines, and Step down as owner. “Role” leaves the invite; “seat” is never shown, since it already means a counted sign-in. Ask 10.']];
+$('checks').innerHTML=CHECKS.map(([a,b])=>`<div class="card"><b>${a}</b> ${b}</div>`).join('');
+
+/* ═════ THE ASKS ═════ */
+const ASKS=[
+ {n:1,t:'Who may make someone an Admin: December 18 against December 19',rec:'A: keep December 19 as drawn. Whoever manages members sets roles and access below the owner, Admin included, and the code in ask 5 is the protection.',
+  why:'December 18 (A2, the plan’s words): “Admins too, for seats below their own and never beyond what they can open themselves. The president still sets Admins and the money seats.” December 19 (ledger §697): whoever manages members gives ANY access in Manage, even access they don’t hold, below the owner, never on their own row or an owner’s; you accepted that a member manager can make a second account of their own a full Admin. The newer ruling is December 19, and the product already works that way: any member manager can make someone an Admin, with a fresh code. Why I recommend keeping it: you weighed exactly this risk two days later, and an Admin already sets everything a member manager can. The real weakness is elsewhere: the “fresh code” asks nothing of anyone without two-step, which is most people, so the protection you accepted the risk against is empty. Ask 5 fixes that. B puts Admin and Treasurer back to the owner alone (the December 18 words), with switches still open to member managers.',
+  opts:['A: keep December 19','B: Admin and Treasurer are the owner’s alone','Reshape (say how)']},
+ {n:2,t:'People for a head of a level (your December 9 ruling)',rec:'B: their level’s coaches and their document dates; Open saved files off by default and switchable in Manage; no deleting files or people.',
+  why:'December 9 (Board Ready Stage 3, ruling 2): “People and its saved files are barred for a member limited to some teams.” A1 as drawn in December opens a level head to their own level’s coaches’ documents. /legal: any of A, B or C is fine under the published words if every file open is still recorded first and “their level” holds on every door (the list, the export, reminders, the Documents tab and the coach-page warning). Why B: the job in the review is “check that every coach’s paperwork is in”, which is the dates and statuses, not the files; screening checks are the most sensitive thing a club keeps about its volunteers, so the files stay a choice the club makes person by person. Drawn from the code: documents belong to the person, so a coach in two levels appears to both heads with every document. Delete: a level head may change dates and add a renewal, but deleting a file or a person stays with those who open saved files (today the owner and Admins), since deleting a person removes them for the whole club.',
+  opts:['B: list and dates, files switchable, no delete','A: barred, as ruled','C: list and files from the start','B, and a level head may delete files','Reshape']},
+ {n:3,t:'What each choice opens by default, line by line',rec:'As the role guide and the invite lines show. Head of rep teams includes Fields and permits (Schedules and Permits & venues). “Its families” means emailing the rep families through Communications, never the Families book.',
+  why:'Every line is a starting switch, changeable in Manage. The new four, in full: Head of rep teams: Staff with Rep teams (every level, run the teams), People (rep coaches, no saved files), Communications, Fields and permits; Tournaments off. Head of a level: Staff limited to one level, run the teams, People (that level’s coaches), Communications; Tournaments off. Fields and permits: Staff with the fields switch; Tournaments off. Website and announcements: Staff with Public site, the website switch, News and photos, Communications and Sponsorships; Tournaments off. Schedules for the head of rep teams: the review’s rows say yes (“give teams their practice time”), and Schedules comes only with the fields switch, which also lets them change permits and venues. Recommended on; off means they ask the fields volunteer. “Its families” (/legal): if it meant the Families book it would break A1’s “no choice opens family records”. Website and announcements alone gives the every-family email: turning it on opens Public site and Communications for them, and turning Public site off doesn’t take it. Fields and permits and Website and announcements are barred for a member limited to some levels, as Accounting is: both reach the whole club. Never with any choice: the Families book, Plan & billing, the club’s settings, the site’s web address and on/off switch, recording a family’s photo answer.',
+  opts:['As drawn','Head of rep teams without Fields and permits','Reshape (say which line)']},
+ {n:4,t:'The website volunteer and the families’ photo answers',rec:'News and photos on by default for Website and announcements, and the opens line says it includes every family’s answer about photos of their children. Recording an answer stays with the owner and Admins.',
+  why:'The review’s marketing job “post news and photos” is this choice’s core. Holding News and photos means reading every team’s photo answers (who holds a photo back, by name). The published words already allow it (“the people you allow to manage your news and photos”), but it is a family record, so A1’s “no choice opens family records” has this one exception, said plainly in the opens line and the role guide. Alternative: News and photos off by default, and the club turns it on.',
+  opts:['On, and the line says so','Off by default','Reshape']},
+ {n:5,t:'An emailed code for anyone without two-step',rec:'Yes, for every step that asks for a code today: making an Admin, making a co-owner, and stepping down. With two-step on, nothing changes.',
+  why:'Today the code check passes with no code at all for anyone who hasn’t turned two-step on, and every fixture login has it off. So handing a club on, and making someone an Admin, can be done by anyone holding a signed-in session, with no second proof. The product offers no emailed code today (help says “no text messages, no emailed codes”): it would be a small new piece. Drawn on the step-down. Alternative: require two-step to step down or make an Admin (stricter, and most volunteers would have to set up an app first), or leave it as today.',
+  opts:['Yes, an emailed code for all three','Only for stepping down and co-owner','Require two-step instead','Leave as today']},
+ {n:6,t:'Telling the other owners',rec:'Yes: when an owner steps down, every other owner gets an email, as making a co-owner does today, and the one stepping down gets a copy.',
+  why:'/legal SHOULD. A president leaving is the moment the others most need to know. The window says so before the button.',
+  opts:['Yes','No']},
+ {n:7,t:'Who pays after the paying owner steps down',rec:'The step-down window says who the plan is billed to, that they can’t open Plan & billing afterwards, and offers Open Plan & billing to change the card first. The billing email moves to the remaining owner automatically, as closing an account already does. Warn, never block.',
+  why:'/billing found: the plan bills the card and email the first paying owner entered; nothing records who paid; demoting or removing that owner changes nothing. Any owner can change the card and the email in Plan & billing. Closing an account already moves the email to another owner but leaves the card. If the window says nothing, a president who steps down keeps paying for a club they no longer run. Alternative: block stepping down until another owner has changed the card (stricter; the club’s money rules warn, never block).',
+  opts:['As drawn: say it, move the email, warn','Block until the card is changed','Say it only, move nothing']},
+ {n:8,t:'A reader-only Accounting seat for a board member',rec:'Not in this stage. Today’s switches cannot express it: opening Accounting is reading and writing together. It needs a new switch; it stays in the ideas backlog.',
+  why:'A choice in this list is a starting set of today’s switches. No combination of them gives “read the books, change nothing”. Building it means a read-only layer through every Accounting screen and its routes, a project of its own. Until then a club gives a board member the Treasurer choice or nothing.',
+  opts:['Not in this stage','Add it to this stage (a new switch)']},
+ {n:9,t:'The four new sidebars',rec:'As drawn: Head of rep teams gains Permits & venues (it comes with Fields and permits); the fields switch opens the Calendar; the website volunteer keeps Sponsorships.',
+  why:'December’s drawing was a starting point. Three changes from it, each from the code: the head of rep teams’ Permits & venues row follows ask 3 (the fields switch opens both Schedules and Permits & venues). The Calendar shows only to someone who opens a program, so a fields volunteer would have none; drawn: the fields switch opens it, since closures and bookings are what they look after. Sponsorships for the website volunteer: the sponsor logos on the site are set inside Sponsorships, per package; invoice details stay changeable only by the owner, Admins and the treasurer, as today. Every sidebar also keeps Organization, which opens The board with names and roles.',
+  opts:['As drawn','Website volunteer without Sponsorships','Reshape (say which seat)']},
+ {n:10,t:'The words',rec:'As the brand voice proposes (underlined in blue): the question as the field, the ten names, “Which level?”, “Title on the board”, Opens / Doesn’t open, Step down as owner. The hints under each name keep the shipped short form (“every rep team”), since the Opens box says the rest.',
+  why:'“Role” leaves the invite: the question is the field, and Role stays in Manage and on The board, where it names what someone already is. “Seat” is never shown. “Head of rep teams” sits beside the product’s “Head coach”; they are different people, and the hint says “every rep team”. Volunteer stays the customer word (the role underneath is called official only in code). Alternative names offered: “What will they help with?”, “Places and the website”.',
+  opts:['As proposed','Reshape (say which)']},
+ {n:11,t:'Found: a head of rep teams can’t email families on today’s switches',rec:'Widen today’s level-lead rule: whoever runs every level writes to every level’s families and coaches, as a level lead writes to their own; and the website switch opens Communications for its every-family email. No new switch.',
+  why:'Checked in the code: Staff never open Communications, whatever the switch says. A member limited to some levels who runs them is a “level lead” and writes to those levels’ families and coaches; a member who runs every level without a limit gets nothing. So Head of rep teams, as ruled, cannot do its job. Alternative: make Head of rep teams a level lead limited to every level ticked one by one (works today, but a level added later is not included until someone ticks it). /legal re-reads it: it is the level lead’s reach, at every level.',
+  opts:['Widen the rule','Tick every level instead','Reshape']},
+ {n:12,t:'Found: what The board calls someone invited by a choice',rec:'The role column shows the role underneath (Staff), and Title on the board is filled with the choice’s name (“Head of Select” for a level) unless the president types another. Manage keeps today’s six roles: the choices are starting sets, and a different job is a change of switches. Nothing new is stored.',
+  why:'A choice is a starting set, not a new kind of member (A1), so nothing records it after sending. Without a title, a head of rep teams reads “Staff” on The board. Filling the title with the choice’s name keeps the list readable and the title stays editable. Alternative: store the choice and show it as the role (a new column, and every role check learns it: the opposite of A1’s “not a new kind of member”).',
+  opts:['Title filled with the choice’s name','Store the choice and show it','Leave the title empty']},
+ {n:13,t:'Found: Fields and permits joins three rules that differ today',rec:'The switch adds its holder to all three and takes nothing away: the league admin keeps venues and Close a place; tournament organizers keep venues. The holder also gets the “asked for time” notices.',
+  why:'Today permits are changed by the owner and Admins; venues also by the league admin and anyone who creates tournaments; Close a place also by the league admin. Schedules is owner and Admin only, for reading too. The notices when a team or the house league asks for time go to the owner (the bell) and to owners and Admins (the Today card). The fields volunteer is the one who hands out time, so they get those too. Alternative: leave the notices with the owner and Admins.',
+  opts:['As recommended','Without the notices','Reshape']}];
+const askCard=a=>`<div class="askc" id="ask-${a.n}"><h4>Ask ${a.n}. ${esc(a.t)}</h4><p class="rec">Recommended: <b>${esc(a.rec)}</b></p><p class="why">${esc(a.why)}</p><div class="choices" role="radiogroup" aria-label="Ask ${a.n}">${a.opts.map((o,i)=>`<label><input type="radio" id="a${a.n}-${i}" name="a${a.n}" value="${esc(o)}">${esc(o)}</label>`).join('')}</div><textarea id="note-${a.n}" aria-label="Note on ask ${a.n}" placeholder="A note, if you want one"></textarea></div>`;
+const askRef=a=>`<div class="card" style="border-left:4px solid var(--acc)"><b>Ask ${a.n}. ${esc(a.t)}</b><p style="margin:4px 0 0;font-size:14px">Recommended: ${esc(a.rec)} <button class="tag ask" type="button" data-why="Ask ${a.n}" data-go="ask-${a.n}">Answer on Your answers</button></p></div>`;
+ASKS.forEach(a=>{const s=$('ask-slot-'+a.n);if(s)s.innerHTML=askRef(a);});
+$('askAll').innerHTML=ASKS.map(askCard).join('');
+$('askIndex').innerHTML=ASKS.map(a=>`<button class="tag ask" type="button" data-why="Ask ${a.n}" data-go="ask-${a.n}">Ask ${a.n}: ${esc(a.t)}</button>`).join('');
+
+/* copy summary */
+function summary(){const out=['Club seats Stage 3 drawing: answers'];
+ ASKS.forEach(a=>{const c=document.querySelector(`input[name="a${a.n}"]:checked`);const n=$('note-'+a.n).value.trim();out.push(`Ask ${a.n} (${a.t}): ${c?c.value:'no answer'}${n?' | note: '+n:''}`);});return out.join('\n');}
+$('copyBtn').addEventListener('click',async()=>{const s=summary();$('sumOut').value=s;try{await navigator.clipboard.writeText(s);}catch(e){$('sumOut').select();document.execCommand('copy');}const t=$('toast');t.style.display='block';setTimeout(()=>t.style.display='none',1400);});
+document.addEventListener('change',()=>{$('sumOut').value=summary();});
+document.addEventListener('input',e=>{if(e.target.matches('textarea[id^="note-"]'))$('sumOut').value=summary();});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

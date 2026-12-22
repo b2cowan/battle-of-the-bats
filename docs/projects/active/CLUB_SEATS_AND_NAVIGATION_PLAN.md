@@ -1,8 +1,8 @@
 # Club seats and navigation — Plan of record
 
 > **Status:** on the board (`club-seats`). **The owner ruled every ask on 2026-12-18** (§4): the nine shape asks as
-> recommended (option A), and all fourteen feature gaps into the plan. Nothing is built, and nothing is drawn at true
-> size yet. **Three of those answers reopen rulings of his own from this month that the review page did not show as
+> recommended (option A), and all fourteen feature gaps into the plan. Stage 1 (Sessions 1A to 1C) and Stage 2
+> Sessions 2A and 2B are on prod 2026-12-21 (job 306). **Three of those answers reopen rulings of his own from this month that the review page did not show as
 > reversals** (§5); each goes back to him at its stage's drawing.
 > **Created:** 2026-12-18 · **Branch:** dev
 > **PM brief:** [CLUB_SEATS_AND_NAVIGATION_PM_BRIEF.md](CLUB_SEATS_AND_NAVIGATION_PM_BRIEF.md)
@@ -394,6 +394,8 @@ screens; it does not change what a club or a family is charged (the GST/HST ques
   Sponsorships no longer writes or audits GST/HST; the route answers with Sponsorships or paid events (`gstHstShows`); an
   event's and a camp's Taxable / Exempt choice gain the one line for a registered club, a link only for someone who can open
   where it is set.
+- [x] **Session 2B walked:** the Claude Artifact "Club seats Stage 2B walk", https://claude.ai/artifact/UR8gF68mkceooeESoLuHvw
+  ([CLUB_SEATS_S2B_WALK.html](CLUB_SEATS_S2B_WALK.html)); **passed 41/41, no issues, 2026-12-21** (ledger §707).
 - [x] People › Setup (`peopleTabs`, `PeopleSettingsCard.tsx`). "Booking on the club's time" moves to Permits & venues
   (`ClubTimeCard.tsx`). **Built 2026-12-21 (Session 2C):** People › Setup, People's last tab for the owner and Admins,
   holds one row, People and documents, opening a record window (Due soon, Send reminders, Keep saved files); Permits &
@@ -414,7 +416,7 @@ screens; it does not change what a club or a family is charged (the GST/HST ques
 - [x] `npm run check:layout -- --changed`. `/review`. **Layout done 2026-12-21:** the four new Setup screens (each page and its
   window) joined the sweep's list and passed at 361, 768, 1366 and 1440 with the Settings, People and Permits screens; no
   new findings. `/review` of 2C (2A and 2B were reviewed in their sessions), 2026-12-21: three lenses; one Medium (a direct load of Permits & venues › Setup drew the tab row without its Setup tab until a second read) and four Low fixed, no Critical or High.
-- [ ] **Stage 2 walk** (the whole stage, 2C in full): the Claude Artifact "Club seats Stage 2 walk",
+- [x] **Stage 2 walk** (passed 2026-12-21, 44 of 44, ledger §711) (the whole stage, 2C in full): the Claude Artifact "Club seats Stage 2 walk",
   https://claude.ai/artifact/Jx5X913VWhxxGQPWj6W1wW ([CLUB_SEATS_STAGE2_WALK.html](CLUB_SEATS_STAGE2_WALK.html)), 44 steps.
 
 ### Stage 3 — Seats
@@ -427,7 +429,10 @@ Admin can set access for people below them. A president can hand the club on and
 **Fixes 8 of the 52 rows:** president 2, Admin 1, house league 1, rep 2, select 1, marketing 1. **Asks behind it:** A1,
 A2, H1. **Size:** large.
 
-- [ ] **`/legal` before the drawing is ruled, not after the build.** The stage changes who can reach people's
+- [x] **`/legal` done 2026-12-21, before the drawing:** `docs/agents/legal/CLUB_SEATS_STAGE3_SEATS_REVIEW.md`. No gate and
+  no policy version if its MUSTs hold; the drawing carries its build rules and five asks, and puts the owner's 2026-12-19
+  ruling (whoever manages members gives any access, ledger §697) beside A2, whose wording below it overtook.
+  **`/legal` before the drawing is ruled, not after the build.** The stage changes who can reach people's
   information: a level head reading their coaches' documents, a website volunteer emailing every family, an Admin
   granting access. Check it against the Privacy policy and the Data Terms as published; a policy that promises what the
   product does not do is a defect to route, not wording to soften.
@@ -444,7 +449,16 @@ A2, H1. **Size:** large.
   seat?).
 - [ ] `/billing` check: each invite choice is a starting set of today's switches on an existing role, so it is counted
   against the plan's member limit exactly as that role is today. Confirm, and say so in the stage's asks if not.
-- [ ] True-size drawing session: the invite window with the list open and with a level seat chosen; the Manage window
+- [x] **Drawn 2026-12-21, asks with the owner, not yet ruled:** the Claude Artifact "Club seats Stage 3 drawing",
+  https://claude.ai/artifact/BmEQwhr1QhoxHMTH51Wb4z, saved copy [CLUB_SEATS_STAGE3_DRAWING.html](CLUB_SEATS_STAGE3_DRAWING.html);
+  `/design`, `/ux` and `/marketing` applied; 13 asks. The census found four things the plan did not know, each now an
+  ask: Staff never open Communications, so a head of rep teams over every level cannot email a rep family on today's
+  switches (ask 11); a person's documents belong to the person, so a level head sees every document of a coach who also
+  coaches elsewhere (ask 2); the fields switch joins three rules that differ today (ask 13); the club's plan stays on the
+  first paying owner's card and email when they step down (ask 7). Also found: document types are editable by anyone who
+  opens People (a build rule before a level head opens People), and the code check asks nothing of anyone without
+  two-step (ask 5). `/billing`: each choice counts exactly as its role, the new four as Staff. `/dba`: no migration.
+- [ ] True-size drawing session (prompt written 2026-12-21: [CLUB_SEATS_STAGE3_DRAWING_PROMPT.md](CLUB_SEATS_STAGE3_DRAWING_PROMPT.md)): the invite window with the list open and with a level seat chosen; the Manage window
   with the two new switches; the role guide; the step-down. `/design`. Asks include: what each seat opens by default,
   line by line; whether "Head of rep teams" includes Schedules (the review's rows say yes) and what "its families"
   means for that seat; the member title offered at invite (it exists today, §3); what an Admin may and may not grant (A2: never another Admin, never the

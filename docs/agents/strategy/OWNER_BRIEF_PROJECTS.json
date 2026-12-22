@@ -523,11 +523,11 @@
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] },
     { "id": "club-seats", "name": "Club seats and navigation", "track": "product", "state": "open", "checked": true,
-      "files": ["CLUB_SEATS_AND_NAVIGATION_PLAN.md","CLUB_SEATS_AND_NAVIGATION_PM_BRIEF.md","CLUB_SEATS_REVIEW.html","CLUB_SEATS_STAGE1_DRAWING_PROMPT.md","CLUB_SEATS_STAGE1_DRAWING.html","CLUB_SEATS_STAGE1_BUILD_PROMPT.md","CLUB_SEATS_S1A_WALK.html","CLUB_SEATS_S1B_WALK.html","CLUB_SEATS_STAGE1_WALK.html","CLUB_SEATS_STAGE2_DRAWING_PROMPT.md","CLUB_SEATS_STAGE2_DRAWING.html","CLUB_SEATS_STAGE2_BUILD_PROMPT.md","CLUB_SEATS_S2A_WALK.html","CLUB_SEATS_S2B_WALK.html","CLUB_SEATS_STAGE2_WALK.html"], "ledger": ["Club seats"],
+      "files": ["CLUB_SEATS_AND_NAVIGATION_PLAN.md","CLUB_SEATS_AND_NAVIGATION_PM_BRIEF.md","CLUB_SEATS_REVIEW.html","CLUB_SEATS_STAGE1_DRAWING_PROMPT.md","CLUB_SEATS_STAGE1_DRAWING.html","CLUB_SEATS_STAGE1_BUILD_PROMPT.md","CLUB_SEATS_S1A_WALK.html","CLUB_SEATS_S1B_WALK.html","CLUB_SEATS_STAGE1_WALK.html","CLUB_SEATS_STAGE2_DRAWING_PROMPT.md","CLUB_SEATS_STAGE2_DRAWING.html","CLUB_SEATS_STAGE2_BUILD_PROMPT.md","CLUB_SEATS_S2A_WALK.html","CLUB_SEATS_S2B_WALK.html","CLUB_SEATS_STAGE2_WALK.html","CLUB_SEATS_STAGE3_DRAWING_PROMPT.md","CLUB_SEATS_STAGE3_DRAWING.html"], "ledger": ["Club seats"],
       "goals": ["product"], "lane": "later", "order": 70, "phase": "Planning",
-      "stage": "Now: Stage 2 built on 21 Dec: People and Permits & venues each gain a Setup tab, Settings keeps only the club's own rows, every link and help page names the new places → Next: the Stage 2 walk, then Stage 3's drawing",
-      "next": "Walk Stage 2 (44 steps, ledger §711); then the true-size drawing of Stage 3, seats (its legal check first).",
-      "remains": "Four stages left after Stage 2's walk (the payments terms name the old Payouts card, fixed in their next version): seats (legal check first); hand-offs; words and look; then the fourteen gaps, each drawn on its own. Four gaps carry a condition. Three answers reopen your rulings from this month and come back to you at their stage's drawing.",
+      "stage": "Now: Stage 3 (seats) drawn 21 Dec at true size, 13 asks with you; four found by the census (a head of rep teams can't email families today; who pays after a step-down) → Next: your rulings, then the build prompt",
+      "next": "Rule Stage 3's 13 asks on the drawing https://claude.ai/artifact/BmEQwhr1QhoxHMTH51Wb4z and paste its summary back; the build prompt follows.",
+      "remains": "Four stages left after Stage 2 (the payments terms name the old Payouts card, fixed in their next version): seats (legal check first); hand-offs; words and look; then the fourteen gaps, each drawn on its own. Four gaps carry a condition. Three answers reopen your rulings from this month and come back to you at their stage's drawing.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] }
   ]
