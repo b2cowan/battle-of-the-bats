@@ -23,6 +23,11 @@ export function asksAgain(hiddenAt: number | null, now: number): boolean {
   return hiddenAt !== null && now - hiddenAt >= NOTICE_AWAY_MS;
 }
 
+/** A page that LOADS out of sight (a link opened in a new tab) has been unseen since it loaded: its clock starts then, not at a later hide. */
+export function initialHiddenAt(visibility: string, now: number): number | null {
+  return visibility === 'hidden' ? now : null;
+}
+
 /** Only an answer that has the two boxes in their shape is taken; anything else leaves the page as it is. */
 export function takeBoxes(answer: unknown): ClubNoticeBoxes | null {
   if (!answer || typeof answer !== 'object') return null;
@@ -40,7 +45,7 @@ export function useClubNoticeBoxes(slug: string, { notice, closures }: ClubNotic
 
   useEffect(() => {
     if (!enabled) return;
-    let hiddenAt: number | null = null;
+    let hiddenAt: number | null = initialHiddenAt(document.visibilityState, Date.now());
     let asked = 0;
     let gone = false;
     const onChange = () => {

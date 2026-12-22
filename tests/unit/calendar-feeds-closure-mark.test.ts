@@ -79,3 +79,25 @@ describe('where the feeds read it', () => {
     assert.match(read('app/[orgSlug]/teams/[teamSlug]/calendar/route.ts'), /events: view\.entries,/);
   });
 });
+
+describe('the coach\'s downloaded file speaks the feed\'s words, closure mark included (review finding 1, 2026-12-22)', () => {
+  const game = {
+    id: 'g1', name: 'vs Oakridge Hawks', eventType: 'league_game', isScrimmage: false, opponent: 'Oakridge Hawks', homeAway: 'home',
+    startsAt: '2026-10-15T22:30:00.000Z', endsAt: null, arrivalTime: null, uniform: null, description: null,
+    location: 'Lions Park', locationAddress: null, fieldNumber: null, status: 'scheduled',
+  } as const;
+  it('a game the screen marks leads with "Needs a new date", and keeps its time', async () => {
+    const { coachScheduleCalendarEntries } = await import('../../lib/export/schedule-calendar.ts');
+    const [marked, plain] = coachScheduleCalendarEntries([game, { ...game, id: 'g2' }], {
+      teamName: '13U AAA', sport: 'softball', closureMarks: { g1: { place: 'Lions Park' } },
+    });
+    assert.equal(marked.title, `${MARK_WORDS.coachPill} · 13U AAA vs Oakridge Hawks`);
+    assert.equal(marked.startsAtIso, game.startsAt);
+    assert.equal(plain.title, '13U AAA vs Oakridge Hawks', 'a game with no mark reads as it did');
+  });
+  it('the Schedule screen hands its marks to the file', () => {
+    const page = read('app/[orgSlug]/coaches/teams/[teamId]/schedule/page.tsx');
+    const call = page.slice(page.indexOf('coachScheduleCalendarEntries(events, {'));
+    assert.match(call.slice(0, 400), /closureMarks,/);
+  });
+});

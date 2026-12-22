@@ -60,6 +60,9 @@ export function coachScheduleCalendarEntries(
     sport: string;
     tryoutDays?: readonly FeedTryoutDay[];
     organizerGames?: readonly FeedOrganizerGame[];
+    /** The games whose place the club closed, as the screen holds them (event id to the mark's words): the file leads those with
+     *  the feed's own word, "Needs a new date" (loose ends Session B review, 2026-12-22). */
+    closureMarks?: Readonly<Record<string, { place: string }>>;
     linkFor?: (kind: FeedEntryKind, id: string) => string | null;
   },
 ): ICSInstantEventInput[] {
@@ -67,7 +70,7 @@ export function coachScheduleCalendarEntries(
     teamName: opts.teamName,
     sport: opts.sport,
     reader: 'coach',
-    events,
+    events: opts.closureMarks ? events.map(e => (opts.closureMarks![e.id] ? { ...e, mark: opts.closureMarks![e.id] } : e)) : events,
     tryoutDays: opts.tryoutDays,
     organizerGames: opts.organizerGames,
     linkFor: opts.linkFor,

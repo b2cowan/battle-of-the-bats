@@ -820,6 +820,7 @@ export default function CoachesSchedulePage({
     await downloadICSFromInstants(
       filename,
       coachScheduleCalendarEntries(events, {
+        closureMarks,
         teamName,
         sport: sportPack.id,
         tryoutDays: tryoutSessions,

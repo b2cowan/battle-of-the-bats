@@ -67,3 +67,15 @@ describe('the route', () => {
     assert.match(read('tests/unit/sw-private-copies.test.ts'), /'\/api\/public\/club-notices\/o'/);
   });
 });
+
+describe('a page opened in a background tab (review finding 2, 2026-12-22)', () => {
+  it('counts the time it sat unseen from the moment it loaded', async () => {
+    const { initialHiddenAt } = await import('../../lib/hooks/useClubNoticeBoxes.ts');
+    assert.equal(initialHiddenAt('hidden', 5_000), 5_000, 'loaded out of sight: the clock starts now');
+    assert.equal(initialHiddenAt('visible', 5_000), null, 'loaded in front of the visitor: nothing to catch up on');
+    assert.equal(asksAgain(initialHiddenAt('hidden', 1_000_000), 1_000_000 + NOTICE_AWAY_MS), true, 'read ten minutes later, it asks');
+  });
+  it('the hook starts from it', () => {
+    assert.match(code('lib/hooks/useClubNoticeBoxes.ts'), /let hiddenAt: number \| null = initialHiddenAt\(document\.visibilityState, Date\.now\(\)\)/);
+  });
+});
