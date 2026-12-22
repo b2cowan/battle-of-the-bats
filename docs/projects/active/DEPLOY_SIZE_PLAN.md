@@ -626,8 +626,18 @@ Prompt: [DEPLOY_SIZE_STAGE10_R4_PROMPT.md](DEPLOY_SIZE_STAGE10_R4_PROMPT.md).
   - the session that sees it tells the owner the same day, and the container move's Stage 1 starts.
 - [ ] Before the tripwire, take the next cut only as the room needs it, in this order: A17 (measure first), then A14 or
       A16 on their own asks.
-- [ ] **A26, ruled yes 2026-12-22:** the daily health check shows the room and the 30-day growth, so the watch does not depend
-      on a session remembering.
+- [x] **A26, ruled yes and built 2026-12-22:** the daily health check (`npm run health`, "Deploys · dev · Room under the
+      size cap") reads the stored package of the newest finished dev job and of one job every two days back over 30 days,
+      and judges the room against the tripwire: red when it fires (the scheduled run then alerts), amber under 35 MB at a
+      slower pace or with the tripwire due within 30 days, green otherwise. Thresholds: `LIMITS.room` in
+      `scripts/stack-health.mjs`, kept equal to the move plan's §2.
+  - **Growth adds up only the increases between samples.** A plain 30-day difference read "shrinking 22 MB a month" on its
+    first run, because two cuts sit inside the window (Stages 1–2 on 1–3 Dec, −58 MB between two builds; another −11 MB
+    between jobs 499 and 518, 19–22 Dec). Weekly samples undercounted by half, because the week holding a cut counts as zero.
+  - **First reading, 2026-12-22:** 58.3 MB of room (job 518, server folder 172.4 MB); **34.5 MB a month** of growth with the
+    cuts left out (32.6 MB over 28 days since job 413), so **at that pace the tripwire is due about 11 January.** The
+    window still holds late November's fast stretch (209.1 → 227.1 MB in 8 days); 3–19 Dec alone ran about 27 MB a month.
+    The daily line shows whether the pace eases as the product nears feature complete, which is the premise of staying.
 
 ## 7. Owner asks
 
