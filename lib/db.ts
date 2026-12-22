@@ -1480,7 +1480,8 @@ function mapClubNotice(r: any): ClubNotice {
  * ended whose end is still ahead (`noticeIsShowing`'s rule, in the query; one at a time is a read rule — mig 343).
  * A failed read is no notice, never a broken page.
  */
-export async function getLiveClubNotice(orgId: string, nowIso: string = new Date().toISOString()): Promise<ClubNotice | null> {
+/** `strict`: a failed read throws instead of reading as "no notice" (the re-check route must never tell a page its notice ended on a database blip). */
+export async function getLiveClubNotice(orgId: string, nowIso: string = new Date().toISOString(), strict = false): Promise<ClubNotice | null> {
   const { data, error } = await supabaseAdmin
     .from('org_site_notices')
     .select('id, org_id, notice, detail, posted_at, ends_at, ended_at')
@@ -1489,7 +1490,7 @@ export async function getLiveClubNotice(orgId: string, nowIso: string = new Date
     .gt('ends_at', nowIso)
     .order('posted_at', { ascending: false })
     .limit(1);
-  if (error) { console.error('getLiveClubNotice error', error); return null; }
+  if (error) { console.error('getLiveClubNotice error', error); if (strict) throw error; return null; }
   return data && data[0] ? mapClubNotice(data[0]) : null;
 }
 

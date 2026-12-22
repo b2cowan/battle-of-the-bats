@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club website loose ends · Walk B</title>
+<meta name="claude:search" content="A checkable walk for a sports club product’s closed-place notices: a public page left open that takes the closed-place strip and the club notice down after the club reopens or ends them, the Reopen window’s plain statement of what the public site will say, the Closed places list keeping its rows when a refresh fails, calendar feeds that lead with a closed-place word, and one green Give them new dates button. Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.card ol.plain{list-style:decimal;padding-left:22px;gap:6px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club website loose ends · Walk B</h1>
+  <p class="lead">Loose ends Session B: the closed-place strip and the notice clear themselves on a page left open once the club reopens or ends them; the Reopen window says what your site will really say; a failed re-read no longer empties the Closed places box; the calendar feeds lead with a closed-place word; “Give them new dates” is one green button on both results. <span id="total">0</span> steps, one action each. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn’t.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev), in Chrome, <strong>not</strong> the staging site. Password for every sign-in: <code>UATPassword2026!</code></p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Before you start</h2>
+    <ol class="plain">
+      <li><strong>Make the day, between 6:00 a.m. and 5:30 p.m.</strong> Run these two in the project folder, in this order (the second clears every earlier closure): <code>node --env-file=.env.local scripts/seed-prospect-demo.mjs --club=kestrel</code> then <code>node --env-file=.env.local scripts/seed-on-sale-pictures-extras.mjs --summary-walk</code>. Kestrel has five parks, every facility a diamond; Lions Park has Diamonds 1 to 3, and the U13 Ospreys play three games there today (Marlow Heights, Port Ellery, Cedar Bluff).</li>
+      <li>The dev server must have been restarted after this session’s build (it adds one new address and one new file).</li>
+      <li>“Away” means another tab in front for at least a minute: a page checks again only when you come back to it after that long. A shorter trip does nothing, on purpose.</li>
+      <li>Times below say “7:10 a.m.” as an example: you will see the time it is when you look.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Not part of this walk</h2>
+    <p>The coach’s month view (waiting on your call on the drawing). A closure pressed on an earlier day with two press times (the “Posted Fri, Nov 27 at 7:10 a.m. and 9:05 a.m.” line): it cannot be made in one sitting, and tests hold it. The family feed and the house league coach feed (a postponed house league game saying which place closed): no fixture family or house league coach is signed in here, and tests hold them. The club home still says a plain “Postponed” for a house league game at a closed place, as drawn.</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [
+  { head: 'A · A page left open takes the closed-place strip down after a Reopen', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'Two Chrome windows: a normal one for the president, an incognito one for the visitor'] },
+  { do: 'In the normal window sign in at localhost:3000/auth/login, then open localhost:3000/kestrel-bay/admin/permits/venues.', see: 'The Venue library, with a Close a place button in the toolbar. No Closed places box yet.' },
+  { do: 'Press Close a place, tick Lions Park, press its Close button.', see: 'A result window titled “Lions Park closed”, with a green Give them new dates button beside Done.' },
+  { do: 'Press Done.', see: 'A Closed places box at the top, with Lions Park under Today.' },
+  { do: 'In the incognito window open localhost:3000/kestrel-bay and leave it open.', see: 'Above the page’s first section, a box reading “Lions Park is closed today.” with a small line like “Posted 7:10 a.m. by the club · ends tonight”.' },
+  { do: 'In the normal window press Reopen on the Lions Park row, then Reopen in the window, then Done.', see: 'The Closed places box is gone from the Venue library.' },
+  { do: 'Look at the incognito window without reloading it.', see: 'The strip is still there: a page you never left does not ask again.' },
+  { do: 'In the incognito window open a new tab on any page and stay on it for 70 seconds. Then close that tab to come back to the club page.', see: 'Within a few seconds the strip goes away by itself, with no reload. The rest of the page is as it was.' },
+  { do: 'In the normal window go to localhost:3000/kestrel-bay/admin/public-site, press Post a notice, type Walk B notice, press Post notice.', see: 'The page shows the notice as showing now, with Edit and End now beside it.' },
+  { do: 'In the incognito window reload localhost:3000/kestrel-bay.', see: 'A banner “Walk B notice” with a small line “Posted … by the club · ends tonight”.' },
+  { do: 'In the normal window press End now.', see: 'The page says no notice is showing and offers Post a notice again.' },
+  { do: 'In the incognito window open a new tab for 70 seconds, then close it to come back.', see: 'The banner goes away by itself, with no reload.' },
+  { head: 'B · The Reopen window says what your site will really say', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'The normal window, Venue library; the incognito window for the visitor'] },
+  { do: 'Press Close a place, tick Lions Park, press its Close button, then Done.', see: 'Lions Park is in the Closed places box under Today.' },
+  { do: 'Press Close a place again, tick Lions Park, set Until to the end of Sunday (the later day), press its Close button.', see: 'A result window with a green Give them new dates button beside Done. Same green as the first result.' },
+  { do: 'Press Done.', see: 'The box holds Lions Park for Today and for the longer stretch.' },
+  { do: 'In the incognito window reload localhost:3000/kestrel-bay.', see: 'The strip reads “Lions Park is closed today.” and “Lions Park is closed through Sun, …” as two lines. (Both lines showing is how the site already behaved: noted, not changed here.)' },
+  { do: 'In the normal window press Reopen on the shorter, Today-only row.', see: 'A window that says your site stops saying Lions Park is closed today, and that it still says Lions Park is closed through Sun. It does NOT say your site doesn’t change.' },
+  { do: 'Press Reopen in the window.', see: 'A result “Lions Park reopened” with one line about what your site now says (closed through Sunday), a green Give them new dates button if games still need dates, and Done.' },
+  { do: 'Press Done, then Reopen on the remaining row, Reopen in the window, and Done.', see: 'The Closed places box is gone, and Lions Park has no tag.' },
+  { head: 'C · The Closed places box keeps its list when a re-read fails', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'The normal window, Venue library, DevTools open (F12). This one may not be reachable by hand; skip it if the press itself fails'] },
+  { do: 'Press Close a place, tick Lions Park, press its Close button, then Done.', see: 'Lions Park is in the Closed places box.' },
+  { do: 'In DevTools open the Network tab, then Network request blocking, and block the pattern *place-closures?* Reload the Venue library page.', see: 'The page loads. The Closed places box is missing, and above the venues a warning line reads “The closed places didn’t load.” with a Try again button.' },
+  { do: 'Press Try again.', see: 'The same line stays (the address is still blocked).' },
+  { do: 'Turn request blocking off and press Try again.', see: 'The warning goes away and the Closed places box with Lions Park appears.' },
+  { do: 'Press Reopen on Lions Park, Reopen in the window, then Done.', see: 'The box is gone.' },
+  { head: 'D · A closed place in the calendar feeds', login: ['rep.coach@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'The president closes the place in one window; the coach reads the feed in another'] },
+  { do: 'As the president, press Close a place, tick Lions Park, press its Close button, then Done.', see: 'Lions Park is in the Closed places box.' },
+  { do: 'In another window sign in as rep.coach@kestrel-bay.example.test and open the U13 Ospreys’ Schedule. Find the calendar link button and copy the link.', see: 'A link you can paste into a calendar app.' },
+  { do: 'Paste that link into a browser tab and press Ctrl+F for Marlow Heights.', see: 'The page is plain calendar text. The game’s line starts “SUMMARY:Needs a new date · ” and still has its original time.' },
+  { do: 'Search the same text for Cedar Bluff and Port Ellery.', see: 'Both start “Needs a new date · ” too.' },
+  { do: 'Search the same text for a practice.', see: 'No “Needs a new date” on a practice.' },
+  { do: 'Open localhost:3000/kestrel-bay/teams, open the U13 Ospreys, and add /calendar to the end of the address.', see: 'Calendar text, and the Lions Park games start “SUMMARY:Place closed · ”. If it says the page is not found, the team’s schedule is not public: tell me and skip this step.' },
+  { do: 'As the president, Reopen Lions Park (Reopen, Reopen in the window, Done).', see: 'The Closed places box is gone.' },
+  { do: 'Reload the coach’s calendar link.', see: 'The Lions Park games no longer start with “Needs a new date”.' },
+  { head: 'E · The Close a place door on a phone', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'Chrome with the device toolbar (Ctrl+Shift+M) at 390 wide'] },
+  { do: 'Open localhost:3000/kestrel-bay/admin.', see: 'The Overview, with a Close a place button (a cloud icon) at the right end of its first heading, or under it on a narrow screen.' },
+  { do: 'Right-click the button and choose Inspect. Look at its size in the box-model picture.', see: 'At least 44 high.' },
+];
+const KEY = 'club-website-loose-ends-walk-b';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section>';
+document.getElementById('walk').innerHTML = html;
+document.getElementById('total').textContent = steps.length;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('input', e => { const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club website loose ends Walk B: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

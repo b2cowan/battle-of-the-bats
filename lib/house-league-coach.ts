@@ -1,5 +1,7 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
+import { leagueClosureReasons } from './place-closures-server';
+import { markPlaceWords } from './place-closures';
 import { fetchAll } from './supabase-paging';
 import type { FeedTeamEvent } from './export/team-feed-words';
 import {
@@ -398,6 +400,11 @@ export async function readCoachFeedEvents(p: {
         .eq('org_id', p.orgId).eq('team_id', p.teamId).order('scheduled_at').order('id').range(a, b)),
   ]);
   const blank = { arrivalTime: null, locationAddress: null, fieldNumber: null } as const;
+  // A postponed game says WHY in the calendar feeds when the club closed its place (loose ends Session B, ask 3; the reader
+  // `leagueClosureReasons` was built for). Only games that read as postponed NOW are asked about, and a failed read is no
+  // reason: the game is still postponed, as it was.
+  const postponed = (sent?.games ?? []).filter(g => g.scheduledAt && g.status === 'postponed').map(g => g.id);
+  const why = postponed.length ? await leagueClosureReasons(p.orgId, postponed).catch(() => null) : null;
   const games: FeedTeamEvent[] = (sent?.games ?? [])
     .filter(g => g.scheduledAt)
     .map(g => {
@@ -407,6 +414,7 @@ export async function readCoachFeedEvents(p: {
         id: g.id, name: opponent, eventType: 'league_game', opponent, homeAway: home ? 'home' : 'away',
         startsAt: g.scheduledAt, endsAt: g.endsAt, location: sent!.placeOf(g),
         status: g.status === 'cancelled' ? 'cancelled' : g.status === 'postponed' ? 'postponed' : 'scheduled', ...blank,
+        closedPlace: why?.has(g.id) ? markPlaceWords(why.get(g.id)!) : null,
       };
     });
   return [

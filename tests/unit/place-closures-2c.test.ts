@@ -55,6 +55,17 @@ describe('K3 · K4 · K16 · the strip: a day\'s place as a sentence, then the n
     assert.equal(strip.smallLine, 'Posted 7:10 a.m. and 7:25 a.m. by the club · both end tonight');
   });
 
+  it('Session B · two presses on the SAME earlier day say the day once; presses on two days keep both', () => {
+    const lions = closure({ showsFrom: at('2026-11-27', '07:10') });
+    const alder = (o: Partial<StripClosure> = {}) => closure({ placeName: 'Alder Fields', showsFrom: at('2026-11-27', '09:05'), ...o });
+    assert.equal(closureStrip([lions, alder()], at('2026-11-28', '08:00'))!.smallLine,
+      'Posted Fri, Nov 27 at 7:10 a.m. and 9:05 a.m. by the club · both end tonight');
+    assert.equal(closureStrip([lions, alder({ showsFrom: at('2026-11-28', '07:30') })], at('2026-11-28', '08:00'))!.smallLine,
+      'Posted Fri, Nov 27 at 7:10 a.m. and 7:30 a.m. by the club · both end tonight', 'an earlier day then today: today says its clock only');
+    assert.equal(closureStrip([lions, alder({ showsFrom: at('2026-11-26', '09:05') })], at('2026-11-28', '08:00'))!.smallLine,
+      'Posted Fri, Nov 27 at 7:10 a.m. and Thu, Nov 26 at 9:05 a.m. by the club · both end tonight');
+  });
+
   it('Until a later day: "closed through Sun, Nov 29" on Saturday, "closed today" on Sunday, gone on Monday', () => {
     const c = closure({ lastDay: '2026-11-29', endsAt: midnightAfter('2026-11-29') });
     assert.deepEqual(lines(closureStrip([c], at('2026-11-28', '08:00'))), ['Lions Park is closed through Sun, Nov 29.']);
@@ -300,15 +311,17 @@ describe('every surface that can show a marked rep game shows the mark', () => {
 describe('the strip: place words only, every club page, never a tournament\'s', () => {
   it('the frame\'s one loader reads it behind the notice\'s own gate, a failed read is no strip', () => {
     const data = read('lib/club-frame-data.ts');
-    assert.match(data, /clubSiteOn \? closuresShowing\(org\.id, new Date\(nowIso\)\)\.catch\(\(\) => \[\]\) : Promise\.resolve\(\[\]\)/);
+    // Session B (2026-12-21): the page and the re-check route read the boxes through ONE function; the page's read is tolerant.
+    assert.match(data, /clubSiteOn \? readNoticeBoxes\(org\.id, nowIso\) : Promise\.resolve<ClubNoticeBoxes>\(\{ notice: null, closures: null \}\)/);
+    assert.match(data, /strict \? closuresShowing\(orgId, new Date\(nowIso\)\) : closuresShowing\(orgId, new Date\(nowIso\)\)\.catch\(\(\) => \[\]\)/);
     assert.match(data, /closures: closureStrip\(closures, nowIso\)/);
   });
   it('it sits above the notice, inside the frame a tournament page never wears (K12)', () => {
     const frame = read('components/public/ClubFrame.tsx');
-    const strip = frame.indexOf('{club.closures && <ClubClosureStrip strip={club.closures} />}');
-    const notice = frame.indexOf('{club.notice && <ClubNoticeBanner notice={club.notice} />}');
+    const strip = frame.indexOf('{closures && <ClubClosureStrip strip={closures} />}');
+    const notice = frame.indexOf('{notice && <ClubNoticeBanner');
     const wears = frame.indexOf('if (!preview && !wears) return');
-    const drawn = frame.indexOf('{!onHome && <NoticeBoxes club={club} />}');
+    const drawn = frame.indexOf('{!onHome && <NoticeBoxes club={club} preview={preview} />}');
     assert.ok(strip > 0 && notice > strip, 'the strip first, then the club\'s own notice (K4)');
     assert.ok(wears > 0 && drawn > wears, 'a page that wears no club frame (a tournament\'s) returns before the boxes are drawn');
   });
@@ -317,7 +330,7 @@ describe('the strip: place words only, every club page, never a tournament\'s', 
     assert.match(frame, /const onHome = preview \|\| pathname\.replace\(\/\\\/\+\$\/, ''\) === `\/\$\{club\.slug\}`;/);
     // Named HomeClub since One app C1-B (2026-12-19): the same hand-over also carries the footer's doors, the home's last
     // rows inside the app (ClubHomeFootRows), so it holds the club rather than only its boxes.
-    assert.match(frame, /<HomeClub\.Provider value=\{onHome \? club : null\}>\{children\}<\/HomeClub\.Provider>/,
+    assert.match(frame, /<HomeClub\.Provider value=\{onHome \? \{ club, preview \} : null\}>\{children\}<\/HomeClub\.Provider>/,
       'the frame hands the boxes to the home only; every other page draws them under the bar');
     const home = read('components/public/ClubSiteHome.tsx');
     const banner = home.indexOf('styles.bannerStrip'), boxes = home.indexOf('<ClubHomeNotices />'), column = home.indexOf('<PublicPage frame="club">');

@@ -63,10 +63,18 @@ describe('S4 · one box, a row per park and dates', () => {
     const all = c({ scope: 'all', venueId: null, placeName: null, facilityName: null });
     assert.ok(closureRows([f(all), f(later)], NONE).every(r => r.under === null));
   });
-  it('the same place pressed again for longer: "It stays closed", and no line naming itself', () => {
+  it('Session B · the same place pressed again for longer: the site shows BOTH lines, so taking the short one off is NOT "your site doesn\'t change"', () => {
     const short = c({ scope: 'place', facilityName: null });
     const long = c({ scope: 'place', facilityName: null, lastDay: '2026-11-29', endsAt: '2026-11-30T05:00:00Z' });
     const s = reopenSite([short, long], new Set([short.id]), NONE, NOW);
+    assert.equal(s.kind, 'stops', 'the strip loses its "closed today" line, so the words may not say it is unchanged');
+    assert.equal(s.kind === 'stops' && oneSentence(s.still), 'Lions Park is closed through Sun, Nov 29.');
+    assert.equal(s.kind === 'stops' && s.own, 'Lions Park is closed today');
+  });
+  it('Session B · the same place pressed twice for the same days: the site shows ONE line, so it truly doesn\'t change', () => {
+    const one = c({ scope: 'place', facilityName: null });
+    const again = c({ scope: 'place', facilityName: null });
+    const s = reopenSite([one, again], new Set([one.id]), NONE, NOW);
     assert.equal(s.kind === 'covered' && s.samePlace, true);
   });
   it('item 8 · who pressed: two closers, three presses, nobody named', () => {
@@ -307,5 +315,28 @@ describe('two presses in one minute read as one time', () => {
     const at = (s: string, closedBy: string) => ({ closedAt: `2026-11-26T20:25:${s}Z`, closedBy });
     assert.equal(pressedWords([at('02', 'Dana Reyes'), at('40', 'Dana Reyes')]), 'closed at 3:25 p.m. by Dana Reyes');
     assert.equal(pressedWords([at('02', 'Dana Reyes'), at('40', 'Sam Lee')]), 'closed at 3:25 p.m. by Dana Reyes and 3:25 p.m. by Sam Lee');
+  });
+});
+
+describe('Session B · "Give them new dates" is the one green button on both results (owner 2026-12-21)', () => {
+  it('the close result and the reopen result wear the same button', () => {
+    const dir = join(import.meta.dirname, '..', '..', 'components/admin/kit/club/places');
+    for (const file of ['ClosePlaceWindow.tsx', 'ReopenParts.tsx']) {
+      const lines = readFileSync(join(dir, file), 'utf8').split('\n').filter(l => l.includes('{W.newDates}'));
+      assert.ok(lines.length > 0, `${file} offers it`);
+      for (const l of lines) assert.match(l, /className="btn btn-lime"/, `${file}: ${l.trim()}`);
+    }
+  });
+});
+
+describe('Session B · a failed re-read keeps the Closed places box', () => {
+  it('the Venue library returns before it empties the box, and says the list didn\'t refresh', () => {
+    const page = readFileSync(join(import.meta.dirname, '..', '..', 'app/[orgSlug]/admin/permits/venues/page.tsx'), 'utf8').replace(/\r\n/g, '\n');
+    const load = page.slice(page.indexOf('const loadClosures'), page.indexOf('useDeferredLoad(!orgLoading && !!slug && canClose'));
+    assert.ok(load.indexOf('setClosuresFailed(true); return;') > 0 && load.indexOf('setClosuresFailed(true); return;') < load.indexOf('setShut('),
+      'a failed answer returns before setShut');
+    assert.match(page, /closuresFailed && \(/);
+    assert.match(W.closedReadFailed, /didn’t refresh/);
+    assert.match(W.closedReadFailed, /last one we read/);
   });
 });

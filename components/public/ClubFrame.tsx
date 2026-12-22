@@ -19,6 +19,7 @@
  * 2026-10-20). Not on a tournament page ("the venue" keeps its own look and the platform's bars, Ask 8's carve-out).
  */
 import { createContext, useContext } from 'react';
+import { useClubNoticeBoxes } from '@/lib/hooks/useClubNoticeBoxes';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import { wearsClubFrame } from '@/lib/club-not-found-face';
 import type { OrgSection } from '@/lib/org-public-sections';
@@ -61,12 +62,18 @@ export interface ClubFrameClub {
 }
 
 /** The closed places first, then the club's own notice (K4: each in its own box). */
-type NoticeBoxesData = Pick<ClubFrameClub, 'closures' | 'notice'>;
-function NoticeBoxes({ club }: { club: NoticeBoxesData }) {
+type NoticeBoxesData = Pick<ClubFrameClub, 'slug' | 'closures' | 'notice'>;
+/**
+ * A page left open asks again when its visitor comes back after a minute or more away (`useClubNoticeBoxes`; loose ends
+ * Session B), so a Reopen or an "End now" reaches it. Never in the editor's preview, which shows the site AS IF OPEN and is not
+ * a page a family leaves open. The notice is keyed by its words and end, so a notice posted after one ended starts fresh.
+ */
+function NoticeBoxes({ club, preview }: { club: NoticeBoxesData; preview: boolean }) {
+  const { notice, closures } = useClubNoticeBoxes(club.slug, { notice: club.notice, closures: club.closures }, !preview);
   return (
     <>
-      {club.closures && <ClubClosureStrip strip={club.closures} />}
-      {club.notice && <ClubNoticeBanner notice={club.notice} />}
+      {closures && <ClubClosureStrip strip={closures} />}
+      {notice && <ClubNoticeBanner key={`${notice.endsAt}|${notice.notice}`} notice={notice} />}
     </>
   );
 }
@@ -79,11 +86,11 @@ function NoticeBoxes({ club }: { club: NoticeBoxesData }) {
  * hands them over. A notice or a closure exists only for a club with the public site (lib/club-frame-data.ts
  * `clubSiteOn`), and that club's home is always ClubSiteHome, so nothing handed over goes undrawn.
  */
-const HomeClub = createContext<ClubFrameClub | null>(null);
+const HomeClub = createContext<{ club: ClubFrameClub; preview: boolean } | null>(null);
 
 export function ClubHomeNotices() {
-  const club = useContext(HomeClub);
-  return club ? <NoticeBoxes club={club} /> : null;
+  const home = useContext(HomeClub);
+  return home ? <NoticeBoxes club={home.club} preview={home.preview} /> : null;
 }
 
 /**
@@ -93,7 +100,7 @@ export function ClubHomeNotices() {
  * home passes the About page door it already draws (its About us row), so the same page is not offered twice.
  */
 export function ClubHomeFootRows({ aboutShown }: { aboutShown: string | null }) {
-  const club = useContext(HomeClub);
+  const club = useContext(HomeClub)?.club;
   if (!club) return null;
   return (
     <InAppFootRows
@@ -126,8 +133,8 @@ export default function ClubFrame({ club, preview = false, children }: { club: C
       <a href="#club-content" className="skip-link">Skip to content</a>
       <ClubBar club={club} preview={preview} />
       <div id="club-content" tabIndex={-1} className={styles.page}>
-        {!onHome && <NoticeBoxes club={club} />}
-        <HomeClub.Provider value={onHome ? club : null}>{children}</HomeClub.Provider>
+        {!onHome && <NoticeBoxes club={club} preview={preview} />}
+        <HomeClub.Provider value={onHome ? { club, preview } : null}>{children}</HomeClub.Provider>
       </div>
       <ClubFooter club={club} preview={preview} />
       {/* ⚖ THE APP'S BAR ON A CLUB'S PAGES, INSIDE THE APP ONLY (One app C1-B, owner ruling P4 2026-12-19, narrowing Ask 8 of

@@ -191,7 +191,8 @@ export async function repMarkWords(orgId: string, eventIds: readonly string[]): 
 // ── Why a house league game was called off ─────────────────────────────────────────────────────────────────────────
 
 /**
- * The closure that called off each of these house league games, if one did (the home's "Place closed" row, Session 2C).
+ * The closure that called off each of these house league games, if one did. Read by the calendar feeds (`readCoachFeedEvents`, loose ends
+ * Session B, ask 3); the club home still says a plain "Postponed" for them, as drawn (owner 2026-12-21).
  * ⚖ Ids only, of one club, from the published, last-sent read. ⚠ Pass only games that read as called off NOW (postponed or
  * cancelled as families last heard): a game given a date since keeps its old record here. A closure reopened since still
  * answers: the game is still waiting.

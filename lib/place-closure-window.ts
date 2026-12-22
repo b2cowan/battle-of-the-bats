@@ -33,9 +33,9 @@ import type { OrgRole } from './types';
 export function canClosePlace(role: OrgRole | null | undefined): boolean {
   return !!role && LEAGUE_RUNNER_ROLES.includes(role);
 }
-/** K1: only an owner or an admin may close every place at once, or open a tournament's Rain delay from here. */
-export function seesEveryProgram(role: OrgRole | null | undefined): boolean {
-  return role === 'owner' || role === 'admin';
+/** K1: only an owner, an admin or the Fields and permits holder may close every place at once, or open a tournament's Rain delay from here. */
+export function seesEveryProgram(m: ClosureMember): boolean {
+  return looksAfterFields({ role: m.role, capabilities: m.capabilities ?? null, limited: m.limited });
 }
 
 /**
@@ -1111,7 +1111,12 @@ export function reopenSite(showing: readonly SiteClosure[], ids: ReadonlySet<str
   const { today, chosen, left } = splitShowing(showing, ids, nowIso);
   const strip = (c: SiteClosure) => toStripClosure(c, diamondParks);
   const sayers = chosen.map(n => sayerOf(n, left, diamondParks, today));
-  if (chosen.length && sayers.every(Boolean)) {
+  // ⚖ "Your site doesn't change" is said only when it is TRUE (loose ends Session B, 2026-12-21): a longer press of the same
+  // place still says it, but the site shows both lines ("closed today" and "closed through Sun"), so taking the shorter
+  // one off drops a line. The words follow the site's own strip, before and after.
+  const siteUnchanged = () => JSON.stringify(closureStrip([...chosen, ...left].map(strip), nowIso)?.groups ?? null)
+    === JSON.stringify(closureStrip(left.map(strip), nowIso)?.groups ?? null);
+  if (chosen.length && sayers.every(Boolean) && siteUnchanged()) {
     const w = sayers[0]!;
     const n = strip(chosen[0]);
     return {

@@ -64,6 +64,21 @@ function postedWhen(postedAt: string, today: string, timeZone: string): string {
 }
 
 /**
+ * The strip's "Posted …" times, each said once. Two presses on the SAME earlier day say the day once ("Fri, Nov 27 at
+ * 7:10 a.m. and 9:05 a.m."), never twice (loose ends Session B, 2026-12-21); presses on different days keep their own day.
+ * Three or more distinct times come back as three or more entries, which the caller says as "Posted by the club".
+ */
+function postedTimes(postedAts: readonly string[], today: string, timeZone: string): string[] {
+  const said = [...new Set(postedAts.map(at => postedWhen(at, today, timeZone)))];
+  if (said.length !== 2) return said;
+  const day = clubDay(postedAts[0], timeZone);
+  if (day === today || postedAts.some(at => clubDay(at, timeZone) !== day)) return said;
+  // One earlier day, two clocks: the first says "<day> at <clock>", the second only its clock.
+  const second = postedAts.find(at => postedWhen(at, today, timeZone) === said[1])!;
+  return [said[0], clock(second, timeZone)];
+}
+
+/**
  * What families read under the notice, said from `nowIso`:
  *   "Posted 2:40 p.m. by the club · ends tonight"
  *   "Posted Tue, Oct 20 at 2:40 p.m. by the club · ends Fri, Oct 23 at 6:00 p.m."
@@ -204,7 +219,7 @@ export function closureStrip(closures: readonly StripClosure[], nowIso: string, 
     });
 
   const rows = stripRowCount(groups);
-  const times = [...new Set(showing.map(c => postedWhen(c.showsFrom, today, timeZone)))];
+  const times = postedTimes(showing.map(c => c.showsFrom), today, timeZone);
   const posted = times.length <= 2 ? `Posted ${times.join(' and ')} by the club` : 'Posted by the club';
   const tonight = noticeEndsAt({ kind: 'tonight' }, nowIso, timeZone);
   const allTonight = !!tonight && showing.every(c => Date.parse(c.endsAt) === Date.parse(tonight));

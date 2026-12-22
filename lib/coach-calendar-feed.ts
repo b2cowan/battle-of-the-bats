@@ -19,6 +19,7 @@ import { tournamentToday } from './timezone';
 import type { ICSInstantEventInput } from './export/ics';
 import { teamCalendarName, teamFeedEntries, type FeedOrganizerGame } from './export/team-feed-words';
 import { readListedEvents } from './club-events-server';
+import { repMarkWords } from './place-closures-server';
 import {
   calendarLinkSecret,
   coachLinkStopReason,
@@ -97,6 +98,10 @@ export async function readCoachFeed(token: string, origin: string): Promise<Coac
     }),
   ]);
 
+  // A game whose place the club closed leads with the coach's screen word (loose ends Session B, ask 3). Never fatal: `repMarkWords`
+  // answers no marks on a failed read, so the feed reads as it did before the closure.
+  const marks = await repMarkWords(org.id, events.map(e => e.id));
+
   const today = tournamentToday();
   if (shouldRecordCalendarRead(link.lastReadOn, today)) {
     // Awaited (Amplify drops work after the response), and never fatal: a feed that answers is worth more than the line.
@@ -113,7 +118,7 @@ export async function readCoachFeed(token: string, origin: string): Promise<Coac
       teamName: team.name,
       sport: team.sport,
       reader: 'coach',
-      events,
+      events: events.map(e => (marks[e.id] ? { ...e, mark: marks[e.id] } : e)),
       tryoutDays,
       organizerGames,
       clubEvents,

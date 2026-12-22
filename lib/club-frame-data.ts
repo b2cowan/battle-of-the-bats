@@ -22,9 +22,38 @@ import type { ClubFrameClub } from '@/components/public/ClubFrame';
 import type { Organization } from '@/lib/types';
 import { previewFootText } from './preview-org';
 
+/** Is the club's public site open and carried by its plan? The frame, its notice boxes and their re-check all ask this. */
+export function clubSiteIsOn(org: Organization): boolean {
+  return isPublicClubSiteOpen(org) && hasModuleEntitlement(org, 'module_public_site');
+}
+
+/** The two boxes above a club page: its own notice and the closed places. */
+export type ClubNoticeBoxes = Pick<ClubFrameClub, 'notice' | 'closures'>;
+
+/**
+ * The notice and the closed places, read for one moment and said in the club's zone. ONE function for both readers: the page
+ * (a failed read is no box, never a broken page) and the re-check route (`strict`: a failed read THROWS, because the page
+ * that asked keeps what it shows, and "nothing" would tell it a closure was reopened on a database blip).
+ */
+export async function readNoticeBoxes(orgId: string, nowIso: string, strict = false): Promise<ClubNoticeBoxes> {
+  const [liveNotice, closures] = await Promise.all([
+    getLiveClubNotice(orgId, nowIso, strict),
+    strict ? closuresShowing(orgId, new Date(nowIso)) : closuresShowing(orgId, new Date(nowIso)).catch(() => []),
+  ]);
+  return {
+    notice: liveNotice ? {
+      notice: liveNotice.notice,
+      detail: liveNotice.detail,
+      smallLine: noticeSmallLine(liveNotice, nowIso),
+      endsAt: liveNotice.endsAt,
+    } : null,
+    closures: closureStrip(closures, nowIso),
+  };
+}
+
 /** `base` (Stage 4e): `{ ownHost: true }` on a club's own web address, so the About link reads `/about`. Left out = our host. */
 export async function loadClubFrame(org: Organization, orgSlug: string, base?: { ownHost: boolean }): Promise<ClubFrameClub> {
-  const clubSiteOn = isPublicClubSiteOpen(org) && hasModuleEntitlement(org, 'module_public_site');
+  const clubSiteOn = clubSiteIsOn(org);
   // The club's site content (tagline, contact, social links) feeds both the tabs and the bar and footer: one read.
   const siteContentRead = clubSiteOn ? getClubSiteContent(org.id) : Promise.resolve(null);
   // The club notice (Stage 4c-1, Ask 16) rides the same gate: a club page shows it under the bar until it ends. One small
@@ -32,11 +61,10 @@ export async function loadClubFrame(org: Organization, orgSlug: string, base?: {
   const nowIso = new Date().toISOString();
   // The closed places (Club Website Stage 2, K4) ride the same gate and the same rule: the closures showing now, said in
   // the club's day; a failed read is no strip, never a broken page (the read throws: the page decides, and this is it).
-  const [siteContent, sections, liveNotice, closures] = await Promise.all([
+  const [siteContent, sections, boxes] = await Promise.all([
     siteContentRead,
     resolveOrgSections(org, siteContentRead),
-    clubSiteOn ? getLiveClubNotice(org.id, nowIso) : Promise.resolve(null),
-    clubSiteOn ? closuresShowing(org.id, new Date(nowIso)).catch(() => []) : Promise.resolve([]),
+    clubSiteOn ? readNoticeBoxes(org.id, nowIso) : Promise.resolve<ClubNoticeBoxes>({ notice: null, closures: null }),
   ]);
   return {
     slug: orgSlug,
@@ -51,13 +79,8 @@ export async function loadClubFrame(org: Organization, orgSlug: string, base?: {
     showCredit: !isFreePlan(org.planId) || org.isPreview === true,
     previewFoot: org.isPreview ? previewFootText(org.name) : null,
     face: clubFace(org.themeFont),
-    notice: liveNotice ? {
-      notice: liveNotice.notice,
-      detail: liveNotice.detail,
-      smallLine: noticeSmallLine(liveNotice, nowIso),
-      endsAt: liveNotice.endsAt,
-    } : null,
-    closures: closureStrip(closures, nowIso),
+    notice: boxes.notice,
+    closures: boxes.closures,
     aboutHref: clubAboutPageShows(siteContent) ? orgHref({ slug: orgSlug, ownHost: !!base?.ownHost }, '/about') : null,
   };
 }

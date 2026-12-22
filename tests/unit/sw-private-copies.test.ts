@@ -78,7 +78,7 @@ describe('what the installed app writes to the phone', () => {
   it('keeps no club photo, sponsor file, payment check or other public answer, loaded or opened', async () => {
     for (const p of ['/api/public/club-photos/9f1', '/api/public/sponsorship/abc.def/invoice',
       '/api/public/sponsorship/abc.def/credit-note/1', '/api/public/sponsorship/abc.def/pay?session=cs_1',
-      '/api/public/tournament-viewer?orgSlug=o', '/api/public/search?q=a', '/api/public/club-games/o',
+      '/api/public/tournament-viewer?orgSlug=o', '/api/public/search?q=a', '/api/public/club-games/o', '/api/public/club-notices/o',
       '/api/public/tournament-data-export']) {
       for (const mode of ['cors', 'no-cors', 'navigate'] as const) {
         assert.deepEqual(await sw.visit(p, mode), [], `${mode} ${p}`);

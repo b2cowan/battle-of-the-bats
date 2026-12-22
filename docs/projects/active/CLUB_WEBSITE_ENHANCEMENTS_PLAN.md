@@ -4064,18 +4064,18 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   Rainout article and its "I pressed Rainout by mistake" FAQ still describe "Email the families now" and "Put all back".
   2C rewrites them to point at the new "Close a place" topic (build prompt 2C step 6). *(Done in 2C, 2026-11-26: both
   rewritten; Put all back is described only for an older held Rainout; the club's guide gained the topic.)*
-- [ ] **A server read for house league games' closure words is built and unused (Session 2C, 2026-11-26).**
+- [x] *(Ticked 2026-12-21, loose ends Session B: wired: the calendar feeds read it for a postponed house league game (ask 3); the club home keeps its plain "Postponed" as drawn, owner 2026-12-21)* **A server read for house league games' closure words is built and unused (Session 2C, 2026-11-26).**
   `leagueClosureReasons` (`lib/place-closures-server.ts`, 2B) has no caller: the drawing's club home shows a closed
   place's house league games as a plain "Postponed", which is what ships. Remove it, or give it a surface, in a later
   stage. Low.
-- [ ] **Calendar feeds don't carry the rep mark (Session 2C, 2026-11-26).** K9's five surfaces are the screens; a
+- [x] *(Ticked 2026-12-21, loose ends Session B: built: a closed place's rep game leads with "Needs a new date · " in the coach feed and "Place closed · " in the family and public feeds, a postponed house league game keeps "Postponed · " and names the place)* **Calendar feeds don't carry the rep mark (Session 2C, 2026-11-26).** K9's five surfaces are the screens; a
   subscribed calendar keeps the game at its time until the coach moves it. Named, not ruled. Low. **RULED 2026-12-21
   (loose ends ask 3): mark it** — a closed place's games say so in every feed (coach, house league coach, family, public
   team), in the screens' words; the time stays until someone moves the game. Loose ends Session B.
-- [ ] **A page left open keeps the strip after a Reopen until it reloads (Session 2C, 2026-11-26).** The strip takes
+- [x] *(Ticked 2026-12-21, loose ends Session B: a club page left open asks again when the visitor comes back after a minute away, and the notice's End now rides the same read, owner 2026-12-21)* **A page left open keeps the strip after a Reopen until it reloads (Session 2C, 2026-11-26).** The strip takes
   an ended line down by itself at its end time, but a Reopen is only seen on the next load, as the club notice's
   End now is. Low.
-- [ ] **The strip's small line repeats the day for a several-day closure pressed earlier (`/marketing`, 2C,
+- [x] *(Ticked 2026-12-21, loose ends Session B: two presses on one earlier day say the day once)* **The strip's small line repeats the day for a several-day closure pressed earlier (`/marketing`, 2C,
   2026-11-26).** "Posted Fri, Nov 27 at 7:10 a.m. and Fri, Nov 27 at 9:05 a.m. by the club": honest and rare; saying the
   day once is a code change. Low.
 - [ ] **`check:layout --changed` was not run for Stage 2 (Sessions 2B and 2C).** Shared files widen it to the whole
@@ -4085,18 +4085,20 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   `ClubHub.module.css:21`; Session B measures it on a phone in its walk.)* **The Overview's "Close a place" door is under the phone tap floor (`/design`, 2C, 2026-11-26).** 104 × 26 px:
   it is the club kit's shared text link (`ck.link`, `ClubHubKit.tsx`), the same height as the Overview's other text
   links ("Continue setup", 19 px). A kit-wide fix, not this stage's. Low.
-- [ ] **"Give them new dates" is a secondary button on the close result and the primary green on the Reopen result
+- [x] *(Ticked 2026-12-21, loose ends Session B: green on both results, owner 2026-12-21 (the drawing itself differed between the two))* **"Give them new dates" is a secondary button on the close result and the primary green on the Reopen result
   (`/design`, 2C, 2026-11-26).** Check against the drawing's tab 3 and settle one. Low.
 - [ ] **The coach's month view shows no "Needs a new date" chip (`/design`, 2C, 2026-11-26).** The list and the week
   show it, and the game's sheet carries the note; the month cell is a dot-and-title cell with no chips today. Named, not
-  ruled. Low.
-- [ ] **The family app's mark has not been seen in a browser (2C, 2026-11-26).** No made-up family follows the U13
+  ruled. Low. **Drawn 2026-12-21 (loose ends Session B), waiting on the owner's call:** the desk month cell deliberately shows
+  no state of any kind, so this would be its first exception; options A (amber outline on the chip and a ring on the phone
+  dot), A on the phone only, or leave it. https://claude.ai/artifact/Q3vgepHBALT7gjs72Fq6Yq
+- [x] *(Ticked 2026-12-21: left out by design and pinned by tests.)* **The family app's mark has not been seen in a browser (2C, 2026-11-26).** No made-up family follows the U13
   Ospreys, so neither `/design` nor the walk can reach it; tests pin its words and its rule. A fixture guardian on the
   Ospreys would let a later walk see it. Low.
-- [ ] **"Your site doesn't change" can be untrue (Session B and reopen several, 2026-11-27).** When the same place was
+- [x] *(Ticked 2026-12-21, loose ends Session B: real: the same place pressed for a longer stretch shows both lines, so the Reopen window now says what the site will say and keeps "doesn't change" only where the site truly doesn't)* **"Your site doesn't change" can be untrue (Session B and reopen several, 2026-11-27).** When the same place was
   pressed twice for different days. Named, not ruled. Low.
-- [ ] **A failed re-read empties the "Closed places" box (reopen several, 2026-11-27).** Low.
-- [ ] **The venue window's permit rows are dot-joined (found 2026-11-27).** Against the no-dots ruling, and visible
+- [x] *(Ticked 2026-12-21, loose ends Session B: the box keeps the last list and says it didn't refresh, with Try again)* **A failed re-read empties the "Closed places" box (reopen several, 2026-11-27).** Low.
+- [x] *(Ticked 2026-12-21: the venue is now its own page and its permit rows are not dot-joined.)* **The venue window's permit rows are dot-joined (found 2026-11-27).** Against the no-dots ruling, and visible
   again now the by-venue permit read works. Low.
 - [ ] **Bare `/news` (and `/schedule`, `/results`, `/rules`, `/teams`, `/register`, `/admin`) on OUR hosts forward
   permanently to Milton Bats (found 2026-12-01, Stage 4 walk).** `next.config.ts:118-125`, pre-multi-tenancy leftovers:

@@ -38,7 +38,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ChevronDown, ChevronRight, CloudRain, MapPin, Plus } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronRight, CloudRain, MapPin, Plus } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
@@ -95,6 +95,8 @@ export default function VenueLibraryPage() {
   const [shut, setShut] = useState<{ closures: StaffClosure[]; rows: ClosureRow[]; diamondParks: Set<string> }>(
     () => ({ closures: [], rows: [], diamondParks: new Set() }));
   const [closing, setClosing] = useState<{ venueId: string | null } | null>(null);
+  // Loose ends Session B: a re-read that fails keeps the list the person already saw and says so, never an empty box.
+  const [closuresFailed, setClosuresFailed] = useState(false);
   // The rows being reopened, and the box as it stood then: the reload after a Reopen drops them, and the window still
   // shows the result.
   const [reopening, setReopening] = useState<{ picked: ClosureRow[]; shut: typeof shut } | null>(null);
@@ -112,8 +114,10 @@ export default function VenueLibraryPage() {
     const r = await fetch(`/api/admin/org/place-closures?${q}`, { cache: 'no-store' }).catch(() => null);
     const d = (r?.ok ? await r.json().catch(() => null) : null) as { closures?: StaffClosure[]; rows?: ClosureRow[]; frame?: CloseFrame } | null;
     setShut({
-      closures: d?.closures ?? [], rows: d?.rows ?? [],
-      diamondParks: new Set((d?.frame?.venues ?? []).filter(v => v.allDiamonds).map(v => v.id)),
+    if (!d) { setClosuresFailed(true); return; }
+    setClosuresFailed(false);
+      closures: d.closures ?? [], rows: d.rows ?? [],
+      diamondParks: new Set((d.frame?.venues ?? []).filter(v => v.allDiamonds).map(v => v.id)),
     });
     setTicked(new Set());
   }, [slug, planAllowed, canClose, q]);
@@ -268,6 +272,13 @@ export default function VenueLibraryPage() {
       </CoachListToolbar>
 
       {shut.rows.length > 0 && (
+      {closuresFailed && (
+        <div className={`${ck.notice} ${ck.noticeWarn}`} role="status">
+          <AlertTriangle size={16} aria-hidden />
+          <span className={ck.noticeBody}>{shut.rows.length > 0 ? CW.closedReadFailed : CW.closedReadFailedFirst}</span>
+          <button type="button" className="btn btn-outline" onClick={() => void loadClosures()}>{CW.closedReadRetry}</button>
+        </div>
+      )}
         <ClosedPlacesBox rows={shut.rows} today={today} ticked={ticked} onTick={tick}
           onReopen={picked => setReopening({ picked, shut })} />
       )}

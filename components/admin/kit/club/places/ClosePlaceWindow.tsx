@@ -435,8 +435,8 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
                 ? <button type="button" className="btn btn-lime" onClick={() => { onOpenChanges(failed[0]?.divisionId ?? null); onClose(); }}>{W.failOpen}</button>
                 : seasonHref && <Link className="btn btn-lime" href={seasonHref}>{W.failOpen}</Link>)
               : result.league.verb === 'postponed' && told.length > 0 && (onNewDates
-                ? <button type="button" className="btn btn-outline" onClick={() => { onNewDates(told[0].divisionId); onClose(); }}>{W.newDates}</button>
-                : seasonHref && <Link className="btn btn-outline" href={seasonHref}>{W.newDates}</Link>)}
+                ? <button type="button" className="btn btn-lime" onClick={() => { onNewDates(told[0].divisionId); onClose(); }}>{W.newDates}</button>
+                : seasonHref && <Link className="btn btn-lime" href={seasonHref}>{W.newDates}</Link>)}
           </>
         )}>
         {result.replay && <p className={ck.hint}>{W.replay}</p>}

@@ -33,6 +33,7 @@ import { tournamentSpan } from '../coach-schedule-view';
 import { formatStoredClock, isStoredClock } from '../utils';
 import { isAutoShapedName } from '../coach-schedule-vocab';
 import { ORG_TIME_ZONE, zoneTimeWords } from '../timezone';
+import { MARK_WORDS } from '../place-closures';
 
 /**
  * Who the entries are for. A COACH's carry what the coach's screen shows — uniform, the event's notes, the tryout days
@@ -58,6 +59,11 @@ export interface FeedTeamEvent extends EventPart {
   description?: string | null;
   /** Set on a game the organizer's tournament copied onto the team's list — what de-duplicates the overlay. */
   sourceTournamentGameId?: string | null;
+  /** A REP game whose place the club closed and which has not been moved (Club Website Stage 2, K9): the feed leads with the
+   *  screens' own word (loose ends Session B, ask 3). The time stays until someone moves the game. */
+  mark?: { place: string } | null;
+  /** A HOUSE LEAGUE game postponed because the club closed this place: it keeps "Postponed · " and its notes say why. */
+  closedPlace?: string | null;
 }
 
 /** A tryout day, as the coach's Schedule overlays it (only for a coach who runs tryouts). */
@@ -113,6 +119,10 @@ export interface TeamFeedInput {
 export const CANCELLED_LEAD = 'Cancelled · ';
 /** F3's leading word, for the same reason. */
 export const POSTPONED_LEAD = 'Postponed · ';
+/** A closed place's leading word, in the SAME words as the screens (ask 3, owner 2026-12-21): the coach reads what to DO, a
+ *  family reads what happened (`MARK_WORDS`). */
+// dot-join-ok: a calendar title's leading word, written like "Postponed · " and "Cancelled · " (recipe F2, F3), not a list of facts
+export const CLOSED_LEAD: Record<FeedReader, string> = { coach: `${MARK_WORDS.coachPill} · `, family: `${MARK_WORDS.pill} · ` };
 
 /** F4 — the length of an entry with no end entered: one default per kind (the download wrote two hours for all). */
 const GAME_HOURS = 2;
@@ -151,14 +161,17 @@ function matchup(homeAway: string | null, opponent: string): string {
 }
 
 /** F1 + F2 — an event's title. */
-function eventTitle(teamName: string, e: FeedTeamEvent): string {
+function eventTitle(teamName: string, e: FeedTeamEvent, reader: FeedReader): string {
   const opponent = e.opponent?.trim();
   const body = e.eventType === 'practice'
     ? `${teamName} · Practice`
     : isGameKind(e.eventType) && opponent
       ? `${teamName} ${matchup(e.homeAway, opponent)}`
       : `${teamName} · ${e.name}`;
-  return e.status === 'cancelled' ? `${CANCELLED_LEAD}${body}` : e.status === 'postponed' ? `${POSTPONED_LEAD}${body}` : body;
+  if (e.status === 'cancelled') return `${CANCELLED_LEAD}${body}`;
+  if (e.status === 'postponed') return `${POSTPONED_LEAD}${body}`;
+  // A game already called off or postponed says so first; a marked one is still on the calendar at its time.
+  return e.mark ? `${CLOSED_LEAD[reader]}${body}` : body;
 }
 
 /**
@@ -179,10 +192,13 @@ function ownGameName(e: FeedTeamEvent): string | null {
 
 function eventNotes(e: FeedTeamEvent, reader: FeedReader, timeZone: string): string | undefined {
   const arrival = arrivalNote(e.arrivalTime, timeZone);
-  if (reader === 'family') return arrival ?? undefined;
+  // A postponed house league game says why, in the screens' own sentence ("Lions Park closed · waits for a new date").
+  const closed = e.closedPlace && e.status === 'postponed' ? MARK_WORDS.line({ place: e.closedPlace }) : null;
+  if (reader === 'family') return [arrival, closed].filter(Boolean).join('\n') || undefined;
   return [
     ownGameName(e),
     arrival,
+    closed,
     e.uniform?.trim() ? `Uniform: ${e.uniform.trim()}` : null,
     e.description?.trim() || null,
   ].filter(Boolean).join('\n') || undefined;
@@ -213,7 +229,7 @@ export function teamFeedEntries(input: TeamFeedInput): ICSInstantEventInput[] {
     const span = tournamentSpan({ eventType: e.eventType as never, startsAt: e.startsAt, endsAt: e.endsAt });
     out.push({
       uid: e.id,
-      title: eventTitle(teamName, e),
+      title: eventTitle(teamName, e, reader),
       startsAtIso: e.startsAt,
       endsAtIso: e.endsAt ?? null,
       durationHours: e.eventType === 'practice' ? PRACTICE_HOURS : GAME_HOURS,
