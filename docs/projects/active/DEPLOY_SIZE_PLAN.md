@@ -576,31 +576,112 @@ the analysis". Prompt: [DEPLOY_SIZE_STAGE8_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE8
     37 + 102 + 35 screens, 0 failures, on both; compute logs from job 514's deploy: 1,350 lines counted from 02:36 to 03:03 UTC (through job 516’s deploy at 03:00), 0 on "Cannot find module", 0 on "Could not find the module", 0 on ERROR.
   - **A14, A16 and A17 were not ruled** (recommendations stand: no, not now, a measuring session later).
 
-### Stage 9 — Next.js's newer build engine, measured (A24 yes 2026-12-22; local only, changes nothing)
+### Stage 9 — Next.js's newer build engine, measured (A24 yes 2026-12-22; done the same day: measured, not taken)
 
 Owner direction 2026-12-22 (§7): stay on today's Amplify until a trigger fires. The product is close to feature
 complete, so growth should fall sharply. This stage asks whether the engine Next 16 builds with by default (Turbopack)
 ships a smaller server folder than the older one we pin (`next build --webpack`).
 - **Why we pin webpack:** Turbopack broke sharp on Amplify in June, because `detect-libc` was not traced under pnpm.
-  That was a production 500 (memory `reference_sharp_turbopack_webpack`). Webpack is now deprecated, so the move off it
-  is owed regardless.
+  That was a production 500 (memory `reference_sharp_turbopack_webpack`). (This stage found that webpack is not documented
+  as deprecated in 16.4.6; see the result.)
 - **Why it might be smaller:** the client-list defect fixed in Stage 1 was webpack's, and our two webpack plugins
   (`server-chunking.js`, `client-list-fix.js`) do not apply to Turbopack. **Not known.**
 
 Prompt: [DEPLOY_SIZE_STAGE9_ENGINE_MEASURE_PROMPT.md](DEPLOY_SIZE_STAGE9_ENGINE_MEASURE_PROMPT.md) (local only;
 it can run any time, ahead of Stage 10).
 
-- [ ] A local production build of the same commit on each engine. The server folder of each is measured by Stage 5's
-      method (the standalone folder plus `AMPLIFY_ADDS_BYTES`), with the pieces split as §12.2 does (trace lists,
-      client lists, shared chunks, packages).
-- [ ] **The sharp check that matters:** copy the Turbopack standalone folder outside the repo, so that only traced files
-      exist, as on Amplify. Run its server and request a public app-icon route, which loads and runs sharp. A HEIC
-      upload goes through the same copy.
-- [ ] Note the CSS difference: Turbopack runs Lightning CSS, while the webpack build runs PostCSS (memory corollary). An
-      adoption therefore needs the full layout sweep, not just the size ladder.
-- [ ] **Result and recommendation, written here.** If it is meaningfully smaller (over about 15 MB) and sharp loads,
-      put a staging test to the owner as its own ask: one build, the stored-package comparison and the §5 ladder.
-      Otherwise record "measured, not taken" and why.
+- [x] **A local production build of the same commit on each engine** (2026-12-22, commit 296cae809, a throwaway worktree
+      under `C:\tmp`, dev env asserted before each build, 7 GB heap, standalone output on, cold cache each time). The
+      server folder is Stage 5's reading (`check:deploy-size`: the standalone folder plus `AMPLIFY_ADDS_BYTES`). **Proven**
+      unless marked.
+
+  | | webpack (as Amplify builds) | Turbopack, as it comes | Turbopack, two file-reads fenced |
+  |---|---:|---:|---:|
+  | **Server folder** | **174.0 MB** | **631.1 MB** | **252.9 MB** |
+  | Room under the 230.7 MB cap | 56.7 | −400.4 | −22.2 |
+  | Trace lists (count · average) | 42.0 (1,328 · 31.6 KB, 400 names) | 80.5 (1,328 · 60.7 KB, 463 names) | 64.9 (1,328 · 48.8 KB, 346 names) |
+  | Client lists | 29.2 (1,327) | 78.4 (1,327) | 78.4 (1,327) |
+  | Shared server chunks | 20.1 (1,826 files) | 68.2 (9,665 files) | 68.2 (9,665 files) |
+  | Route and screen bundles | 19.5 | 7.6 | 7.6 |
+  | `next` runtime | 27.7 | 21.2 | 21.2 |
+  | Other packages, sharp's native files among them | 23.7 | 4.0 | 4.0 (**19.6 MB of sharp's native files not traced**) |
+  | Repo files the traces name | 1.0 | **361.2** | 1.0 |
+  | Everything else | 10.1 | 9.3 | 6.9 |
+  | **Build time** (local) | 274 s | 100 s | 110 s |
+  | **Peak memory** (the build's process tree, sampled every 3 s) | 9.1 GB | 10.5 GB | 12.4 GB |
+
+  - **Local against Amplify:** the webpack reading is 174.0 MB against Amplify's 172.4 MB for dev job 518 (f4264d339),
+    1.6 MB (0.9%) apart; every piece lines up within 1 MB except sharp's Windows files (20 MB) against its Linux ones
+    (18.9). The rest of this table rests on the difference between the engines on one machine. Turbopack's Linux output was
+    not built, so its Amplify figure is **not known**; its sharp files would add about 19.6 MB there too.
+  - **"As it comes" is 631 MB because of two lines of ours.** `lib/legal-draft-preview.ts:18` and
+    `lib/legal-page-data.ts:77` read a file named at run time from `process.cwd()`. Webpack's tracer ignores that;
+    Turbopack's warns "Dynamic filesystem access causes tracing of the whole project" (22,252 files) and then ships the
+    whole repo, `docs/` alone 271 MB. The third column fences both lines with `/*turbopackIgnore: true*/` in the
+    throwaway worktree only (that comment is documented for imports, not for file reads; it worked here, 0 warnings).
+    Nothing in the repo changed.
+  - **Turbopack is larger in every piece but the bundles and `next`.** Lists are fatter (its lists carry file hashes,
+    documented in Next's output page). Client lists are 2.7 times webpack's corrected ones. Shared server chunks are
+    3.4 times larger; the observability wrapper's text sits in 176 server files against 43 on webpack (indicative).
+    Adding sharp's missing files back, a working Turbopack folder would be about 272 MB, **about 98 MB over webpack's**.
+    The 2 December local Turbopack build also showed "sharp native 0.4 of 20 MB traced" (§8): the same gap, seen then and not explained.
+  - **Not tried, so not known:** Turbopack's own settings (`turbopackSharedRuntime`, the server-side nested async chunking
+    flag, `turbopackChunking`, which is documented for client code only). They might close part of the gap; nothing in the
+    installed docs says they would.
+- [x] **The sharp check that matters: Turbopack fails it, webpack passes.** Each standalone folder was copied outside the
+      repo with only its traced files (a script re-creates pnpm's dependency links the way Amplify's packaging does, from
+      the build's own store, so a package that was never traced stays missing). Each ran on its own port against the dev
+      database. **webpack copy:** the eight staging checks (§5 step 2) all pass, **a JPEG upload through a signed-in coach
+      answers 200 and so does a real iPhone-style HEIC (4500×3000)**; the probe deletes what it made. **Turbopack copy:**
+      the same JPEG and the same HEIC both answer **422 "unreadable"**, because sharp will not load
+      (`ERR_DLOPEN_FAILED: The specified module could not be found`). **Cause, proven:** webpack's trace list for each of the
+      743 routes that use sharp names `libvips-42.dll` and `libvips-cpp-8.18.8.dll` beside sharp's `.node` file;
+      Turbopack's names the `.node` and `detect-libc` but **never** the two libraries (0 of 743). Adding just those two
+      files to the copy made sharp load. `heic-decode` itself loads and decodes the real HEIC in both copies. **The Linux
+      case, `@img/sharp-libvips-linux-x64`, is not known:** this machine cannot build it, and the mechanism (webpack's
+      tracer emits a native file's shared libraries, Turbopack's does not) is inferred. So June's bug has a sibling:
+      different file, same symptom.
+  - ⚠ **A flaw in our own ladder, found by this:** the §5 "rules PDF carries the logo image" check **passed on both
+    copies while sharp could not load**. It does not prove sharp ran. The coach photo upload (JPEG) does: add it to the
+    ladder's step 2 as the sharp proof. (The app-icon route the prompt named no longer exists; the app's icon is a
+    static file.)
+- [x] **CSS (Lightning CSS against PostCSS and cssnano).** Built CSS: 2.71 MB in 232 files on webpack, 2.39 MB in 163 on
+      Turbopack (−12%; gzip 577 KB → 457 KB). Every modern feature the memory corollary lists survives in both
+      (`@container` 8 and 8, `:has(` 282 and 282, `color-mix` 177 and 177, `@font-face` 129 and 129). Differences, all
+      expected: Turbopack drops `-moz-appearance` and `-moz-user-select` (Firefox reads the plain ones), cuts
+      `-webkit-appearance` from 24 to 6, adds `-webkit-backdrop-filter` (+26) and `-webkit-text-decoration-color` (+17), merges
+      grid shorthands, writes colours as hex, and adds 17 `--lightningcss-light` helper properties. **The layout check
+      (`--only=` eight screens: coach overview, roster, schedule, budget vs. actual, and admin hub, club details,
+      accounting, families; three widths) on both copies: 0 new findings on each, the same 26 known findings on each.** One
+      measured difference, **explained and not Turbopack's**: the roster's player-name links are 19 px tall on the webpack
+      copy and 17 px on Turbopack's, because on the local webpack build the page's font class and the stylesheet that
+      defines `--font-sans` carry different names, so its text falls back to the system font (Turbopack renders Inter,
+      as intended). Staging's webpack build does not do this (its pages' class and stylesheet agree), so it is a
+      quirk of this Windows build, not a finding about either engine. It does mean the webpack copy's layout run
+      measured the wrong font; the Turbopack run is the more faithful of the two.
+- [x] **The two webpack plugins.**
+  - `client-list-fix.js` (Stage 1) stops webpack's start-up entries from copying every interactive component into every
+    screen's client list (60.3 MB of the 228.7). **Turbopack does not have that defect, proven:** per-screen
+    lists hold at most 59 of 426 components, 11 on average (webpack corrected: 108 of 531, 21 on average). Its lists are
+    large for another reason: each entry lists every server chunk a component needs (61.9 of the 78.4 MB). Turbopack
+    offers no setting for it that the installed docs name.
+  - `server-chunking.js` (Stage 2) stops webpack copying small shared helpers into every route (~20 MB). **Turbopack
+    shows a sign of the same problem** (the 176 against 43 files above) and **has no server-side equivalent in the
+    installed docs**: its `turbopackChunking` is documented for client code only.
+- [x] **The premise "webpack is deprecated, so the move is owed regardless" is not in the installed docs.** Next 16.4.6's
+      docs present `--webpack` as a supported opt-out (`upgrading/version-16.md`, `08-turbopack.md`), give no removal date,
+      and the build prints no deprecation notice. Treat the move as optional until a Next release says otherwise.
+- [x] **Result and recommendation: measured, not taken.** Not smaller, not close (79 MB larger as measured, about
+      98 MB with sharp's files, against the "over about 15 MB smaller" bar), and **its photo uploads fail** in a copy that
+      holds only traced files. **No staging test (A27) is put.** A14 (the flat package layout) is not the answer here: it
+      would not make Turbopack smaller. What a later move off webpack would still be owed, in order: fence the two
+      file-read lines; get sharp's native libraries traced (and prove the Linux case on a staging build); find a Turbopack
+      answer to client lists 2.7 times as large and server chunks 3.4 times as large; re-measure R4 on its output; run the
+      full layout sweep. The one real gain is build time (about 3 minutes a build). Revisit when a Next release changes
+      sharp's tracing or announces webpack's end.
+- Probes, all outside the repo and gone with the worktree: build wrapper (webpack or Turbopack, dev-env assertion, peak
+  memory sampler), measurer (the Stage 5 rule, the §12.2 pieces), relocator (traced files only, pnpm links re-created).
+  The two upload checks reuse `.probe/club-photos-3d/routes.mjs` and `.probe/deploy-size/ds-v6.mjs`.
 
 ### Stage 10 — R4: framework files the server should not need (A22, now a planned step, 2026-12-22)
 

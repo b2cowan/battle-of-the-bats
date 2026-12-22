@@ -267,8 +267,8 @@ Nothing was changed.
   screens getting heavier as shared code grew, and that stops when new screens stop. Before paying customers, US$70–100
   a month more isn't justified.
 - **What happens now:**
-  - **Early January, one session:** measure Next.js's newer build engine against the one we use. It's local only and
-    nothing changes. It could be the bigger lever.
+  - **Done 22 December:** the newer build engine was measured against the one we use (see the section below). It was local only and
+    nothing changed. It was not smaller, so it is not taken.
   - **Then take R4,** framework files the server shouldn't need: up to about 10 MB, proven on staging first.
   - **Every week:** read the room and the last 30 days' growth.
 - **The tripwire:** if the room falls under 35 MB while growth is still above 10 MB a month (or under 20 MB at any
@@ -285,6 +285,31 @@ Nothing was changed.
   still ruled out.
 - **A26, ruled yes 22 December:** the room and the growth go into the daily health check, so the watch doesn't depend
   on a session remembering.
+
+### The newer build engine, measured on 22 December 2026: not taken
+
+- **The question:** would building the app with Next.js's newer engine (the one it now uses by default) make the
+  deployed app smaller, and so buy room?
+- **The answer is no, and it is the wrong way round.** On the same computer and the same code, our current engine
+  produces 174 MB, which matches what the host really holds (172 MB) within 1%. The newer engine produced 631 MB as it
+  comes, and 253 MB after we set aside two spots in our own code that make it package the entire project. That is
+  79 MB more than today, not less.
+- **It also broke photos in a trial copy.** With only the files the engine says the app needs, uploading a photo
+  failed on the newer engine and worked on today's, for a JPEG and for an iPhone photo alike. The newer engine leaves out
+  two image-library files that sharp needs. Whether the Linux server on the host would hit the same gap is not known, because
+  this computer cannot build the Linux version. Adding those files would make it about 98 MB bigger than today.
+- **What it would change for customers if adopted:** nothing visible if everything went right. The pages looked the same in the
+  eight-screen layout trial. The risk is photo uploads (logos, banners, club photos) failing, which is exactly what
+  broke in June.
+- **The one real gain is build time:** about 3 minutes a build, worth cents.
+- **A claim we had was not true:** we believed the older engine is being retired, so moving off it was owed
+  regardless. Next's own documentation for the version we use calls it a supported option with no end date.
+  The move is optional until a Next.js release says otherwise.
+- **What happens now:** nothing is changed and nothing is put to you. The room stays 58 MB and the weekly watch
+  carries on. The next step is the early-January cut of framework files the server doesn't need.
+- **A gap found in our own checks, to close in that cut:** the staging check that is meant to prove image handling works
+  (the rules PDF with a logo) passed even when image handling was broken. The photo upload is the real proof, and
+  goes into the checklist.
 
 ## What it protects
 
