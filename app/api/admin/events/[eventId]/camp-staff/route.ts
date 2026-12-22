@@ -12,7 +12,7 @@ import { STAFF_WORDS as S } from '@/lib/club-camp-staff-words';
 /**
  * A CAMP'S INSTRUCTORS AND HELPERS (Board Ready Stage 7 Session 5; drawing tab 8, C12a, C12b, C19). Anyone who opens Events.
  * GET — the lines, the People the window picks from, and C19's count of health answers no instructor may see.
- * POST { kind, personId? | add?, sessionIds, ageTicked? } — put a person on the camp; an instructor is invited by one email.
+ * POST { kind, personId? | add?, sessionIds } — put a person on the camp; an instructor is invited by one email.
  * Reaches the held doors only (`club-camp-staff-server.ts`, every export behind `campsOpen()`).
  */
 export const dynamic = 'force-dynamic';
@@ -55,7 +55,6 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
         email: typeof body.add.email === 'string' ? body.add.email : '', under18: body.add.under18 === true,
       } : null,
       sessionIds: Array.isArray(body.sessionIds) ? body.sessionIds.filter((x): x is string => typeof x === 'string').slice(0, 60) : [],
-      ageTicked: body.ageTicked === true,
     });
     return r.ok ? NextResponse.json(r.value, { status: 201 }) : NextResponse.json({ error: r.error }, { status: r.status });
   } catch (err) {

@@ -9272,7 +9272,7 @@ is read as stopped after the grace period (gotcha 4).
 ## `club_camp_staff`
 <!-- dict:table:club_camp_staff -->
 
-**Purpose:** **A person on a camp: Instructor or Helper** (Board Ready Stage 7 C12a, **mig 671**; build prompt Session 5). A People person (`helper_id`) put on a camp, with the sessions in `club_camp_staff_sessions`. An **instructor** is 18 or older (the club's tick `club_age_at`, then their own `self_age_at` on accepting), is invited by ONE email as the house-league coach is (C12b: `token_hash` made by `lib/assistant-invite-token.ts`, 7 days, the signed-in address must equal `email`) and becomes **no club member**. Signed in, they see on a phone only their sessions' ACCEPTED children, from the day before a session to the day after (`lib/club-camp-instructor-server.ts`). A **helper** is a name only: any age, no email, no invite, no sign-in, no child's information; seen by club staff on the camp's page and by that session's instructors.
+**Purpose:** **A person on a camp: Instructor or Helper** (Board Ready Stage 7 C12a, **mig 671**; build prompt Session 5). A People person (`helper_id`) put on a camp, with the sessions in `club_camp_staff_sessions`. An **instructor** is 18 or older (their own `self_age_at` tick on accepting, and the account's sign-up confirmation; the club's old tick `club_age_at` is **no longer written** since **mig 672** (the column stays; older lines keep theirs), and People's Under 18 tick still keeps a young person to Helper), is invited by ONE email as the house-league coach is (C12b: `token_hash` made by `lib/assistant-invite-token.ts`, 7 days, the signed-in address must equal `email`) and becomes **no club member**. Signed in, they see on a phone only their sessions' ACCEPTED children, from the day before a session to the day after (`lib/club-camp-instructor-server.ts`). A **helper** is a name only: any age, no email, no invite, no sign-in, no child's information; seen by club staff on the camp's page and by that session's instructors.
 
 **Who reads, who writes:** server-only — RLS on, no policies, `service_role` only. Written by the camp staff door (`lib/club-camp-staff-server.ts`, every export behind `campsOpen()`) and the accept route.
 
@@ -9300,7 +9300,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_camp_staff.user_id -->
 <!-- dict:col:club_camp_staff.accepted_at -->
 <!-- dict:col:club_camp_staff.self_age_at -->
-**`club_age_by`** / **`club_age_at`** ("{Name} is 18 or older." ticked by the club; required for an instructor) / **`user_id`** (the account that accepted; FK SET NULL) / **`accepted_at`** / **`self_age_at`** ("I am 18 or older." ticked by the person; required once accepted).
+**`club_age_by`** / **`club_age_at`** (**no longer written, mig 672, owner 2026-12-22**: the club's "{Name} is 18 or older." tick came out of the add window; lines made before that date keep theirs, newer lines leave both empty; the instructor's own `self_age_at` is the age record) / **`user_id`** (the account that accepted; FK SET NULL) / **`accepted_at`** / **`self_age_at`** ("I am 18 or older." ticked by the person; required once accepted).
 <!-- dict:col:club_camp_staff.removed_at -->
 <!-- dict:col:club_camp_staff.removed_by -->
 <!-- dict:col:club_camp_staff.added_by -->

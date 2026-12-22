@@ -1,12 +1,14 @@
 'use client';
 /**
  * ADD AN INSTRUCTOR OR HELPER, AND CHANGE ONE'S SESSIONS (Board Ready Stage 7 Session 5; drawing tab 8, C12a, C12d). One window for
- * both kinds: a person from People (or added here), Instructor or Helper, and the sessions. An instructor needs the club's
- * "18 or older" tick and gets one invite email; a helper gets nothing. A missing screening document shows People's amber line, only
+ * both kinds: a person from People (or added here), Instructor or Helper, and the sessions. An instructor gets one invite email (no
+ * age tick here: the account's own 18-or-older confirmation and the instructor's tick on accepting carry it, owner 2026-12-22;
+ * People's Under 18 tick still keeps a young person to Helper); a helper gets nothing. A missing screening document shows People's amber line, only
  * to someone who opens People, and never stops the add. Opened from a row, the same window changes that line's sessions.
  */
 import { useId, useMemo, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import ck from '../ClubKit.module.css';
 import { FormError } from '../money/MoneyKit';
 import { repKit } from '../RepKit';
@@ -35,7 +37,6 @@ export default function CampStaffWindow({ slug, eventId, campName, facts, people
   const [email, setEmail] = useState('');
   const [under18, setUnder18] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(line?.sessionIds ?? (sessions.length === 1 ? [sessions[0].id] : [])));
-  const [ageTicked, setAgeTicked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -74,10 +75,9 @@ export default function CampStaffWindow({ slug, eventId, campName, facts, people
     if (!adding && !personId) { setError(S.say.noPerson); return; }
     if (adding && (!first.trim() || !last.trim())) { setError(S.say.noName); return; }
     if (kind === 'instructor' && isMinor) { setError(S.say.under18); return; }
-    if (kind === 'instructor' && !ageTicked) { setError(S.say.noAge(firstName || W.person)); return; }
     setBusy(true);
     const r = await sendCampStaffAdd(slug, eventId, {
-      kind, personId: adding ? null : personId, sessionIds: [...picked], ageTicked: kind === 'instructor' && ageTicked,
+      kind, personId: adding ? null : personId, sessionIds: [...picked],
       add: adding ? { first: first.trim(), last: last.trim(), email: email.trim(), under18 } : null,
     });
     setBusy(false);
@@ -99,23 +99,25 @@ export default function CampStaffWindow({ slug, eventId, campName, facts, people
       {!line && (
         <>
           {!adding ? (
-            <label className={ck.field} htmlFor={`${id}-person`}>
-              <span className={ck.label}>{W.person}</span>
-              <select id={`${id}-person`} className={ck.select} value={personId} onChange={e => {
-                const p = people.find(x => x.id === e.target.value);
-                setPersonId(e.target.value); setAgeTicked(false);
-                // A person under 18 can only be a helper: the choice moves with the pick, as the Under 18 tick moves it.
-                if (p?.under18) setKind('helper');
-              }}>
-                <option value="">{W.pick}</option>
-                {people.map(p => <option key={p.id} value={p.id}>{p.email ? W.personWithEmail(p.name, p.email) : p.name}</option>)}
-              </select>
+            <div className={ck.field}>
+              <span className={ck.label} id={`${id}-person-label`}>{W.person}</span>
+              {/* Our own pick-one list, never a browser <select> (the team picker standard, 2026-12-07): a club's People list is
+                  long, and the browser's list hangs below the screen. This one has Type to find, a ceiling and the phone's sheet. */}
+              <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy={`${id}-person-label`} findable label={W.person}
+                placeholder={W.pick} value={personId}
+                options={people.map(p => ({ id: p.id, label: p.email ? W.personWithEmail(p.name, p.email) : p.name }))}
+                onChange={next => {
+                  const p = people.find(x => x.id === next);
+                  setPersonId(next);
+                  // A person under 18 can only be a helper: the choice moves with the pick, as the Under 18 tick moves it.
+                  if (p?.under18) setKind('helper');
+                }} />
               {person && !person.hasEmail && !person.under18 && kind === 'instructor' && <span className={ck.hint}>{S.say.noOwnEmail}</span>}
               <span className={ck.hint}>
                 {W.personHint}{' '}
-                <button type="button" className={css.inlineDoor} onClick={() => { setAdding(true); setPersonId(''); setAgeTicked(false); }}>{W.addHere}</button>
+                <button type="button" className={css.inlineDoor} onClick={() => { setAdding(true); setPersonId(''); }}>{W.addHere}</button>
               </span>
-            </label>
+            </div>
           ) : (
             <fieldset className={css.addPerson}>
               <legend className={ck.label}>{W.person}</legend>
@@ -145,7 +147,7 @@ export default function CampStaffWindow({ slug, eventId, campName, facts, people
               <span>{W.instructor}<span className={css.tickSub}>{isMinor ? S.say.under18 : W.instructorHint}</span></span>
             </label>
             <label className={css.tick}>
-              <input type="radio" name={`${id}-kind`} checked={kind === 'helper'} onChange={() => { setKind('helper'); setAgeTicked(false); }} />
+              <input type="radio" name={`${id}-kind`} checked={kind === 'helper'} onChange={() => setKind('helper')} />
               <span>{W.helper}<span className={css.tickSub}>{W.helperHint}</span></span>
             </label>
           </fieldset>
@@ -161,12 +163,6 @@ export default function CampStaffWindow({ slug, eventId, campName, facts, people
         ))}
       </fieldset>
       {warning && <DocumentWarningLine w={warning} role={kind === 'instructor' ? 'camp_instructor' : 'camp_helper'} slug={slug} />}
-      {!line && kind === 'instructor' && (
-        <label className={css.tick}>
-          <input type="checkbox" checked={ageTicked} onChange={e => setAgeTicked(e.target.checked)} />
-          <span>{W.ageTick(firstName || W.thisPerson)}</span>
-        </label>
-      )}
       {!line && firstName && pickedNames.length > 0 && (
         <p className={ck.hint}>
           {kind === 'instructor' ? W.instructorNote(firstName, sessionsList(pickedNames)) : W.helperNote(firstName, sessionsList(pickedNames), isMinor)}

@@ -255,8 +255,6 @@ export interface AddStaffInput {
   /** …or one added here ("Add them here"). */
   add?: { first?: string; last?: string; email?: string; under18?: boolean } | null;
   sessionIds: string[];
-  /** "{First} is 18 or older." — required for an instructor. */
-  ageTicked?: boolean;
 }
 
 const sessionsValid = (event: ClubEvent, ids: readonly string[]) => {
@@ -297,12 +295,12 @@ export async function addCampStaff(actor: Actor, org: { id: string; name: string
   if (input.kind === 'instructor') {
     if (h.under_18) return refuse(400, S.say.under18);
     if (!h.email) return refuse(400, S.say.noOwnEmail);
-    if (input.ageTicked !== true) return refuse(400, S.say.noAge(firstOf(h)));
   }
-  const nowIso = new Date().toISOString();
+  // No club-side age statement (owner 2026-12-22): the instructor's own "I am 18 or older" on accepting is the record, and
+  // People's Under 18 tick above is the club-side guard. `club_age_by`/`club_age_at` are no longer written (mig 672).
   const { data: made, error: insErr } = await supabaseAdmin.from('club_camp_staff').insert({
     org_id: org.id, event_id: event.id, helper_id: personId, kind: input.kind, added_by: actor.userId,
-    ...(input.kind === 'instructor' ? { email: h.email, club_age_by: actor.userId, club_age_at: nowIso } : {}),
+    ...(input.kind === 'instructor' ? { email: h.email } : {}),
   }).select(STAFF_COLS).single();
   if (insErr?.code === '23505') return refuse(409, S.say.already(nameOf(h)));
   if (insErr || !made) throw insErr;

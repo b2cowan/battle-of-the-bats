@@ -65468,7 +65468,7 @@
         "kind": "CHECK",
         "table_name": "club_camp_staff",
         "detail": "club_camp_staff_instructor_shape",
-        "check_clause": "((kind = 'helper'::text) OR ((email IS NOT NULL) AND (club_age_at IS NOT NULL)))"
+        "check_clause": "((kind = 'helper'::text) OR (email IS NOT NULL))"
       },
       {
         "kind": "CHECK",

@@ -166,7 +166,7 @@ async function staffSend<T>(url: string, method: 'POST' | 'PATCH' | 'DELETE', bo
 /** Put a person on the camp: `mailed` is whether the instructor's invite went (null for a helper). */
 export const sendCampStaffAdd = (slug: string, eventId: string, body: {
   kind: 'instructor' | 'helper'; personId?: string | null; add?: { first: string; last: string; email: string; under18: boolean } | null;
-  sessionIds: string[]; ageTicked: boolean;
+  sessionIds: string[];
 }) => staffSend<{ mailed: boolean | null }>(staffPath(slug, eventId), 'POST', body);
 
 export const sendCampStaffSessions = (slug: string, eventId: string, staffId: string, sessionIds: string[]) =>

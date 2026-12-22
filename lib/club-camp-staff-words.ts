@@ -56,7 +56,6 @@ export const STAFF_WORDS = {
     personWithEmail: (name: string, email: string) => `${name} (${email})`,
     pickInstead: 'Choose from People instead',
     kind: 'Instructor or helper',
-    thisPerson: 'This person',
     addHere: 'Add them here',
     first: 'First name',
     last: 'Last name',
@@ -65,11 +64,10 @@ export const STAFF_WORDS = {
     under18: 'Under 18',
     under18Hint: 'For anyone under 18, tick “Under 18”. A parent’s email is optional.',
     instructor: 'Instructor',
-    instructorHint: '18 or older. Signs in and sees their sessions’ children.',
+    instructorHint: 'Signs in and sees their sessions’ children.',
     helper: 'Helper',
     helperHint: 'Any age. No sign-in. Their name shows on the session.',
     sessions: 'Sessions',
-    ageTick: (first: string) => `${first} is 18 or older.`,
     instructorNote: (first: string, sessions: string) =>
       `${first} gets one email to sign in. ${first} sees only the accepted children in ${sessions}, from the day before each starts to the day after each ends.`,
     helperNote: (first: string, sessions: string, under18: boolean) =>
@@ -89,7 +87,6 @@ export const STAFF_WORDS = {
     noEmail: 'Write their email.',
     badEmail: 'That email doesn’t look right.',
     noSessions: 'Tick at least one session.',
-    noAge: (first: string) => `Tick that ${first} is 18 or older to make them an instructor.`,
     under18: 'A person under 18 can be a helper, not an instructor.',
     noOwnEmail: 'An instructor needs their own email in People.',
     already: (name: string) => `${name} is already on this camp.`,
