@@ -32,6 +32,19 @@ const VALID_CAPABILITIES = new Set<string>(ALL_CAPABILITY_KEYS);
 
 type Params = { params: Promise<{ memberId: string }> };
 
+/**
+ * ⚖ Club seats Stage 3C follow-up, ruling 2 (owner 2026-12-23): one owner never demotes or removes ANOTHER owner. An owner
+ * leaves only by stepping down on their own row (which checks another owner remains, asks for the code and tells the others).
+ * Refusing it on the server also closes the race where two owners act on each other at once: both are refused, neither lands.
+ * The Manage dialog already hides those doors on an owner's row; this is the server saying the same to a stale page.
+ */
+function anotherOwnerRowRefusal() {
+  return NextResponse.json(
+    { error: 'An owner can’t demote or remove another owner. An owner leaves by stepping down on their own row of The board.', code: 'owner_row_peer' },
+    { status: 403 },
+  );
+}
+
 function ownerRowRefusal() {
   return NextResponse.json(
     { error: 'Only an owner can change or remove another owner.', code: 'owner_row' },
@@ -196,9 +209,10 @@ export const DELETE = withObservability(async (req: Request, { params }: Params)
 
   if (target.role === 'coach') return coachingStaffRowRefusal();
 
-  // Only an owner removes an owner — "manage members" is the board's power over the board, not
-  // over the people who own the club.
+  // Below the owner, nobody removes an owner ("manage members" is the board's power over the board, not over the people who
+  // own the club); an owner removes no OTHER owner either (ruling 2, 2026-12-23): an owner leaves by stepping down.
   if (target.role === 'owner' && ctx.role !== 'owner') return ownerRowRefusal();
+  if (target.role === 'owner' && target.user_id !== ctx.user.id) return anotherOwnerRowRefusal();
 
   // Prevent removing the last owner
   if (target.role === 'owner' && (await ownerCount(org.id)) <= 1) {
@@ -394,6 +408,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     // members" delegated to a board member must not let them promote themselves (a staff member
     // holding it could make themselves Admin), and must not reach the club's owners.
     if (target.role === 'owner' && ctx.role !== 'owner') return ownerRowRefusal();
+    if (target.role === 'owner' && target.user_id !== ctx.user.id) return anotherOwnerRowRefusal();
     // ⚖ An owner's OWN role changes only through Step down as owner (Club seats Stage 3, H1, owner 2026-12-21): it checks
     // another active owner remains at the moment of the change, asks for the code, tells the other owners and moves the
     // billing email. This save used to let an owner demote themselves while another owner existed, with none of that.

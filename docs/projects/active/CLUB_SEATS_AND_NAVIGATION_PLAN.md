@@ -557,7 +557,7 @@ A2, H1. **Size:** large.
   4. **Privacy, next dated version:** one sentence that a person without two-step gets an emailed one-time code, of
      which only a one-way record of use is kept for a few minutes. It rides the next version, with no notice email
      (`docs/agents/legal/CLUB_SEATS_STAGE3C_ASBUILT_REVIEW.md` finding 2).
-- [ ] Build rulings 1 and 2 (a 3C follow-up) after the owner walks §720 (owner 2026-12-23).
+- [x] Rulings 1 and 2 built on dev 2026-12-23, after §720 passed (no migration): the emailed code shows in the window for a reserved test address on any non-production database (dev server and staging; production or an unknown database never), and the server refuses one owner demoting or removing another (`owner_row_peer`, before anything is written). Tests in `club-seats-stage3c.test.ts`; `/review` 2026-12-23 (high-risk): one hardening applied, the window's test is a positive match on the dev project's own address (a custom database address could have hidden production). No walk raised.
 
 ### Stage 4 — Hand-offs
 

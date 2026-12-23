@@ -6,7 +6,7 @@ import { getSessionTwoStep } from './api-auth';
 import { FixedWindowRateLimiter } from './rate-limit';
 import { reachableEmail } from './account-reachable';
 import { sweepOldCodeUses } from './two-step-codes';
-import { isUndeliverableAddress } from './email-undeliverable';
+import { emailedCodeShowsInWindow } from './step-code-test-window';
 import { sendEmail, stepCodeHtml } from './email';
 import type { SessionTwoStep } from './two-step-session';
 import { digitsFor, digitsMatch, openChallenge, sealChallenge, type StepChallenge as Challenge } from './step-code-seal';
@@ -117,10 +117,10 @@ async function issue(state: SessionTwoStep, orgId: string, orgName: string, step
     console.error('[step-code] the code email failed:', e);
     return refuse({ challenge: null, to: masked, unsent: 'not_sent' });
   }
-  // ⚠ DEVELOPMENT ONLY, and only for a reserved test address (no inbox exists, so the email is never handed to the mail
-  // service): the code rides in the answer so a walk on the dev server can type it. Never on a production build (staging
-  // included), never for a real address (tests/unit/club-seats-stage3c.test.ts holds both conditions).
-  const devCode = process.env.NODE_ENV === 'development' && isUndeliverableAddress(to) ? digits : undefined;
+  // ⚠ NON-PRODUCTION DATABASES ONLY, and only for a reserved test address (no inbox exists, so the email is never handed to
+  // the mail service): the code rides in the answer so a walk on the dev server or staging can type it. Never where the
+  // database is production, never for a real address (lib/step-code-test-window.ts, held by tests/unit/club-seats-stage3c.test.ts).
+  const devCode = emailedCodeShowsInWindow(to) ? digits : undefined;
   return refuse({ challenge: sealed, to: masked, ...(devCode ? { devCode } : {}) });
 }
 

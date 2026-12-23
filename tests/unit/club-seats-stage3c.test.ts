@@ -6,7 +6,7 @@
  *   1. The emailed code's arithmetic, as behaviour: a sealed challenge opens only under the server's key, unaltered; its six
  *      digits are fixed by it and match only themselves.
  *   2. The three steps ask for it, and ONLY for a person with no two-step; the fresh-code rule every other door uses is
- *      unchanged; the dev-only code never reaches a production build or a real address; the code is never in a subject.
+ *      unchanged; the code in the window never reaches a production database or a real address; the code is never in a subject.
  *   3. Step down as owner: the order that can never leave a club without an owner, the code before the record, the record
  *      before the change, Leave never deletes the account, and the member save no longer changes an owner's own role.
  *   4. The words: one home, the drawing's lines, no "seat".
@@ -18,6 +18,7 @@ import { execSync } from 'node:child_process';
 import { readCode } from './_source-code.ts';
 import { digitsFor, digitsMatch, openChallenge, sealChallenge, type StepChallenge } from '../../lib/step-code-seal.ts';
 import { maskEmail, CODE_AGAIN_WORDS } from '../../lib/code-again.ts';
+import { emailedCodeShowsInWindow } from '../../lib/step-code-test-window.ts';
 import { auditChangeSentence } from '../../lib/member-audit.ts';
 import {
   STEP_DOWN_WORDS, longestStandingFirst, namesText, stepDownNoticeText,
@@ -114,9 +115,31 @@ describe('2 · who is asked, and where', () => {
     const src = readCode('lib/step-code-server.ts');
     assert.match(src, /if \(!key \|\| !to\) return refuse\(\{ challenge: null/);
   });
-  it('the dev-only code: development server AND a reserved test address, never otherwise', () => {
-    assert.match(readCode('lib/step-code-server.ts'),
-      /const devCode = process\.env\.NODE_ENV === 'development' && isUndeliverableAddress\(to\) \? digits : undefined;/);
+  it('the code in the window (follow-up ruling 1): a reserved test address on the DEV database, dev server and staging', () => {
+    assert.match(readCode('lib/step-code-server.ts'), /const devCode = emailedCodeShowsInWindow\(to\) \? digits : undefined;/);
+    const dev = { NEXT_PUBLIC_SUPABASE_URL: 'https://npgnrxaitgbtbtvvykto.supabase.co' };
+    assert.equal(emailedCodeShowsInWindow('morgan@uat-rep-club.local', dev), true, 'dev server and staging read the same dev database');
+    assert.equal(emailedCodeShowsInWindow('real.person@gmail.com', dev), false, 'never a real address');
+    assert.equal(emailedCodeShowsInWindow('Morgan <morgan@uat-rep-club.local>', dev), true, 'a named reserved address');
+  });
+  it('the code in the window is never shown on production, an unknown or a custom-domain database (fails closed)', () => {
+    const t = 'morgan@uat-rep-club.local';
+    assert.equal(emailedCodeShowsInWindow(t, { NEXT_PUBLIC_SUPABASE_URL: 'https://qcttcboqysynwcdyghil.supabase.co' }), false, 'production');
+    assert.equal(emailedCodeShowsInWindow(t, {}), false, 'no database named');
+    assert.equal(emailedCodeShowsInWindow(t, { NEXT_PUBLIC_SUPABASE_URL: 'not a url' }), false, 'unparsable');
+    assert.equal(emailedCodeShowsInWindow(t, { NEXT_PUBLIC_SUPABASE_URL: 'https://db.example-club.ca' }), false, 'a custom address hides the project');
+    assert.equal(emailedCodeShowsInWindow(t, { NEXT_PUBLIC_SUPABASE_URL: 'https://npgnrxaitgbtbtvvykto.supabase.co.evil.test' }), false, 'host must match exactly');
+  });
+  it('one owner never demotes or removes another (follow-up ruling 2): the server refuses both, before anything is written', () => {
+    const src = readCode('app/api/admin/members/[memberId]/route.ts');
+    assert.match(src, /code: 'owner_row_peer'/);
+    const del = src.slice(src.indexOf('export const DELETE'), src.indexOf('export const PATCH'));
+    assert.match(del, /target\.role === 'owner' && target\.user_id !== ctx\.user\.id\) return anotherOwnerRowRefusal\(\)/);
+    assert.ok(del.indexOf('anotherOwnerRowRefusal()') < del.indexOf('auth.admin.getUserById(target.user_id)'), 'refused before the removal');
+    const patch = src.slice(src.indexOf('export const PATCH'));
+    const role = patch.slice(patch.indexOf('if (roleChanging) {'));
+    assert.match(role, /target\.role === 'owner' && target\.user_id !== ctx\.user\.id\) return anotherOwnerRowRefusal\(\)/);
+    assert.ok(role.indexOf('anotherOwnerRowRefusal()') < role.indexOf('isAssignableRole('), 'refused before the role is looked at');
   });
   it('the code is never in the subject line', () => {
     assert.match(readCode('lib/step-code-server.ts'), /sendEmail\(to, 'Your FieldLogicHQ code', stepCodeHtml\(/);
