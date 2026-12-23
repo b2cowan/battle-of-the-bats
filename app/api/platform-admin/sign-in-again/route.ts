@@ -14,6 +14,8 @@ const REFUSAL: Record<SignInAgainRefusal, { status: number; error: string }> = {
   no_authenticator: { status: PROOF_REFUSAL_STATUS.no_authenticator, error: CODE_AGAIN_WORDS.noAuthenticator },
   too_many_tries: { status: PROOF_REFUSAL_STATUS.too_many_tries, error: SIGN_IN_AGAIN_WORDS.tooManyTries },
   not_checked: { status: PROOF_REFUSAL_STATUS.not_checked, error: SIGN_IN_AGAIN_WORDS.notChecked },
+  // Only an emailed code expires (Club seats Stage 3, ruling 5), and staff's window never takes one: listed so the map stays whole.
+  code_expired: { status: PROOF_REFUSAL_STATUS.code_expired, error: CODE_AGAIN_WORDS.emailExpired },
 };
 
 const refuse = (code: SignInAgainRefusal) =>

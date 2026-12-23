@@ -48,6 +48,8 @@ import type { InviteChoiceKey } from '@/lib/invite-choices';
 import PageNotice, { useNotice } from './PageNotice';
 import ManageMemberDialog from './ManageMemberDialog';
 import MakeCoOwnerDialog, { coOwnerCandidates } from './MakeCoOwnerDialog';
+import StepDownDialog from './StepDownDialog';
+import { STEP_DOWN_NOTICE_KEY, stepDownNoticeText, takeStepDownNotice, type StepDownNotice } from '@/lib/owner-step-down';
 import RoleGuide from './RoleGuide';
 import ck from './ClubKit.module.css';
 import styles from './Members.module.css';
@@ -104,7 +106,16 @@ export default function MembersKit() {
   const [manageId, setManageId] = useState<string | null>(null);
   /** The co-owner window (Close my account S3 A, drawing 6c), opened from a person's Manage window with them chosen. */
   const [coOwnerFor, setCoOwnerFor] = useState<string | null>(null);
+  /** Step down as owner (Club seats Stage 3, H1), opened from the owner's own Manage window. */
+  const [stepDownOpen, setStepDownOpen] = useState(false);
   const [notice, setNotice] = useNotice();
+
+  // After Become an Admin the page reloads (the sidebar loses Plan & billing and the Audit log); the drawing's notice rides
+  // across in this tab's session storage, read once.
+  useEffect(() => {
+    const after = takeStepDownNotice('admin');
+    if (after) setNotice({ tone: 'good', text: stepDownNoticeText(after) });
+  }, [setNotice]);
 
   // A door that lands here with the invite open — once per visit (ref-guarded, as the schedule reads `?tool=`):
   //   `?invite=volunteer` — the Staff kit's "Invite a volunteer", with the volunteer role chosen.
@@ -548,6 +559,8 @@ export default function MembersKit() {
           repGroups={repGroups}
           billingHref={isOwner ? billingHref : null}
           onMakeCoOwner={isOwner && !isTeamWorkspaceOrg(currentOrg) ? () => setCoOwnerFor(manageTarget.id) : undefined}
+          onStepDown={isOwner && !isTeamWorkspaceOrg(currentOrg) && manageTarget.userId === user?.id ? () => setStepDownOpen(true) : undefined}
+          coOwnerNames={board.filter(m => m.role === 'owner' && m.status === 'active' && m.userId !== user?.id).map(memberName)}
           onClose={() => setManageId(null)}
           onChanged={async (text, closeDialog) => {
             if (closeDialog) setManageId(null);
@@ -557,7 +570,26 @@ export default function MembersKit() {
         />
       )}
 
-      {coOwnerFor && (
+      {stepDownOpen && (
+        <StepDownDialog
+          orgName={currentOrg.name}
+          orgQuery={orgQuery}
+          billingHref={billingHref}
+          raised={!!manageTarget}
+          onClose={() => setStepDownOpen(false)}
+          onMakeCoOwner={() => { setStepDownOpen(false); setCoOwnerFor(''); }}
+          onInvite={() => { setStepDownOpen(false); setManageId(null); openInvite(); }}
+          onSteppedDown={(then, owners) => {
+            const after: StepDownNotice = { then, club: currentOrg.name, owners, at: Date.now() };
+            try { window.sessionStorage.setItem(STEP_DOWN_NOTICE_KEY, JSON.stringify(after)); } catch { /* the notice is a courtesy */ }
+            // A full load, never a soft refresh: who they are in this club changed (the sidebar, every gate's answer).
+            if (then === 'admin') window.location.reload();
+            else window.location.assign('/today');
+          }}
+        />
+      )}
+
+      {coOwnerFor !== null && (
         <MakeCoOwnerDialog
           orgName={currentOrg.name}
           orgQuery={orgQuery}

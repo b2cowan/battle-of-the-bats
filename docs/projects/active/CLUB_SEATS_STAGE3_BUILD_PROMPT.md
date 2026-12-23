@@ -375,6 +375,6 @@ other owners told; no club can be left without an owner.
 
 ## Progress (tick as you go)
 
-- [ ] 3A built, committed, walked — built on dev 2026-12-21 (/review high-risk: no Critical or High, fixes applied; /legal as-built pass); walk ledger §716, artifact https://claude.ai/artifact/BXBNdFbHDRcTNJxyeJLjCw; commit waits on the owner's word
-- [ ] 3B built, committed, walked
-- [ ] 3C built, committed; combined Stage 3 walk passed; Stage 3 closed on the board
+- [x] 3A built, committed `27998a91b`, walked 38 of 38 (§716, owner 2026-12-22)
+- [x] 3B built, committed `e1a887591` (review fixes `ed057203f`), walked 32 of 32 (§718, owner 2026-12-23); both on local dev, not pushed (ahead of origin at 2026-12-23)
+- [ ] 3C built, committed; combined Stage 3 walk passed; Stage 3 closed on the board — built on dev 2026-12-23 (/billing and /legal as-built: pass, their fixes applied; help via /docs); combined Stage 3 walk §720

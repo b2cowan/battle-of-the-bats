@@ -231,6 +231,23 @@ async function openKitCoOwner(page) {
   await page.locator('[data-kit-dialog][data-raised]').first().waitFor({ state: 'attached', timeout: 15_000 });
   await page.waitForTimeout(300);
 }
+/** Club seats Stage 3C: the signed-in owner's own row → Step down as owner… (the fixture club has two owners, so the full
+ *  window: the two choices, the plan box and the tell line). Tries each owner row until one shows the door (only your own does). */
+async function openKitStepDown(page) {
+  const ownerRows = page.locator('tr').filter({ has: page.locator('td:text-is("Owner")') });
+  const count = await ownerRows.count();
+  for (let i = 0; i < count; i++) {
+    const name = ((await ownerRows.nth(i).locator('[class*="cellTitle"]').first().textContent()) ?? '').trim();
+    if (!name) continue;
+    await openKitDialogBy(page, page.locator(`button[aria-label="Manage ${name}"]:visible`).or(ownerRows.nth(i).locator('button:visible:has-text("Manage")')));
+    const door = page.locator('[data-kit-dialog] button:has-text("Step down as owner")').first();
+    if (await door.count() === 0) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); continue; }
+    await door.click();
+    await page.locator('[data-kit-dialog][data-raised]').first().waitFor({ state: 'attached', timeout: 15_000 });
+    await page.waitForTimeout(600);
+    return;
+  }
+}
 /** Public site › Visibility — pressing the ON switch asks first; the question is what we measure. The switch moved here from
  *  Settings with the Public site builder (2026-10-21); its row is closed on arrival, so open it first. */
 async function openKitTakeOffline(page) {
@@ -1713,6 +1730,8 @@ export const SCREENS = [
     interact: openKitManage, scope: '[data-kit-dialog]' },
   { id: 'admin-org-members-co-owner',  area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,
     interact: openKitCoOwner, scope: '[data-kit-dialog][data-raised]' },
+  { id: 'admin-org-members-step-down', area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,
+    interact: openKitStepDown, scope: '[data-kit-dialog][data-raised]' },
   { id: 'admin-org-settings-offline',  area: 'org', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site`,
     interact: openKitTakeOffline, scope: '[data-kit-dialog]' },
   { id: 'admin-org-settings-pdf',      area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/settings/pdf` },

@@ -46,6 +46,10 @@ export const EMAIL_KINDS = {
   org_co_owner_made:                    { klass: 'account', label: 'Made a co-owner' },
   // Stage 3 S3-5: every other owner hears of a new co-owner. Stage 3 B and C: a coach team changes owner.
   org_co_owner_notice:                  { klass: 'account', label: 'A new co-owner (to the other owners)' },
+  // Club seats Stage 3, rulings 5 and 6: the emailed code for a person with no two-step, and an owner stepping down (the
+  // other owners, and the copy to the one who stepped down).
+  step_code:                            { klass: 'account', label: 'A code to confirm a step', story: true },
+  org_owner_stepped_down:               { klass: 'account', label: 'An owner stepped down' },
   team_handed_over_to_you:              { klass: 'account', label: 'A team handed over to you' },
   team_handed_over_by_you:              { klass: 'account', label: 'You handed a team over' },
   team_owner_stepped_in:                { klass: 'account', label: 'You own a team its owner left' },

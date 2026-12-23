@@ -23,6 +23,7 @@ export type CodeAgainCheck = { ok: true } | { ok: false; refusal: CodeAgainRefus
  */
 export default function CodeAgainWindow({
   title, lead, confirm, foot, identity, password = false, allowBackup = true, danger = false, check, onDone,
+  resend, notice, hint, wrongCodeWords,
 }: {
   title: string;
   lead: ReactNode;
@@ -36,6 +37,17 @@ export default function CodeAgainWindow({
   danger?: boolean;
   check: (proof: CodeAgainProof) => Promise<CodeAgainCheck>;
   onDone: (accepted: boolean) => void;
+  /**
+   * The emailed code's "Email a new code" (Club seats Stage 3, ruling 5): asks for another code and answers the line to show
+   * ("We emailed a new code…", or why not). Absent for the authenticator's code.
+   */
+  resend?: () => Promise<{ ok: boolean; line: string }>;
+  /** A line shown in the callout from the start, in place of the lead (no code could be sent). */
+  notice?: string;
+  /** A quiet line under the lead until a new code is asked for (the dev server only: a test address's code). */
+  hint?: string;
+  /** The wrong-code words, when they differ from the authenticator's ("…from our newest email"). */
+  wrongCodeWords?: string;
 }) {
   const id = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
@@ -44,7 +56,23 @@ export default function CodeAgainWindow({
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<CodeAgainRefusal | 'wrong_password' | null>(null);
+  const [resending, setResending] = useState(false);
+  const [resent, setResent] = useState<{ ok: boolean; line: string } | null>(null);
   const backup = !password && mode === 'backup';
+
+  async function askAgain() {
+    if (!resend || resending || busy) return;
+    setResending(true);
+    setRefusal(null);
+    setValue('');
+    try {
+      setResent(await resend());
+    } catch {
+      setResent({ ok: false, line: W.emailNotSent });
+    }
+    setResending(false);
+    window.requestAnimationFrame(() => fieldRef.current?.focus());
+  }
 
   function switchMode(next: 'code' | 'backup') {
     setMode(next);
@@ -54,7 +82,7 @@ export default function CodeAgainWindow({
   }
 
   async function submit() {
-    if (busy || !value.trim()) return;
+    if (busy || resending || !value.trim()) return;
     setBusy(true);
     setRefusal(null);
     let outcome: CodeAgainCheck;
@@ -79,11 +107,14 @@ export default function CodeAgainWindow({
   const wait = refusal === 'too_many_tries' ? W.tooManyTries
     : refusal === 'not_checked' ? W.notChecked
       : refusal === 'no_authenticator' ? W.noAuthenticator
-        : null;
+        : refusal === 'code_expired' ? W.emailExpired
+          : resent && !resent.ok ? resent.line
+            : notice && !resent ? notice
+              : null;
   const wrong = refusal === 'wrong_code' || refusal === 'wrong_backup_code' || refusal === 'wrong_password';
   const wrongWords = refusal === 'wrong_backup_code' ? W.wrongBackup
     : refusal === 'wrong_password' ? 'That password didn’t work.'
-      : W.wrongCode;
+      : wrongCodeWords ?? W.wrongCode;
   const fieldId = `${id}-field`;
   const errId = `${id}-wrong`;
 
@@ -107,6 +138,7 @@ export default function CodeAgainWindow({
         {wait
           ? <p className={styles.callout} role="alert">{wait}</p>
           : <p className={styles.lead}>{backup ? W.backupLead : lead}</p>}
+        {!wait && hint && !resent && <p className={styles.lead}>{hint}</p>}
         <form id={id} onSubmit={event => { event.preventDefault(); void submit(); }} className={styles.form}>
           <label className={styles.fieldGroup} htmlFor={fieldId}>
             <span className={styles.label}>{password ? 'Password' : backup ? W.backupLabel : W.codeLabel}</span>
@@ -152,7 +184,11 @@ export default function CodeAgainWindow({
                 id={fieldId}
                 className={`${styles.field} ${styles.data}`}
                 value={value}
-                onChange={event => setValue(event.target.value.replace(/[^\d\s]/g, '').slice(0, 7))}
+                onChange={event => {
+                  setValue(event.target.value.replace(/[^\d\s]/g, '').slice(0, 7));
+                  // A failed "Email a new code" stops covering the window once they type again (the old code still works).
+                  if (resent && !resent.ok) setResent(null);
+                }}
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 pattern="[0-9 ]*"
@@ -169,6 +205,14 @@ export default function CodeAgainWindow({
             <button type="button" className={styles.textBtn} disabled={busy} onClick={() => switchMode(backup ? 'code' : 'backup')}>
               {backup ? W.useApp : W.useBackup}
             </button>
+          )}
+          {resend && (
+            <>
+              {resent?.ok && <p className={styles.lead} role="status">{resent.line}</p>}
+              <button type="button" className={styles.textBtn} disabled={busy || resending} onClick={() => void askAgain()}>
+                {resending ? W.emailSending : W.emailAgain}
+              </button>
+            </>
           )}
         </form>
       </div>

@@ -12,6 +12,7 @@ import { seatTwoStepRequirement } from '@/lib/two-step-rule';
 import { withObservability } from '@/lib/observability';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { requireFreshCode } from '@/lib/two-step-fresh';
+import { requireEmailedCode } from '@/lib/step-code-server';
 import { roleChangeStartsGrace, startTwoStepGrace } from '@/lib/two-step-grace';
 import {
   CO_OWNER_REFUSAL, CO_OWNER_STATUS, CO_OWNER_WORDS, coOwnerCallerRefusal, coOwnerTargetRefusal, type CoOwnerRefusal,
@@ -62,7 +63,8 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   if (!to) return refuse('account_unreachable');
 
   // Handing someone a club asks for a code (Board Ready two-step, Part 2): after every check above, before the first write.
-  const stale = await requireFreshCode();
+  // With no two-step, the code we email (Club seats Stage 3, ruling 5), bound to this membership.
+  const stale = await requireFreshCode() ?? await requireEmailedCode('make_co_owner', org, target!.id);
   if (stale) return stale;
 
   // One conditional write: still an active admin of this club at the moment it lands, or nothing changes. An owner is never

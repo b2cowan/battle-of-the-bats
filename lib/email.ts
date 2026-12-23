@@ -2176,6 +2176,64 @@ export function coOwnerNoticeHtml(p: { orgName: string; byName: string | null; n
   `);
 }
 
+/**
+ * The emailed code (Club seats Stage 3, ruling 5): sent to a person with no two-step when they make an Admin, make a
+ * co-owner or step down as owner. A transactional security message (no plan, price or offer). The code is in the body only,
+ * never the subject (a lock screen shows subjects), and the sent-email log keeps the kind's label, never the body.
+ */
+export function stepCodeHtml(p: { code: string; what: string; orgName: string }) {
+  const org = escapeEmailHtml(p.orgName);
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">Your code</h2>
+    <p>Type this code in FieldLogicHQ to ${escapeEmailHtml(p.what)} in ${org}:</p>
+    <p style="font-size:1.8rem;font-weight:700;letter-spacing:0.2em;color:${WARM_EMAIL.ink};margin:1rem 0;">${escapeEmailHtml(p.code)}</p>
+    <p>It works once, for 10 minutes.</p>
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t ask for this, someone may be signed in as you. Change your password, then write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
+  `);
+}
+
+/**
+ * An owner stepped down (Club seats Stage 3, rulings 6 and 7): every other active owner gets one (`toStepper` false), and the
+ * one stepping down gets a copy (`toStepper` true). Names the billing email's move when it moved. A CASL service message on
+ * the co-owner notice's terms: it never names a plan, price or offer.
+ */
+export function ownerSteppedDownHtml(p: {
+  orgName: string;
+  stepperName: string | null;
+  /** What the person who stepped down chose. */
+  then: 'admin' | 'leave';
+  toStepper: boolean;
+  /** The owner the billing email moved to, when it moved; `toYou` when that is this email's reader. */
+  billingMovedTo: { name: string | null; toYou: boolean } | null;
+  openUrl: string;
+}) {
+  const org = escapeEmailHtml(p.orgName);
+  const who = p.stepperName ? escapeEmailHtml(p.stepperName) : 'An owner';
+  const billing = p.billingMovedTo
+    ? p.billingMovedTo.toYou
+      ? '<p>The plan’s billing email is now your address. The card on the plan hasn’t changed: check it in Plan &amp; billing.</p>'
+      : `<p>The plan’s billing email moved to ${p.billingMovedTo.name ? escapeEmailHtml(p.billingMovedTo.name) : 'another owner'}. The card on the plan hasn’t changed.</p>`
+    : '';
+  if (p.toStepper) {
+    return wrap(`
+      <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">You stepped down as an owner of ${org}</h2>
+      <p>${p.then === 'admin'
+        ? `You’re now an Admin of ${org}. Its other owners were told.`
+        : `You left ${org}. Your account stays. Its other owners were told, and can invite you again.`}</p>
+      ${billing}
+      ${p.then === 'admin' ? warmEmailButton('Open the club', p.openUrl) : ''}
+      <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t do this, someone may be signed in as you. Change your password, then write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
+    `);
+  }
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${who} stepped down as an owner of ${org}</h2>
+    <p>${who} ${p.then === 'admin' ? 'is now an Admin of' : 'left'} ${org}. You’re still an owner.</p>
+    ${billing}
+    ${warmEmailButton('See the club’s members', p.openUrl)}
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t expect this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
+  `);
+}
+
 export function memberRemovedHtml(p: {
   orgName: string;
 }) {

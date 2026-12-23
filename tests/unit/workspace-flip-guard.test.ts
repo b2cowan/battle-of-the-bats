@@ -394,6 +394,7 @@ const SPECIAL: Record<string, [Klass, string]> = {
   'lib/two-step-grace-emails.ts': ['live-row', "two-step Part 4 hourly grace emails: each org row read fresh per run and passed to the one rule (a coach's own team workspace is never required, so never emailed)"],
   // Lighter page loads 4a: the route's read moved unchanged into the one reader the route and the hub page share.
   'lib/two-step-overview.ts': ['live-row', "two-step Part 4 Overview notice: a coach's own team workspace (isTeamWorkspaceOrg) gets no notice; the org row is read fresh per request, so a flipped club reads as a club"],
+  'app/api/admin/members/step-down/route.ts': ['live-row', "Club seats Stage 3C: an owner steps down only in a club, never in a coach's own team workspace (isTeamWorkspaceOrg on the request's org, read fresh, on GET and POST), so a flipped club can step down as a club"],
   'app/api/admin/members/[memberId]/co-owner/route.ts': ['live-row', "Close my account S3 A: an owner makes an admin a co-owner only in a club, never in a coach's own team workspace (isTeamWorkspaceOrg on the request's org, read fresh), so a flipped club can make co-owners as a club"],
   'lib/team-workspace-entitlements.ts': ['live-row', 'the entitlement mapper; re-exports the one definition'],
   'lib/legal-acceptance-plans.ts': ['live-row', "the Terms screen's cancel door (6.3): reads the row fresh and hands the tag to getBillingHref, so a flipped club's door is its club billing page"],

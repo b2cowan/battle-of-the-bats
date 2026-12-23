@@ -18,7 +18,8 @@ import PendingInvitationsCard from '@/components/home/PendingInvitationsCard';
 import {
   useHideWorkspace, PastFollows, HiddenWorkspaces, HideRow, LapsedCard, WorkspaceCard, WaitingWorkspaceCard, FollowCard, OrgCard,
 } from './HomePersonalization';
-import PageNotice from '@/components/shared/PageNotice';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
+import { stepDownNoticeText, takeStepDownNotice } from '@/lib/owner-step-down';
 import home from './HomePersonalization.module.css';
 import warm from './warmTheme.module.css';
 import styles from './TodayClient.module.css';
@@ -71,6 +72,13 @@ export default function TodayClient() {
   // ⚖ The way back to Today (One app C1-C, A2 + ask 4, 2026-12-19): Today showing ends any earlier trip; a tap on a workspace
   // door below marks a new one (`onClickCapture` on the screen), which the workspace's bar claims for the screen it lands on.
   useEffect(() => { clearTripFromToday(); }, []);
+  // An owner who stepped down and left a club lands here (Club seats Stage 3, the drawing's "Leave the club: your Home
+  // page"): the notice rides across in this tab's session storage, read once.
+  const [leftNotice, setLeftNotice] = useNotice();
+  useEffect(() => {
+    const left = takeStepDownNotice('leave');
+    if (left) setLeftNotice({ tone: 'good', text: stepDownNoticeText(left) });
+  }, []);
 
   useFreshOnReturn(quiet => void load(quiet), { enabled: !!data });
 
@@ -112,6 +120,7 @@ export default function TodayClient() {
             <Search size={20} aria-hidden />
           </Link>
         </div>
+        {leftNotice && <PageNotice notice={leftNotice} />}
 
         {!data && !failed && <LoadingState label={APP_LOADING['/today']} inline />}
         {failed && !data && (

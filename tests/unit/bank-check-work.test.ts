@@ -281,7 +281,9 @@ describe('3. where the work goes', () => {
   });
   it('the club: removing a member, or changing their access, takes their work unless they can still save a check', () => {
     const code = readCode('app/api/admin/members/[memberId]/route.ts');
-    assert.equal(code.match(/await discardClubWorkUnlessAllowed\(org, target\.user_id\)/g)?.length, 2);
+    // Club seats 3C: the membership-only removal moved to lib/member-removal-server.ts (shared with Leave the club).
+    assert.equal(code.match(/await discardClubWorkUnlessAllowed\(org, target\.user_id\)/g)?.length, 1);
+    assert.match(readCode('lib/member-removal-server.ts'), /await discardClubWorkUnlessAllowed\(org, userId\);/);
     assert.match(code, /if \(roleChanging \|\| hasCapabilitiesUpdate \|\| hasStatusUpdate\) await discardClubWorkUnlessAllowed\(org, target\.user_id\);/);
   });
   it('the coach: leaving the team (every door, through removeStaffMember) and losing money write take their work', () => {

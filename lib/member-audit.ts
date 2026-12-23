@@ -369,10 +369,20 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
       // A withdrawn invitation (trust close-out 13 and P2b) is not a removal: the person never held the role. One the
       // nightly sweep removed after it ran out (P2c) was withdrawn by nobody, and says so.
       if (p.pendingInvite === true) return p.lapsed === true ? 'Invitation removed after it ran out' : 'Invitation cancelled';
+      // Club seats Stage 3C: an owner who stepped down and chose Leave the club (written before the change, by them).
+      if (p.steppedDown === true) return 'Stepped down as owner and left the club';
       return 'Removed';
     case 'role_changed':
       // An owner made an admin a co-owner (Close my account, Stage 3 A): nobody was demoted, so it says what was done.
       if (p.coOwner === true) return 'Made a co-owner';
+      // Club seats Stage 3C: Step down as owner, and the rare put-back when another owner stepped down at the same moment.
+      if (p.steppedDown === true) return p.leaveUnfinished === true
+        ? 'Stepped down as owner: now an Admin (leaving the club didn’t finish)'
+        : 'Stepped down as owner: now an Admin';
+      if (p.stepDownPutBack === true) return p.notCounted === true
+        ? 'Step-down put back: the club’s owners couldn’t be counted'
+        : 'Step-down put back: another owner stepped down at the same moment';
+      if (p.stepDownNotDone === true) return 'Step-down didn’t happen: nothing changed';
       return typeof p.before === 'string' && typeof p.after === 'string'
         ? `Role changed: ${roleLabel(p.before)} → ${roleLabel(p.after)}`
         : 'Role changed';

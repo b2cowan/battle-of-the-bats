@@ -122,6 +122,10 @@
 .pickRow > span { display: flex; flex-direction: column; gap: 0.1rem; }
 .pickSub { font-weight: 500; font-size: var(--type-support); color: var(--text-secondary); }
 .pickFine { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
+/* Step down as owner (Club seats Stage 3, the drawing's "Stepping down"): the lead at body size, the plan callout's own title
+   on its own line, and the owner's Role line on their own row ("Owner, with Jordan Lee"). */
+.stepLead { margin: 0 0 0.75rem; color: var(--text-primary); }
+.stepCalloutTitle { display: block; color: var(--text-primary); margin-bottom: 0.15rem; }
 /* Touch widths (the tap floor): the radio's own box is 44px tall with the dot centred, its margins giving the height back to
    the card (the schedule's game window does the same). */
 @media (max-width: 768px) {

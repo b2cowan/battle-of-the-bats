@@ -25,8 +25,8 @@ export const AUDIT_SCOPE_GROUPS: readonly AuditScopeGroup[] = [
     title: 'Who has access',
     lines: [
       { text: 'Invites, with what the person was invited to do (and which level, for a head of a level)', actions: ['member_invited'] },
-      { text: 'Removals, suspensions and reinstatements', actions: ['member_removed', 'member_suspended', 'member_reinstated'] },
-      { text: 'Role, access and Rep teams group changes', actions: ['role_changed', 'capabilities_changed', 'rep_group_scope_changed'] },
+      { text: 'Removals, suspensions and reinstatements, and an owner who left the club', actions: ['member_removed', 'member_suspended', 'member_reinstated'] },
+      { text: 'Role, access and Rep teams group changes, co-owners made and owners who stepped down', actions: ['role_changed', 'capabilities_changed', 'rep_group_scope_changed'] },
       { text: 'Two-step sign-in settings', actions: ['two_step_reset', 'two_step_requirement_on', 'two_step_requirement_off'] },
     ],
   },

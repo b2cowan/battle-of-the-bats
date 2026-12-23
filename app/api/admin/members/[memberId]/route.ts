@@ -16,7 +16,7 @@ import { sendEmail, memberSuspendedHtml, memberRemovedHtml, memberAccessChangedH
 import { cleanupBasicCoachTeamsForUserDeletion } from '@/lib/basic-coach-teams';
 import { readAccountKeepFacts } from '@/lib/member-account-keep-server';
 import { hasOpenClosure } from '@/lib/account-close-server';
-import { keepClubNameBeforeRemoval } from '@/lib/kept-names-server';
+import { removeMembershipKeepAccount } from '@/lib/member-removal-server';
 import { reachableEmail } from '@/lib/account-reachable';
 import { withObservability } from '@/lib/observability';
 import { writeOrgAudit } from '@/lib/org-audit';
@@ -25,6 +25,7 @@ import { FAMILIES_GRANT_REFUSAL } from '@/lib/families-words';
 import { FIELDS_SWITCH_BARRED_ROLES } from '@/lib/club-switches';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import { requireFreshCode } from '@/lib/two-step-fresh';
+import { requireEmailedCode } from '@/lib/step-code-server';
 import { roleChangeStartsGrace, startTwoStepGrace } from '@/lib/two-step-grace';
 
 const VALID_CAPABILITIES = new Set<string>(ALL_CAPABILITY_KEYS);
@@ -245,29 +246,14 @@ export const DELETE = withObservability(async (req: Request, { params }: Params)
   }
 
   if (keep.reason || closing) {
-    // Membership-only removal: drop this org's member row + its scope/assignment rows.
-    // (These FK to organization_members.id; delete them explicitly since we're not cascading
-    // via the auth user.) The account, other orgs, and the free Coaches Portal are all preserved —
-    // this path runs neither cleanupBasicCoachTeamsForUserDeletion nor deleteUser.
-    await supabaseAdmin.from('org_member_tournament_assignments').delete().eq('org_member_id', memberId);
-    await supabaseAdmin.from('org_member_rep_group_scopes').delete().eq('member_id', memberId);
-    // ⚖ Close my account §6.4 (owner 2026-12-14): the club's records keep showing the name the club knew them by, never
-    // their address — kept on the account BEFORE the row that holds it goes (lib/kept-names.ts). Never blocks the removal.
-    if (!pendingInvite) await keepClubNameBeforeRemoval(target.user_id, org.id);
-    // Note: tournaments.default_contact_member_id and divisions(age_groups).contact_member_id both
-    // FK organization_members(id) ON DELETE SET NULL (mig 088), so deleting the member row below
-    // auto-nulls any contact references — no explicit clearing needed on this path.
-    const { error: memberError } = await supabaseAdmin
-      .from('organization_members')
-      .delete()
-      .eq('id', memberId)
-      .eq('organization_id', org.id);
+    // Membership-only removal: this org's member row and its scope/assignment rows, the kept name, the bank work — one
+    // helper, shared with Step down as owner's Leave the club (lib/member-removal-server.ts). The account, other orgs, and
+    // the free Coaches Portal are all preserved — this path runs neither cleanupBasicCoachTeamsForUserDeletion nor
+    // deleteUser. (The account-delete path below needs no bank-work step: those rows CASCADE from auth.users.)
+    const memberError = await removeMembershipKeepAccount(org, memberId, target.user_id, { pendingInvite });
     if (memberError) {
-      return NextResponse.json({ error: memberError.message }, { status: 500 });
+      return NextResponse.json({ error: memberError }, { status: 500 });
     }
-    // Bank check S7 (ruling 2): their saved bank work on the club's accounts goes with the membership. (The account-delete
-    // path below needs nothing: the rows CASCADE from auth.users.)
-    await discardClubWorkUnlessAllowed(org, target.user_id);
 
     await writeOrgAudit(org.id, ctx.user.id, target.user_id, 'member_removed', {
       email: targetEmail,
@@ -408,7 +394,16 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     // members" delegated to a board member must not let them promote themselves (a staff member
     // holding it could make themselves Admin), and must not reach the club's owners.
     if (target.role === 'owner' && ctx.role !== 'owner') return ownerRowRefusal();
-    if (target.user_id === ctx.user.id && ctx.role !== 'owner') {
+    // ⚖ An owner's OWN role changes only through Step down as owner (Club seats Stage 3, H1, owner 2026-12-21): it checks
+    // another active owner remains at the moment of the change, asks for the code, tells the other owners and moves the
+    // billing email. This save used to let an owner demote themselves while another owner existed, with none of that.
+    if (target.user_id === ctx.user.id && ctx.role === 'owner') {
+      return NextResponse.json(
+        { error: 'To stop being an owner, use Step down as owner on your own row of The board.', code: 'own_role_owner' },
+        { status: 403 },
+      );
+    }
+    if (target.user_id === ctx.user.id) {
       return NextResponse.json(
         { error: 'You can’t change your own role. Ask the club’s owner.', code: 'own_role' },
         { status: 403 },
@@ -447,9 +442,10 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     if (join.blocked) {
       return NextResponse.json({ error: crossOrgJoinRefusalForAdmin(join), code: 'one_home_org' }, { status: 409 });
     }
-    // Making someone an admin asks for a code (Board Ready two-step, Part 2): after every check, before the write.
+    // Making someone an admin asks for a code (Board Ready two-step, Part 2): after every check, before the write. With no
+    // two-step, the code we email (Club seats Stage 3, ruling 5), bound to this membership.
     if (body.role === 'admin') {
-      const stale = await requireFreshCode();
+      const stale = await requireFreshCode() ?? await requireEmailedCode('make_admin', org, memberId);
       if (stale) return stale;
     }
   }

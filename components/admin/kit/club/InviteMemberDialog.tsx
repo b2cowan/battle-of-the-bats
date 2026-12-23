@@ -36,6 +36,7 @@ import styles from './Members.module.css';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import SublinedChoice, { type SublinedOption } from '@/components/coaches/SublinedChoice';
 import LoadingState from '@/components/shared/LoadingState';
+import { TWO_STEP_EMAIL_CODE, TWO_STEP_FRESH_CODE } from '@/lib/code-again';
 
 /** "Helping with" — the field the invite and Manage share (one control, one set of words). */
 export function HelpingWithField({ id, value, onChange, hintTail }: {
@@ -198,6 +199,11 @@ export default function InviteMemberDialog({
       });
       const data = await res.json().catch(() => ({})) as { error?: string; code?: string; existingAccount?: boolean; titleWaits?: boolean };
       if (!res.ok) {
+        // The code window asked for their code (the app's, or the one we emailed) and they closed it: nothing went out.
+        if (res.status === 401 && (data.code === TWO_STEP_FRESH_CODE || data.code === TWO_STEP_EMAIL_CODE)) {
+          setRefusal({ text: 'Nothing was sent. Inviting someone as an Admin needs your code.', seat: false });
+          return;
+        }
         setRefusal({ text: data.error ?? 'The invitation didn’t go out. Try again.', seat: data.code === 'seat_limit_reached' });
         return;
       }

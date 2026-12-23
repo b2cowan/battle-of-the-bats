@@ -66,4 +66,5 @@ export const PROOF_REFUSAL_STATUS: Record<CodeAgainRefusal, number> = {
   no_authenticator: 409,
   too_many_tries: 429,
   not_checked: 503,
+  code_expired: 400,
 };

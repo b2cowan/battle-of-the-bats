@@ -510,31 +510,42 @@ A2, H1. **Size:** large.
 - [x] No column or stored value (`/dba`, 2026-12-21): the two new switch keys live in the existing per-member access
   overrides, which carry no database check. The data dictionary entry for those overrides names the two keys in the
   build.
-- [ ] The two new switches in `lib/roles.ts` (`Capability`, `ROLE_DEFAULTS`, `hasCapability`), each paired with the
+- [x] The two new switches in `lib/roles.ts` (`Capability`, `ROLE_DEFAULTS`, `hasCapability`), each paired with the
   entitlement its place already rides: **fields and permits** (change permits and venues, hand out time: today the
   owner and Admins only, `kitSchedulesLink` and the permits write rules) and **website and announcements** (edit the
   site, email every family: today the owner and Admins only). Every door behind each switch is gated, not only the
   sidebar link: a read that is gated in one place and open in another is the defect this repo has met before.
+  **Built 2026-12-22 (Session 3A, committed `27998a91b`, walk §716 passed 38 of 38).**
 - [x] Seats as starting sets (`lib/board-roles.ts`), the invite window (`InviteMemberDialog.tsx`), the Manage window
   (`ManageMemberDialog.tsx`), the role guide (`RoleGuide.tsx`) covering every place the sidebar now holds. **Built
   2026-12-22 (Session 3B, walk §718):** the ten choices and their starting sets, Opens lines and guide cells live in one
   table (`lib/invite-choices.ts`), checked against the gates by test; the server writes the choice's set, level and
   title; nothing stores the choice but the Audit log line. Manage's switches came in 3A.
-- [ ] A level head reads their own level's coaches and those coaches' document dates and statuses, and no one else's, on
+- [x] A level head reads their own level's coaches and those coaches' document dates and statuses, and no one else's, on
   every door (list, person page, export, reminders, "needs a new one", the assignment warning); opening saved files only
-  when switched on in Manage, each open recorded first; no deleting a file or a person (ask 2).
+  when switched on in Manage, each open recorded first; no deleting a file or a person (ask 2). **Built 2026-12-22
+  (Session 3A, committed `27998a91b`, walk §716).**
 - [x] House league seats can be invited before the club's first season exists (`orgRunsHouseLeague` is the gate today).
   **Built 2026-12-22 (3B):** offered whenever the plan carries house league, in the invite and Manage; their Opens line
   says the season list stays empty until the first season.
-- [ ] A2 as ruled 2026-12-19 and kept 2026-12-21 (ask 1): whoever manages members sets roles and access below the owner,
+- [x] A2 as ruled 2026-12-19 and kept 2026-12-21 (ask 1): whoever manages members sets roles and access below the owner,
   Admin included, never on their own row or an owner's; making an Admin asks for a code (an emailed one without
   two-step, ask 5). Every change stays on the Audit log, written before the change takes effect or alarmed on failure
-  (`/legal` SHOULD).
-- [ ] H1: an owner steps down once another owner exists, with the same code check as today's owner changes; they become
-  an Admin or leave the club. **No door may leave a club with no owner.**
-- [ ] `tests/unit/role-defaults-guard.test.ts` and the gate tests updated in the same change. Help pages via `/docs`.
-- [ ] `npm run typecheck` (shared modules and auth). `npm run check:layout -- --changed`. `/review`, with the security
-  pass.
+  (`/legal` SHOULD). **Built:** the roles and access in 3A (`27998a91b`); the emailed code 2026-12-23 (Session 3C, walk
+  §720): Making an Admin in Manage, inviting someone as an Admin and making a co-owner ask a person with no two-step for
+  a 6-digit code emailed to them (one use, 10 minutes, bound to the person, the sign-in and the one step). Every change
+  is written to the Audit log first, and a failed write raises an alarm (`writeOrReport`).
+- [x] H1: an owner steps down once another owner exists, with the same code check as today's owner changes; they become
+  an Admin or leave the club. **No door may leave a club with no owner.** **Built 2026-12-23 (Session 3C, walk §720):**
+  the door is on the owner's own row in Manage; Become an Admin or Leave the club (the account stays); the plan
+  callout; the other owners emailed. The server refuses the last owner, re-counts after the change and puts it back if
+  two owners stepped down at once; an owner can no longer change their own role in Manage. `/billing` and `/legal` read
+  the as-built (`docs/agents/legal/CLUB_SEATS_STAGE3C_ASBUILT_REVIEW.md`).
+- [x] `tests/unit/role-defaults-guard.test.ts` and the gate tests updated in the same change (3A, 3B; 3C adds
+  `tests/unit/club-seats-stage3c.test.ts`). Help pages via `/docs` in each session.
+- [x] `npm run typecheck` (shared modules and auth). `npm run check:layout -- --changed`. `/review`, with the security
+  pass. **3C, 2026-12-23:** typecheck clean; layout clean on Manage, the co-owner window and the new step-down window
+  (desktop, tablet, phone); `/review` high-risk, four lenses, no Critical or High, its fixes applied (ledger §720).
 
 ### Stage 4 — Hand-offs
 

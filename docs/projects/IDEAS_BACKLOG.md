@@ -182,7 +182,8 @@ Status `New` for all.
   time to switch is your next registration"). An import of registrations and teams would let a league switch mid-season.
 - **A demo link that opens on a chosen screen.** *Dropped: the public demos were retired on 2026-11-25.* The demo doors take no destination by design, so a page cannot send a
   treasurer straight to a coach's budget or a registrar to the registrations list. Wanted for "see this screen live" links.
-- **Change a club's owner without writing to us.** Today only our staff can move ownership, so the board's "what happens
+- **Change a club's owner without writing to us.** *Built: Club seats Stage 3, Session 3C (2026-12-23). An owner makes an
+  Admin a co-owner and then steps down from their own row in Members; the club is never left without an owner.* Today only our staff can move ownership, so the board's "what happens
   when the president changes?" is answered with an email address. A hand-over the current owner starts would make it a
   product answer.
 - **One download of everything a club holds.** Exports are per list. The pages say "download your lists, or ask us for a
@@ -266,6 +267,8 @@ Plans of record: [SCHEDULING_END_TO_END_PLAN.md](archive/SCHEDULING_END_TO_END_P
 - **Events book field time like everything else.** Saving an event on open club time takes the time; the separate list of
   time boxes to tick goes away. Ruled in direction; needs its own drawing (simplicity pass stage 7).
 - **A "Schedules" permission** the owner can give a member, the way Accounting is given. Ruled in principle; needs a drawing.
+  *Built: Club seats Stage 3, Session 3A (2026-12-22, `27998a91b`), as the Fields and permits switch in Manage (schedules,
+  permits and venues; drawn and ruled 2026-12-21).*
 - **Five questions never put to the owner:** (1) when a field closes for weather, should its practices be handled too?
   (2) warn about a coach with two teams clashing, or a team’s practice hitting its game? (3) swap two games in one step?
   (4) let a team adjust a practice the club handed out? (5) copy the house league coach when a schedule is published?

@@ -269,7 +269,10 @@ describe('/review 2026-09-26 — what the adversarial review found, pinned', () 
     const src = read('app/api/admin/members/[memberId]/route.ts');
     // DELETE and PATCH (role change) both refuse an owner row to a non-owner.
     assert.equal((src.match(/if \(target\.role === 'owner' && ctx\.role !== 'owner'\) return ownerRowRefusal\(\);/g) ?? []).length, 2);
-    assert.match(src, /target\.user_id === ctx\.user\.id && ctx\.role !== 'owner'[\s\S]{0,200}code: 'own_role'/);
+    // Club seats Stage 3C (H1, 2026-12-21): an owner's own role changes only through Step down as owner, so the save now
+    // refuses every own-row role change, the owner's with its own words.
+    assert.match(src, /target\.user_id === ctx\.user\.id && ctx\.role === 'owner'[\s\S]{0,300}code: 'own_role_owner'/);
+    assert.match(src, /if \(target\.user_id === ctx\.user\.id\) \{[\s\S]{0,200}code: 'own_role'/);
   });
 
   it('the access-change email reads the status AFTER the request (a reinstate + role change together)', () => {

@@ -91,9 +91,9 @@ describe('every reader of the ticks reads the rule, never the old guess', () => 
       .sort();
     assert.deepEqual(readers, [
       'app/api/admin/members/[memberId]/assignments/route.ts',
-      'app/api/admin/members/[memberId]/route.ts',
       'app/api/admin/members/route.ts',
       'lib/api-auth.ts',
+      'lib/member-removal-server.ts', // removal deletes the ticks (Club seats 3C moved it out of the member route)
       'lib/tournament-limit-server.ts',
     ]);
   });

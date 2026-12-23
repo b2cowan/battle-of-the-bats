@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 3 walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: an owner with no authenticator app types an emailed 6-digit code before making an Admin or a co-owner, an owner steps down and becomes an Admin or leaves the club, the remaining owner sees the only-owner window, and the club is never left without an owner. Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club seats Stage 3 walk</h1>
+  <p class="lead">The last part of Stage 3: an emailed code for anyone without an authenticator app before they make an Admin or a co-owner or step down, and stepping down as owner (Become an Admin, or Leave the club) without ever leaving the club with no owner. 33 steps, one action each. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn’t.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev), one club: UAT Rep Club. Do the sections in order: each one starts where the last left the club. Password for every sign-in: <code>UATPassword2026!</code> Sign out between sections.</p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 of 33 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Not part of this walk</h2>
+    <p>Sessions 3A and 3B were walked and passed (§716, §718). No email is opened: every address here is a test one, so the development server shows each code in the window instead. Section A makes Rowan Pickett an Admin and sections C to E change who owns the club; afterwards the assistant puts the club back as it was (two owners, Rowan as Staff, the billing email on Morgan).</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [
+  { head: 'A · Making an Admin asks a person with no authenticator for an emailed code', login: ['uat-club-owner@uat-rep-club.local (Morgan Ellis, an owner)', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in, click Organization, then click Rowan Pickett’s row on The board.', see: 'The Manage window for Rowan Pickett. Role reads Staff.' },
+  { do: 'Change Role to Admin and press Save.', see: 'A window titled “Type your code to continue”: “You don’t use two-step sign-in, so we emailed a 6-digit code to u•••••@uat-rep-club.local. It works for 10 minutes.” Under it: “This is a test address with no inbox, so on this development server the code is …” and six digits. A Code box, an “Email a new code” link, Cancel and Continue. No “Use a backup code”.' },
+  { do: 'Type any six digits that are NOT that code and press Continue.', see: 'A red line under the box: “That code didn’t work. Type the 6 digits from our newest email.” The window stays open.' },
+  { do: 'Press Email a new code.', see: 'A line: “We emailed a new code to u•••••@uat-rep-club.local. Only the newest code works. This is a test address with no inbox, so on this development server the code is …” with six different digits.' },
+  { do: 'Type the FIRST code (the one from step 2) and press Continue.', see: '“That code didn’t work. Type the 6 digits from our newest email.” The old code no longer works.' },
+  { do: 'Type the new code and press Continue.', see: 'The window closes and the change saves. Rowan Pickett’s Role on The board reads Admin.' },
+  { do: 'Open the Audit log tab (the last tab of Organization).', see: 'The top line is Rowan Pickett’s, reading “Role changed: Staff → Admin”.' },
+  { head: 'B · Cancelling the code changes nothing', login: ['uat-club-owner@uat-rep-club.local (Morgan Ellis)', 'UAT Rep Club', 'A computer'] },
+  { do: 'Go back to The board, press Invite, choose Admin under “What will they do for the club?”, type uat-walk-3c@uat-rep-club.local and press Send invite.', see: 'The “Type your code to continue” window opens over the invite, with the emailed-code sentence.' },
+  { do: 'Press Cancel in the code window.', see: 'The invite window is still open and says “Nothing was sent. Inviting someone as an Admin needs your code.”' },
+  { do: 'Close the invite window.', see: 'The board has no row for uat-walk-3c@uat-rep-club.local.' },
+  { head: 'C · An owner steps down and becomes an Admin', login: ['uat-club-owner@uat-rep-club.local (Morgan Ellis)', 'UAT Rep Club', 'A computer'] },
+  { do: 'On The board, click your own row (Morgan Ellis).', see: 'Manage reads “Role: Owner, with Elliot Brandt”, and has a “Step down as owner…” button.' },
+  { do: 'Press Step down as owner….', see: 'A window titled “Step down as owner”: “You’ll stop being an owner of UAT Rep Club. Elliot Brandt stays an owner. Choose what happens next.” Two choices: Become an Admin (chosen), “You stay on the board with an Admin’s access.”; Leave the club, “You lose access to UAT Rep Club altogether. Your account stays.”' },
+  { do: 'Read the amber box and the line under it.', see: '“Before you step down: the club’s plan. Plan & billing is billed to uat-club-owner@uat-rep-club.local. After you step down you can’t open Plan & billing; Elliot Brandt can. The billing email moves to Elliot Brandt.” and an Open Plan & billing link. Nothing about a card (this test club has no plan charging). Under the box: “We’ll email Elliot Brandt that you stepped down, and send you a copy.” A red Step down button.' },
+  { do: 'Press Step down.', see: 'The “Type your code to continue” window, with a new test code.' },
+  { do: 'Type the code and press Continue.', see: 'The board reloads with a green notice: “You’re now an Admin of UAT Rep Club. Elliot Brandt is its owner. Plan & billing and the Audit log leave your sidebar. Elliot Brandt can make you an owner again.”' },
+  { do: 'Look at Organization’s tabs and the sidebar.', see: 'No Audit log tab, and no Plan & billing.' },
+  { do: 'Click your own row (Morgan Ellis).', see: 'Role reads Admin. There is no Step down as owner… button.' },
+  { head: 'D · The remaining owner: the only-owner window, and making a co-owner', login: ['uat-club-owner2@uat-rep-club.local (Elliot Brandt)', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign out, sign in as Elliot, click Organization and open the Audit log tab.', see: 'A line for Morgan Ellis reading “Stepped down as owner: now an Admin”.' },
+  { do: 'Go to The board and click your own row (Elliot Brandt).', see: 'Role reads Owner, with no “with” (you are the only owner), and a Step down as owner… button.' },
+  { do: 'Press Step down as owner….', see: '“You’re the only owner. Make an Admin a co-owner first, then you can step down.” and “5 Admins can be made a co-owner.” Buttons: Close and Make co-owner….' },
+  { do: 'Press Make co-owner….', see: 'The “Make an admin a co-owner” window, listing the club’s active Admins, Morgan Ellis and Rowan Pickett among them.' },
+  { do: 'Choose Morgan Ellis and press Make co-owner.', see: 'The “Type your code to continue” window, with the code sent to u•••••@uat-rep-club.local and a test code.' },
+  { do: 'Type the code and press Continue.', see: 'A green notice that Morgan Ellis is now an owner of the club. Morgan Ellis’s Role on The board reads Owner.' },
+  { head: 'E · An owner steps down and leaves the club', login: ['uat-club-owner2@uat-rep-club.local (Elliot Brandt)', 'UAT Rep Club', 'A computer'] },
+  { do: 'Click your own row and press Step down as owner….', see: 'The step-down window: “You’ll stop being an owner of UAT Rep Club. Morgan Ellis stays an owner. Choose what happens next.” The amber box now says the plan is billed to uat-club-owner2@uat-rep-club.local (it moved in section C) and that the billing email moves to Morgan Ellis.' },
+  { do: 'Choose Leave the club and press Step down.', see: 'The “Type your code to continue” window.' },
+  { do: 'Type the code and press Continue.', see: 'You land on Today with a green notice: “You left UAT Rep Club. Your account stays. Morgan Ellis can invite you again.”' },
+  { head: 'F · Back to one owner, and the phone', login: ['uat-club-owner@uat-rep-club.local (Morgan Ellis)', 'UAT Rep Club', 'A computer, then a phone'] },
+  { do: 'Sign out, sign in as Morgan, click Organization and open the Audit log tab.', see: 'The tab is back (Morgan is an owner again). A line for Elliot Brandt reads “Stepped down as owner and left the club”, and one reads “Made a co-owner”.' },
+  { do: 'Go to The board.', see: 'Elliot Brandt has no row. Morgan Ellis’s Role reads Owner.' },
+  { do: 'Click your own row and press Step down as owner….', see: '“You’re the only owner. Make an Admin a co-owner first, then you can step down.” and “4 Admins can be made a co-owner.”' },
+  { do: 'Press Close, then on a phone sign in as Morgan, open Organization, tap your own row and tap Step down as owner….', see: 'The same only-owner words on the phone, with Close and Make co-owner….' },
+  { head: 'G · A member manager below the owner also gets the code', login: ['uat-club-membership@uat-rep-club.local (Devon Achterberg, Staff who manages members)', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in, click Organization, click Sasha Imani’s row, change Role to Admin and press Save.', see: 'The “Type your code to continue” window, with the code sent to u•••••@uat-rep-club.local and a test code.' },
+  { do: 'Press Cancel.', see: 'Manage says “Nothing changed. Making someone an Admin needs your code.” Sasha Imani’s Role still reads Staff.' },
+  { do: 'Close Manage and click Morgan Ellis’s row.', see: 'No way to change Morgan’s role, and no Step down as owner… button (that is only on an owner’s own row).' },
+];
+const KEY = 'club-seats-stage3-combined-walk';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section>';
+document.getElementById('walk').innerHTML = html;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('input', e => { const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club seats Stage 3 walk: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

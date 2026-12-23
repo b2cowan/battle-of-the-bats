@@ -27,6 +27,7 @@ describe('the code-again window and its theme', () => {
     const outside = body.replace(/<InTheme>[\s\S]*?<\/InTheme>/g, '');
     assert.doesNotMatch(outside, /<CodeAgainWindow\b/, 'the window sits inside <InTheme>');
     assert.doesNotMatch(outside, /styles\.setUpNotice/, 'the set-up notice sits inside <InTheme>');
-    assert.equal((body.match(/<InTheme>/g) ?? []).length, 2, 'the window and the set-up notice are the two wrapped pieces');
+    // Club seats Stage 3C: the emailed-code window is drawn on its own (no backup codes, Email a new code), so three.
+    assert.equal((body.match(/<InTheme>/g) ?? []).length, 3, 'the window, the emailed-code window and the set-up notice are the three wrapped pieces');
   });
 });

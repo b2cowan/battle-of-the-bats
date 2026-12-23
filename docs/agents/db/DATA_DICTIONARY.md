@@ -222,6 +222,7 @@ The **tenant backbone**: an **organization** is the root every other domain FKs 
 1. **A backup code is only ever a hash.** `code_hash` = sha-256 of `salt:CODE` (per-code salt; a code is 8 characters from a 31-letter alphabet, 40 bits). The ten are shown ONCE (`createBackupCodes`, [lib/two-step-codes.ts](../../../lib/two-step-codes.ts)) and never again.
 2. **A used backup code keeps working for the session it let in.** `used_session_id` is that session's token `session_id`; our server ([lib/two-step-session.ts](../../../lib/two-step-session.ts)) and the database (`public.session_passed_two_step()`) both accept that session although the sign-in service still calls it password-only (`aal1`). So a new set of codes deletes only the UNUSED rows.
 3. **`two_step_code_uses` exists because the sign-in service accepts the same code twice** in its 30-second window (proven on dev 2026-11-11). Every code our server checks (set-up, sign in again, Part 2's five actions) is recorded here hashed with the person's id and refused a second time; rows older than 5 minutes are deleted on the next write.
+4. **It also holds the emailed code's two marks (Club seats Stage 3C, ruling 5, 2026-12-23; no schema change).** A person with no two-step who makes an Admin, makes a co-owner or steps down as owner types a 6-digit code we email ([lib/step-code-server.ts](../../../lib/step-code-server.ts)); the code itself is never stored (it is a keyed digest of a sealed challenge, [lib/step-code-seal.ts](../../../lib/step-code-seal.ts)). Two kinds of row, both `code_hash` = sha-256 of a person-bound string: (a) **a spent challenge** (`user_id:step-code:<nonce>`), written with `used_at` = the code's **expiry** (up to 10 minutes ahead), so the 5-minute sweep keeps it until the code could no longer be used — a `used_at` in the future is this, not a clock error; (b) **the proof** for one step (`user_id:step-proof:<session>:<club>:<step>:<target>`), `used_at` = now, which the step's route takes by **deleting** it within 2 minutes (used once). Both go on the same sweep (`sweepOldCodeUses`), which every emailed-code send and check runs as well as every authenticator code, so a club where nobody uses an app still clears them (/legal 2026-12-23).
 
 **`two_step_backup_codes`** (`id` uuid default `gen_random_uuid()`):
 <!-- dict:col:two_step_backup_codes.id -->
@@ -237,7 +238,7 @@ The **tenant backbone**: an **organization** is the root every other domain FKs 
 <!-- dict:col:two_step_code_uses.user_id -->
 <!-- dict:col:two_step_code_uses.code_hash -->
 <!-- dict:col:two_step_code_uses.used_at -->
-`user_id` (uuid NOT NULL, FK `auth.users` ON DELETE CASCADE) · `code_hash` (text NOT NULL, sha-256 of `user_id:code`) · `used_at` (timestamptz NOT NULL default now()). _Writes/reads:_ `recordCodeUse`.
+`user_id` (uuid NOT NULL, FK `auth.users` ON DELETE CASCADE) · `code_hash` (text NOT NULL, sha-256 of `user_id:code`, or of an emailed code's challenge or proof string: gotcha 4) · `used_at` (timestamptz NOT NULL default now(); an emailed code's spent challenge carries its expiry, up to 10 minutes ahead). _Writes/reads:_ `recordCodeUse`; `checkEmailedCode`, `requireEmailedCode`, `resendEmailedCode` (lib/step-code-server.ts).
 
 **`two_step_grace`** (PK `(user_id, organization_id)`):
 <!-- dict:col:two_step_grace.user_id -->

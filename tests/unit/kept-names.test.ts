@@ -86,11 +86,14 @@ describe('every record reader the census found follows the rule (Stage 2 name ce
 });
 
 describe('a removal keeps the club\'s name BEFORE the row goes (§6.4, the owner\'s ruling on removed members)', () => {
-  it('Remove member (the member route\'s DELETE, account kept)', () => {
-    const route = readCode('app/api/admin/members/[memberId]/route.ts');
-    const keep = route.indexOf('keepClubNameBeforeRemoval(target.user_id, org.id)');
-    const del = route.indexOf(".from('organization_members')\n      .delete()");
+  it('Remove member (the member route\'s DELETE, account kept) and Leave the club, through the one helper', () => {
+    // Club seats Stage 3C: the membership-only removal moved to one helper both doors call.
+    const helper = readCode('lib/member-removal-server.ts');
+    const keep = helper.indexOf('keepClubNameBeforeRemoval(userId, org.id)');
+    const del = helper.indexOf(".from('organization_members')\n    .delete()");
     assert.ok(keep > 0 && del > 0 && keep < del, 'the name is kept before the membership row is deleted');
+    assert.match(readCode('app/api/admin/members/[memberId]/route.ts'), /removeMembershipKeepAccount\(org, memberId, target\.user_id/);
+    assert.match(readCode('app/api/admin/members/step-down/route.ts'), /removeMembershipKeepAccount\(/);
   });
 
   it('the coach clean-up that deletes a guest coach\'s club row', () => {

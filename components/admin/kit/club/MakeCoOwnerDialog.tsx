@@ -9,7 +9,7 @@
  * opens the same window with nobody chosen. Rule and words: lib/co-owner.ts.
  */
 import { useState } from 'react';
-import { TWO_STEP_FRESH_CODE } from '@/lib/code-again';
+import { TWO_STEP_EMAIL_CODE, TWO_STEP_FRESH_CODE } from '@/lib/code-again';
 import { formatInOrgZone } from '@/lib/timezone';
 import { CO_OWNER_WORDS as W } from '@/lib/co-owner';
 import KitDialog from './KitDialog';
@@ -57,7 +57,7 @@ export default function MakeCoOwnerDialog({
       const res = await fetch(`/api/admin/members/${target.id}/co-owner${orgQuery}`, { method: 'POST' });
       const d = await res.json().catch(() => ({})) as { error?: string; code?: string; emailed?: boolean };
       // The code window asked for the owner's code and they said no: nothing changed.
-      if (res.status === 401 && d.code === TWO_STEP_FRESH_CODE) { setRefusal(W.codeDeclined); return; }
+      if (res.status === 401 && (d.code === TWO_STEP_FRESH_CODE || d.code === TWO_STEP_EMAIL_CODE)) { setRefusal(W.codeDeclined); return; }
       if (!res.ok) { setRefusal(d.error ?? W.failed); return; }
       await onDone(W.done(memberName(target), d.emailed === true));
     } catch {

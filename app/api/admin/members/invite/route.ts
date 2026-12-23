@@ -17,6 +17,7 @@ import type { OrgRole } from '@/lib/types';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { requireFreshCode } from '@/lib/two-step-fresh';
+import { requireEmailedCode } from '@/lib/step-code-server';
 import { findAuthUserByEmail } from '@/lib/auth-account-lookup';
 import { invitationHasLapsed } from '@/lib/invitation-lapse';
 
@@ -136,7 +137,9 @@ export const POST = withObservability(async (req: Request) => {
   // Close my account Stage 3 (ruling 1, 2026-12-14) an OWNER may make an existing active admin a co-owner, through its one
   // action, app/api/admin/members/[memberId]/co-owner; support's ownership transfer is the other way an owner is made.)
   if (role === 'admin') {
-    const stale = await requireFreshCode();
+    // With no two-step, the code we email (Club seats Stage 3, ruling 5): inviting someone as an Admin IS making an Admin,
+    // so it asks as the role change does, bound to the address invited.
+    const stale = await requireFreshCode() ?? await requireEmailedCode('make_admin', org, `invite:${email}`);
     if (stale) return stale;
   }
 

@@ -23,7 +23,7 @@ import { readCode } from './_source-code.ts';
 import { hasFreshCode } from '../../lib/two-step-fresh.ts';
 import { backupCodeMatches, hashBackupCode } from '../../lib/two-step-codes.ts';
 import { CLUB_RESET_DOOR_BUILT, lostPhoneVersion } from '../../lib/two-step-lost-phone.ts';
-import { CODE_AGAIN_REFUSALS, CODE_AGAIN_ROUTE, TWO_STEP_CODE_REFUSAL, TWO_STEP_FRESH_CODE, TWO_STEP_SET_UP_REFUSAL } from '../../lib/code-again.ts';
+import { CODE_AGAIN_REFUSALS, CODE_AGAIN_ROUTE, TWO_STEP_CODE_REFUSAL, TWO_STEP_EMAIL_CODE, TWO_STEP_FRESH_CODE, TWO_STEP_SET_UP_REFUSAL } from '../../lib/code-again.ts';
 import { TWO_STEP_REFUSAL } from '../../lib/two-step-gate.ts';
 import type { SessionTwoStep } from '../../lib/two-step-session.ts';
 
@@ -51,6 +51,8 @@ const FRESH_CODE_DOORS: Record<string, string[]> = {
   'app/api/account/close/route.ts': ['closeAccountNow('],
   // Close my account Stage 5 (S5-1): the emailed link's close asks for a fresh code too when two-step is on.
   'app/api/account/close-by-link/route.ts': ['closeAccountNow('],
+  // Club seats Stage 3C (H1, ruling 5): Step down as owner asks before its record and its demote.
+  'app/api/admin/members/step-down/route.ts': ['writeOrgAuditFirst(', ".update({ role: 'admin' })"],
 };
 
 const FRESH_CALL = /requireFreshCode\(\)|hasFreshCode\(state\)/g;
@@ -252,15 +254,15 @@ describe('6 · one window', () => {
     assert.doesNotMatch(staff, /<input/);
     assert.doesNotMatch(staff, /<KitDialog/);
   });
-  it('the listener answers exactly the two "type your code" refusals, never its own check, and is mounted once', () => {
-    assert.deepEqual([...CODE_AGAIN_REFUSALS].sort(), [TWO_STEP_CODE_REFUSAL, TWO_STEP_FRESH_CODE].sort());
+  it('the listener answers exactly the "type your code" refusals (the emailed one too, Club seats 3C), never its own checks, and is mounted once', () => {
+    assert.deepEqual([...CODE_AGAIN_REFUSALS].sort(), [TWO_STEP_CODE_REFUSAL, TWO_STEP_EMAIL_CODE, TWO_STEP_FRESH_CODE].sort());
     assert.equal(TWO_STEP_CODE_REFUSAL, TWO_STEP_REFUSAL.code);
     assert.equal(TWO_STEP_SET_UP_REFUSAL, TWO_STEP_REFUSAL.set_up);
     const provider = readCode('components/shared/CodeAgainProvider.tsx');
-    assert.match(provider, /const OWN_CHECKS = new Set\(\[CODE_AGAIN_ROUTE, '\/api\/platform-admin\/sign-in-again'\]\)/);
+    assert.match(provider, /const OWN_CHECKS = new Set\(\[CODE_AGAIN_ROUTE, STEP_CODE_SEND_ROUTE, '\/api\/platform-admin\/sign-in-again'\]\)/);
     assert.match(provider, /!OWN_CHECKS\.has\(url\.pathname\)/);
     // A request that cannot be sent again is never asked about (the code would be spent for nothing).
-    assert.ok(provider.indexOf('!canResend(again, init)') < provider.indexOf('await opener(kind)'));
+    assert.ok(provider.indexOf('!canResend(again, init)') < provider.indexOf('await opener(kind, email)'));
     assert.equal(CODE_AGAIN_ROUTE, '/api/auth/two-step/code-again');
     assert.match(readCode('app/layout.tsx'), /<CodeAgainProvider \/>/);
   });

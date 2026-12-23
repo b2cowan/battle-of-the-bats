@@ -126,6 +126,7 @@ describe('the in-place list is closed', () => {
 const BUILT_AT_RENDER_IN_A_WINDOW = new Set([
   'components/admin/kit/club/InviteMemberDialog.tsx',
   'components/admin/kit/club/MakeCoOwnerDialog.tsx',
+  'components/admin/kit/club/StepDownDialog.tsx',
   'components/admin/kit/club/ManageMemberDialog.tsx',
   'components/billing/BillingBody.tsx',
   'components/billing/PlanMoveDialog.tsx',

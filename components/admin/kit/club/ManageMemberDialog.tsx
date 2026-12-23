@@ -23,7 +23,8 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Crown, KeyRound, Mail, PauseCircle, RotateCcw } from 'lucide-react';
+import { ChevronRight, Crown, KeyRound, Mail, PauseCircle, RotateCcw, UserMinus } from 'lucide-react';
+import { STEP_DOWN_WORDS, namesText } from '@/lib/owner-step-down';
 import {
   whatTheyCanOpen, describeAccessChange, programBarredFor, roleLabel, GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, type ProgramAccess,
   TOURNAMENT_LIMIT_WORDS as TW, SEAT_SWITCHES, switchBarredForRole, writesWithoutASeat,
@@ -34,7 +35,7 @@ import { CLUB_SEATS_WORDS as CS } from '@/lib/club-seats-words';
 import { ROLE_DEFAULTS, type Capability } from '@/lib/roles';
 import type { Organization, OrgRole } from '@/lib/types';
 import { formatInOrgZone, formatStoredDate } from '@/lib/timezone';
-import { TWO_STEP_FRESH_CODE } from '@/lib/code-again';
+import { TWO_STEP_EMAIL_CODE, TWO_STEP_FRESH_CODE } from '@/lib/code-again';
 import { CO_OWNER_WORDS } from '@/lib/co-owner';
 import { FIELDLOGICHQ_CONTACT_EMAIL } from '@/lib/fieldlogichq-contact';
 import KitDialog from './KitDialog';
@@ -126,6 +127,8 @@ export default function ManageMemberDialog({
   repGroups,
   billingHref,
   onMakeCoOwner,
+  onStepDown,
+  coOwnerNames = [],
   onClose,
   onChanged,
 }: {
@@ -142,6 +145,10 @@ export default function ManageMemberDialog({
   billingHref: string | null;
   /** An owner viewing an active admin: opens the co-owner window (drawing 6c) with this person chosen (Close my account S3 A). */
   onMakeCoOwner?: () => void;
+  /** An owner on their OWN row (Club seats Stage 3, H1): opens Step down as owner. Absent on a coach team's organization. */
+  onStepDown?: () => void;
+  /** The club's other active owners, for the owner's own Role line ("Owner, with Jordan Lee"). */
+  coOwnerNames?: string[];
   onClose: () => void;
   /** Reload the list; `notice` for the page; `close` when the form's work is done. */
   onChanged: (notice: string | null, close: boolean) => Promise<void> | void;
@@ -344,6 +351,11 @@ export default function ManageMemberDialog({
         });
         if (!res.ok) {
           const d = await res.json().catch(() => ({})) as { error?: string; code?: string };
+          // The code window asked for their code (the app's, or the one we emailed) and they closed it: nothing changed.
+          if (res.status === 401 && (d.code === TWO_STEP_FRESH_CODE || d.code === TWO_STEP_EMAIL_CODE)) {
+            setRefusal({ text: 'Nothing changed. Making someone an Admin needs your code.' });
+            return;
+          }
           setRefusal({ text: d.error ?? 'The changes didn’t save. Try again.', seat: d.code === 'seat_limit_reached' });
           return;
         }
@@ -504,8 +516,16 @@ export default function ManageMemberDialog({
   const resetTwoStepDoor = twoStep?.door === 'club';
   // Only an owner, only for an active admin (the route's rule, lib/co-owner.ts): ruling 1 of Close my account.
   const coOwnerDoor = !!onMakeCoOwner && viewerIsOwner && member.role === 'admin' && member.status === 'active' && !isSelf;
-  const doors = (coOwnerDoor || suspendDoor || reinstateDoor || resendDoor || resetTwoStepDoor || removeDoor) && (
+  // ⚖ Club seats Stage 3, H1: the owner's own row carries Step down as owner…, shown even to the only owner (it opens the
+  // window that says why, with the way out). The rule is the server's (app/api/admin/members/step-down).
+  const stepDownDoor = !!onStepDown && viewerIsOwner && targetIsOwner && isSelf;
+  const doors = (stepDownDoor || coOwnerDoor || suspendDoor || reinstateDoor || resendDoor || resetTwoStepDoor || removeDoor) && (
     <div className={styles.recordEnd}>
+      {stepDownDoor && (
+        <RecordAction icon={<UserMinus size={13} aria-hidden />} onClick={() => onStepDown?.()} disabled={saving || acting}>
+          {STEP_DOWN_WORDS.door}
+        </RecordAction>
+      )}
       {coOwnerDoor && (
         <RecordAction icon={<Crown size={13} aria-hidden />} onClick={() => onMakeCoOwner?.()} disabled={saving || acting}>
           {CO_OWNER_WORDS.door}
@@ -570,6 +590,13 @@ export default function ManageMemberDialog({
               when {first === 'They' ? 'they accept' : `${first} accepts`} it. Coaching stays as it is either way. To offer a different role, cancel
               this invitation and invite {who} again.
             </p>
+          </div>
+        ) : targetIsOwner && stepDownDoor ? (
+          // The owner's own row (the drawing's step 1): the role, read only, with the club's other owners; the door that
+          // changes it is Step down as owner…, at the foot.
+          <div className={ck.field}>
+            <span className={ck.label}>Role</span>
+            <p className={styles.readValue}>{coOwnerNames.length > 0 ? `Owner, with ${namesText(coOwnerNames)}` : 'Owner'}</p>
           </div>
         ) : targetIsOwner ? (
           <p className={ck.hint}>Ownership can’t be changed here. Contact support if the organization’s owner needs to change.</p>

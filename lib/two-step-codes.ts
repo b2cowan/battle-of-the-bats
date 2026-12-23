@@ -151,13 +151,21 @@ const codeUseHash = (userId: string, code: string) => sha256(`${userId}:${code}`
 const CODE_USE_KEEP_MS = 5 * 60_000;
 
 /**
+ * Everyone's old rows go, not only this person's (/legal 2026-11-11): the record stays short-lived for all. Run by every
+ * writer of the table (an authenticator code, and the emailed code of `lib/step-code-server.ts`, /legal 2026-12-23: a club
+ * with no authenticator user would otherwise keep its marks until someone else entered an app code).
+ */
+export async function sweepOldCodeUses(): Promise<void> {
+  const cutoff = new Date(Date.now() - CODE_USE_KEEP_MS).toISOString();
+  await supabaseAdmin.from('two_step_code_uses').delete().lt('used_at', cutoff);
+}
+
+/**
  * Record an authenticator code as used by this person. False when the same code was already accepted in the last few
  * minutes (a replay), true when it is fresh and now recorded.
  */
 export async function recordCodeUse(userId: string, code: string): Promise<boolean> {
-  const cutoff = new Date(Date.now() - CODE_USE_KEEP_MS).toISOString();
-  // Everyone's old rows go, not only this person's (/legal 2026-11-11): the record stays short-lived for all.
-  await supabaseAdmin.from('two_step_code_uses').delete().lt('used_at', cutoff);
+  await sweepOldCodeUses();
   const { error } = await supabaseAdmin
     .from('two_step_code_uses')
     .insert({ user_id: userId, code_hash: codeUseHash(userId, code) });
