@@ -33,6 +33,12 @@ const SIGNED_IN_TABS: ReadonlySet<string> = new Set(['/today', '/schedule', '/in
  *  landed on Home. */
 const INSTRUCTOR_DOOR = /^\/[a-z0-9-]{1,100}\/instructor$/;
 
+/** The invitation pages whose "Sign in to accept" comes back here (owner 2026-12-22, walk §717: an instructor who signed in
+ *  from the invite landed on Home, invite unaccepted). An invitee often holds no workspace yet (one who does already gets their
+ *  own `next` above), and each page opens
+ *  for any signed-in person (a wrong account is told so on the page, never sent back to sign-in), so it cannot trap anyone. */
+const INVITE_DOORS: ReadonlySet<string> = new Set(['/auth/accept-camp-instructor', '/auth/accept-league-coach', '/auth/accept-assistant-invite']);
+
 /** A recovery destination wins over any `next`: a suspended member is shown why, not sent on to a start door. */
 const RECOVERY_DESTINATIONS = new Set(['/auth/suspended', '/auth/login']);
 
@@ -47,7 +53,7 @@ export function startDoorNext(next: string | null | undefined): string | null {
 function signedInTabNext(next: string | null | undefined): string | null {
   const safe = safeNextPath(next ?? null, null);
   const path = safe ? safe.split(/[?#]/)[0] : '';
-  return safe && (SIGNED_IN_TABS.has(path) || INSTRUCTOR_DOOR.test(path)) ? safe : null;
+  return safe && (SIGNED_IN_TABS.has(path) || INSTRUCTOR_DOOR.test(path) || INVITE_DOORS.has(path)) ? safe : null;
 }
 
 /**

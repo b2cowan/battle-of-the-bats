@@ -84,9 +84,9 @@ describe('the words that carry a ruling', () => {
   it('the failure sheet always carries the 911 line (/legal F2)', () => {
     assert.match(S.phone.failed, /call 911\.$/);
   });
-  it('the invite and the accept page say up front that health openings are recorded', () => {
-    assert.match(S.mail.body('Riverdale', 'Week 2'), /can see that you did/);
-    assert.match(S.accept.line('Riverdale', 'Week 2', 'Jul 12–16'), /can see that you did/);
+  it('the invite and the accept page do not narrate what is recorded (owner 2026-12-22)', () => {
+    assert.doesNotMatch(S.mail.body('Riverdale', 'Week 2'), /can see that you did|recorded/);
+    assert.doesNotMatch(S.accept.line('Riverdale', 'Week 2', 'Jul 12–16'), /can see that you did|recorded/);
   });
   it('a helper under 18 is told of no document reminders (no reminder goes to a parent, owner 2026-12-21)', () => {
     assert.doesNotMatch(S.window.helperNote('Jake', 'Week 2', true), /reminders/);

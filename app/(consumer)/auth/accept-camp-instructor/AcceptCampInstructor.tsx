@@ -6,6 +6,9 @@
  * older." — the club confirmed it, the person confirms it again. It says up front that health openings are recorded. No club
  * membership is made; it opens the instructor's phone page. The drawing showed it in the club's colours; it ships in the coach
  * accept page's own frame (the consumer sign-in shell), as every invite page does.
+ *
+ * `?invite={id}` in place of `?token=` is the card on Home and Today (owner 2026-12-22): the same page and the same tick, for the
+ * signed-in person the invite is addressed to. Signed out since, it asks for a sign-in that comes back here.
  */
 import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -46,7 +49,10 @@ function AgeTick({ on, onChange }: { on: boolean; onChange: (v: boolean) => void
 
 function AcceptForm() {
   const router = useRouter();
-  const token = useSearchParams().get('token') ?? '';
+  const params = useSearchParams();
+  const token = params.get('token') ?? '';
+  // From the card: the line's id. The token wins when both are given (the emailed link is the stronger proof).
+  const staffId = token ? '' : (params.get('invite') ?? '');
   const [loading, setLoading] = useState(true);
   const [invite, setInvite] = useState<InviteInfo | null>(null);
   const [signedIn, setSignedIn] = useState(false);
@@ -62,17 +68,21 @@ function AcceptForm() {
   const [error, setError] = useState('');
   // Not an error: the account waits on its email link (a hint, never the red line).
   const [notice, setNotice] = useState('');
-  const self = `/auth/accept-camp-instructor?token=${encodeURIComponent(token)}`;
+  // From the card and signed out since: sign in, then come back here.
+  const [needsSignIn, setNeedsSignIn] = useState(false);
+  const query = token ? `token=${encodeURIComponent(token)}` : `invite=${encodeURIComponent(staffId)}`;
+  const self = `/auth/accept-camp-instructor?${query}`;
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      if (!token) { setFatal(A.missing); setLoading(false); return; }
+      if (!token && !staffId) { setFatal(A.missing); setLoading(false); return; }
       try {
-        const res = await fetch(`/api/auth/accept-camp-instructor?token=${encodeURIComponent(token)}`, { cache: 'no-store' });
+        const res = await fetch(`/api/auth/accept-camp-instructor?${query}`, { cache: 'no-store' });
         const json = await res.json().catch(() => ({}));
         if (cancelled) return;
-        if (!res.ok) { setFatal(json.error ?? A.bad); return; }
+        if (res.status === 401 && staffId) { setNeedsSignIn(true); return; }
+        if (!res.ok) { setFatal(json.error ?? (token ? A.bad : A.badCard)); return; }
         setInvite(json.invite);
         setFirstName(json.invite?.firstName ?? '');
         setLastName(json.invite?.lastName ?? '');
@@ -86,14 +96,14 @@ function AcceptForm() {
       }
     })();
     return () => { cancelled = true; };
-  }, [token]);
+  }, [token, staffId, query]);
 
   async function acceptForSignedInUser() {
     if (!aged) { setError(A.noAge); return; }
     setBusy(true); setError('');
     try {
       const res = await fetch('/api/auth/accept-camp-instructor', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, ageTicked: true }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(token ? { token, ageTicked: true } : { invite: staffId, ageTicked: true }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) { setError(json.error ?? A.failed); setBusy(false); return; }
@@ -146,6 +156,14 @@ function AcceptForm() {
   }
 
   if (loading) return <StartColumn><LoadingState label={A.loading} /></StartColumn>;
+  if (needsSignIn) {
+    return (
+      <StartColumn>
+        <StartHead title={A.signInTitle} />
+        <Link href={`/auth/login?next=${encodeURIComponent(self)}`} className={accountForm.primary}>{A.signInToAccept}</Link>
+      </StartColumn>
+    );
+  }
   if (fatal || !invite) return <StartColumn><StartHead title={A.badTitle} sub={fatal || A.bad} /></StartColumn>;
   if (invite.status === 'accepted') {
     return (

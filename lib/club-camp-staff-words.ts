@@ -123,7 +123,7 @@ export const STAFF_WORDS = {
     subject: (club: string, camp: string) => `${club} added you as an instructor for ${camp}`,
     title: (club: string, camp: string) => `${club} added you as an instructor for ${camp}`,
     body: (club: string, sessions: string) =>
-      `You’ll see the children in ${sessions} on your phone and tick who is here each day. When you open a child’s health answer, ${club} can see that you did.`,
+      `You’ll see the children in ${sessions} on your phone and tick who is here each day.`,
     button: 'Accept and open your sessions',
     foot: (email: string) => `This link works for 7 days and signs in with ${email}. If you don’t have a FieldLogicHQ account, you’ll set one up first. If you weren’t expecting this, you can safely ignore this email.`,
   },
@@ -133,7 +133,7 @@ export const STAFF_WORDS = {
     loading: 'Loading your invitation…',
     title: (camp: string) => `You’re invited to instruct ${camp}`,
     line: (club: string, sessions: string, when: string) =>
-      `${club} added you as an instructor for ${sessions}, ${when}. You’ll see the children accepted into your sessions on your phone, from the day before each starts to the day after it ends, and tick who is here each day. When you open a child’s health answer, ${club} can see that you did. Opening a guardian’s phone number is usually recorded too.`,
+      `${club} added you as an instructor for ${sessions}, ${when}. You’ll see the children accepted into your sessions on your phone, from the day before each starts to the day after it ends, and tick who is here each day.`,
     signedInAs: (email: string) => `Signed in as ${email}`,
     ageTick: 'I am 18 or older.',
     noAge: 'Tick that you are 18 or older to accept.',
@@ -158,9 +158,19 @@ export const STAFF_WORDS = {
     missing: 'This invite link is incomplete. Open it again from the email.',
     wrongEmail: (email: string) => `This invite was sent to ${email}. Sign out, then open the link again and sign in with that address.`,
     signInFirst: 'Please sign in first.',
+    // Opened from the card on Home and Today (owner 2026-12-22): signed out since, an address not yet confirmed, or gone.
+    signInTitle: 'Sign in to open your invitation',
+    confirmFirst: 'Confirm your email address first, from the link we sent when you made your account. Or open the invite from its email.',
+    badCard: 'This invitation is no longer available.',
     failed: 'That didn’t work. Try again.',
     verify: (email: string) => `We sent a link to ${email}. Open it to finish creating your account, then open this invite again.`,
     signInFailed: 'Your account was made, but signing in didn’t work. Sign in from the sign-in page.',
+  },
+
+  // ── The invite waiting on Home and Today (owner 2026-12-22, after walk §717): it opens the accept page, where the tick is ──
+  card: {
+    headline: (club: string, camp: string) => `${club} invited you to instruct ${camp}`,
+    open: 'Open invitation',
   },
 
   // ── The instructor's phone (drawn) ──────────────────────────────────────────────────────────

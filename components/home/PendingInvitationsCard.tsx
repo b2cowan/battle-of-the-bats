@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Mail, Check, X } from 'lucide-react';
-import { formatStoredDate, orgDayKey } from '@/lib/timezone';
+import Link from 'next/link';
+import { Mail, Check, X, ArrowRight } from 'lucide-react';
+import { formatEventDateRange, formatStoredDate, orgDayKey } from '@/lib/timezone';
 import { roleLabel } from '@/lib/member-access';
-import type { ConsumerHomeCoachInvite } from '@/lib/home-following';
+import { STAFF_WORDS, sessionsList } from '@/lib/club-camp-staff-words';
+import type { ConsumerHomeCampInvite, ConsumerHomeCoachInvite } from '@/lib/home-following';
 import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
 import styles from './PendingInvitationsCard.module.css';
@@ -45,10 +47,15 @@ export type PendingInvite = {
 export default function PendingInvitationsCard({
   invitations,
   coachInvitations = [],
+  campInvitations = [],
 }: {
   invitations: PendingInvite[];
   /** A club's coach invitations (Club Tier Stage 2, specimen 6 · 2b) — the same card, the same two answers. */
   coachInvitations?: ConsumerHomeCoachInvite[];
+  /** Camp instructor invites (owner 2026-12-22): ONE answer, "Open invitation", because accepting needs the person's own
+   *  "I am 18 or older." tick, which lives on the invite page. No Decline: the club has no declined instructor to show, and
+   *  the invite runs out on its own after 7 days. */
+  campInvitations?: ConsumerHomeCampInvite[];
 }) {
   const router = useRouter();
   const [items, setItems] = useState(invitations);
@@ -57,8 +64,8 @@ export default function PendingInvitationsCard({
   const [error, setError] = useState('');
   const [declineAsk, setDeclineAsk] = useState<DeclineAsk | null>(null);
 
-  if (items.length === 0 && coachItems.length === 0) return null;
-  const total = items.length + coachItems.length;
+  if (items.length === 0 && coachItems.length === 0 && campInvitations.length === 0) return null;
+  const total = items.length + coachItems.length + campInvitations.length;
 
   /** A club's coach invitation: accept lands on the team (the server says where); decline tells the club. */
   async function respondCoach(inviteId: string, action: 'accept' | 'decline') {
@@ -146,6 +153,24 @@ export default function PendingInvitationsCard({
       {error && <div className={styles.error}>{error}</div>}
 
       <div className={styles.list}>
+        {campInvitations.map(invite => {
+          const when = formatEventDateRange(invite.firstDay, invite.lastDay, false);
+          const sessions = sessionsList(invite.sessions);
+          return (
+            <div key={invite.staffId} className={styles.item}>
+              <div className={styles.info}>
+                <div className={styles.headline}>{STAFF_WORDS.card.headline(invite.orgName || 'A club', invite.campName)}</div>
+                {(sessions || when) && <div className={styles.from}>{[sessions, when].filter(Boolean).join(', ')}</div>}
+              </div>
+              <div className={styles.actions}>
+                <Link href={`/auth/accept-camp-instructor?invite=${encodeURIComponent(invite.staffId)}`} className={styles.accept}>
+                  {STAFF_WORDS.card.open}
+                  <ArrowRight size={14} strokeWidth={2.5} aria-hidden />
+                </Link>
+              </div>
+            </div>
+          );
+        })}
         {coachItems.map(invite => {
           const busy = busyId === invite.inviteId;
           const club = invite.orgName ?? 'A club';

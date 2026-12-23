@@ -18,6 +18,7 @@ import { rollupFollowFeedByTournament, mergeWholeEventIntoRollup, type ConsumerH
 import { getWholeEventFollowCards, getOrgFollowRollups } from '@/lib/entity-follow-status';
 import { getCoachedRegistrationTeamIds } from '@/lib/basic-coach-teams';
 import { reconcilePendingInvitesForUser, listPendingInvitesForUser, withInvitationDetails } from '@/lib/invite-reconciliation';
+import { listPendingCampInvitesForEmail } from '@/lib/club-camp-instructor-places';
 import { listPendingClubCoachInvitesForEmail } from '@/lib/assistant-invites';
 import { readStartDoor } from '@/lib/start-door';
 import { userBelongsToOtherRealOrg } from '@/lib/org-membership-policy';
@@ -54,7 +55,7 @@ export async function readConsumerHomeAndFeed(
   // invite surfaces on Home (mirrors the retired /home launchpad). Idempotent — safe on load.
   await reconcilePendingInvitesForUser({ id: user.id, email: user.email, emailConfirmedAt: user.email_confirmed_at });
 
-  const [contexts, pendingInvites, coachInvites, follows, followedTournaments, followedOrgs, lapsed, hiddenWorkspaces] = await Promise.all([
+  const [contexts, pendingInvites, coachInvites, campInvites, follows, followedTournaments, followedOrgs, lapsed, hiddenWorkspaces] = await Promise.all([
     contextsIn ?? getUserAccessContexts({ id: user.id, email: user.email }),
     // The card names who is asking and what the role opens (specimen 6).
     listPendingInvitesForUser(user.id).then(withInvitationDetails),
@@ -63,6 +64,11 @@ export async function readConsumerHomeAndFeed(
     // read hides the list rather than failing Home.
     user.email_confirmed_at
       ? listPendingClubCoachInvitesForEmail(user.email).catch(() => [])
+      : Promise.resolve([]),
+    // A camp instructor invite waits here too (owner 2026-12-22, after walk §717), by the same confirmed-address rule. Its card
+    // opens the accept page (the 18+ tick lives there). Behind the camps switch; a failed read hides the card, never Home.
+    user.email_confirmed_at
+      ? listPendingCampInvitesForEmail(user.email).catch(e => { console.error('[consumer-home] camp invites', e); return []; })
       : Promise.resolve([]),
     getFollowedTeamsForUser(user.id),
     getFollowedTournamentsForUser(user.id),
@@ -168,6 +174,7 @@ export async function readConsumerHomeAndFeed(
       keepsCoaching: i.keepsCoaching,
     })),
     coachInvites,
+    campInvites,
     workspaces,
     lapsed,
     hiddenWorkspaces,

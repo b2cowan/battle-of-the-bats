@@ -109,4 +109,55 @@ describe('a door, not a workspace', () => {
     assert.equal(chooseLoginDestination({ next: '/uat-rep-club/instructor/x', destination: '/discover', hasWorkspace: false }), '/discover');
     assert.equal(chooseLoginDestination({ next: '/uat-rep-club/instructor', destination: '/auth/suspended', hasWorkspace: false }), '/auth/suspended');
   });
+  it('returns an invitee with no workspace to the invite they signed in from (owner 2026-12-22, walk §717)', () => {
+    for (const page of ['/auth/accept-camp-instructor', '/auth/accept-league-coach', '/auth/accept-assistant-invite']) {
+      const next = `${page}?token=abc_123`;
+      assert.equal(chooseLoginDestination({ next, destination: '/discover', hasWorkspace: false }), next);
+      assert.equal(chooseLoginDestination({ next, destination: '/discover', hasWorkspace: false, inApp: true }), next);
+      assert.equal(chooseLoginDestination({ next, destination: '/auth/suspended', hasWorkspace: false }), '/auth/suspended');
+    }
+    assert.equal(chooseLoginDestination({ next: '/auth/accept-camp-instructor/x', destination: '/discover', hasWorkspace: false }), '/discover');
+  });
+});
+
+describe('the instructor invite waits on Home and Today (owner 2026-12-22, after walk §717)', () => {
+  it('lists only live invites to this address, by the confirmed-address rule, and a failed read hides only the card', () => {
+    const places = code('lib/club-camp-instructor-places.ts');
+    const list = places.slice(places.indexOf('export async function listPendingCampInvitesForEmail'));
+    assert.match(list.split('\n').slice(1, 3).join('\n'), /campsOpen\(\)/);
+    assert.match(list, /\.eq\('kind', 'instructor'\)\.is\('accepted_at', null\)\.is\('removed_at', null\)/);
+    assert.match(list, /\.gt\('expires_at', now\.toISOString\(\)\)/);
+    assert.match(list, /!r\.club_events\.cancelled_at/);
+    const home = code('lib/consumer-home.ts');
+    assert.match(home, /user\.email_confirmed_at\s*\?\s*listPendingCampInvitesForEmail\(user\.email\)\.catch\(/);
+  });
+  it('accepting from the card answers only the addressed, confirmed account, and still needs the 18+ tick', () => {
+    const server = code('lib/club-camp-instructor-server.ts');
+    const forUser = server.slice(server.indexOf('export async function getCampInviteForUser'), server.indexOf('async function inviteFromRow'));
+    assert.match(forUser, /invitedEmail\.trim\(\)\.toLowerCase\(\) === email\.trim\(\)\.toLowerCase\(\)/);
+    const byId = server.slice(server.indexOf('export async function acceptCampInviteById'), server.indexOf('async function writeAccept'));
+    assert.match(byId, /if \(!ageTicked\) return/);
+    assert.match(byId, /getCampInviteForUser\(staffId, email, now\)/);
+    const route = code('app/api/auth/accept-camp-instructor/route.ts');
+    assert.match(route, /if \(!user\) return NextResponse\.json\(\{ error: S\.accept\.signInFirst \}, \{ status: 401 \}\);\n\s*if \(!user\.email \|\| !user\.email_confirmed_at\)/);
+    assert.match(route, /if \(!token && \(!user\.email \|\| !user\.email_confirmed_at\)\) return/);
+  });
+  it('the card opens the invite page (one Open invitation, no Accept or Decline of its own), on Home and on Today', () => {
+    const card = code('components/home/PendingInvitationsCard.tsx');
+    const camp = card.slice(card.indexOf('campInvitations.map'), card.indexOf('coachItems.map(invite'));
+    assert.match(camp, /href=\{`\/auth\/accept-camp-instructor\?invite=\$\{encodeURIComponent\(invite\.staffId\)\}`\}/);
+    assert.doesNotMatch(camp, /onClick|Decline|respond/);
+    assert.match(code('components/consumer/HomePersonalization.tsx'), /campInvitations=\{campInvites\}/);
+    assert.match(code('components/consumer/TodayClient.tsx'), /campInvitations=\{campInvites\}/);
+  });
+  it('the red number on the front page\'s tab counts it too (/review 2026-12-23)', () => {
+    const count = code('app/api/consumer/invites/count/route.ts');
+    assert.match(count, /user\.email_confirmed_at \? listPendingCampInvitesForEmail\(user\.email\)\.catch\(/);
+    assert.match(count, /invites\.length \+ coachInvites\.length \+ campInvites\.length/);
+  });
+  it('the list matches the exact address whatever its case, and never by a wildcard in it (/review 2026-12-23)', () => {
+    const places = code('lib/club-camp-instructor-places.ts');
+    assert.match(places, /\.replace\(\/\\\*\/g, '_'\)/);
+    assert.match(places, /\(r\.email \?\? ''\)\.trim\(\)\.toLowerCase\(\) === address/);
+  });
 });

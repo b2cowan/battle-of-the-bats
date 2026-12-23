@@ -144,6 +144,7 @@ export default function HomePersonalization() {
   const hiddenWorkspaces = signedIn ? (payload?.hiddenWorkspaces ?? []) : [];
   const invites = signedIn ? (payload?.pendingInvites ?? []) : [];
   const coachInvites = signedIn ? (payload?.coachInvites ?? []) : [];
+  const campInvites = signedIn ? (payload?.campInvites ?? []) : [];
 
   // Honest follow count (server-provided for accounts, device list otherwise) — independent of feed
   // enrichment. A followed team whose tournament went unpublished drops out of `following` but must
@@ -158,7 +159,7 @@ export default function HomePersonalization() {
   // A waiting workspace is a workspace, so Home is not empty while it shows.
   const signedInEmpty =
     loaded && signedIn && !waiting &&
-    invites.length === 0 && coachInvites.length === 0 && workspaces.length === 0 && lapsed.length === 0 &&
+    invites.length === 0 && coachInvites.length === 0 && campInvites.length === 0 && workspaces.length === 0 && lapsed.length === 0 &&
     followCount === 0 && organizations.length === 0;
 
   return (
@@ -166,7 +167,7 @@ export default function HomePersonalization() {
       {/* Loading placeholder for the account sections (Browse below is already painted). */}
       {!loaded && <div className={styles.skeleton} aria-hidden />}
 
-      {(invites.length > 0 || coachInvites.length > 0) && <PendingInvitationsCard invitations={invites} coachInvitations={coachInvites} />}
+      {(invites.length > 0 || coachInvites.length > 0 || campInvites.length > 0) && <PendingInvitationsCard invitations={invites} coachInvitations={coachInvites} campInvitations={campInvites} />}
 
       {(workspaces.length > 0 || waiting) && (
         // The waiting card does not show inside the store app (below), so neither does a heading left over it alone.

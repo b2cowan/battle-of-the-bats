@@ -60,27 +60,51 @@ type InviteRow = {
   club_events: { name: string; organizations: { name: string; slug: string } | null } | null;
 };
 
-async function inviteRow(token: string): Promise<InviteRow | null> {
-  if (!token) return null;
-  const { data, error } = await supabaseAdmin.from('club_camp_staff')
-    .select('id, email, event_id, accepted_at, removed_at, expires_at, club_helpers(first_name, last_name), club_events(name, organizations(name, slug))')
-    .eq('token_hash', hashAssistantInviteToken(token)).eq('kind', 'instructor').maybeSingle();
+const INVITE_COLS = 'id, email, event_id, accepted_at, removed_at, expires_at, club_helpers(first_name, last_name), club_events(name, organizations(name, slug))';
+
+/** By the emailed link's token, or by the line's id (the card on Home and Today; the caller then checks the address). */
+async function inviteRow(by: { token: string } | { staffId: string }): Promise<InviteRow | null> {
+  const q = supabaseAdmin.from('club_camp_staff').select(INVITE_COLS).eq('kind', 'instructor');
+  if ('token' in by) {
+    if (!by.token) return null;
+    q.eq('token_hash', hashAssistantInviteToken(by.token));
+  } else {
+    if (!isUuid(by.staffId)) return null;
+    q.eq('id', by.staffId);
+  }
+  const { data, error } = await q.maybeSingle();
   if (error) throw new Error(`Couldn't read the invite: ${error.message}`);
   return (data as unknown as InviteRow | null) ?? null;
 }
 
+/** The invite's sessions, cancelled ones left out (as the card on Home and Today words them, /review 2026-12-23). */
 async function sessionsOfLine(staffId: string): Promise<{ id: string; name: string; days: string[] }[]> {
   const { data, error } = await supabaseAdmin.from('club_camp_staff_sessions')
-    .select('club_event_sessions(id, name, days)').eq('staff_id', staffId);
+    .select('club_event_sessions(id, name, days, cancelled_at)').eq('staff_id', staffId);
   if (error) throw error;
-  return ((data ?? []) as unknown as { club_event_sessions: { id: string; name: string; days: string[] } | null }[])
-    .map(r => r.club_event_sessions).filter((s): s is { id: string; name: string; days: string[] } => !!s)
+  type Row = { id: string; name: string; days: string[]; cancelled_at: string | null };
+  return ((data ?? []) as unknown as { club_event_sessions: Row | null }[])
+    .map(r => r.club_event_sessions).filter((s): s is Row => !!s && !s.cancelled_at)
     .sort((a, b) => ([...a.days].sort()[0] ?? '').localeCompare([...b.days].sort()[0] ?? ''));
 }
 
 export async function getCampInviteByToken(token: string, now = new Date()): Promise<CampInvite | null> {
   if (!campsOpen()) return null;
-  const row = await inviteRow(token);
+  return inviteFromRow(await inviteRow({ token }), now);
+}
+
+/**
+ * The invite on its line's id, for the signed-in person it is addressed to (the card on Home and Today, owner 2026-12-22). Null
+ * for anyone else, so an id tells a stranger nothing. The caller passes a CONFIRMED address: the account's own inbox is the proof
+ * here, where the emailed link's token is the proof on the other door (a club's coach invitation accepts by id the same way).
+ */
+export async function getCampInviteForUser(staffId: string, email: string, now = new Date()): Promise<CampInvite | null> {
+  if (!campsOpen()) return null;
+  const invite = await inviteFromRow(await inviteRow({ staffId }), now);
+  return invite && invite.invitedEmail.trim().toLowerCase() === email.trim().toLowerCase() ? invite : null;
+}
+
+async function inviteFromRow(row: InviteRow | null, now: Date): Promise<CampInvite | null> {
   if (!row || !row.email) return null;
   const sessions = await sessionsOfLine(row.id);
   const days = sessions.flatMap(s => s.days).sort();
@@ -88,7 +112,8 @@ export async function getCampInviteByToken(token: string, now = new Date()): Pro
     staffId: row.id,
     status: row.removed_at ? 'removed' : row.accepted_at ? 'accepted' : 'pending',
     expired: !row.expires_at || new Date(row.expires_at).getTime() <= now.getTime(),
-    invitedEmail: row.email,
+    // Lower-cased: People keeps the address as typed, and every door compares it to a lower-cased sign-in (/review 2026-12-23).
+    invitedEmail: row.email.trim().toLowerCase(),
     firstName: row.club_helpers?.first_name ?? '', lastName: row.club_helpers?.last_name ?? '',
     campName: row.club_events?.name ?? '', orgName: row.club_events?.organizations?.name ?? '', orgSlug: row.club_events?.organizations?.slug ?? '',
     sessions: sessionsList(sessions.map(s => s.name)), firstDay: days[0] ?? null, lastDay: days[days.length - 1] ?? null,
@@ -115,11 +140,28 @@ export async function acceptCampInvite(token: string, userId: string, email: str
   if (invite.status === 'removed' || invite.expired) return { ok: false, status: 410, error: S.accept.gone(invite.orgName || 'the club') };
   if (invite.invitedEmail !== email.trim().toLowerCase()) return { ok: false, status: 403, error: S.accept.wrongEmail(invite.invitedEmail) };
   if (!ageTicked) return { ok: false, status: 400, error: S.accept.noAge };
+  return writeAccept(invite, userId, now, hashAssistantInviteToken(token));
+}
+
+/** Accept from the card (by the line's id), signed in with the invited, confirmed address and "I am 18 or older." ticked. */
+export async function acceptCampInviteById(staffId: string, userId: string, email: string, ageTicked: boolean, now = new Date()): Promise<AcceptCampInvite> {
+  if (!campsOpen()) return { ok: false, status: 404, error: S.accept.badCard };
+  const invite = await getCampInviteForUser(staffId, email, now);
+  if (!invite) return { ok: false, status: 404, error: S.accept.badCard };
+  if (invite.status === 'accepted') return { ok: false, status: 409, error: S.accept.used };
+  if (invite.status === 'removed' || invite.expired) return { ok: false, status: 410, error: S.accept.gone(invite.orgName || 'the club') };
+  if (!ageTicked) return { ok: false, status: 400, error: S.accept.noAge };
+  return writeAccept(invite, userId, now, null);
+}
+
+/** The one conditional write both doors make: still live, still unaccepted, not expired; the token is spent either way. */
+async function writeAccept(invite: CampInvite, userId: string, now: Date, tokenHash: string | null): Promise<AcceptCampInvite> {
   const at = now.toISOString();
-  const { data, error } = await supabaseAdmin.from('club_camp_staff')
+  const q = supabaseAdmin.from('club_camp_staff')
     .update({ user_id: userId, accepted_at: at, self_age_at: at, token_hash: null, updated_at: at })
-    .eq('id', invite.staffId).eq('token_hash', hashAssistantInviteToken(token))
-    .is('accepted_at', null).is('removed_at', null).gt('expires_at', at).select('id');
+    .eq('id', invite.staffId);
+  if (tokenHash) q.eq('token_hash', tokenHash);
+  const { data, error } = await q.is('accepted_at', null).is('removed_at', null).gt('expires_at', at).select('id');
   if (error) throw new Error(`Couldn't accept the invite: ${error.message}`);
   if ((data ?? []).length === 0) return { ok: false, status: 409, error: S.accept.used };
   return { ok: true, orgSlug: invite.orgSlug };

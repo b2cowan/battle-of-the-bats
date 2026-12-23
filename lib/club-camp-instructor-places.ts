@@ -39,3 +39,44 @@ export async function readInstructorPlaces(userId: string, now = new Date()): Pr
   if (error) throw error;
   return (orgs ?? []).filter(o => o.slug).map(o => ({ orgName: o.name ?? o.slug, orgSlug: o.slug, camps: campsByOrg.get(o.id) ?? [] }));
 }
+
+/** An instructor invite still waiting for this address: the card on Home and Today that opens the invite page (owner 2026-12-22,
+ *  after walk §717: an instructor who signed in without the email's link had no way back to it). */
+export interface PendingCampInvite { staffId: string; orgName: string; campName: string; sessions: string[]; firstDay: string | null; lastDay: string | null }
+
+type PendingRow = {
+  id: string;
+  email: string | null;
+  club_events: { name: string; cancelled_at: string | null; organizations: { name: string | null; slug: string | null } | null } | null;
+  club_camp_staff_sessions: { club_event_sessions: { name: string; days: string[]; cancelled_at: string | null } | null }[];
+};
+
+/**
+ * The live instructor invites addressed to `email`: not accepted, not removed, not expired, on a camp that is not cancelled.
+ * The caller passes only a CONFIRMED address (the card accepts by the account's own email, as a club's coach invitation does).
+ */
+export async function listPendingCampInvitesForEmail(email: string, now = new Date()): Promise<PendingCampInvite[]> {
+  if (!campsOpen()) return [];
+  const address = email.trim().toLowerCase();
+  if (!address) return [];
+  const { data, error } = await supabaseAdmin.from('club_camp_staff')
+    .select('id, email, club_events(name, cancelled_at, organizations(name, slug)), club_camp_staff_sessions(club_event_sessions(name, days, cancelled_at))')
+    // People keeps the address as typed, so the match ignores case: ilike, with its wildcards escaped (PostgREST also reads `*`
+    // as one, so it becomes the one-character `_`), then the exact address compared below (/review 2026-12-23).
+    .ilike('email', address.replace(/[\\%_]/g, '\\$&').replace(/\*/g, '_')).eq('kind', 'instructor').is('accepted_at', null).is('removed_at', null)
+    .gt('expires_at', now.toISOString()).order('invited_at');
+  if (error) throw new Error(`Couldn't read the instructor invites: ${error.message}`);
+  return ((data ?? []) as unknown as PendingRow[])
+    .filter(r => (r.email ?? '').trim().toLowerCase() === address && r.club_events && !r.club_events.cancelled_at)
+    .map(r => {
+      const sessions = r.club_camp_staff_sessions.map(s => s.club_event_sessions)
+        .filter((s): s is { name: string; days: string[]; cancelled_at: string | null } => !!s && !s.cancelled_at)
+        .sort((a, b) => ([...a.days].sort()[0] ?? '').localeCompare([...b.days].sort()[0] ?? ''));
+      const days = sessions.flatMap(s => s.days).sort();
+      const org = r.club_events!.organizations;
+      return {
+        staffId: r.id, orgName: org?.name ?? org?.slug ?? '', campName: r.club_events!.name,
+        sessions: sessions.map(s => s.name), firstDay: days[0] ?? null, lastDay: days[days.length - 1] ?? null,
+      };
+    });
+}

@@ -178,11 +178,23 @@ export interface ConsumerHomeCoachInvite {
   invitedAt: string;
 }
 
+/** A camp instructor invite waiting for this account (owner 2026-12-22): the card opens the accept page, where the 18+ tick is. */
+export interface ConsumerHomeCampInvite {
+  staffId: string;
+  orgName: string;
+  campName: string;
+  sessions: string[];
+  firstDay: string | null;
+  lastDay: string | null;
+}
+
 export interface ConsumerHomePayload {
   signedIn: boolean;
   pendingInvites: ConsumerHomePendingInvite[];
   /** A club's coach invitations for this (confirmed) address — optional, so an older payload omits it. */
   coachInvites?: ConsumerHomeCoachInvite[];
+  /** Camp instructor invites for this (confirmed) address, while camps are open — optional, so an older payload omits it. */
+  campInvites?: ConsumerHomeCampInvite[];
   /** Non-fan access contexts (org admin / official / coach) — the Workspaces section. */
   workspaces: UserAccessContext[];
   /** Lapsed-subscription workspaces surfaced as explicit "reactivate" cards (never silent omission). */

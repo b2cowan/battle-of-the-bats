@@ -81,6 +81,7 @@ export default function TodayClient() {
   const h = data?.home;
   const invites = h?.pendingInvites ?? [];
   const coachInvites = h?.coachInvites ?? [];
+  const campInvites = h?.campInvites ?? [];
   const needs = data?.needs ?? [];
   const next = data?.next ?? [];
   const workspaces = h?.workspaces ?? [];
@@ -89,7 +90,7 @@ export default function TodayClient() {
   const waiting = h?.waitingWorkspace ?? null;
   const following = h?.following ?? { current: [], past: [] };
   const organizations = h?.organizations ?? [];
-  const hasInvites = invites.length > 0 || coachInvites.length > 0;
+  const hasInvites = invites.length > 0 || coachInvites.length > 0 || campInvites.length > 0;
   const hasPlaces = workspaces.length > 0 || lapsed.length > 0 || !!waiting;
   const hasFollowing = following.current.length > 0 || following.past.length > 0 || organizations.length > 0;
   const followsButEmpty = (h?.followCount ?? 0) > 0 && following.current.length === 0 && following.past.length === 0;
@@ -123,7 +124,7 @@ export default function TodayClient() {
           <section className={styles.section} aria-labelledby="today-needs">
             <h2 id="today-needs" className={styles.kicker}>Needs you</h2>
             {/* The card answers from its own copy; a re-read that brings a different set of invitations starts it afresh. */}
-            {hasInvites && <PendingInvitationsCard key={[...invites.map(i => i.memberId), ...coachInvites.map(i => i.inviteId)].join()} invitations={invites} coachInvitations={coachInvites} />}
+            {hasInvites && <PendingInvitationsCard key={[...invites.map(i => i.memberId), ...coachInvites.map(i => i.inviteId), ...campInvites.map(i => i.staffId)].join()} invitations={invites} coachInvitations={coachInvites} campInvitations={campInvites} />}
             {needs.length > 0 ? (
               <ul className={styles.rows}>
                 {needs.map(n => <NeedRow key={n.key} need={n} />)}
