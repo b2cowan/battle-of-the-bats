@@ -78,7 +78,7 @@ describe('what the page links', () => {
 describe('the pages and the route use that one rule', () => {
   it('the club layout names the club\u2019s icons only on its own address and only when the rule says so', () => {
     const layout = readCode('app/[orgSlug]/layout.tsx');
-    assert.match(layout, /\.\.\.\(!isOwnHost\(host\) && clubTabIconApplies\(org\) \? \{ icons: clubTabIcons\(orgSlug\) \} : \{\}\)/);
+    assert.match(layout, /\.\.\.\(onClubAddress && clubTabIconApplies\(org\) \? \{ icons: clubTabIcons\(orgSlug\) \} : \{\}\)/);
   });
   it('the root layout declares FieldLogicHQ\u2019s icons through metadata, not as head tags a club cannot override', () => {
     const root = readCode('app/layout.tsx');

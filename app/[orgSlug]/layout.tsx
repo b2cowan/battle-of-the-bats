@@ -1,4 +1,3 @@
-import { clubTabIconApplies, clubTabIcons } from '@/lib/club-tab-icon';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Inter, Barlow_Condensed, DM_Serif_Display, DM_Sans } from 'next/font/google';
@@ -7,6 +6,7 @@ import { clubColourRoles, hexChannels } from '@/lib/club-colour-roles';
 import { clubDescription } from '@/lib/club-site';
 import { getClubBySlug, getClubSiteContent } from '@/lib/club-page-meta';
 import { loadClubFrame } from '@/lib/club-frame-data';
+import { clubTabIconApplies, clubTabIcons } from '@/lib/club-tab-icon';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import ClubFrame from '@/components/public/ClubFrame';
 import PreviewBand from '@/components/public/PreviewBand';
@@ -72,7 +72,8 @@ export async function generateMetadata({
   // On a club's own web address (Club Tier Stage 4e) every relative address in the metadata (a preview card, say) resolves
   // against THAT host, not www's (the root layout's metadataBase). The Host header is the one the edge verified.
   const host = await requestHost();
-  const clubBase = isOwnHost(host) ? {} : { metadataBase: new URL(`https://${bareHost(host)}`) };
+  const onClubAddress = !isOwnHost(host);
+  const clubBase = onClubAddress ? { metadataBase: new URL(`https://${bareHost(host)}`) } : {};
   // (An `getActiveTournamentByOrg` call sat here with its result unused — a per-request query on
   // EVERY route under /{orgSlug} that fed nothing. Removed while making this layout's Stage F
   // lookups cheap; the metadata below never referenced it.)
@@ -92,7 +93,7 @@ export async function generateMetadata({
     ...previewRobots,
     // The tab icon on the club's OWN web address (loose ends ask 6): its logo when it has one that survives 16 pixels, else the
     // root layout's. Only there: on our hosts a club's page is still FieldLogicHQ's product, and the home-screen tile stays ours (T3 A).
-    ...(!isOwnHost(host) && clubTabIconApplies(org) ? { icons: clubTabIcons(orgSlug) } : {}),
+    ...(onClubAddress && clubTabIconApplies(org) ? { icons: clubTabIcons(orgSlug) } : {}),
   };
 }
 

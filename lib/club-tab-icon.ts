@@ -17,10 +17,10 @@ import { stripClubPrefix } from './club-base';
  *
  * A club whose public site is off, and a preview club (Track P), never show the club's picture: a tab must not name them.
  */
-export const TAB_ICON_ASPECT_MIN = 0.75;
-export const TAB_ICON_ASPECT_MAX = 4 / 3;
+const TAB_ICON_ASPECT_MIN = 0.75;
+const TAB_ICON_ASPECT_MAX = 4 / 3;
 /** The two cuts a browser asks for, as the brand icon's own two (public/icons/fl-tab-16.png and -32.png). */
-export const TAB_ICON_SIZES = [16, 32] as const;
+const TAB_ICON_SIZES = [16, 32] as const;
 export type TabIconSize = (typeof TAB_ICON_SIZES)[number];
 
 export function tabIconShapeFits(aspect: number | null | undefined): boolean {
@@ -66,7 +66,7 @@ export function clubTabIcons(slug: string) {
 }
 
 /** The picture's address under the club (`/{club}/tab-icon/16`); on the club's own host the club's name is dropped by the caller. */
-export function clubTabIconPath(slug: string, size: TabIconSize): string {
+function clubTabIconPath(slug: string, size: TabIconSize): string {
   return `/${slug}/tab-icon/${size}`;
 }
 

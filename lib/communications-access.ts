@@ -15,8 +15,6 @@ import type { Capability } from './roles';
  *     already means that. A poster does NOT gain a mass email by this change (owner 2026-12-23: "site news only").
  * A save that does both needs both. Pure on purpose: the route and its test read the same function.
  */
-export type CommunicationsAction = 'preview-recipients' | 'save' | 'update' | 'toggle-pin' | 'delete' | 'restore';
-
 /** The capabilities (all of them) a write needs; `null` for an action the route does not know. */
 export function communicationsWriteNeeds(
   action: unknown,
