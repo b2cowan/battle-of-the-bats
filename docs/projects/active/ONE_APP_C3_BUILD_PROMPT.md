@@ -1,0 +1,264 @@
+# One app — Track C, stage C3 "The app's own pages"
+
+Four pieces. Each is its own go and its own fresh chat. Paste one line:
+
+1. "Execute Session C3-A of docs/projects/active/ONE_APP_C3_BUILD_PROMPT.md" (words, the 12px floor and 44px targets; Notification settings; the sign-in headings; Get the app and two-step set-up inside the app)
+2. "Execute Session C3-C of docs/projects/active/ONE_APP_C3_BUILD_PROMPT.md" (Today and Following tell the truth: a new fan's Today, the past game with no score, the Score alerts row)
+3. "Execute Session C3-B of docs/projects/active/ONE_APP_C3_BUILD_PROMPT.md" (Home, Discover and Scores as rows you tap)
+4. "Execute Session C3-D of docs/projects/active/ONE_APP_C3_BUILD_PROMPT.md" (Inbox rows)
+
+**Order:** A, then C, then B, then D (the drawing's order: A and C touch the most screens for the least change, and C
+fixes a screen that contradicts two others). B uses A's wording and C's status words, so it comes after both.
+
+**The go:** the owner ruled the C3 drawing on 2026-12-23 (all fifteen questions as recommended) and this brief was written
+the same day. **Whether these sessions run now or later in the project is the owner's call, and was asked on 2026-12-23;
+check the board line before starting.** Pasting a line is the go for that piece only. No commit, push or release without
+his yes.
+
+## Ruled (owner, 2026-12-23; binding)
+
+The table, in the words he ticked: [ONE_APP_PLAN.md](ONE_APP_PLAN.md) §9, "C3's asks, ruled 2026-12-23". The full
+decision: `memory/design_decisions.md`, 2026-12-23 "THE APP'S OWN PAGES (C3)". Drawing: saved copy
+[one-app-c3-drawing/index.html](one-app-c3-drawing/index.html), live at <https://claude.ai/artifact/RmzL6buVymRF5rMwrqvhwH>
+(tab "Screens" is the layout; tab "Build order" is this ladder). Where a ruling differs from a picture, the ruling wins.
+
+| Q | Ruled | Session |
+|---|---|---|
+| 1 | Home and Discover: search, ONE control row (an "Upcoming & live" chip opening a sheet with Completed and All, a Filters chip, the count), tournaments as rows; the whole row opens; "View tournament" and "Browse tournaments" go | C3-B |
+| 2 | Rows only on a phone; the grid and list switch stays on a computer | C3-B |
+| 3 | A signed-in fan who follows nothing: one sentence and "Find a team to follow"; the Scores row stays below with no heading | C3-C |
+| 4 | Needs you is not shown to a person with no team, club or workspace; Next up is one quiet line ("No more games this week.") | C3-C |
+| 5 | A followed game whose time has passed with no score reads "Score not in yet" on Today, Discover, Scores and Following (see C3-C's first ask) | C3-C |
+| 6 | Scores: one 44px All or Live switch; "Your events" as rows with the whole name; games in the Schedule's dated row (no chevron) under "Today" and "Earlier"; the subtitle goes | C3-B |
+| 7 | The next step is "Find a team to follow" everywhere: one ink button with the search icon, opening Discover; signed-out Scores drops its Sign in button | C3-A |
+| 8 | All following: a "Score alerts" row (says what is on, opens Notification settings) replaces the footnote | C3-C |
+| 9 | Inbox rows: a line icon in the olive tile (no emoji), a chevron on every row, two lines of body, "Done" beside the chevron as the one worded action | C3-D |
+| 10 | Needs attention shows three, then "Show all N", which opens the rest in place | C3-D |
+| 11 | Sign in and Create account name themselves once, in the bar; the welcome line leads the form, left-aligned; the lit Sign in tab stays | C3-A |
+| 12 | A 12px floor on every word of the app's own pages; the shared top bar's 11px line is not touched | C3-A |
+| 13 | Notification settings: rows that are switches, one true sentence, one ink button, no lime, 16px side margin | C3-A |
+| 14 | A link to Get the app inside the app opens Account; a browser keeps the page | C3-A |
+| 15 | Two-step set-up inside the app leads with the key (Copy the key, then Open in your authenticator app); the code to scan sits below under "Using another device?" | C3-A |
+
+## What the drawing corrected, and what mapping the code found (2026-12-23)
+
+The drawing's first tab corrected four claims of the evaluation: Help, Appearance and Get the app are computer-only pages
+(the account side list hides below 1,024px), so only Get the app's direct link is a phone defect; Plans inside the app was
+already ruled on 2026-12-14 (the plan as a fact, no link); the lit "Sign in" tab while signing in is correct; nine
+targets were under 44px, not eighteen. Mapping the code for this brief found five more. Build from this list.
+
+1. **"No score yet" already exists, as the product's public wording** for the same state: `NO_SCORE_YET` in
+   `lib/game-status.ts:132` (the public game row, the live card, `MyTeamDock`), `lib/club-games-home.ts:36` (club home)
+   and `lib/public-team-profile.ts:126`. The ruling's "Score not in yet" would be a second spelling of one state, which
+   the one-spelling rule forbids. **C3-C asks this first.**
+2. **Today drops the past unscored game on purpose:** `rowAhead` (`lib/my-schedule-view.ts:255-264`) keeps a row in
+   "Next" only until its start plus the default length. Scores calls the same game "upcoming" (`publicGameStatus`,
+   `lib/game-status.ts:105`), Schedule shows it with no word (`rowStateWords`, `lib/my-schedule-view.ts:173-180`), and the
+   follow cards skip it (`selectTeamGames`, `lib/game-status.ts:153-186`, so `followStatusText` says "No games yet").
+   Four screens, four answers: one status must come from one function.
+3. **The grid or list choice is not stored anywhere** (`useState('grid')`, `DiscoverClient.tsx:241`), so "rows only on a
+   phone" is a width rule; nothing to migrate.
+4. **The Inbox's rows are the shared notification list** (`components/notifications/NotificationFeedBody.tsx`), which the
+   coach and admin notification pages also draw on a computer. A computer is unchanged, so C3-D's change is at phone width
+   (or the list takes a phone variant); it is not a redraw of every notification list.
+5. **The Plans page shows a plan's name from data** (`PlansClient.tsx:94`, `card.planLabel`). The 2026-12-14 ruling allows
+   the plan as a fact, but nothing tests it: the no-plans guard matches literal plan names only. C3-A adds the pin.
+
+## Read first
+
+`ONE_APP_PLAN.md` §9 (Track C, its rulings, and "C3's asks, ruled"); [ONE_APP_C1_C2_BUILD_PROMPT.md](ONE_APP_C1_C2_BUILD_PROMPT.md)
+"What every session keeps to" and C1-A's "Built" note (the bar map, the folded headings); `CLAUDE.md`'s season rules;
+`docs/agents/design/NAV_STANDARD.md` and `TABLE_AND_LIST_STANDARD.md`; the newest entries of `memory/design_decisions.md`
+(C3, the Schedule's row list of 2026-12-19, "olive is never a button fill" of 2026-07-22); `AGENTS.md` on this Next.js
+version. The drawing is hand-drawn in the app's colours: **build from the shipped components** (the Schedule's row list,
+`CoachRowList`; the account rows; the ink button; `ConsumerPageBar`), not by copying its markup.
+
+## The map (read 2026-12-23 by a helper; the lines the rulings turn on were opened. A lead: open the lines before building on it)
+
+- **Bar map:** `lib/consumer-page-bar.ts` (`/auth/login` `:112` and `/auth/signup` `:113` use `own()`, which keeps the
+  page's own heading; `/account/get-the-app` `:86`; Inbox's gear `:33`; Today's search label `:32`). The bar:
+  `components/consumer/ConsumerPageBar.tsx`. Headings fold at 900px and under through `data-bar-named` (`app/globals.css`
+  around `:2926`). **Do not touch** `components/shared/PageBar.module.css:88-99` (the 11px line).
+- **Discover:** `app/(consumer)/discover/DiscoverClient.tsx` (search `:374-394`, pills `:31-32` and `:418-429`, Filters
+  `:433-443`, "Browse tournaments" `:412`, count `:494-503`, switch `:505-524`, `TournamentCard` `:122-162`, the personal
+  sections `HomePersonalization` mounted at `:398`); CSS `discover/page.module.css`. `/home` redirects here.
+- **Today:** `components/consumer/TodayClient.tsx` (Needs you `:132-145`, Next `:147-169` with "Nothing on this week."
+  `:166`, the new-account block `:231-238`, Following `:192-229`, the Scores row `:215-226`); data `lib/today.ts:268`,
+  `lib/my-schedule-view.ts:267`.
+- **Scores:** `components/consumer/ScoresClient.tsx` (pills `:116-133`, the events grid `:136-141`, `gamesKicker` `:110`,
+  `GameRow` `:334-337`, the signed-out board `PlatformBoard` `:371-416` with its two buttons `:408-410`); feed
+  `lib/scores-feed.ts`, `lib/scores-view.ts:173`; CSS `ScoresClient.module.css` (names cut at `:137-145`, `:268-297`).
+- **The Schedule's row to reuse:** `ScheduleClient.tsx` `Row` `:313-337` (`dated={{...stackedDay(...), time,
+  everyWidth:true, trailOverCount:true}}`), `components/coaches/CoachRowList.tsx` (`CoachRow` `:152`, the date block
+  `:159-165`), `lib/calendar-recipe.ts:32` `stackedDay`; CSS `app/[orgSlug]/coaches/coaches.module.css:12632-12690`
+  (the weekday is `--type-label`, 11px, shared with the coach portal).
+- **Following:** `components/consumer/FollowingList.tsx` (empty `:219-224`, the footnote `:289-292`, rows `:299-354`);
+  the follow card status `lib/home-following.ts:23-42`, `lib/follow-feed.ts:113-176`; the Discover card's "All following"
+  link `HomePersonalization.tsx:207-209` (CSS `HomePersonalization.module.css:32-44`, about 16px tall).
+- **Notification settings:** `app/(consumer)/account/notifications/page.tsx` and `AccountNotificationsClient.tsx`
+  (the Push sentences `:157-161` and `:202`, Pause `:265-320`); `components/notifications/FanAlertsCard.tsx` (switches
+  `:120-134`, 36 by 20, lime at `PreferencesTable.module.css:206`), `PushDeviceTester.tsx` (Refresh `:195-197`, the lime
+  `.enableBtn` and `.testBtnPrimary` in its CSS `:96-112`, `:222-227`); the 11px margin
+  `AccountNotifications.module.css:355`.
+- **Inbox:** `components/consumer/InboxClient.tsx`; rows `components/notifications/NotificationFeedBody.tsx` (row
+  `:122-165`, emoji from `lib/notification-view.ts:17` `EVENT_ICONS`, bundle chevron only `:185`, Done `:146-156`,
+  Needs attention header `:271-281`, the two-line clamp for one kind only `:44`); CSS `notifications-page.module.css`.
+- **Sign in / Create account:** `app/(consumer)/auth/login/page.tsx:241` and `auth/signup/AccountOnlySignup.tsx:126`
+  (and its fallback `:178`) render `StartHead` (`components/auth/AccountForm.tsx:43-50`), with no `data-bar-named`.
+- **Get the app:** `app/(consumer)/account/get-the-app/page.tsx` (no app check today). The one detector:
+  `lib/app-shell.ts` (`isAppShellUserAgent` `:30`). `STORE_HIDDEN_PATHS` redirects to `/`, not `/account`: do not add it
+  there. `proxy.ts`'s app matcher entries are listed by hand and pinned by `app-store-no-plans-guard`.
+- **Two-step set-up:** `app/(consumer)/auth/two-step/page.tsx` (the scan screen `:305-385`; the phone branch `:331-339`
+  already offers "Open in authenticator app" with the code behind "Show the QR code"; the computer branch `:341-351` says
+  "Scan this code with the app"; the key row `:314-322`).
+- **Under 12px today:** about fifty declarations across `components/consumer/*.module.css`,
+  `app/(consumer)/discover`, `account`, `account/notifications`, `account/security`, and the shared notification CSS
+  shown on these pages. The helper's census is in this session's record; rerun it (a grep for font sizes below 0.75rem,
+  `--type-label` and `--type-token`) rather than trusting a list that will move.
+- **Tests that already pin these pages:** `consumer-page-bar`, `app-shell`, `app-store-no-plans-guard`, `one-app-today`,
+  `one-app-inbox`, `one-app-schedule`, `one-app-c1c-help-and-today`, `one-app-c2b-touch-guard`, `first-look-stage3`
+  (`:151-152`, the fan Home's start line), `two-step-part3`, `public-type-guard` (`scripts/check-public-type.mjs`),
+  `warm-palette-contrast`.
+
+## What every session keeps to
+
+- **Open with the plain-language summary** of what a person will see, then the session's asks, before any code.
+- **Phone width, as C1 did** (C3-A's first ask settles it for all four): the rulings are phone rulings; **a computer is
+  unchanged.** "Inside the app" decides only what a browser cannot do (questions 14 and 15).
+- **One way to tell "inside the app":** `lib/app-shell.ts` and `html[data-app-shell]`. No second detector.
+- **Bars are unchanged:** the top bar (C1) and the bottom bar (P2). Nothing here moves a bar, its words or its sizes.
+- **The standing rules:** one lime per screen (and none on Notification settings); 44px targets; a record's name wraps
+  and is never cut; a row is a door, with at most one worded action; no text link inside a tappable row or card; no
+  dotted captions in a row (facts get their own place); Warm and Dark both.
+- **Build from what is shipped.** The Schedule's row list, the account rows, the ink button, the one loading line and the
+  one notice line. A second copy of any of them is a defect.
+- **A pinned test moves deliberately**, with the ruling named in the test. Never deleted to pass.
+- **Nothing in the app names a plan or a price** (`tests/unit/app-store-no-plans-guard.test.ts`). No schema. No plan gates.
+- **A closed season stays one page** (`CLAUDE.md`); nothing here touches the coach portal's screens.
+- **One spelling:** grep for a word's other spelling before adding it; `npm run check:spelling` is in `verify:changed`.
+- Other sessions share this working copy: explicit paths only; check you are on `dev`; ask before any commit.
+- **Each session ends with:** `/simplify` where it added a shared part, `/review`, `/docs` (Discover, Scores, Following,
+  the Inbox and Notification settings have help answers), `npm run typecheck`, `npm run verify:changed`,
+  `npm run check:layout -- --changed`, the board line in the same commit (replace its text), and a checkable walk (20 to 50
+  boxes, one action a step, exact test logins, Copy summary) at phone width in a browser and on the Android app against
+  staging, opened for the owner. Things built on a default the owner has not seen are listed in the walk as owner calls.
+- **Test logins** the drawing used (dev and staging, password in the walk rule): a visitor (signed out); `uat-visitor-g`
+  (a new account that follows nothing); `uat-visitor-f` (a follower); the rep club's coach and owner (`uat-rep-club`).
+
+## Session C3-A — words, the floor and targets
+
+**What a person sees.** On every page of the app's own (Today, Discover, Scores, Following, Schedule, Inbox, Account and
+its pages, sign-in and sign-up), no word is smaller than 12px and nothing tappable is smaller than 44px. Wherever there is
+nothing yet, the button reads "Find a team to follow" and opens Discover; signed-out Scores has that one button and no
+Sign in button beside it. Sign in and Create account name themselves once, in the bar, and the welcome line leads the
+form. Notification settings becomes rows that are switches, one sentence that is true, one ink button and no lime, with a
+16px margin. Inside the app, a link to Get the app opens Account, and two-step set-up leads with the key to copy.
+
+**Ask before building**
+1. **Does a phone browser get these too, or only the app?** Recommended: every phone width (the app, the installed web
+   app and a phone browser), computers unchanged, as the owner ruled for C1-A. Questions 14 and 15 stay inside the app.
+2. **The bottom bar's labels and badges are under 12px** (`ConsumerShell.module.css`: the tab label about 10px, badges
+   about 9px). Ruling 12 names the top bar only. Recommended: leave the bottom bar (bars are unchanged; a tab label at
+   10px is the phone norm), and say so in the guard's allowlist.
+3. **The Schedule's weekday is 11px** and comes from the coach portal's row list. Recommended: raise it on the app's
+   pages only (a consumer-side rule), leaving the coach portal's row list as is.
+4. **The family pages and the paused chat** are app pages with small text but were not drawn. Recommended: leave them for
+   C4 (family pages) and the chat's own return; list them as owner calls in the walk.
+
+**Build**
+- **The floor.** Raise every declaration under 12px on the named pages at 900px and under (letter spacing on small
+  headings yields first; chips grow taller, never narrower). A guard (beside `public-type-guard`) fails when a style on
+  these pages goes under 12px, with an allowlist naming the two bars.
+- **The targets.** The nine found: Discover's pills and switch (40px), Discover's "All following" (16px), Scores' pills
+  (29px), signed-out Scores' buttons (38px), Following's link (21px), Notification switches (20px), Pause (26px), Refresh
+  (27px). Each reaches 44px as a tap area (the drawn size may stay smaller inside it). Extend the layout check's 44px rule
+  to these screens, or a guard, and say which.
+- **One wording.** "Find a team to follow" with the search icon, one ink button, opening Discover, on Today
+  (`TodayClient.tsx:234`), Schedule (`lib/my-schedule-view.ts:104-106`, "Find a team"), Scores (`ScoresClient.tsx:408`),
+  Following (`FollowingList.tsx:224`), Discover's personal empty line (`HomePersonalization.tsx:246`) and the signed-out
+  Notification settings (`account/notifications/page.tsx:73`). One constant; a guard that the old wordings are gone. Drop
+  signed-out Scores' Sign in button (the bottom bar already carries Sign in).
+- **Sign in and Create account.** Mark `StartHead`'s heading `data-bar-named` on these two pages (or move them off `own()`
+  in the bar map) so the name shows once at phone width; the welcome line leads, left-aligned. Extend
+  `consumer-page-bar.test.ts`.
+- **Notification settings.** Rows that are switches (the account row recipe, the switch inside the 44px row), one true
+  sentence in place of the "Push" sentences (there is no Push switch on the fan's screen; write what the screen does), one
+  ink button for "Turn on notifications on this device", no lime anywhere on the page at phone width
+  (`PushDeviceTester`'s lime buttons and `PreferencesTable`'s lime "on" become the ink button and the ink "on"; a
+  computer keeps its look), 16px side margin. Pause and Refresh at 44px.
+- **Get the app inside the app.** In the page itself: read the user agent with `isAppShellUserAgent` and redirect to
+  `/account`. Recommended over a `proxy.ts` branch (one place, no hand-listed matcher). Add the case to
+  `app-shell.test.ts`.
+- **Two-step set-up inside the app.** Lead with the key (Copy the key, then Open in your authenticator app), the code
+  under "Using another device?". A browser keeps today's screen. Extend `two-step-part3`.
+- **The plan label pin.** A test that `PlansClient`'s data-driven plan label is shown only as a fact (no link, no price)
+  inside the app, named after the 2026-12-14 ruling, so a later change cannot turn it into a door.
+
+## Session C3-C — Today and Following tell the truth
+
+**What a person sees.** A new fan's Today says one sentence and offers "Find a team to follow", with the Scores row under
+it and no empty headings. A fan with no team, club or workspace never sees an empty "Needs you"; Next up, when nothing is
+left this week, is one quiet line. A followed game whose time has passed with no score shows with its time and the words
+for "no score yet" on Today, Discover, Scores and Following, the same on all four. All following gets a "Score alerts" row
+that says what is on and opens Notification settings.
+
+**Ask before building**
+1. **"Score not in yet" or the existing "No score yet"?** The product already says "No score yet" for this state on a
+   tournament's public game rows, the live card, the team dock, a club's home and a team's public page. The ruling's words
+   were chosen without knowing that. Recommended: **"No score yet" everywhere** (one spelling, already live in four
+   places, shorter on a phone row). The other choice is "Score not in yet" everywhere, which changes those public pages too.
+2. **Who counts as "could need you"?** Recommended: anyone with a team (as a family or coach), a club or event role, or
+   a workspace. Only a pure fan loses the Needs you section.
+
+**Build**
+- **One status for a past unscored game,** from one function in `lib/game-status.ts`, used by Today's Next
+  (`rowAhead` keeps the game until it is scored or a cut-off the session states), the follow card (`selectTeamGames`,
+  `followStatusText`), Scores (`publicGameStatus` and `GameRow`) and Schedule (`rowStateWords`). A unit test of the four
+  screens' words for that game. Staff wording ("Needs a score") is not touched.
+- **Today for a new fan:** one sentence and the button (from C3-A), the Scores row below with no heading; the empty
+  Following heading goes. Update `one-app-today` and `first-look-stage3` deliberately.
+- **Needs you hidden for a pure fan;** Next up's empty line becomes "No more games this week." (and the drawing's quiet
+  style). A guard for the empty-state rule (one sentence, one door) on Today, Schedule, Scores, Following and Inbox.
+- **The Score alerts row** on All following, replacing the footnote (`FollowingList.tsx:289-292`): what is on in a
+  plain line, opening Notification settings with `?back=` to All following.
+
+## Session C3-B — Home, Discover and Scores as rows you tap
+
+**What a person sees.** Discover opens with the search box, then one row of controls (an "Upcoming & live" chip that
+opens a sheet with Completed and All, a Filters chip, the count), then the tournaments as rows: the whole row opens the
+tournament, and the names are never cut. A phone has no grid; a computer keeps the switch. Scores has one 44px All or Live
+switch, "Your events" as rows with whole names, and games in the Schedule's own dated row under "Today" and "Earlier";
+its subtitle goes.
+
+**Ask before building**
+1. **The chip's sheet:** recommended the shared `SheetFrame` (it already closes on Back) with three choices; the choice
+   stays in the address so Back and a shared link keep it.
+2. **Scores' game row has no chevron** (ruled) because a game row opens nothing new today. Confirm a tap does nothing, or
+   say where it goes.
+
+**Build**
+- Discover: one control row, the sheet, rows from the shared row list at phone width; remove "Browse tournaments" and
+  "View tournament"; the grid and switch at computer width only. A guard that no tappable card or row holds a link-looking
+  line, and "at most one control row above the first row" on these screens in the layout check.
+- Scores: the switch, "Your events" rows (whole names: drop the cut at `ScoresClient.module.css:137-145`), the Schedule's
+  dated row for games (reuse `CoachRow`'s `dated` form, as `ScheduleClient` does), "Today" and "Earlier" headings in
+  place of `gamesKicker`'s "Next up" for played games. The "No score yet" words come from C3-C's function.
+- Update the help answers for Discover and Scores (`/docs`).
+
+## Session C3-D — Inbox rows
+
+**What a person sees.** Every Inbox row has the same line icon in an olive tile (no emoji), a chevron, at most two lines
+of body and, where it can be cleared, "Done" beside the chevron. Needs attention shows the newest three, then "Show all
+38", which opens the rest in place. The same rows serve the coach, the club staff and the family. A computer is unchanged.
+
+**Ask before building**
+1. **The same rows on a computer's notification pages?** Recommended: no (a computer is unchanged); the phone layout of
+   the shared list changes, and the computer keeps today's rows until a ruling says otherwise.
+2. **The line icon set:** recommended one icon per row kind from the product's existing line icons, mapped in one table
+   that replaces `EVENT_ICONS`; the fallback is the bell line icon.
+
+**Build**
+- The shared list's phone layout (`NotificationFeedBody.tsx`): icon tile, chevron on every row, two-line body for every
+  kind, Done as the one worded action at 44px. Three, then "Show all N", opening in place (no new page).
+- A guard that every row kind has a line icon (no emoji table left); the layout check on the coach's and the owner's
+  Inbox. Update `one-app-inbox` and `follower-inbox` deliberately.
