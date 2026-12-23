@@ -138,7 +138,7 @@ describe('S4 Part B — icons, manifest and launch colours', () => {
   it('every icon a page, the manifest, the service worker or an export names exists on disk', () => {
     const named = new Set<string>();
     const scan = (rel: string) => { for (const m of readSource(rel).matchAll(/\/icons\/[\w.-]+\.png|\/favicon\.ico/g)) named.add(m[0]); };
-    for (const f of ['app/layout.tsx', 'app/manifest.json/route.ts', 'public/sw.js', 'components/InstallAppPrompt.tsx',
+    for (const f of ['app/layout.tsx', 'lib/club-tab-icon.ts', 'app/manifest.json/route.ts', 'public/sw.js', 'components/InstallAppPrompt.tsx',
       'lib/export/brand-mark.ts']) scan(f);
     assert.ok(named.size >= 6, `found ${[...named].join(', ')}`);
     const missing = [...named].filter((p) => (p === '/favicon.ico' ? !existsSync(path.join(REPO, 'app/favicon.ico')) : !onDisk(p)));
@@ -160,7 +160,10 @@ describe('S4 Part B — icons, manifest and launch colours', () => {
     assert.match(readCode('app/[orgSlug]/[tournamentSlug]/manifest.webmanifest/route.ts'),
       /Response\.redirect\(new URL\('\/manifest\.json', req\.url\), 308\)/);
     assert.ok(!existsSync(path.join(REPO, 'lib/pwa-icon.tsx')), 'the logo-to-icon helper is gone');
-    assert.match(readCode('app/layout.tsx'), /<link rel="apple-touch-icon" href="\/icons\/fl-apple-180\.png" \/>/);
+    // Declared once (lib/club-tab-icon.ts BRAND_ICONS) so a club's own web address, which names its logo for the TAB, still names
+    // FieldLogicHQ's tile for the home screen (loose ends ask 6, T3 A): Next merges a segment's icons whole.
+    assert.match(readCode('app/layout.tsx'), /icons: BRAND_ICONS,/);
+    assert.match(readCode('lib/club-tab-icon.ts'), /apple: '\/icons\/fl-apple-180\.png'/);
     assert.ok(onDisk('/icons/fl-apple-180.png'));
   });
 

@@ -1,3 +1,4 @@
+import { clubTabIconApplies, clubTabIcons } from '@/lib/club-tab-icon';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Inter, Barlow_Condensed, DM_Serif_Display, DM_Sans } from 'next/font/google';
@@ -89,6 +90,9 @@ export async function generateMetadata({
     // its logo in its colours, and every page under the club inherits it unless it names its own. An image set HERE would
     // silently replace that card — Next skips a segment's generated image when the same segment's metadata names one.
     ...previewRobots,
+    // The tab icon on the club's OWN web address (loose ends ask 6): its logo when it has one that survives 16 pixels, else the
+    // root layout's. Only there: on our hosts a club's page is still FieldLogicHQ's product, and the home-screen tile stays ours (T3 A).
+    ...(!isOwnHost(host) && clubTabIconApplies(org) ? { icons: clubTabIcons(orgSlug) } : {}),
   };
 }
 

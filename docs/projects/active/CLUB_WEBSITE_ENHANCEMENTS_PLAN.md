@@ -3905,7 +3905,7 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 ## 9. Findings routed, not acted on
 
 - [x] *(Ticked 2026-12-21: the public demos were retired, so no live-claim line is left.)* `/marketing`: the two "running right now" demo lines (§2.2 item 3).
-- [ ] The browser-tab icon on a club's own web address (§2.3 Identity): a small truth fix, the owner's word to build.
+- [x] *(Ticked 2026-12-23, loose ends Session C: built, owner T1 A / T2 A / T3 A. A club's own address shows its logo on a small white rounded square when the logo is 3 : 4 to 4 : 3, its site is open and it is not a preview, else FieldLogicHQ's icon; the home-screen tile stays ours. Drawing https://claude.ai/artifact/XQuQqRbRk4uXHxSCdSXCY8)* The browser-tab icon on a club's own web address (§2.3 Identity): a small truth fix, the owner's word to build.
   **RULED 2026-12-21 (loose ends ask 6): build it** — the club's logo when it has one, else today's icon; the installed
   app's icon is not part of it. Loose ends Session C.
 - [ ] Stale records met on the way: `BRAND_STRATEGY.md` and `PRODUCT_ROADMAP.md` still read as if Club is not on sale ◦;
@@ -4099,12 +4099,12 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 - [x] *(Ticked 2026-12-21, loose ends Session B: the box keeps the last list and says it didn't refresh, with Try again)* **A failed re-read empties the "Closed places" box (reopen several, 2026-11-27).** Low.
 - [x] *(Ticked 2026-12-21: the venue is now its own page and its permit rows are not dot-joined.)* **The venue window's permit rows are dot-joined (found 2026-11-27).** Against the no-dots ruling, and visible
   again now the by-venue permit read works. Low.
-- [ ] **Bare `/news` (and `/schedule`, `/results`, `/rules`, `/teams`, `/register`, `/admin`) on OUR hosts forward
+- [x] *(Ticked 2026-12-23, loose ends Session C: the six bare addresses on our own hosts now go to the FieldLogicHQ home, not permanent. They were a 2026-05-02 pre-multi-tenancy leftover, not a demo shortcut, and nothing in the product links to them. A browser that learned the old permanent redirect keeps it until its cache clears.)* **Bare `/news` (and `/schedule`, `/results`, `/rules`, `/teams`, `/register`, `/admin`) on OUR hosts forward
   permanently to Milton Bats (found 2026-12-01, Stage 4 walk).** `next.config.ts:118-125`, pre-multi-tenancy leftovers:
   fieldlogichq's own `/news` opens one real club's tournament news. Not this project's; route to `/plan`. Low, but a
   browser that learned the 308 keeps it. **RULED 2026-12-21 (loose ends ask 5): stop forwarding** — a visitor with no
   club lands on the FieldLogicHQ home (`/schedule` was already removed 2026-12-18). Loose ends Session C.
-- [ ] **Tournament news: the screen opens on `post_announcements`, every write needs `create_tournaments` (found
+- [x] *(Ticked 2026-12-23, loose ends Session C: built. Post announcements covers writing, editing, pinning, removing and restoring site news; emailing teams stays with Send email communications; the composer hides what a member may not do. Owner: site news only.)* **Tournament news: the screen opens on `post_announcements`, every write needs `create_tournaments` (found
   2026-12-01 ◦, `app/api/admin/communications/route.ts:116-117,146`).** A member granted only "post announcements" can
   open the screen and save nothing. Not re-opened by the session; a build re-checks it. Low. **Re-checked and RULED
   2026-12-21 (loose ends ask 4): whoever can post announcements can write tournament news**; creating a tournament keeps

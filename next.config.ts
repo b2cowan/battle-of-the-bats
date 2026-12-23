@@ -153,19 +153,22 @@ const nextConfig: NextConfig = {
         destination: 'https://www.fieldlogichq.ca/:path*',
         permanent: true,
       },
-      // Legacy path redirects (pre-multi-tenancy). Our own hosts ONLY (Club Tier 4e): a club's own web address
-      // (www.lakeshorelynx.ca) is not ours, and there /teams is THAT club's Teams page - proven live, these sent it
-      // to another club's. A host that is not listed is by definition a club's, so the list is the safe side to keep.
+      // A bare club page address (/news, /results, ...) on OUR hosts names no club, so it lands on the FieldLogicHQ home
+      // (loose ends Session C, ask 5, owner 2026-12-21). These were pre-multi-tenancy forwards to ONE club, Milton Bats
+      // (Phase 3, 2026-05-02) - a leftover, not a demo shortcut - so a visitor to fieldlogichq's own /news opened one real
+      // club's tournament. NOT permanent: no browser should learn this one, in case a bare address is ever given a job.
+      // ⚠ A browser that followed the OLD permanent redirect may remember it until its cache clears; nothing here can undo that.
+      // Our own hosts ONLY (Club Tier 4e): a club's own web address (www.lakeshorelynx.ca) is not ours, and there /teams is
+      // THAT club's Teams page. A host that is not listed is by definition a club's, so the list is the safe side to keep.
       // `/schedule` is NOT here since One app R1 Session 3 (owner 2026-12-18, A: retire it): it is the signed-in app's
       // Schedule tab. Production's access logs showed no visit to it in the two weeks before (2026-12-04 to 12-18).
-      // A browser that followed the old permanent redirect may remember it until its cache clears.
-      { source: '/results',      has: ownHost, destination: '/milton-bats/results',      permanent: true },
-      { source: '/register',     has: ownHost, destination: '/milton-bats/register',     permanent: true },
-      { source: '/rules',        has: ownHost, destination: '/milton-bats/rules',        permanent: true },
-      { source: '/news',         has: ownHost, destination: '/milton-bats/news',         permanent: true },
-      { source: '/teams',        has: ownHost, destination: '/milton-bats/teams',        permanent: true },
-      { source: '/teams/:id',    has: ownHost, destination: '/milton-bats/teams/:id',    permanent: true },
-      { source: '/admin/:path*', has: ownHost, destination: '/milton-bats/admin/:path*', permanent: true },
+      { source: '/results',      has: ownHost, destination: '/', permanent: false },
+      { source: '/register',     has: ownHost, destination: '/', permanent: false },
+      { source: '/rules',        has: ownHost, destination: '/', permanent: false },
+      { source: '/news',         has: ownHost, destination: '/', permanent: false },
+      { source: '/teams',        has: ownHost, destination: '/', permanent: false },
+      { source: '/teams/:id',    has: ownHost, destination: '/', permanent: false },
+      { source: '/admin/:path*', has: ownHost, destination: '/', permanent: false },
       // Run a tournament's step 1 moved to /start/tournament when its intro page folded into it (The first look, Ask 6,
       // 2026-10-19). An old /auth/signup link forwards there before any render, its query (the pricing page's plan and
       // billing) passed through; `?account=1` is the account-only sign-up and stays. Not permanent: the address still

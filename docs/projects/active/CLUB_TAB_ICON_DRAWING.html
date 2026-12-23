@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club website · the tab icon on a club's own web address</title>
+<meta name="claude:search" content="A true-size drawing of a browser tab showing a club's logo as its icon on the club's own web address, against today's FieldLogicHQ icon. Click the choices to see each option at 16 pixels, in a light and a dark tab strip. A design review page for a small website change.">
+<style>
+  :root { --ink:#1d2320; --dim:#5d6762; --paper:#f6f3ec; --line:#d9d4c7; --olive:#4f5b2e; --lime:#c6e04a; --card:#fffdf8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 34px 0 8px; }
+  p { margin: 6px 0; }
+  .dim { color: var(--dim); }
+  .stamp { font-size: 13px; color: var(--dim); }
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .asks { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .asks { grid-template-columns: 1fr; } }
+  fieldset { border:1px solid var(--line); border-radius:10px; background:var(--card); padding: 12px 14px; margin:0; }
+  legend { font-weight:600; padding: 0 6px; }
+  label.opt { display:flex; gap:10px; align-items:flex-start; padding: 8px 4px; cursor:pointer; min-height:44px; }
+  label.opt input { margin-top: 4px; width: 20px; height: 20px; }
+  label.opt b { display:block; }
+  .tag { font-size:12px; background:var(--lime); color:#27300a; border-radius:99px; padding:1px 8px; margin-left:6px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; }
+  .seg button { border:0; background:transparent; padding: 10px 16px; min-height:44px; font:inherit; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background: var(--olive); color:#fff; }
+  .cases { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:14px; margin-top:12px; }
+  .case { background: var(--card); border:1px solid var(--line); border-radius:10px; padding: 12px 14px; min-width:0; }
+  .case b { display:block; }
+  .case .strip { max-width:100%; }
+  .today { margin-top: 12px; }
+  .strip { display:inline-block; padding: 6px 8px 0; border-radius: 8px 8px 0 0; }
+  .strip.light { background:#dee1e6; } .strip.dark { background:#202124; }
+  .tab { display:flex; align-items:center; gap:8px; width: 208px; max-width:100%; height: 34px; padding: 0 10px; border-radius: 8px 8px 0 0; font: 12px system-ui,"Segoe UI",sans-serif; white-space:nowrap; }
+  .light .tab { background:#fff; color:#202124; } .dark .tab { background:#35363a; color:#e8eaed; }
+  .tab canvas, .tab img { width:16px; height:16px; flex:none; display:block; }
+  .tab span.t { flex:1; overflow:hidden; text-overflow:ellipsis; }
+  .tab span.x { opacity:.55; font-size:14px; }
+  .mag { display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .mag canvas, .mag img { width:96px; height:96px; image-rendering: pixelated; border:1px dashed var(--line); background: repeating-conic-gradient(#e9e5d8 0 25%, #fff 0 50%) 0 0/12px 12px; flex:none; }
+  .mag small { color: var(--dim); font-size:12px; line-height:1.35; }
+  .pair { display:flex; flex-wrap:wrap; gap: 18px; }
+  .note { border-left: 4px solid var(--olive); background:#f0f3e2; padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 10px 0; }
+  ul { margin: 6px 0 6px 20px; padding:0; }
+  li { margin: 3px 0; }
+  
+  
+</style>
+</head>
+<body>
+<main>
+  <h1>The tab icon on a club's own web address</h1>
+  <p class="stamp">Drawn 2026-12-23 for Club website loose ends, Session C, ask 6 (ruled "build it" on 2026-12-21).</p><p class="stamp">Three small choices below need your word before it is built.</p>
+
+  <div class="note"><b>True size.</b> Every tab picture on this page is drawn at the 16-pixel size a browser really gives it (on a high-density screen the browser uses a 32-pixel copy, shown the same way). The big square beside each one is the <u>same picture enlarged eight times</u> so you can see what survives at 16 pixels. The club in these drawings is invented: "Harbour Lynx".</div>
+
+  <h2>What a visitor sees</h2>
+  <p>Only on a club's <b>own web address</b> (for example <span class="dim">www.harbourlynx.ca</span>). Pages on fieldlogichq.ca keep FieldLogicHQ's icon, and so does the installed phone app.</p>
+
+  <p>
+    <span class="seg" role="group" aria-label="Tab strip colour">
+      <button type="button" id="mLight" aria-pressed="true">Light browser</button>
+      <button type="button" id="mDark" aria-pressed="false">Dark browser</button>
+    </span>
+  </p>
+
+  <div class="card today"><b>Today, on every club's own address</b><p class="dim">The same FieldLogicHQ icon for every club, whatever the club's logo.</p><div id="todayTab"></div></div>
+  <h3 style="margin:18px 0 0;font-size:15px">After this change</h3>
+  <div class="cases" id="cases"></div>
+
+  <h2>Three choices for you</h2>
+  <div class="asks">
+    <fieldset>
+      <legend>T1 · Which logo shapes are used</legend>
+      <label class="opt"><input type="radio" name="t1" value="A" checked><span><b>A · Close to square only, 3 : 4 to 4 : 3 <span class="tag">recommended</span></b>
+        <span class="dim">Tighter than the navigation's rule, because 16 pixels is a smaller space than the navigation's 24 and 40. Anything wider or taller keeps FieldLogicHQ's icon.</span></span></label>
+      <label class="opt"><input type="radio" name="t1" value="B"><span><b>B · The navigation's rule, 1 : 2 to 2 : 1</b>
+        <span class="dim">One rule for every place a logo is shown. The wider shield below passes, and it is a blur at 16 pixels.</span></span></label>
+      <label class="opt"><input type="radio" name="t1" value="C"><span><b>C · Every logo, whatever its shape</b>
+        <span class="dim">Nothing is held back. A long wordmark is squeezed into a thin smear.</span></span></label>
+    </fieldset>
+    <fieldset>
+      <legend>T2 · How the logo sits in the tab</legend>
+      <label class="opt"><input type="radio" name="t2" value="A" checked><span><b>A · On a small white rounded square <span class="tag">recommended</span></b>
+        <span class="dim">The same look as the logo on the club's link-preview card. A see-through or dark logo stays visible on a dark browser. The cost: every club becomes a white square, and the logo is about 12 of the 16 pixels.</span></span></label>
+      <label class="opt"><input type="radio" name="t2" value="B"><span><b>B · The logo alone, no square</b>
+        <span class="dim">The uploaded picture at full size. Try the navy see-through logo in the dark browser: it nearly disappears.</span></span></label>
+    </fieldset>
+    <fieldset>
+      <legend>T3 · "Add to Home Screen" from a club's address</legend>
+      <label class="opt"><input type="radio" name="t3" value="A" checked><span><b>A · Leave it <span class="tag">recommended for now</span></b>
+        <span class="dim">A family who saves a club's site to their phone gets FieldLogicHQ's tile under the club's name, as today. Your ruling covered the installed app and the tab, not this shortcut.</span></span></label>
+      <label class="opt"><input type="radio" name="t3" value="B"><span><b>B · Use the club's logo there too</b>
+        <span class="dim">Same rule as the tab, drawn as a larger rounded tile. A separate piece of work, so say yes and I plan it next.</span></span></label>
+    </fieldset>
+  </div>
+
+  <h2>Pinned tabs and bookmarks</h2>
+  <p>A pinned tab and a bookmarks bar show only the icon, so this is where it matters most. Same pictures, same size.</p>
+  <div class="card" id="pinned"></div>
+
+  <h2>What stays the same</h2>
+  <ul>
+    <li>The words in the tab do not change: the club's name and the page.</li>
+    <li>A closed site and a preview site keep FieldLogicHQ's icon, never the club's logo. A tab must not name a club whose site is off.</li>
+    <li>A new logo shows in the tab within about ten minutes. The picture is made once for each club and kept for ten minutes, like the preview card. Browsers also keep tab icons a while on their own.</li>
+    <li>The club needs to do nothing. There is no new setting: the logo it already uploaded is the icon.</li>
+    <li>The icon only ever changes on a club's own web address. Pages on fieldlogichq.ca keep FieldLogicHQ's icon.</li>
+  </ul>
+</main>
+
+<script>
+(function () {
+  var FL16 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAqElEQVQ4jWMIDdViC0+R7QxLkX0Wnir3nxgclir3NCxVrgOklwHEIFYjFoM6GEixGQOnyD5nQBaIzlT+v3ZT7/+Xz27+//HlLVZ86fIeFEMYkDlrN/bg1IiMcRrw4ukNgpovXdqN24AfOGzBhxlwGUDI7yQb8AOHqxhoZkA4HkORvcNAjgHI8gxkuQApKkF54Sn5SVnuCWWZKUWunQGUJUGGkOIS5OwMAKLrcaTRfjslAAAAAElFTkSuQmCC';
+  var FL32 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAABlklEQVRYhWNggAKPXBX2iDS5vLAUuRNhqXJfwlPl/lMTg8wEm50ilwuyiwEZhKbLSIenyF6gtqW4sex5kJ1wn9PXcoQjwCEBCnb6Ww7HOQzhqXInB84BsscZwlPkPg+YA1LkPjMQozClUP//2k29/x/cP/f/84fn/398eUsUfvfm4f/OSXF4zWYgZHlde+D/N6/uEW0pOj5zdgv5Dsivsv3//u0jsi0H4QsXdpHvgCPHVlNkOUUhkJir9f/rx5cUWf729YP/HRNjyXNARZM7hoHPn17/n1JoQNWcwIBLor4zkOT4pLkDnoNDQH/gHPCDCvmepg74QUSqp7kDLpCYThhGHRBOci6AlAMRafL/l6xqpG8UXEAznBpZlYHaDiA1ezLQwwH4sicDvRyAK20w4HJAdasvQV9gU0O1EIjJVPl/9uzW/98/v8ZZtaKrIadaZhjIRmlYiuzHgW+Wh6XI5Q6cA+RyIF2zVNnzA+D786GhWmyIzildHYHUOYX3kEO12EBBAooXmiRMkJkpssdAdsB9zsDAAADcDUm1oUcc+wAAAABJRU5ErkJggg==';
+  // Invented logos, as SVG, with their width and height.
+  var LOGOS = {
+    square: { w: 100, h: 100, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#1d5a6b"/><circle cx="50" cy="50" r="38" fill="none" stroke="#f2c14e" stroke-width="5"/><text x="50" y="66" font-family="Georgia,serif" font-size="46" font-weight="700" text-anchor="middle" fill="#fff">HL</text></svg>' },
+    navy:   { w: 100, h: 100, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#14233b" stroke-width="9"/><text x="50" y="66" font-family="Georgia,serif" font-size="46" font-weight="700" text-anchor="middle" fill="#14233b">HL</text></svg>' },
+    wide:   { w: 150, h: 90,  svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 90"><path d="M10 6h130v52c0 18-30 26-65 28C40 84 10 76 10 58z" fill="#7a1f2b"/><rect x="10" y="30" width="130" height="14" fill="#f2c14e"/><text x="75" y="24" font-family="Arial,sans-serif" font-size="16" font-weight="800" text-anchor="middle" fill="#fff">LYNX</text><text x="75" y="68" font-family="Arial,sans-serif" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">HARBOUR</text></svg>' },
+    tall:   { w: 60,  h: 100, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 100"><path d="M4 4h52v56c0 20-18 30-26 36C22 90 4 80 4 60z" fill="#2f6b3a"/><text x="30" y="52" font-family="Georgia,serif" font-size="34" font-weight="700" text-anchor="middle" fill="#fff">HL</text></svg>' },
+    word:   { w: 240, h: 56,  svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 56"><rect width="240" height="56" fill="#ffffff"/><text x="120" y="38" font-family="Arial,sans-serif" font-size="30" font-weight="800" text-anchor="middle" fill="#14233b" letter-spacing="2">HARBOUR LYNX</text></svg>' }
+  };
+  var CASES = [
+    { name: 'A square logo', sub: 'shape 1 : 1', logo: 'square' },
+    { name: 'A dark logo with no background', sub: 'shape 1 : 1, see-through', logo: 'navy' },
+    { name: 'A wider shield', sub: 'shape 5 : 3', logo: 'wide' },
+    { name: 'A tall shield', sub: 'shape 3 : 5', logo: 'tall' },
+    { name: 'A long wordmark', sub: 'shape 4 : 1', logo: 'word' },
+    { name: 'A club with no logo yet', sub: 'its navigation shows its initials', logo: null },
+    { name: 'A site switched off, or a preview site', sub: 'the club\u2019s picture is never shown', logo: 'square', closed: true }
+  ];
+  var state = { dark: false, t1: 'A', t2: 'A' };
+  var imgCache = {};
+  function loadSvg(key, cb) {
+    if (imgCache[key]) return cb(imgCache[key]);
+    var i = new Image(); i.onload = function () { imgCache[key] = i; cb(i); };
+    i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(LOGOS[key].svg);
+  }
+  function loadPng(src, cb) {
+    var k = 'p' + src.length;
+    if (imgCache[k]) return cb(imgCache[k]);
+    var i = new Image(); i.onload = function () { imgCache[k] = i; cb(i); }; i.src = src;
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function drawClub(canvas, px, key) {
+    canvas.width = px; canvas.height = px;
+    var ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, px, px);
+    loadSvg(key, function (img) {
+      var L = LOGOS[key], pad = state.t2 === 'A' ? px * 0.12 : 0, box = px - pad * 2;
+      if (state.t2 === 'A') { ctx.fillStyle = '#ffffff'; roundRect(ctx, 0, 0, px, px, px * 0.22); ctx.fill(); }
+      var s = Math.min(box / L.w, box / L.h), w = L.w * s, h = L.h * s;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, (px - w) / 2, (px - h) / 2, w, h);
+    });
+  }
+  function drawFl(canvas, px) {
+    canvas.width = px; canvas.height = px;
+    var ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, px, px);
+    loadPng(px === 16 ? FL16 : FL32, function (img) { ctx.drawImage(img, 0, 0, px, px); });
+  }
+  // T1: which shapes qualify. A = close to square (3:4 to 4:3); B = the navigation's rule (1:2 to 2:1); C = all.
+  function usesClub(c) {
+    if (c.closed || !c.logo) return false;
+    var a = LOGOS[c.logo].w / LOGOS[c.logo].h;
+    if (state.t1 === 'A') return a >= 0.75 && a <= 4 / 3;
+    if (state.t1 === 'B') return a >= 0.5 && a <= 2;
+    return true;
+  }
+  function picture(club, px) { var c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); if (club) drawClub(c, px, club); else drawFl(c, px); return c; }
+  function tab(club, title) {
+    var strip = document.createElement('div'); strip.className = 'strip ' + (state.dark ? 'dark' : 'light');
+    var t = document.createElement('div'); t.className = 'tab';
+    var tt = document.createElement('span'); tt.className = 't'; tt.textContent = title;
+    var x = document.createElement('span'); x.className = 'x'; x.textContent = '\u00d7';
+    t.appendChild(picture(club, 32)); t.appendChild(tt); t.appendChild(x); strip.appendChild(t);
+    return strip;
+  }
+  function mag(club) {
+    var w = document.createElement('div'); w.className = 'mag';
+    var c = picture(club, 16);
+    var s = document.createElement('small'); s.innerHTML = 'The 16-pixel picture,<br>enlarged \u00d78';
+    w.appendChild(c); w.appendChild(s);
+    return w;
+  }
+  // A pinned tab (icon only) and a bookmarks bar, at true size.
+  function pinned(club) {
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin:6px 0';
+    var strip = document.createElement('div'); strip.className = 'strip ' + (state.dark ? 'dark' : 'light');
+    var t = document.createElement('div'); t.className = 'tab'; t.style.width = '40px'; t.style.padding = '0 12px'; t.appendChild(picture(club, 32)); strip.appendChild(t);
+    var bar = document.createElement('div'); bar.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;font:12px system-ui,sans-serif;' + (state.dark ? 'background:#35363a;color:#e8eaed' : 'background:#fff;color:#202124;border:1px solid #dee1e6');
+    bar.appendChild(picture(club, 32)); bar.firstChild.style.cssText = 'width:16px;height:16px'; var bt = document.createElement('span'); bt.textContent = 'Harbour Lynx'; bar.appendChild(bt);
+    row.appendChild(strip); row.appendChild(bar);
+    return row;
+  }
+  function render() {
+    var today = document.getElementById('todayTab'); today.innerHTML = '';
+    var tw = document.createElement('div'); tw.className = 'pair'; var td = document.createElement('div'); td.appendChild(tab(null, 'Harbour Lynx')); td.appendChild(mag(null)); tw.appendChild(td); today.appendChild(tw);
+    var host = document.getElementById('cases'); host.innerHTML = '';
+    CASES.forEach(function (c) {
+      var use = usesClub(c);
+      var d = document.createElement('div'); d.className = 'case';
+      var h = document.createElement('b'); h.textContent = c.name; d.appendChild(h);
+      var sub = document.createElement('span'); sub.className = 'dim'; sub.textContent = c.sub; d.appendChild(sub);
+      var wrap = document.createElement('div'); wrap.style.marginTop = '8px'; wrap.appendChild(tab(use ? c.logo : null, 'Harbour Lynx')); wrap.appendChild(mag(use ? c.logo : null)); d.appendChild(wrap);
+      var note = document.createElement('p'); note.className = 'dim'; note.style.fontSize = '13px';
+      note.textContent = use ? 'The club\u2019s own logo.' : 'FieldLogicHQ\u2019s icon, as today.'; d.appendChild(note);
+      host.appendChild(d);
+    });
+    var p = document.getElementById('pinned'); p.innerHTML = '';
+    [['A square logo', 'square'], ['A dark logo with no background', 'navy']].forEach(function (x) {
+      var l = document.createElement('p'); l.className = 'dim'; l.textContent = x[0]; p.appendChild(l); p.appendChild(pinned(x[1]));
+    });
+  }
+  function sync() {
+    document.getElementById('mLight').setAttribute('aria-pressed', String(!state.dark));
+    document.getElementById('mDark').setAttribute('aria-pressed', String(state.dark));
+    render();
+  }
+  document.getElementById('mLight').onclick = function () { state.dark = false; sync(); };
+  document.getElementById('mDark').onclick = function () { state.dark = true; sync(); };
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=t1],input[name=t2]'), function (r) {
+    r.onchange = function () { state[r.name] = r.value; render(); };
+  });
+  sync();
+})();
+
+</script>
+</body>
+</html>

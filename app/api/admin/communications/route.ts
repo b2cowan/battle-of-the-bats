@@ -5,6 +5,7 @@ import { resolveTournamentContactEmail } from '@/lib/db';
 import { getAuthContextWithScope, scopeGuard, unauthorized, forbidden, requireTournamentInOrg } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
 import { canOpenModule } from '@/lib/member-access';
+import { communicationsWriteNeeds } from '@/lib/communications-access';
 import { hasPlanFeature, requiresTournamentPlusCopy } from '@/lib/plan-features';
 import { writePlatformEvent } from '@/lib/platform-events';
 import { supabaseAdmin } from '@/lib/supabase-admin';
@@ -144,10 +145,19 @@ export const POST = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
   const ctx = await getAuthContextWithScope({ orgSlug, requireOrgSlug: true });
   if (!ctx) return unauthorized();
-  if (!hasCapability(ctx.role, ctx.capabilities, 'create_tournaments')) return forbidden();
+  // The screen's own rule, same as the read above (loose ends ask 4, owner 2026-12-21): whoever can open Communications can
+  // write what their own permission covers - NOT "create tournaments", which a default Staff member never holds.
+  if (!canOpenModule(ctx, ctx.org, 'module_tournaments')
+    || !(hasCapability(ctx.role, ctx.capabilities, 'post_announcements') || hasCapability(ctx.role, ctx.capabilities, 'send_communications'))) {
+    return forbidden();
+  }
 
   try {
     const { action, id, data } = await req.json();
+    // What THIS write does decides the permission (lib/communications-access.ts): a site post asks Post announcements, an
+    // email asks Send email communications, both together ask both. An action the route does not know falls to its 400.
+    const needs = communicationsWriteNeeds(action, data);
+    if (needs && !needs.every(cap => hasCapability(ctx.role, ctx.capabilities, cap))) return forbidden();
 
     // ── preview-recipients (A14/A15): the composer's live count — a DRY RUN of the send's own rule
     // with the same targeting and the same gate, so the number the organizer reads and the number the

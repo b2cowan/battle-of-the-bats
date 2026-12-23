@@ -36,16 +36,32 @@ describe('which hosts are ours', () => {
   });
 });
 
-describe('the legacy shortcuts stay on our own hosts', () => {
+describe('a bare club-page address on our own hosts names no club', () => {
   // `/schedule` left this list with One app R1 Session 3 (owner 2026-12-18): it is the signed-in Schedule
   // screen now, and one-app-schedule.test.ts pins that the shortcut is gone.
-  const SHORTCUTS = ['/results', '/register', '/rules', '/news', '/teams', '/teams/:id', '/admin/:path*'];
+  const BARE = ['/results', '/register', '/rules', '/news', '/teams', '/teams/:id', '/admin/:path*'];
 
-  it('every legacy shortcut is limited to our hosts, with the same rule robots and the sitemap use', async () => {
+  it('each one sends a visitor to the FieldLogicHQ home, never to a club (loose ends ask 5, owner 2026-12-21)', async () => {
     const redirects = await nextConfig.redirects!();
-    for (const source of SHORTCUTS) {
-      const r = redirects.find((x) => x.source === source && x.destination.startsWith('/milton-bats'));
-      assert.ok(r, `${source} shortcut must still exist`);
+    for (const source of BARE) {
+      const r = redirects.find((x) => x.source === source);
+      assert.ok(r, `${source} must still be answered on our own hosts`);
+      assert.equal(r.destination, '/', `${source} must land on the home, not on one club's page`);
+    }
+    assert.ok(!redirects.some((x) => x.destination.startsWith('/milton-bats')), 'no redirect may forward to one named club');
+  });
+
+  it('none is permanent, so no browser learns it', async () => {
+    const redirects = await nextConfig.redirects!();
+    for (const source of BARE) {
+      assert.equal(redirects.find((x) => x.source === source)!.permanent, false, source);
+    }
+  });
+
+  it('every one is limited to our hosts, with the same rule robots and the sitemap use', async () => {
+    const redirects = await nextConfig.redirects!();
+    for (const source of BARE) {
+      const r = redirects.find((x) => x.source === source)!;
       const host = (r.has ?? []).find((h) => h.type === 'host');
       assert.ok(host && 'value' in host, `${source} must be limited to our own hosts`);
       assert.equal(host.value, OWN_HOST_PATTERN);

@@ -93,7 +93,7 @@ export function targetingOf(v: Pick<ComposerValues, 'teamChoice' | 'divisionChoi
 
 export default function MessageComposer({
   mode, values, onChange, divisions, tournamentId, tournamentName, orgQuery,
-  canTarget, canPush, tracksPayments, planHref, sending, error, onSubmit, onCancel, footerStart, emailPart, onTemplate,
+  canTarget, canPush, canPostSite, canEmail, tracksPayments, planHref, sending, error, onSubmit, onCancel, footerStart, emailPart, onTemplate,
 }: {
   mode: 'new' | 'edit';
   values: ComposerValues;
@@ -108,6 +108,10 @@ export default function MessageComposer({
   canTarget: boolean;
   /** `fan_score_alerts`. */
   canPush: boolean;
+  /** The member holds Post announcements (loose ends ask 4): without it the site post and the fan push are not offered. */
+  canPostSite: boolean;
+  /** The member holds Send email communications: without it the email is not offered, and a poster never gains one. */
+  canEmail: boolean;
   /** False for "Not tracked here" (lib/tournament-payments-tracked): no Payment choice and no Payment reminder
    *  template — there is no payment on the platform to pick teams by. */
   tracksPayments: boolean;
@@ -130,7 +134,8 @@ export default function MessageComposer({
   const targeting = targetingOf(values, canTarget);
   const targetingKey = JSON.stringify(targeting);
   useEffect(() => {
-    if (mode !== 'new' || (!values.channelEmail && canTarget)) return;
+    // No dry run for a member who cannot email: the count is the email's, and the route answers it to that permission only.
+    if (mode !== 'new' || !canEmail || (!values.channelEmail && canTarget)) return;
     const mine = ++seq.current;
     const t = window.setTimeout(async () => {
       try {
@@ -148,7 +153,7 @@ export default function MessageComposer({
       }
     }, 250);
     return () => window.clearTimeout(t);
-  }, [mode, values.channelEmail, canTarget, targetingKey, tournamentId, orgQuery]);
+  }, [mode, canEmail, values.channelEmail, canTarget, targetingKey, tournamentId, orgQuery]);
 
   // The day's emails used: the box goes off with the time it frees; one ticked a moment ago is unticked.
   const dayUsed = mode === 'new' && limit != null && limit.sent >= limit.perDay;
@@ -223,7 +228,7 @@ export default function MessageComposer({
         <h3 className={styles.whereHeading}>{mode === 'edit' ? W.postSite : W.whereItGoes}</h3>
 
         {/* Post to the public site */}
-        {mode === 'new' && (
+        {mode === 'new' && canPostSite && (
           <label className={styles.choice}>
             <input type="checkbox" className={screenParts.check22} checked={values.channelSite}
               onChange={e => onChange(e.target.checked ? { channelSite: true } : { channelSite: false, channelPush: false })} />
@@ -256,7 +261,7 @@ export default function MessageComposer({
         </>)}
 
         {/* Email the teams */}
-        {mode === 'new' && (
+        {mode === 'new' && canEmail && (
           <>
             <label className={`${styles.choice}${dayUsed ? ` ${styles.choiceOff}` : ''}`}>
               <input type="checkbox" className={screenParts.check22} checked={values.channelEmail && !dayUsed} disabled={dayUsed}
@@ -301,7 +306,7 @@ export default function MessageComposer({
         )}
 
         {/* Push to fans' phones */}
-        {mode === 'new' && (canPush ? (
+        {mode === 'new' && canPostSite && (canPush ? (
           <label className={styles.choice}>
             <input type="checkbox" className={screenParts.check22} checked={values.channelPush}
               onChange={e => onChange(e.target.checked ? { channelPush: true, channelSite: true } : { channelPush: false })} />

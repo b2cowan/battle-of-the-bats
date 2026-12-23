@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club website loose ends · Walk C</title>
+<meta name="claude:search" content="A checkable walk for three small access and address fixes on a sports club product: addresses with no club name going to the home page, a Staff member who can post announcements writing tournament news, and a club’s browser tab showing its own logo on its own web address. Steps with exact sign-ins and a Copy summary button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.card ol.plain{list-style:decimal;padding-left:22px;gap:6px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club website loose ends · Walk C</h1>
+  <p class="lead">Loose ends Session C: the six bare addresses on our own hosts go to the FieldLogicHQ home; a Staff member with Post announcements can write tournament news but not email teams; a club’s own web address shows its logo in the browser tab. <span id="total">0</span> steps, one action each. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn’t.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev), in Chrome, <strong>not</strong> the staging site. Password for every sign-in: <code>UATPassword2026!</code></p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Before you start</h2>
+    <ol class="plain">
+      <li>The dev server must have been restarted after this session’s build (it adds new files). It is running now.</li>
+      <li><strong>Part E only.</strong> Two test web addresses were added to the dev database for this walk (<code>www.tabicon-probe.ca</code> for UAT Rep Club and <code>www.tabicon-preview.ca</code> for a preview club). Start a separate Chrome that maps them to this computer: in a Windows command prompt run <code>"C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir=%TEMP%\tabwalk --host-resolver-rules="MAP www.tabicon-probe.ca 127.0.0.1, MAP www.tabicon-preview.ca 127.0.0.1" http://www.tabicon-probe.ca:3000/</code></li>
+      <li>When you finish Part E, close that Chrome. The two test addresses are removed by running <code>node scripts/db-query.mjs --dev -q "delete from org_custom_domains where full_name in ('www.tabicon-probe.ca','www.tabicon-preview.ca')"</code> (the session that built this can do it for you: just say so).</li>
+      <li>A browser keeps tab icons for a while. If the tab still shows the old icon in Part E, reload once or open the page in a new tab.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Not part of this walk</h2>
+    <p>A club whose logo is wide or tall (a long wordmark, a shield 5 : 3): the tests hold that it keeps the FieldLogicHQ icon, and the drawing showed why. The UAT clubs’ logos are all square, so a real example needs a logo upload; say if you want that walked. “Add to Home Screen” and the installed app keep FieldLogicHQ’s picture on purpose.</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [
+  {"head":"A · Bare addresses on our own hosts go to the FieldLogicHQ home","login":["No sign-in","None","A normal Chrome window, signed out (or incognito)"]},
+  {"do":"Open localhost:3000/news.","see":"The FieldLogicHQ home page (the marketing page). Not a club’s tournament news."},
+  {"do":"Open localhost:3000/results.","see":"The FieldLogicHQ home page."},
+  {"do":"Open localhost:3000/register.","see":"The FieldLogicHQ home page."},
+  {"do":"Open localhost:3000/rules.","see":"The FieldLogicHQ home page."},
+  {"do":"Open localhost:3000/teams.","see":"The FieldLogicHQ home page."},
+  {"do":"Open localhost:3000/teams/anything.","see":"The FieldLogicHQ home page."},
+  {"do":"Open localhost:3000/admin.","see":"The FieldLogicHQ home page."},
+  {"do":"Press F12, open the Network tab, tick Preserve log, then open localhost:3000/news again and look at the first row.","see":"Status 307 (a temporary redirect), not 308. A browser is not told to remember it."},
+  {"do":"Open localhost:3000/uat-rep-club/news.","see":"UAT Rep Club’s own News page (or its tournament’s news). A club’s own address still works and still shows the club."},
+  {"head":"B · A Staff member who can post announcements can write tournament news","login":["uat-club-membership@uat-rep-club.local","UAT Rep Club (tournament “Email Look Club Cup 2026”)","Chrome. Password UATPassword2026!. This member is a default Staff member who also looks after members: they hold Post announcements, not Send email communications and not Create tournaments"]},
+  {"do":"Sign in at localhost:3000/auth/login, then open localhost:3000/uat-rep-club/admin/tournaments/communication. If a tournament picker shows, choose Email Look Club Cup 2026.","see":"The Communications screen with a New message button. No error."},
+  {"do":"Press New message.","see":"A window titled New message with Start from, Title and Message."},
+  {"do":"Look at the Where it goes part of the window.","see":"Post to the public site and Push to fans’ phones are there. There is NO “Email the teams” choice."},
+  {"do":"Type the title Walk C post and the message Walk C test, then press Post to the site.","see":"The window closes and a line says Posted to the site."},
+  {"do":"Look at the list.","see":"A new row, Walk C post, with “On the site” in its words."},
+  {"do":"Press the row, change the title to Walk C post edited, and press Save changes.","see":"A line says Post updated and the row shows the new title. No refusal."},
+  {"do":"Press the row again, tick Pin it at the top, and press Save changes.","see":"The row now says “On the site, pinned”."},
+  {"do":"Press the row again and press Remove from site, then confirm.","see":"The row moves to the band at the foot of the list, marked removed."},
+  {"do":"Open that removed row and press Restore to site.","see":"The row is back in the main list, on the site."},
+  {"do":"In a second tab open localhost:3000/uat-rep-club/email-look-club-cup/news.","see":"The post Walk C post edited is on the public News page."},
+  {"do":"Back on the Communications screen, remove the post again (Remove from site, confirm) to leave things tidy.","see":"The row is in the removed band."},
+  {"head":"C · An owner still sees and can do everything","login":["uat-club-owner@uat-rep-club.local","UAT Rep Club","A second Chrome window (incognito), password UATPassword2026!"]},
+  {"do":"Sign in and open localhost:3000/uat-rep-club/admin/tournaments/communication, then press New message.","see":"The window opens."},
+  {"do":"Look at Where it goes.","see":"All three choices: Post to the public site, Email the teams and Push to fans’ phones. Do not send anything. Press Cancel."},
+  {"head":"D · A member who cannot open tournaments still cannot write","login":["uat-club-fields@uat-rep-club.local","UAT Rep Club","Chrome, password UATPassword2026!. This member has the tournaments area switched off"]},
+  {"do":"Sign in and open localhost:3000/uat-rep-club/admin/tournaments/communication.","see":"You do not get the Communications screen (a refusal, a redirect or an empty page). There is no New message button to press."},
+  {"head":"E · The browser tab shows the club’s logo on the club’s own address","login":["No sign-in","UAT Rep Club (own address) and a preview club (own address)","A separate Chrome that pretends the two test addresses live on this computer. Do the setup in “Before you start” first"]},
+  {"do":"In the new Chrome open http://www.tabicon-probe.ca:3000/ and look at the tab.","see":"The tab’s icon is UAT Rep Club’s purple round logo on a small white rounded square, not the FieldLogicHQ F. (The first load may still show the old icon for a moment: reload once.)"},
+  {"do":"Press Ctrl+U to view the page’s source, then Ctrl+F and search for tab-icon.","see":"Two icon lines, /tab-icon/16 and /tab-icon/32."},
+  {"do":"In the same source search for apple-touch-icon.","see":"One line pointing at /icons/fl-apple-180.png: the Add to Home Screen picture stays FieldLogicHQ’s."},
+  {"do":"Open http://www.tabicon-probe.ca:3000/tab-icon/32 in a new tab.","see":"A tiny picture: the purple logo on a white rounded square."},
+  {"do":"Open http://www.tabicon-probe.ca:3000/tab-icon/48.","see":"A plain “Not found”. Only the two sizes exist."},
+  {"do":"Open http://www.tabicon-preview.ca:3000/ and look at the tab.","see":"The FieldLogicHQ F, not the club’s logo: a preview club never shows its picture."},
+  {"do":"In your normal Chrome open localhost:3000/uat-rep-club and look at the tab.","see":"The FieldLogicHQ F, as today: only a club’s own address changes."},
+  {"do":"Open localhost:3000/ and look at the tab.","see":"The FieldLogicHQ F."},
+  {"head":"F · The help says so","login":["uat-club-owner@uat-rep-club.local","UAT Rep Club","The second Chrome window, password UATPassword2026!"]},
+  {"do":"Open localhost:3000/uat-rep-club/admin/help/tournaments and search for post announcements.","see":"The Announcements and email topic comes up, and its steps are followed by a line saying Post announcements covers News posts and Email the teams needs Send email communications."},
+  {"do":"Open localhost:3000/uat-rep-club/admin/help/org and search for tab icon.","see":"The public site editor’s Your look answer comes up, with a short paragraph about the browser tab on your own web address."},
+];
+const KEY = 'club-website-loose-ends-walk-c';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section>';
+document.getElementById('walk').innerHTML = html;
+document.getElementById('total').textContent = steps.length;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('input', e => { const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club website loose ends Walk C: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

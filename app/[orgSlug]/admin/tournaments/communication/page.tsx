@@ -18,6 +18,8 @@ import { useTournament } from '@/lib/tournament-context';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { hasPlanFeature } from '@/lib/plan-features';
+import { hasCapability } from '@/lib/roles';
+import { communicationsOffers } from '@/lib/communications-access';
 import { formatStoredDate } from '@/lib/timezone';
 import { Division, Communication } from '@/lib/types';
 import { COMMS_WORDS as W, RECIPIENTS_NOT_KEPT } from '@/lib/communication-words';
@@ -54,8 +56,11 @@ function rowCaption(c: Communication): React.ReactNode {
 
 export default function AdminCommunicationPage() {
   const { currentTournament } = useTournament();
-  const { currentOrg } = useOrg();
+  const { currentOrg, userRole, userCapabilities } = useOrg();
   usePageTitle('Communications');
+  // What this member may do here: a site post asks Post announcements, an email asks Send email communications (the route
+  // asks the same, lib/communications-access.ts). The composer hides the rest rather than offering a box the send refuses.
+  const offers = communicationsOffers(cap => Boolean(userRole && hasCapability(userRole, userCapabilities, cap)));
   const orgSlug  = currentOrg?.slug;
   const orgQuery = orgSlug ? `?orgSlug=${encodeURIComponent(orgSlug)}` : '?';
   const orgParam = orgSlug ? `&orgSlug=${encodeURIComponent(orgSlug)}` : '';
@@ -115,7 +120,9 @@ export default function AdminCommunicationPage() {
   const canPush = currentOrg ? hasPlanFeature(currentOrg.planId, 'fan_score_alerts') : false;
 
   function openNew() {
-    setValues(EMPTY); setBaseline(JSON.stringify(EMPTY));
+    // A member who may only email starts on the email, not on a site post they cannot make.
+    const start: ComposerValues = offers.site ? EMPTY : { ...EMPTY, channelSite: false, channelEmail: offers.email };
+    setValues(start); setBaseline(JSON.stringify(start));
     setEditingId(null); setComposeError(null); setResult(null);
     setComposing('new');
   }
@@ -351,6 +358,8 @@ export default function AdminCommunicationPage() {
           orgQuery={orgQuery}
           canTarget={canTarget}
           canPush={canPush}
+          canPostSite={offers.site}
+          canEmail={offers.email}
           tracksPayments={tournamentTracksPayments(currentTournament.settings)}
           planHref={planHref}
           sending={sending}

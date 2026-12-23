@@ -18,6 +18,7 @@ import NoFlashRestore from '@/components/NoFlashRestore';
 import ThemeSessionWatch from '@/components/ThemeSessionWatch';
 import { SITE_DESCRIPTION } from '@/lib/marketing-metadata';
 import { DEFAULT_THEME_COLOR } from '@/lib/user-theme';
+import { BRAND_ICONS } from '@/lib/club-tab-icon';
 
 const inter = Inter({ 
   subsets: ['latin'],
@@ -50,6 +51,11 @@ export const metadata: Metadata = {
   },
   // The site's one description (The public face, warm: S4, words doc item 1), shared with the app manifest.
   description: SITE_DESCRIPTION,
+  // The tab icon (S4 Part B): the 16 px cut at 16, the main cut at 32, under NEW names so every cache fetches them; app/favicon.ico
+  // carries 16/32/48 for anything that asks for the .ico. No SVG favicon: a browser would draw it at 16 from the main cut, which
+  // is mush there. The "Add to Home Screen" tile on an iPhone is a full square (iOS paints transparent corners black). Declared
+  // HERE (not as <link> tags in the head) so a club's own web address can name its logo instead (lib/club-tab-icon.ts).
+  icons: BRAND_ICONS,
   // manifest and apple-mobile-web-app-* are intentionally NOT set here.
   // They are added only in the layouts/pages that mount InstallAppPrompt
   // (admin, scorekeeper, coaches, /home, auth) so that the browser's native
@@ -73,13 +79,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* PWA theme colour — also controls browser address bar tint on Android. The paper (lib/user-theme.ts). */}
         <meta name="theme-color" content={DEFAULT_THEME_COLOR} />
-        {/* The tab icon (S4 Part B): the 16 px cut at 16, the main cut at 32, under NEW names so every cache fetches
-            them; app/favicon.ico carries 16/32/48 for anything that asks for the .ico. No SVG favicon: a browser
-            would draw it at 16 from the main cut, which is mush there. */}
-        <link rel="icon" type="image/png" sizes="16x16" href="/icons/fl-tab-16.png" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/icons/fl-tab-32.png" />
-        {/* "Add to Home Screen" on an iPhone: a full square (iOS paints transparent corners black). */}
-        <link rel="apple-touch-icon" href="/icons/fl-apple-180.png" />
         {/* No-flash attributes (density + user theme) — set on <html> before first paint.
             Lives in the ROOT layout only (never re-created on client nav) so React only ever
             hydrates it; a nested layout would make React re-create it client-side, which it
