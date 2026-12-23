@@ -252,7 +252,7 @@ describe('desktop: the place in the strip, the bar is the tab band, the club cel
   });
 
   it('View site sits in the strip by the bell, never on a cancelled account’s page', () => {
-    assert.match(strip, /\{flip && !suspended && <FlipPill resolution=\{flip\} variant="inline" className=\{own\.pill\} \/>\}/);
+    assert.match(strip, /\{flip && !suspended && <span className=\{own\.door\}><FlipPill resolution=\{flip\} variant="inline" compact className=\{own\.pill\} \/><\/span>\}/, "the site door is a bare icon, like the bell and the ? (owner 2026-12-23)");
     assert.ok(strip.indexOf('<FlipPill') < strip.indexOf('<NotificationBell'), 'View site before the bell');
   });
 

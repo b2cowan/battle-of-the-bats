@@ -43,7 +43,7 @@ test('the strip is the only chrome left: shown on a phone, without the bell', ()
 test('the header names the org and offers no door to the suspended public site', () => {
   assert.match(header, /!suspended && <FlipPill/);
   // Round 4 (2026-11-08): View site also sits in the desktop strip, beside the bell — and the same rule holds there.
-  assert.match(strip, /flip && !suspended && <FlipPill/);
+  assert.match(strip, /flip && !suspended && <span className={own\.door}><FlipPill/);
   // The one place model both headers read: a cancelled account is never "in" a tournament or a place.
   const model = readFileSync('components/admin/useAdminPlace.tsx', 'utf8');
   assert.match(model, /const onTournament =\s*!suspended &&/);

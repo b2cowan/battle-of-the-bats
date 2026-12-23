@@ -120,6 +120,12 @@
 
 /* The doors: View site first, beside the bell (D1). */
 .pill { flex-shrink: 0; }
+/* The site door is a bare icon like the bell, the "?" and Account beside it (owner 2026-12-23: no "View site" word): muted until
+   hovered, the same tertiary ink as the "?" (CoachTopStrip `.stripHelp`). Element + class so it outranks the pill's own colour
+   whatever order the bundles load in. */
+.door { display: inline-flex; align-items: center; }
+.door :is(a, button) { color: var(--text-tertiary); }
+.door :is(a, button):hover { color: var(--text-primary); }
 
 /* The cancelled account's one page keeps the strip as it was (no sidebar to split on, no place): none of the above. On a
    phone the strip shows there too, and never carries a place — the bar is the phone's header. */

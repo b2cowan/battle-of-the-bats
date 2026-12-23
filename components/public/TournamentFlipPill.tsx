@@ -25,5 +25,8 @@ import flipStyles from '@/components/shared/FlipPill.module.css';
 export function TournamentFlipDoor({ resolution, look }: { resolution: FlipResolution | null; look?: 'band' }) {
   // Nothing until identity resolves; nothing for fans/signed-out (no hat here) — the corner is theirs.
   if (!resolution) return null;
-  return <FlipPill resolution={resolution} variant="inline" compact className={`${styles.enter} ${look === 'band' ? flipStyles.clubLook : flipStyles.publicLook}`} />;
+  // ⚠ The band's door must NOT wear `.enter`: that class hides the door from 901 px up because the platform strip once
+  // carried it there. A browser's tournament page has had no strip at a desk since the band took Sign in (Stage 1), so on
+  // the band nothing else carries the door. The band gets the fade only (`.bandEnter`).
+  return <FlipPill resolution={resolution} variant="inline" compact className={look === 'band' ? `${styles.bandEnter} ${flipStyles.clubLook}` : `${styles.enter} ${flipStyles.publicLook}`} />;
 }

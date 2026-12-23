@@ -157,7 +157,7 @@ export default function AdminTopStrip({ notifCount, onNotifCountChange, suspende
   const doors = (
       <div className={styles.doors}>
         {/* View site, beside the bell (D1). Not on a cancelled account's one page: its public site is suspended. */}
-        {flip && !suspended && <FlipPill resolution={flip} variant="inline" className={own.pill} />}
+        {flip && !suspended && <span className={own.door}><FlipPill resolution={flip} variant="inline" compact className={own.pill} /></span>}
         {currentOrg?.id && !suspended && (
           <NotificationBell
             bell={orgBell(currentOrg.id)!}

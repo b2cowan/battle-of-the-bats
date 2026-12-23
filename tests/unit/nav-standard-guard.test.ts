@@ -300,10 +300,11 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
     assert.match(readCode('lib/flip-twins.ts'), /return ctx\.isDraft \? 'Preview site' : 'Public site';/);
   });
 
-  it('Ask 9: the live site’s way back shows its word at a desk, the bare icon at 900 px and under', () => {
+  it('the club bar\'s staff door is the bare icon at every width, like the tournament band\'s (owner 2026-12-23, reversing Ask 9 = A)', () => {
+    // Ask 9 (2026-11-06) had the word ("Admin") at a desk. The owner asked for the same bare building icon as the tournament
+    // pages "for consistency"; the icon still names its destination on hover and to a screen reader.
     const bar = readCode('components/public/ClubBar.tsx');
-    assert.match(bar, /\{door && <FlipPill resolution=\{door\} variant="inline" className=/, 'not mounted compact: the word shows where there is room');
-    assert.doesNotMatch(bar, /<FlipPill[^>]*\bcompact\b/);
+    assert.match(bar, /\{door && <FlipPill resolution=\{door\} variant="inline" compact className=/, 'mounted compact: the icon alone, at every width');
     const css = readCode('components/shared/FlipPill.module.css');
     // The pill's own narrow rule hides the word and draws the 44 px icon door, the club look included.
     assert.match(css, /@media \(max-width: 900px\) \{\s*\.inline \.labelText \{ display: none; \}\s*\.inline \.pill,\s*\.clubLook \.pill \{/);

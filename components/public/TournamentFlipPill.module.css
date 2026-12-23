@@ -13,8 +13,14 @@
   .enter { display: none; }
 }
 
+/* The tournament band's door: the same fade with NO desk rule. In a browser at a desk nothing else carries the operator's
+   door (the platform strip is gone there), so hiding it above 900 px left an owner with no way back to the admin. */
+.bandEnter {
+  animation: fadeIn 0.18s ease both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .enter { animation: none; }
+  .enter, .bandEnter { animation: none; }
 }
 
 /* CSS-Modules keyframe scoping fix (2026-07-27) — see the note in app/[orgSlug]/Home.module.css.

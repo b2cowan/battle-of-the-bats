@@ -273,6 +273,18 @@ describe('the band (Asks 2, 8, 16 and the app-bar direction)', () => {
   it('the operator door sits in the band on the club bar\'s neutral look', () => {
     assert.match(band, /<TournamentFlipDoor resolution=\{resolution\} look="band" \/>/);
   });
+
+  it('the band\'s door is never hidden at a desk (owner 2026-12-23: an owner had no way back to the admin)', () => {
+    // `.enter` hides the door from 901 px up (the platform strip used to carry it there). The band has no strip at a desk in
+    // a browser, so its door wears `.bandEnter` and the band's look never takes `.enter`.
+    const door = readCode('components/public/TournamentFlipPill.tsx');
+    assert.match(door, /look === 'band' \? `\$\{styles\.bandEnter\} \$\{flipStyles\.clubLook\}`/);
+    const css = readSource('components/public/TournamentFlipPill.module.css').replace(/\/\*[\s\S]*?\*\//g, ' ');
+    const bandRule = css.match(/\.bandEnter\s*\{[^}]*\}/)?.[0] ?? '';
+    assert.ok(bandRule, '.bandEnter exists');
+    assert.doesNotMatch(bandRule, /display\s*:\s*none/);
+    assert.doesNotMatch(css, /@media[^{]*min-width[^{]*\{[^{}]*\.bandEnter/);
+  });
 });
 
 describe('Part 2: the desk, the footer and the admin preview', () => {

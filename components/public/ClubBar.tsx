@@ -103,7 +103,7 @@ export default function ClubBar({ club, preview = false }: { club: ClubFrameClub
         </span>
         {/* On a phone in a browser the account sheet carries this door ("Go to"), so the bar's own icon steps aside — only
             where the menu is (inside the app the band has no menu, so the icon stays). */}
-        {door && <FlipPill resolution={door} variant="inline" className={`${flipStyles.clubLook} ${signedIn ? styles.doorInSheet : ''}`} />}
+        {door && <FlipPill resolution={door} variant="inline" compact className={`${flipStyles.clubLook} ${signedIn ? styles.doorInSheet : ''}`} />}
       </div>
     </header>
   );
