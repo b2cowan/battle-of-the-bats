@@ -46,15 +46,16 @@ const EMPTY: ComposerValues = {
 
 const shortDate = (iso: string) => formatStoredDate(iso, { withYear: false });
 
-/** Phone caption, two items at most: "Jun 13 · Site and email" — when, and one phrase for where it went. In the removed
- *  band the second item is the removal date. A failed send is the row's red chip (`failedChip`), not a third item. */
-function rowCaption(c: Communication, inRemovedBand: boolean): React.ReactNode {
+/** Phone caption, two items at most: "Jun 13 · Site and email" — when, and one phrase for where it went. A post taken off
+ *  the site says so wherever it sits (the foot band, or the main list under the Emailed filter): the second item is the
+ *  removal date. A failed send is the row's red chip (`failedChip`), not a third item. */
+function rowCaption(c: Communication): React.ReactNode {
   const onSite = c.channelSite && !c.deletedAt;
-  const place = inRemovedBand
-    ? W.removedOn(shortDate(c.deletedAt!))
+  const place = c.channelSite && c.deletedAt ? W.removedOn(shortDate(c.deletedAt))
     : onSite && c.channelEmail ? W.siteAndEmail
     : onSite ? W.onSite
-    : W.emailedTo(c.emailRecipientCount);
+    : c.channelEmail ? W.emailedTo(c.emailRecipientCount)
+    : null;
   return joinDots([shortDate(c.createdAt), place]); // dot-join-ok: a quiet caption, two items (owner 2026-11-26)
 }
 
@@ -316,7 +317,7 @@ export default function AdminCommunicationPage() {
               {live.length > 0 && (
                 <ClubRowList inset label="Messages">
                   {live.map(c => (
-                    <ClubRow key={c.id} as="button" onClick={() => openRecord(c)} aria-haspopup="dialog" title={c.title} caption={rowCaption(c, false)} trail={failedChip(c)} chevron />
+                    <ClubRow key={c.id} as="button" onClick={() => openRecord(c)} aria-haspopup="dialog" title={c.title} caption={rowCaption(c)} trail={failedChip(c)} chevron />
                   ))}
                 </ClubRowList>
               )}
@@ -324,14 +325,14 @@ export default function AdminCommunicationPage() {
                 <ClubRowList inset label={W.removedBand}>
                   <ClubRowBand count={removed.length}>{W.removedBand}</ClubRowBand>
                   {removed.map(c => (
-                    <ClubRow key={c.id} as="button" onClick={() => openRecord(c)} aria-haspopup="dialog" title={c.title} caption={rowCaption(c, true)} trail={failedChip(c)} chevron />
+                    <ClubRow key={c.id} as="button" onClick={() => openRecord(c)} aria-haspopup="dialog" title={c.title} caption={rowCaption(c)} trail={failedChip(c)} chevron />
                   ))}
                 </ClubRowList>
               )}
             </ClubRowFrame>
           </div>
 
-          {/* Desk: a table — "Reached" is read down the column to find the send that failed. */}
+          {/* Desk: a table — "By email" is read down the column to find the send that failed. */}
           <div className={`${repKit.deskOnly} ${repKit.tableFrame} ${styles.listGap}`}>
             <table className={repKit.table}>
               <thead>

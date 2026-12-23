@@ -40,7 +40,8 @@ export const COMMS_WORDS = {
   colMessage: 'Message',
   colSite: 'On the site',
   colEmail: 'By email',
-  siteLive: 'Live',
+  // "Online", never "Live": Live is one game in progress (/marketing; after-event-words, the branding screen's "Online").
+  siteLive: 'Online',
   pinned: 'Pinned',
   reached: (delivered: number, total: number) => `${delivered} of ${total} reached`,
 } as const;

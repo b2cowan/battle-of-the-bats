@@ -2476,11 +2476,11 @@ const tournamentsHelp: HelpPageContent = {
         {
           id: 'faq-email-who-it-reached',
           question: 'How do I see who an email reached?',
-          answerText: 'In Communications, the list shows each email\'s count, for example "Emailed to 18 · 1 failed". Open the message: its Email block says how many were delivered and how many failed, See who it reached lists the teams, and Copy failed copies the addresses that failed so you can check them. A message that went to the site and by email opens as one record, with its email inside. Older emails, sent before the list was kept, show the counts and any failed addresses but not the full list.',
+          answerText: 'In Communications, the By email column shows how many an email reached, for example "17 of 18 reached", with a red "1 failed" label when a send failed (on a phone the red label sits at the right of the row). Open the message: its Email block says how many were delivered and how many failed, See who it reached lists the teams, and Copy failed copies the addresses that failed so you can check them. A message that went to the site and by email opens as one record, with its email inside. Older emails, sent before the list was kept, show the counts and any failed addresses but not the full list.',
           keywords: ['who it reached', 'see who it reached', 'email recipients', 'delivered', 'failed email', 'bounced', 'copy failed', 'email record', 'did my email send'],
           answer: (
             <>
-              <p>In <strong>Communications</strong>, the list shows each email&rsquo;s count &mdash; for example &ldquo;Emailed to 18 &middot; 1 failed&rdquo;. Open the message: its <strong>Email</strong> block says how many were delivered and how many failed, <strong>See who it reached</strong> lists the teams, and <strong>Copy failed</strong> copies the addresses that failed so you can check them.</p>
+              <p>In <strong>Communications</strong>, the <strong>By email</strong> column shows how many an email reached &mdash; for example &ldquo;17 of 18 reached&rdquo; &mdash; with a red &ldquo;1 failed&rdquo; label when a send failed (on a phone the red label sits at the right of the row). Open the message: its <strong>Email</strong> block says how many were delivered and how many failed, <strong>See who it reached</strong> lists the teams, and <strong>Copy failed</strong> copies the addresses that failed so you can check them.</p>
               <p>A message that went to the site and by email opens as one record, with its email inside. Older emails, sent before the list was kept, show the counts and any failed addresses but not the full list.</p>
             </>
           ),
