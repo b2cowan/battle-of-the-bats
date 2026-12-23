@@ -31,18 +31,18 @@ export const COMMS_WORDS = {
   empty: 'Nothing sent yet. A message can go to the public site, to your teams by email, or both.',
   newMessage: 'New message',
   onSite: 'On the site',
-  onSitePinned: 'On the site, pinned',
+  siteAndEmail: 'Site and email',
   emailedTo: (n: number | null) => (n != null ? `Emailed to ${n}` : 'Emailed'),
   failed: (n: number) => `${n} failed`,
-  removedOn: (date: string) => `removed ${date}`,
-  // The desk table.
+  removedOn: (date: string) => `Removed ${date}`,
+  // The desk table: one column per fact (owner 2026-12-23, "no dotted lines in a cell").
   colDate: 'Date',
   colMessage: 'Message',
-  colWhere: 'Where it went',
-  colReached: 'Reached',
-  whereSite: (pinned: boolean) => (pinned ? 'Site (pinned)' : 'Site'),
-  whereEmail: 'Email',
-  reached: (delivered: number, total: number) => `${delivered} of ${total}`,
+  colSite: 'On the site',
+  colEmail: 'By email',
+  siteLive: 'Live',
+  pinned: 'Pinned',
+  reached: (delivered: number, total: number) => `${delivered} of ${total} reached`,
 } as const;
 
 /** The composer (C2). */

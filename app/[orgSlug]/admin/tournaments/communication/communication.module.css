@@ -42,6 +42,9 @@
 
 .listGap { margin-top: 0.75rem; }
 
+/* A cell's figure with one chip after it ("Live" + Pinned, "17 of 18 reached" + 1 failed): the chip keeps its own gap. */
+.withChip { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.45rem; }
+
 /* ── A message's record (an email's delivery; a post's email part) — its blocks are ScreenParts' ── */
 .messageText { white-space: pre-wrap; font-size: var(--type-body); line-height: 1.55; color: var(--text-primary); }
 .recipients {

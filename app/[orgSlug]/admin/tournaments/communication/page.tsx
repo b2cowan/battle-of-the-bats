@@ -3,12 +3,14 @@
  * COMMUNICATIONS (Tournament admin redesign Stage 2, C1 · C2 — ruled 2026-09-30, hub v16).
  *
  *   C1  ONE LIST: one row per message — a message sent to the site AND by email is one row, because it
- *       is one record (`channel_site` + `channel_email` on the same announcement). The row says when,
- *       where it went and how many it reached ("Jun 13 · On the site, pinned · Emailed to 18"); a failed
- *       send is the one coloured word. One filter (All · On the site · Emailed). A post removed from the
+ *       is one record (`channel_site` + `channel_email` on the same announcement). One fact per column,
+ *       never a dotted cell (owner 2026-12-23): at a desk a table (Date, Message, On the site, By email) —
+ *       "Live" with a Pinned chip or "Removed {date}", and "17 of 18 reached" with one red chip when a send
+ *       failed. On a phone the caption is the date plus one phrase, and the red chip is the row's trail.
+ *       One filter (All, On the site, Emailed). A post removed from the
  *       site is a band at the foot — the record is kept, so "removed", never "deleted". Every row opens
- *       the message's record in the kit's form window. At a desk, a table (Date · Message · Where it
- *       went · Reached). The empty state is one sentence; the header's + is its one action.
+ *       the message's record in the kit's form window. The empty state is one sentence; the header's + is
+ *       its one action. Drawing: docs/projects/active/COMMUNICATIONS_LIST_NO_DOT_JOINS_DRAWING.html.
  *   C2  THE COMPOSER says the true thing (MessageComposer): who an email reaches is the send's own rule.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -25,7 +27,7 @@ import { Division, Communication } from '@/lib/types';
 import { COMMS_WORDS as W, RECIPIENTS_NOT_KEPT } from '@/lib/communication-words';
 import UnsavedChangesGuard from '@/components/shared/UnsavedChangesGuard';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
-import { Callout, ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, repKit } from '@/components/admin/kit/club/RepKit';
+import { Callout, ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, RepChip, repKit } from '@/components/admin/kit/club/RepKit';
 import { TournamentAdminHeader } from '@/components/admin/tournament';
 import { joinDots, RecordSection, screenParts } from '@/components/admin/tournament/ScreenParts';
 import MessageComposer, { targetingOf, type ComposerValues } from './MessageComposer';
@@ -44,14 +46,22 @@ const EMPTY: ComposerValues = {
 
 const shortDate = (iso: string) => formatStoredDate(iso, { withYear: false });
 
-/** "Jun 13 · On the site, pinned · Emailed to 18 · 1 failed" — when, where it went, how many it reached. */
-function rowCaption(c: Communication): React.ReactNode {
-  return joinDots([
-    shortDate(c.createdAt),
-    c.channelSite && (c.deletedAt ? W.removedOn(shortDate(c.deletedAt)) : c.pinned ? W.onSitePinned : W.onSite),
-    c.channelEmail && W.emailedTo(c.emailRecipientCount),
-    (c.emailFailedCount ?? 0) > 0 && <span className={styles.bad}>{W.failed(c.emailFailedCount!)}</span>,
-  ]);
+/** Phone caption, two items at most: "Jun 13 · Site and email" — when, and one phrase for where it went. In the removed
+ *  band the second item is the removal date. A failed send is the row's red chip (`failedChip`), not a third item. */
+function rowCaption(c: Communication, inRemovedBand: boolean): React.ReactNode {
+  const onSite = c.channelSite && !c.deletedAt;
+  const place = inRemovedBand
+    ? W.removedOn(shortDate(c.deletedAt!))
+    : onSite && c.channelEmail ? W.siteAndEmail
+    : onSite ? W.onSite
+    : W.emailedTo(c.emailRecipientCount);
+  return joinDots([shortDate(c.createdAt), place]); // dot-join-ok: a quiet caption, two items (owner 2026-11-26)
+}
+
+/** The one coloured thing on a row: a send that failed for someone. */
+function failedChip(c: Communication): React.ReactNode {
+  const n = c.emailFailedCount ?? 0;
+  return n > 0 && c.channelEmail ? <RepChip tone="bad">{W.failed(n)}</RepChip> : undefined;
 }
 
 export default function AdminCommunicationPage() {
@@ -243,25 +253,26 @@ export default function AdminCommunicationPage() {
   // The header stays while the list loads (the portal's Money screen): only the body waits.
   if (loading) return <div className={styles.page}>{header}<LoadingState label="Loading communications…" /></div>;
 
-  const deskRow = (c: Communication, isRemoved: boolean) => {
+  const deskRow = (c: Communication) => {
     const failed = c.emailFailedCount ?? 0;
     const total = c.emailRecipientCount ?? ((c.emailSuccessCount ?? 0) + failed || null);
-    const where = [
-      c.channelSite ? (isRemoved ? `${W.whereSite(false)} · ${W.removedOn(shortDate(c.deletedAt!))}` : W.whereSite(c.pinned)) : null,
-      c.channelEmail ? W.whereEmail : null,
-    ].filter(Boolean).join(' · ');
+    // One fact per column. A removed post says so (and when) under any filter, not only in the foot band.
+    const siteCell = !c.channelSite
+      ? <span className={repKit.dim}>—</span>
+      : c.deletedAt
+        ? <span className={repKit.dim}>{W.removedOn(shortDate(c.deletedAt))}</span>
+        : <span className={styles.withChip}>{W.siteLive}{c.pinned && <RepChip>{W.pinned}</RepChip>}</span>;
+    const emailCell = c.channelEmail && total != null
+      ? <span className={styles.withChip}>{W.reached(c.emailSuccessCount ?? 0, total)}{failed > 0 && <RepChip tone="bad">{W.failed(failed)}</RepChip>}</span>
+      : <span className={repKit.dim}>—</span>;
     return (
       <tr key={c.id} className={repKit.rowOpens} onClick={() => openRecord(c)}>
         <td className={repKit.dim}>{formatStoredDate(c.createdAt)}</td>
         <td>
           <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog" onClick={e => { e.stopPropagation(); openRecord(c); }}>{c.title}</button>
         </td>
-        <td>{where}</td>
-        <td>
-          {c.channelEmail && total != null
-            ? <>{W.reached(c.emailSuccessCount ?? 0, total)}{failed > 0 && <> · <span className={styles.bad}>{W.failed(failed)}</span></>}</>
-            : <span className={repKit.dim}>—</span>}
-        </td>
+        <td>{siteCell}</td>
+        <td>{emailCell}</td>
         <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
       </tr>
     );
@@ -305,7 +316,7 @@ export default function AdminCommunicationPage() {
               {live.length > 0 && (
                 <ClubRowList inset label="Messages">
                   {live.map(c => (
-                    <ClubRow key={c.id} as="button" onClick={() => openRecord(c)} aria-haspopup="dialog" title={c.title} caption={rowCaption(c)} chevron />
+                    <ClubRow key={c.id} as="button" onClick={() => openRecord(c)} aria-haspopup="dialog" title={c.title} caption={rowCaption(c, false)} trail={failedChip(c)} chevron />
                   ))}
                 </ClubRowList>
               )}
@@ -313,7 +324,7 @@ export default function AdminCommunicationPage() {
                 <ClubRowList inset label={W.removedBand}>
                   <ClubRowBand count={removed.length}>{W.removedBand}</ClubRowBand>
                   {removed.map(c => (
-                    <ClubRow key={c.id} as="button" onClick={() => openRecord(c)} aria-haspopup="dialog" title={c.title} caption={rowCaption(c)} chevron />
+                    <ClubRow key={c.id} as="button" onClick={() => openRecord(c)} aria-haspopup="dialog" title={c.title} caption={rowCaption(c, true)} trail={failedChip(c)} chevron />
                   ))}
                 </ClubRowList>
               )}
@@ -327,17 +338,17 @@ export default function AdminCommunicationPage() {
                 <tr>
                   <th scope="col">{W.colDate}</th>
                   <th scope="col">{W.colMessage}</th>
-                  <th scope="col">{W.colWhere}</th>
-                  <th scope="col">{W.colReached}</th>
+                  <th scope="col">{W.colSite}</th>
+                  <th scope="col">{W.colEmail}</th>
                   <th scope="col" className={repKit.go}><span className="sr-only">Open</span></th>
                 </tr>
               </thead>
               <tbody>
-                {live.map(c => deskRow(c, false))}
+                {live.map(c => deskRow(c))}
                 {removed.length > 0 && (
                   <tr className={repKit.band}><td colSpan={5}>{W.removedBand} <span className={repKit.rowBandCount}>{removed.length}</span></td></tr>
                 )}
-                {removed.map(c => deskRow(c, true))}
+                {removed.map(c => deskRow(c))}
               </tbody>
             </table>
           </div>
@@ -420,15 +431,14 @@ function EmailRecord({ item, open, onToggle }: { item: Communication; open: bool
   const failedSet = new Set(failedAddresses.map(a => a.toLowerCase()));
   const kept = item.emailRecipients;
   const rows = (kept ?? failedAddresses.map(email => ({ email, teams: [] as Array<{ id: string; name: string }> })))
-    .map(r => ({ email: r.email, names: r.teams.map(t => t.name).filter(Boolean).join(' · '), failed: failedSet.has(r.email.toLowerCase()) }))
+    .map(r => ({ email: r.email, names: r.teams.map(t => t.name).filter(Boolean).join(', '), failed: failedSet.has(r.email.toLowerCase()) }))
     .sort((a, b) => (a.failed !== b.failed ? (a.failed ? -1 : 1) : a.names.localeCompare(b.names)));
   const delivered = item.emailSuccessCount ?? 0;
   const failed = failedSet.size;
   return (
     <RecordSection title="Email">
-      <p className={screenParts.recordText}>
-        {delivered} delivered{failed > 0 && <> · <span className={styles.bad}>{failed} failed</span></>}
-      </p>
+      <p className={screenParts.recordText}>{delivered} delivered</p>
+      {failed > 0 && <p className={`${screenParts.recordText} ${styles.bad}`}>{failed} failed</p>}
       {!kept && <p className={screenParts.recordText}>{RECIPIENTS_NOT_KEPT}</p>}
       <div className={screenParts.recordActions}>
         {rows.length > 0 && (

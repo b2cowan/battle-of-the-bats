@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Communications list: no dotted lines (drawing)</title>
+<meta name="claude:search" content="A design drawing for a sports admin screen called Communications. It compares today's message table, where cells join facts with dots, against a proposed table with one column per fact, a phone list, and the opened record. Tabs switch between the desk table, the phone, the opened record and the owner's questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --c-bg:#E6E9EF; --c-ink:#1B2230; --c-soft:#4B5568; --c-line:#C7CDD8; --c-card:#F6F7FA; --c-acc:#2F4B9A; --c-hl:#FFE14A; }
+  @media (prefers-color-scheme: dark) {
+    :root { --c-bg:#141922; --c-ink:#E8ECF4; --c-soft:#A5AEC0; --c-line:#2C3444; --c-card:#1C2330; --c-acc:#8CA8FF; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--c-bg); color:var(--c-ink); font:15px/1.5 Inter, system-ui, sans-serif; }
+  .tabs { position:sticky; top:0; z-index:5; display:flex; gap:.25rem; padding:.6rem 1rem 0; background:var(--c-bg); border-bottom:1px solid var(--c-line); overflow-x:auto; }
+  .tabs button { font:inherit; font-weight:600; color:var(--c-soft); background:none; border:0; border-bottom:3px solid transparent; padding:.5rem .8rem; cursor:pointer; white-space:nowrap; }
+  .tabs button[aria-selected="true"] { color:var(--c-ink); border-bottom-color:var(--c-acc); }
+  .viewrow { display:flex; align-items:center; gap:.7rem; padding:.7rem 1rem 0; }
+  .viewrow[hidden] { display:none; }
+  .viewrow span { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--c-soft); }
+  .track { display:inline-flex; background:#fff; border:1px solid #cfd3dc; border-radius:999px; padding:3px; }
+  .track button { font:inherit; font-size:13px; font-weight:600; border:0; background:none; color:#4A4235; padding:.3rem .85rem; border-radius:999px; cursor:pointer; }
+  .track button[aria-pressed="true"] { background:rgba(87,101,30,.14); color:#57651E; }
+  main { padding:1rem; max-width:1240px; }
+  section[hidden] { display:none; }
+  h1 { font-size:20px; margin:.2rem 0 .3rem; }
+  h2 { font-size:16px; margin:1.4rem 0 .3rem; }
+  p.lead { margin:.2rem 0 .8rem; color:var(--c-soft); max-width:78ch; }
+  .tag { display:inline-block; font:700 10px/1 'IBM Plex Mono', monospace; letter-spacing:.06em; padding:.28rem .45rem; border-radius:4px; margin-right:.4rem; vertical-align:middle; }
+  .tag.new { background:#D8F0C2; color:#24410F; } .tag.rest { background:#FCE9B8; color:#5A3B00; } .tag.same { background:#E1E4EB; color:#3A4252; } .tag.today { background:#F6D6CF; color:#6B1E10; }
+  .cap { font-size:13px; color:var(--c-soft); margin:.4rem 0 .5rem; max-width:90ch; }
+  .scroll { overflow-x:auto; padding-bottom:.4rem; }
+  .specimen-label { font-weight:700; margin:1.1rem 0 .35rem; }
+  .meas { font:600 12px 'IBM Plex Mono', monospace; color:var(--c-soft); margin:.2rem 0 .5rem; }
+  .pair { display:flex; gap:1.6rem; flex-wrap:wrap; align-items:flex-start; }
+
+  /* ── Specimen: the warm portal skin, drawn from RepKit.module.css (.table, .rowList, .chip, .cellSub) ── */
+  .sp { --paper:#F8F4ED; --card:#fff; --ink:#241E15; --ink2:#4A4235; --dim:#615A54; --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20); --olive:#57651E; --olives:rgba(87,101,30,.10); --live:#B03A22;
+        background:var(--paper); color:var(--ink); font:14px/1.5 Inter, system-ui, sans-serif; padding:1.1rem; border-radius:10px; border:1px solid var(--c-line); }
+  .desk { width:1100px; }
+  .phone { width:390px; }
+  .frame { border:1px solid var(--line); border-radius:8px; background:var(--card); overflow:hidden; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; padding:.42rem 1rem; font:700 12px 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--ink2); background:var(--card); border-bottom:1px solid var(--line2); white-space:nowrap; }
+  td { padding:.42rem 1rem; font-size:14px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  tbody tr:last-child td { border-bottom:0; }
+  td.dim, .dim { color:var(--dim); }
+  td.name { font-weight:650; }
+  td.go, th.go { width:2.75rem; text-align:right; color:var(--dim); }
+  tr.band td { padding:.4rem 1rem; font:700 12px 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--ink2); background:var(--paper); border-bottom:1px solid var(--line); border-top:1px solid var(--line); }
+  tr.band .n { font-family:'IBM Plex Mono',monospace; margin-left:.3rem; }
+  .bad { color:var(--live); }
+  .chip { display:inline-flex; align-items:center; font:700 10px/1.4 'IBM Plex Mono',monospace; letter-spacing:.06em; text-transform:uppercase; padding:.14rem .5rem; border-radius:999px; border:1px solid var(--line2); color:var(--ink2); background:var(--olives); white-space:nowrap; margin-left:.45rem; }
+  .chip.bad { color:var(--live); background:rgba(176,58,34,.08); border-color:rgba(176,58,34,.3); }
+  .dot { background:var(--c-hl); color:#000; border-radius:2px; padding:0 .12rem; font-weight:700; }
+  svg.chev { width:16px; height:16px; vertical-align:middle; }
+
+  .rows { list-style:none; margin:0; padding:0; }
+  .rows li { border-bottom:1px solid var(--line); }
+  .rows li:last-child { border-bottom:0; }
+  .row { display:flex; align-items:center; gap:.85rem; padding:.7rem 1.1rem; }
+  .row .main { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:.1rem; }
+  .row .t { font-weight:600; }
+  .row .c { font-size:12px; color:var(--dim); }
+  .row .trail { flex:none; display:flex; align-items:center; gap:.5rem; color:var(--dim); }
+  .rowband { display:flex; align-items:center; gap:.5rem; padding:.4rem 1.1rem; font:700 12px 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--ink2); background:var(--paper); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .rowband .n { font-family:'IBM Plex Mono',monospace; }
+  .chip.nm { margin-left:0; }
+
+  .dim-same .same { opacity:.22; }
+  .mk { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:#2F4B9A; color:#fff; font:700 11px 'IBM Plex Mono',monospace; cursor:pointer; border:0; margin-left:.4rem; vertical-align:middle; }
+  .mk:hover { background:#1C3275; }
+
+  /* record dialog */
+  .dlg { width:520px; }
+  .dlgbox { background:var(--card); border:1px solid var(--line2); border-radius:12px; padding:1rem 1.2rem 1.2rem; }
+  .dlgbox h3 { margin:0; font-size:16px; }
+  .dlgbox .ident { font-size:12px; color:var(--dim); margin:.1rem 0 .8rem; }
+  .sec { font:700 11px 'IBM Plex Mono',monospace; letter-spacing:.09em; text-transform:uppercase; color:var(--ink2); margin:.9rem 0 .35rem; }
+  .plain { font-weight:600; color:var(--olive); text-decoration:underline; text-underline-offset:3px; margin-top:.4rem; display:inline-block; }
+  ul.rcp { list-style:none; margin:.5rem 0 0; padding:0; font-size:13px; }
+  ul.rcp li { display:grid; grid-template-columns:18px 1fr auto; gap:.5rem; padding:.3rem 0; border-top:1px solid var(--line); }
+  ul.rcp li.f { color:var(--live); }
+  ul.rcp .em { color:var(--dim); }
+
+  .ask { border:1px solid var(--c-line); background:var(--c-card); border-radius:10px; padding:.9rem 1.1rem; margin:.8rem 0; max-width:92ch; }
+  .ask.flash { outline:3px solid var(--c-acc); }
+  .ask h3 { margin:0 0 .3rem; font-size:15px; }
+  .ask ul { margin:.3rem 0 .3rem 1.1rem; padding:0; }
+  .rec { font-weight:700; color:#24680F; }
+  @media (prefers-color-scheme: dark) { .rec { color:#8FD97A; } }
+</style>
+</head>
+<body>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t-desk" data-tab="desk" aria-selected="true">1 · Desk table</button>
+  <button role="tab" id="t-phone" data-tab="phone" aria-selected="false">2 · Phone</button>
+  <button role="tab" id="t-record" data-tab="record" aria-selected="false">3 · Opened record</button>
+  <button role="tab" id="t-asks" data-tab="asks" aria-selected="false">4 · Asks</button>
+</nav>
+<div class="viewrow" id="viewrow">
+  <span>View</span>
+  <div class="track" role="group" aria-label="View">
+    <button type="button" id="v-all" aria-pressed="true">Everything</button>
+    <button type="button" id="v-diff" aria-pressed="false">Show only what differs</button>
+  </div>
+</div>
+
+<main>
+
+<!-- ───────────── 1 · DESK ───────────── -->
+<section id="s-desk">
+  <h1>Communications, desk table: one fact, one column</h1>
+  <p class="lead">Today the “Where it went” cell joins up to three facts with dots (the place, a removal date, the second place), and “Reached” joins a count and a failure. The fix gives each fact its own column. The columns are named like the filter pills above the table (On the site, Emailed), so the table and its filter say the same thing. Dots highlighted in yellow are the dotted joins.</p>
+
+  <div class="specimen-label"><span class="tag today">TODAY</span>Four columns, two of them dotted lines</div>
+  <div class="meas">Drawn at 1100 px wide, the admin content width on a laptop. Scroll sideways on a narrow screen.</div>
+  <div class="scroll"><div class="sp desk dim-host">
+    <div class="frame"><table>
+      <thead><tr><th>Date</th><th>Message</th><th>Where it went</th><th>Reached</th><th class="go"></th></tr></thead>
+      <tbody>
+        <tr><td class="dim same">Dec 22, 2026</td><td class="name same">Semi-final times changed</td><td>Site (pinned) <span class="dot">·</span> Email</td><td>17 of 18 <span class="dot">·</span> <span class="bad">1 failed</span></td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+        <tr><td class="dim same">Dec 23, 2026</td><td class="name same">Walk C post</td><td>Site</td><td class="dim">—</td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+        <tr><td class="dim same">Dec 21, 2026</td><td class="name same">Field 3 closed today</td><td>Email</td><td>12 of 12</td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+        <tr class="band"><td colspan="5">Removed from the site <span class="n">3</span></td></tr>
+        <tr><td class="dim same">Dec 23, 2026</td><td class="name same">x</td><td>Site <span class="dot">·</span> removed Dec 23</td><td class="dim">—</td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+        <tr><td class="dim same">Dec 23, 2026</td><td class="name same">Session C probe 2</td><td>Site <span class="dot">·</span> removed Dec 23</td><td class="dim">—</td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+        <tr><td class="dim same">Dec 18, 2026</td><td class="name same">Parking update</td><td>Site <span class="dot">·</span> removed Dec 20 <span class="dot">·</span> Email</td><td>18 of 18</td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+      </tbody></table></div>
+  </div></div>
+  <p class="cap">Second thing found while drawing: under the <b>Emailed</b> filter, “Parking update” (taken off the site) sits in the main list with <b>no sign it was removed</b>. The removed band is skipped under that filter, and the cell then says plain “Site · Email”. The proposal fixes that too.</p>
+
+  <div class="specimen-label"><span class="tag rest">RESTYLED</span>Proposed: five columns, nothing joined <button class="mk" data-ask="a1" title="Ask 1">1</button><button class="mk" data-ask="a2" title="Ask 2">2</button></div>
+  <div class="scroll"><div class="sp desk dim-host">
+    <div class="frame"><table>
+      <thead><tr><th class="same">Date</th><th class="same">Message</th><th>On the site</th><th>By email</th><th class="go same"></th></tr></thead>
+      <tbody>
+        <tr><td class="dim same">Dec 22, 2026</td><td class="name same">Semi-final times changed</td><td>Live<span class="chip">Pinned</span></td><td>17 of 18 reached<span class="chip bad">1 failed</span></td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+        <tr><td class="dim same">Dec 23, 2026</td><td class="name same">Walk C post</td><td>Live</td><td class="dim">—</td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+        <tr><td class="dim same">Dec 21, 2026</td><td class="name same">Field 3 closed today</td><td class="dim">—</td><td>12 of 12 reached</td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+        <tr class="band same"><td colspan="5">Removed from the site <span class="n">3</span></td></tr>
+        <tr><td class="dim same">Dec 23, 2026</td><td class="name same">x</td><td class="dim">Removed Dec 23</td><td class="dim">—</td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+        <tr><td class="dim same">Dec 23, 2026</td><td class="name same">Session C probe 2</td><td class="dim">Removed Dec 23</td><td class="dim">—</td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+        <tr><td class="dim same">Dec 18, 2026</td><td class="name same">Parking update</td><td class="dim">Removed Dec 20</td><td>18 of 18 reached</td><td class="go same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></td></tr>
+      </tbody></table></div>
+  </div></div>
+  <p class="cap">
+    <span class="tag new">NEW</span>“On the site” holds one word: <b>Live</b>, a <b>Pinned</b> chip beside it, or <b>Removed + the date</b> (quiet grey, on every removed row, under any filter). <span class="tag new">NEW</span>“By email” holds the count and, only when something failed, the one red chip. <span class="tag same">UNCHANGED</span>Date, Message, the chevron, the removed band, row hover and the table’s density. Every row is still one line tall, so the table doesn’t get longer. The chip is the table’s own chip (RepKit <code>.chip</code> / <code>.chipBad</code>); a failed send is still the one coloured thing on the screen.
+  </p>
+</section>
+
+<!-- ───────────── 2 · PHONE ───────────── -->
+<section id="s-phone" hidden>
+  <h1>Communications, phone: a caption holds two things at most</h1>
+  <p class="lead">Today’s phone caption can carry four joined items and wraps to two lines. The rule allows a dot only in a quiet caption with two items at most. So the caption keeps <b>the date and one place-phrase</b>. A failed send keeps the right-hand slot as the one red chip. The reach count (“17 of 18”) and the pinned state live in the opened record.</p>
+  <div class="pair">
+    <div>
+      <div class="specimen-label"><span class="tag today">TODAY</span>Phone</div>
+      <div class="meas">Drawn at 390 px.</div>
+      <div class="sp phone dim-host"><div class="frame">
+        <ul class="rows">
+          <li><div class="row"><div class="main"><span class="t same">Semi-final times changed</span><span class="c">Dec 22 <span class="dot">·</span> On the site, pinned <span class="dot">·</span> Emailed to 18 <span class="dot">·</span> <span class="bad">1 failed</span></span></div><span class="trail same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></div></li>
+          <li><div class="row"><div class="main"><span class="t same">Walk C post</span><span class="c">Dec 23 <span class="dot">·</span> On the site</span></div><span class="trail same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></div></li>
+          <li><div class="row"><div class="main"><span class="t same">Field 3 closed today</span><span class="c">Dec 21 <span class="dot">·</span> Emailed to 12</span></div><span class="trail same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></div></li>
+        </ul>
+        <div class="rowband same">Removed from the site <span class="n">2</span></div>
+        <ul class="rows">
+          <li><div class="row"><div class="main"><span class="t same">x</span><span class="c">Dec 23 <span class="dot">·</span> removed Dec 23</span></div><span class="trail same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></div></li>
+          <li><div class="row"><div class="main"><span class="t same">Parking update</span><span class="c">Dec 18 <span class="dot">·</span> removed Dec 20 <span class="dot">·</span> Emailed to 18</span></div><span class="trail same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></div></li>
+        </ul>
+      </div></div>
+    </div>
+    <div>
+      <div class="specimen-label"><span class="tag rest">RESTYLED</span>Proposed <button class="mk" data-ask="a3" title="Ask 3">3</button></div>
+      <div class="meas">Drawn at 390 px.</div>
+      <div class="sp phone dim-host"><div class="frame">
+        <ul class="rows">
+          <li><div class="row"><div class="main"><span class="t same">Semi-final times changed</span><span class="c">Dec 22 · Site and email</span></div><span class="trail"><span class="chip bad nm">1 failed</span><span class="same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></span></div></li>
+          <li><div class="row"><div class="main"><span class="t same">Walk C post</span><span class="c">Dec 23 · On the site</span></div><span class="trail same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></div></li>
+          <li><div class="row"><div class="main"><span class="t same">Field 3 closed today</span><span class="c">Dec 21 · Emailed to 12</span></div><span class="trail same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></div></li>
+        </ul>
+        <div class="rowband same">Removed from the site <span class="n">2</span></div>
+        <ul class="rows">
+          <li><div class="row"><div class="main"><span class="t same">x</span><span class="c">Dec 23 · Removed Dec 23</span></div><span class="trail same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></div></li>
+          <li><div class="row"><div class="main"><span class="t same">Parking update</span><span class="c">Dec 18 · Removed Dec 20</span></div><span class="trail same"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></div></li>
+        </ul>
+      </div></div>
+    </div>
+  </div>
+  <p class="cap"><span class="tag rest">RESTYLED</span>The caption: date, then one phrase from a fixed set — “On the site”, “Emailed to 18” (email only), “Site and email”, or, in the removed band, “Removed {date}”. <span class="tag new">NEW</span>The red “1 failed” chip sits in the row’s right-hand slot, before the chevron. <span class="tag same">UNCHANGED</span>Titles, the removed band, chevrons and tap size.</p>
+</section>
+
+<!-- ───────────── 3 · RECORD ───────────── -->
+<section id="s-record" hidden>
+  <h1>The opened email record: the same fix, two lines</h1>
+  <p class="lead">Opening an emailed message shows “17 delivered · 1 failed” and, in the list of who it reached, team names joined with dots. The header line (“Sent Dec 22, 2026 · coach@…”) is two items in a quiet caption, which the rule allows, so it stays.</p>
+  <div class="pair">
+    <div>
+      <div class="specimen-label"><span class="tag today">TODAY</span>Email section</div>
+      <div class="sp dlg"><div class="dlgbox">
+        <h3>Semi-final times changed</h3><div class="ident">Sent Dec 22, 2026 · director@club.example</div>
+        <div class="sec">Email</div>
+        <div>17 delivered <span class="dot">·</span> <span class="bad">1 failed</span></div>
+        <span class="plain">See who it reached</span> &nbsp; <span class="plain">Copy failed</span>
+        <ul class="rcp">
+          <li class="f"><span>!</span><span>U13 Tier 1 <span class="dot">·</span> U13 Tier 2</span><span class="em">coach.a@example.com</span></li>
+          <li><span>✓</span><span>U11 Girls <span class="dot">·</span> U11 Boys</span><span class="em">coach.b@example.com</span></li>
+        </ul>
+      </div></div>
+    </div>
+    <div>
+      <div class="specimen-label"><span class="tag rest">RESTYLED</span>Proposed <button class="mk" data-ask="a4" title="Ask 4">4</button></div>
+      <div class="sp dlg"><div class="dlgbox">
+        <h3>Semi-final times changed</h3><div class="ident">Sent Dec 22, 2026 · director@club.example</div>
+        <div class="sec">Email</div>
+        <div>17 delivered</div>
+        <div class="bad">1 failed</div>
+        <span class="plain">See who it reached</span> &nbsp; <span class="plain">Copy failed</span>
+        <ul class="rcp">
+          <li class="f"><span>!</span><span>U13 Tier 1, U13 Tier 2</span><span class="em">coach.a@example.com</span></li>
+          <li><span>✓</span><span>U11 Girls, U11 Boys</span><span class="em">coach.b@example.com</span></li>
+        </ul>
+      </div></div>
+    </div>
+  </div>
+  <p class="cap"><span class="tag rest">RESTYLED</span>Delivered and failed are two lines (failed stays the one red line). Team names under one address are a plain comma list — like things, read as names. <span class="tag same">UNCHANGED</span>The header line, the buttons, the list’s look. A post’s record is the same window as the composer, so <b>it doesn’t show the removal date today</b>; Ask 2 keeps the date visible in the list instead.</p>
+</section>
+
+<!-- ───────────── 4 · ASKS ───────────── -->
+<section id="s-asks" hidden>
+  <h1>Your calls</h1>
+  <p class="lead">Each has a recommendation. Nothing is built yet.</p>
+
+  <div class="ask" id="a1"><h3>Ask 1 · One column or two for “where it went”?</h3>
+    <ul>
+      <li><b>A · Two columns, “On the site” and “By email” (<span class="rec">recommended</span>).</b> Each channel is a fact with its own column, named like the filter pills. The “Reached” column becomes “By email”, so a failed send is still read straight down one column.</li>
+      <li><b>B · Keep one “Where it went” column with the two places stacked on two lines.</b> Rows with both places grow taller and the table gets longer.</li>
+    </ul></div>
+
+  <div class="ask" id="a2"><h3>Ask 2 · The removal date</h3>
+    <ul>
+      <li><b>A · Show it in the “On the site” cell as “Removed Dec 23”, on every removed row, under any filter (<span class="rec">recommended</span>).</b> No dot, no repeated word beside “Site”. This also fixes the Emailed-filter row that shows no sign it was removed.</li>
+      <li><b>B · Drop it from the list.</b> The band already says “Removed”, but the date then appears nowhere, because the opened record doesn’t show it today.</li>
+    </ul></div>
+
+  <div class="ask" id="a3"><h3>Ask 3 · Phone captions</h3>
+    <ul>
+      <li><b>A · The date plus one phrase, the red “1 failed” chip on the right (<span class="rec">recommended</span>).</b> The reach count and the pinned state are in the opened record.</li>
+      <li><b>B · Keep the reach count on the phone too</b>, as a second caption line on rows that were emailed. Taller rows, and it isn’t one of the two allowed items.</li>
+    </ul></div>
+
+  <div class="ask" id="a4"><h3>Ask 4 · Fix the opened record in the same pass?</h3>
+    <ul>
+      <li><b>A · Yes (<span class="rec">recommended</span>).</b> Same screen, same defect: “delivered · failed” becomes two lines and team names become a comma list.</li>
+      <li><b>B · List only.</b> The record keeps its dotted lines, which the build’s check records as predating the rule.</li>
+    </ul></div>
+
+  <div class="ask"><h3>Not asks, but you should know</h3>
+    <ul>
+      <li><b>New words.</b> “On the site”, “By email”, “Live”, “Removed {date}” replace “Where it went”, “Reached” and “Site (pinned)”. The words on this screen were confirmed by /marketing on 2026-09-30, so they get that check again before the build.</li>
+      <li><b>Help.</b> The Tournaments help article describes these two column names, so it is updated in the same piece of work.</li>
+      <li><b>What a build would touch.</b> The Communications page and its word list only. The same table pattern (one column per fact) is already in the kit, so nothing new is made. The screen gets a layout check before it is committed.</li>
+    </ul></div>
+</section>
+
+</main>
+<script>
+(function () {
+  var tabs = ['desk', 'phone', 'record', 'asks'];
+  function show(name) {
+    if (tabs.indexOf(name) < 0) name = 'desk';
+    tabs.forEach(function (t) {
+      document.getElementById('s-' + t).hidden = (t !== name);
+      document.getElementById('t-' + t).setAttribute('aria-selected', String(t === name));
+    });
+    document.getElementById('viewrow').hidden = (name === 'asks' || name === 'record');
+    try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = name; }
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.tab); }); });
+  document.querySelectorAll('[data-ask]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      show('asks');
+      var el = document.getElementById(b.dataset.ask);
+      el.classList.add('flash'); el.scrollIntoView({ block: 'center' });
+      setTimeout(function () { el.classList.remove('flash'); }, 1800);
+    });
+  });
+  function setView(diff) {
+    document.getElementById('v-all').setAttribute('aria-pressed', String(!diff));
+    document.getElementById('v-diff').setAttribute('aria-pressed', String(diff));
+    document.querySelectorAll('.dim-host').forEach(function (h) { h.classList.toggle('dim-same', diff); });
+  }
+  document.getElementById('v-all').addEventListener('click', function () { setView(false); });
+  document.getElementById('v-diff').addEventListener('click', function () { setView(true); });
+  var h = (location.hash || '').replace('#', '');
+  show(h || 'desk');
+})();
+</script>
+</body>
+</html>
