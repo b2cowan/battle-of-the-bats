@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 4 drawing</title>
+<meta name="claude:search" content="A tabbed drawing of a sports club admin product: what a volunteer sees when they reach a page they cannot open, drawn at true size for a laptop and a phone. Tabs show an ask-for-access button on the page wall, the owner’s notice and Overview card, walls closed on purpose, who refunds, one list of who owes the club, and a tell-families checklist when registration opens. Each tab carries questions for the product owner with a recommendation and a copy-summary button.">
+<style>
+/* The page around the drawings: the house drawing chrome. The drawings inside .k are the shipped club kit at 1:1. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#EDEFF1,#14171B);--panel:light-dark(#fff,#1C2026);--ink:light-dark(#1C2127,#E8ECF0);--soft:light-dark(#4C5560,#A9B2BC);
+ --line:light-dark(rgba(28,33,39,.12),rgba(232,236,240,.12));--acc:light-dark(#2F5D8A,#8DB6DE);--acc-bg:light-dark(rgba(47,93,138,.10),rgba(141,182,222,.14));
+ --new:light-dark(#2E6B2F,#8FD18F);--new-bg:light-dark(rgba(46,107,47,.12),rgba(143,209,143,.14));
+ --re:light-dark(#8A5A0B,#E3B465);--re-bg:light-dark(rgba(138,90,11,.12),rgba(227,180,101,.14));
+ --same:light-dark(#4C5560,#A9B2BC);--same-bg:light-dark(rgba(76,85,96,.10),rgba(169,178,188,.12));
+ --red:light-dark(#A3261B,#F19A8F);--red-bg:light-dark(rgba(163,38,27,.10),rgba(241,154,143,.14))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1440px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.08;margin:0 0 6px}
+h2{font-size:22px;line-height:1.2;margin:28px 0 8px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:78ch}
+.lede{color:var(--soft);max-width:90ch}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:16px 0 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{font:inherit;font-weight:600;font-size:14px;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);padding:12px 12px 9px;min-height:44px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button:focus-visible,.dbtn:focus-visible,.tag:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.panel[hidden]{display:none!important}
+.dbtn{font:inherit;font-weight:600;font-size:14px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.dbtn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.fig{margin:16px 0 6px}
+.figcap{font-size:13px;color:var(--soft);margin:6px 0 0;max-width:110ch}
+.scroll{overflow-x:auto;padding-bottom:8px}
+.row{display:flex;gap:20px;align-items:flex-start;width:max-content}
+.lbl{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 6px}
+ul.tight{margin:4px 0 10px;padding-left:20px}ul.tight li{margin:3px 0}
+table.doc{border-collapse:collapse;width:100%;font-size:14px}
+table.doc th,table.doc td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.doc th{font-size:13px;color:var(--soft);font-weight:600}
+/* tags: clickable, each opens what it stands for */
+.tag{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:999px;padding:2px 9px;cursor:pointer;white-space:nowrap;vertical-align:middle;line-height:1.5}
+.tag.new{color:var(--new);background:var(--new-bg)}.tag.re{color:var(--re);background:var(--re-bg)}.tag.same{color:var(--same);background:var(--same-bg)}.tag.ask{color:var(--acc);background:var(--acc-bg)}.tag.samp{color:var(--red);background:var(--red-bg)}
+.on{position:relative}
+.pin{position:absolute;z-index:3}
+.hl{outline:3px solid #3B82F6;outline-offset:2px;border-radius:6px}
+/* asks */
+.askc{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:14px 16px;margin:14px 0}
+.askc h4{margin:0 0 6px;font-size:16px}
+.askc .rec{font-size:14px;margin:6px 0}
+.askc .rec b{color:var(--acc)}
+.askc .why{font-size:13.5px;color:var(--soft)}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.choices label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:44px;cursor:pointer;font-size:14px;font-weight:600}
+.choices input{width:18px;height:18px;accent-color:var(--acc)}
+.askc textarea{width:100%;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.ph{border-bottom:2px dotted #3B82F6}
+dialog#why{max-width:min(560px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px 20px}
+dialog#why::backdrop{background:rgba(0,0,0,.35)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;display:none;z-index:20}
+
+/* ── THE KIT, AS SHIPPED (measured on staging 2026-12-18 at 1366 × 768) ─────────────────────────────────────────── */
+.k{--paper:#F8F4ED;--card:#fff;--ink:#241E15;--isoft:#4A4235;--dim:#615A54;--tert:#6B6258;--kl:rgba(70,55,30,.12);--kl2:rgba(70,55,30,.22);
+ --olive:#57651E;--olive-soft:rgba(87,101,30,.10);--lime:#D9F99D;--amber:#8A5A0B;--amber-bg:rgba(227,162,26,.16);
+ color-scheme:light;color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif;background:var(--paper);
+ background-image:linear-gradient(rgba(170,120,100,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(170,120,100,.07) 1px,transparent 1px);background-size:40px 40px;
+ border:1px solid var(--kl2);border-radius:4px;overflow:hidden;flex:none;position:relative}
+.k a{color:inherit;text-decoration:none}
+.k svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.k svg.i16{width:16px;height:16px}.k svg.i18{width:18px;height:18px}.k svg.i22{width:22px;height:22px}
+.desk{display:grid;grid-template-columns:240px 1fr;grid-template-rows:48px 1fr}
+.strip{grid-column:1/-1;display:grid;grid-template-columns:240px 1fr auto;align-items:center;background:#fff;border-bottom:1px solid var(--kl);height:48px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 20px;font-weight:700;font-size:15px;border-right:1px solid var(--kl);height:100%}
+.brand .hq{color:var(--olive)}.brand small{font-size:11px;letter-spacing:.12em;color:var(--dim);font-weight:600;border-left:1px solid var(--kl2);padding-left:10px}
+.stitle{padding:0 32px;font-size:17px;font-weight:600;display:flex;align-items:center;gap:12px}
+.stitle .back{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:var(--isoft);padding-right:12px;border-right:1px solid var(--kl2)}
+.sicons{display:flex;gap:18px;align-items:center;padding:0 20px;color:var(--isoft)}
+.viewsite{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border:1px solid var(--kl2);border-radius:999px;padding:4px 12px;background:#f6f4ef}
+/* the rail */
+.desk .rail{height:auto!important}
+.rail{background:#fff;border-right:1px solid var(--kl);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.clubcell{display:flex;align-items:center;gap:8px;padding:0 14px;height:45px;border-bottom:1px solid var(--kl);font-weight:700;font-size:14px;line-height:16px;flex:none}
+.logo{width:26px;height:26px;border-radius:50%;background:#1E5E6E;flex:none;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700}
+.rlist{flex:1;overflow-y:auto;padding:12px 0 16px;min-height:0;scrollbar-width:thin}
+.rlist.fade{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent)}
+.rlab{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tert);padding:12px 20px 5.6px}
+.ritem{display:flex;align-items:center;gap:8px;padding:8px 20px;font-size:14px;line-height:22.4px;color:#3D3830;white-space:nowrap}
+.ritem.on{background:var(--olive-soft);color:var(--olive);font-weight:600}
+.cnt{margin-left:auto;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--amber-bg);color:var(--amber);border:1px solid rgba(227,162,26,.45);display:grid;place-items:center;line-height:1}
+.rfoot{flex:none;border-top:1px solid var(--kl);padding:6px 0 8px;background:#fff}
+.rfoot .ritem{font-size:12px;padding:7px 20px}
+.fsep{height:1px;background:var(--kl);margin:4px 20px}
+.newrow{box-shadow:inset 3px 0 0 #3B82F6}
+/* page body */
+.body{padding:24px 32px 32px;min-width:0;overflow:hidden}
+.ktabs{display:flex;gap:28px;padding:0 32px;background:#fff;border-bottom:1px solid var(--kl);height:45px;align-items:stretch;grid-column:2}
+.ktabs span{display:flex;align-items:center;font-size:15px;font-weight:500;color:var(--isoft);border-bottom:2px solid transparent}
+.ktabs span.on{color:var(--olive);font-weight:600;border-bottom-color:var(--olive)}
+.tool{display:flex;align-items:center;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+.tool .sp{flex:1}
+.kb{font:inherit;font-size:14px;font-weight:600;border-radius:8px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--kl2);background:#fff;color:var(--ink);white-space:nowrap}
+.kb.lime{background:var(--lime);border-color:var(--lime)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--kl2);border-radius:999px;padding:5px 12px;background:#fff;color:var(--isoft);white-space:nowrap}
+.pill.yr{background:rgba(87,101,30,.08);border-color:rgba(87,101,30,.35)}
+.pill b{color:var(--ink)}
+.srch{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--kl2);border-radius:8px;background:#fff;min-height:38px;padding:0 12px;width:240px;color:var(--dim);font-size:14px}
+.kcard{background:#fff;border:1px solid var(--kl);border-radius:10px}
+.ktab{width:100%;border-collapse:collapse;font-size:14px}
+.ktab th{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--isoft);text-align:left;padding:10px 16px;border-bottom:1px solid var(--kl);white-space:nowrap}
+.ktab td{padding:11px 16px;border-bottom:1px solid var(--kl);vertical-align:top}
+.ktab tr:last-child td{border-bottom:0}
+.ktab .n{text-align:right;white-space:nowrap}
+.ktab .c{text-align:center}
+.ktab .go{width:36px;color:var(--dim);text-align:right}
+.nm{font-weight:700}
+.sub{font-size:13px;color:var(--dim)}
+.vlink{color:var(--olive);font-weight:600;text-decoration:underline;text-decoration-color:rgba(87,101,30,.35);text-underline-offset:3px}
+.band{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--isoft);margin:18px 0 8px}
+.band:first-child{margin-top:0}
+.eyebrow{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--isoft);margin:0 0 10px}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 14px;font-size:14px;margin:0}
+.kv dt{color:var(--dim)}.kv dd{margin:0;font-weight:500}
+.door{display:inline-flex;align-items:center;gap:4px;color:var(--olive);font-weight:600;font-size:14px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:rgba(76,85,96,.10);color:var(--isoft)}
+.empty{padding:20px}
+.empty b{display:block;font-size:16px;margin:6px 0 4px}
+.empty p{font-size:15px;color:var(--isoft);max-width:60ch;margin:0}
+/* phone */
+.phone{width:390px;display:flex;flex-direction:column;border-radius:22px}
+.phead{height:56px;background:#fff;border-bottom:1px solid var(--kl);display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:700;font-size:17px;flex:none}
+.phead .sp{flex:1}
+.pbody{flex:1;padding:16px;overflow:hidden}
+.pbar{flex:none;height:72px;background:#fff;border-top:1px solid var(--kl);display:grid;grid-template-columns:repeat(5,1fr);font-size:11px;font-weight:600;color:var(--isoft)}
+.pbar span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pbar span.on{color:var(--olive)}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:8px 16px 12px;flex:1;overflow:hidden}
+.grab{width:40px;height:4px;border-radius:4px;background:#c9c3b8;margin:4px auto 12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.tile{border:1px solid var(--kl2);background:#FBF8F2;border-radius:10px;padding:10px 10px 12px;font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:8px;color:var(--isoft);position:relative}
+.slab{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tert);margin:14px 0 2px}
+.srow{display:flex;align-items:center;gap:12px;min-height:46px;font-size:16px;font-weight:600;color:#3D3830}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.shr{height:1px;background:var(--kl);margin:8px 0}
+.prow{border-bottom:1px solid var(--kl);padding:12px 0}
+.prow:last-child{border-bottom:0}
+.prow .l1{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+</style>
+<style>
+/* Stage 2 additions: setup rows, record windows, the who-reads table */
+.win,.backdrop{--paper:#F8F4ED;--card:#fff;--ink:#241E15;--isoft:#4A4235;--dim:#615A54;--tert:#6B6258;--kl:rgba(70,55,30,.12);--kl2:rgba(70,55,30,.22);--olive:#57651E;--lime:#D9F99D}
+.win svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.win svg.i16{width:16px;height:16px}.win svg.i18{width:18px;height:18px}
+.win .kb{font:inherit;font-size:14px;font-weight:600;border-radius:8px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--kl2);background:#fff;color:var(--ink);white-space:nowrap}.win .kb.lime{background:var(--lime);border-color:var(--lime)}
+.k.desk.tall{height:auto!important}
+.win .door2,.k .door2{color:#57651E;font-weight:600;text-decoration:underline;text-decoration-color:rgba(87,101,30,.35);text-underline-offset:3px}
+.srows{background:#fff;border:1px solid var(--kl);border-radius:10px;overflow:hidden}
+.srow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px) 24px;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--kl);min-height:64px}
+.srow2:last-child{border-bottom:0}
+.srow2 .t{font-weight:600;font-size:15px;color:var(--ink);line-height:1.35}
+.srow2 .c{font-size:13px;color:var(--dim);line-height:1.4}
+.srow2 .v{font-size:14px;color:var(--ink);line-height:1.4}
+.srow2 .v .c{display:block}
+.srow2 .chev{color:var(--dim)}
+.srow2.danger .t{color:#A3261B}
+.k .grp{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--isoft);margin:20px 0 8px}
+.k .grp:first-child{margin-top:0}
+.k .note{font-size:13px;color:var(--dim);margin:10px 2px 0;max-width:80ch}
+.win{width:640px;background:#fff;border:1px solid var(--kl2);border-radius:12px;box-shadow:0 18px 50px rgba(36,30,21,.18);flex:none;color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif}
+.win.ph390{width:390px;border-radius:18px 18px 0 0}
+.whead{display:flex;align-items:flex-start;gap:10px;padding:22px 24px 14px;border-bottom:1px solid var(--kl)}
+.whead .tt{flex:1}
+.whead .ey{font-family:"Space Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--isoft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.whead h5{margin:4px 0 0;font-size:18px;font-weight:700;line-height:1.3}
+.whead .ib{width:36px;height:36px;display:grid;place-items:center;color:var(--isoft);border-radius:8px}
+.wbody{padding:18px 24px 22px;position:relative}
+.wfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--kl)}
+.wkv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px;font-size:14px;margin:0}
+.wkv dt{color:var(--dim)}.wkv dd{margin:0;color:var(--ink)}
+.wkv dd .c{display:block;font-size:13px;color:var(--dim)}
+.whint{font-size:13px;color:var(--dim);margin:12px 0 0}
+.fld{margin:0 0 14px}
+.fld label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:0 0 6px}
+.inp{border:1px solid var(--kl2);border-radius:8px;background:#F8F4ED;min-height:40px;padding:8px 12px;font-size:15px;color:var(--ink)}
+.inp.ta{min-height:84px}
+.sw{width:40px;height:22px;border-radius:999px;background:#d8d2c7;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:var(--olive)}.sw.on::after{left:21px}
+.swrow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--kl)}
+.swrow:first-child{border-top:0}
+.swrow b{font-size:14px;display:block}.swrow span.c{font-size:13px;color:var(--dim)}
+.wbody:has(.savepill){padding-bottom:46px}
+.savepill{position:absolute;right:20px;bottom:14px;font-size:12px;font-weight:600;color:var(--olive);background:rgba(87,101,30,.10);border-radius:999px;padding:2px 10px}
+.kchip{font-family:"Space Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--kl2);border-radius:999px;padding:1px 8px;color:var(--isoft)}
+.kchip.test{color:#2F5D8A;border-color:rgba(47,93,138,.35)}
+.callout{border:1px solid var(--kl);border-left:4px solid var(--olive);border-radius:8px;padding:10px 14px;font-size:14px;background:#fff;margin:14px 0 0}
+.months{display:flex;gap:4px;margin:12px 0 0}
+.months span{flex:1;text-align:center;font-size:12px;font-weight:600;border:1px solid var(--kl);border-radius:4px;padding:4px 0;background:#F3EFE6;color:var(--isoft)}
+.months span.on{border:2px solid var(--olive);background:#fff;color:var(--ink)}
+.disc{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--kl)}
+.backdrop{background:rgba(36,30,21,.10);padding:28px;border-radius:6px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;max-width:1400px}
+.radio{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.radio i{width:16px;height:16px;border-radius:50%;border:2px solid var(--kl2);flex:none;margin-top:3px}
+.radio i.on{border:5px solid var(--olive)}
+.radio b{font-size:14px;font-weight:600;display:block}
+.k .door2{color:var(--olive);font-weight:600;text-decoration:underline;text-decoration-color:rgba(87,101,30,.35);text-underline-offset:3px}
+.ruler{position:absolute;top:0;height:45px;border-left:2px dashed #3B82F6;pointer-events:none}
+.ruler b{position:absolute;top:47px;right:4px;font:700 11px/1.2 Inter,sans-serif;color:#3B82F6;white-space:nowrap;background:#fff;padding:1px 4px;border-radius:3px}
+.quote{border-left:3px solid var(--line);padding:4px 0 4px 12px;color:var(--soft);font-size:14px;margin:6px 0 10px}
+table.doc td.chg{color:var(--new);font-weight:600}
+@media (max-width:760px){table.doc{display:block;overflow-x:auto}}
+</style>
+<style>
+/* Stage 3 additions: the invite list, the reach box, the program table, folds, the role guide, code boxes */
+.win{width:600px}
+.win.wide{width:680px}
+.lbox{border:1px solid var(--kl2);border-radius:8px;background:#fff;box-shadow:0 10px 30px rgba(36,30,21,.16);margin:4px 0 0;overflow:hidden}
+.lbg{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tert);padding:10px 14px 3px}
+.lbo{padding:6px 14px 7px;line-height:1.35}
+.lbo b{font-size:14px;display:block;font-weight:600}
+.lbo span{font-size:12.5px;color:var(--dim)}
+.lbo.new{box-shadow:inset 3px 0 0 #3B82F6}
+.lbo.hov{background:rgba(87,101,30,.08)}
+.dd{display:flex;justify-content:space-between;align-items:center}
+.reach{border:1px solid var(--kl);border-radius:8px;background:#FBF8F2;padding:12px 14px;font-size:14px;margin:2px 0 0}
+.reach dt{font-weight:700;font-size:13px;color:var(--ink)}
+.reach dd{margin:2px 0 10px;color:var(--isoft);line-height:1.45}
+.reach dd:last-child{margin-bottom:0}
+table.pt{width:100%;border-collapse:collapse;font-size:14px}
+table.pt th{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--isoft);text-align:left;padding:6px 0;border-bottom:1px solid var(--kl)}
+table.pt td{padding:8px 0;border-bottom:1px solid var(--kl);vertical-align:top}
+table.pt td:last-child{text-align:right;white-space:nowrap;width:150px}
+table.pt .c{display:block;font-size:12.5px;color:var(--dim);line-height:1.4;margin-top:1px}
+table.pt tr.newp td:first-child{box-shadow:inset 3px 0 0 #3B82F6;padding-left:10px}
+.sel{border:1px solid var(--kl2);border-radius:8px;padding:3px 10px;font-size:13px;background:#fff;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+.sel.off{color:var(--dim)}
+.chgd{font-size:11px;font-weight:700;color:#8A5A0B;background:rgba(227,162,26,.16);border-radius:999px;padding:1px 8px;margin-right:6px}
+.barred{font-size:12.5px;color:var(--dim);white-space:normal;text-align:right;display:block;max-width:180px;margin-left:auto}
+.fold{padding:6px 0 4px 14px;border-left:2px solid var(--kl);margin:6px 0 2px 2px;font-size:13.5px}
+.fold .swrow{padding:7px 0}
+.fold .swrow b{font-size:13.5px}
+.cb{display:flex;gap:8px;align-items:center;margin:5px 0;font-size:13.5px}
+.cb i{width:16px;height:16px;border:2px solid var(--kl2);border-radius:4px;flex:none}
+.cb i.on{background:var(--olive);border-color:var(--olive)}
+.door3{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--kl);font-size:14px;font-weight:600;color:#57651E}
+.door3 .red{color:#A3261B}
+.codebox{display:flex;gap:8px;margin:10px 0}
+.codebox span{width:44px;height:52px;border:1px solid var(--kl2);border-radius:8px;display:grid;place-items:center;font-size:22px;font-weight:700;background:#F8F4ED}
+.mx{border-collapse:collapse;font-size:13px;background:#fff}
+.mx th,.mx td{border-bottom:1px solid var(--kl);padding:8px 10px;text-align:center;vertical-align:top}
+.mx th{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--isoft);white-space:normal;width:96px}
+.mx td:first-child,.mx th:first-child{text-align:left;font-weight:600;width:170px;white-space:nowrap}
+.mx th.nw{box-shadow:inset 0 3px 0 #3B82F6}
+.mx .no{color:#B5ADA2}
+.mx td.w{font-size:12px;color:var(--isoft)}
+.railbox{width:240px;height:620px;display:flex}
+.railbox .rail{flex:1}
+.seatlab{font-size:13px;font-weight:700;margin:0 0 6px}
+.stat{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px}
+.stat.miss{background:rgba(163,38,27,.10);color:#A3261B}.stat.exp{background:rgba(163,38,27,.10);color:#A3261B}.stat.due{background:rgba(227,162,26,.16);color:#8A5A0B}.stat.ok{background:rgba(87,101,30,.10);color:#57651E}
+.opt3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.optc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.optc h4{margin:0 0 6px;font-size:15px}
+.optc.rec{border:2px solid var(--acc)}
+.dimnote{font-size:12.5px;color:var(--dim)}
+.win .kb.pri,.k .kb.pri{background:#57651E;border-color:#57651E;color:#fff}
+.win .kb.danger,.k .kb.danger{background:#A3261B;border-color:#A3261B;color:#fff}
+</style>
+<style>
+/* Stage 4 additions: the wall card (NotYoursScreen at 1:1), the ask's states, the bell list, the owner's card, the owed page, the tell-families card */
+.k .wall{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:17.6px 19.2px;background:#fff;border:1px solid var(--kl);border-radius:8px;max-width:704px}
+.k .wall>svg{color:var(--tert);width:22px;height:22px}
+.k .wall .wey{margin:0;font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--isoft)}
+.k .wall .wt{margin:0;font-size:20px;font-weight:700;line-height:1.3;color:var(--ink)}
+.k .wall .wx{margin:0;font-size:16px;line-height:1.5;color:var(--isoft);max-width:62ch}
+.k .wall .wa{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:5.6px}
+.k .said{font-size:14px;color:var(--isoft)}
+.k .failed{font-size:14px;color:#A3261B;font-weight:600}
+.k .kb.sm{min-height:32px;font-size:13px;padding:0 12px}
+.k .new3{box-shadow:0 0 0 2px #3B82F6;border-radius:8px}
+.k .newline{background:rgba(59,130,246,.08);border-radius:4px;padding:0 2px}
+.k .oldline{text-decoration:line-through;text-decoration-color:#A3261B;color:var(--dim)}
+/* phone wall */
+.phone .wall{max-width:none}
+
+/* bell list */
+.bellpop{width:380px;background:#fff;border:1px solid var(--kl2);border-radius:10px;box-shadow:0 14px 40px rgba(36,30,21,.18);overflow:hidden}
+.bellpop .bh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--kl);font-weight:700;font-size:15px}
+.bellpop .bh span{font-size:13px;font-weight:600;color:var(--olive)}
+.bitem{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--kl);font-size:14px;line-height:1.4}
+.bitem:last-child{border-bottom:0}
+.bitem.unread{background:rgba(87,101,30,.06)}
+.bitem .bi{width:28px;height:28px;border-radius:50%;background:#F3EFE6;display:grid;place-items:center;flex:none;font-size:14px}
+.bitem b{display:block;font-size:14px}
+.bitem .bt{font-size:12px;color:var(--dim);margin-top:2px}
+/* overview cards (CoachDoorCard at 1:1) */
+.ocards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ocard{background:#fff;border:1px solid var(--kl);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;position:relative}
+.ocard .ol{font-size:13px;font-weight:600;color:var(--isoft);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ocard .of{font-size:28px;font-weight:700;line-height:1.15;color:var(--ink)}
+.ocard .os{font-size:13px;color:var(--dim);line-height:1.4}
+.ocard.odoor .ol{color:var(--ink)}
+.bellpop svg,.ocard svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kind{white-space:nowrap}
+.ocard.quiet{opacity:.55}
+/* money band (MoneySummaryBand at 1:1) */
+.mband{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#fff;border:1px solid var(--kl);border-radius:10px;overflow:hidden;margin:0 0 16px}
+.mtile{padding:14px 16px;border-right:1px solid var(--kl);display:flex;flex-direction:column;gap:3px;position:relative}
+.mtile:last-child{border-right:0}
+.mtile .ml{font-size:13px;font-weight:600;color:var(--isoft);display:flex;align-items:center;gap:6px}
+.mtile .mf{font-size:24px;font-weight:700;color:var(--ink);line-height:1.2}
+.mtile .mf.warn{color:#8A5A0B}
+.mtile .mc{font-size:12.5px;color:var(--dim);line-height:1.4}
+.mtile.door .ml{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(36,30,21,.3);text-underline-offset:3px}
+.phone .mband{grid-auto-flow:row;grid-auto-columns:auto}
+.phone .mtile{border-right:0;border-bottom:1px solid var(--kl);flex-direction:row;justify-content:space-between;align-items:baseline;padding:11px 14px}
+.phone .mtile:last-child{border-bottom:0}
+.phone .mtile .mf{font-size:17px}
+/* checklist (LeagueSeason checklist at 1:1) */
+.csec{background:#fff;border:1px solid var(--kl);border-radius:10px;margin:0 0 16px}
+.csec .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 17.6px 10px}
+.csec .ch b{font-size:16px}
+.csec .ch .meta{font-size:13px;color:var(--dim);font-weight:500}
+.cl{list-style:none;margin:0;padding:0 17.6px 16px;display:flex;flex-direction:column;gap:9px}
+.cs{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink)}
+.cs.open{color:var(--isoft)}
+.tk{flex:none;width:20px;height:20px;border-radius:999px;border:1.5px solid rgba(70,55,30,.32);display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.tk.done{background:var(--olive);border-color:var(--olive)}
+.tk.opt{color:var(--dim)}
+.cst{display:flex;flex-direction:column;flex:1;min-width:0}
+.cst b{font-weight:600;font-size:15px;color:var(--ink)}
+.cst span{font-size:13.5px;color:var(--dim);line-height:1.4}
+.cfoot{margin:0;padding:2px 17.6px 14px;font-size:13px;color:var(--tert)}
+.phone .cs{flex-wrap:wrap}
+.phone .cst{flex:1 1 calc(100% - 30px)}
+.phone .cs .kb{margin-left:30px;width:calc(100% - 30px);justify-content:center;min-height:44px}
+.tk.opt{border-style:dashed}
+.callk{flex-wrap:wrap}
+.callk{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--kl);border-left:4px solid var(--olive);border-radius:8px;padding:12px 16px;font-size:15px;margin:0 0 16px}
+.hdrbtns{display:flex;gap:8px;align-items:center}
+.k .ph{border-bottom:2px dotted #3B82F6}
+.kind{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px}
+.kind.g{background:var(--new-bg);color:var(--new)}.kind.c{background:var(--red-bg);color:var(--red)}.kind.r{background:var(--re-bg);color:var(--re)}.kind.o{background:var(--same-bg);color:var(--same)}
+.recipe{font-size:13px;color:var(--soft)}
+#askIndex .tag{white-space:normal;text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div>
+   <h1>Club seats, Stage 4: when someone hits a wall, the screen says who can help</h1>
+   <p class="lede">A drawing, not a build. Drawn at true size from the shipped club screens, for a computer and a phone. Each tag opens what it stands for. Each ask sits beside the drawing it concerns, and all of them are collected on <b>Your answers</b>, which has a Copy summary button. Words with a blue dotted underline are placeholders for the brand voice. The club and its people are sample content.</p>
+  </div>
+  <div style="display:flex;gap:8px"><button class="dbtn" type="button" id="themeBtn">Dark / light</button></div>
+ </div>
+ <nav class="tabs" id="tabs" role="tablist" aria-label="Drawing tabs">
+  <button role="tab" data-p="sum" aria-selected="true">Summary</button>
+  <button role="tab" data-p="wall" aria-selected="false">Ask for access</button>
+  <button role="tab" data-p="own" aria-selected="false">What the owner sees</button>
+  <button role="tab" data-p="closed" aria-selected="false">Closed on purpose</button>
+  <button role="tab" data-p="refund" aria-selected="false">Who refunds</button>
+  <button role="tab" data-p="owes" aria-selected="false">Who owes the club</button>
+  <button role="tab" data-p="tell" aria-selected="false">Tell families it’s open</button>
+  <button role="tab" data-p="none" aria-selected="false">A club without house league</button>
+  <button role="tab" data-p="ans" aria-selected="false">Your answers</button>
+ </nav>
+
+<!-- ═════════════ SUMMARY ═════════════ -->
+<section class="panel" id="p-sum">
+ <h2>First, the plan is half out of date</h2>
+ <div class="card" style="border-left:4px solid var(--red)">
+  <p>The plan says that at each wall “the screens do not say who can.” <b>For pages, the code says otherwise.</b> Since Club Tier Stage 13a, a page someone can’t open shows one shared screen. It names the page, says in one sentence what the page is, names the owner (“Morgan Ashby (owner) can give an admin access.”), and has one lime button back to the person’s home. Families, Accounting, Rep teams, House league, Season money, Schedules, Events and 15 more pages all use it. So this stage does not add a message. It does four narrower things:</p>
+  <ol class="tight">
+   <li><b>A wall names someone but offers no way to ask them.</b> The ask is the missing piece. House league’s <b>Ask for time</b>, already built, is the model.</li>
+   <li><b>Some walls are closed on purpose, and three of them promise access anyway.</b> A level head who opens Accounting or Members is told “Morgan Ashby (owner) can give a staff member access.” That access can never be given. These walls get the closed wording and no button.</li>
+   <li><b>The treasurer and refunds.</b> The census found a treasurer never stands next to a Refund button. The one dead end is the season’s Money page: its footer sends them to Registrations, which they can’t open. The fix is one sentence there.</li>
+   <li><b>“Owed to the club” and telling families.</b> The treasurer’s figure opens nothing. When registration opens, nothing gathers the trips that tell families.</li>
+  </ol>
+ </div>
+
+ <h2>What each person sees and does differently</h2>
+ <div class="grid2">
+  <div class="card"><h3 style="margin-top:0">An Admin or a treasurer who hits a page wall</h3><p>Sees the same wall as today, with a second sentence that is true again (“Morgan Ashby (owner), or anyone who manages members, can give…”) and one new button, <b>Ask for access</b>. After pressing it the wall says “Asked Dec 23.” Seven days later it offers “Ask again.” Nothing is emailed.</p></div>
+  <div class="card"><h3 style="margin-top:0">The owner, and anyone who manages members</h3><p>Gets one bell and one card on the Overview, “Asks for access”. The card opens The board with that person’s Manage window open and the asked-for page marked. Giving the access clears the card and tells the asker with one bell. “Leave it” clears the card and tells no one.</p></div>
+  <div class="card"><h3 style="margin-top:0">A level head (a member limited to some teams)</h3><p>On Families, Accounting, Members and Sponsorships: no button, a sentence that the page is the whole club’s, and what they can do instead. On a rep team’s practice form, where the club hasn’t given that field: <b>Ask for this time</b>, answered by the owner and the fields volunteer, like house league’s.</p></div>
+  <div class="card"><h3 style="margin-top:0">A treasurer</h3><p>Taps <b>Owed to the club</b> on Accounting’s Overview and lands on one list, a row per team and a row per house league season, each opening where the detail lives. On a season’s Money page the footer says who refunds, instead of sending them to a page they can’t open.</p></div>
+  <div class="card"><h3 style="margin-top:0">Whoever opens house league registration</h3><p>The season’s Overview shows <b>Tell families it’s open</b> while registration is open: the site (already done when it opened), an email to every family, and the poster and picture. Each row says “you can” with a button, or names who can. The website volunteer, who can’t open the season, sees a short card on their own Overview.</p></div>
+  <div class="card"><h3 style="margin-top:0">A club that does none of this</h3><p>Sees no change, apart from a wall whose second sentence is reworded and a figure that has become a door. Nobody’s access changes. No plan gate or price changes.</p></div>
+ </div>
+
+ <h2>What the code census and the walk found (2026-12-23)</h2>
+ <table class="doc" id="foundTable"></table>
+
+ <h2>The asks</h2>
+ <p>Fourteen, each with a recommendation. Asks 5 and 13 are new: the census and the walk found them. Asks 7, 8 and 10 were reshaped by what the code does. The level head’s two questions are split (6 and 14) so you can rule them apart.</p>
+ <div id="askIndex" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+ <h3>The checks</h3>
+ <div id="checks"></div>
+</section>
+
+<!-- ═════════════ THE ASK ON A PAGE WALL ═════════════ -->
+<section class="panel" id="p-wall" hidden>
+ <h2>A page wall with its ask: Jordan Lee (Admin) opens Families</h2>
+ <p class="lede">Today’s screen, at true size inside the admin frame. Two things change: the second sentence names everyone who can give the access (since December 19 that is the owner and anyone who manages members, not the owner alone), and an outline button, <span class="ph">Ask for access</span>, sits beside today’s lime one.</p>
+ <div class="fig"><p class="lbl">Computer, 1366 wide: before pressing <button class="tag re" type="button" data-why="Changed: the second sentence. Today it reads “Morgan Ashby (owner) can give an admin access.” Since your ruling of December 19 anyone who manages members gives any access below the owner, so the sentence names them too. An Admin manages members by default, so for an Admin it is another Admin or the owner (nobody changes their own access).">CHANGED sentence</button> <button class="tag new" type="button" data-why="New: the ask. It works like house league’s Ask for time: one press sends one bell to the people who can give the access, and a card on their Overview. It sends no email. It is an outline button because Back to Overview keeps the lime: one lime button per screen.">NEW button</button> <button class="tag ask" type="button" data-go="ask-1" data-why="Ask 1">Ask 1</button> <button class="tag ask" type="button" data-go="ask-2" data-why="Ask 2">Ask 2</button></p>
+  <div class="scroll"><div id="f-wall-desk"></div></div></div>
+ <div class="fig"><p class="lbl">The button’s states, as Ask for time has them today <button class="tag same" type="button" data-why="As built for Ask for time: the same states, the same 7 days, the same “The ask didn’t go. Try again.” Only the button’s name and the after-sentence are new.">SAME as Ask for time</button></p>
+  <div class="scroll"><div class="row" id="f-wall-states"></div></div></div>
+ <div class="fig"><p class="lbl">Phone: before, and after pressing</p><div class="scroll"><div class="row" id="f-wall-phone"></div></div></div>
+ <div>
+  <div class="fig"><p class="lbl">Dana Brooks (treasurer) opens Events, which the club hasn’t given them</p><div class="scroll" id="f-wall-treas"></div>
+   <p class="figcap">A treasurer refunds an event only if the owner gave them Events (owner ruling 2026-10-26). So on this wall the ask is the right answer: it asks for the access, not for a refund.</p></div>
+ </div>
+ <h3>Which walls get the button</h3>
+ <p class="lede">From the census of every page that uses the shared screen. Only a wall whose access can be switched on for this person gets the button.</p>
+ <div class="scroll"><table class="doc" id="wallTable" style="min-width:820px"></table></div>
+ <div id="ask-slot-1"></div><div id="ask-slot-2"></div><div id="ask-slot-3"></div>
+</section>
+
+<!-- ═════════════ WHAT THE OWNER SEES ═════════════ -->
+<section class="panel" id="p-own" hidden>
+ <h2>What the owner and the member managers see, and how they answer</h2>
+ <p class="lede">The same three pieces as Ask for time: a bell, a card on the Overview, and a door to the place where the answer is given. The ask never names a family or a record. It names a person and a page.</p>
+ <div class="fig"><p class="lbl">Computer: the bell, open <button class="tag new" type="button" data-why="New notice type in the bell: one per ask, to the owners and anyone who manages members, never the asker. It follows each person’s notice settings like every other notice (in the app by default, no email).">NEW notice</button> <button class="tag ask" type="button" data-go="ask-2" data-why="Ask 2">Ask 2</button></p>
+  <div class="scroll"><div class="row" id="f-own-bell"></div></div></div>
+ <div class="fig"><p class="lbl">Computer: the Overview’s cards, with the new one beside today’s house league card <button class="tag new" type="button" data-why="New card: “Asks for access”, built like house league’s “House league asks for time” card beside it. The figure counts waiting asks; the line names the person and the page. The whole card is a door.">NEW card</button> <button class="tag same" type="button" data-why="As built: house league’s card, unchanged.">SAME</button></p>
+  <div class="scroll"><div id="f-own-cards"></div></div></div>
+ <div class="fig"><p class="lbl">Answering: the card opens The board with Jordan’s Manage window open and Families marked <button class="tag re" type="button" data-why="Changed: today’s Manage window, opened from the card with the person chosen. Two additions: a line at the top saying what was asked and when, and “Leave it” beside Save. Nothing else in the window changes.">CHANGED window</button> <button class="tag ask" type="button" data-go="ask-4" data-why="Ask 4">Ask 4</button></p>
+  <div class="scroll"><div class="backdrop" id="f-own-manage"></div></div></div>
+ <div class="fig"><p class="lbl">Phone: the card, and the notice the asker gets once it is given</p><div class="scroll"><div class="row" id="f-own-phone"></div></div></div>
+ <div>
+  <div class="card"><h3 style="margin-top:0">Who can answer is never empty</h3><p>An owner never meets a wall: an owner opens everything. Every club has at least one owner (the last owner can’t step down or be removed). So whoever asks, there is always someone to tell. A member who manages members can’t change their own access, so the ask never goes back to the asker.</p><p>An owner with no name on The board shows as “The club’s owner” on the wall, and the button stays the same.</p></div>
+ </div>
+ <div id="ask-slot-4"></div>
+</section>
+
+<!-- ═════════════ CLOSED ON PURPOSE ═════════════ -->
+<section class="panel" id="p-closed" hidden>
+ <h2>Walls that are closed on purpose: no button, and what to do instead</h2>
+ <p class="lede">A member limited to some teams is never given Families, Accounting, Members or Sponsorships (Team Structure ruling aa). An ask there could never be answered, so it gets no button. The rule the product keeps elsewhere: <b>hide the entry point rather than dead-end it</b>. The screen says what the person can do instead.</p>
+ <div class="fig"><p class="lbl">Sam Okafor (Head of Select) types Families into the address bar <button class="tag re" type="button" data-why="Changed: a third sentence, what they can do instead. Today the wall says only that the page opens for people not limited to certain teams, and names no one. Families isn’t in their sidebar, so this wall is met only from a typed or shared link.">CHANGED</button> <button class="tag ask" type="button" data-go="ask-6" data-why="Ask 6">Ask 6</button></p>
+  <div class="scroll"><div id="f-closed-fam"></div></div></div>
+ <div class="fig"><p class="lbl">Found: Accounting and Members promise Sam access that can never be given <button class="tag samp" type="button" data-why="A defect found by the census. These two pages have no wording for a member limited to some teams, so Sam is told the owner can give access. A limited member can never hold either one, and the server forces both off. If the ask button landed on these walls as they are, it would send asks no one can grant.">FOUND</button> <button class="tag ask" type="button" data-go="ask-5" data-why="Ask 5">Ask 5</button></p>
+  <div class="scroll"><div class="row" id="f-closed-acct"></div></div></div>
+ <h3>Handing out practice time: the level head’s job, and the Schedules wall</h3>
+ <p class="lede">Schedules isn’t in a level head’s sidebar (the row is absent), and the Fields and permits switch can’t be given to a member limited to some teams. The place they actually meet the wall is booking a practice: the form already says “The club hasn’t given 15U AAA Field 1 at this time.” That line is where the ask belongs, as house league’s “Ask the club for this time” does.</p>
+ <div class="grid2">
+  <div class="fig"><p class="lbl">Recommended: the ask on the booking line <button class="tag new" type="button" data-why="New: the rep-side ask for time, on the line a level head already reads when booking a field the club hasn’t given their team. The line itself is shipped (the kit’s callout, its button at the right end, under the words on a phone). The ask tells the owner and the Fields and permits holders, exactly as house league’s Ask for time does, once per 7 days per team. The practice still saves, as today: the line is a warning, not a block.">NEW</button> <button class="tag ask" type="button" data-go="ask-14" data-why="Ask 14">Ask 14</button></p><div class="scroll" id="f-closed-time"></div></div>
+  <div class="fig"><p class="lbl">The Schedules wall, if they reach it by a link <button class="tag re" type="button" data-why="Changed: today it says “Morgan Ashby (owner) and the club’s admins open it.” Since Stage 3 a Fields and permits holder opens it too, so the sentence names them. For a level head it adds where to ask, and no button: the button is on the booking line.">CHANGED</button></p><div class="scroll" id="f-closed-sched"></div></div>
+ </div>
+ <div id="ask-slot-5"></div><div id="ask-slot-6"></div><div id="ask-slot-14"></div>
+</section>
+
+<!-- ═════════════ WHO REFUNDS ═════════════ -->
+<section class="panel" id="p-refund" hidden>
+ <h2>Who refunds: one sentence, in the one place a treasurer gets stuck</h2>
+ <p class="lede">The plan pictured a treasurer looking at a Refund button they can’t press. The census found no such moment. A treasurer can’t open house league Registrations, a tournament’s registrations or Events (unless given Events). In all three, the place itself is closed. Where a treasurer <i>does</i> read refunds, the online payment window already says who makes them. That leaves one dead end, drawn below.</p>
+ <div class="fig"><p class="lbl">Dana Brooks (treasurer) on a season’s Money page, Refunds tab <button class="tag re" type="button" data-why="Changed: the footer. Today, for everyone: “Fees are marked received, refunded and corrected on Registrations.” A treasurer can’t open Registrations, so for anyone who can’t, the footer says who does it instead. The words reuse the payment window’s own sentence, already shipped.">CHANGED footer</button> <button class="tag ask" type="button" data-go="ask-7" data-why="Ask 7">Ask 7</button></p>
+  <div class="scroll"><div id="f-refund-hl"></div></div></div>
+ <div class="grid2">
+  <div class="fig"><p class="lbl">Phone <button class="tag same" type="button" data-why="As shipped: the season Money page keeps its three tabs on a phone too (they scroll sideways). Reached from Accounting with a back arrow, as today; it is the season’s own page, which is why it keeps its tab row.">SAME frame</button></p><div class="scroll" id="f-refund-phone"></div></div>
+  <div class="fig"><p class="lbl">Already shipped: the online payment window’s foot (Accounting › Online payments) <button class="tag same" type="button" data-why="As built: one sentence per kind of payment. Tournaments: “Refunds are made from the team’s record by tournament staff.” Events and camps: “…from the sign-up by whoever has Events.” Sponsorships: “…from the deal by whoever has Sponsorships.”">SAME</button></p><div class="scroll" id="f-refund-pay"></div></div>
+ </div>
+ <table class="doc" style="margin-top:12px">
+  <tr><th style="width:22%">Where a refund is made</th><th style="width:26%">Who refunds (the code)</th><th>What a treasurer meets today</th><th style="width:20%">Drawn</th></tr>
+  <tr><td>House league (Registrations)</td><td>The registration desk: the owner, admins, league admins, league registrars. Never the treasurer (owner ruling 2026-10-26).</td><td>Registrations is a wall. Season money opens (through Accounting) and its footer sends them to Registrations.</td><td class="chg">The footer says who.</td></tr>
+  <tr><td>Tournaments (a team’s record)</td><td>Whoever runs tournaments. Never the treasurer.</td><td>No Tournaments row in the sidebar. <b>By a link (the walk):</b> the whole tournament frame, with Add team, Set up divisions and a bare “Forbidden · Try again”.</td><td class="chg">A wall, with the ask (ask 13).</td></tr>
+  <tr><td>Events and camps (the sign-up)</td><td>Whoever opens Events, the treasurer included if given Events.</td><td>The Events wall.</td><td class="chg">The wall’s ask (Ask for access tab).</td></tr>
+  <tr><td>Any online payment</td><td>As above, by kind.</td><td>The payment window’s foot already says who.</td><td>Nothing new.</td></tr>
+ </table>
+ <div class="fig"><p class="lbl">Found on the walk: Dana opens a tournament’s Teams page from a link <button class="tag samp" type="button" data-why="Walked on dev 2026-12-23 as the treasurer: the tournament frame opens in full, shows Add team and Set up divisions (which the server refuses), and a red “Forbidden · Try again” where the team list should be. The product’s own rule is that a screen the person can’t use isn’t shown, rather than shown with controls the server refuses.">FOUND</button> <button class="tag ask" type="button" data-go="ask-13" data-why="Ask 13">Ask 13</button></p>
+  <div class="scroll"><div class="row" id="f-refund-tourn"></div></div></div>
+ <div id="ask-slot-7"></div><div id="ask-slot-13"></div>
+</section>
+
+<!-- ═════════════ WHO OWES ═════════════ -->
+<section class="panel" id="p-owes" hidden>
+ <h2>One list behind “Owed to the club”</h2>
+ <p class="lede">Today the owner’s Overview tile opens Accounting › Teams. The treasurer’s tile of the same name opens nothing, and the house league half sits in a row of links under the books. Drawn: both tiles open one page, one level down from Accounting. It has a row per team and a row per live house league season, and each row opens where that detail already lives. The three lists of today stay as they are.</p>
+ <div class="fig"><p class="lbl">Dana Brooks (treasurer): Accounting’s Overview, the tile becomes a door <button class="tag re" type="button" data-why="Changed: the treasurer’s “Owed to the club” tile gains the door the owner’s tile already has (the arrow, the underlined label). Same figure, same caption.">CHANGED</button> <button class="tag ask" type="button" data-go="ask-9" data-why="Ask 9">Ask 9</button></p>
+  <div class="scroll"><div id="f-owes-tile"></div></div></div>
+ <div class="fig"><p class="lbl">The list it opens: Accounting › <span class="ph">Owed to the club</span> <button class="tag new" type="button" data-why="New page, one level down from Accounting: a back arrow, no tab row. The band is the same two reads the tile already sums, so the figures agree to the cent. Rows: each team that owes (from the allocations) and each live season with players still owing (the per-season totals the band already reads). No new money read.">NEW page</button> <button class="tag ask" type="button" data-go="ask-8" data-why="Ask 8">Ask 8</button></p>
+  <div class="scroll"><div id="f-owes-page"></div></div></div>
+ <div class="grid2">
+  <div class="fig"><p class="lbl">Phone: figures are rows, each team or season a row</p><div class="scroll" id="f-owes-phone"></div></div>
+  <div class="card"><h3 style="margin-top:0">How it sits beside the three lists of today</h3>
+   <table class="doc"><tr><th>List</th><th>The question it answers</th><th>From the new page</th></tr>
+   <tr><td>Accounting › Teams</td><td>Each team’s standing: allocated, collected, outstanding, cash on hand</td><td>A team row opens that team’s account</td></tr>
+   <tr><td>Allocations › Coming due</td><td>What is overdue, sent and waiting, due in the next 14 days</td><td>The Overdue figure opens it</td></tr>
+   <tr><td>A season’s Money › Still owing</td><td>Each player still owing, since when</td><td>A season row opens it, read-only for a treasurer as today</td></tr>
+   </table>
+   <p class="figcap">Not the Families book’s “Owes money” list: that counts what families owe their teams (player dues), not what teams and seasons owe the club, and only people given Families open it.</p></div>
+ </div>
+ <div id="ask-slot-8"></div><div id="ask-slot-9"></div>
+</section>
+
+<!-- ═════════════ TELL FAMILIES ═════════════ -->
+<section class="panel" id="p-tell" hidden>
+ <h2>Tell families it’s open</h2>
+ <p class="lede">When registration opens, the season goes on the public site by itself. The Open window says “Families are not emailed when you open registration.” What’s left is two trips: an email to every family, and the poster and picture. The census found three things the plan didn’t know. The season’s own email reaches nobody at that moment, because it goes only to families already registered. There is no Website switch on a season. Poster and picture are one window. So the checklist has three rows, not four.</p>
+ <div class="fig"><p class="lbl">Morgan Ashby (owner): Spring 2027’s Overview, the day registration opens <button class="tag new" type="button" data-why="New section, under the header, while registration is open (from the day it opens until it closes). It uses the same checklist the season uses before it opens (“Before you open registration”): ticks are states, not controls.">NEW</button> <button class="tag ask" type="button" data-go="ask-10" data-why="Ask 10">Ask 10</button></p>
+  <div class="scroll"><div id="f-tell-owner"></div></div></div>
+ <div class="fig"><p class="lbl">The same card for three people, side by side</p>
+  <div class="scroll"><div class="row" id="f-tell-three"></div></div>
+  <p class="figcap">“Email every family” can be sent by the owner, the club’s admins and the website volunteer (it is their job since Stage 3). A league admin or a registrar can’t send it unless they hold Website and announcements. The poster and picture follow who runs the season (owner, admins, league admins), as today. The email row is marked done when an email to every family goes out after registration opened, and then reads “An email went to every family on Dec 23”, since the product can’t tell what an email was about. The poster has no record, so it stays a door and is never ticked (the shipped optional mark).</p></div>
+ <div class="grid2">
+  <div class="fig"><p class="lbl">Riley Chen (website volunteer), who can’t open the season: their own Overview <button class="tag new" type="button" data-why="New card on the website volunteer’s Overview while a season’s registration is open. They can’t open house league, so the season’s card can’t reach them. This card is the part of the job that is theirs. No gate moves.">NEW</button></p><div class="scroll" id="f-tell-web"></div></div>
+  <div class="fig"><p class="lbl">Phone: the owner’s card</p><div class="scroll" id="f-tell-phone"></div></div>
+ </div>
+ <div class="card"><h3 style="margin-top:0">What a draft or a closed season shows</h3><p><b>Draft:</b> today’s “Before you open registration” checklist, unchanged; the new card doesn’t exist yet. <b>Registration closed, running or finished:</b> the card is gone. <b>Open, with the date still ahead</b> (“Opens Mar 1”): the card shows, and the poster already reads “Registration opens Mon, Mar 1”, as today.</p></div>
+ <h3>Every moment registration opens in the product</h3>
+ <div class="scroll"><table class="doc" id="opensTable" style="min-width:860px"></table></div>
+ <div id="ask-slot-10"></div><div id="ask-slot-11"></div>
+</section>
+
+<!-- ═════════════ NO HOUSE LEAGUE ═════════════ -->
+<section class="panel" id="p-none" hidden>
+ <h2>A club without house league: nothing new appears</h2>
+ <p class="lede">A rep-only club gets the reworded walls, the ask, and the treasurer’s door. No season rows, no tell-families card, no refund footer, because there is no season.</p>
+ <div class="fig"><p class="lbl">The who-owes list for a rep-only club: team rows only, and the band has no house league tile</p><div class="scroll"><div id="f-none-owes"></div></div></div>
+ <div class="card"><p><b>Also unchanged:</b> a club with no rep teams. The owner’s tile already goes to Accounting when there’s no teams half. The list then holds season rows only. A club whose plan has no Accounting has no treasurer and no tile.</p></div>
+</section>
+
+<!-- ═════════════ ANSWERS ═════════════ -->
+<section class="panel" id="p-ans" hidden>
+ <h2>Your answers</h2>
+ <p class="lede">Pick one per ask, add a note if you want, then press Copy summary and paste it back. Agreeing to the drawing is not a go to build: the build prompt is written after you rule.</p>
+ <div id="askAll"></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0"><button class="dbtn pri" type="button" id="copyBtn">Copy summary</button></div>
+ <textarea id="sumOut" aria-label="Summary" style="width:100%;min-height:160px;font:13px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel);color:var(--ink)" readonly></textarea>
+</section>
+</div>
+<dialog id="why"><p id="why-text" style="white-space:pre-line"></p><form method="dialog" style="text-align:right"><button class="dbtn">Close</button></form></dialog>
+<div id="toast">Copied</div>
+
+<script>
+{
+const IC={"layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v4\"/><path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"/><path d=\"M3 10h5\"/><path d=\"M8 2v4\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","chart-gantt":"<path d=\"M10 6h8\"/><path d=\"M12 16h6\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M8 11h7\"/>","file-check":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m9 15 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","calendar-days":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","party-popper":"<path d=\"M5.8 11.3 2 22l10.7-3.79\"/><path d=\"M4 3h.01\"/><path d=\"M22 8h.01\"/><path d=\"M15 2h.01\"/><path d=\"M22 20h.01\"/><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\"/><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\"/><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\"/><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\"/>","dollar-sign":"<line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"22\"/><path d=\"M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>","contact":"<path d=\"M16 2v2\"/><path d=\"M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2\"/><path d=\"M8 2v2\"/><circle cx=\"12\" cy=\"11\" r=\"3\"/><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/>","user-check":"<path d=\"m16 11 2 2 4-4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>","building-2":"<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/>","trophy":"<path d=\"M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978\"/><path d=\"M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978\"/><path d=\"M18 9h1.5a1 1 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6 9H4.5a1 1 0 0 1 0-5H6\"/>","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","cloud-rain":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"M16 14v6\"/><path d=\"M8 14v6\"/><path d=\"M12 16v6\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","circle-question-mark":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","diamond":"<path d=\"M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z\"/>","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","calendar-x":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"m14 14-4 4\"/><path d=\"m10 14 4 4\"/>"};
+IC["file-clock"]="<path d=\"M16 22h2a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v2.85\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 14v2.2l1.6 1\"/><circle cx=\"8\" cy=\"16\" r=\"6\"/>";
+IC["check"]="<path d=\"M20 6 9 17l-5-5\"/>";
+IC["lock"]="<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>";
+IC["settings"]="<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>";
+const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+IC["user-plus"]="<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>";
+IC["log-out"]="<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>";
+IC["send"]="<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>";
+IC["chevron-up"]="<path d=\"m18 15-6-6-6 6\"/>";
+function win({ey,title,sub,body,foot,cls='',edit}){
+ return `<div class="win ${cls}"><div class="whead"><div class="tt"><div class="ey">${ey}</div><h5>${title}</h5>${sub?`<div class="sub" style="margin-top:2px">${sub}</div>`:''}</div>${edit?`<span class="ib">${ic('pencil','i i18')}</span>`:''}<span class="ib">${ic('x','i i18')}</span></div><div class="wbody">${body}</div>${foot?`<div class="wfoot">${foot}</div>`:''}</div>`;}
+IC["minus"]="<path d=\"M5 12h14\"/>";
+const $=id=>document.getElementById(id);
+const ph=s=>`<span class="ph">${esc(s)}</span>`;
+const lbl=s=>`<p class="lbl" style="margin:0 0 6px">${s}</p>`;
+
+/* ── tags open what they stand for ── */
+const why=$('why');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-why]');if(!t)return;
+ if(t.dataset.go){const a=document.getElementById(t.dataset.go);if(a){show(a.closest('.panel').id.slice(2));a.scrollIntoView({behavior:'smooth',block:'start'});return;}}
+ $('why-text').textContent=t.dataset.why;why.showModal();});
+
+/* ── tabs ── */
+const tabs=[...document.querySelectorAll('#tabs button')];
+function show(p){tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.p===p)));document.querySelectorAll('.panel').forEach(s=>{s.hidden=s.id!=='p-'+p;});}
+tabs.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.p);window.scrollTo({top:0});}));
+$('themeBtn').addEventListener('click',()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';});
+
+/* ── the brand voice’s placeholders ── */
+const W={
+ ask:'Ask for access',asking:'Asking…',again:'Ask again',failed:'The ask didn’t go. Try again.',
+ asked:'Asked Dec 23.',seen:'Morgan Ashby and anyone who manages members see it on their Overview.',
+ grantWho:(role)=>`Morgan Ashby (owner), or anyone who manages members, can give ${role} access.`,
+ cardLabel:'Asks for access',bellTitle:'Jordan Lee asks for Families',bellBody:'Jordan Lee (admin) asked for access to Families. It waits on your Overview until someone gives it or leaves it.',
+ given:'You can open Families now',givenBody:'Morgan Ashby gave you access to Families.',
+ askedLine:'Jordan asked for Families on Dec 23.',leave:'Leave it',
+ closedWhole:'It opens only for people who aren’t limited to certain teams.',
+ famInstead:'Morgan Ashby (owner) can look a family up for you. You can email Select’s families from Communications.',
+ acctInstead:'Morgan Ashby (owner) and Dana Brooks (treasurer) keep the club’s books.',
+ membersInstead:'You can see who is on the club’s board under Organization.',
+ schedWho:'Morgan Ashby (owner), the club’s admins and Casey Ward (fields and permits) open it.',
+ schedInstead:'To ask for field time, book the practice on your team’s page and press Ask for this time.',
+ askTime:'Ask for this time',
+ refundLine:'Refunds are made from the child’s registration by the registration desk: Morgan Ashby (owner), the club’s admins, league admins and league registrars.',
+ owedPage:'Owed to the club',
+ tellTitle:'Tell families it’s open',
+ tellFoot:'Families aren’t emailed when registration opens. These are the ways to tell them.'};
+const CLUB='Kestrel Bay Softball Association';
+
+/* ═════ FRAMES ═════ */
+const P={overview:['Overview','layout-grid'],calendar:['Calendar','calendar-clock'],schedules:['Schedules','chart-gantt'],pv:['Permits & venues','file-check'],
+ rep:['Rep teams','users'],hl:['House league','calendar-days'],events:['Events','party-popper'],fam:['Families','contact'],people:['People','user-check'],
+ site:['Public site','globe'],comms:['Communications','mail'],spons:['Sponsorships','handshake'],acct:['Accounting','dollar-sign'],org:['Organization','building-2']};
+const GROUPS=[[null,['overview']],['Where & when',['calendar','schedules','pv']],['Programs',['rep','hl','events']],['Community',['fam','people']],['Get the word out',['site','comms','spons']],['Club office',['acct','org']]];
+function rail(keys,on){return `<div class="rail"><div class="clubcell"><span class="logo">KB</span><span>${CLUB}</span></div><div class="rlist">${GROUPS.map(([g,ks])=>{const have=ks.filter(k=>keys.includes(k));if(!have.length)return '';return (g?`<div class="rlab">${esc(g)}</div>`:'')+have.map(k=>`<div class="ritem${k===on?' on':''}">${ic(P[k][1])}<span>${esc(P[k][0])}</span></div>`).join('');}).join('')}</div></div>`;}
+const SIDE={
+ owner:['overview','calendar','schedules','pv','rep','hl','events','fam','people','site','comms','spons','acct','org'],
+ admin:['overview','calendar','schedules','pv','rep','hl','events','people','site','comms','spons','acct','org'],
+ treas:['overview','comms','spons','acct','org'],
+ lvl:['overview','calendar','rep','people','comms','org'],
+ web:['overview','site','comms','spons','org'],
+ rep:['overview','calendar','schedules','pv','rep','people','site','comms','spons','acct','org']};
+function desk({place,tb,on,side,sideOn,body,h=768,dot=false}){
+ const t=tb?`<div class="ktabs">${tb.map(x=>`<span class="${x===on?'on':''}">${x}</span>`).join('')}</div>`:'';
+ const bell=`<span style="position:relative;display:inline-flex">${ic('bell','i i18')}${dot?'<span style="position:absolute;top:-3px;right:-4px;min-width:16px;height:16px;border-radius:999px;background:#A3261B;color:#fff;font:700 10px/16px Inter,sans-serif;text-align:center;padding:0 4px">1</span>':''}</span>`;
+ return `<div class="k desk tall" style="width:1366px;min-height:${h}px;grid-template-rows:48px ${tb?'45px ':''}1fr"><div class="strip"><div class="brand"><span>FieldLogic<span class="hq">HQ</span></span><small>CLUB</small></div><div class="stitle">${place}</div><div class="sicons"><span class="viewsite">${ic('globe')}View site</span>${bell}${ic('circle-question-mark','i i18')}${ic('user','i i18')}</div></div><div style="grid-row:2/${tb?4:3};grid-column:1;display:flex;min-height:0">${rail(side,sideOn)}</div>${t}<div class="body" style="grid-column:2">${body}</div></div>`;}
+const BAR={owner:[['Overview','layout-grid'],['Calendar','calendar-clock'],['Rep teams','users'],['Accounting','dollar-sign']],
+ admin:[['Overview','layout-grid'],['Calendar','calendar-clock'],['Rep teams','users'],['Accounting','dollar-sign']],
+ treas:[['Overview','layout-grid'],['Accounting','dollar-sign'],['Sponsorships','handshake'],['Communications','mail']],
+ lvl:[['Overview','layout-grid'],['Calendar','calendar-clock'],['Rep teams','users'],['People','user-check']],
+ web:[['Overview','layout-grid'],['Public site','globe'],['Communications','mail'],['Sponsorships','handshake']]};
+function phone(title,body,who='owner',on=null,back=null){
+ const items=[...BAR[who],['More','ellipsis']];
+ return `<div class="k phone" style="height:844px"><div class="phead">${back?`${ic('arrow-left','i i18')}`:''}<span>${title}</span><span class="sp"></span>${ic('bell','i i18')}</div><div class="pbody">${body}</div><div class="pbar">${items.map(([n,i])=>`<span class="${n===on?'on':''}">${ic(i,'i i22')}${esc(n)}</span>`).join('')}</div></div>`;}
+function wall({ey,title,text,actions}){return `<div class="wall">${ic('lock','i i22')}<p class="wey">${esc(ey)}</p><p class="wt">${title}</p><p class="wx">${text}</p>${actions?`<div class="wa">${actions}</div>`:''}</div>`;}
+const lime=s=>`<span class="kb lime">${esc(s)}</span>`;
+const outl=s=>`<span class="kb">${esc(s)}</span>`;
+const FAM_WHAT='It’s the club’s household book: who owes, who is missing forms, who can’t be reached.';
+
+/* ═════ ASK ON A PAGE WALL ═════ */
+const askBtn=`<span class="kb new3">${ph(W.ask)}</span>`;
+const famWall=(act,cls='')=>wall({ey:'Families',title:'Families isn’t one of your pages',text:`${FAM_WHAT} <span class="newline">${esc(W.grantWho('an admin'))}</span>`,actions:act});
+$('f-wall-desk').innerHTML=desk({place:'Families',side:SIDE.admin,sideOn:null,h:560,body:famWall(lime('Back to Overview')+askBtn)});
+const stateBox=(t,act)=>`<div><p class="seatlab">${t}</p><div class="k" style="padding:18px;width:520px">${wall({ey:'Families',title:'Families isn’t one of your pages',text:`${FAM_WHAT} ${esc(W.grantWho('an admin'))}`,actions:act})}</div></div>`;
+$('f-wall-states').innerHTML=
+ stateBox('Asking',lime('Back to Overview')+`<span class="kb" style="opacity:.6">${esc(W.asking)}</span>`)
++stateBox('Asked, less than 7 days ago: no button',lime('Back to Overview')+`<span class="said">${ph(W.asked)} ${ph(W.seen)}</span>`)
++stateBox('7 days or more later',lime('Back to Overview')+`<span class="said">${esc(W.asked)}</span>`+`<span class="kb">${ph(W.again)}</span>`)
++stateBox('The ask failed',lime('Back to Overview')+`<span class="kb">${esc(W.ask)}</span><span class="failed" role="alert">${esc(W.failed)}</span>`);
+$('f-wall-phone').innerHTML=phone('Families',famWall(lime('Back to Overview')+askBtn),'admin')+phone('Families',famWall(lime('Back to Overview')+`<span class="said">${esc(W.asked)} ${esc(W.seen)}</span>`),'admin');
+$('f-wall-treas').innerHTML=`<div class="k" style="padding:18px;width:620px">${wall({ey:'Events',title:'Events isn’t one of your pages',text:`It’s where the club keeps its own events: its banquet, its AGM and anything else. <span class="newline">${esc(W.grantWho('a treasurer'))}</span>`,actions:lime('Back to Accounting')+askBtn})}</div>`;
+
+const K={g:'<span class="kind g">Ask for access</span>',c:'<span class="kind c">Closed on purpose</span>',r:'<span class="kind r">Decided by role</span>',o:'<span class="kind o">The owner’s alone</span>'};
+const WALLS=[
+ ['Families','Families off (off for everyone by default, even an Admin)',K.g,'A member limited to some teams',K.c],
+ ['Accounting','Accounting off',K.g,'A member limited to some teams (today wrongly says the owner can give it)',K.c],
+ ['Members (The board)','The board off',K.g,'A member limited to some teams (today wrongly says the owner can give it)',K.c],
+ ['Sponsorships','Sponsorships off',K.g,'A member limited to some teams',K.c],
+ ['Rep teams, House league, Season money, Events, People, Public site, Calendar, Organization','The switch is off',K.g,'—',''],
+ ['Communications','A board member with the switch off',K.g,'Staff, volunteers, a limited member: nobody to write to',K.c],
+ ['Schedules','Staff or treasurer without Fields and permits',K.g,'League admin, registrar, volunteer, a limited member (the switch can’t be given)',K.c],
+ ['Season email','Not on the registration desk',K.r,'',''],
+ ['PDF settings','Not an owner or Admin',K.r,'',''],
+ ['Settings, Plan & billing, Audit log','Not the owner',K.o,'','']];
+$('wallTable').innerHTML=`<tr><th>Page</th><th>Who meets the wall</th><th>Gets</th><th>Who meets it closed</th><th>Gets</th></tr>`+WALLS.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')
+ +`<tr><td colspan="5" class="recipe"><b>Ask for access</b>: the button. <b>Closed on purpose</b>: no button, and a sentence saying what to do instead. <b>Decided by role</b>: no button, because the answer is a different role, which changes everything a person opens, not one page; the sentence names the roles as today. <b>The owner’s alone</b>: no button, as today (“Only Morgan Ashby, the owner, opens it.”).</td></tr>`;
+
+/* ═════ WHAT THE OWNER SEES ═════ */
+const bellPop=`<div class="bellpop"><div class="bh">Notifications<span>Mark all read</span></div>
+ <div class="bitem unread"><span class="bi">${ic('user-plus','i i16')}</span><div><b>${ph(W.bellTitle)}</b>${ph(W.bellBody)}<div class="bt">Just now</div></div></div>
+ <div class="bitem"><span class="bi">${ic('calendar-days','i i16')}</span><div><b>House league asks for time</b>Spring 2027’s league admin asked for house league time. It waits on your Overview until the season has some.<div class="bt">Dec 21</div></div></div>
+ <div class="bitem"><span class="bi">${ic('dollar-sign','i i16')}</span><div><b>A payment came in</b>$180 from the Patel family for Spring 2027.<div class="bt">Dec 20</div></div></div></div>`;
+$('f-own-bell').innerHTML=`<div><p class="seatlab">Morgan Ashby (owner), a moment after Jordan pressed</p>${bellPop}</div><div style="width:420px"><p class="seatlab">What the notice never says</p><p style="font-size:14px">Which family, player or record Jordan wanted. The ask names a person and a page, nothing else. Asking for Families says “asked for access to Families”, never who they were helping. That keeps family information out of every notice.</p><p style="font-size:14px">Who gets it: every owner and everyone who manages members, never Jordan. That list is new (no notice is sent to member managers today); see ask 2.</p></div>`;
+const ocard=(l,f,s,door,cls='')=>`<div class="ocard${door?' odoor':''} ${cls}"><div class="ol"><span>${l}</span>${door?ic('chevron-right','i i16'):''}</div><div class="of">${f}</div><div class="os">${s}</div></div>`;
+$('f-own-cards').innerHTML=desk({place:'Overview',side:SIDE.owner,sideOn:'overview',dot:true,h:400,body:`<div class="eyebrow">This morning</div><div class="ocards" style="max-width:1062px">${ocard(`<span class="ph">${W.cardLabel}</span>`,'1','Jordan Lee asked for Families on Dec 23',1,'new3')}${ocard('House league asks for time','1','Spring 2027 · asked Dec 21 by its league admin',1)}${ocard('Waiting on you','$420','3 payments to confirm',1)}</div><p class="note">With two waiting: “2 people, the oldest asked Dec 20”. The house league card beside it keeps its shipped line. The card goes when every ask is answered or left. It doesn’t expire, as house league’s doesn’t.</p>`});
+const prow=(n,c,v,hl)=>`<tr class="${hl?'newp':''}"><td><b style="font-weight:600">${n}</b>${c?`<span class="c">${c}</span>`:''}</td><td><span class="sel${v==='Off'?' off':''}">${v}${ic('chevron-down','i i16')}</span></td></tr>`;
+$('f-own-manage').innerHTML=win({cls:'wide',ey:'The board',title:'Manage Jordan Lee',sub:'jordan.lee@example.com · Admin since October 2026',body:`<p style="margin:0 0 14px;font-size:15px;font-weight:600">${ph(W.askedLine)}</p><div class="fld"><label>Role</label><div class="inp dd">Admin${ic('chevron-down','i i16')}</div></div><div style="font-weight:700;font-size:15px;margin:12px 0 2px">What Jordan can open</div><table class="pt"><tr><th>Program</th><th style="text-align:right">For Jordan</th></tr>${prow('Families','Household records: who owes, missing forms, contacts.','Off',1)}${prow('Accounting','','On')}${prow('Public site','','On')}</table><p class="whint" style="margin-top:6px">Every other row as today.</p><p class="whint">Turn Families on and Save: Jordan gets one notice, and the ask leaves the Overview. Leave it: the ask leaves the Overview and Jordan isn’t told. Jordan can ask again after 7 days. Opened after someone else has answered, the window shows no line: nothing is waiting. Manage opens on a phone too, as today.</p>`,foot:`<span class="kb">Cancel</span><span class="kb">${ph(W.leave)}</span><span class="kb lime">Save</span>`});
+$('f-own-phone').innerHTML=phone('Overview',`<div class="eyebrow">This morning</div><div style="display:flex;flex-direction:column;gap:10px">${ocard(`<span class="ph">${W.cardLabel}</span>`,'1','Jordan Lee asked for Families on Dec 23',1,'new3')}${ocard('House league asks for time','1','Spring 2027 · asked Dec 21 by its league admin. New schedule opens on a computer.',0)}</div>`,'owner','Overview')
+ +phone('Notifications',`<div class="bellpop" style="width:100%;box-shadow:none"><div class="bitem unread"><span class="bi">${ic('check','i i16')}</span><div><b>${ph(W.given)}</b>${ph(W.givenBody)}<div class="bt">Just now</div></div></div></div><p class="note">What Jordan gets once the access is given, in the phone’s notifications as today. Tapping it opens Families: the wall is gone because the page is now theirs. Nothing is sent when the ask is left (ask 4 offers a “Not now”).</p>`,'admin');
+
+/* ═════ CLOSED ON PURPOSE ═════ */
+$('f-closed-fam').innerHTML=desk({place:'Families',side:SIDE.lvl,sideOn:null,h:520,body:wall({ey:'Families',title:'Families isn’t one of your pages',text:`${FAM_WHAT} ${esc(W.closedWhole)} <span class="newline">${ph(W.famInstead)}</span>`,actions:lime('Back to Overview')})});
+const ACCT_WHAT='It’s the club’s books: the ledger, the budget and the money sent to teams.';
+const MEM_WHAT='It’s the club’s board: who is on it and what each person opens.';
+$('f-closed-acct').innerHTML=`<div><p class="seatlab">Today: Accounting for Sam</p><div class="k" style="padding:18px;width:560px">${wall({ey:'Accounting',title:'Accounting isn’t one of your pages',text:`${ACCT_WHAT} <span class="oldline">Morgan Ashby (owner) can give a staff access.</span>`,actions:lime('Back to Overview')})}</div></div>`
+ +`<div><p class="seatlab">Drawn: Accounting for Sam</p><div class="k" style="padding:18px;width:560px">${wall({ey:'Accounting',title:'Accounting isn’t one of your pages',text:`${ACCT_WHAT} <span class="newline">${esc(W.closedWhole)} ${ph(W.acctInstead)}</span>`,actions:lime('Back to Overview')})}</div></div>`
+ +`<div><p class="seatlab">Drawn: Members for Sam</p><div class="k" style="padding:18px;width:560px">${wall({ey:'Members',title:'Members isn’t one of your pages',text:`${MEM_WHAT} <span class="newline">${esc(W.closedWhole)} ${ph(W.membersInstead)}</span>`,actions:lime('Back to Overview')})}</div></div>`;
+$('f-closed-time').innerHTML=`<div class="k" style="padding:18px;width:600px"><div class="win" style="width:100%;box-shadow:none"><div class="whead"><div class="tt"><div class="ey">15U AAA practices</div><h5>Add a practice</h5></div><span class="ib">${ic('x','i i18')}</span></div><div class="wbody"><div class="fld"><label>Date *</label><div class="inp">Tue, Jan 12</div></div><div class="fld"><label>Time *</label><div class="inp">6:00 p.m. to 7:30 p.m.</div></div><div class="fld"><label>Where *</label><div class="inp dd">Kestrel Park, Field 1${ic('chevron-down','i i16')}</div></div><div class="callk" style="border-left-color:#8A5A0B;margin:4px 0 0"><span style="font-size:14px">The club hasn’t given 15U AAA Field 1 at this time. You can still add the practice.</span><span class="kb sm new3">${ph(W.askTime)}</span></div><p class="whint">After pressing: “Asked Dec 23.” in place of the button, for 7 days, then “Ask again”. Tells Morgan Ashby and Casey Ward (fields and permits), never Sam.</p></div><div class="wfoot"><span class="kb">Cancel</span><span class="kb lime">Add practice</span></div></div></div>`;
+$('f-closed-sched').innerHTML=`<div class="k" style="padding:18px;width:560px">${wall({ey:'Schedules',title:'Schedules isn’t one of your pages',text:`It’s where the club hands out its field time to its programs. <span class="newline">${ph(W.schedWho)} ${ph(W.schedInstead)}</span>`,actions:lime('Back to Overview')})}</div><p class="figcap">For a staff member or a treasurer, who could be given Fields and permits, the same first two sentences and the Ask for access button. For a league admin or registrar (the switch is never offered to them, owner ruling 2026-12-21), the first two sentences only.</p>`;
+
+/* ═════ WHO REFUNDS ═════ */
+const hlRefunds=`<div class="kcard"><table class="ktab"><tr><th>Player</th><th>Division</th><th>Refunded</th><th>How</th><th class="n">Amount</th></tr><tr><td class="nm">Ava Patel</td><td>U9</td><td>Dec 18</td><td>To the card</td><td class="n">$180.00</td></tr><tr><td class="nm">Leo Martin</td><td>U11</td><td>Dec 12</td><td>Cheque</td><td class="n">$90.00</td></tr></table></div>`;
+$('f-refund-hl').innerHTML=desk({place:`<span class="back">${ic('arrow-left','i i16')}Accounting</span>Spring 2027 · Money`,tb:['Every line','Still owing','Refunds'],on:'Refunds',side:SIDE.treas,sideOn:'acct',h:520,body:`<div style="max-width:1062px">${hlRefunds}<p class="note"><span class="oldline">Fees are marked received, refunded and corrected on Registrations.</span></p><p class="note"><span class="newline">${ph(W.refundLine)}</span></p><p class="note" style="margin-top:14px">Someone who opens Registrations keeps today’s footer, word for word.</p></div>`});
+$('f-refund-phone').innerHTML=phone('Spring 2027 money',`<div class="ktabs" style="padding:0;gap:20px;height:40px;margin:0 0 12px;background:none;overflow-x:auto"><span>Every line</span><span>Still owing</span><span class="on">Refunds</span></div><div class="kcard" style="padding:0 14px">${[['Ava Patel','U9, to the card','$180.00','Dec 18'],['Leo Martin','U11, cheque','$90.00','Dec 12']].map(([a,b,c,d])=>`<div class="prow"><div class="l1"><span>${a}</span><span>${c}</span></div><div class="sub">${b}</div><div class="sub">${d}</div></div>`).join('')}</div><p class="note">${ph(W.refundLine)}</p>`,'treas','Accounting',1);
+$('f-refund-pay').innerHTML=`<div class="k" style="padding:18px;width:460px"><div class="win" style="width:100%;box-shadow:none"><div class="whead"><div class="tt"><div class="ey">Online payments</div><h5>$180.00 from the Patel family</h5></div></div><div class="wbody"><dl class="wkv"><dt>For</dt><dd>Spring 2027 · Ava Patel</dd><dt>Paid</dt><dd>Dec 2, 2026</dd><dt>Refunded</dt><dd>$180.00 on Dec 18</dd></dl><p class="whint">Refunds are made from the child’s registration by the registration desk.</p></div></div></div>`;
+
+$('f-refund-tourn').innerHTML=`<div><p class="seatlab">Today</p><div class="k" style="padding:18px;width:560px;background:var(--paper)"><div style="display:flex;justify-content:flex-end;margin:0 0 10px"><span class="kb lime">Add team</span></div><div class="callk" style="border-left-color:#A3261B;margin:0 0 10px"><span style="font-size:15px">Forbidden <span class="door2">Try again</span></span></div><div class="kcard" style="padding:14px 16px;font-size:15px">No divisions set up yet.<div style="margin-top:8px"><span class="kb">Set up divisions</span></div></div><p class="note">Inside the tournament’s own sidebar (Dashboard, Teams, Schedule, Results…), every row open to click.</p></div></div><div><p class="seatlab">Drawn</p><div class="k" style="padding:18px;width:560px">${wall({ey:'Tournaments',title:'Tournaments isn’t one of your pages',text:`${ph('It’s where the club runs its tournaments: teams, schedules, results and their payments.')} ${esc(W.grantWho('a treasurer'))}`,actions:lime('Back to Accounting')+askBtn})}</div><p class="figcap">The tournament frame’s sidebar collapses to the way back, as a closed coach season’s does: no row opens a screen whose controls the server refuses.</p></div>`;
+/* ═════ WHO OWES ═════ */
+const mtile=(l,f,c,o={})=>`<div class="mtile${o.door?' door':''}${o.hl?' new3':''}"><div class="ml">${l}${o.door?ic('chevron-right','i i16'):''}</div><div class="mf${o.warn?' warn':''}">${f}</div>${c?`<div class="mc">${c}</div>`:''}</div>`;
+$('f-owes-tile').innerHTML=desk({place:'Accounting',tb:['Overview','Ledger','Budget','Budget vs. Actual','Allocations','Teams','Payment requests','Online payments','Setup'],on:'Overview',side:SIDE.treas,sideOn:'acct',h:440,body:`<div class="mband" style="max-width:1062px">${mtile('Cash on hand','$24,310.00','4 accounts')}${mtile('Owed to the club','$8,420.00','teams $5,600.00 ($1,200.00 overdue) · house league $2,820.00 (19 players)',{door:1,hl:1})}${mtile('Waiting on you','$420.00','3 payments to confirm',{warn:1})}${mtile('Spent this fiscal year','$11,940.00','of $38,000.00 budgeted')}</div><p class="note">The tile’s caption is shipped as it reads today. The row of links under the books (“House league money: Spring 2027 · $2,820.00 still owing”) stays: it is the way into each season’s Money page.</p>`});
+const OWED=[['15U AAA','Rep team','$1,800.00','$1,200.00 overdue'],['Spring 2027','House league','$2,820.00','19 players'],['13U AA','Rep team','$1,600.00',''],['14U AA','Rep team','$1,400.00',''],['11U A','Rep team','$800.00','']];
+const owedTable=(rows)=>`<div class="kcard"><table class="ktab"><tr><th>Who owes</th><th>Program</th><th>Detail</th><th class="n">Owed</th><th class="go"></th></tr>${rows.map(([a,b,c,d])=>`<tr><td class="nm">${a}</td><td>${b}</td><td class="sub" style="font-size:14px">${d}</td><td class="n">${c}</td><td class="go">${ic('chevron-right','i i16')}</td></tr>`).join('')}</table></div>`;
+$('f-owes-page').innerHTML=desk({place:`<span class="back">${ic('arrow-left','i i16')}Accounting</span>${ph(W.owedPage)}`,side:SIDE.treas,sideOn:'acct',h:600,body:`<div style="max-width:1062px"><div class="tool"><span class="pill yr">Fiscal year: <b>2026–27</b></span><span class="sp"></span><span class="kb">${ic('download','i i16')}Export</span></div><p style="margin:0 0 10px;font-size:15px"><b>$8,420.00</b> owed to the club, the same figure as the tile.</p><div class="mband">${mtile('Owed by the teams','$5,600.00','4 teams')}${mtile('House league still owing','$2,820.00','19 players, 1 live season')}${mtile('Overdue (teams)','$1,200.00','opens what is coming due',{warn:1,door:1})}</div>${owedTable(OWED)}<p class="note">A team row opens that team’s account in Accounting › Teams. A season row opens its Money page on Still owing (read-only for a treasurer, as today). Largest first. Live seasons only, as the tile: a finished season’s money is read on its own Money page.</p></div>`});
+$('f-owes-phone').innerHTML=phone(W.owedPage,`<div class="mband">${mtile('Owed to the club','$8,420.00','')}${mtile('Owed by the teams','$5,600.00','')}${mtile('House league','$2,820.00','')}${mtile('Overdue','$1,200.00','',{warn:1})}</div><div class="kcard" style="padding:0 14px">${OWED.map(([a,b,c,d])=>`<div class="prow"><div class="l1"><span>${a}</span><span>${c}</span></div><div class="sub">${b}${d?' · '+d:''}</div></div>`).join('')}</div>`,'treas','Accounting',1);
+
+/* ═════ TELL FAMILIES ═════ */
+const tk=(s)=>s==='done'?`<span class="tk done" role="img" aria-label="Done">${ic('check','i i16')}</span>`:s==='opt'?`<span class="tk opt" role="img" aria-label="Optional">${ic('minus','i i16')}</span>`:`<span class="tk" role="img" aria-label="Not done"></span>`;
+const crow=(st,t,line,door)=>`<li class="cs${st==='done'?'':' open'}">${tk(st)}<span class="cst"><b>${t}</b><span>${line}</span></span>${door||''}</li>`;
+const tellCard=(who)=>{
+ const site=crow('done','On your public site','Spring 2027 shows under Open now and on its own page, from the day it opened.',`<span class="kb">View season page</span>`);
+ const mail=who==='la'||who==='reg'?crow('','Email every family','Morgan Ashby (owner), the club’s admins and Riley Chen (website) can send it.')
+  :crow('','Email every family','One email to every family in the club, from Communications. Families who unsubscribed aren’t sent it.',`<span class="kb">Write the email</span>`);
+ const poster=who==='reg'?crow('opt','Poster and picture','Morgan Ashby (owner), the club’s admins and Priya Shah (league admin) can make them.')
+  :crow('opt','Poster and picture','A letter poster to print and a picture for social media, each with a code to the sign-up page.',`<span class="kb">Poster and picture</span>`);
+ return `<div class="csec new3"><div class="ch"><b>${ph(W.tellTitle)}</b><span class="meta">Closes Mar 31</span></div><ul class="cl">${site}${mail}${poster}</ul><p class="cfoot">${ph(W.tellFoot)}</p></div>`;};
+const seasonHead=`<div class="tool"><span class="chip" style="background:rgba(87,101,30,.12);color:#57651E">Registration open</span><span class="sp"></span><span class="kb">Close registration</span></div><p class="note" style="margin:-8px 2px 12px">While the card shows, the header’s View season page and Poster and picture step aside: the card holds them. They come back when registration closes.</p>`;
+$('f-tell-owner').innerHTML=desk({place:'Spring 2027',tb:['Overview','Registrations','Teams & draft','Schedule','Standings','Money','Email families'],on:'Overview',side:SIDE.owner,sideOn:'hl',h:620,body:`<div style="max-width:1062px">${seasonHead}${tellCard('owner')}<div class="csec"><div class="ch"><b>Registrations</b><span class="meta">Today’s Overview continues below</span></div><p class="cfoot" style="padding-top:0">0 players so far · 12 families asked for an email when it opens, sent Dec 23 at 8:00 a.m.</p></div></div>`});
+$('f-tell-three').innerHTML=[['Morgan Ashby (owner) or an Admin','owner'],['Priya Shah (league admin)','la'],['A league registrar','reg']].map(([n,w])=>`<div><p class="seatlab">${n}</p><div class="k" style="padding:18px;width:560px">${tellCard(w)}</div></div>`).join('');
+$('f-tell-web').innerHTML=`<div class="k" style="padding:18px;width:560px"><div class="eyebrow">This morning</div><div class="ocard odoor new3"><div class="ol"><span>${ph('Spring 2027 registration is open')}</span>${ic('chevron-right','i i16')}</div><div class="os" style="font-size:14px;color:var(--isoft)">${ph('Tell families: one email to every family, from Communications. The poster and picture are made by Priya Shah (league admin) and the club’s admins.')}</div><div style="margin-top:8px"><span class="kb">Write the email</span></div></div><p class="note">Goes when an every-family email has been sent since registration opened, or when registration closes.</p></div>`;
+$('f-tell-phone').innerHTML=phone('Spring 2027',`<div class="csec new3"><div class="ch"><b>${ph(W.tellTitle)}</b></div><ul class="cl">${crow('done','On your public site','Shows under Open now.',`<span class="kb">View page</span>`)}${crow('','Email every family','From Communications.',`<span class="kb">Write the email</span>`)}${crow('opt','Poster and picture','To print, and for social media.',`<span class="kb">Poster and picture</span>`)}</ul></div>`,'owner','Overview',1);
+const OPENS=[
+ ['House league season','Open registration (owner, admins, league admins)','Yes, one window','Only the automatic “email me when it opens”; the season email reaches registered families only','Yes, on its own'],
+ ['Rep tryouts (club side)','Open sign-ups on the team’s Tryouts (owner, admins, a level head on their level)','Yes, beside the switch','Only the automatic “email me when sign-ups open”','Yes, on its own'],
+ ['Rep tryouts (coaches portal)','A coach can’t open sign-ups','Yes, for the head coach','None','Yes'],
+ ['Club events','Saved with sign-ups on the event’s page (whoever has Events)','None','Only to people already signed up','Yes'],
+ ['Camps and clinics','Not live yet','None','The rest-due reminder','Yes, when live'],
+ ['Tournaments','Activate (whoever runs tournaments)','None','Registered teams only','The tournament’s own site']];
+$('opensTable').innerHTML=`<tr><th>Moment</th><th>Who opens it</th><th>Poster and picture</th><th>Family email at that moment</th><th>On the public site</th></tr>`+OPENS.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+/* ═════ NO HOUSE LEAGUE ═════ */
+$('f-none-owes').innerHTML=desk({place:`<span class="back">${ic('arrow-left','i i16')}Accounting</span>${ph(W.owedPage)}`,side:['overview','comms','spons','acct','org'],sideOn:'acct',h:480,body:`<div style="max-width:1062px"><div class="mband">${mtile('Owed by the teams','$5,600.00','4 teams')}${mtile('Overdue (teams)','$1,200.00','opens what is coming due',{warn:1,door:1})}</div>${owedTable(OWED.filter(r=>r[1]!=='House league'))}</div>`});
+
+/* ═════ FOUND ═════ */
+const FOUND=[
+ ['<b>Every page wall already names the owner</b> (one shared screen, 23 page kinds). The plan’s “add a message” is done.','This stage adds the ask, fixes three walls that are wrong, and rewords the second sentence (below).'],
+ ['<b>The second sentence is out of date.</b> “Morgan Ashby (owner) can give an admin access.” Since December 19 anyone who manages members gives any access below the owner. The words file’s own comment still says only the owner can.','Drawn: “Morgan Ashby (owner), or anyone who manages members, can give…”. Only the first owner (by invite date) is ever named.'],
+ ['<b>Accounting and Members promise a level head access that can’t be given</b>, and the Schedules wall leaves out the Fields and permits holders who open it since Stage 3.','Ask 5. Fixed whether or not you take the ask.'],
+ ['<b>House league’s Ask for time</b>: one stored row per season, one bell to the owners and the Fields and permits holders (never the asker, never plain admins), a card on the Overview that admins see too, no email, <b>no Audit log line</b>. After pressing, it says “The owner and admins see it on their Overview”, which is true for the card but not the bell.','The access ask copies it, with one difference: member managers are told (ask 2). A small word fix to Ask for time’s sentence rides along.'],
+ ['<b>No list of who manages members exists</b> to send a notice to. Owner and Admin hold it by default; anyone can be given it, except a limited member.','A new, small read of the members list (no new data).'],
+ ['<b>A treasurer never stands next to a Refund button.</b> Registrations, tournament registrations and Events are each closed to them as a whole. The payment window already says who refunds. One dead end: the season Money page’s footer sends them to Registrations.','Ask 7, one sentence.'],
+ ['<b>“Owed to the club” is the same figure on both screens</b>, and the band already reads each live season’s still-owing total and player count. A per-player list across seasons would be a new read; a per-season row is not.','Ask 8: a row per team and per season.'],
+ ['<b>Opening registration emails no families</b> (the Open window says so), puts the season on the site by itself, and there is no Website switch on a season. The season’s own email reaches only registered families. The every-family email: the owner, admins and the website volunteer only.','Ask 10: three rows, and a card for the website volunteer.'],
+ ['<b>Rep tryouts open the same way</b> (a switch, a poster and picture, an automatic “when it opens” email). Events, camps and tournaments have no poster.','Ask 11: house league now, tryouts next.'],
+ ['<b>Walked on dev (2026-12-23), word for word:</b> every wall reads as the code says. Two more: a treasurer who opens a tournament’s pages from a link gets the whole tournament frame with a bare “Forbidden” (ask 13); and a staff member’s wall reads “can give <i>a staff</i> access”, a word missing (the rewording fixes it).','Fixtures for the build’s walk: no Admin with Families off and no season without field time exist on dev; both need a seed.'],
+ ['<b>Not drawn, and why:</b> the coaches portal (no change), tournament walls (the tournament side keeps its own words), the Overview’s locked “Plan & billing” row, which already says “Ask Morgan”.','The build’s walk checks each one is unchanged.']];
+$('foundTable').innerHTML=`<tr><th style="width:56%">Found</th><th>What it means here</th></tr>`+FOUND.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+
+/* ═════ THE CHECKS ═════ */
+const CHECKS=[
+ ['/legal (one line, now)','Every ask in this drawing is an in-app notice like Ask for time: no email is sent, so no anti-spam question arises. The ask names a person and a page, never a family or a record. The checklist composes nothing: “Write the email” opens the every-family window as it is today, with its own unsubscribe and limits. The full /legal pass runs after you rule, before the build. If you choose an email for the ask (ask 1 C), it goes to /legal first, with the member-invite emails as the nearest precedent.'],
+ ['/billing','No plan gate or price changes. Nothing new is counted against the plan’s staff seats: an ask gives nothing, and the access it leads to is given in Manage exactly as today. The who-owes page lives inside Accounting and carries Accounting’s gate.'],
+ ['/dba','One new table for the access ask, the shape of house league’s: one row per person and page (who asked, when, and when it was answered or left), server-only like its model, because a members row is readable by others. The rep-side ask for time reuses the same idea per team: a second small table, or one table for both with a kind column (the build decides; the data dictionary gains the entries either way). No Audit log line for an ask, as Ask for time: the Audit log records changes to access, and giving the access already writes one. No other schema change.'],
+ ['/marketing','Every new sentence is a placeholder (blue dotted underline): the button and its states, the reworded second sentence, the closed-on-purpose sentences, the refund footer, the list’s name and columns, the checklist’s heading, rows and foot, the owner’s card and both notices. “Seat” is never shown. Ask 12.'],
+ ['/design and /ux','Run on this drawing before hand-off; their findings are applied in it.']];
+$('checks').innerHTML=CHECKS.map(([a,b])=>`<div class="card"><b>${a}</b> ${b}</div>`).join('');
+
+/* ═════ THE ASKS ═════ */
+const ASKS=[
+ {n:1,t:'Does a page wall get an ask, and how?',rec:'B: Ask for access sends one in-app notice and a card on the Overview, once per 7 days, exactly like Ask for time.',
+  why:'It is the model you already approved (Club Tier 13d), it sends no email, and it is the smallest thing that stops “who do I call”. A: as today, names only. C: B plus an email, which needs /legal first and is noisier than the problem.',
+  opts:['B: notice and card','A: names only','C: B plus an email','Reshape','Not yet']},
+ {n:2,t:'Who is told',rec:'The owners and anyone who manages members, never the asker. For field time (Schedules, and the rep-side ask), the owners and the Fields and permits holders, as Ask for time does.',
+  why:'Since December 19 whoever manages members gives any access below the owner, so they are real answerers. An Admin manages members by default, so another Admin can answer an Admin’s ask. Nobody changes their own access, so the ask never returns to the asker. Someone always answers: an owner never meets a wall, and the last owner can’t leave. A club usually has one to three people who manage members, so it is a few notices, and each clears for everyone once one person answers. Alternative: the owners only (fewer notices, but the owner becomes the bottleneck you ruled away on December 19).',
+  opts:['Owners and member managers','Owners only','Reshape']},
+ {n:3,t:'Which walls get the button',rec:'Only walls whose access can be switched on for this person (the green rows of the table). No button where it is closed on purpose, decided by role, or the owner’s alone.',
+  why:'Season email and PDF settings open by role, and the answer there would be a different role, which changes everything a person opens, not one page. The sentence keeps naming the roles. Settings, Plan & billing and the Audit log can never be given to anyone, so asking would be a dead end. Lean flexible (December 7) is kept: every wall that can be answered gets the button.',
+  opts:['As drawn','Also on role walls','Reshape']},
+ {n:4,t:'How an ask is answered, and when it clears',rec:'The card and the notice open The board with that person’s Manage window open and the page marked. Giving the access, by the switch or by a role that opens the page, answers it: the card and every copy of the notice clear for everyone, and the asker gets one notice. Leave it clears them too and tells no one. It doesn’t expire. No Audit log line for the ask itself.',
+  why:'This is Ask for time’s pattern with two additions it lacks. First, the asker hears when it is given: an access ask has an answer, field time doesn’t always. Second, Leave it: an owner may decide no, and a card that can’t be cleared nags. The asker isn’t told about a Leave it, so no one gets a “refused” message. They can ask again after 7 days. Notices that clear when the thing is handled already exist (the bell’s “clears when it’s handled” group), so a second manager never opens a stale one. The Audit log records changes to access, and giving the access already writes a line, so the ask needs none (Ask for time writes none either). Alternatives: Leave it sends the asker a neutral “Not now” (more flexible, and no one waits a week in silence); or no Leave it (as Ask for time).',
+  opts:['As drawn','Leave it tells them “Not now”','No Leave it','Reshape']},
+ {n:5,t:'Found: three walls promise a level head access that can never be given',rec:'Fix them: Accounting and Members get the closed-on-purpose wording a level head already gets on Families and Sponsorships, and the Schedules wall names the Fields and permits holders. No button on any of them.',
+  why:'A level head is never given Accounting or Members (Team Structure ruling aa), and the server forces both off, yet the wall says “Morgan Ashby (owner) can give a staff member access.” Put an ask button on that wall as it stands and it sends asks nobody can grant. The Schedules sentence predates Stage 3’s Fields and permits switch. This is a correction more than a choice; it is listed so you see it.',
+  opts:['Fix as drawn','Reshape']},
+ {n:6,t:'A level head’s closed walls',rec:'No button on Families, Accounting, Members or Sponsorships, and a sentence that says who can help and what they can do instead.',
+  why:'These pages are never given to a member limited to some teams (Team Structure ruling aa), so an ask would never be answered. Families is closed for a legal and privacy reason: a family spans every team. So the sentence names the owner as the one who can look a family up, and does not list who else holds Families. Each wall is met only from a link, since none is in a level head’s sidebar. Alternative: today’s words, with nothing added.',
+  opts:['As drawn','Today’s words only','Reshape']},
+ {n:14,t:'A rep-side Ask for this time, for a level head',rec:'Yes: on the booking line a level head already reads (“The club hasn’t given 15U AAA Field 1 at this time”), answered by the owner and the Fields and permits holders, once per 7 days per team, as house league’s Ask for time.',
+  why:'Handing out practice time is a level head’s daily job, and the Fields and permits switch can’t be given to someone limited to some teams, so they depend on someone else, and the answerers exist. The booking line is where they meet it; the Schedules wall is reached only from a link, since the sidebar row is absent. The practice still saves, as today (the line warns, it doesn’t block). Alternative: the Schedules wall’s sentence only.',
+  opts:['Yes, on the booking line','Sentence only','Reshape','Not yet']},
+ {n:7,t:'The refund line',rec:'A: one fixed sentence on a season’s Money page for anyone who can’t open Registrations, reusing the payment window’s words: the owner by name (as every wall does), then the roles.',
+  why:'The census found this is the only place a treasurer gets stuck. Tournaments and Events are closed as a whole (Events offers the ask), and the payment window already says who refunds. B, with every name, would read the board by role, which can’t see each person’s switches, so it could name a registrar whose house league is off. Not C (a sentence and an ask): a refund is a person to call, not an access to give, and you ruled on October 26 that a treasurer never refunds house league.',
+  opts:['A: fixed sentence, roles','B: with names','Reshape','Not yet']},
+ {n:8,t:'The one who-owes list: a door over the three lists',rec:'A new page, Accounting › Owed to the club: a band and one row per team and one row per live house league season, each opening where the detail lives. The three lists stay. A treasurer sees the house league rows, read-only, as they already read each season’s Money page.',
+  why:'The three lists answer different questions (each team’s standing, what is coming due, each player still owing), so none replaces another. Rows per season use totals the band already reads, so the figures agree to the cent and nothing new is read. Alternative: a row per player across every season. That would be a new money read (lifting each season’s still-owing out of its own page) and a long list. It could come later if treasurers ask.',
+  opts:['Door, rows per team and season','Rows per player','Reshape','Not yet']},
+ {n:9,t:'Where the “Owed to the club” tile opens',rec:'The same page for the treasurer and the owner.',
+  why:'Today the owner’s tile opens Accounting › Teams and the treasurer’s opens nothing. Same figure, same name, so the same door. The owner loses one click to Teams (it is one row away).',
+  opts:['Same page for both','Owner keeps Teams','Reshape']},
+ {n:10,t:'The tell-families step',rec:'A: a card on the season’s Overview while registration is open, three rows (the site, already done; an email to every family; the poster and picture), each marked by what the viewer can do or naming who can. Plus a short card on the website volunteer’s Overview. No gate moves.',
+  why:'The plan’s four rows become three: poster and picture are one window, and the site is done the moment registration opens. The season’s own email can’t do this job (it reaches only registered families), so the email row is the every-family email, whose senders are the owner, the admins and the website volunteer. The website volunteer can’t open house league, so their part reaches them on their own Overview. The email row ticks when any email to every family goes out after registration opened, and then says only that (“An email went to every family on Dec 23”), because the product can’t tell what an email was about. The poster row has no record, so it never ticks. A Hide on the card would need a stored choice per person; not drawn. B (also let the website volunteer make the poster) moves a gate the plan doesn’t rule; offer it later only if they ask. C: leave it as today.',
+  opts:['A, with the website card','A without the website card','B: also give the poster to the website volunteer','C: as today']},
+ {n:11,t:'Does the checklist reach beyond house league?',rec:'House league only now. Rep tryouts next, as the same pattern: they open with a switch and already have a poster and picture.',
+  why:'Events, camps and tournaments have no poster and different audiences. Tryouts are the only other moment with the same trips, and their “who can” differs (a level head opens their own level’s sign-ups), so they deserve their own small drawing.',
+  opts:['House league only','House league and tryouts now','Reshape','Not yet']},
+ {n:12,t:'The words',rec:'From /marketing, in one pass before the build: every blue dotted placeholder in this drawing.',
+  why:'Placeholders: Ask for access, Ask again, “Asked Dec 23.”, the after-sentence, the reworded second sentence, the closed-on-purpose sentences, Ask for this time, the refund footer, Owed to the club and its columns, Tell families it’s open with its rows and foot, the card “Asks for access”, both notices, Leave it. “Seat” is never shown; a person’s position is a role or an access.',
+  opts:['/marketing pass as planned','Keep the placeholders']}];
+ASKS.push({n:13,t:'Found: a tournament’s pages for someone who can’t run tournaments',rec:'Give them the page wall (the club side’s shared screen), with the ask, and collapse the tournament sidebar to the way back. Today it opens in full with controls the server refuses.',
+  why:'Walked on dev: the treasurer reaches a tournament’s Teams page from a link and sees Add team, Set up divisions and a bare “Forbidden · Try again”. The Tournaments row isn’t in their club sidebar, so this is met only from a link or a notice. The wall is the same one every club page uses; whether a treasurer can be given tournaments is already a switch in Manage, so the ask applies. Alternative: send them back to their home without a wall.',
+  opts:['Wall with the ask','Wall, no ask','Send them home','Not yet']});
+ASKS.sort((x,y)=>x.n-y.n);
+const askCard=a=>`<div class="askc" id="ask-${a.n}"><h4>Ask ${a.n}. ${esc(a.t)}</h4><p class="rec">Recommended: <b>${esc(a.rec)}</b></p><p class="why">${esc(a.why)}</p><div class="choices" role="radiogroup" aria-label="Ask ${a.n}">${a.opts.map((o,i)=>`<label><input type="radio" id="a${a.n}-${i}" name="a${a.n}" value="${esc(o)}">${esc(o)}</label>`).join('')}</div><textarea id="note-${a.n}" aria-label="Note on ask ${a.n}" placeholder="A note, if you want one"></textarea></div>`;
+const askRef=a=>`<div class="card" style="border-left:4px solid var(--acc)"><b>Ask ${a.n}. ${esc(a.t)}</b><p style="margin:4px 0 0;font-size:14px">Recommended: ${esc(a.rec)} <button class="tag ask" type="button" data-why="Ask ${a.n}" data-go="ask-${a.n}">Answer on Your answers</button></p></div>`;
+ASKS.forEach(a=>{const s=$('ask-slot-'+a.n);if(s)s.innerHTML=askRef(a);});
+$('askAll').innerHTML=ASKS.map(askCard).join('');
+$('askIndex').innerHTML=ASKS.map(a=>`<button class="tag ask" type="button" data-why="Ask ${a.n}" data-go="ask-${a.n}">Ask ${a.n}: ${esc(a.t)}</button>`).join('');
+
+/* copy summary */
+function summary(){const out=['Club seats Stage 4 drawing: answers'];
+ ASKS.forEach(a=>{const c=document.querySelector(`input[name="a${a.n}"]:checked`);const n=$('note-'+a.n).value.trim();out.push(`Ask ${a.n} (${a.t}): ${c?c.value:'no answer'}${n?' | note: '+n:''}`);});return out.join('\n');}
+$('copyBtn').addEventListener('click',async()=>{const s=summary();$('sumOut').value=s;try{await navigator.clipboard.writeText(s);}catch(e){$('sumOut').select();document.execCommand('copy');}const t=$('toast');t.style.display='block';setTimeout(()=>t.style.display='none',1400);});
+document.addEventListener('change',()=>{$('sumOut').value=summary();});
+document.addEventListener('input',e=>{if(e.target.matches('textarea[id^="note-"]'))$('sumOut').value=summary();});
+$('sumOut').value=summary();
+
+}
+</script>
+</body>
+</html>

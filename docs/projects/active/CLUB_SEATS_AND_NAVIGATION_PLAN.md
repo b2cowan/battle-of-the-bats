@@ -571,13 +571,36 @@ social picture.
 cannot fix says who can" (2026-10-17). 13f, "actions that reach a family say so", is still parked under the board's
 "Club, after launch" and is not taken by this stage.
 
-- [ ] True-size drawing session: the wall message and its ask at each wall the review found (a treasurer refunding a
+- [x] True-size drawing session (prompt written 2026-12-23, [CLUB_SEATS_STAGE4_DRAWING_PROMPT.md](CLUB_SEATS_STAGE4_DRAWING_PROMPT.md); it corrects this stage's premise: the page walls already name the owner, so the gaps are the ask, a sign where a control is absent, and the tell-families step): the wall message and its ask at each wall the review found (a treasurer refunding a
   family; an Admin opening Families; a level head handing out time; a level head looking up a family, which stays
   closed by design); the one who-owes list; the tell-families step. `/design`. Asks include what an ask sends and to
   whom (house league's Ask for time is the model), and whether the list replaces or sits over the three lists of today
   (by team, by what is coming due, inside each house league season).
+  **Drawn 2026-12-23** (artifact https://claude.ai/artifact/V4Wb1oPg22Tvbh1TnXCBRs, saved copy
+  [CLUB_SEATS_STAGE4_DRAWING.html](CLUB_SEATS_STAGE4_DRAWING.html)); walk of today's walls on dev, code census, `/design`
+  and `/ux` applied. **14 asks with the owner, unruled.** What the census and the walk found, in words:
+  (1) every page wall already names the owner; its second sentence is out of date since the 12-19 member-manager ruling
+  (it says only the owner gives access), and only the first-invited owner is ever named; (2) Accounting and Members tell
+  a member limited to some teams that the owner can give access, which can never happen, and the Schedules wall omits
+  the Fields and permits holders (ask 5, a correction); (3) Ask for time stores one row per season, tells owners and
+  Fields holders by bell (never plain admins, never the asker), shows admins its Overview card, sends no email and
+  writes no Audit log line; nothing lists who manages members today; (4) a treasurer never stands at a Refund button
+  (Registrations, tournament registrations and Events are each closed whole; the payment window already says who
+  refunds); the one dead end is the season Money footer "Fees are marked received, refunded and corrected on
+  Registrations" (ask 7); (5) walked: a treasurer who opens a tournament's pages from a link gets the whole tournament
+  frame with Add team and a bare "Forbidden · Try again" (ask 13); a staff member's wall reads "can give a staff
+  access" (a word missing); (6) the owed figure is the same on both screens, and the band already reads each live
+  season's still-owing total and player count, so a list with a row per team and per season needs no new read (ask 8);
+  (7) opening registration emails no family, puts the season on the site by itself, there is no Website switch on a
+  season, the season email reaches only registered families, poster and picture are one window (owner, admins,
+  league admins), and the every-family email is the owner's, the admins' and the website volunteer's only (ask 10);
+  rep tryouts open the same way (ask 11). Fixtures missing for the build's walk: an Admin with Families off, a season
+  with no field time.
+- [ ] Owner rules the 14 asks (drawing's Your answers tab); record each ruling here in words; then the build prompt.
 - [ ] `/legal` on the ask if it sends an email, and on the tell-families email (anti-spam rules for what the platform
-  sends).
+  sends). One line 2026-12-23: every drawn ask is an in-app notice (no email, no anti-spam question); the ask names a
+  person and a page, never a family; "Write the email" opens the existing every-family window, composing nothing. The
+  full pass runs after the owner rules (an email for the ask, ask 1 C, would need it first).
 - [ ] The treasurer's home figure "Owed to the club" opens the list. Today it opens nothing.
 - [ ] The tell-families step: one checklist at the moment registration opens. Today it is four separate trips, and the
   poster and social picture sit inside a house league season, which a website volunteer cannot open unless they are an
