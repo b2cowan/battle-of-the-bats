@@ -11,12 +11,14 @@
  *   yet" appears ONLY after a read that actually succeeded (today's page printed "No audit
  *   events recorded yet." under an Unauthorized error for months).
  *
- * Deliberately NOT added (specimen 11): filters or search. Events beyond member changes: only a team's pay link
- * emailed, replaced or stopped (Board Ready P8c, owner 2026-11-19), in the same one list — its "To" is the team and
- * its tournament. A new event kind changes the scope note below (and AUDIT_LOG_SCOPE_WORDING.md's re-verify).
+ * Deliberately NOT added (specimen 11): filters or search. The scope note is a "What's listed here" window, not a paragraph
+ * (owner 2026-12-23); its words live in lib/audit-log-scope.ts, and a guard test fails when a new event kind has no line
+ * there (also re-verify AUDIT_LOG_SCOPE_WORDING.md).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, ChevronRight, Info } from 'lucide-react';
+import { AUDIT_SCOPE_GROUPS, AUDIT_SCOPE_WORDS } from '@/lib/audit-log-scope';
+import KitDialog from './KitDialog';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { getMembersHref, isTournamentTier } from '@/lib/billing-urls';
@@ -68,6 +70,7 @@ export default function AuditLogKit() {
   usePageTitle('Audit log');
   const slug = currentOrg?.slug ?? '';
   const [page, setPage] = useState(1);
+  const [scopeOpen, setScopeOpen] = useState(false);
   const [state, setState] = useState<{ status: 'loading' | 'ready' | 'error'; data: AuditPage | null }>({ status: 'loading', data: null });
 
   // Only the latest page read paints — two quick clicks must not leave the pager on the older answer.
@@ -130,29 +133,44 @@ export default function AuditLogKit() {
         title="Audit log"
         backTo={{ href: membersHref, label: membersName }}
         actions={
-          <ExportMenu
-            formats={['xlsx', 'csv']}
-            onExportXLSX={handleExportXLSX}
-            onExportCSV={handleExportCSV}
-            disabled={rows.length === 0}
-            planId={currentOrg.planId}
-          />
+          <>
+            {/* What this log covers, one press away so a change it doesn't record isn't mistaken for a missing one. */}
+            <button type="button" className="btn btn-outline" aria-haspopup="dialog" onClick={() => setScopeOpen(true)}>
+              <Info size={15} aria-hidden /> {AUDIT_SCOPE_WORDS.button}
+            </button>
+            <ExportMenu
+              formats={['xlsx', 'csv']}
+              onExportXLSX={handleExportXLSX}
+              onExportCSV={handleExportCSV}
+              disabled={rows.length === 0}
+              planId={currentOrg.planId}
+            />
+          </>
         }
       />
 
-      {/* What this log covers, said up front so a change it doesn't record isn't mistaken for a missing one. */}
-      <p className={styles.scope}>
-        Lists changes to who has access and what they can do: invites (with what each person was invited to do
-        and, for a head of a level, which level), removals, role and access changes,
-        suspensions, and two-step sign-in settings. It also lists each time a team’s pay link is emailed,
-        replaced or stopped, each time a family’s file is opened, each export that carries health answers,
-        each change to the club’s privacy policy link, and each time a document file for a person who
-        helps the club is opened, added or deleted (by hand, or when its time runs out), when two people are
-        joined, split again or kept apart, when a person is deleted or exported, when their document reminders
-        are turned on or off, and when people are emailed about their documents.
-        Other activity (schedule and score edits, payments and refunds, changes to family records, other
-        exports, sign-ins) isn’t listed here.
-      </p>
+      {scopeOpen && (
+        <KitDialog
+          kind="form"
+          title={AUDIT_SCOPE_WORDS.title}
+          onClose={() => setScopeOpen(false)}
+          footer={<button type="button" className="btn btn-outline" onClick={() => setScopeOpen(false)}>{AUDIT_SCOPE_WORDS.done}</button>}
+        >
+          <p className={styles.scopeLead}>{AUDIT_SCOPE_WORDS.lead}</p>
+          {AUDIT_SCOPE_GROUPS.map(g => (
+            <section key={g.title} className={styles.scopeGroup}>
+              <h3 className={styles.scopeHead}>{g.title}</h3>
+              <ul className={styles.scopeList}>
+                {g.lines.map(l => <li key={l.text}>{l.text}</li>)}
+              </ul>
+            </section>
+          ))}
+          <section className={styles.scopeGroup}>
+            <h3 className={styles.scopeHead}>{AUDIT_SCOPE_WORDS.notListedTitle}</h3>
+            <p className={styles.scopeLead}>{AUDIT_SCOPE_WORDS.notListed}</p>
+          </section>
+        </KitDialog>
+      )}
 
       {status === 'error' ? (
         <div className={`${ck.notice} ${ck.noticeBad}`} role="alert">
