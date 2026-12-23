@@ -53,6 +53,10 @@ Read 2026-12-23 on the working tree: `supabase/migrations/671_a_camp_has_instruc
 - W5 `:102` "Only staff who run sign-ups can add an instructor, give an instructor more sessions or send an invite again." → "Only people who also open Registrations can add an instructor, give an instructor more sessions or send an invite again."
 - W6 `lib/help-content/org.tsx`, after the Instructor `HelpDef` (`:4364`) or as a line under the steps: "Only people who also open <strong>Registrations</strong> can add an instructor, give one more sessions or send the invite again, because an instructor may see health answers. Anyone who opens Events can add a helper or take someone off."
 
+## Owner rulings (2026-12-23)
+- **O-1 (S3): the nudge, as preferred.** A This morning item for a camp refund still to send or a withdraw request unanswered after the camp ends. No outer limit. Not built yet; Session 6 step 1 unless built sooner.
+- **S2: yes.** The kept sign-up's guardian phone is cleared with its answers, in a new migration. Not built yet. When it lands, finding 1's "keeps the guardian's phone" stops being true; the policy sentence ("names and contact details") stays honest either way.
+
 ## Sources
 - Code and migrations as listed above (read 2026-12-23).
 - CASL ss.1(2), 6(1), 6(2), 6(6) and SOR/2012-36 s.2, via `CASL_LATE_BILL_EMAIL.md` (text read on laws-lois.justice.gc.ca 2026-11-13/15; not re-fetched).

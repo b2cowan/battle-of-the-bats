@@ -535,10 +535,17 @@ due-soon camps, not the club's whole list; one form read in the sign-up window; 
 /review high-risk (six fixed, none Critical or High), /docs. Tests, typecheck, lint, spelling clean; `check:layout` on the six camp
 screens: no new finding.
 
-**Owner questions open at the hand-off:** /legal O-1 (unsettled camp refunds and unanswered requests to withdraw on This morning,
-recommended, versus a time limit on keeping a sign-up); /legal O-2 (clear a kept sign-up's guardian phone: a NEW migration, needs
-a yes); /accounting Q1 (the province-specific warning was applied as recommended; revert offered) and Q2 (keep collecting QST and
-SK PST out of scope, recommended); a real one-a-day lock for the reminder (two presses in the same moment both send: a migration).
+**Owner questions, RULED 2026-12-23 as recommended (the owner: "go with your recommendations on the 5 open questions"):**
+1. **/legal O-1: a nudge, not a time limit.** This morning shows an item for a camp whose last day has passed with a refund still
+   to send or a request to withdraw still unanswered. No outer limit on keeping the sign-up. To build (app code).
+2. **/legal O-2: yes, clear the phone.** A kept sign-up's guardian phone is cleared with its answers on the usual day (a refund goes
+   back by card, or by hand to the email on the record). To build: a NEW migration, applied on dev at the owner's yes.
+3. **/accounting Q1: keep** the province-specific warning as built (Québec and Saskatchewan usually also owe their own tax; BC and
+   Manitoba usually not). Nothing to build.
+4. **/accounting Q2: keep collecting QST and SK PST out of scope.** The product collects GST/HST only. Nothing to build.
+5. **The reminder's one-a-day lock: build it.** No recommendation was on record at the hand-off; the session recommended this on
+   2026-12-23 and the owner's "go with your recommendations" covers it. Two presses in the same moment must send once. It rides the
+   same new migration as item 2, so production gains one step, not two.
 
 **Judged and left (say so, don't fix silently):** a reminder that reaches only some families still uses the day; the due-soon read
 has no lower bound (the camp's `ends_on` isn't kept when sessions change, so it can't be one); a made-up receipts link costs one
@@ -564,7 +571,9 @@ Read first: this file, the plan's §5 Stage 7, `docs/agents/legal/drafts/CAMPS_S
 /legal reviews S1, S3, S4, S5 and S5B (list B and every "before the flip" item), the /accounting reviews, `RELEASE_CONFIG.md` and
 the release-history memory.
 
-1. **The open owner questions above**, answered and built (or recorded as not built) before anything opens.
+1. **The owner rulings above (ruled 2026-12-23)**, built before anything opens, unless the owner had them built earlier: the This
+   morning nudge (1), the phone cleared with the answers (2) and the reminder lock (5), items 2 and 5 in one new migration that
+   joins the production list after 672.
 2. **One policy version, dated the promote day** (O-5-3, recommended): Privacy, Data Terms and Payments Terms carry camps (S4's
    list), the instructors draft v0.2 and S3's list B; connected clubs agree again. /legal drafts, the owner rules the words, the
    version is frozen before the promote. It must be in force before the first instructor signs in.

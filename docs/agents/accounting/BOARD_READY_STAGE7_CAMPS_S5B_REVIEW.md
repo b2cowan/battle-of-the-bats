@@ -65,6 +65,10 @@ it. Since a club sees the warning when it picks Taxable, this is acceptable.
    receipt and a second tax line in the books, which belongs in a later session if a Québec or Saskatchewan club asks.
 3. No change for the fee, seller, reminder, clean-up, link or audit amounts.
 
+## Owner rulings (2026-12-23)
+- **Q1: keep** the province-specific warning as built. No revert.
+- **Q2: keep collecting QST and SK PST out of scope**, as recommended. The product collects GST/HST only.
+
 ## Sources
 - [Revenu Québec — Recreational programs (public service bodies, GST/HST and QST)](https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/special-cases-gsthst-and-qst/public-service-bodies-gsthst-and-qst/special-cases-regarding-public-service-bodies/recreational-programs/) — accessed 2026-12-23
 - [Revenu Québec — Products and services for children (GST and QST)](https://www.revenuquebec.ca/en/citizens/consumption-taxes/taxable-zero-rated-or-tax-exempt-goods-and-services/gst-and-qst/other-situations/products-and-services-for-children/) — accessed 2026-12-23
