@@ -523,7 +523,7 @@ questions that carry it are in brackets, and a rule with none is still a proposa
 |---|---|---|---|---|
 | **C1 · One frame** | Every screen says where you are and how to go back; nothing looks like a website | The app's own pages (name in the bar, back arrow); tournament and club pages in the app (no footer; the app's bar on club pages, which is TFU D1); Help, Setup and first-run pages; the free coach header; volunteer screens; the Tournaments list keeps the club's bar (an ask: never put to the owner, and a test pins today's behaviour); the review strip on Dashboard and Teams only; a way back to Today | M | Its drawing ruled (the owner page's tab 5) |
 | **C2 · Behaves like an app** | Screens appear at once, are fresh on return, react to a press, never zoom | The one loading line at the moment of the tap, on every bar destination, answered on the phone (C2-A, ruled 2026-12-21); fresh on return after a minute (pull to refresh: not now, ruled 2026-12-21); press states and haptics; the last sheets outside the shared Back stack; the shared notice line on the app's own pages; 16px fields on a phone; `enterkeyhint` and `inputmode`; computer-only help topics; app words (an ask); the iPhone's full screen (`viewport-fit`, safe areas) with the iPhone half | M | Nothing; can run beside C1 |
-| **C3 · The app's own pages** | A new fan's first five minutes | Discover, Scores, Following; empty screens; account sub-pages (Help is one row, Get the app shows a code to scan, Plans is two paragraphs); Inbox rows; sign-in; the 8.6px type on Today's place cards | M | C1; its own drawing. **This is the review R1's row promises ("the app's own pages … reviewed on a phone") and TFU D2** |
+| **C3 · The app's own pages** | A new fan's first five minutes | Discover, Scores, Following; empty screens; account sub-pages (Help is one row, Get the app shows a code to scan, Plans is two paragraphs); Inbox rows; sign-in; the 8.6px type on Today's place cards | M | C1; its own drawing. **This is the review R1's row promises ("the app's own pages … reviewed on a phone") and TFU D2.** **Drawn and ruled 2026-12-23 (all 15 as recommended; "C3's asks, ruled" below):** https://claude.ai/artifact/RmzL6buVymRF5rMwrqvhwH, saved copy [one-app-c3-drawing/index.html](one-app-c3-drawing/index.html) (recaptured on staging that day; four corrections to the evaluation on its first tab; ladder C3-A to C3-D on its last) |
 | **C4 · Fan pages** | Following a tournament or a club from the stands | The schedule opens on today or the next game; the game page (score first; directions, calendar, follow, share); the overview of a live and a finished event; the bracket by round; native pickers as chips or a sheet; the club team page; the house-league cards whose chevron wraps | M | C1; its own drawing |
 | **C5 · Staff phone jobs** | The jobs done from a phone match the coach portal's best | In pieces, **house league first (ruled, L2)**: house league (sign-up rows about 225px tall, a four-row schedule toolbar with three lime buttons); tournament game day (control stacks, a named door to Scorekeeper and Gate, message starters, "last updated" for volunteers); coach roster list, Documents, player and family edit forms; money as rows, coach and club; tab rows past five tabs; "Best on a computer" on desk jobs | L, in pieces | C1, C2; each piece its own drawing. **This is R5's phone audit, now with its evidence** |
 | **C6 · Only an app can (the small ones)** | The phone's own tools, one tap away | Share, add to calendar and directions on a game and on Today's next event; the icon's badge; long-press shortcuts; "match my phone" for Appearance; a rate-the-app prompt; the last Today and Schedule readable with no signal | S each | C2; the shell. R7 keeps the large pieces |
@@ -596,6 +596,31 @@ rows inside the app; (2) the host row is on the game page **and** the Overview; 
 account menu too at phone width, as the tournament band does (a coach's teams are Today's cards; the staff door stays);
 (4) **the installed web app counts as inside the app**, the rule the tournament pages' bar already kept. Detail and what
 was built: the build brief's C1-B section.
+
+**C3's asks, ruled 2026-12-23 (owner pasted the drawing's summary back: all fifteen as recommended).** The words below are
+the option he ticked, as the page worded it. Corrections the drawing made to the evaluation, recorded with them: Help,
+Appearance and Get the app are computer-only pages (the side list hides below 1,024px), so only Get the app's direct link
+is a phone defect; "Plans inside the app" was already ruled on 2026-12-14 (plan as a fact, no link) and was not asked
+again; lighting "Sign in" while signing in is correct; nine targets on these screens were under 44px, not 18. Found and
+ruled here: Today contradicted Schedule and Scores about a game whose time had passed with no score (question 5).
+
+| | The question | Ruled |
+|---|---|---|
+| 1 | Home and Discover | **Reshape as drawn.** Search, one control row (Upcoming &amp; live chip opening a sheet, Filters, the count), tournaments as rows; the whole row opens |
+| 2 | The grid and list switch on a phone | **Rows only on a phone.** The switch stays on a computer |
+| 3 | Today for a signed-in fan who follows nothing | **A.** One sentence and "Find a team to follow"; the Scores row stays below with no heading |
+| 4 | Empty sections on Today for a fan | **Reshape as drawn.** Needs you is not shown to a person with no team, club or workspace; Next up is one quiet line |
+| 5 | A followed game whose time has passed with no score | **"Score not in yet"** on Today, Discover, Scores and Following |
+| 6 | Scores for a follower | **Reshape as drawn.** One 44px switch, Your events as rows, the Schedule's row under Today and Earlier |
+| 7 | One wording for the next step | **"Find a team to follow", everywhere.** One ink button; Scores drops its second button |
+| 8 | Score alerts on All following | **A Score alerts row** opening Notification settings |
+| 9 | Inbox rows | **Reshape as drawn.** Line icons in one tile, a chevron on every row, two lines of body, Done as the one worded action |
+| 10 | The long Needs attention list | **Three, then Show all** |
+| 11 | Sign in and Create account headings | **The name once, in the bar** |
+| 12 | A 12px floor on the app's own pages | **12px floor; the bar's line stays 11px** (the shared bar is not touched) |
+| 13 | Notification settings | **Reshape as drawn.** Rows that are switches, one true sentence, one ink button and no lime, 16px margin |
+| 14 | Get the app, reached by a link inside the app | **Send it to Account** (a browser keeps the page) |
+| 15 | Two-step set-up inside the app | **The key first** (copy it, open the authenticator app); the code below |
 
 **Open: the five store questions, none answered** (the recommended answer in brackets). S1 Google's "Contains ads" [No,
 with `/legal` confirming]; S2 iPhone only or iPad too [iPhone only]; S3 when to open the Apple account [now]; S4 a "you

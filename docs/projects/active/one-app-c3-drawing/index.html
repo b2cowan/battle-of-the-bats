@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One app · Track C · C3 drawing</title>
+<meta name="claude:search" content="A design review page for a sports app's own phone screens: home, discover, today, scores, following, inbox, notification settings and sign-in. Each screen shows a captured before picture beside an after drawing at true phone size, in a warm and a dark theme, with numbered highlights and tick-box questions. It ends with a build order and a copy-summary button for the answers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3efe7,#141310);--ink:light-dark(#1d1912,#efe9dd);--soft:light-dark(#4a4235,#c9c1b2);--dim:light-dark(#6b6357,#9d958a);
+  --line:light-dark(rgba(70,55,30,.16),rgba(255,255,255,.12));--panel:light-dark(#fffdf8,#1d1b17);--olive:light-dark(#57651e,#c5dc8a);
+  --band:#2b3312;--bandink:#f3f6e4;--lime:#d9f99d;--hl:#e0702f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--olive)}
+h1,h2,h3{line-height:1.1;margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(16px,3vw)}
+header.top{background:var(--band);color:var(--bandink);padding:28px 0 0}
+header.top h1{font:800 clamp(30px,4.4vw,48px)/1.05 Inter,sans-serif;letter-spacing:-.02em;max-width:22ch}
+header.top p.lead{max-width:70ch;font-size:17px;color:#dfe6c7;margin:14px 0 0}
+header.top .todo{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 0;padding:0;list-style:none;font-size:15px;color:#f3f6e4}
+header.top .todo li::before{content:"→ ";color:var(--lime)}
+.bar{position:sticky;top:0;z-index:20;background:var(--band);border-top:1px solid rgba(255,255,255,.12);margin-top:22px}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:10px;padding-bottom:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button,.seg button,.copy{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#f3f6e4;cursor:pointer}
+.tabs button[aria-selected=true]{background:#f3f6e4;color:#1d1912;border-color:#f3f6e4}
+.seg{display:flex;border:1px solid rgba(255,255,255,.28);border-radius:999px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.18)}
+.copy{background:var(--lime);color:#1d1912;border-color:var(--lime);margin-left:auto}
+.count{font-size:14px;color:#dfe6c7}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.mk:focus-visible,li[data-n]:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+[hidden]{display:none!important}
+main{padding:28px 0 80px}
+section.pane>h2{font:800 32px/1.1 Inter,sans-serif;margin:8px 0 6px}
+.intro{max-width:72ch;color:var(--soft);margin:0 0 20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card h3{font:700 19px/1.25 Inter,sans-serif;margin-bottom:8px}
+.card p,.card li{color:var(--soft);font-size:15.5px}
+.card ul,.card ol{padding-left:20px;margin:8px 0 0}
+.card li{margin:6px 0}
+.card b{color:var(--ink)}
+.big{font:800 44px/1 Inter,sans-serif;color:var(--olive)}
+.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin:6px 0 18px}
+.figs div{display:flex;flex-direction:column}
+.figs span{font-size:14px;color:var(--dim)}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.jump a{font-size:14px;font-weight:600;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--panel)}
+/* one surface */
+.surf{border-top:2px solid var(--line);padding:30px 0 8px}
+.surf>h3{font:800 26px/1.15 Inter,sans-serif}
+.surf>p.why{color:var(--soft);max-width:78ch;margin:8px 0 18px}
+.pair{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+figure{margin:0;flex:none;width:412px;max-width:100%}
+figcaption{font:600 14px Inter,sans-serif;color:var(--dim);margin:0 0 8px}
+figcaption b{color:var(--ink)}
+img.shot{display:block;width:412px;max-width:100%;height:auto;border-radius:14px;outline:1px solid var(--line)}
+.side{flex:1 1 340px;max-width:620px}
+ol.marks{list-style:none;padding:0;margin:0 0 18px}
+ol.marks li{display:grid;grid-template-columns:30px auto minmax(0,1fr);gap:0 10px;align-items:start;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:15px;color:var(--soft)}
+ol.marks li b{color:var(--ink)}
+ol.marks li .num{width:26px;height:26px;border-radius:50%;background:var(--hl);color:#fff;font:700 13px/26px Inter;text-align:center}
+ol.marks li.lit{background:light-dark(rgba(224,112,47,.12),rgba(224,112,47,.2))}
+.tag{font:700 11.5px/1 Inter,sans-serif;letter-spacing:.02em;padding:6px 8px;border-radius:6px;white-space:nowrap;align-self:start;margin-top:2px}
+.tag.new{background:#1f6f43;color:#fff}.tag.re{background:#8a4b12;color:#fff}.tag.un{background:light-dark(#e4dfd4,#3a3731);color:var(--ink)}
+/* asks */
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.ask h4{font:700 17px/1.3 Inter,sans-serif;margin:0 0 4px}
+.ask h4 span{color:var(--hl);margin-right:6px}
+.ask p.ctx{margin:0 0 10px;color:var(--soft);font-size:15px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer;min-height:44px}
+.opt:hover{background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.04))}
+.opt input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:#57651e}
+.opt b{display:block;font-size:15.5px}
+.opt span{display:block;font-size:14.5px;color:var(--soft)}
+.opt em{font-style:normal;font-size:12.5px;font-weight:700;color:#1f6f43;background:light-dark(#dff0d6,#1f3a26);padding:2px 7px;border-radius:5px;margin-left:6px}
+.ask textarea{width:100%;min-height:64px;margin-top:8px;font:16px/1.4 Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ask.done{border-color:#57651e}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+.t th,.t td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.t th{font-size:13.5px;color:var(--dim)}
+.scroll{overflow-x:auto}
+.ladder{display:grid;gap:14px}
+.step{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.step .id{font:800 26px/1 Inter,sans-serif;color:var(--olive)}
+.step h3{font:700 19px/1.25 Inter,sans-serif;margin:0 0 6px}
+.step p{margin:4px 0;color:var(--soft);font-size:15px}
+.step p b{color:var(--ink)}
+@media(max-width:600px){.step{grid-template-columns:1fr}}
+#copybox{position:fixed;inset:auto 16px 16px 16px;z-index:40;background:var(--panel);border:2px solid var(--olive);border-radius:14px;padding:14px;max-width:760px;margin:0 auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#copybox textarea{width:100%;height:220px;font:14px/1.4 "IBM Plex Mono",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+#copybox p{margin:0 0 8px;font-size:15px}
+#copybox button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter;cursor:pointer;margin-top:8px}
+
+/* ═══ The phone frames: the shipped look, read from staging on 23 Dec 2026 ═══ */
+.ph{--paper:#F8F4ED;--card:#fff;--ink:#241E15;--soft:#4A4235;--dim:#615A54;--hair:rgba(70,55,30,.12);--olive:#57651E;--osoft:rgba(87,101,30,.10);
+  --barbg:#fff;--barline:rgba(70,55,30,.12);--chipon:#241E15;--chiponink:#fff;--btn:#57651E;--btnink:#fff;--lime:#D9F99D;--limeink:#1d1912;--shadow:0 1px 2px rgba(70,55,30,.06);
+  color-scheme:light;width:412px;height:880px;position:relative;overflow:hidden;flex:none;border-radius:14px;outline:1px solid var(--line);background:var(--paper);color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif;text-align:left;max-width:100%}
+html[data-ph=dark] .ph{color-scheme:dark;--swon:#cbd5e1;--paper:#0A0A0A;--card:#111827;--ink:#F1F5F9;--soft:rgba(255,255,255,.85);--dim:rgba(255,255,255,.6);--hair:rgba(255,255,255,.1);--olive:#D9F99D;--osoft:rgba(217,249,157,.12);
+  --barbg:rgba(13,11,20,.97);--barline:rgba(30,58,138,.25);--chipon:#F1F5F9;--chiponink:#0A0A0A;--btn:#D9F99D;--btnink:#0A0A0A;--shadow:0 1px 2px rgba(0,0,0,.35)}
+.ph svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ph .tb{position:absolute;top:0;left:0;right:0;height:53px;background:var(--barbg);border-bottom:1px solid var(--barline);display:flex;align-items:center;padding:0 16px;z-index:3}
+.ph .tb .mark{width:22px;height:23px;margin-right:10px;background-size:22px 23px}
+html[data-ph=warm] .ph .tb .mark{background-image:url(shots/mark-warm.png)}html[data-ph=dark] .ph .tb .mark{background-image:url(shots/mark-dark.png)}
+.ph .tb .back{width:44px;height:44px;margin-left:-12px;display:flex;align-items:center;justify-content:center;color:var(--soft)}
+.ph .tb .back svg{width:18px;height:18px}
+.ph .tb .rule{width:1px;align-self:stretch;margin:10px 12px 10px 0;background:var(--hair)}
+.ph .tb .tt{flex:1}
+.ph .tb .tt b{display:block;font:700 16px/1.2 Inter,sans-serif}
+.ph .tb .tt span{display:block;font:400 11px/1.3 "IBM Plex Mono",monospace;color:var(--dim);margin-top:3px}
+.ph .tb .act{width:44px;height:44px;margin-right:-12px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.ph .bd{position:absolute;top:53px;bottom:72px;left:0;right:0;overflow:hidden;padding:16px}
+.ph .bd.full{bottom:0}
+.ph .nav{position:absolute;bottom:0;left:0;right:0;height:72px;background:var(--barbg);border-top:1px solid var(--barline);display:flex;padding:8px 0;z-index:3}
+.ph .nav div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font:600 12.5px Inter,sans-serif;position:relative}
+.ph .nav div i{width:44px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.ph .nav div.on{color:var(--olive)}.ph .nav div.on i{background:var(--osoft)}
+.ph .nav div.on::after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--olive);top:34px}
+.ph .nav svg{width:22px;height:22px;stroke-width:1.8}
+/* parts */
+.ph .search{height:48px;border-radius:999px;border:1px solid var(--hair);background:var(--card);display:flex;align-items:center;gap:10px;padding:0 18px;color:var(--dim);font-size:16px;box-shadow:var(--shadow)}
+.ph .search svg{width:18px;height:18px}
+.ph .kick{font:700 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:6px}
+.ph .kick a{color:var(--olive);text-decoration:none;display:flex;align-items:center;gap:2px;min-height:44px;padding-left:12px}
+.ph .kick a svg{width:13px;height:13px;stroke-width:2.4}
+.ph .ctl{display:flex;gap:8px;align-items:center;margin:12px 0 10px}
+.ph .chip{height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--hair);background:var(--card);display:inline-flex;align-items:center;gap:6px;font:600 14px Inter,sans-serif;color:var(--ink);white-space:nowrap}
+.ph .chip svg{width:16px;height:16px}
+.ph .chip.on{background:var(--chipon);color:var(--chiponink);border-color:var(--chipon)}
+.ph .ctl .n{margin-left:auto;font-size:13px;color:var(--dim);white-space:nowrap}.ph .ctl .chip{flex:none}
+.ph .segc{display:flex;border:1px solid var(--hair);border-radius:12px;background:var(--card);overflow:hidden;height:44px}
+.ph .segc span{flex:1;display:flex;align-items:center;justify-content:center;font:600 14px Inter;color:var(--soft);gap:6px}
+.ph .segc span.on{background:var(--osoft);color:var(--olive)}
+.ph .rl{background:var(--card);border:1px solid var(--hair);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.ph .rl .r{display:flex;gap:12px;align-items:center;padding:12px 14px;min-height:64px;border-top:1px solid var(--hair)}
+.ph .rl .r:first-child{border-top:0}
+.ph .rl .bandr{font:600 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);padding:12px 14px;background:light-dark(rgba(70,55,30,.04),rgba(255,255,255,.03));border-top:1px solid var(--hair)}
+.ph .rl .bandr:first-child{border-top:0}
+.ph .tile{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 15px "IBM Plex Mono",monospace;color:#fff;flex:none}
+.ph .tile.ini{background:var(--osoft);color:var(--olive);border:1px solid var(--hair);font-family:Inter}
+.ph .tile.ic{width:34px;height:34px;background:var(--osoft);color:var(--olive);border-radius:9px}
+.ph .tile.ic svg{width:18px;height:18px}
+.ph .tx{flex:1}
+.ph .tx b{display:block;font:600 15.2px/1.3 Inter,sans-serif;color:var(--ink)}
+.ph .tx span{display:block;font-size:13.5px;line-height:1.4;color:var(--soft)}
+.ph .tx small{display:block;font-size:12.5px;line-height:1.4;color:var(--dim);margin-top:2px}
+.ph .tx .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ph .tr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font:600 13.5px Inter;color:var(--ink);white-space:nowrap}
+.ph .tr small{font:500 12px Inter;color:var(--dim)}.ph .tr small.wait{color:#8a4b12}html[data-ph=dark] .ph .tr small.wait{color:#f2b866}.ph .dl{width:40px;flex:none;text-align:center;color:var(--soft);align-self:flex-start}.ph .dl small{display:block;font:600 12px/1.2 Inter;text-transform:uppercase}.ph .dl b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)}.ph .dl.on,.ph .dl.on b{color:var(--olive)}.ph .badge{position:absolute;top:-2px;left:56%;background:#c0392b;color:#fff;font:700 11px/16px Inter;padding:0 5px;border-radius:999px}
+.ph .chev{color:var(--dim);width:18px;height:18px}
+.ph .st{font:700 12px/1 Inter;padding:5px 8px;border-radius:999px;border:1px solid var(--hair);color:var(--soft);white-space:nowrap}
+.ph .st.up{color:#8a4b12;background:rgba(160,96,22,.10);border-color:rgba(160,96,22,.25)}
+html[data-ph=dark] .ph .st.up{color:#f2b866;background:rgba(242,184,102,.1);border-color:rgba(242,184,102,.25)}
+.ph .wait,.ph .tx small.wait{color:#8a4b12}html[data-ph=dark] .ph .wait,html[data-ph=dark] .ph .tx small.wait{color:#f2b866}
+.ph .quiet{font-size:15px;line-height:1.5;color:var(--soft);margin:2px 0 12px}
+.ph .btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;background:var(--chipon);color:var(--chiponink);font:700 16px Inter,sans-serif}
+.ph .btn svg{width:18px;height:18px}
+.ph .btn.lime{background:var(--lime);color:var(--limeink);width:100%;justify-content:center;border-radius:10px}.ph .btn.wide{width:100%;justify-content:center}
+.ph .done{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--hair);background:var(--card);font:600 13.5px Inter;color:var(--ink);display:inline-flex;align-items:center;position:relative}
+.ph .done::after{content:"";position:absolute;inset:-4px}
+.ph .dot{width:8px;height:8px;border-radius:50%;background:var(--olive);flex:none}
+.ph .sw{width:44px;height:26px;border-radius:999px;background:var(--swon,var(--olive));position:relative;flex:none}
+.ph .sw::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--card)}
+.ph .sw.off{background:light-dark(#cfc8bc,#3a3f4a)}.ph .sw.off::after{left:3px;right:auto}
+.ph .field{margin:0 0 14px}
+.ph .field label{display:block;font:600 14px Inter;color:var(--soft);margin:0 0 6px}
+.ph .field div{height:48px;border-radius:10px;border:1px solid var(--hair);background:var(--card);display:flex;align-items:center;padding:0 14px;color:var(--dim);font-size:16px;justify-content:space-between}
+.ph .lead{font-size:16px;color:var(--soft);margin:4px 0 18px}
+.ph .center{text-align:center;color:var(--soft);font-size:15px;margin:16px 0}
+.ph .center b{color:var(--olive)}
+/* highlight markers */
+.ph .mk{position:absolute;z-index:5;width:24px;height:24px;border-radius:50%;background:#e0702f;color:#fff;font:700 12.5px/24px Inter;text-align:center;cursor:pointer;box-shadow:0 0 0 2px #fff}
+.ph [data-hl].lit{outline:3px solid #e0702f;outline-offset:2px;border-radius:12px}
+.ph .mk.lit{transform:scale(1.25)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>C3 · The app's own pages, drawn for a phone</h1>
+    <p class="lead">What a new fan meets in the first five minutes, recaptured on 23 December after C1 and C2, and drawn as the end state. Discover and Scores become lists you tap, in the Schedule's rows; empty screens give one sentence and one door; Inbox rows read alike; every word is 12px or larger and every target 44px. <b>Fifteen questions.</b> Three things the evaluation asked about are settled already or are not phone screens, and four things it missed are here.</p>
+    <ul class="todo"><li>Read "Start here"</li><li>Tick one box per question on "Screens" and "Small and settled"</li><li>Press Copy summary and paste it back</li></ul>
+  </div>
+  <div class="bar"><div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" id="tab-start" aria-controls="p-start" aria-selected="true">Start here</button>
+      <button role="tab" id="tab-screens" aria-controls="p-screens" aria-selected="false">Screens</button>
+      <button role="tab" id="tab-small" aria-controls="p-small" aria-selected="false">Small and settled</button>
+      <button role="tab" id="tab-ladder" aria-controls="p-ladder" aria-selected="false">Build order</button>
+    </div>
+    <div class="seg" role="group" aria-label="Theme of the drawings">
+      <button id="th-warm" aria-pressed="true">Warm</button><button id="th-dark" aria-pressed="false">Dark</button>
+    </div>
+    <span class="count" id="count">0 of 15 answered</span>
+    <button class="copy" id="copy">Copy summary</button>
+  </div></div>
+</header>
+
+<main class="wrap">
+
+<!-- ═════════════ START HERE ═════════════ -->
+<section class="pane" id="p-start" role="tabpanel" aria-labelledby="tab-start">
+  <h2>A new fan's first five minutes, today and drawn</h2>
+  <p class="intro">Captured on staging as the app (412 by 880, the app's own marker), for three people: nobody signed in, a signed-in fan who follows nothing (<code>uat-visitor-g</code>), and a follower of Milton Mustangs 15U (<code>uat-visitor-f</code>). A coach and a club owner were captured for Inbox. Every fact below was checked in the code or the picture.</p>
+  <div class="figs">
+    <div><b class="big">327px</b><span>where the first tournament starts today on Home (184px drawn)</span></div>
+    <div><b class="big">9</b><span>targets under 44px on these screens (not 18)</span></div>
+    <div><b class="big">8px</b><span>smallest words: the event chip on Scores; 8.6px on Today's place cards</span></div>
+    <div><b class="big">10.6</b><span>phone screens of Inbox for the club owner (38 rows need attention)</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>What a new fan sees and does differently</h3>
+      <ul>
+        <li><b>Home, signed out</b>: search, then one row of controls, then tournaments as rows. Tapping anywhere on a row opens the tournament. No grid and list switch, no "View tournament" line.</li>
+        <li><b>Today, following nothing</b>: one sentence and "Find a team to follow". The empty "Following" heading goes.</li>
+        <li><b>Today, a quiet day</b>: no stack of "nothing" lines. A section with nothing in it is not shown to a fan.</li>
+        <li><b>Scores</b>: one control row, full event names, "Earlier" for games already played, and "Score not in yet" where a score is missing.</li>
+        <li><b>The one next step</b> is worded the same on every screen: "Find a team to follow".</li>
+        <li><b>Inbox</b>: one icon style, a chevron on every row, two lines of text at most, and the long "needs attention" list shows three and folds the rest.</li>
+        <li><b>Sign in and Create account</b>: the page name once, in the bar.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Where I disagree, out loud</h3>
+      <ol>
+        <li><b>Help, Appearance and Get the app are not phone screens.</b> They are entries in a side list that only shows on a computer (it is hidden below 1,024px wide). On a phone, Account already shows Appearance inline and has a "Help &amp; support" row, and inside the app it has no Get the app row. The only phone defect is a direct link to Get the app, which still asks you to scan a code (question 14).</li>
+        <li><b>"Plans inside the app" is ruled already</b> (14 December: plan as a fact, no link). "Plans you pay for" follows it, and only a person who pays for a plan sees the row. Not asked again.</li>
+        <li><b>Lighting "Sign in" while you sign in is right.</b> A bottom bar lights where you are. The flaw is the name said twice (question 11).</li>
+        <li><b>18 small targets is now 9</b> on these screens. The evaluation's "Past events" line and "← Home" link no longer show on a phone, and "Skip to content" appears only with a keyboard.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>What the evaluation missed</h3>
+      <ul>
+        <li><b>Today contradicts Schedule and Scores.</b> For the follower, Today says "Nothing on this week" and the card says "No games yet", while Schedule and Scores both show a game today at 11:00 a.m. The game's time has passed and no score was entered, so Today drops it and the card falls back to "No games yet" (question 5).</li>
+        <li><b>Scores heads games already played "Next up"</b> (21 and 22 December under the same heading as today), and the event tile cuts the name to "UAT …" (question 6).</li>
+        <li><b>The next step has four wordings</b>: "Find a team to follow", "Find a team", "Browse tournaments" and "BROWSE TOURNAMENTS →" (question 7).</li>
+        <li><b>Notification settings</b> tells you to turn "the Push toggle" green, but the screen has no Push toggle. It also carries two lime fills, and its side margin is 11px where every other page has 16px (question 13).</li>
+        <li><b>Two-step sign-in set-up</b> inside the app says "Scan this code with the app", so you are asked to scan the screen you are holding. That is a rule 10 word (question 15).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>How to read the drawings</h3>
+      <ul>
+        <li><b>Before</b> is the capture, as served this afternoon. <b>After</b> is drawn at true size, 412 by 880, from the shipped bar, bottom bar, row list, card and button (sizes and colours read from staging).</li>
+        <li>Each changed part has a number. Tap the number, in the picture or in the list, to light both. Tags: <span class="tag new">NEW</span> <span class="tag re">RESTYLED</span> <span class="tag un">UNCHANGED</span>.</li>
+        <li>Warm and Dark switch every drawing and capture at once (the switch in the bar).</li>
+        <li>The bars themselves were ruled and built in C1 (logo mark at the first level, back arrow one level down) and are not redrawn.</li>
+        <li>A computer is unchanged unless a question says otherwise.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ SCREENS ═════════════ -->
+<section class="pane" id="p-screens" role="tabpanel" aria-labelledby="tab-screens" hidden>
+  <h2>Ten screens, before and after</h2>
+  <p class="intro">Top to bottom in the order a new fan meets them. The question that each drawing answers sits beside it.</p>
+  <nav class="jump" aria-label="Screens">
+    <a href="#s-home">Home</a><a href="#s-discover">Discover</a><a href="#s-todaynew">Today, new</a><a href="#s-todayf">Today, quiet day</a><a href="#s-scores">Scores</a><a href="#s-scoresanon">Scores, signed out</a><a href="#s-following">Following</a><a href="#s-inbox">Inbox</a><a href="#s-notif">Notification settings</a><a href="#s-signin">Sign in</a>
+  </nav>
+
+  <!-- 1 HOME -->
+  <div class="surf" id="s-home">
+    <h3>Home, signed out: the app's first screen</h3>
+    <p class="why">Today four kinds of control (the search, a heading, three pills and a filter button, then a count with a grid or list switch) come before the first tournament, at 327px. Drawn: search, then one row of controls, then the tournaments, starting at 184px.</p>
+    <div class="pair">
+      <figure><figcaption><b>Before</b> · captured 23 Dec, signed out</figcaption><img class="shot" data-k="home" alt="Home today, signed out" src="shots/home-warm.jpg" width="412" height="880"></figure>
+      <figure><figcaption><b>After</b> · drawn at true size</figcaption>
+        <div class="ph">
+          <div class="tb" data-hl="1"><div class="mark"></div><div class="tt"><b>Home</b></div></div>
+          <i class="mk" data-n="1" style="left:120px;top:14px" tabindex="0">1</i>
+          <div class="bd">
+            <div class="search" data-hl="2"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Find a tournament, team or club</div>
+            <div class="ctl" data-hl="3"><span class="chip on">Upcoming &amp; live <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><span class="chip"><svg viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>Filters</span><span class="n">2 tournaments</span></div>
+            <div class="rl" data-hl="4">
+              <div class="r"><div class="tile ini">U</div><div class="tx"><b>UAT Stage 5 Draft</b><span>UAT Plus Org</span><small>May 14 to 16, 2027 · Softball</small></div><div class="tr"><span class="st up">Upcoming</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+              <div class="r"><div class="tile ini">S</div><div class="tx"><b>Spring Classic 2027</b><span>Dev Club Org</span><small>May 20 to 22, 2027 · Softball</small></div><div class="tr"><span class="st up">Upcoming</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </div>
+          </div>
+          <i class="mk" data-n="2" style="left:372px;top:80px" tabindex="0">2</i>
+          <i class="mk" data-n="3" style="left:262px;top:110px" tabindex="0">3</i>
+          <i class="mk" data-n="4" style="left:372px;top:196px" tabindex="0">4</i>
+          <div class="nav" data-hl="5"><div class="on"><i><svg viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i>Home</div><div><i><svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></i>Scores</div><div><i><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/></svg></i>Sign in</div></div>
+          <i class="mk" data-n="5" style="left:372px;top:818px" tabindex="0">5</i>
+        </div>
+      </figure>
+      <div class="side">
+        <ol class="marks">
+          <li data-n="1" tabindex="0"><span class="num">1</span><span class="tag un">UNCHANGED</span><span>The C1 bar: the mark, then <b>Home</b>.</span></li>
+          <li data-n="2" tabindex="0"><span class="num">2</span><span class="tag re">RESTYLED</span><span>Search keeps its place and box; the hint is in sentence case: <b>"Find a tournament, team or club"</b> (the app says club for an organization elsewhere).</span></li>
+          <li data-n="3" tabindex="0"><span class="num">3</span><span class="tag re">RESTYLED</span><span><b>One row of controls.</b> The three pills become one chip that opens a sheet (Upcoming &amp; live, Completed, All); Filters opens sport and region in the same sheet; the count moves into the row. The "Browse tournaments" heading goes: the bar and the search already say where you are.</span></li>
+          <li data-n="4" tabindex="0"><span class="num">4</span><span class="tag re">RESTYLED</span><span><b>Tournaments as rows</b> in the Schedule's row list: name, organizer, dates and sport, the status chip, a chevron. The whole row opens the tournament; the "View tournament →" line goes. Labels at 12px or more (today 9.3px to 11px).</span></li>
+          <li data-n="5" tabindex="0"><span class="num">5</span><span class="tag un">UNCHANGED</span><span>The signed-out bar: Home, Scores, Sign in.</span></li>
+        </ol>
+        <div class="ask" data-ask="Q1"></div>
+        <div class="ask" data-ask="Q2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 DISCOVER -->
+  <div class="surf" id="s-discover">
+    <h3>Discover, signed in: what you follow comes first</h3>
+    <p class="why">B1 asked for what you follow first. The code already puts it first. What remains is the card's layout, the 16px "All following" target, and the same two control rows as Home.</p>
+    <div class="pair">
+      <figure><figcaption><b>Before</b> · the follower</figcaption><img class="shot" data-k="discover" alt="Discover today, follower" src="shots/discover-warm.jpg" width="412" height="880"></figure>
+      <figure><figcaption><b>After</b> · drawn at true size</figcaption>
+        <div class="ph">
+          <div class="tb"><div class="back"><svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg></div><div class="rule"></div><div class="tt"><b>Discover</b></div></div>
+          <div class="bd">
+            <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Find a tournament, team or club</div>
+            <div class="kick" data-hl="1">Following<a>All following <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a></div>
+            <div class="rl" data-hl="2">
+              <div class="r"><div class="tile" style="background:#a8327e">U2</div><div class="tx"><b>UAT Rep Club Invitational 2026</b><span>Your team · Milton Mustangs 15U</span><small class="wait">Today 11:00 a.m. · Score not in yet</small></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </div>
+            <div class="ctl" data-hl="3" style="margin-top:22px"><span class="chip on">Upcoming &amp; live <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><span class="chip"><svg viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>Filters</span><span class="n">2 tournaments</span></div>
+            <div class="rl">
+              <div class="r"><div class="tile ini">U</div><div class="tx"><b>UAT Stage 5 Draft</b><span>UAT Plus Org</span><small>May 14 to 16, 2027 · Softball</small></div><div class="tr"><span class="st up">Upcoming</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+              <div class="r"><div class="tile ini">S</div><div class="tx"><b>Spring Classic 2027</b><span>Dev Club Org</span><small>May 20 to 22, 2027 · Softball</small></div><div class="tr"><span class="st up">Upcoming</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </div>
+          </div>
+          <i class="mk" data-n="1" style="left:250px;top:126px" tabindex="0">1</i>
+          <i class="mk" data-n="2" style="left:372px;top:186px" tabindex="0">2</i>
+          <i class="mk" data-n="3" style="left:262px;top:276px" tabindex="0">3</i>
+          <div class="nav"><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></i>Today</div><div><i><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></i>Schedule</div><div><i><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg></i>Inbox</div><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></i>Account</div></div>
+        </div>
+      </figure>
+      <div class="side">
+        <ol class="marks">
+          <li data-n="1" tabindex="0"><span class="num">1</span><span class="tag re">RESTYLED</span><span><b>"Following"</b> with "All following" as a 44px link (today the link is 16px tall). "· Tournaments" goes: rows say what they are.</span></li>
+          <li data-n="2" tabindex="0"><span class="num">2</span><span class="tag re">RESTYLED</span><span>What you follow, as rows. The star goes from this row: under "Following" it says nothing new, and it is only a control on the All following page. The status reads <b>"Today 11:00 a.m. · Score not in yet"</b>, not "No games yet" (question 5).</span></li>
+          <li data-n="3" tabindex="0"><span class="num">3</span><span class="tag re">RESTYLED</span><span>The same one control row and rows as Home (question 1).</span></li>
+        </ol>
+        <p class="intro">Signed in, Discover and Scores open from Today and carry the back arrow, as C1 built and you walked (§702); signed out they are bar tabs with the mark. The 19 December log entry lists both with the mark; that line describes the signed-out bar. Answered by questions 1 and 5.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 TODAY NEW -->
+  <div class="surf" id="s-todaynew">
+    <h3>Today, for a signed-in fan who follows nothing</h3>
+    <p class="why">B2's sentence and door already ship. Above them sits a "Following" heading over a Scores row, with nothing followed. ⚠ That Scores row is the only door to Scores for a signed-in person (Scores is not on their bar), so it cannot simply go.</p>
+    <div class="pair">
+      <figure><figcaption><b>Before</b> · uat-visitor-g, follows nothing</figcaption><img class="shot" data-k="todaynew" alt="Today today, new account" src="shots/todaynew-warm.jpg" width="412" height="880"></figure>
+      <figure><figcaption><b>After</b> · drawn at true size (option A)</figcaption>
+        <div class="ph">
+          <div class="tb"><div class="mark"></div><div class="tt"><b>Today</b><span>Wednesday, December 23</span></div><div class="act"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div></div>
+          <div class="bd">
+            <div data-hl="1" style="padding-top:8px">
+              <p class="quiet" style="font-size:16px;color:var(--ink)">Follow a team, tournament or club and its games show up here.</p>
+              <span class="btn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Find a team to follow</span>
+            </div>
+            <div class="rl" data-hl="2" style="margin-top:28px">
+              <div class="r"><div class="tile ic"><svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></div><div class="tx"><b>Scores</b><span>Every live tournament, and your events</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </div>
+          </div>
+          <i class="mk" data-n="1" style="left:372px;top:66px" tabindex="0">1</i>
+          <i class="mk" data-n="2" style="left:372px;top:196px" tabindex="0">2</i>
+          <div class="nav"><div class="on"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></i>Today</div><div><i><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></i>Schedule</div><div><i><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg></i>Inbox</div><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></i>Account</div></div>
+        </div>
+      </figure>
+      <div class="side">
+        <ol class="marks">
+          <li data-n="1" tabindex="0"><span class="num">1</span><span class="tag re">RESTYLED</span><span><b>One sentence and one door</b>, first on the screen, the door an ink button (the app's primary button; olive is never a button fill, 22 July). "Nothing here yet." goes: the sentence says what to do. The "Following" heading goes until something is followed.</span></li>
+          <li data-n="2" tabindex="0"><span class="num">2</span><span class="tag re">RESTYLED</span><span>The Scores row stays, below the door and with no heading, because it is the only way a signed-in fan reaches Scores.</span></li>
+        </ol>
+        <div class="ask" data-ask="Q3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 TODAY FOLLOWER -->
+  <div class="surf" id="s-todayf">
+    <h3>Today, for a follower on a quiet day</h3>
+    <p class="why">Two "nothing" lines stack under two headings, and the card says "No games yet" for a tournament that played this morning. Drawn: a section with nothing in it is not shown to a fan; "Next up" is one quiet line; the card tells the truth about the game.</p>
+    <div class="pair">
+      <figure><figcaption><b>Before</b> · uat-visitor-f</figcaption><img class="shot" data-k="todayf" alt="Today today, follower" src="shots/todayf-warm.jpg" width="412" height="880"></figure>
+      <figure><figcaption><b>After</b> · drawn at true size</figcaption>
+        <div class="ph">
+          <div class="tb"><div class="mark"></div><div class="tt"><b>Today</b><span>Wednesday, December 23</span></div><div class="act"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div></div>
+          <div class="bd" style="padding-top:6px">
+            <div data-hl="1"><div class="kick">Next up<a>Schedule <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a></div>
+            <p class="quiet">No more games this week.</p></div>
+            <div class="kick" style="margin-top:14px">Following<a>All following <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a></div>
+            <div class="rl" data-hl="2">
+              <div class="r"><div class="tile" style="background:#a8327e">U2</div><div class="tx"><b>UAT Rep Club Invitational 2026</b><span>Your team · Milton Mustangs 15U</span><small class="wait">Today 11:00 a.m. · Score not in yet</small></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+              <div class="r"><div class="tile ic"><svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></div><div class="tx"><b>Scores</b><span>Every live tournament, and your events</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </div>
+          </div>
+          <i class="mk" data-n="1" style="left:120px;top:72px" tabindex="0">1</i>
+          <i class="mk" data-n="2" style="left:372px;top:226px" tabindex="0">2</i>
+          <i class="mk" data-n="3" style="left:16px;top:58px" tabindex="0">3</i>
+          <div class="nav"><div class="on"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></i>Today</div><div><i><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></i>Schedule</div><div><i><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg></i>Inbox</div><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></i>Account</div></div>
+        </div>
+      </figure>
+      <div class="side">
+        <ol class="marks">
+          <li data-n="1" tabindex="0"><span class="num">1</span><span class="tag re">RESTYLED</span><span><b>"Next up" in one quiet line</b>: "No more games this week." ("Nothing on this week." read as if this morning's game never happened.)</span></li>
+          <li data-n="2" tabindex="0"><span class="num">2</span><span class="tag re">RESTYLED</span><span>The followed card as a row in the same list as Scores, with the true status: <b>"Today 11:00 a.m. · Score not in yet"</b>. The star goes here too.</span></li>
+          <li data-n="3" tabindex="0"><span class="num">3</span><span class="tag re">RESTYLED</span><span><b>"Needs you" is not shown</b> to a person with nothing that could ever need them (no team, no club, no workspace). A coach, a parent or a club admin keeps it, with "Nothing needs you today." when it is empty.</span></li>
+        </ol>
+        <div class="ask" data-ask="Q4"></div>
+        <div class="ask" data-ask="Q5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 SCORES -->
+  <div class="surf" id="s-scores">
+    <h3>Scores, for a follower</h3>
+    <p class="why">Controls first (two 29px pills), a one-line subtitle the bar already says, the event's name cut to "UAT …", and games already played listed under "Next up".</p>
+    <div class="pair">
+      <figure><figcaption><b>Before</b> · uat-visitor-f</figcaption><img class="shot" data-k="scores" alt="Scores today, follower" src="shots/scores-warm.jpg" width="412" height="880"></figure>
+      <figure><figcaption><b>After</b> · drawn at true size</figcaption>
+        <div class="ph">
+          <div class="tb"><div class="back"><svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg></div><div class="rule"></div><div class="tt"><b>Scores</b></div></div>
+          <div class="bd">
+            <div class="segc" data-hl="1"><span class="on">All</span><span>Live · 0</span></div>
+            <div class="kick" style="margin-top:12px" data-hl="2">Your events</div>
+            <div class="rl" data-hl="3">
+              <div class="r"><div class="tile" style="background:#a8327e">U2</div><div class="tx"><b>UAT Rep Club Invitational 2026</b><span>1 game today</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </div>
+            <div class="rl" data-hl="4" style="margin-top:16px">
+              <div class="bandr">Today</div>
+              <div class="r"><div class="dl on"><small>Today</small><b>23</b></div><div class="tx"><b>vs UAT Rep Club 15U AAA</b><span>Bronte Park, Field 1</span></div><div class="tr">11:00 a.m.<small class="wait">Score not in yet</small></div></div>
+              <div class="bandr" data-hl="5">Earlier</div>
+              <div class="r"><div class="dl"><small>Tue</small><b>22</b></div><div class="tx"><b>vs UAT Rep Club 15U AAA</b><span>Bronte Park, Field 1</span></div><div class="tr">9:00 a.m.<small class="wait">Score not in yet</small></div></div>
+              <div class="r"><div class="dl"></div><div class="tx"><b>vs Oakville Otters 15U</b><span>Bronte Park, Field 2</span></div><div class="tr">5:00 p.m.<small class="wait">Score not in yet</small></div></div>
+              <div class="r"><div class="dl"><small>Mon</small><b>21</b></div><div class="tx"><b>vs Guelph Royals 15U</b><span>Bronte Park, Field 1</span></div><div class="tr">8:00 p.m.<small class="wait">Score not in yet</small></div></div>
+            </div>
+          </div>
+          <i class="mk" data-n="1" style="left:372px;top:62px" tabindex="0">1</i>
+          <i class="mk" data-n="2" style="left:130px;top:126px" tabindex="0">2</i>
+          <i class="mk" data-n="3" style="left:372px;top:170px" tabindex="0">3</i>
+          <i class="mk" data-n="4" style="left:4px;top:300px" tabindex="0">4</i>
+          <i class="mk" data-n="5" style="left:120px;top:360px" tabindex="0">5</i>
+          <div class="nav"><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></i>Today</div><div><i><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></i>Schedule</div><div><i><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg></i>Inbox</div><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></i>Account</div></div>
+        </div>
+      </figure>
+      <div class="side">
+        <ol class="marks">
+          <li data-n="1" tabindex="0"><span class="num">1</span><span class="tag re">RESTYLED</span><span><b>One 44px switch</b>, All or Live (today two pills, 29px). The subtitle "Live scores for the teams and events you follow." goes: the bar says Scores.</span></li>
+          <li data-n="2" tabindex="0"><span class="num">2</span><span class="tag re">RESTYLED</span><span>"My events" reads <b>"Your events"</b>, as Today and Account speak to the person.</span></li>
+          <li data-n="3" tabindex="0"><span class="num">3</span><span class="tag re">RESTYLED</span><span>Events as rows with the <b>whole name</b> (today a tile cut to "UAT …" with an 8px "Following" chip that says nothing in a list of what you follow).</span></li>
+          <li data-n="4" tabindex="0"><span class="num">4</span><span class="tag re">RESTYLED</span><span>Games in <b>the Schedule's own row</b> (ruled 19 December): the weekday over the day number at the left, the opponent and the place (a field after a comma), the time at the right with the state under it, no chevron. A game whose time has passed with no score says <b>"Score not in yet"</b>. The team is dropped: the list is of your team's games.</span></li>
+          <li data-n="5" tabindex="0"><span class="num">5</span><span class="tag new">NEW</span><span><b>"Today" and "Earlier"</b> head the list. Today one "Next up" heading sits over 21, 22 and 23 December.</span></li>
+        </ol>
+        <div class="ask" data-ask="Q6"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 SCORES ANON -->
+  <div class="surf" id="s-scoresanon">
+    <h3>Scores, signed out</h3>
+    <p class="why">A card with two buttons, "Browse tournaments" and "Sign in". Sign in is already a tab in the bar beneath it. Drawn: one sentence and one door, worded as everywhere else.</p>
+    <div class="pair">
+      <figure><figcaption><b>Before</b> · signed out</figcaption><img class="shot" data-k="scoresanon" alt="Scores today, signed out" src="shots/scoresanon-warm.jpg" width="412" height="880"></figure>
+      <figure><figcaption><b>After</b> · drawn at true size</figcaption>
+        <div class="ph">
+          <div class="tb"><div class="mark"></div><div class="tt"><b>Scores</b></div></div>
+          <div class="bd">
+            <div class="segc"><span class="on">All</span><span>Live · 0</span></div>
+            <div data-hl="1" style="margin-top:22px">
+              <p class="quiet" style="font-size:16px;color:var(--ink)">Follow a team and its live games and results show up here.</p>
+              <span class="btn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Find a team to follow</span>
+            </div>
+          </div>
+          <i class="mk" data-n="1" style="left:372px;top:132px" tabindex="0">1</i>
+          <i class="mk" data-n="2" style="left:372px;top:818px" tabindex="0">2</i>
+          <div class="nav" data-hl="2"><div><i><svg viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i>Home</div><div class="on"><i><svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></i>Scores</div><div><i><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/></svg></i>Sign in</div></div>
+        </div>
+      </figure>
+      <div class="side">
+        <ol class="marks">
+          <li data-n="1" tabindex="0"><span class="num">1</span><span class="tag re">RESTYLED</span><span><b>One sentence, one door</b>, outside a card, in the same words and button as Today. "No games are live right now" goes (the switch says Live · 0), and so does the second button, Sign in.</span></li>
+          <li data-n="2" tabindex="0"><span class="num">2</span><span class="tag un">UNCHANGED</span><span>Sign in stays where it already is, in the bar.</span></li>
+        </ol>
+        <div class="ask" data-ask="Q7"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 FOLLOWING -->
+  <div class="surf" id="s-following">
+    <h3>All following</h3>
+    <p class="why">Already a list of doors. What remains: the footnote "Score alerts are managed in Account · Notifications", whose link is 21px tall, and the empty screen's "BROWSE TOURNAMENTS →".</p>
+    <div class="pair">
+      <figure><figcaption><b>Before</b> · uat-visitor-f</figcaption><img class="shot" data-k="following" alt="All following today" src="shots/following-warm.jpg" width="412" height="880"></figure>
+      <figure><figcaption><b>After</b> · drawn at true size</figcaption>
+        <div class="ph">
+          <div class="tb"><div class="back"><svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg></div><div class="rule"></div><div class="tt"><b>All following</b></div></div>
+          <div class="bd">
+            <div class="kick" data-hl="1">Tournaments</div>
+            <div class="rl" data-hl="2">
+              <div class="r"><div class="tile" style="background:#a32a2a">M1</div><div class="tx"><b>Milton Mustangs 15U</b><span>UAT Rep Club Invitational 2026</span><small class="wait">Today 11:00 a.m. · Score not in yet</small></div><div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--olive);margin-right:-10px"><svg viewBox="0 0 24 24" style="fill:currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div>
+            </div>
+            <div class="rl" data-hl="3" style="margin-top:24px">
+              <div class="r"><div class="tile ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><div class="tx"><b>Score alerts</b><span>Game alerts and event news are on</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </div>
+          </div>
+          <i class="mk" data-n="1" style="left:140px;top:72px" tabindex="0">1</i>
+          <i class="mk" data-n="2" style="left:330px;top:100px" tabindex="0">2</i>
+          <i class="mk" data-n="3" style="left:372px;top:236px" tabindex="0">3</i>
+          <div class="nav"><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></i>Today</div><div><i><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></i>Schedule</div><div><i><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg></i>Inbox</div><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></i>Account</div></div>
+        </div>
+      </figure>
+      <div class="side">
+        <ol class="marks">
+          <li data-n="1" tabindex="0"><span class="num">1</span><span class="tag re">RESTYLED</span><span>Headings at 12px (today 10.6px).</span></li>
+          <li data-n="2" tabindex="0"><span class="num">2</span><span class="tag un">UNCHANGED</span><span>The row opens the tournament; the star is its one other control (unfollow), in a 44px target. Only the status words change (question 5).</span></li>
+          <li data-n="3" tabindex="0"><span class="num">3</span><span class="tag new">NEW</span><span><b>"Score alerts" as a row</b> that opens Notification settings and says what is on. It replaces the footnote and its 21px link.</span></li>
+        </ol>
+        <p class="intro">The empty screen keeps its sentence and takes the shared door: "Find a team to follow" (question 7). ⚠ Its "Add your device follows?" card is not drawn: it shows only to someone who followed before signing in.</p>
+        <div class="ask" data-ask="Q8"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 INBOX -->
+  <div class="surf" id="s-inbox">
+    <h3>Inbox, for a club owner</h3>
+    <p class="why">The owner's list is 9,287px tall, 10.6 phone screens: 38 rows need attention, and each runs four or five lines with an emoji and a "Done" button. Only grouped rows have a chevron. The coach's list is seven screens.</p>
+    <div class="pair">
+      <figure><figcaption><b>Before</b> · uat-club-owner, top of the list</figcaption><img class="shot" data-k="inbox" alt="Inbox today, club owner" src="shots/inbox-warm.jpg" width="412" height="880"></figure>
+      <figure><figcaption><b>After</b> · drawn at true size</figcaption>
+        <div class="ph">
+          <div class="tb"><div class="mark"></div><div class="tt"><b>Inbox</b></div><div class="act"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></div></div>
+          <div class="bd">
+            <div style="display:flex;gap:8px;align-items:center"><div class="segc" style="flex:0 0 170px"><span>Unread</span><span class="on">All</span></div><span class="chip" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/></svg>Mark all read</span></div>
+            <div class="rl" style="margin-top:12px" data-hl="1">
+              <div class="bandr wait" style="display:flex;justify-content:space-between"><span>Needs attention (38)</span><span style="font:500 13px Inter;text-transform:none;letter-spacing:0;color:var(--dim)">clears when it's handled</span></div>
+              <div class="r" data-hl="2" style="align-items:flex-start;box-shadow:inset 3px 0 0 #b07a1e"><div class="tile ic"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></div><div class="tx"><b>A family asks to withdraw from Second-half walk camp</b><span class="clamp">Open the sign-up to say yes or no.</span><small>UAT Rep Club · 30m ago</small></div><div class="tr" style="flex-direction:row;align-items:center;gap:6px;align-self:center"><span class="done" data-hl="3">Done</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div></div>
+              <div class="r" style="align-items:flex-start"><div class="tile ic"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></div><div class="tx"><b>A refund is still owed: Probe (part 5 check) C ticked then time 163527</b><span class="clamp">Probe m163527 Family asked to withdraw on Tue, Dec 15 and is waiting for your answer. You moved this event, so you refund what they paid.</span><small>UAT Rep Club · 7h ago</small></div><div class="tr" style="flex-direction:row;align-items:center;gap:6px;align-self:center"><span class="done">Done</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div></div>
+              <div class="r" style="align-items:flex-start"><div class="tile ic"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></div><div class="tx"><b>A refund is still owed: Probe (part 5 check) A ticked 163527</b><span class="clamp">Probe t163527 Family asked to withdraw on Tue, Dec 15 and is waiting for your answer.</span><small>UAT Rep Club · 7h ago</small></div><div class="tr" style="flex-direction:row;align-items:center;gap:6px;align-self:center"><span class="done">Done</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div></div>
+              <div class="r" data-hl="4" style="min-height:52px;justify-content:center;color:var(--olive);font:600 15px Inter">Show all 38</div>
+            </div>
+            <div class="rl" style="margin-top:12px">
+              <div class="bandr">Today</div>
+              <div class="r" style="align-items:flex-start"><div class="tile ic"><svg viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg></div><div class="tx"><b>A team paid more than it owed</b><span class="clamp">$450.00 landed on Nov 8, $50.00 more than the team owed.</span><small>UAT Rep Club · 9:05 a.m.</small></div><div class="dot" style="margin-top:6px"></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </div>
+          </div>
+          <i class="mk" data-n="1" style="left:180px;top:122px" tabindex="0">1</i>
+          <i class="mk" data-n="2" style="left:16px;top:162px" tabindex="0">2</i>
+          <i class="mk" data-n="3" style="left:372px;top:238px" tabindex="0">3</i>
+          <i class="mk" data-n="4" style="left:300px;top:604px" tabindex="0">4</i>
+          <div class="nav"><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></i>Today</div><div><i><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></i>Schedule</div><div class="on"><span class="badge">9+</span><i><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg></i>Inbox</div><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></i>Account</div></div>
+        </div>
+      </figure>
+      <div class="side">
+        <ol class="marks">
+          <li data-n="1" tabindex="0"><span class="num">1</span><span class="tag un">UNCHANGED</span><span>"Needs attention" stays pinned first, with its count and "clears when it's handled", and its rows keep the amber edge; unread rows keep their dot. The Unread and All switch and Mark all read stay in one row.</span></li>
+          <li data-n="2" tabindex="0"><span class="num">2</span><span class="tag re">RESTYLED</span><span><b>One icon style</b>: a line icon in the olive tile the Account and Today rows use, in place of emoji (five styles today). The body is held to <b>two lines</b>; the whole message is one tap away.</span></li>
+          <li data-n="3" tabindex="0"><span class="num">3</span><span class="tag re">RESTYLED</span><span><b>A chevron on every row</b>, because every row opens, as on Today's and Account's rows. (Schedule's rows carry none, by its own ruling: they are a list of dates.) "Done" stays as the row's one worded action, beside the chevron, in a 44px target.</span></li>
+          <li data-n="4" tabindex="0"><span class="num">4</span><span class="tag new">NEW</span><span><b>Three, then "Show all 38"</b>. "Needs attention" shows the newest three; the rest open in place. The date groups below stay as they are.</span></li>
+        </ol>
+        <div class="ask" data-ask="Q9"></div>
+        <div class="ask" data-ask="Q10"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9 NOTIFICATIONS -->
+  <div class="surf" id="s-notif">
+    <h3>Notification settings</h3>
+    <p class="why">Four targets under 44px (two switches at 20px, Pause at 26px, Refresh at 27px), a sentence about a "Push toggle" the screen does not have, two lime fills, an 11px side margin, and a "Signed in as" line that Account already shows.</p>
+    <div class="pair">
+      <figure><figcaption><b>Before</b> · uat-visitor-f</figcaption><img class="shot" data-k="notif" alt="Notification settings today" src="shots/notif-warm.jpg" width="412" height="880"></figure>
+      <figure><figcaption><b>After</b> · drawn at true size</figcaption>
+        <div class="ph">
+          <div class="tb"><div class="back"><svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg></div><div class="rule"></div><div class="tt"><b>Notification settings</b></div></div>
+          <div class="bd">
+            <div class="rl" data-hl="1">
+              <div class="r"><div class="tile ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><div class="tx"><b>Pause notifications</b><span>Failed payments and @mentions still reach you.</span></div><div class="sw off" data-hl="2"></div></div>
+            </div>
+            <div class="kick" style="margin-top:12px">Followed teams</div>
+            <div class="rl">
+              <div class="r"><div class="tx"><b>Game alerts</b><span>Live scores and finals for your teams</span></div><div class="sw"></div></div>
+              <div class="r"><div class="tx"><b>Event news</b><span>Schedule changes, cancellations and announcements</span></div><div class="sw"></div></div>
+            </div>
+            <div class="kick" style="margin-top:12px">This phone<span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--soft)"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5"/></svg></span></div>
+            <div data-hl="3">
+              <p class="quiet" style="margin-top:0">Alerts reach this phone once you allow them here.</p>
+              <span class="btn wide"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Allow alerts on this phone</span>
+            </div>
+          </div>
+          <i class="mk" data-n="1" style="left:16px;top:60px" tabindex="0">1</i>
+          <i class="mk" data-n="2" style="left:330px;top:66px" tabindex="0">2</i>
+          <i class="mk" data-n="3" style="left:372px;top:398px" tabindex="0">3</i>
+          <div class="nav"><div><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></i>Today</div><div><i><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></i>Schedule</div><div><i><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg></i>Inbox</div><div class="on"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></i>Account</div></div>
+        </div>
+      </figure>
+      <div class="side">
+        <ol class="marks">
+          <li data-n="1" tabindex="0"><span class="num">1</span><span class="tag re">RESTYLED</span><span><b>16px side margin</b>, like every other page, and the rows of the shared list. "Signed in as …" goes (Account shows it). The two "still on" chips become one sentence.</span></li>
+          <li data-n="2" tabindex="0"><span class="num">2</span><span class="tag re">RESTYLED</span><span><b>The whole row is the switch</b> (64px), so no target is under 44px. Switches are olive in Warm and light grey in Dark: none is lime.</span></li>
+          <li data-n="3" tabindex="0"><span class="num">3</span><span class="tag re">RESTYLED</span><span>The phone section says one true thing and carries its one button, an ink button: lime is kept for sign-up moments, and this screen has none. The "Push toggle" sentence and the "No devices registered yet" paragraph go. Refresh is a 44px icon. The "FAN" badge goes.</span></li>
+        </ol>
+        <div class="ask" data-ask="Q13"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 SIGN IN -->
+  <div class="surf" id="s-signin">
+    <h3>Sign in and Create account</h3>
+    <p class="why">The bar says "Sign in" and so does a 32px display heading under it (Create account: the bar and "Create your account"). The app's other pages name themselves once, in the bar.</p>
+    <div class="pair">
+      <figure><figcaption><b>Before</b> · signed out</figcaption><img class="shot" data-k="signin" alt="Sign in today" src="shots/signin-warm.jpg" width="412" height="880"></figure>
+      <figure><figcaption><b>After</b> · drawn at true size</figcaption>
+        <div class="ph">
+          <div class="tb" data-hl="1"><div class="mark"></div><div class="tt"><b>Sign in</b></div></div>
+          <div class="bd" style="padding-top:20px">
+            <p class="lead" data-hl="2">Welcome back.</p>
+            <div class="field"><label>Email</label><div>you@example.com</div></div>
+            <div class="field"><label>Password</label><div><span></span><svg viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></div></div>
+            <p style="text-align:right;margin:0 0 18px;font:600 15px Inter;color:var(--olive)">Forgot your password?</p>
+            <span class="btn lime">Sign in</span>
+            <p class="center">New here? <b>Create an account</b></p><p class="center" style="font-size:14px;margin-top:22px"><u>Terms of Service</u> · <u>Privacy Policy</u></p>
+          </div>
+          <i class="mk" data-n="1" style="left:110px;top:14px" tabindex="0">1</i>
+          <i class="mk" data-n="2" style="left:150px;top:76px" tabindex="0">2</i>
+          <i class="mk" data-n="3" style="left:372px;top:818px" tabindex="0">3</i>
+          <div class="nav" data-hl="3"><div><i><svg viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i>Home</div><div><i><svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></i>Scores</div><div class="on"><i><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/></svg></i>Sign in</div></div>
+        </div>
+      </figure>
+      <div class="side">
+        <ol class="marks">
+          <li data-n="1" tabindex="0"><span class="num">1</span><span class="tag un">UNCHANGED</span><span>The bar names the page, once.</span></li>
+          <li data-n="2" tabindex="0"><span class="num">2</span><span class="tag re">RESTYLED</span><span>The 32px heading goes; <b>"Welcome back."</b> leads the form, left-aligned like the rest of the app. Create account does the same: "Your teams, scores and alerts in one place." under a bar that says Create account. Terms and Privacy stay at the foot.</span></li>
+          <li data-n="3" tabindex="0"><span class="num">3</span><span class="tag un">UNCHANGED</span><span><b>"Sign in" stays lit</b>: it is where you are. (The evaluation called this a defect; a tab bar lights the current tab.)</span></li>
+        </ol>
+        <div class="ask" data-ask="Q11"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ SMALL AND SETTLED ═════════════ -->
+<section class="pane" id="p-small" role="tabpanel" aria-labelledby="tab-small" hidden>
+  <h2>Small and settled</h2>
+  <p class="intro">The type floor, the targets, the pages that are not phone screens, and the words left over from rule 10.</p>
+
+  <div class="surf" id="s-type" style="border-top:0;padding-top:0">
+    <h3>A 12px floor for every word on the app's own pages</h3>
+    <p class="why">Smallest today: the event chip on Scores at 8px; the badge on Today's place cards ("COACH") at 8.6px and its kind line ("COACHES PORTAL") at 9px; Discover's labels at 9.3 to 11px; the headings on Today (11.5px) and Following (10.6px). What yields: letter spacing on the mono headings, and the chips grow a little taller.</p>
+    <div class="pair">
+      <figure><figcaption><b>Before</b> · a coach's Today, "Your places"</figcaption><img class="shot" data-k="places" alt="Your places card today" src="shots/places-warm.jpg" width="412" height="113" style="height:auto"></figure>
+      <figure><figcaption><b>After</b> · drawn at true size</figcaption>
+        <div class="ph" style="height:auto;padding:12px 16px 16px">
+          <div class="kick" style="margin-top:0">Your places</div>
+          <div class="rl"><div class="r"><div class="tile ic"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="tx"><b>UAT Rep Club</b><span>Coaches portal · Coach</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div></div>
+        </div>
+      </figure>
+      <div class="side"><div class="ask" data-ask="Q12"></div></div>
+    </div>
+  </div>
+
+  <div class="surf" id="s-targets">
+    <h3>The nine targets under 44px, and what fixes each</h3>
+    <div class="scroll"><table class="t">
+      <thead><tr><th>Screen</th><th>Control</th><th>Today</th><th>Drawn</th></tr></thead>
+      <tbody>
+        <tr><td>Home, Discover</td><td>Upcoming &amp; live, Completed, All</td><td>40px</td><td>One 44px chip (question 1)</td></tr>
+        <tr><td>Home, Discover</td><td>Grid and list switch</td><td>40px</td><td>Gone on a phone (question 2)</td></tr>
+        <tr><td>Discover</td><td>All following</td><td>16px</td><td>44px link in its heading</td></tr>
+        <tr><td>Scores</td><td>All, Live · 0</td><td>29px</td><td>One 44px switch (question 6)</td></tr>
+        <tr><td>Scores, signed out</td><td>Browse tournaments, Sign in</td><td>38px</td><td>One 48px button (question 7)</td></tr>
+        <tr><td>Following</td><td>Account · Notifications</td><td>21px</td><td>A 64px "Score alerts" row (question 8)</td></tr>
+        <tr><td>Notification settings</td><td>Game alerts, Event news switches</td><td>20px</td><td>The whole row (question 13)</td></tr>
+        <tr><td>Notification settings</td><td>Pause notifications</td><td>26px</td><td>The whole row</td></tr>
+        <tr><td>Notification settings</td><td>Refresh device list</td><td>27px</td><td>44px icon</td></tr>
+      </tbody>
+    </table></div>
+    <p class="intro" style="margin-top:12px">Not counted: "Skip to content" (39px) shows only to a keyboard. No exception is asked for: 44px is already a rule.</p>
+  </div>
+
+  <div class="surf" id="s-account">
+    <h3>Account's pages</h3>
+    <div class="grid2">
+      <div class="card"><h3>Plans you pay for: ruled, not asked</h3><p>Ruled 14 December: inside the app a plan is a fact with no link ("Your plan and billing are managed on the web"). The page follows it, and its row shows only to a person who pays for a plan. Its one gap is test cover: the build check that keeps plans out of the app matches written plan names, and this page prints a plan name that comes from the data. The build stage adds a test for that page.</p></div>
+      <div class="card"><h3>Help and Appearance: computer only</h3><p>Both live in the side list that shows only at 1,024px and wider. On a phone the Account screen already holds the Appearance choice and a "Help &amp; support" row, so nothing a phone shows changes. On a computer the Appearance page repeats its own title under the pane's; that is a computer fix, outside this stage.</p></div>
+      <div class="card"><h3>Get the app: one phone defect</h3><p>Inside the app its row is hidden, but the page still opens from a link (a shared or bookmarked one) and asks you to scan a code with the phone you hold (question 14).</p></div>
+      <div class="card"><h3>Two-step set-up: a rule 10 word</h3><p>Setting up two-step sign-in inside the app shows a code and says "Scan this code with the app", with "Can't scan?" underneath. You cannot scan the screen you are holding (question 15).</p></div>
+    </div>
+    <div class="ask" data-ask="Q14" style="margin-top:18px"></div>
+    <div class="ask" data-ask="Q15"></div>
+  </div>
+</section>
+
+<!-- ═════════════ BUILD ORDER ═════════════ -->
+<section class="pane" id="p-ladder" role="tabpanel" aria-labelledby="tab-ladder" hidden>
+  <h2>Build order: four sessions, stated, not built</h2>
+  <p class="intro">Each is small enough for one session, ends with the layout check on the screens it touched, and adds a guard so the rule stays true. Nothing here is built until you rule the questions and say build now or in the project.</p>
+  <div class="ladder">
+    <div class="step"><div class="id">C3-A</div><div><h3>Words, floors and targets</h3>
+      <p>The 12px floor on the app's own pages; the nine targets; one wording for the next step on Today, Schedule, Scores and Following; Notification settings; the sign-in and create-account headings; Get the app sent to Account inside the app; two-step set-up with the key first.</p>
+      <p><b>Checks it adds:</b> the layout check on these screens with a 12px floor and 44px targets; a guard that fails when an app page's style drops below 12px; a guard that the next-step words match; Get the app's redirect inside the app in the app-shell test.</p>
+      <p><b>Rides on:</b> questions 7, 11, 12, 13, 14 and 15.</p></div></div>
+    <div class="step"><div class="id">C3-B</div><div><h3>Home, Discover and Scores as lists</h3>
+      <p>One control row with a sheet; tournaments and events as rows in the shared row list; no grid on a phone; Scores' switch, "Your events", the Schedule's row for games, "Today" and "Earlier".</p>
+      <p><b>Checks it adds:</b> a guard that no tappable card holds a link-looking line; "at most one control row above the first row" on these screens in the layout check.</p>
+      <p><b>Rides on:</b> questions 1, 2 and 6.</p></div></div>
+    <div class="step"><div class="id">C3-C</div><div><h3>Today and Following tell the truth</h3>
+      <p>A new fan's Today; empty sections hidden for a fan; "Score not in yet" in one status vocabulary on Today, Discover, Scores and Following; "No more games this week"; the Score alerts row.</p>
+      <p><b>Checks it adds:</b> a unit test of the status words for a game whose time has passed without a score; the empty-state rule (one sentence, one door) on Today, Schedule, Scores, Following and Inbox.</p>
+      <p><b>Rides on:</b> questions 3, 4, 5 and 8.</p></div></div>
+    <div class="step"><div class="id">C3-D</div><div><h3>Inbox rows</h3>
+      <p>One icon style, a chevron on every row, two lines of body, "Done" as the one worded action, three then "Show all" in Needs attention. The same rows serve the coach, the club staff and the family.</p>
+      <p><b>Checks it adds:</b> a guard that every Inbox row kind has a line icon (no emoji table); the layout check on the coach's and the owner's Inbox.</p>
+      <p><b>Rides on:</b> questions 9 and 10.</p></div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>Order and what is outside it</h3>
+    <p>A and C first: they touch the most screens for the least change, and C fixes a screen that contradicts two others. B next, then D. The tournament and club pages a fan opens from these screens are stage C4 and are not drawn here. Navigation for every kind of person is stage C8.</p></div>
+</section>
+</main>
+
+<div id="copybox" hidden>
+  <p>Copy did not reach the clipboard. Select the text below and copy it.</p>
+  <textarea id="copytext" readonly></textarea>
+  <button id="copyclose">Close</button>
+</div>
+
+<script>
+{
+const ASKS = [
+ {id:"Q1", t:"Home and Discover: one row of controls, then tournaments as rows", ctx:"Drawn: search, one chip (Upcoming & live, opening a sheet with Completed and All), Filters, the count; tournaments as rows that open on a tap. The Browse heading and the View tournament line go.",
+  o:[["keep","Keep","Today's three pills, filter button, count row and cards."],["reshape","Reshape as drawn","One control row, rows, the whole row opens.",1],["notyet","Not yet","After the closed test."]]},
+ {id:"Q2", t:"The grid and list switch on a phone", ctx:"On a phone both views show one tournament per line, so the switch changes little and costs a row.",
+  o:[["keep","Keep the switch","Grid and list stay on a phone."],["reshape","Rows only on a phone","The switch stays on a computer, where the grid has room.",1],["notyet","Not yet","Decide with C3-B."]]},
+ {id:"Q3", t:"Today for a signed-in fan who follows nothing", ctx:"The Scores row is the only door to Scores for a signed-in person, so it cannot simply go.",
+  o:[["a","A: sentence and door, Scores row below","As drawn: the empty Following heading goes; the Scores row stays under the door.",1],["b","B: sentence and door, then three upcoming tournaments","Discover's nearest three as rows under the door, then Scores."],["keep","Keep","Today's screen, with the Following heading."]]},
+ {id:"Q4", t:"Empty sections on Today for a fan", ctx:"A fan with no team, club or workspace can never have anything in Needs you.",
+  o:[["keep","Keep","Show every heading with its nothing line."],["reshape","Reshape as drawn","Needs you is not shown to such a person; Next up is one quiet line. Staff and families keep Needs you.",1],["notyet","Not yet","With C3-C."]]},
+ {id:"Q5", t:"A followed game whose time has passed with no score", ctx:"Today drops it (Nothing on this week), the card says No games yet, and Schedule and Scores show it. One status for all four screens.",
+  o:[["reshape","Score not in yet","The game shows with its time and the words Score not in yet, on Today, Discover, Scores and Following.",1],["b","Hide it everywhere","No score, no game, on all four screens."],["keep","Keep","Leave the four screens as they are."]]},
+ {id:"Q6", t:"Scores for a follower", ctx:"Drawn: one 44px switch, Your events as rows with whole names, games in the Schedule's own row under Today and Earlier; the subtitle goes.",
+  o:[["keep","Keep","Today's pills, tiles and one Next up heading."],["reshape","Reshape as drawn","Switch, rows, the Schedule's row, Today and Earlier.",1],["notyet","Not yet","After the closed test."]]},
+ {id:"Q7", t:"One wording for the next step", ctx:"Today: Find a team to follow. Schedule: Find a team. Scores: Browse tournaments (and Sign in). Following: BROWSE TOURNAMENTS →.",
+  o:[["reshape","Find a team to follow, everywhere","One ink button with the search icon, opening Discover; Scores drops its second button.",1],["b","Find a team, everywhere","The shorter words, same button."],["keep","Keep","Four wordings."]]},
+ {id:"Q8", t:"Score alerts on All following", ctx:"Today a footnote: Score alerts are managed in Account · Notifications, with a 21px link.",
+  o:[["keep","Keep","The footnote and its link."],["reshape","A Score alerts row","A row that says what is on and opens Notification settings.",1],["notyet","Not yet","With C3-C."]]},
+ {id:"Q9", t:"Inbox rows", ctx:"Five icon styles (emoji), a chevron on grouped rows only, bodies of three to five lines.",
+  o:[["keep","Keep","Today's rows."],["reshape","Reshape as drawn","Line icons in one tile, a chevron on every row, two lines of body, Done as the one worded action.",1],["notyet","Not yet","After the closed test."]]},
+ {id:"Q10", t:"The long Needs attention list", ctx:"The club owner's list has 38 rows needing attention: 10.6 phone screens in all.",
+  o:[["reshape","Three, then Show all","The newest three, then Show all 38, which opens the rest in place.",1],["b","Five, then Show all","A longer first look."],["keep","Leave it","Every row, as today."]]},
+ {id:"Q11", t:"Sign in and Create account headings", ctx:"The bar names the page and a 32px heading names it again. The lit Sign in tab is correct and stays.",
+  o:[["keep","Keep","Bar and heading both."],["reshape","The name once, in the bar","The heading goes; the welcome line leads the form, left-aligned.",1],["notyet","Not yet","With C3-A."]]},
+ {id:"Q12", t:"A 12px floor on the app's own pages", ctx:"Smallest today 8px. Letter spacing on headings yields first; chips grow taller. On a phone only; a computer keeps today's sizes. One shared piece sits under it: the bar's small line (the date on Today) is 11px in the bar every portal uses, a label size the type ladder allows (28 August).",
+  o:[["reshape","12px floor, the bar's line stays 11px","Every word on Today, Discover, Scores, Following, Schedule, Inbox and Account at 12px or more; the shared bar is not touched.",1],["b","12px floor, the bar's line too","The bar's line rises to 12px on a phone, so the coach and admin bars move with it."],["keep","Keep","Today's sizes."]]},
+ {id:"Q13", t:"Notification settings", ctx:"Four small targets, a sentence about a Push toggle the screen lacks, two lime fills, an 11px margin.",
+  o:[["keep","Keep","Today's screen."],["reshape","Reshape as drawn","Rows that are switches, one true sentence, one ink button and no lime, 16px margin.",1],["notyet","Not yet","With C3-A."]]},
+ {id:"Q14", t:"Get the app, reached by a link inside the app", ctx:"Its row is hidden inside the app; a shared or bookmarked link still opens a code to scan.",
+  o:[["reshape","Send it to Account","Inside the app the link opens Account; a browser keeps the page.",1],["b","Reshape the page","Inside the app it says you have the app and offers Share the app."],["keep","Keep","The scan page stays."]]},
+ {id:"Q15", t:"Two-step set-up inside the app", ctx:"It shows a code to scan and says Scan this code with the app.",
+  o:[["reshape","The key first","Inside the app: Copy the key, then Open in your authenticator app; the code drops below under Using another device?",1],["keep","Keep","Scan first, Can't scan? below."],["notyet","Not yet","With the iPhone half."]]}
+];
+const KEY = "c3-drawing-v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const num = (id) => id.slice(1);
+for (const el of document.querySelectorAll("[data-ask]")) {
+  const a = ASKS.find((x) => x.id === el.dataset.ask);
+  if (!a) continue;
+  el.innerHTML = "<h4><span>" + num(a.id) + ".</span>" + esc(a.t) + "</h4><p class=\"ctx\">" + esc(a.ctx) + "</p>" +
+    a.o.map((o) => "<label class=\"opt\"><input type=\"checkbox\" id=\"" + a.id + "-" + o[0] + "\" data-q=\"" + a.id + "\" value=\"" + o[0] + "\"><div><b>" + esc(o[1]) + (o[3] ? "<em>Recommended</em>" : "") + "</b><span>" + esc(o[2]) + "</span></div></label>").join("") +
+    "<textarea id=\"" + a.id + "-note\" placeholder=\"Notes (optional)\" aria-label=\"Notes for question " + num(a.id) + "\"></textarea>";
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} ; window.claude?.hot?.snapshot?.(() => state); };
+const paint = () => {
+  let n = 0;
+  for (const a of ASKS) {
+    const s = state[a.id] || {};
+    for (const o of a.o) { const box = document.getElementById(a.id + "-" + o[0]); if (box) box.checked = s.pick === o[0]; }
+    const note = document.getElementById(a.id + "-note"); if (note && document.activeElement !== note) note.value = s.note || "";
+    const card = document.querySelector("[data-ask=\"" + a.id + "\"]"); if (card) card.classList.toggle("done", !!s.pick);
+    if (s.pick) n++;
+  }
+  document.getElementById("count").textContent = n + " of " + ASKS.length + " answered";
+};
+document.addEventListener("change", (e) => {
+  const t = e.target; if (!t.dataset || !t.dataset.q) return;
+  const s = state[t.dataset.q] || (state[t.dataset.q] = {});
+  s.pick = t.checked ? t.value : null; save(); paint();
+});
+document.addEventListener("input", (e) => {
+  const t = e.target; if (!t.id || !t.id.endsWith("-note")) return;
+  const q = t.id.replace("-note", ""); const s = state[q] || (state[q] = {}); s.note = t.value; save(); paint();
+});
+/* tabs */
+const tabs = [...document.querySelectorAll("[role=tab]")];
+const show = (id) => { for (const t of tabs) { const on = t.id === id; t.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(t.getAttribute("aria-controls")).hidden = !on; } };
+for (const t of tabs) t.addEventListener("click", () => { show(t.id); window.scrollTo({top: 0}); });
+for (const a of document.querySelectorAll(".jump a")) a.addEventListener("click", () => show("tab-screens"));
+/* theme of the drawings */
+const setTheme = (th) => {
+  document.documentElement.setAttribute("data-ph", th);
+  document.getElementById("th-warm").setAttribute("aria-pressed", th === "warm" ? "true" : "false");
+  document.getElementById("th-dark").setAttribute("aria-pressed", th === "dark" ? "true" : "false");
+  for (const img of document.querySelectorAll("img.shot")) img.src = "shots/" + img.dataset.k + "-" + th + ".jpg";
+};
+document.getElementById("th-warm").addEventListener("click", () => setTheme("warm"));
+document.getElementById("th-dark").addEventListener("click", () => setTheme("dark"));
+setTheme("warm");
+/* clickable highlights: a number in the drawing and its line light together */
+const light = (scope, n) => {
+  const on = !scope.querySelector("li[data-n=\"" + n + "\"]")?.classList.contains("lit");
+  for (const el of scope.querySelectorAll(".lit")) el.classList.remove("lit");
+  if (!on) return;
+  for (const el of scope.querySelectorAll("[data-n=\"" + n + "\"], [data-hl=\"" + n + "\"]")) el.classList.add("lit");
+};
+document.addEventListener("click", (e) => {
+  const hit = e.target.closest(".mk, ol.marks li"); if (!hit) return;
+  light(hit.closest(".surf"), hit.dataset.n);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const hit = e.target.closest && e.target.closest(".mk, ol.marks li"); if (!hit) return;
+  e.preventDefault(); light(hit.closest(".surf"), hit.dataset.n);
+});
+/* copy summary */
+const summary = () => {
+  const lines = ["One app C3 drawing: owner answers (" + new Date().toLocaleDateString("en-CA") + ")", ""];
+  for (const a of ASKS) {
+    const s = state[a.id] || {}; const o = a.o.find((x) => x[0] === s.pick);
+    lines.push(num(a.id) + ". " + a.t + ": " + (o ? o[1] + (o[3] ? " (recommended)" : "") : "not answered"));
+    if (s.note && s.note.trim()) lines.push("   Note: " + s.note.trim());
+  }
+  return lines.join("\n");
+};
+document.getElementById("copy").addEventListener("click", async () => {
+  const text = summary(); const b = document.getElementById("copy");
+  try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy summary"; }, 1800); }
+  catch (e) { document.getElementById("copytext").value = text; document.getElementById("copybox").hidden = false; document.getElementById("copytext").select(); }
+});
+document.getElementById("copyclose").addEventListener("click", () => { document.getElementById("copybox").hidden = true; });
+const boot = (d) => { if (d && typeof d === "object" && Object.keys(d).length) state = Object.assign(state, d); paint(); };
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
