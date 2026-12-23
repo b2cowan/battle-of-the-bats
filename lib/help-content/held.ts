@@ -22,6 +22,8 @@ export const heldHelpSectionIds = (): readonly string[] => [
   ...(campsOpen() ? [] : ['club-events-camps']),
   // Session 3: camp sign-ups, held by the same switch.
   ...(campsOpen() ? [] : ['club-events-camp-signups']),
+  // Session 5: a camp's instructors and helpers, held by the same switch.
+  ...(campsOpen() ? [] : ['club-events-camp-staff']),
 ];
 
 export function withoutHeldHelp(content: HelpPageContent): HelpPageContent {

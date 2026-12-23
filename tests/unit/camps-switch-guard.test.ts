@@ -70,6 +70,7 @@ describe('closed: Camp and Clinic are not offered, and the server refuses them',
   it('the camps help section is held', () => {
     assert.ok(heldHelpSectionIds().includes('club-events-camps'));
     assert.ok(heldHelpSectionIds().includes('club-events-camp-signups'));
+    assert.ok(heldHelpSectionIds().includes('club-events-camp-staff'));
   });
 });
 

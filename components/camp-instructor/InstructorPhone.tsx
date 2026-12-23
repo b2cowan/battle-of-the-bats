@@ -76,22 +76,38 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
     setWaiting(prev => { const next = new Map(prev); if (next.get(t.rowId) === t) next.delete(t.rowId); return next; });
     setUnsent(prev => { if (!prev.has(t)) return prev; const next = new Set(prev); next.delete(t); return next; });
   }, []);
+  /** The server took this tick: the list shows it (a box ticked while offline must stay ticked once its send lands). */
+  const applyHere = useCallback((t: Tick) => {
+    setHome(h => h?.kind !== 'sessions' ? h : { ...h, sessions: h.sessions.map(s => s.sessionId !== t.sessionId ? s : {
+      ...s, children: (s.children ?? []).map(x => (x.rowId === t.rowId ? { ...x, here: t.here } : x)),
+    }) });
+  }, []);
+  const flushing = useRef(false);
   const markUnsent = useCallback((t: Tick) => { setUnsent(prev => (prev.has(t) ? prev : new Set(prev).add(t))); }, []);
 
   // Send what waits: on coming back online, and every 20 seconds while anything waits.
   const flush = useCallback(async () => {
+    // One pass at a time (a slow send must not be sent again by the next 20 seconds), and a tick the instructor has since
+    // changed is not sent: the newer one is what waits.
+    if (flushing.current) return;
+    flushing.current = true;
+    try {
     for (const t of [...waitingRef.current.values()]) {
+      if (waitingRef.current.get(t.rowId) !== t) continue;
       try {
         const res = await post({ act: 'here', sessionId: t.sessionId, rowId: t.rowId, day: t.day, here: t.here });
         if (res.status === 401) { markUnsent(t); setSignedOut(true); return; }
         // Taken, or refused for good (the window closed, the child left): either way it stops waiting.
         if (res.ok || res.status === 404 || res.status === 409) {
+          const latest = waitingRef.current.get(t.rowId) === t;
           settle(t);
           if (!res.ok) void load();
+          else if (latest) applyHere(t);
         } else markUnsent(t);
       } catch { markUnsent(t); /* still no signal: it keeps waiting */ }
     }
-  }, [post, load, settle, markUnsent]);
+    } finally { flushing.current = false; }
+  }, [post, load, settle, markUnsent, applyHere]);
 
   const sessions = home?.kind === 'sessions' ? home.sessions : [];
   const session: InstructorSession | undefined = sessions.find(s => s.sessionId === picked) ?? sessions[0];
@@ -133,12 +149,10 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
       const res = await post({ act: 'here', sessionId, rowId: t.rowId, day: t.day, here: t.here });
       if (res.status === 401) { markUnsent(t); setSignedOut(true); return; }
       if (!(res.ok || res.status === 404 || res.status === 409)) { markUnsent(t); return; }
+      const latest = waitingRef.current.get(c.rowId) === t;
       settle(t);
-      if (res.ok) {
-        setHome(h => h?.kind !== 'sessions' ? h : { ...h, sessions: h.sessions.map(s => s.sessionId !== sessionId ? s : {
-          ...s, children: (s.children ?? []).map(x => (x.rowId === c.rowId ? { ...x, here: t.here } : x)),
-        }) });
-      } else void load();
+      // A newer tick on the same box is what the list shows; this answer, arriving late, must not undo it.
+      if (res.ok) { if (latest) applyHere(t); } else void load();
     } catch { markUnsent(t); /* no signal: it waits */ }
   }
 

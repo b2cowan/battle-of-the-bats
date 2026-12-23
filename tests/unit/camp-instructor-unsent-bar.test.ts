@@ -27,3 +27,30 @@ describe('the instructor phone says "not sent" only after a send failed', () => 
     }
   });
 });
+
+describe('a tick that waited stays ticked once its send lands (/review 2026-12-23)', () => {
+  const tick = phone.slice(phone.indexOf('async function tick('), phone.indexOf('async function openHealth('));
+  const flush = phone.slice(phone.indexOf('const flush = useCallback'), phone.indexOf('const sessions = home?.kind'));
+  it('the retry shows the tick on the list, as the tap does (else the box clears while the server holds it)', () => {
+    assert.match(flush, /applyHere\(t\)/);
+    assert.match(tick, /applyHere\(t\)/);
+  });
+  it('a tick the instructor has since changed is neither sent by the retry nor shown over the newer one', () => {
+    assert.match(flush, /if \(waitingRef\.current\.get\(t\.rowId\) !== t\) continue;/);
+    assert.match(flush, /const latest = waitingRef\.current\.get\(t\.rowId\) === t;/);
+    assert.match(tick, /const latest = waitingRef\.current\.get\(c\.rowId\) === t;/);
+  });
+  it('one retry pass runs at a time', () => {
+    assert.match(flush, /if \(flushing\.current\) return;/);
+    assert.match(flush, /finally \{ flushing\.current = false; \}/);
+  });
+});
+
+describe('the emailed invite link keeps answering after it is accepted (/review 2026-12-23)', () => {
+  it('accepting does not clear the token, so a second open reads "Already accepted" and not "not valid"', () => {
+    const src = readFileSync('lib/club-camp-instructor-server.ts', 'utf8');
+    const write = src.slice(src.indexOf('async function writeAccept('), src.indexOf('export { instructorPath }'));
+    assert.doesNotMatch(write, /token_hash: null/);
+    assert.match(write, /\.is\('accepted_at', null\)/, 'the accept stays one-time');
+  });
+});

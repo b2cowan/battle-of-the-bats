@@ -154,11 +154,15 @@ export async function acceptCampInviteById(staffId: string, userId: string, emai
   return writeAccept(invite, userId, now, null);
 }
 
-/** The one conditional write both doors make: still live, still unaccepted, not expired; the token is spent either way. */
+/**
+ * The one conditional write both doors make: still live, still unaccepted, not expired. The token stays on the line (Remove clears it):
+ * the accept itself is the one-time step (`accepted_at is null`), and the emailed link must keep answering "Already accepted, open your
+ * sessions" when it is opened again, not "not valid" (/review 2026-12-23).
+ */
 async function writeAccept(invite: CampInvite, userId: string, now: Date, tokenHash: string | null): Promise<AcceptCampInvite> {
   const at = now.toISOString();
   const q = supabaseAdmin.from('club_camp_staff')
-    .update({ user_id: userId, accepted_at: at, self_age_at: at, token_hash: null, updated_at: at })
+    .update({ user_id: userId, accepted_at: at, self_age_at: at, updated_at: at })
     .eq('id', invite.staffId);
   if (tokenHash) q.eq('token_hash', tokenHash);
   const { data, error } = await q.is('accepted_at', null).is('removed_at', null).gt('expires_at', at).select('id');

@@ -1471,6 +1471,10 @@
     "671_a_camp_has_instructors_and_helpers.sql": {
       "prod": "pending",
       "note": "Board Ready Stage 7 Session 5 (owner yes to apply to dev 2026-12-21; applied to dev 2026-12-21; the session’s second half adds to this file and re-runs it). NEW tables club_camp_staff, club_camp_staff_sessions, club_camp_here, club_camp_health_openings; NEW column club_form_questions.instructor_sees; club_helper_roles source CHECK widened to camp; NEW function club_camp_health_opened (the opening and its org_audit_log line in one statement). The drift check sees the tables and column, not the function. ORDER: after 660, 666 and 670, before any promote carrying the Session 5 camps code. Read back on prod: select count(*) from pg_proc where proname = 'club_camp_health_opened' -> 1."
+    },
+    "672_a_camp_instructor_has_no_club_age_tick.sql": {
+      "prod": "pending",
+      "note": "Board Ready Stage 7 Session 5 (owner yes to apply to dev 2026-12-22; applied to dev 2026-12-22). Replaces 671's club_camp_staff_instructor_shape CHECK so an instructor line no longer needs club_age_at (the club's own 18-or-older tick is gone); no column is dropped and no data is written; re-runnable. ORDER: immediately after 671, before any promote carrying Session 5 camps code (the add-an-instructor window no longer sends the tick, so every instructor add would fail on a database holding 671 without 672). Added to this list 2026-12-23 after /review found it missing."
     }
   }
 }

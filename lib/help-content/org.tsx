@@ -4272,6 +4272,7 @@ const orgHelp: HelpPageContent = {
               </ul>
               <p>Add your own questions, each asked <strong>For each child</strong> or <strong>Once per sign-up</strong>. A camp&rsquo;s form can ask for a file, up to 8 MB. A file question can&rsquo;t be required. An attached file shows on the sign-up as <strong>A file</strong>.</p>
               <p><strong>Documents to read</strong>, such as a waiver, are a PDF you upload or text you type. Every document is required, and it is ticked for each child. A family has to open a PDF before they can tick it.</p>
+              <p>Each question has an <strong>An instructor may see this answer</strong> switch. It is off, except on a question marked <strong>Health or medical</strong>, where it starts on. The form tells families who reads each answer. See <em>Camp instructors and helpers</em> for what an instructor then sees.</p>
               <p>A banquet or other event has no file question and no documents.</p>
             </>
           ),
@@ -4289,6 +4290,100 @@ const orgHelp: HelpPageContent = {
                 <li><strong>Join the waitlist again</strong> after an offer ended, at the back.</li>
               </ul>
               <p>There is nothing to pay online yet. The link stops working 30 days after the camp. Sign-ups are removed 90 days after the camp, or 30 days after a cancel you haven&rsquo;t put back; a child you declined goes 30 days after that.</p>
+            </>
+          ),
+        },
+      ],
+    },
+    {
+      // HELD with camps (lib/help-content/held.ts, `campsOpen()`). Board Ready Stage 7 Session 5, first half; the words quoted are lib/club-camp-staff-words.ts's.
+      id: 'club-events-camp-staff',
+      heading: 'Camp instructors and helpers',
+      summary: 'Put people on a camp’s sessions: an instructor signs in on their phone to see the accepted children and tick who is here, a helper is only a name. What an instructor can read, which answers they see, and what removing them does.',
+      keywords: ['instructor', 'instructors', 'camp instructor', 'helper', 'helpers', 'camp helper', 'add an instructor or helper', 'instructors and helpers',
+        'my sessions', 'here today', 'tick who is here', 'attendance', 'health button', 'invite', 'send the invite again', 'invite expired', 'invite didn’t send',
+        'accept', '18 or older', 'under 18', 'remove an instructor', 'change sessions', 'an instructor may see this answer', 'instructor sees',
+        'camp instructors', 'camp helpers', 'document type', 'audit log', 'health answers', 'day before', 'day after', 'sign-in'],
+      searchText: 'camp page instructors and helpers add an instructor or helper person from people not there add them here email required instructor or helper sessions tick at least one session add and send the invite add helper one email to sign in sees only the accepted children from the day before each starts to the day after each ends no sign-in name shows on the session invited signed in invite didn’t send invite expired send the invite again link works for 7 days accept i am 18 or older create account and accept sign in to accept open your sessions home screen waiting invitation on home and today open invitation my sessions card instructor badge your places child name and age health button call guardian phone behind a tap here box each day not sent yet no signal send now no money no email no address no download no print recorded in the audit log opening a health answer can’t be recorded an instructor may see this answer off by default on for health turn on answers already given confirm remove access ends now list already open clears camp instructors camp helpers document types amber warning never blocks person under 18 helper not instructor parent’s email',
+      content: (
+        <p>
+          A camp&rsquo;s page has <strong>Instructors and helpers</strong>. Add people from your club&rsquo;s list to its sessions: an <strong>instructor</strong> signs in on their phone and sees the children in their sessions, and a <strong>helper</strong> is only a name on the session.
+        </p>
+      ),
+      subtopics: [
+        {
+          id: 'club-events-camp-staff-t-add',
+          title: 'Adding an instructor or helper',
+          content: (
+            <>
+              <HelpSteps>
+                <li>On the camp&rsquo;s page, press <strong>Add an instructor or helper</strong>.</li>
+                <li>Choose the <strong>Person</strong> from People, or press <strong>Add them here</strong> and write their name and email. An email is needed for a helper too.</li>
+                <li>Choose <strong>Instructor</strong> or <strong>Helper</strong>.</li>
+                <li>Tick the <strong>Sessions</strong>. At least one.</li>
+                <li>Press <strong>Add and send the invite</strong>, or <strong>Add helper</strong>.</li>
+              </HelpSteps>
+              <HelpDefs>
+                <HelpDef term="Instructor">Gets one email to sign in. Sees only the accepted children in their own sessions.</HelpDef>
+                <HelpDef term="Helper">Any age. Adding them sends no invite and gives no sign-in or children&rsquo;s information. Your staff and the instructors in their sessions see the name.</HelpDef>
+              </HelpDefs>
+              <p>A person under 18 can be a helper, not an instructor. Tick <strong>Under 18</strong> when you add them here, and the email becomes the parent&rsquo;s, and optional.</p>
+              <p>The list shows each person&rsquo;s <strong>Sign-in</strong>: <em>Invited</em>, <em>Signed in</em>, <em>Invite expired</em>, <em>Invite didn&rsquo;t send</em>, or <em>No sign-in</em> for a helper. Press <strong>Send the invite again</strong> on a line that hasn&rsquo;t signed in yet. <strong>Change sessions</strong> moves them between sessions.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-staff-t-accept',
+          title: 'What an instructor does with the invite',
+          content: (
+            <>
+              <p>The email&rsquo;s link works for 7 days and signs in with the address you wrote. They tick <strong>I am 18 or older</strong> and press <strong>Accept</strong>, creating a FieldLogicHQ account first if they have none. The page then opens <strong>My sessions</strong>, and suggests adding it to their phone&rsquo;s home screen.</p>
+              <p>An invite they haven&rsquo;t opened also waits as a card on their <strong>Home</strong> and <strong>Today</strong>, with <strong>Open invitation</strong>. After they accept, <strong>My sessions</strong> shows under <strong>Your places</strong> with an <strong>Instructor</strong> badge, until the day after their last session.</p>
+              <HelpNote variant="info">The invite is for the address you wrote. Someone signed in as another account is asked to sign out and continue with the invited email.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-staff-t-sees',
+          title: 'What an instructor sees on their phone',
+          content: (
+            <>
+              <p><strong>My sessions</strong> lists each of their sessions from the day before it starts to the day after it ends. Before then the page says when the list opens, and after it says the session has ended.</p>
+              <HelpDefs>
+                <HelpDef term="The children">Only accepted children, each with their name and age.</HelpDef>
+                <HelpDef term="Here">A box for each child, to tick on each session day. With no signal a tick waits, shows <strong>Not sent yet</strong>, and goes when there is signal. <strong>Send now</strong> tries again.</HelpDef>
+                <HelpDef term="Health">A button on a child whose health answer says something. It shows only the answers you let their instructor see.</HelpDef>
+                <HelpDef term="The guardian&rsquo;s phone">Behind a tap on the child&rsquo;s name, with a <strong>Call</strong> button.</HelpDef>
+              </HelpDefs>
+              <p>An instructor never sees money, email addresses, a home address, or a download or print of the list.</p>
+              <HelpNote variant="info">Opening a health answer, and tapping a guardian&rsquo;s phone, are recorded first. If a health answer&rsquo;s opening can&rsquo;t be recorded, nothing is shown. Each shows as a line on your club&rsquo;s <strong>Audit log</strong> without the child&rsquo;s name.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-staff-t-answers',
+          title: 'Which answers an instructor can read',
+          content: (
+            <>
+              <p>On the camp&rsquo;s page, press <strong>Edit</strong> beside <strong>Questions</strong>. Each question has <strong>An instructor may see this answer</strong>:</p>
+              <ul>
+                <li>It starts <strong>off</strong>, and starts <strong>on</strong> for a question marked <strong>Health or medical</strong>.</li>
+                <li>On, a health answer shows as the <strong>Health</strong> button. Any other answer shows when the instructor taps the child&rsquo;s name.</li>
+                <li>The sign-up form tells families who reads each answer.</li>
+                <li>On a question families have already answered, turning it on asks first and says how many answers are already given. Those answers then open to the child&rsquo;s instructor too.</li>
+              </ul>
+              <p>Turning it on or off is a line on the <strong>Audit log</strong>. If a health answer is marked off, the camp&rsquo;s page tells you how many children have a health answer your instructors can&rsquo;t see.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-staff-t-after',
+          title: 'Documents, removing someone, and what ends access',
+          content: (
+            <>
+              <p><strong>Document types</strong> on People offers <strong>Camp instructors</strong> and <strong>Camp helpers</strong> under <strong>Needed by</strong> once your club has a camp. A missing document shows an amber warning on the person. It never blocks them.</p>
+              <p><strong>Remove</strong> ends their camp access at once and nothing else: a list already open on their phone clears the next time it loads, and their own account isn&rsquo;t touched. A removed helper&rsquo;s name comes off the sessions.</p>
+              <p>An instructor also loses the list the day after their last session ends, or when the camp or all their sessions are cancelled.</p>
             </>
           ),
         },

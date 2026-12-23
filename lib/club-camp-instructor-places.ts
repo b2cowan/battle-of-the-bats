@@ -15,7 +15,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { campsOpen } from './camps-open';
-import { instructorCampsByOrg, type PlaceLine, type PlaceSession } from './club-camp-staff';
+import { instructorCampsByOrg, windowState, type PlaceLine, type PlaceSession } from './club-camp-staff';
 import { tournamentToday } from './timezone';
 
 /** Where an instructor's sessions live. Signed in; never public, never cached. */
@@ -52,7 +52,7 @@ type PendingRow = {
 };
 
 /**
- * The live instructor invites addressed to `email`: not accepted, not removed, not expired, on a camp that is not cancelled.
+ * The live instructor invites addressed to `email`: not accepted, not removed, not expired, on a camp that is not cancelled, with a session still to come or under way.
  * The caller passes only a CONFIRMED address (the card accepts by the account's own email, as a club's coach invitation does).
  */
 export async function listPendingCampInvitesForEmail(email: string, now = new Date()): Promise<PendingCampInvite[]> {
@@ -78,5 +78,11 @@ export async function listPendingCampInvitesForEmail(email: string, now = new Da
         staffId: r.id, orgName: org?.name ?? org?.slug ?? '', campName: r.club_events!.name,
         sessions: sessions.map(s => s.name), firstDay: days[0] ?? null, lastDay: days[days.length - 1] ?? null,
       };
-    });
+    })
+    // The same rule as the accepted card: no session left to instruct, or the day after the last one gone, is not an invitation
+    // worth showing (/review 2026-12-23).
+    .filter(i => i.sessions.length > 0 && windowState(daysOf(i), tournamentToday(now)) !== 'after');
 }
+
+/** The days an invite's card spans: the first and last are all the window needs. */
+function daysOf(i: PendingCampInvite): string[] { return [i.firstDay, i.lastDay].filter((d): d is string => !!d); }
