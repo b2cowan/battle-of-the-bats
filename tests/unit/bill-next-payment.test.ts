@@ -1,7 +1,7 @@
 /**
  * A "BILLS YOU OWE" ROW SAYS WHAT THE BILL ASKS NOW (owner 2026-10-29, Milton Bats' six-month dues plan: every
  * row read the whole balance). The row's figure and the Amount a pick pre-fills are one answer — held here.
- * Mockup: https://claude.ai/artifact/WaD9ofpFKxefGMVVGBAuoR
+ * Saved drawing: docs/projects/active/RECORD_MONEY_NEXT_PAYMENT_DRAWINGS.html
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';

@@ -557,7 +557,7 @@ A2, H1. **Size:** large.
   4. **Privacy, next dated version:** one sentence that a person without two-step gets an emailed one-time code, of
      which only a one-way record of use is kept for a few minutes. It rides the next version, with no notice email
      (`docs/agents/legal/CLUB_SEATS_STAGE3C_ASBUILT_REVIEW.md` finding 2).
-- [ ] Build rulings 1 and 2 (a 3C follow-up), when the owner says when.
+- [ ] Build rulings 1 and 2 (a 3C follow-up) after the owner walks §720 (owner 2026-12-23).
 
 ### Stage 4 — Hand-offs
 
