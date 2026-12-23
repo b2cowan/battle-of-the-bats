@@ -21,6 +21,9 @@ Does the built emailed code and the built step-down contradict a served sentence
 3. **SHOULD (security, not law):** the try and send limits are in memory per server instance (`:50-51`), as the authenticator window's are; the 10-minute code is one in a million per try. Fine as ruled; a database count would be stronger.
 4. **NOTE:** the audit sentence for the Leave ending is written as a removal by the person themselves ("Stepped down as owner and left the club"); the log lists it under Removals (`lib/audit-log-scope.ts`), accurate.
 
+**Owner ruling 2026-12-23 on finding 2:** agreed. The sentence rides the next dated Privacy version, with no notice
+email. Finding 1 was applied in commit `785dbe336`.
+
 ## Recommendation
 1. Apply finding 1 before promote. 2. Add the finding 2 sentence to the next dated Privacy / Data Terms version (it can ride the Camps Session 6 version). 3. No policy version is needed for 3C itself. 4. `/docs`: the help line "no emailed codes" changes (already on the prompt).
 

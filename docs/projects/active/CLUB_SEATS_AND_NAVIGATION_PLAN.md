@@ -546,6 +546,18 @@ A2, H1. **Size:** large.
 - [x] `npm run typecheck` (shared modules and auth). `npm run check:layout -- --changed`. `/review`, with the security
   pass. **3C, 2026-12-23:** typecheck clean; layout clean on Manage, the co-owner window and the new step-down window
   (desktop, tablet, phone); `/review` high-risk, four lenses, no Critical or High, its fixes applied (ledger §720).
+- [x] **3C hand-off questions, RULED 2026-12-23 (owner: "agree with all recommendations").** Committed `785dbe336`.
+  1. **The emailed code shows in the window on staging too,** only for an undeliverable test address and only where the
+     database is not production (staging is a production build on the dev database). Today it shows on the dev
+     server only.
+  2. **One owner cannot demote or remove another owner.** The server refuses it, which also closes the race where two
+     owners act on each other at once. An owner still leaves only by stepping down.
+  3. **The ~25 older strings where "seat" means a position in the club** (People setup, communications help, the
+     account-close words, coach staff chat) are fixed in Stage 5, not now.
+  4. **Privacy, next dated version:** one sentence that a person without two-step gets an emailed one-time code, of
+     which only a one-way record of use is kept for a few minutes. It rides the next version, with no notice email
+     (`docs/agents/legal/CLUB_SEATS_STAGE3C_ASBUILT_REVIEW.md` finding 2).
+- [ ] Build rulings 1 and 2 (a 3C follow-up), when the owner says when.
 
 ### Stage 4 — Hand-offs
 
@@ -596,6 +608,9 @@ Whether this project takes 13h off "Club, after launch" is the owner's call (§9
   button says what it makes (today "Export"); one Add team button holding "Bring in a coach's team"; one name for
   "Assistant coaches" (club tab) and "Coaches" (team tab), where a question left open by Club journeys already asks to
   retire the club tab; a name for "Shared library" that says what it holds; two nouns only for where a game is played.
+- [ ] **"Seat" means one thing (ruled 2026-12-23, Stage 3C ask 3):** a counted plan sign-in. The ~25 older strings where
+  it means a position in the club (People setup, communications help, the account-close words, coach staff chat) get
+  another word. `/marketing` found them in the 3C pass; grep `seat` across screens and `lib/help-content` again first.
 - [ ] Older screens onto the standard: Rep teams › Assistant coaches, Shared library, Past seasons; a season's
   Standings; Organization's Members and Audit log tables; PDF settings. One way of saving, one style of status chip,
   one way of saying "done".
