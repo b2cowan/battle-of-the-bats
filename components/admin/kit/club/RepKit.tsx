@@ -23,6 +23,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Mous
 import Link from 'next/link';
 import { AlertTriangle, Ban, Check, ChevronRight, Info, Trash2, X } from 'lucide-react';
 import { isLiveSeasonStatus } from '@/lib/season-live';
+import { buzzDone } from '@/lib/app-buzz';
 import { twoOpenPageNote, twoOpenTitle } from '@/lib/club-season-words';
 import LoadingState, { type LoadingWords } from '@/components/shared/LoadingState';
 import styles from './RepKit.module.css';
@@ -499,8 +500,11 @@ export function SavePill({ saving, dirty, error, held, onRetry, inline = false, 
  * another family's practice, so the one warning is said again after the drop). The ordinary white notice, its sentence
  * WRAPPING, its action kept, and a close button; like the error face it STAYS until closed or its action is taken.
  */
-export function NoticePill({ message, onDone, news = false, inline = false, action, error = false, stay = false }: {
+export function NoticePill({ message, onDone, news = false, inline = false, action, error = false, stay = false, buzz = false }: {
   message: string; onDone: () => void; news?: boolean;
+  /** The store app's light buzz on showing (One app C2-C): pass it only where every message this pill shows is a
+   *  success of something the person just did. */
+  buzz?: boolean;
   /** INSIDE A WINDOW (KitDialog's `status`): pinned by the window to its body's corner, as `SavePill inline` is. */
   inline?: boolean;
   action?: { label: string; onAction: () => void };
@@ -512,6 +516,12 @@ export function NoticePill({ message, onDone, news = false, inline = false, acti
   const done = useRef(onDone);
   useEffect(() => { done.current = onDone; }, [onDone]);
   const hasAction = !!action && !error;
+  // The store app's light buzz (One app C2-C, lib/app-buzz.ts), only where the screen says this message is a success
+  // (`buzz`): some screens send their failures through the plain pill too, so the pill cannot tell (/review 2026-12-23).
+  // Never with `error`, `news` (the reader did not just do it) or `stay` (a caution about what the move did). Once per
+  // mount, read at mount: a screen that shows a second success while the first pill stays (no new key) does not buzz again.
+  const buzzes = useRef(buzz && !error && !news && !stay);
+  useEffect(() => { if (buzzes.current) buzzDone(); }, []);
   useEffect(() => {
     if (held || error || stay) return;
     const linger = news || hasAction ? NEWS_LINGER_MS : LINGER_MS;

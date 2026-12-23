@@ -78,6 +78,7 @@ import BottomSheet from '@/components/admin/BottomSheet';
 import { CoachToolbarMenu, CoachToolbarMenuHeading, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
 import DivisionPicker from '@/components/admin/tournament/DivisionPicker';
 import ImportSheet from '@/components/admin/tournament/ImportSheet';
+import { buzzDone } from '@/lib/app-buzz';
 import { PlanLockedTool, useTournamentPlusHref } from '@/components/admin/tournament/PlanLockLine';
 import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import { isAppShell } from '@/lib/app-shell';
@@ -585,10 +586,12 @@ export default function UnifiedTeamsPage() {
 
   /** One organizer action, the shape every button on this screen shares: marks what is busy, runs it,
    *  and says why in a question window if it fails. */
-  async function withWorking(key: string, failTitle: string, task: () => Promise<void>) {
+  async function withWorking(key: string, failTitle: string, task: () => Promise<void | false>) {
     setWorking(key);
     try {
-      await task();
+      // A task that the server refused with a window of its own (not an error) returns `false`: nothing took effect.
+      const done = await task();
+      if (done !== false) buzzDone(); // the store app's light buzz: the organizer's action took effect (One app C2-C)
     } catch (e) {
       setFeedback({ title: failTitle, message: e instanceof Error ? e.message : String(e), type: 'danger' });
     } finally {
@@ -678,12 +681,12 @@ export default function UnifiedTeamsPage() {
           const info = await res.json().catch(() => null);
           if (info?.error === 'TEAM_HAS_GAMES') {
             setFeedback({ title: 'This team has games', message: info.message, type: 'danger', confirmText: TEAM_RECORD_WORDS.deleteConfirm, onConfirm: () => doDelete(true) });
-            return;
+            return false;
           }
           // Online payments Stage 0, B1: money is never confirmed past. The refusal says what to do instead.
           if (info?.error === 'TEAM_HAS_MONEY') {
             setFeedback({ title: TEAM_RECORD_WORDS.moneyTitle, message: info.message, type: 'danger' });
-            return;
+            return false;
           }
           throw new Error(info?.message || info?.error || 'Delete failed');
         }
@@ -786,7 +789,7 @@ export default function UnifiedTeamsPage() {
             ? { cancelText: TEAM_RECORD_WORDS.close, confirmText: TEAM_RECORD_WORDS.addToTrophyCase, onConfirm: () => router.push(trophyCaseHref) }
             : {}),
         });
-        return;
+        return false;
       }
       if (!res.ok) throw new Error(data.error ?? 'Could not link the rep team.');
       setRepLinks(prev => {
@@ -910,19 +913,22 @@ export default function UnifiedTeamsPage() {
       onConfirm: async () => {
         await withWorking('randomizing', 'That didn’t work', async () => {
           const slots = [...filledSlots];
+          let refused = 0; // a swap the server refused: the shuffle did not fully happen, so no buzz (One app C2-C)
           for (let i = slots.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             if (i !== j) {
-              await fetch(`/api/admin/teams${orgQuery}`, {
+              const swap = await fetch(`/api/admin/teams${orgQuery}`, {
                 credentials: 'same-origin',
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'swap-slots', slotAId: slots[i].id, slotBId: slots[j].id }),
               });
+              if (!swap.ok) refused++;
               [slots[i], slots[j]] = [slots[j], slots[i]];
             }
           }
           await Promise.all([load(), loadPoolSlots()]);
+          if (refused > 0) return false;
         });
       },
     });
@@ -1229,6 +1235,7 @@ export default function UnifiedTeamsPage() {
           await Promise.all([load(), loadPoolSlots()]);
           const n = data.count ?? selectedCount;
           setFeedback({ title: 'Done', message: `${n} registration${n === 1 ? '' : 's'} updated.`, type: 'success' });
+          if (n === 0) return false; // nothing changed: no buzz (One app C2-C, success only)
         });
       },
     });
@@ -1267,7 +1274,7 @@ export default function UnifiedTeamsPage() {
         message: [`${sent} reminder${sent === 1 ? '' : 's'} sent.`, ...skipLines].join(' '),
         type: sent > 0 ? 'success' : 'warning',
       });
-
+      if (sent === 0) return false; // nothing went out: no buzz (One app C2-C, success only)
     });
   }
 

@@ -894,7 +894,7 @@ export function PermitWindow({
         edit={canSave ? { editing, onToggle: () => void toggleEdit(), label: `Edit ${view.name}` } : undefined}
         status={said && !(saving || dirty || saveError || blocked)
           // Renew's line (its copy opens in its form) and Add's document line: said until the first edit takes the pill.
-          ? <NoticePill inline key={said} message={said} onDone={() => onSaidDone?.()} />
+          ? <NoticePill buzz inline key={said} message={said} onDone={() => onSaidDone?.()} />
           : editing ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} /> : undefined}
         steps={stepped}
         levelKey={view.id}

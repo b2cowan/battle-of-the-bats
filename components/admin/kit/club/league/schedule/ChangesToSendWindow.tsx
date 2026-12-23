@@ -185,7 +185,7 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
   return (
     <>
     <KitDialog kind="form" size="medium" {...lv.dialog} eyebrow={division.name} title={W.title} onClose={onClose} busy={busy}
-      status={said ? <NoticePill inline message={said} onDone={() => setSaid(null)} /> : undefined}
+      status={said ? <NoticePill buzz inline message={said} onDone={() => setSaid(null)} /> : undefined}
       footerStart={count > 0 && tray ? <span>{sending ? W.sending : W.foot(tray.families, tray.familyTeams, tray.coachTeams)}</span> : undefined}
       footer={(
         <>

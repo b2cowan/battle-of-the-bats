@@ -182,7 +182,7 @@ export default function PeopleList() {
           <SearchField value={query} onChange={setQuery} label={W.list.search} layout="fill" />
         </div>
       )}
-      {said && <NoticePill message={said} onDone={() => setSaid(null)} />}
+      {said && <NoticePill buzz message={said} onDone={() => setSaid(null)} />}
       {nobody ? (
         <ClubSection even><p className={ck.hint}>{W.list.empty}</p></ClubSection>
       ) : none ? (

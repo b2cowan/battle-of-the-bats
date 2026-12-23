@@ -48,6 +48,7 @@ import { useVisiblePoll } from '@/lib/hooks/useVisiblePoll';
 import styles from './CheckInBoard.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import ViewPills from '@/components/shared/ViewPills';
+import { buzzDone } from '@/lib/app-buzz';
 
 const FETCH: RequestInit = { credentials: 'same-origin' };
 
@@ -374,6 +375,7 @@ export default function CheckInBoard({ orgSlug, tournamentId, locked, pinnedFilt
       // setters no-op via React's bail-out when already clear, so no dependency on the current values.
       setError(null);
       setAuthLost(false);
+      buzzDone(); // the store app's light buzz: the check-in took effect (One app C2-C)
       return body;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Action failed.');

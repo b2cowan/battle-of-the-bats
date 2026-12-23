@@ -394,7 +394,7 @@ export default function DocumentTypes() {
             <Plus size={14} aria-hidden /><span className={ck.btnWord}>{T.add}</span>
           </button>
         ) : undefined} />
-      {said && <NoticePill message={said} onDone={() => setSaid(null)} />}
+      {said && <NoticePill buzz message={said} onDone={() => setSaid(null)} />}
       {data.types.length === 0 ? (
         <ClubSection even>
           <p className={ck.sectionTitle}>{T.emptyTitle}</p>

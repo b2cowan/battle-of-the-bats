@@ -68,7 +68,8 @@ describe('the floating face', () => {
   });
   it('a notice is known by its object, so the same sentence said twice shows twice; a closed one stays closed across redraws', () => {
     const src = readCode('components/shared/PageNotice.tsx');
-    assert.match(src, /<FloatingNotice key=\{idOf\(notice\)\} notice=\{notice\} \/>/);
+    // `buzz` (One app C2-C, 2026-12-23) rides along; the key is still the notice's own object.
+    assert.match(src, /<FloatingNotice key=\{idOf\(notice\)\} notice=\{notice\}(?: buzz=\{buzz\})? \/>/);
     assert.match(src, /if \(closed \|\| gone\.has\(notice\)\) return null;/);
   });
 });

@@ -184,7 +184,7 @@ export default function PersonScreen({ personId }: { personId: string }) {
 
   return (
     <>
-      {said && <NoticePill message={said} onDone={() => setSaid(null)} />}
+      {said && <NoticePill buzz message={said} onDone={() => setSaid(null)} />}
       {/* A phone's bar cuts the address short; the page says it whole (the /ux pass at 390). */}
       {isPhone && (p.email || p.parentEmail) && <p className={`${ck.hint} ${css.email}`}>{p.email || W.person.parentEmailLine(p.parentEmail!)}</p>}
       {allEnded && p.notHelpingSince && <p className={css.notHelping}>{W.person.notHelpingSince(p.notHelpingSince)}</p>}

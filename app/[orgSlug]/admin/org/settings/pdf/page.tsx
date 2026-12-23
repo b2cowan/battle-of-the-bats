@@ -422,7 +422,7 @@ export default function PdfSettingsPage() {
           <p>{feedback.message}</p>
         </KitDialog>
       )}
-      {notice && <NoticePill key={notice} message={notice} onDone={() => setNotice(null)} />}
+      {notice && <NoticePill buzz key={notice} message={notice} onDone={() => setNotice(null)} />}
     </div>
   );
 }

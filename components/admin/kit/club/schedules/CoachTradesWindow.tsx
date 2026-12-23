@@ -111,7 +111,7 @@ export default function CoachTradesWindow({ q, scheduleId, scheduleName, final, 
 
   return (
     <KitDialog kind="form" levelKey="switch" size="wide" eyebrow={scheduleName} title={W.title} onClose={onClose} busy={saving}
-      status={said ? <NoticePill inline key={said} message={said} onDone={() => setSaid(null)} /> : undefined}>
+      status={said ? <NoticePill inline buzz key={said} message={said} onDone={() => setSaid(null)} /> : undefined}>
       {failed ? <LoadFailed title={failed} onRetry={() => void load()} /> : !view ? <LoadingState inline label={W.loading} /> : (
         <>
           <SwitchRow id="coach-trades-on" name={W.switchName} hint={W.switchHint} on={view.on} disabled={saving} onChange={flip('trades')} />

@@ -120,7 +120,7 @@ export default function ClubPhotoAnswers({ orgSlug, onChanged }: {
     <WrittenNoWindow orgSlug={orgSlug} onClose={() => setWrittenNo(false)}
       onRecorded={message => { setWrittenNo(false); setToast(message); void load(read.team?.id ?? null); onChanged(); }} />
   );
-  const pill = toast && <NoticePill message={toast} onDone={() => setToast(null)} />;
+  const pill = toast && <NoticePill buzz message={toast} onDone={() => setToast(null)} />;
   if (!read.team) return <div className={css.view}><p className={css.quiet}>{W.noTeams}</p>{door}{writtenNoWindow}{pill}</div>;
   const team = read.team;
   const answers = read.answers ?? [];

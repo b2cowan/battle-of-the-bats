@@ -105,7 +105,7 @@ export default function ClubNoticeStrip({ notice, orgSlug, onChange, open, onOpe
           onPosted={(n, word) => { setTold(word); setEndError(null); onChange(n); onClose(); }}
         />
       )}
-      {told && <NoticePill message={told} onDone={() => setTold(null)} />}
+      {told && <NoticePill buzz message={told} onDone={() => setTold(null)} />}
     </section>
   );
 }

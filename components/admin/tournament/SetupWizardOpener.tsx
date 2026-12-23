@@ -163,7 +163,7 @@ export function SetupWizardProvider({ children }: { children: ReactNode }) {
           onCreated={landOnNewDraft}
         />
       )}
-      {notice && <NoticePill key={notice.key} message={notice.message} onDone={() => setNotice(null)} />}
+      {notice && <NoticePill buzz key={notice.key} message={notice.message} onDone={() => setNotice(null)} />}
     </SetupWizardContext.Provider>
   );
 }

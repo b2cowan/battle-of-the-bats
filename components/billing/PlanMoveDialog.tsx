@@ -376,7 +376,8 @@ export default function PlanMoveDialog({ org, toPlan, returnTo, teamsHref, freeT
     {failure && <PageNotice notice={{ tone: 'bad', text: failure }} />}
     {changed && <p className={styles.waitCallout} role="status">{changed}</p>}
     {state.status === 'loading' && <LoadingState inline label={W.move.loading} />}
-    {state.status === 'finished' && <PageNotice notice={{ tone: 'good', text: W.clubUpgrade.finishing }} />}
+    {/* A status while the upgrade lands, not its result: no buzz in the store app (One app C2-C, /review 2026-12-23). */}
+    {state.status === 'finished' && <PageNotice notice={{ tone: 'good', text: W.clubUpgrade.finishing }} buzz={false} />}
     {/* The Québec refusal keeps the address fields: the typed province is what was refused, and changing it asks again. */}
     {clubStep && <>
       {quote && <FreeTimeBand band={{ tone: 'amber', eyebrow: W.page.sections.plan, title: W.clubUpgrade.freeTitle(), text: W.clubUpgrade.freeWarning(freeThrough) }} />}

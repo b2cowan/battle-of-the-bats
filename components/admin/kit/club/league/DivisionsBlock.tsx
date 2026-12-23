@@ -340,7 +340,7 @@ function DivisionWindow({ division: d, season, divisions, cutoff, canEdit, orgSl
         title={shown.name}
         onClose={() => void leave(onClose)}
         edit={canEdit ? { editing, onToggle: () => void toggleEdit(), label: `Edit ${shown.name}` } : undefined}
-        status={switchSaid ? <NoticePill inline message={switchSaid} onDone={() => setSwitchSaid(null)} />
+        status={switchSaid ? <NoticePill buzz inline message={switchSaid} onDone={() => setSwitchSaid(null)} />
           : editing ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} /> : undefined}
         steps={steps}
         record

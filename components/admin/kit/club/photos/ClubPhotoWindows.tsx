@@ -156,7 +156,7 @@ export function LookAtThese({ orgSlug, group, records, teams, club, onClose, onC
     <>
     {/* Keyed to the photo (levelKey): on a phone the whole body scrolls, so each photo starts at its top (4f). */}
     <KitDialog kind="form" size="wide" title={title} onClose={close} busy={busy} levelKey={photo.id}
-      status={said ? <NoticePill inline message={said} onDone={() => setSaid(null)} /> : undefined}
+      status={said ? <NoticePill buzz inline message={said} onDone={() => setSaid(null)} /> : undefined}
       identity={W.lookSub(n, group.photos.length, photo.sender, agoText(photo.sentAt))}
       footerStart={<button type="button" className="btn btn-outline" disabled={busy} onClick={() => void passOne()}>{W.passOne}</button>}
       footer={(
@@ -323,7 +323,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
   return (
     <>
       <KitDialog kind="form" title={title} onClose={close} busy={busy}
-        status={said ? <NoticePill inline message={said} onDone={() => setSaid(null)} /> : undefined}
+        status={said ? <NoticePill buzz inline message={said} onDone={() => setSaid(null)} /> : undefined}
         identity={detail ? W.photoSub(detail.team, detail.sender, day(detail.sentOn)) : undefined}
         footerStart={error ? <span role="alert">{error}</span> : waiting ? <span>{waits}</span> : undefined}
         footer={can && acts > 0 ? (

@@ -230,7 +230,7 @@ export default function PayeesWindow({ q, raised = false, initialPayee = null, o
   // ── The window ──
   const pill = editing && current
     ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} />
-    : said ? <NoticePill inline key={said} message={said} onDone={() => setSaid(null)} /> : undefined;
+    : said ? <NoticePill buzz inline key={said} message={said} onDone={() => setSaid(null)} /> : undefined;
 
   let body: ReactNode;
   let head: { eyebrow: string; title: string };

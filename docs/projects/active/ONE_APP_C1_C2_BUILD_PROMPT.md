@@ -555,3 +555,41 @@ on confirming something that cannot be undone. Nothing on moving between screens
   [ONE_APP_ANDROID_STORE_READY_BUILD_PROMPT.md](ONE_APP_ANDROID_STORE_READY_BUILD_PROMPT.md) has not run, these changes
   ride in its build. If the store build exists, this is a new upload, and it says so to the owner first.
 - Walk on the Pixel: the buzz in each place ruled, none elsewhere, and nothing broken in an older build still installed.
+
+**Found before asking (2026-12-23).** C2-A handed over nothing: its walk (§709, F 5/5) confirmed on the Pixel that the page
+is told when the app returns, and pull down to refresh was ruled "not now". And the official haptics plugin
+(`@capacitor/haptics` 9.0.0, read in its Android source) drives the vibrator directly (`Vibrator.vibrate` with a waveform,
+no usage attribute), so it **ignores the phone's Touch feedback switch**, the very switch this brief says the buzz obeys.
+
+**Ruled (owner, 2026-12-23; all four as recommended).** (1) **Where:** a save that worked, an approval, a check-in, a score
+entry, and an irreversible action once it has happened; never on moving between screens. (2) **Which buzz:** the phone's
+own "confirm" feedback through the shell's own code, not the official plugin (the iPhone half may use the official plugin,
+which obeys the iPhone's setting). (3) **Success only**; a failure keeps its red line. (4) **The phone's Touch feedback
+setting is the only off switch**; no app setting.
+
+**As built (2026-12-23).** Shell build 8 (`FieldLogicHQApp/0.8`, versionCode 8): `FlhqShell.buzz()` in `ShellBarsPlugin`
+runs `performHapticFeedback(CONFIRM)` on the web view (Android 11+; `CONTEXT_CLICK` below), which the system skips when
+Touch feedback is off, and resolves `{ done }` (a closing screen resolves `false`). No new permission, no new dependency.
+Page side: `lib/app-buzz.ts` `buzzDone()` (nothing in a browser, in build 0.7 or older, while hidden; two success paths of
+one press within 150 ms make one buzz). It fires from `PageNotice` on every good notice (floating: once per notice object;
+in a window: by its words; never `inline`; `buzz={false}` for a good-toned status, the club upgrade's "going through"),
+and from `NoticePill` **only where the screen passes `buzz`** (21 pills on 20 screens, the scorekeeper's score among
+them). Direct calls where a success shows no line: the gate's check-in board (check in and undo), the coach's tryout
+check-in, every organizer action on the tournament Teams desk (`withWorking`; a task returns `false` when nothing took
+effect: has games, has money, a locked fee, no reminders sent, no registration changed, a refused swap).
+
+**/review 2026-12-23 (standard tier, three lenses; one High, fixed).** The pill was first opt-out: 24 of its 48 callers
+send failures through it unflagged (`public-site` `switchFailed`, `TrophyCase` `dismissFailed`, `permits` "couldn't be
+made", house league `SW.missed`, people `exportFailed`, …), so it became opt-in, marked only on the 22 success-only
+screens a census found (spot-checked). Fixed too: the Teams desk's no-op and refused-swap buzzes, the upgrade status, a
+600 ms window that merged two quick gate taps (now 150 ms), the shell's null activity. **Game-day attendance was taken
+out:** the game console's standing "no sound or vibration" ban (Game-Day Mode, from the practice run) was not part of the
+ruling; walk call 3 asks. Known and left: two identical good notices in a row inside a window buzz once; a pill shown
+again before the first fades (no new key) does not buzz again; the coach photo "already off the site" (a 404, deliberately
+good-toned) buzzes; the tournament slot shuffle still reports nothing when a swap is refused (it was silent before; it no
+longer buzzes). **Not buzzing, by design:** the typing autosave pills (`SavePill`, `SaveStatusPill`); the confirm windows
+(`useConfirm`, `ConfirmWindow`, `GuardedDelete`) never learn the result, so a delete buzzes through the line its page shows
+afterwards; the 24 mixed pills (walk call 4: their follow-up gives each failure its red face first); about 15 hand-written
+success lines, mostly platform admin. Guard `tests/unit/app-buzz.test.ts`. A new success that should buzz calls
+`buzzDone()` after the OK, or passes `buzz` to a pill that carries only successes. Rides as a test build: the store-ready
+Session A has not run, so its build carries this.

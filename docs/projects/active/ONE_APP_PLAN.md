@@ -445,7 +445,7 @@ Read in the code while drawing: Today can't yet show families who haven't answer
 **Database work** is named in each release's own build prompt, migration first, with the data dictionary and snapshots
 in the same unit of work. This plan adds no schema.
 
-### Track C — feels like an app (RULED 2026-12-19, 23 of 28 questions; C1-A and C1-B built and walked 2026-12-19, C1-C walked 2026-12-21, C2-A built 2026-12-21)
+### Track C — feels like an app (RULED 2026-12-19, 23 of 28 questions; C1-A and C1-B built and walked 2026-12-19, C1-C walked 2026-12-21, C2-A built 2026-12-21; C2-C, the buzz, ruled and built 2026-12-23 as shell build 8: the phone's own confirm buzz, not the official plugin, which ignores Touch feedback on Android; see the brief's C2-C section)
 
 **Why it exists.** The owner asked on 2026-12-19 for the project to be read as two paths, inside this project and not as
 a new one: (1) what it takes to be in the stores, and (2) what makes the app "a true phone app experience … not just a

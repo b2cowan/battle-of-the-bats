@@ -475,7 +475,7 @@ export default function VenuePage() {
           onClose={() => setClosing(false)}
         />
       )}
-      {said && <NoticePill key={said} message={said} onDone={() => setSaid(null)} />}
+      {said && <NoticePill buzz key={said} message={said} onDone={() => setSaid(null)} />}
     </div>
   );
 }

@@ -117,7 +117,7 @@ export default function ClubNews({ orgSlug, club, onChanged }: { orgSlug: string
         <SwitchesWindow orgSlug={orgSlug} settings={desk.settings} canChange={desk.switches}
           onClose={() => setSwitches(false)} onChanged={changed} />
       )}
-      {toast && <NoticePill message={toast} onDone={() => setToast(null)} />}
+      {toast && <NoticePill buzz message={toast} onDone={() => setToast(null)} />}
     </>
   );
 }

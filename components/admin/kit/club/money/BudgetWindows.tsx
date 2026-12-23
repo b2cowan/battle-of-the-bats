@@ -424,7 +424,7 @@ export function BudgetLineWindow({ line, year, q, orgSlug, canMove, locked = fal
         onClose={() => void close()}
         edit={canMove ? { editing, onToggle: () => void toggleEdit(), label: `Edit ${line.description}` } : undefined}
         status={editing ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} />
-          : made ? <NoticePill inline key={made} message={made} onDone={() => setMade(null)} /> : undefined}
+          : made ? <NoticePill buzz inline key={made} message={made} onDone={() => setMade(null)} /> : undefined}
         footerStart={editing && canMove && line.allocations.length === 0 ? (
           <button type="button" className="btn btn-outline" onClick={() => setRemoving(true)}>Remove this line</button>
         ) : undefined}

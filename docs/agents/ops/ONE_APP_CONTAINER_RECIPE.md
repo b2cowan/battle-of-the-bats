@@ -58,6 +58,10 @@ Two throwaway Android apps that open **staging** (`https://dev.fieldlogichq.ca`)
 - **v7 (2026-12-16, session 3, installed on the Pixel 9 against staging):** `allowNavigation` removed (Stripe opens in a
   Custom Tab, so the payment pages no longer get the shell bridge), file delivery, native print, the branded offline page
   and its bar paint (below). Marker `FieldLogicHQApp/0.7`.
+- **v8 (2026-12-23, Track C Session C2-C, built `out\captest-signed.apk` against staging):** the buzz. `FlhqShell.buzz()`
+  (in `ShellBarsPlugin`) runs Android's own `performHapticFeedback(CONFIRM)` on the web view, which the phone skips when
+  Touch feedback is off. ⚠ **Not `@capacitor/haptics`:** its Android code calls the vibrator directly and ignores that
+  switch (read 2026-12-23, version 9.0.0). No new permission, no new dependency. Marker `FieldLogicHQApp/0.8`.
 
 ## One-time setup (Windows 11, Git Bash)
 
@@ -119,7 +123,7 @@ adb install -r C:\flhq-app\out\twatest-signed.apk  # -r keeps data: tests "insta
 |---|---|---|
 | `server.url` | `https://dev.fieldlogichq.ca/?source=app` | The front door (`app/page.tsx`) sends the app (by `?source=app`, `?source=pwa` or the marker) to the workspace when signed in and to the directory otherwise. Build 1's `?source=app` opened the marketing home because the product did not route it then; since session 1 it does. Capacitor's docs still say `server.url` is "not intended for use in production"; no supported alternative exists for a server-rendered product |
 | `server.allowNavigation` | **not set (removed in v7)** | Build 2 threw Stripe out to full Chrome; builds 3 to 6 kept it inside the WebView (no wallet, no address bar, the shell bridge on Stripe's page). Since v7 the page opens every Stripe address in a Chrome Custom Tab (`lib/leave-for-stripe.ts` → `@capacitor/browser`); Stripe returns to our own address, which the app opens (verified links). ⚠ Do not add it back: a Stripe page inside the WebView would get the bridge again |
-| `appendUserAgent` | `FieldLogicHQApp/0.7 (Android; captest)` | The marker the product reads (`lib/app-shell.ts`, token `FieldLogicHQApp/`): installed layout, no install prompts, plan pages sent to the front door, plan links hidden. Not an access decision. The iPhone shell must append the same token |
+| `appendUserAgent` | `FieldLogicHQApp/0.8 (Android; captest)` | The marker the product reads (`lib/app-shell.ts`, token `FieldLogicHQApp/`): installed layout, no install prompts, plan pages sent to the front door, plan links hidden. Not an access decision. The iPhone shell must append the same token |
 | `server.errorPath` | `offline.html` (bundled in `cap\www`) | What shows on a cold start with no signal. Since v7 it wears our look (cream ground, the mark, "You're offline", Try again replaces it); the shell paints the bars cream with dark icons itself, because the page's bar script does not run there. Mid-use, the product's own service-worker offline page shows instead |
 | `androidScheme` | `https` | Capacitor's scheme for its own bundled files (the offline page); the remote page is unaffected |
 | `PushNotifications.presentationOptions` | badge, sound, alert | Show an arriving alert as a banner (iOS; on Android a foreground alert is delivered to the page by the plugin: confirm on the phone) |
@@ -155,6 +159,9 @@ adb install -r C:\flhq-app\out\twatest-signed.apk  # -r keeps data: tests "insta
   narrow it to `<cache-path path="handed/"/>` before a store build (`/legal`, 2026-12-16). **No new permission.** `savePdf` keeps `doc.save` in a browser so
   the pre-commit PDF check (which intercepts it) still works.
 - **Print:** `ShellBarsPlugin` overrides `window.print` in the app and opens Android's print screen for the page.
+- **The buzz (v8):** the page calls `window.Capacitor.Plugins.FlhqShell.buzz()` through `lib/app-buzz.ts` only after a
+  success; an older build has no `buzz` and the page does nothing. The iPhone shell needs its own `buzz` under the same
+  name (the official plugin is fine there: iOS haptics obey the phone's setting).
 - **Plans you pay for:** in the app, "Invoices and card" and "Stop renewing" are hidden, with "Your plan and billing are
   managed on the web" (store rules).
 - **Build guard:** `build-apks.sh cap` refuses when `capacitor.config.json` names `localhost` or a `cap-local` backup is

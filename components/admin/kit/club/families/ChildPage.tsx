@@ -140,7 +140,7 @@ export default function ChildPage({ orgSlug, childId }: { orgSlug: string; child
   return (
     <div className={repKit.page}>
       {header}
-      {said && <NoticePill message={said} onDone={() => setSaid(null)} />}
+      {said && <NoticePill buzz message={said} onDone={() => setSaid(null)} />}
       {splitting && (
         <SplitRecordsWindow orgSlug={orgSlug} read={read} onClose={() => setSplitting(false)}
           onSplit={message => { setSplitting(false); setSaid(message); void load(); }} />

@@ -332,7 +332,7 @@ export default function VenueLibraryPage() {
         <ReopenSeveralWindow orgSlug={slug} picked={reopening.picked} rows={reopening.shut.rows} closures={reopening.shut.closures}
           diamondParks={reopening.shut.diamondParks} onReopened={() => { void loadClosures(); }} onClose={() => setReopening(null)} />
       ))}
-      {said && <NoticePill key={said} message={said} onDone={() => setSaid(null)} />}
+      {said && <NoticePill buzz key={said} message={said} onDone={() => setSaid(null)} />}
     </div>
   );
 }

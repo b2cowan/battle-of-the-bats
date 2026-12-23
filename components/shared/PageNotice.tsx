@@ -21,6 +21,7 @@
  */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { isAppShell } from '@/lib/app-shell';
+import { buzzDone } from '@/lib/app-buzz';
 import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
@@ -93,9 +94,11 @@ let idCount = 0;
 const idOf = (n: Notice) => { let id = ids.get(n); if (id == null) { id = ++idCount; ids.set(n, id); } return id; };
 /** Closed or faded. Outlives the mount, so a page that redraws around a closed error (a loading branch) never brings it back. */
 const gone = new WeakSet<Notice>();
+/** Already buzzed for (One app C2-C): a page that redraws around a showing success remounts it, and buzzes once. */
+const buzzed = new WeakSet<Notice>();
 
 /** Keyed by `idOf`, so a new notice is a new mount: closing or fading one never hides the next. */
-function FloatingNotice({ notice }: { notice: Notice }) {
+function FloatingNotice({ notice, buzz }: { notice: Notice; buzz: boolean }) {
   const [closed, setClosed] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const good = notice.tone === 'good';
@@ -109,6 +112,12 @@ function FloatingNotice({ notice }: { notice: Notice }) {
     const end = window.setTimeout(() => { gone.add(notice); setClosed(true); }, linger);
     return () => { window.clearTimeout(fade); window.clearTimeout(end); };
   }, [good, withAction, notice]);
+  // The store app's light buzz: a success said is a thing that took effect (One app C2-C, lib/app-buzz.ts).
+  useEffect(() => {
+    if (!buzz || !good || gone.has(notice) || buzzed.has(notice)) return;
+    buzzed.add(notice);
+    buzzDone();
+  }, [buzz, good, notice]);
   if (closed || gone.has(notice)) return null;
   return (
     <div className={`${ck.notice} ${ck.floating} ${good ? ck.noticeGood : ck.noticeBad}`}
@@ -121,13 +130,20 @@ function FloatingNotice({ notice }: { notice: Notice }) {
   );
 }
 
-export default function PageNotice({ notice, inline = false }: {
+export default function PageNotice({ notice, inline = false, buzz = true }: {
   notice: Notice;
   /** Stays where it is mounted: a card's own error, or a standing "couldn't read" line. Never for what just happened. */
   inline?: boolean;
+  /** The store app's light buzz on a good notice (One app C2-C). `false` for a good-toned STATUS that is not the result of
+   *  what the person just did (an upgrade still going through). */
+  buzz?: boolean;
 }) {
   const inWindow = useContext(InWindow);
-  if (!inline && !inWindow) return <FloatingNotice key={idOf(notice)} notice={notice} />;
+  // Inside a window the notice may be built afresh each render, so the buzz follows its words, not its object. An
+  // `inline` line is furniture (a card's error, a standing line), never what just happened: no buzz.
+  const inPlaceGood = buzz && !inline && inWindow && notice.tone === 'good';
+  useEffect(() => { if (inPlaceGood) buzzDone(); }, [inPlaceGood, notice.text]);
+  if (!inline && !inWindow) return <FloatingNotice key={idOf(notice)} notice={notice} buzz={buzz} />;
   return (
     <div className={`${ck.notice} ${notice.tone === 'good' ? ck.noticeGood : ck.noticeBad}`} role={notice.tone === 'bad' ? 'alert' : 'status'}>
       <NoticeWords notice={notice} />

@@ -17,6 +17,7 @@ import TryoutNamesSwitch from './TryoutNamesSwitch';
 import coach from '@/app/[orgSlug]/coaches/coaches.module.css';
 import styles from './TryoutCheckIn.module.css';
 import PhoneInput from '@/components/shared/PhoneInput';
+import { buzzDone } from '@/lib/app-buzz';
 
 /**
  * ⚠ THE BUTTON SAYS "Add player", NOT "Add walk-up" (owner ruling 2026-08-26). Many coaches — the
@@ -245,6 +246,7 @@ export default function TryoutCheckIn({
       if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error ?? 'Failed'); }
       const data = await res.json();
       setCandidates(prev => prev.map(p => (p.id === c.id ? data.registration : p)));
+      buzzDone(); // the store app's light buzz: the check-in took effect (One app C2-C)
       onChanged?.();
       if (value) {
         setRecentId(c.id);
