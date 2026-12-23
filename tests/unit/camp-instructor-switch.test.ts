@@ -72,3 +72,26 @@ describe('the editor: the confirm names the answers already given', () => {
     assert.match(src, /SW\.question\.confirmBody\(SW\.question\.confirmCount\(q\.answers, q\.asked === 'once'\)\)/);
   });
 });
+
+describe('the club\'s Audit log records the switch (owner 2026-12-23)', async () => {
+  const { AUDIT_LOG_ACTIONS, CAMP_QUESTION_INSTRUCTOR_ACTION, auditChangeSentence, campStaffAuditTarget } = await import('../../lib/member-audit.ts');
+  it('a camp line of its own, on and off, naming the camp, the question and the answers already given', () => {
+    assert.ok((AUDIT_LOG_ACTIONS as readonly string[]).includes(CAMP_QUESTION_INSTRUCTOR_ACTION));
+    assert.equal(auditChangeSentence(CAMP_QUESTION_INSTRUCTOR_ACTION, { on: true }), 'Let a camp’s instructors read a question’s answers');
+    assert.equal(auditChangeSentence(CAMP_QUESTION_INSTRUCTOR_ACTION, { on: false }), 'Stopped a camp’s instructors reading a question’s answers');
+    assert.equal(campStaffAuditTarget(CAMP_QUESTION_INSTRUCTOR_ACTION, { question: 'Allergies or a medical need', answers: 12 }, 'Summer camp'),
+      'Summer camp, Allergies or a medical need, 12 answers already given');
+    assert.equal(campStaffAuditTarget(CAMP_QUESTION_INSTRUCTOR_ACTION, { question: 'Who picks up', answers: 0 }, null), 'Deleted event, Who picks up');
+  });
+  it('written by the question\'s save only when the switch changes, and only from a camp event\'s route', () => {
+    const editor = readCode('lib/club-form-editor.ts');
+    assert.match(editor, /if \(audit && shape\.instructorSwitch && sees !== undefined && sees !== !!existing\.instructorSees\) \{\s*await writeOrgAudit\(audit\.orgId, audit\.userId, audit\.eventId, CAMP_QUESTION_INSTRUCTOR_ACTION,/);
+    assert.match(readCode('app/api/admin/events/[eventId]/form/questions/[questionId]/route.ts'), /return patchQuestion\(at\.formId, questionId, req, at\.shape, at\.audit\);/);
+    for (const r of ['app/api/admin/house-league/seasons/[seasonId]/form/questions/[questionId]/route.ts', 'app/api/admin/sponsorships/form/questions/[questionId]/route.ts']) {
+      assert.doesNotMatch(readCode(r), /patchQuestion\([^)]*audit/, r);
+    }
+  });
+  it('a copied form keeps who reads each answer', () => {
+    assert.match(readCode('lib/club-form-server.ts'), /instructor_sees: !!q\.instructorSees,/);
+  });
+});

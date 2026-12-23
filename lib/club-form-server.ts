@@ -325,6 +325,8 @@ export async function copyForm(input: {
       // Only the choices still offered come across; their ids are fresh to this form's question but stable from here.
       choices: q.choices.filter(c => c.offered).map(c => ({ id: c.id, label: c.label, offered: true })),
       required: q.required, asked: q.asked, health: q.health, on_board: q.onBoard, sort_order: nextQ + i, created_by: input.userId,
+      // Today only a season's form is copied (never carries it); kept so a camp copied one day keeps who reads each answer.
+      instructor_sees: !!q.instructorSees,
     })));
     if (error) throw error;
   }

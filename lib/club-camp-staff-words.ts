@@ -206,5 +206,10 @@ export const STAFF_WORDS = {
     phoneOpened: 'Tapped a child’s name to show a camp guardian’s phone',
     staffAdded: (kind: 'instructor' | 'helper') => (kind === 'helper' ? 'Put a helper on a camp' : 'Put an instructor on a camp'),
     staffRemoved: (kind: 'instructor' | 'helper') => (kind === 'helper' ? 'Took a helper off a camp' : 'Took an instructor off a camp'),
+    // "An instructor may see this answer" turned on or off on a camp question (owner 2026-12-22: the lock came out, so the
+    // decision that lets an instructor read answers already given is on the log).
+    instructorOn: 'Let a camp’s instructors read a question’s answers',
+    instructorOff: 'Stopped a camp’s instructors reading a question’s answers',
+    answersGiven: (n: number) => (n === 1 ? '1 answer already given' : `${n} answers already given`),
   },
 } as const;

@@ -90,12 +90,20 @@ export const isPeopleAuditAction = (action: string): boolean =>
  * (`{ eventId, sessionId, staffId }`), a person put on or taken off a camp (`{ eventId, staffId, kind }`). The target is the
  * camp, never a person. The constants are the writers' own (lib/club-camp-*-server.ts and mig 671's function).
  */
-export const CAMP_STAFF_AUDIT_ACTIONS = ['camp_health_opened', 'camp_guardian_phone_opened', 'camp_staff_added', 'camp_staff_removed'] as const;
+/** "An instructor may see this answer" turned on or off on a camp question (owner 2026-12-22): `{ eventId, questionId,
+ *  question, on, answers }`, the question's label as it was and how many answers it held then. Written by
+ *  lib/club-form-editor.ts `patchQuestion`, only for a camp's form, only when the switch changes. */
+export const CAMP_QUESTION_INSTRUCTOR_ACTION = 'camp_question_instructor_set';
+export const CAMP_STAFF_AUDIT_ACTIONS = ['camp_health_opened', 'camp_guardian_phone_opened', 'camp_staff_added', 'camp_staff_removed', CAMP_QUESTION_INSTRUCTOR_ACTION] as const;
 export const isCampStaffAuditAction = (action: string): boolean =>
   (CAMP_STAFF_AUDIT_ACTIONS as readonly string[]).includes(action);
 /** The "To" of a camp line: the camp, and for a health opening its session and the sign-up's reference (no child). */
 export function campStaffAuditTarget(action: string, payload: Record<string, unknown> | null, campName: string | null): string {
   const camp = campName ?? 'Deleted event';
+  if (action === CAMP_QUESTION_INSTRUCTOR_ACTION) {
+    const answers = typeof payload?.answers === 'number' ? payload.answers : 0;
+    return [camp, asText(payload?.question), answers > 0 ? STAFF_WORDS.audit.answersGiven(answers) : null].filter(Boolean).join(', ');
+  }
   if (action !== 'camp_health_opened') return camp;
   return [camp, asText(payload?.session), asText(payload?.signupRef) ? `sign-up ${asText(payload?.signupRef)}` : null].filter(Boolean).join(', ');
 }
@@ -434,6 +442,8 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
       return STAFF_WORDS.audit.staffAdded(p.kind === 'helper' ? 'helper' : 'instructor');
     case 'camp_staff_removed':
       return STAFF_WORDS.audit.staffRemoved(p.kind === 'helper' ? 'helper' : 'instructor');
+    case CAMP_QUESTION_INSTRUCTOR_ACTION:
+      return p.on === false ? STAFF_WORDS.audit.instructorOff : STAFF_WORDS.audit.instructorOn;
     case HEALTH_EXPORT_ACTION:
       // Board Ready Stage 5 Part 3 Session 3B: the same log line for an event's sign-ups (`{ eventId }`).
       return p.eventId ? 'Exported an event’s sign-ups with health answers' : 'Exported registrations with health answers';

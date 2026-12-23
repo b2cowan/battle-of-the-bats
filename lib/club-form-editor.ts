@@ -14,6 +14,8 @@ import { canDeleteQuestion, currentVersion, FORM_LIMITS, isTicked, readQuestionI
 import { CLUB_FORM_BUCKET, documentPath, fingerprintOf, readDocument, readQuestion, readVersionRow } from './club-form-server';
 import { badRequest, conflict, readDocumentUpload, serverError } from './club-form-route';
 import { FORM_WORDS as W } from './club-form-words';
+import { writeOrgAudit } from './org-audit';
+import { CAMP_QUESTION_INSTRUCTOR_ACTION } from './member-audit';
 
 type Who = { org: { id: string }; user: { id: string } };
 
@@ -52,8 +54,11 @@ export async function addQuestion(who: Who, formId: string, req: Request, shape:
   return NextResponse.json({ id: (data as { id: string }).id }, { status: 201 });
 }
 
+/** Who changed a camp's question, for its Audit log line (a camp's route passes it; the other forms carry no switch). */
+export type CampQuestionAudit = { orgId: string; userId: string | null; eventId: string };
+
 /** The question record's autosave (any field), or `{ archived: true }` (its answers stay under "No longer asked"). */
-export async function patchQuestion(formId: string, questionId: string, req: Request, shape: FormShape): Promise<Response> {
+export async function patchQuestion(formId: string, questionId: string, req: Request, shape: FormShape, audit?: CampQuestionAudit): Promise<Response> {
   const existing = await readQuestion(formId, questionId);
   if (!existing) return NextResponse.json({ error: 'Question not found' }, { status: 404 });
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
@@ -71,6 +76,14 @@ export async function patchQuestion(formId: string, questionId: string, req: Req
   const { error } = await supabaseAdmin.from('club_form_questions').update({ ...read.write, updated_at: at })
     .eq('id', questionId).eq('form_id', formId);
   if (error) return serverError(W.saveFailed);
+  // "An instructor may see this answer" changed: on the log, with the answers it held (owner 2026-12-22: turning it on lets
+  // an instructor read answers already given, so the decision is recorded; after the write, as a camp's staff lines are).
+  const sees = read.write.instructor_sees;
+  if (audit && shape.instructorSwitch && sees !== undefined && sees !== !!existing.instructorSees) {
+    await writeOrgAudit(audit.orgId, audit.userId, audit.eventId, CAMP_QUESTION_INSTRUCTOR_ACTION, {
+      eventId: audit.eventId, questionId, question: read.write.label, on: sees, answers: existing.answers,
+    });
+  }
   return NextResponse.json({ ok: true });
 }
 

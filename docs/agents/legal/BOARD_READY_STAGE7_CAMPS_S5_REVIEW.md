@@ -89,7 +89,7 @@ In `drafts/CAMPS_S5_INSTRUCTORS_POLICY_VERSION_DRAFT.md` (Privacy P-I1 to P-I5, 
 
 ## Owner questions
 - **O-5-1** Lock "An instructor may see this answer" once families have answered (recommended), or apply it only to later sign-ups?
-  - **RULED 2026-12-22 (owner): lift the lock with the confirm; a camp question marked health starts with the switch on. Built on dev the same day.**
+  - **RULED 2026-12-22 (owner): lift the lock with the confirm; a camp question marked health starts with the switch on. Built on dev the same day. 2026-12-23: each turn on or off is a line on the club’s Audit log (the camp, the question, the answers already given).**
   - **Re-examined 2026-12-22 on the owner's challenge (walk §717 step 31): the lock is NOT necessary; recommendation reversed.**
     The M2 reasoning leaned on the health-mark lock by analogy, and the analogy is weak. Taking the health mark off sends
     an answer's words into list columns and onto a page opened from an emailed link: wide, unlogged. Turning the instructor
