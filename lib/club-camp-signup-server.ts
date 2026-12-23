@@ -28,7 +28,7 @@ import { emptySignupFormView, eventFormId, signupFormView } from './club-form-se
 import type { SignupFormView } from './club-form-signup';
 import { signupClosesAt, signupLinkWorks } from './club-event-signup';
 import { payLinkSecret, readCampSignupToken } from './club-camp-link';
-import { isCampKind, sortSessions, sessionDaysLine, type CampSession } from './club-event-camp';
+import { campIsPriced, isCampKind, sortSessions, sessionDaysLine, type CampSession } from './club-event-camp';
 import {
   CAMP_HOLDING, CAMP_LIVE, CAMP_SIGNUP_WORDS as W, familyStateWords, offerLastDay,
   type CampBox, type CampChildState, type MyCampChild, type MyCampSession, type MyCampSignup, type CampSessionBox,
@@ -113,7 +113,9 @@ export type { CampBox };
 
 export async function readCampBox(orgId: string, event: ClubEvent, now = new Date().toISOString()): Promise<CampBox> {
   if (!campsOpen() || !isCampKind(event.kind) || !event.camp || event.shownTo !== 'everyone' || event.cancelledAt || !event.signup.on) return { kind: 'none' };
-  const [live, price] = await Promise.all([readCampSessionLive(event.id), readCampPriceFacts(orgId, event)]);
+  // The card's fee line is only for a priced camp: a free one never reads the club's card settings.
+  const [live, price, card] = await Promise.all([readCampSessionLive(event.id), readCampPriceFacts(orgId, event),
+    campIsPriced(event.camp.sessions) ? readEventCardClub(orgId) : null]);
   const sessions = Object.fromEntries(event.camp.sessions.map(s => [s.id, boxOf(s, live.get(s.id), now)]));
   const open = Object.values(sessions).filter(b => !b.closed);
   // Session 4: a priced camp whose terms can't be kept yet takes no family (the club's own page says why).
@@ -121,6 +123,7 @@ export async function readCampBox(orgId: string, event: ClubEvent, now = new Dat
   return {
     kind: closed ? 'closed' : 'open', byDay: event.signup.closesOn, auto: event.camp.settings.autoAccept, sessions,
     allFull: open.length > 0 && open.every(b => b.waiting || b.left <= 0), taxed: campTaxed(event, price),
+    money: price ? { address: price.address, feeOnline: card?.kind === 'card' && card.ready && card.feePayer === 'family' } : null,
   };
 }
 
@@ -428,6 +431,9 @@ function actRefusal(error: { code?: string; details?: string }, event: ClubEvent
  * C22: every offer past the end of its last day lapses (the database moves it and offers the next child), then the lapse and
  * offer emails go. Also sends any offer whose email hasn't gone yet (a send that failed, or one the club's press couldn't
  * finish), so no family is offered a spot it never hears about.
+ * Stops while camps are held (/review 2026-12-23): every offer email is held too, so a lapse then would offer the next child a
+ * spot they never hear about, and lapse that one too, down the list. Held, an offer simply waits; the first run after the hold
+ * opens lapses it and offers the next child with a fresh last day, emails and all. Only the clean-up runs through a hold.
  */
 export async function runCampOfferLapse(): Promise<{ lapsed: number; offered: number; emailed: number }> {
   if (!campsOpen()) return { lapsed: 0, offered: 0, emailed: 0 };
@@ -446,9 +452,12 @@ export async function runCampOfferLapse(): Promise<{ lapsed: number; offered: nu
   return { lapsed: lapsed.length, offered: (out.offered ?? []).length, emailed };
 }
 
-/** C13's clean-up: the whole sign-up 90 days after the camp, a decline 30 days after it, a child never placed 30 days after. */
+/**
+ * C13's clean-up: the whole sign-up 90 days after the camp, a decline 30 days after it, a child never placed 30 days after; a
+ * sign-up owed money back waits until it is settled, its answers and files going on schedule (mig 671, item 9); and the names on
+ * money records six years on. Runs whether camps are switched on or not (/legal S3 A5): it only deletes, and sends nothing.
+ */
 export async function runCampSweep(): Promise<number> {
-  if (!campsOpen()) return 0;
   const { data, error } = await supabaseAdmin.rpc('club_camp_sweep');
   if (error) throw error;
   return Number(data) || 0;

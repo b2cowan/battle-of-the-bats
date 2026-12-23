@@ -13,6 +13,7 @@
 import { eventCharge, type EventCharge, type PayRail } from './club-event-card';
 import { taxInside } from './club-event-price';
 import { gstHstRateOn } from './gst-hst-rates';
+import { addCalendarDays } from './timezone';
 import type { OnlineFeePayer } from './online-payment-fee';
 import type { CampChildState } from './club-camp-signup';
 import type { CampMethod } from './club-camp-money-words';
@@ -113,6 +114,24 @@ export function campCollected(rows: readonly { state: CampChildState; money: Pic
 /** Is the rest late (C21: a line on the club's list, never a charge)? */
 export const campRestLate = (state: CampChildState, owedCents: number, restDueOn: string | null, today: string): boolean =>
   state === 'accepted' && owedCents > 0 && !!restDueOn && today > restDueOn;
+
+/** C21 (Session 5 second half): a reminder is offered from this many days before the rest-due day. */
+export const CAMP_REMIND_DAYS = 7;
+
+/**
+ * C21: whether a camp offers Send a reminder today. From 7 days before its rest-due day until its first session starts (after the
+ * day too: a family late with the rest can be reminded again), never for a cancelled camp or one with no rest-due day.
+ */
+export function campRemindOpen(c: { restDueOn: string | null; firstDay: string | null; cancelled: boolean }, today: string): boolean {
+  if (c.cancelled || !c.restDueOn) return false;
+  if (c.firstDay && today >= c.firstDay) return false;
+  return today >= addCalendarDays(c.restDueOn, -CAMP_REMIND_DAYS);
+}
+
+/** C21: the sign-ups (families) with an accepted child still owing. */
+export function campOwingFamilies(rows: readonly { state: CampChildState; signupId: string; owedCents: number }[]): Set<string> {
+  return new Set(rows.filter(r => r.state === 'accepted' && r.owedCents > 0).map(r => r.signupId));
+}
 
 /** A refund amount as the window reads it: null = not one. */
 export function refundCents(typed: number | null, heldCents: number, mayBeZero: boolean): number | null {

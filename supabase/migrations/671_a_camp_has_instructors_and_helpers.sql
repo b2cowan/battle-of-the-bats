@@ -22,13 +22,18 @@
 --                              carry it, off by default). The code offers it on camp forms only.
 --   legal_acceptances          WIDENED: door 'camp_instructor_invite' (an instructor who makes their account from the invite
 --                              ticks the Terms there; lib/legal-acceptance-rules.ts lists the same doors).
+--   club_camp_sweep            RE-DEFINED (second half, item 9; owner yes 2026-12-23): the 90-day clean-up keeps a sign-up owed
+--                              money back (club_camp_owes_back: a refund part pending, waiting or by hand, or an open withdraw
+--                              request) and clears its answers, files, ticks, photo answer, Here ticks and health-openings list
+--                              on schedule (club_camp_signup_clear_answers). The health-openings instructor rule no longer asks
+--                              for the session (it is set null when the session goes, so deleting such a camp failed).
 --   club_helper_roles          WIDENED: source 'camp' (seat camp_instructor | camp_helper, source_key = club_camp_staff.id):
 --                              the camp role People shows, which ends when the person is removed or the day after their last
 --                              session, so People's document groups and file clock count camp staff as anyone who helps.
 --
 -- Server-only (326's shape): RLS on, no policies, service_role only; the function SECURITY DEFINER with its own search_path
 -- (mig 554); no bare DELETE/UPDATE inside a function (safeupdate). The function is invisible to check:migrations
--- (MANUAL_PROD_STEPS.json). ORDER on production: after 660, 666 and 670. Re-runnable.
+-- (MANUAL_PROD_STEPS.json). ORDER on production: after 660, 666, 668, 669 and 670 (section 7 rebuilds 668's sweep). Re-runnable.
 
 begin;
 set local lock_timeout = '15s';
@@ -135,8 +140,14 @@ create table if not exists public.club_camp_health_openings (
   opened_by_name  text not null check (char_length(opened_by_name) between 1 and 160),
   opened_as       text not null check (opened_as in ('instructor', 'club')),
   opened_at       timestamptz not null default now(),
-  constraint club_camp_health_openings_instructor check (opened_as = 'club' or (child_id is not null and session_id is not null))
+  -- An instructor's opening names its child. Its session may go later (the session's delete sets it null), so the rule cannot
+  -- ask for it (second half, /review 2026-12-23: deleting a camp that held an instructor opening failed this check).
+  constraint club_camp_health_openings_instructor check (opened_as = 'club' or child_id is not null)
 );
+-- A table made by the first run still has the old rule; replace it.
+alter table public.club_camp_health_openings drop constraint if exists club_camp_health_openings_instructor;
+alter table public.club_camp_health_openings add constraint club_camp_health_openings_instructor
+  check (opened_as = 'club' or child_id is not null);
 create index if not exists club_camp_health_openings_signup_idx on public.club_camp_health_openings (signup_id, opened_at);
 create index if not exists club_camp_health_openings_org_idx on public.club_camp_health_openings (org_id);
 create index if not exists club_camp_health_openings_event_idx on public.club_camp_health_openings (event_id);
@@ -201,5 +212,110 @@ alter table public.legal_acceptances add constraint legal_acceptances_door_check
   'assistant_invite', 'league_coach_invite', 'staff_invite', 'family_accept',
   'sign_in_screen', 'purchase_window', 'fixture', 'camp_instructor_invite'
 ));
+
+-- ─── 7 · The clean-up waits while money is owed back (second half, item 9; owner ruling 2026-12-21, Session 4 review call 1)
+-- While a sign-up's record has a refund part still to send by hand, one on its way online (pending, or waiting on a clearing
+-- payment or a dispute), or an open withdraw request, the 90-day clean-up keeps the sign-up: the names, the contact and the
+-- club's Mark refunded door stay until it is settled. Its answers (health ones included), files, ticks, photo answer, Here ticks
+-- and health-openings list still go on schedule. The next run after it is settled takes the sign-up as before.
+
+create or replace function public.club_camp_owes_back(p_signup uuid)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (
+    select 1 from club_camp_records r
+     where r.signup_id = p_signup
+       and (exists (select 1 from club_camp_refunds f join club_camp_refund_parts p on p.refund_id = f.id
+                     where f.record_id = r.id and p.status in ('pending', 'waiting', 'by_hand'))
+            or exists (select 1 from club_camp_withdraw_requests w where w.record_id = r.id and w.state = 'open')));
+$$;
+revoke all on function public.club_camp_owes_back(uuid) from public, anon, authenticated;
+grant execute on function public.club_camp_owes_back(uuid) to service_role;
+
+-- What the clean-up would have taken with the sign-up, taken from a sign-up it keeps.
+create or replace function public.club_camp_signup_clear_answers(p_signup uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_sub uuid;
+begin
+  select submission_id into v_sub from club_camp_signups where id = p_signup;
+  delete from club_form_answers where subject_table = 'club_camp_children'
+     and subject_id in (select id from club_camp_children where signup_id = p_signup);
+  delete from club_form_answer_clears where subject_table = 'club_camp_children'
+     and subject_id in (select id from club_camp_children where signup_id = p_signup);
+  delete from club_form_ticks where subject_table = 'club_camp_children'
+     and subject_id in (select id from club_camp_children where signup_id = p_signup);
+  delete from club_form_files where subject_table = 'club_camp_children'
+     and subject_id in (select id from club_camp_children where signup_id = p_signup);
+  delete from photo_answers where camp_child_id in (select id from club_camp_children where signup_id = p_signup);
+  delete from club_camp_here where child_session_id in (
+    select x.id from club_camp_child_sessions x join club_camp_children c on c.id = x.child_id where c.signup_id = p_signup);
+  delete from club_camp_health_openings where signup_id = p_signup;
+  if v_sub is not null then
+    delete from club_form_answers where submission_id = v_sub;
+    delete from club_form_files where submission_id = v_sub;
+  end if;
+  update club_camp_children set answers_cleared_at = now(), updated_at = now()
+   where signup_id = p_signup and answers_cleared_at is null;
+end $$;
+revoke all on function public.club_camp_signup_clear_answers(uuid) from public, anon, authenticated;
+grant execute on function public.club_camp_signup_clear_answers(uuid) to service_role;
+
+-- 668's body with the wait added (▶ 671). The rest is unchanged.
+CREATE OR REPLACE FUNCTION public.club_camp_sweep()
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare
+  v_today date := (now() at time zone 'America/Toronto')::date;
+  v_removed int := 0; v_n int;
+  r record;
+  k record; -- not s: the loop query below uses s as a table alias
+begin
+  for r in
+    select e.id, e.ends_on, e.cancelled_at
+      from club_events e
+     where e.kind in ('camp', 'clinic')
+       and exists (select 1 from club_camp_signups s where s.event_id = e.id)
+     for update of e skip locked
+  loop
+    if r.ends_on + 90 <= v_today
+       or (r.cancelled_at is not null and (r.cancelled_at at time zone 'America/Toronto')::date + 30 <= v_today) then
+      -- ▶ 671: a sign-up owed money back stays; its answers and files go now, on schedule.
+      for k in
+        select su.id from club_camp_signups su
+         where su.event_id = r.id and club_camp_owes_back(su.id)
+           and exists (select 1 from club_camp_children c where c.signup_id = su.id and c.answers_cleared_at is null)
+      loop
+        perform club_camp_signup_clear_answers(k.id);
+      end loop;
+      -- The whole sign-up: 90 days after the camp's last day, 30 after a cancel not put back.
+      delete from club_camp_signups su where su.event_id = r.id and not club_camp_owes_back(su.id);
+      get diagnostics v_n = row_count;
+      v_removed := v_removed + v_n;
+      continue;
+    end if;
+    -- A club's decline, 30 days after it.
+    delete from club_camp_child_sessions
+     where event_id = r.id and state = 'declined' and (ended_at at time zone 'America/Toronto')::date + 30 <= v_today;
+    -- A child never placed (still waiting, or an offer not kept), 30 days after the camp's last day.
+    if r.ends_on + 30 <= v_today then
+      delete from club_camp_child_sessions where event_id = r.id and state in ('waitlist', 'lapsed');
+    end if;
+    -- A child left in no session goes (their answers and files with them), then a sign-up left with no child (▶ 671: unless
+    -- it is owed money back; the whole-camp step above takes it once settled).
+    delete from club_camp_children c
+     where c.event_id = r.id and not exists (select 1 from club_camp_child_sessions x where x.child_id = c.id);
+    delete from club_camp_signups su
+     where su.event_id = r.id and not exists (select 1 from club_camp_children c where c.signup_id = su.id)
+       and not club_camp_owes_back(su.id);
+    get diagnostics v_n = row_count;
+    v_removed := v_removed + v_n;
+  end loop;
+  perform club_camp_names_clear(); -- ▶ 668 (C13): the names on money records, six years after the camp's year
+  return v_removed;
+end $function$;
+revoke all on function public.club_camp_sweep() from public, anon, authenticated;
+grant execute on function public.club_camp_sweep() to service_role;
 
 commit;

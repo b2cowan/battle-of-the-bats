@@ -494,15 +494,58 @@ club's Audit log (written, never on `AUDIT_LOG_ACTIONS`); Session 5's four are l
   the device, so with no signal at opening it says so and offers Try again.
 
 **Carried from the first half's /review (2026-12-23; the Here-tick retry, the accepted-link reopen, the waiting-invite card and the 672 steps entry are fixed in the tree, the rest is the second half's):**
-- **Owner question, ask first:** may someone who opens Events but not Registrations put an instructor on a camp? Today they can (the camp-staff routes ask only Events), and an instructor then reads the health answers the club marked for instructors, which the Data Terms §12 wall limits to people who open Registrations. Options: instructors are added only by someone who reads event health (recommended), or leave as built.
-- **Migration 671 amend (with the re-run in ruling 4, owner's yes):** `club_camp_health_openings.session_id` is ON DELETE SET NULL but the CHECK `club_camp_health_openings_instructor` needs it not null for an instructor opening, so deleting a camp that holds an instructor opening can fail. Drop the session clause from the CHECK (or cascade). Prove it on dev by deleting a free camp that has one.
+- **Owner question: RULED 2026-12-23, as recommended:** adding an instructor, giving one more sessions or sending their invite again needs someone who may read event health answers (`readsEventHealth`); anyone who opens Events still adds a Helper and still Removes anyone; the others see the Instructor choice greyed with a line saying who can. (Was: the camp-staff routes asked only Events, and an instructor then reads the health answers marked for instructors, which the Data Terms §12 wall limits to people who open Registrations.)
+- **Migration 671 amend: owner YES 2026-12-23** (amend and re-run on dev, carrying the camp-delete fix below AND item 9's clean-up wait, which proved to be SQL in `club_camp_sweep`, not code): `club_camp_health_openings.session_id` is ON DELETE SET NULL but the CHECK `club_camp_health_openings_instructor` needs it not null for an instructor opening, so deleting a camp that holds an instructor opening can fail. Drop the session clause from the CHECK (or cascade). Prove it on dev by deleting a free camp that has one.
 - `instructor_sees` is selected for EVERY form (`QUESTION_COLS` in `lib/club-form-server.ts`, and written by `copyForm`): house league and sponsorship forms break on a production database without 671. Safe only because 671 and 672 are `pending` in `MANUAL_PROD_STEPS.json` and the promote blocks on pending; say so at the hand-off, and consider selecting the column only for a camp form.
 - Small ones, judge each: an accepted instructor ticked Under 18 in People later keeps access (read `under_18` at the door); the tap on a guardian's phone is client-reported and `logGuardianPhone` never checks the child belongs to the session (and `here`/`phone` have no rate limit); changing an instructor's sessions writes no Audit log line; a tick queued offline is dropped without a word on a 404 or 409; the Here tick has no ordering token on the server (a slow old send can land after a newer un-tick); turning health off and on again re-enables "An instructor may see this answer" over a deliberate off; a waiting-tick bar shows only on the session being looked at; an accepted instructor whose account was closed stays "accepted" forever; a People join leaves `helper_id` on the retired row.
 - The public coach sign-up route accepts `termsDoor: 'camp_instructor_invite'` while camps are off; the two-step "other places" test treats the instructor card as a place; the metric `multi_hat` counts it as a hat.
 - Help: the camp sign-ups article still says "There is nothing to pay online yet" (Session 4 added camp money); there is no help section for camp money, refunds or receipts yet. The new section "Camp instructors and helpers" (`club-events-camp-staff`, held with camps) is written.
 - The window's day boundary uses the product-wide Eastern default, not each club's zone (the repo's documented one-zone convention; per-club zone is its own piece of work).
 
-Session 6 is written when the second half lands (C18).
+### The second half, built on dev 2026-12-23 (walk §723; NOT committed, the owner's yes is needed)
+
+Built in the order the owner set:
+- **The instructor rule (ruled above):** `readsHealth` on the staff actor (`lib/club-camp-staff-server.ts`): add an instructor, give
+  one more sessions, send the invite again; the window greys Instructor with the line and locks unticked sessions.
+- **Migration 671 amend (owner yes, re-run on dev):** the health-openings CHECK, `club_camp_owes_back`,
+  `club_camp_signup_clear_answers` and `club_camp_sweep` rebuilt from 668 (a sign-up owed money back stays, its answers cleared on
+  schedule). Proved on dev with rolled-back runs (camp delete with an opening; the sweep keeps one, clears its answers).
+- **Item 6, C21:** `lib/club-camp-reminder-server.ts` and its route: the camp page's "N families still owe the rest" and Send a
+  reminder (7 days before the rest-due day until the first day; one a day, a send that reached nobody doesn't count; a family
+  waiting on a request to withdraw is left out), the This morning card "Camp fees" and the Today row; email kind
+  `club_camp_rest_reminder`; Audit log `camp_rest_reminder_sent` (a count).
+- **Item 7:** the public camp page says Canadian dollars, who sells it (club and mailing address) and the processing-fee line when
+  families pay the card fee (`readCampBox`'s `money`).
+- **Item 8:** the QC/SK vs BC/MB warning on a Taxable camp (`ownSalesTaxOf` in `lib/gst-hst-rates.ts`, /accounting's words).
+- **Item 9:** in the SQL above. **Item 10:** the receipts link carries the record's `link_version` in its signature (not in the
+  token, so every link sent before still reads); Email me my link moves it on, and puts it back when the email didn't go.
+- **S3 A3:** the sign-up window shows each child's document ticks (`readSubjectDocuments`, shared with house league).
+- **S3 A5:** the clean-up runs whether camps are switched on or not. ⚠ **The offer lapse does NOT** (changed by /review 2026-12-23):
+  while held its offer emails are held too, so a lapse would offer the next child a spot they never hear about, down the list.
+- **The older camp lines on the Audit log:** Sessions 3 and 4's actions, each with a sentence and a "To" (`CAMP_SIGNUP_AUDIT_ACTIONS`).
+- **Help (held):** the stale "nothing to pay online" line fixed; new "Camp money, refunds and receipts"; the instructor rule in
+  "Camp instructors and helpers"; document ticks in the sign-up window.
+- First-half small ones fixed: an Under 18 tick ends instructor access (the door, and Today's places card); `logGuardianPhone`
+  checks the child is accepted in the session; the coach sign-up route refuses the instructor door while held; changing an
+  instructor's sessions writes an Audit log line.
+
+Reviews: /legal (`docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S5B_REVIEW.md`; no code MUST; words in; the draft is v0.2),
+/accounting (`docs/agents/accounting/BOARD_READY_STAGE7_CAMPS_S5B_REVIEW.md`), /marketing (words in), /simplify (one read of
+due-soon camps, not the club's whole list; one form read in the sign-up window; no card read for a free camp; one tax table),
+/review high-risk (six fixed, none Critical or High), /docs. Tests, typecheck, lint, spelling clean; `check:layout` on the six camp
+screens: no new finding.
+
+**Owner questions open at the hand-off:** /legal O-1 (unsettled camp refunds and unanswered requests to withdraw on This morning,
+recommended, versus a time limit on keeping a sign-up); /legal O-2 (clear a kept sign-up's guardian phone: a NEW migration, needs
+a yes); /accounting Q1 (the province-specific warning was applied as recommended; revert offered) and Q2 (keep collecting QST and
+SK PST out of scope, recommended); a real one-a-day lock for the reminder (two presses in the same moment both send: a migration).
+
+**Judged and left (say so, don't fix silently):** a reminder that reaches only some families still uses the day; the due-soon read
+has no lower bound (the camp's `ends_on` isn't kept when sessions change, so it can't be one); a made-up receipts link costs one
+read before it is refused; a kept sign-up whose children were all taken off keeps its Here ticks until it goes; document ticks show
+to every Events opener (house league's precedent); the health-openings table comment in 671 is stale (needs a re-run); an Under 18
+person can still accept a pending invite (then refused at the door); `instructor_sees` on every form (safe only while 671 and 672
+are pending; the promote blocks on pending); the window's day boundary is the Eastern default.
 
 ### Done when
 
@@ -515,6 +558,31 @@ Session 6 is written when the second half lands (C18).
   product when the tree holds another session's shared file); the probe; the walk as a checkable Artifact; the board line
   replaced; Session 6 written here.
 
+## Session 6: the hold comes off (written 2026-12-23; its own session, at the owner's word)
+
+Read first: this file, the plan's §5 Stage 7, `docs/agents/legal/drafts/CAMPS_S5_INSTRUCTORS_POLICY_VERSION_DRAFT.md` (v0.2), the
+/legal reviews S1, S3, S4, S5 and S5B (list B and every "before the flip" item), the /accounting reviews, `RELEASE_CONFIG.md` and
+the release-history memory.
+
+1. **The open owner questions above**, answered and built (or recorded as not built) before anything opens.
+2. **One policy version, dated the promote day** (O-5-3, recommended): Privacy, Data Terms and Payments Terms carry camps (S4's
+   list), the instructors draft v0.2 and S3's list B; connected clubs agree again. /legal drafts, the owner rules the words, the
+   version is frozen before the promote. It must be in force before the first instructor signs in.
+3. **Help:** take the camp sections off the held list (`lib/help-content/held.ts`) in the same change that opens camps; one /docs
+   pass on every camp section against the product as it then is.
+4. **The plan-facts rider:** what camps are on which plan, in `docs/agents/strategy/PLAN_PRICING_FACTS.md` and `lib/plan-config.ts`
+   together; /strategy's drift check.
+5. **The release list for /release:** production steps in order 660, 663, 666, 667, 668, 669, 670, 671, 672 (each with its
+   read-back in `MANUAL_PROD_STEPS.json`; 671 needs 668 to 670 first), then the code, then the switch. /accounting's review
+   runs before hand-off (it touches what the product charges and records).
+6. **The hold comes off:** `campsOpen()` on in production. The census test (`tests/unit/camps-switch-guard.test.ts`) stays as the
+   record of every door; decide with the owner whether the switch itself stays (a kill switch) or goes.
+7. A last walk on staging with the policy version showing, then the promote.
+
+### Done when
+- Every open owner question answered; the policy version frozen; the camp help unheld; plan facts and `plan-config.ts` agree.
+- Production holds 660 to 672 with read-backs; camps open; the board line says Board Ready's product part is done.
+
 ---
 
 ## The sessions after (C18; each written when the one before lands)
@@ -523,8 +591,8 @@ Session 6 is written when the second half lands (C18).
 |---|---|---|
 | 3 | **Built on dev 2026-12-19; walk §703 passed 2026-12-21.** The family's sign-up: year of birth and its check, sessions per child, guardian phone, the camp form (guardian line, photo, files, documents), Sign-ups and Approve, "Accept sign-ups while there are spots", the waitlist and the offer, Your sign-up, withdraw before paying, move / cancel a session, the clean-up clock | Drafted |
 | 4 | **Built on dev 2026-12-21; walk §708 passed 47 of 47, 2026-12-21.** Money: owed on acceptance, deposit or all, card and bank debit as the camp flow, Mark received with an amount, the Camps and clinics heading, the tax lock, Ask to withdraw and refunds, credit notes, receipts per child, the receipts-only page | Drafted |
-| 5 | **Written 2026-12-21, above; first half built on dev 2026-12-22 (walk §717 owed), second half next.** The instructor and helpers: invite and sign-in, sessions given, helpers on a session, the phone roster, Here, the guardian tap, the recorded health window, the question switch, the documents warning. **Own release** | Its own version, in force before the first instructor signs in |
-| 6 | Help, the plan-facts rider, the release list for `/release`, the `/legal` close; the hold comes off and production opens 2 to 4 | One version dated the promote day |
+| 5 | **Written 2026-12-21, above; first half built on dev 2026-12-22 (walk §717 passed 41 of 41), second half built on dev 2026-12-23 (walk §723 owed).** The instructor and helpers: invite and sign-in, sessions given, helpers on a session, the phone roster, Here, the guardian tap, the recorded health window, the question switch, the documents warning. **Own release** | Its own version, in force before the first instructor signs in |
+| 6 | **Written 2026-12-23, above.** Help, the plan-facts rider, the release list for `/release`, the `/legal` close; the hold comes off and production opens 2 to 5 | One version dated the promote day |
 
 The policy sections owed are in `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md`; the money and receipt rules in
 `docs/agents/accounting/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md` (read both before Sessions 3 to 5).

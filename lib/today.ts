@@ -135,6 +135,14 @@ async function clubNeeds(orgSlug: string, roleGate: RoleGate): Promise<TodayNeed
       place: ctx.org.name, href: door.href(base),
     });
   }
+  // Session 5 second half (C21): families still owing the rest of a camp fee, read through the same summary.
+  if (attention.campRestOwing.families > 0) {
+    const door = MORNING_REGISTRATION_DOORS.campRest;
+    rows.push({
+      key: `club:${ctx.org.id}:campRest`, title: `${attention.campRestOwing.families} ${door.sub(attention.campRestOwing.families)} of a camp fee`,
+      place: ctx.org.name, href: door.href(base, attention.campRestOwing.eventId),
+    });
+  }
   // The tournament registration count is NOT taken from here: the organizer's rows below count it per event, as the admin
   // nav does, and opening the event they belong to.
   return rows;

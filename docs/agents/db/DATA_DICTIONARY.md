@@ -8940,7 +8940,7 @@ is read as stopped after the grace period (gotcha 4).
 
 **Who reads, who writes:** server-only — RLS on, no policies, `service_role` only. Written ONLY by the `club_camp_*` functions of mig 666 (each takes the EVENT's row lock first): `club_camp_signup_place` (the family's press and the club's "+ Add a sign-up"), `club_camp_decide` (Approve, Decline, Put on the waitlist, Offer the spot, Give more time, Take the offer back), `club_camp_move_child`, `club_camp_family_act` (Keep the spot, Give up, Take Maya off Week 2, Join the waitlist again), `club_camp_withdraw`, `club_camp_session_cancel`, `club_camp_offer_open` (the switch turned on, or a camp put back), `club_camp_offers_lapse` and `club_camp_sweep` (both in the six-hourly club-form-files-sweep job). Read by `lib/club-camp-signup-server.ts` (the one door).
 
-**Gotchas:** (1) **A camp never writes `club_event_signups`** (C1); this is its own table. (2) **The clean-up:** `club_camp_sweep` removes the whole sign-up 90 days after the camp's last day, 30 days after a cancel not put back; a sign-up left with no child goes too. (3) Deleting it deletes its once-per-sign-up files and its form submission (trigger `club_camp_signup_gone`), and its children by cascade. (4) Never passed to the club's email lists; no email names a child.
+**Gotchas:** (1) **A camp never writes `club_event_signups`** (C1); this is its own table. (2) **The clean-up:** `club_camp_sweep` removes the whole sign-up 90 days after the camp's last day, 30 days after a cancel not put back; a sign-up left with no child goes too. **Except (mig 671, second half): a sign-up owed money back** (`club_camp_owes_back`: a refund part `pending`, `waiting` or `by_hand`, or an open withdraw request) stays, with its names and contact, until settled; its answers, files, ticks, photo answer, Here ticks and health-openings list are cleared on schedule (`club_camp_signup_clear_answers`, which stamps `club_camp_children.answers_cleared_at`). The clean-up runs whether camps are switched on or not. (3) Deleting it deletes its once-per-sign-up files and its form submission (trigger `club_camp_signup_gone`), and its children by cascade. (4) Never passed to the club's email lists; no email names a child.
 
 <!-- dict:col:club_camp_signups.id -->
 <!-- dict:col:club_camp_signups.org_id -->
@@ -9335,7 +9335,7 @@ is read as stopped after the grace period (gotcha 4).
 ## `club_camp_health_openings`
 <!-- dict:table:club_camp_health_openings -->
 
-**Purpose:** **Each opening of a camp child's health answers** (C12c, mig 671): by the child's instructor (one child, in their session's window) or by club staff who read health answers (the whole sign-up). Written FIRST by `club_camp_health_opened(...)` (SECURITY DEFINER, service role), which writes the club's `org_audit_log` line (`camp_health_opened`: the person, the time, the session and the sign-up's reference, never a child's name or an answer, C24) in the same statement; nothing shows if the call fails. Listed on the sign-up for the club ("Health answers opened"); deleted with the sign-up, while the audit line lasts as the log's other entries do.
+**Purpose:** **Each opening of a camp child's health answers** (C12c, mig 671): by the child's instructor (one child, in their session's window) or by club staff who read health answers (the whole sign-up). Written FIRST by `club_camp_health_opened(...)` (SECURITY DEFINER, service role), which writes the club's `org_audit_log` line (`camp_health_opened`: the person, the time, the session and the sign-up's reference, never a child's name or an answer, C24) in the same statement; nothing shows if the call fails. Not shown on the sign-up (owner 2026-12-22: the club reads openings in the Audit log); kept for the half-hour check and deleted with the sign-up, while the audit line lasts as the log's other entries do.
 
 <!-- dict:col:club_camp_health_openings.id -->
 <!-- dict:col:club_camp_health_openings.org_id -->
@@ -9348,7 +9348,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_camp_health_openings.opened_by_name -->
 <!-- dict:col:club_camp_health_openings.opened_as -->
 <!-- dict:col:club_camp_health_openings.opened_at -->
-**`opened_by`** (FK → `auth.users` SET NULL) / **`opened_by_name`** (the name as it stood) / **`opened_as`** (`instructor` | `club`; an instructor's row names a child and a session, CHECK) / **`opened_at`**.
+**`opened_by`** (FK → `auth.users` SET NULL) / **`opened_by_name`** (the name as it stood) / **`opened_as`** (`instructor` | `club`; an instructor's row names a child, CHECK; its session is set when written but may go null later, so the CHECK no longer asks for it, mig 671 second half) / **`opened_at`**. Also cleared by `club_camp_signup_clear_answers` when the clean-up keeps a sign-up owed money back.
 
 ## `club_helpers`
 <!-- dict:table:club_helpers -->

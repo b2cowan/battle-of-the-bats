@@ -67,8 +67,14 @@ export type ClubTaxRate = { name: 'GST' | 'HST'; bp: number };
 /** The GST/HST rate of the club's own province on a day (ruling 10: an event in another province waits for /accounting), or
  *  null when the club has no Canadian billing address on our records. */
 export async function readClubTaxRate(orgId: string, day: string): Promise<ClubTaxRate | null> {
+  return (await readClubTaxPlace(orgId, day)).rate;
+}
+
+/** The same rate and the province it came from (a camp's provincial sales tax warning reads the province; Camps Session 5 second
+ *  half). Both null when the club has no Canadian billing address on our records. */
+export async function readClubTaxPlace(orgId: string, day: string): Promise<{ rate: ClubTaxRate | null; province: string | null }> {
   const where = await readBillingLocation({ kind: 'org', orgId, name: '' });
-  if (!where || where.country !== 'CA') return null;
+  if (!where || where.country !== 'CA') return { rate: null, province: null };
   const rate = gstHstRateOn(where.regionCode, day);
-  return rate ? { name: rate.kind, bp: Math.round(rate.rate * 100) } : null;
+  return { rate: rate ? { name: rate.kind, bp: Math.round(rate.rate * 100) } : null, province: where.regionCode ?? null };
 }

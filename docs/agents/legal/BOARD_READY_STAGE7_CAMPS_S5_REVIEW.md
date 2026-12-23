@@ -52,7 +52,7 @@ Turning it OFF stays free (it narrows). **Owner question O-5-1:** recommended is
 - **W4 · same file, `form.phoneHint`**
   old: `Your phone is for the camp’s staff to reach you during the camp.`
   new: `Your phone is for the camp’s staff, and an instructor of your child’s session, to reach you during the camp.`
-- **W5 · `STAFF_WORDS.record`:** add `openedNote: 'Opening this sign-up’s health answers is recorded: your name and the time.'`, shown above the "Health answers opened" list when the reader may read health and the sign-up holds one.
+- **W5 · `STAFF_WORDS.record`:** add `openedNote: 'Opening this sign-up’s health answers is recorded: your name and the time.'`, shown above the "Health answers opened" list when the reader may read health and the sign-up holds one. **Withdrawn 2026-12-22 (owner):** the list and this line were taken out of the window; the club reads openings in the Audit log, which the Data Terms draft now names alone.
 - **W6 · `part.removeInstructor`**
   old: `${first} stops seeing the camp’s children at once. Their own account isn’t touched.`
   new: `${first}’s access ends now. A list already open on their phone clears when it next loads. Their own account isn’t touched.`

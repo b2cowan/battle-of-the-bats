@@ -59,12 +59,18 @@ export const STAFF_WORDS = {
     addHere: 'Add them here',
     first: 'First name',
     last: 'Last name',
-    email: 'Email',
+    // An adult is filed in People by their address, so it is needed for a helper too. The parent's optional label shows only once
+    // Under 18 is ticked (owner 2026-12-22: no line under the tick saying so).
+    email: 'Email (required)',
     parentEmail: 'Parent’s email (optional)',
     under18: 'Under 18',
-    under18Hint: 'For anyone under 18, tick “Under 18”. A parent’s email is optional.',
     instructor: 'Instructor',
     instructorHint: 'Signs in and sees their sessions’ children.',
+    // Owner ruling 2026-12-23 (Session 5 second half): an instructor may see health answers, so only someone who may read them
+    // adds one. Said under the greyed choice, in the staff-who-run-sign-ups words the sign-up window uses for health answers.
+    instructorHealthOnly: 'Only people who also open Registrations can add an instructor, because an instructor may see health answers.',
+    // Under the session ticks of an instructor's own line, for the same reader (/marketing 2026-12-23).
+    sessionsLocked: 'Only people who also open Registrations can give an instructor more sessions. You can still take sessions away.',
     helper: 'Helper',
     helperHint: 'Any age. No sign-in. Their name shows on the session.',
     sessions: 'Sessions',
@@ -92,16 +98,15 @@ export const STAFF_WORDS = {
     already: (name: string) => `${name} is already on this camp.`,
     gone: 'That person or line is no longer here. Close the window and open it again.',
     notAccepted: 'Only an instructor who hasn’t signed in yet can be sent the invite again.',
+    // The server's answer to someone who opens Events but not sign-ups (owner ruling 2026-12-23).
+    instructorHealthOnly: 'Only people who also open Registrations can add an instructor, give an instructor more sessions or send an invite again.',
     failed: 'That didn’t save. Try again.',
   },
 
   // ── The sign-up's record (club side): the health openings (C12c) ────────────────────────────
+  // Each opening is still recorded and read in the Audit log; the window does not list them (owner 2026-12-22: the trail
+  // belongs in the Audit log, not the sign-up).
   record: {
-    openings: 'Health answers opened',
-    // /legal S5 W5: never "every time" (an opening within half an hour by the same person is one line).
-    openedNote: 'Opening this sign-up’s health answers is recorded: your name and the time.',
-    // Two columns, who and when (facts get columns, never a dotted line in a row; owner 2026-11-26).
-    openingWho: (name: string, as: 'instructor' | 'club') => `${name}, ${as === 'instructor' ? 'instructor' : 'club staff'}`,
     unrecorded: 'The health answers can’t open right now, because opening them couldn’t be recorded. Try again in a moment.',
   },
 
@@ -221,5 +226,27 @@ export const STAFF_WORDS = {
     instructorOn: 'Let a camp’s instructors read a question’s answers',
     instructorOff: 'Stopped a camp’s instructors reading a question’s answers',
     answersGiven: (n: number) => (n === 1 ? '1 answer already given' : `${n} answers already given`),
+    staffSessions: (kind: 'instructor' | 'helper') => (kind === 'helper' ? 'Changed a camp helper’s sessions' : 'Changed a camp instructor’s sessions'),
+    // Sessions 3 and 4's lines (second half, 2026-12-23): the camp is the "To"; never a child's or a family's name.
+    signup: {
+      approve: 'Accepted a child on a camp session',
+      decline: 'Declined a child on a camp session',
+      waitlist: 'Put a child on a camp session’s waitlist',
+      offer: 'Offered a child a spot on a camp session',
+      more_time: 'Gave a family more time to keep a camp spot',
+      take_back: 'Took back the offer of a camp spot',
+      move: 'Moved a child to another camp session',
+      add: 'Added a camp sign-up by hand',
+      sendLink: 'Sent a family their camp sign-up link again',
+      restReminder: (n: number) => (n === 1 ? 'Sent 1 family a reminder about the rest of a camp fee' : `Sent ${n} families a reminder about the rest of a camp fee`),
+      sessionCancel: 'Cancelled a camp session',
+      sessionPutBack: 'Put a cancelled camp session back',
+      received: (amount: string | null) => (amount ? `Marked ${amount} received on a camp sign-up` : 'Marked a payment received on a camp sign-up'),
+      undone: 'Undid a payment marked received on a camp sign-up',
+      withdrawYes: (amount: string | null) => (amount ? `Said yes to a request to withdraw from a camp, ${amount} back` : 'Said yes to a request to withdraw from a camp'),
+      refund: (amount: string | null) => (amount ? `Refunded ${amount} on a camp sign-up` : 'Refunded a camp sign-up'),
+      withdrawNo: 'Said no to a request to withdraw from a camp',
+      refundMarked: 'Marked a camp refund sent',
+    },
   },
 } as const;

@@ -23,32 +23,46 @@ const TOKEN = /^([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{22})(?:\.([1-9][0-9]{0,5}))?
 export const newSignupReference = (): string => randomBytes(4).toString('hex').toUpperCase();
 
 /** One signed sign-up link scheme per kind of sign-up: the message prefix is what keeps one kind's token from opening another's. */
+// `salt` (camp receipts only, Session 5 second half): a number signed into the message but NOT written in the token, so a link can
+// be cancelled by moving the row's number on; the reader reads the row first (`idOfSignupToken`) and checks with its number. 0 signs
+// the message as before, so every link already sent still reads.
 export function signedSignupLink(prefix: 'event-signup' | 'camp-signup' | 'camp-receipts') {
-  const signature = (signupId: string, version: number, secret: string): Buffer => {
-    const message = `${prefix}:${signupId.toLowerCase()}${version > 0 ? `:v${version}` : ''}`;
+  const signature = (signupId: string, version: number, secret: string, salt = 0): Buffer => {
+    const message = `${prefix}:${signupId.toLowerCase()}${version > 0 ? `:v${version}` : ''}${salt > 0 ? `:r${salt}` : ''}`;
     return createHmac('sha256', secret).update(message).digest().subarray(0, 16);
   };
   return {
-    sign(signupId: string, secret: string, version = 0): string {
+    sign(signupId: string, secret: string, version = 0, salt = 0): string {
       if (!UUID.test(signupId)) throw new Error('A sign-up link needs a sign-up id.');
       if (!Number.isInteger(version) || version < 0 || version > 999999) throw new Error('A sign-up link needs a whole version.');
       const id = Buffer.from(signupId.replace(/-/g, ''), 'hex').toString('base64url');
-      return `${id}.${signature(signupId, version, secret).toString('base64url')}${version > 0 ? `.${version}` : ''}`;
+      return `${id}.${signature(signupId, version, secret, salt).toString('base64url')}${version > 0 ? `.${version}` : ''}`;
     },
     /** The sign-up and version a token names, or null for anything forged, mangled, another link's token, or another secret's. */
-    read(token: string, secret: string): { signupId: string; version: number } | null {
+    read(token: string, secret: string, salt = 0): { signupId: string; version: number } | null {
       const m = TOKEN.exec(token);
-      if (!m) return null;
-      const hex = Buffer.from(m[1], 'base64url').toString('hex');
-      if (hex.length !== 32) return null;
-      const id = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-      if (!UUID.test(id)) return null;
+      const id = m && idOfPart(m[1]);
+      if (!m || !id) return null;
       const version = m[3] ? Number(m[3]) : 0;
       const given = Buffer.from(m[2], 'base64url');
-      const want = signature(id, version, secret);
+      const want = signature(id, version, secret, salt);
       return given.length === want.length && timingSafeEqual(given, want) ? { signupId: id, version } : null;
     },
   };
+}
+
+/** The id a token names, UNCHECKED: only to find the row whose number a salted link is then read with. Null when mangled. */
+export function idOfSignupToken(token: string): string | null {
+  const m = TOKEN.exec(token);
+  return m && idOfPart(m[1]);
+}
+
+/** A token's first part back to the uuid it encodes, or null. */
+function idOfPart(part: string): string | null {
+  const hex = Buffer.from(part, 'base64url').toString('hex');
+  if (hex.length !== 32) return null;
+  const id = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  return UUID.test(id) ? id : null;
 }
 
 const EVENT_LINK = signedSignupLink('event-signup');

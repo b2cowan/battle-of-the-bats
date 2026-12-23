@@ -3,6 +3,7 @@ import { withObservability, captureAndJson } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { FixedWindowRateLimiter } from '@/lib/rate-limit';
 import { requireEvents } from '@/lib/club-events-auth';
+import { readsEventHealth } from '@/lib/club-events-place';
 import { readClubEvent } from '@/lib/club-events-server';
 import { isCampKind } from '@/lib/club-event-camp';
 import { changeCampStaffSessions, removeCampStaff, resendCampInvite } from '@/lib/club-camp-staff-server';
@@ -39,7 +40,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     const at = await lineOf(req, params);
     if ('failure' in at) return at.failure;
     const body = await req.json().catch(() => null) as { act?: unknown; sessionIds?: unknown } | null;
-    const actor = await actorOf(at.ctx);
+    // Giving an instructor more sessions, or their invite again, needs a health reader (owner ruling 2026-12-23).
+    const actor = { ...(await actorOf(at.ctx)), readsHealth: readsEventHealth({ role: at.ctx.role, capabilities: at.ctx.capabilities }, at.ctx.org) };
     if (body?.act === 'sessions') {
       const ids = Array.isArray(body.sessionIds) ? body.sessionIds.filter((x): x is string => typeof x === 'string').slice(0, 60) : [];
       const r = await changeCampStaffSessions(actor, at.event, at.staffId, ids);

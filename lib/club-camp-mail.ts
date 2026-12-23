@@ -30,7 +30,9 @@ export type CampMailKey = 'club_camp_signup' | 'club_camp_accepted' | 'club_camp
   | 'club_camp_signup_link'
   // Session 4: the money.
   | 'club_camp_payment_received' | 'club_camp_payment_clearing' | 'club_camp_payment_returned' | 'club_camp_payment_taken_back'
-  | 'club_camp_refund' | 'club_camp_refund_didnt_reach' | 'club_camp_refund_recorded' | 'club_camp_withdraw_answer' | 'club_camp_receipts_link';
+  | 'club_camp_refund' | 'club_camp_refund_didnt_reach' | 'club_camp_refund_recorded' | 'club_camp_withdraw_answer' | 'club_camp_receipts_link'
+  // Session 5 second half (C21).
+  | 'club_camp_rest_reminder';
 
 /** The camp page's own address word ("summer-skills-camp-2027"), or null when it has none (then no link can be built). */
 export async function eventSlugOf(orgId: string, eventId: string): Promise<string | null> {
@@ -95,9 +97,17 @@ export async function sendCampBatch(c: CampMailFrom, kind: CampMailKey & Unlogge
   return went;
 }
 
+/** The receipts link's number, for a record given without it. */
+async function receiptsVersionOf(recordId: string): Promise<number> {
+  const { data } = await supabaseAdmin.from('club_camp_records').select('link_version').eq('id', recordId).maybeSingle();
+  return Number((data as { link_version: number } | null)?.link_version) || 0;
+}
+
 /** A camp's paid record, as an email about its money needs it. */
 export type CampMailRecord = {
   id: string; org_id: string; event_id: string | null; signup_id: string | null; ref: string; camp_name: string; contact_email: string | null;
+  /** The receipts link's number (Session 5 second half: "Email me my link" moves it on); read here when not given and needed. */
+  link_version?: number;
 };
 
 /**
@@ -116,7 +126,7 @@ export async function sendCampRecordMail(org: Org, r: CampMailRecord, key: CampM
   if (!slug) return false;
   const works = !!camp.data && signupLinkWorks({ endsOn: camp.data.ends_on as string }, tournamentToday());
   const signup = works && r.signup_id && version != null ? campSignupToken(r.signup_id, version) : null;
-  const token = signup ?? campReceiptsToken(r.id);
+  const token = signup ?? campReceiptsToken(r.id, r.link_version ?? await receiptsVersionOf(r.id));
   if (!token) return false;
   const because = m.because ?? MW.email.because;
   const html = signupNoticeHtml({

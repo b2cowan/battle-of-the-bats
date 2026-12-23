@@ -21,6 +21,16 @@ export const GST_HST_RATES_SOURCE = {
 const HST_RATES: Readonly<Record<string, number>> = { ON: 13, NB: 15, NL: 15, PE: 15, NS: 14 };
 /** BC, MB, SK and QC charge their own PST/RST/QST beside it: that is not GST/HST and is never compared here. */
 const GST_ONLY = new Set(['AB', 'BC', 'MB', 'SK', 'QC', 'NT', 'NU', 'YT']);
+/** The GST-only provinces that charge their own sales tax beside it (PST, RST or QST): a taxable camp held there collects only the
+ *  GST here, and the province's tax is the club's to handle (owner ruling 2026-12-21; Camps Session 5 second half, item 8). */
+/** `followsGst`: the province's tax usually applies where GST does (QC, SK), so a club may owe it out of the price; BC's PST and
+ *  MB's RST usually don't reach camp fees (/accounting S5B). */
+export type OwnSalesTax = { tax: 'PST' | 'RST' | 'QST'; followsGst: boolean };
+const OWN_SALES_TAX: Readonly<Record<string, OwnSalesTax>> = {
+  BC: { tax: 'PST', followsGst: false }, MB: { tax: 'RST', followsGst: false }, SK: { tax: 'PST', followsGst: true }, QC: { tax: 'QST', followsGst: true },
+};
+export const ownSalesTaxOf = (region: string | null | undefined): OwnSalesTax | null => OWN_SALES_TAX[(region ?? '').trim().toUpperCase()] ?? null;
+export const hasOwnSalesTax = (region: string | null | undefined): boolean => ownSalesTaxOf(region) != null;
 /** Nova Scotia's HST fell from 15% to 14% on this day. */
 const NS_CUT = '2025-04-01';
 

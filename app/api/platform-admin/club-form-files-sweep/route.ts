@@ -26,7 +26,9 @@ import { runCampOfferLapse, runCampSweep } from '@/lib/club-camp-signup-server';
  *     opened with is emptied 90 days after the page opened when nobody paid (the paid and clearing records keep their payer).
  *   - Board Ready Stage 7 Session 3 (mig 666): a camp's offers past their last day lapse and go to the next child, each with
  *     its email (C22), BEFORE the camp clean-up (C13: the sign-up 90 days after the camp, a decline 30 days after, a child never
- *     placed 30 days after). Each its own step; both answer nothing while camps are held (`campsOpen()`).
+ *     placed 30 days after). Each its own step. The clean-up runs whether camps are switched on or not (/legal S3 A5: it only
+ *     deletes) and keeps a sign-up owed money back until it is settled (mig 671); the lapse waits while camps are held, as its
+ *     offer emails do (/review 2026-12-23).
  * Until the schedule runs, nothing is removed by the clock: the Privacy Policy carries no retention sentence until then.
  *
  * Callers: the pg_cron scheduler (via x-cron-secret; the schedule is its own migration, created only on the owner's yes)

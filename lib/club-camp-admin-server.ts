@@ -15,7 +15,9 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { writeOrgAudit } from './org-audit';
-import { choiceWords, readAllChoices, CLUB_FORM_BUCKET } from './club-form-server';
+import { choiceWords, emptySignupFormView, eventFormId, readAllChoices, signupFormView, CLUB_FORM_BUCKET } from './club-form-server';
+import { readSubjectDocuments } from './club-form-staff';
+import type { RecordDocument } from './club-form-staff-words';
 import { answerDisplay } from './club-event-signup';
 import { newSignupReference } from './club-event-signup-link';
 import { isCampKind, sessionDaysLine, sortSessions } from './club-event-camp';
@@ -124,11 +126,17 @@ export async function readCampRecord(orgId: string, eventId: string, signupId: s
   const s = data as { id: string; event_id: string; ref: string; contact_name: string; contact_email: string; guardian_phone: string | null;
     added_by_club: boolean; guardian_at: string | null; submission_id: string | null } | null;
   if (!s || s.event_id !== eventId) return null;
-  const [children, form] = await Promise.all([
+  const [children, formId] = await Promise.all([
     fetchAll<{ id: string; position: number; first_name: string; last_name: string; birth_year: number; added_by_club: boolean; answers_cleared_at: string | null }>((a, b) => supabaseAdmin
       .from('club_camp_children').select('id, position, first_name, last_name, birth_year, added_by_club, answers_cleared_at')
       .eq('signup_id', s.id).order('position').range(a, b)),
-    readCampSignupForm(eventId),
+    eventFormId(eventId),
+  ]);
+  // /legal S3 A3 (Session 5 second half): each child's document ticks, as house league's record shows them. A withdrawn child's
+  // ticks went with their answers.
+  const [form, docsOf] = await Promise.all([
+    formId ? signupFormView(formId) : emptySignupFormView(),
+    formId ? readSubjectDocuments(formId, 'club_camp_children', children.filter(c => !c.answers_cleared_at).map(c => c.id)) : new Map<string, RecordDocument[]>(),
   ]);
   const asked = new Map(form.questions.filter(q => health || !q.health).map(q => [q.id, q]));
   const rows = s.submission_id && asked.size ? await fetchAll<{ question_id: string; subject_id: string | null; value_text: string | null;
@@ -169,7 +177,7 @@ export async function readCampRecord(orgId: string, eventId: string, signupId: s
     id: s.id, ref: s.ref, name: s.contact_name, email: s.contact_email, phone: s.guardian_phone, byHand: s.added_by_club, guardianAt: s.guardian_at,
     children: children.map(c => ({
       id: c.id, position: c.position, firstName: c.first_name, lastName: c.last_name, age: yearsThisYear(c.birth_year, year),
-      byHand: c.added_by_club, withdrawn: !!c.answers_cleared_at, answers: answersFor(c.id),
+      byHand: c.added_by_club, withdrawn: !!c.answers_cleared_at, answers: answersFor(c.id), documents: docsOf.get(c.id) ?? [],
     })),
     once: answersFor(null),
   };
@@ -182,7 +190,7 @@ const OPENING_AGAIN_MS = 30 * 60 * 1000;
  * The sign-up's window for the club (C12c, mig 671). For a reader who may read health answers, opening a sign-up that HAS one
  * is recorded first, with its audit line (`club_camp_health_opened`, the person, the time, the sign-up's reference, never a child's
  * name); if that can't be written the health answers are left out and `healthUnrecorded` says why. The same reader opening it
- * again within half an hour is not recorded twice. The openings, the child's instructor's too, are listed for that reader.
+ * again within half an hour is not recorded twice. The openings are read in the Audit log, not in the window (owner 2026-12-22).
  */
 export async function openCampRecordForClub(input: { orgId: string; eventId: string; signupId: string; health: boolean; userId: string; name: string }): Promise<CampRecord | null> {
   if (!campsOpen()) return null;
@@ -209,11 +217,7 @@ export async function openCampRecordForClub(input: { orgId: string; eventId: str
       }
     }
   }
-  const { data: rows, error: oErr } = await supabaseAdmin.from('club_camp_health_openings').select('opened_by_name, opened_as, opened_at')
-    .eq('org_id', input.orgId).eq('signup_id', record.id).order('opened_at', { ascending: false }).limit(200);
-  if (oErr) throw oErr;
-  return { ...record, openings: ((rows ?? []) as { opened_by_name: string; opened_as: 'instructor' | 'club'; opened_at: string }[])
-    .map(r => ({ who: r.opened_by_name, as: r.opened_as, at: r.opened_at })) };
+  return record;
 }
 
 /**

@@ -16,20 +16,23 @@ import { useDocumentWarnings, DocumentWarningLine } from '../people/DocumentWarn
 import { STAFF_WORDS as S, sessionsList } from '@/lib/club-camp-staff-words';
 import { sessionWhenLine, sortSessions, type CampFacts } from '@/lib/club-event-camp';
 import type { CampStaffKind } from '@/lib/club-camp-staff';
+import { looksLikeEmail } from '@/lib/club-people-model';
 import { sendCampStaffAdd, sendCampStaffSessions, type CampStaffLine, type CampStaffPerson } from './campApi';
 import css from './CampSignups.module.css';
 
 const W = S.window;
 
-export default function CampStaffWindow({ slug, eventId, campName, facts, people, line, onClose, onDone }: {
+export default function CampStaffWindow({ slug, eventId, campName, facts, people, line, instructors, onClose, onDone }: {
   slug: string; eventId: string; campName: string; facts: CampFacts; people: readonly CampStaffPerson[];
+  /** This reader may add an instructor or give one more sessions (owner ruling 2026-12-23: staff who may read health answers). */
+  instructors: boolean;
   /** Set: change this line's sessions. Unset: add a person. */
   line?: CampStaffLine | null;
   onClose: () => void; onDone: (said: { tone: 'good' | 'bad'; text: string }) => void;
 }) {
   const id = useId();
   const sessions = useMemo(() => sortSessions(facts.sessions), [facts.sessions]);
-  const [kind, setKind] = useState<CampStaffKind>(line?.kind ?? 'instructor');
+  const [kind, setKind] = useState<CampStaffKind>(line?.kind ?? (instructors ? 'instructor' : 'helper'));
   const [personId, setPersonId] = useState('');
   const [adding, setAdding] = useState(false);
   const [first, setFirst] = useState('');
@@ -44,6 +47,8 @@ export default function CampStaffWindow({ slug, eventId, campName, facts, people
   const firstName = line ? line.first : adding ? first.trim() : person?.first ?? '';
   const isMinor = line ? line.under18 : adding ? under18 : !!person?.under18;
   const pickedNames = sessions.filter(s => picked.has(s.id)).map(s => s.name);
+  // An instructor's line, for someone who may not read health answers: sessions can be taken away, never added.
+  const addLocked = !!line && line.kind === 'instructor' && !instructors;
   // People's amber line (only for someone who opens People): asked about the picked person, or a typed adult's address.
   const warnings = useDocumentWarnings(line ? [] : [{
     key: 'w', role: kind === 'instructor' ? 'camp_instructor' : 'camp_helper',
@@ -75,6 +80,9 @@ export default function CampStaffWindow({ slug, eventId, campName, facts, people
     if (!adding && !personId) { setError(S.say.noPerson); return; }
     if (adding && (!first.trim() || !last.trim())) { setError(S.say.noName); return; }
     if (kind === 'instructor' && isMinor) { setError(S.say.under18); return; }
+    // The same answer the server gives, said before Add: an adult needs a real address (a parent's, for under 18, is optional).
+    if (adding && !under18 && !email.trim()) { setError(S.say.noEmail); return; }
+    if (adding && email.trim() && !looksLikeEmail(email.trim())) { setError(S.say.badEmail); return; }
     setBusy(true);
     const r = await sendCampStaffAdd(slug, eventId, {
       kind, personId: adding ? null : personId, sessionIds: [...picked],
@@ -131,7 +139,7 @@ export default function CampStaffWindow({ slug, eventId, campName, facts, people
               </label>
               <label className={css.tick}>
                 <input type="checkbox" checked={under18} onChange={e => { setUnder18(e.target.checked); if (e.target.checked) setKind('helper'); }} />
-                <span>{W.under18}<span className={css.tickSub}>{W.under18Hint}</span></span>
+                <span>{W.under18}</span>
               </label>
               <label className={ck.field} htmlFor={`${id}-email`}>
                 <span className={ck.label}>{under18 ? W.parentEmail : W.email}</span>
@@ -143,8 +151,8 @@ export default function CampStaffWindow({ slug, eventId, campName, facts, people
           <fieldset className={css.ticks}>
             <legend className={repKit.srOnly}>{W.kind}</legend>
             <label className={css.tick}>
-              <input type="radio" name={`${id}-kind`} checked={kind === 'instructor'} disabled={isMinor} onChange={() => setKind('instructor')} />
-              <span>{W.instructor}<span className={css.tickSub}>{isMinor ? S.say.under18 : W.instructorHint}</span></span>
+              <input type="radio" name={`${id}-kind`} checked={kind === 'instructor'} disabled={isMinor || !instructors} onChange={() => setKind('instructor')} />
+              <span>{W.instructor}<span className={css.tickSub}>{isMinor ? S.say.under18 : !instructors ? W.instructorHealthOnly : W.instructorHint}</span></span>
             </label>
             <label className={css.tick}>
               <input type="radio" name={`${id}-kind`} checked={kind === 'helper'} onChange={() => setKind('helper')} />
@@ -157,10 +165,11 @@ export default function CampStaffWindow({ slug, eventId, campName, facts, people
         <legend className={ck.label}>{W.sessions}</legend>
         {sessions.map(s => (
           <label key={s.id} className={css.tick}>
-            <input type="checkbox" checked={picked.has(s.id)} onChange={() => toggle(s.id)} />
+            <input type="checkbox" checked={picked.has(s.id)} disabled={addLocked && !picked.has(s.id) && !line.sessionIds.includes(s.id)} onChange={() => toggle(s.id)} />
             <span>{s.name}<span className={css.tickSub}>{sessionWhenLine(s)}</span></span>
           </label>
         ))}
+        {addLocked && <span className={ck.hint}>{W.sessionsLocked}</span>}
       </fieldset>
       {warning && <DocumentWarningLine w={warning} role={kind === 'instructor' ? 'camp_instructor' : 'camp_helper'} slug={slug} />}
       {!line && firstName && pickedNames.length > 0 && (

@@ -9,13 +9,13 @@ import { keptNameFor, recordPersonName, shownEmail } from '@/lib/kept-names';
 import { CLEAR_DETAILS_WORDS } from '@/lib/registration-words';
 import {
   auditChangeSentence, AUDIT_LOG_ACTIONS, isFormAuditAction, isTournamentTeamAuditAction, isTeamStructureAuditAction, teamStructureAuditTarget,
-  isClubTeamAuditAction, clubTeamAuditTarget, isPeopleAuditAction, isCampStaffAuditAction, campStaffAuditTarget,
+  isClubTeamAuditAction, clubTeamAuditTarget, isPeopleAuditAction, isCampAuditAction, campStaffAuditTarget,
 } from '@/lib/member-audit';
 
 const PAGE_SIZE = 25;
 
 /** A row whose target id is a level, age group, label or team: never looked up or shown as a person. */
-const notAPerson = (action: string): boolean => isTeamStructureAuditAction(action) || isClubTeamAuditAction(action) || isPeopleAuditAction(action) || isCampStaffAuditAction(action);
+const notAPerson = (action: string): boolean => isTeamStructureAuditAction(action) || isClubTeamAuditAction(action) || isPeopleAuditAction(action) || isCampAuditAction(action);
 
 // ⚠ TODAY'S PAGE ONLY — `actionLabel` / `details` are what the legacy audit page renders. The kit's log
 // reads `sentence` (`auditChangeSentence`, one wording per change). These two go with the legacy page
@@ -41,6 +41,25 @@ const ACTION_LABELS: Record<string, string> = {
   camp_guardian_phone_opened: 'Camp guardian phone shown',
   camp_staff_added:    'Put on a camp',
   camp_staff_removed:  'Taken off a camp',
+  camp_staff_sessions_changed: 'Camp sessions changed',
+  camp_signup_approve:   'Camp child accepted',
+  camp_signup_decline:   'Camp child declined',
+  camp_signup_waitlist:  'Camp child waitlisted',
+  camp_signup_offer:     'Camp spot offered',
+  camp_signup_more_time: 'Camp offer given more time',
+  camp_signup_take_back: 'Camp offer taken back',
+  camp_signup_move:      'Camp child moved',
+  camp_signup_add:       'Camp sign-up added',
+  camp_signup_send_link: 'Camp sign-up link sent',
+  camp_session_cancel:   'Camp session cancelled',
+  camp_session_put_back: 'Camp session put back',
+  camp_payment_received: 'Camp payment received',
+  camp_rest_reminder_sent: 'Camp fee reminder sent',
+  camp_payment_undone:   'Camp payment undone',
+  camp_withdraw_yes:     'Camp request to withdraw: yes',
+  camp_refund:           'Camp refund made',
+  camp_withdraw_no:      'Camp request to withdraw: no',
+  camp_refund_marked:    'Camp refund marked sent',
   people_file_added:   'Document file saved',
   people_file_deleted: 'Document file deleted',
   people_deleted:      'Person deleted',
@@ -204,7 +223,7 @@ export const GET = withObservability(async (req: Request) => {
   const [teamNames, formNames, peopleNames, campNames] = membersOnly
     ? await Promise.all([nameTournamentTeams(ctx.org.id, rows ?? []), nameFormRows(ctx.org.id, rows ?? []), namePeopleRows(ctx.org.id, rows ?? []),
       // A camp's staff lines name the camp (this organization's events only; "Deleted event" once it's gone).
-      readEventNames(ctx.org.id, (rows ?? []).filter(r => isCampStaffAuditAction(r.action)).map(r => idOf((r.payload as Record<string, unknown> | null)?.eventId)).filter((id): id is string => !!id))])
+      readEventNames(ctx.org.id, (rows ?? []).filter(r => isCampAuditAction(r.action)).map(r => idOf((r.payload as Record<string, unknown> | null)?.eventId)).filter((id): id is string => !!id))])
     : [null, null, null, null];
 
   const result = (rows ?? []).map(r => {
@@ -215,7 +234,7 @@ export const GET = withObservability(async (req: Request) => {
       : peopleNames && isPeopleAuditAction(r.action) ? peopleNames(r.target_id as string | null)
       : isTeamStructureAuditAction(r.action) ? teamStructureAuditTarget(r.action)
       : isClubTeamAuditAction(r.action) ? clubTeamAuditTarget(payload)
-      : campNames && isCampStaffAuditAction(r.action) ? campStaffAuditTarget(r.action, payload, campNames.get(idOf(payload?.eventId) ?? '')?.name ?? null) : null;
+      : campNames && isCampAuditAction(r.action) ? campStaffAuditTarget(r.action, payload, campNames.get(idOf(payload?.eventId) ?? '')?.name ?? null) : null;
     // member_removed stores email in payload because the auth user is deleted by then.
     const targetEmail =
       r.action === 'member_removed' && payload?.email

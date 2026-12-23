@@ -39,9 +39,14 @@
 .facts { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; gap: 0.35rem 1rem; margin: 0; }
 .facts dt { color: var(--text-secondary); font-size: 0.875rem; }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
+/* A child's answers: the question's column capped, so a long question can't squeeze the answer (owner 2026-12-22). */
+.answerFacts { grid-template-columns: minmax(7rem, 13rem) minmax(0, 1fr); margin-top: 0.35rem; }
+/* A rare press that ends the window's body ("Send the link again"): set apart from the answers above (owner 2026-12-22). */
+/* A child's Documents under their answers (/legal S3 A3, Session 5 second half): a small heading, the facts' own columns below. */
+.docsHead { margin: 0.75rem 0 0; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
+.endPresses { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 1.5rem; }
 
 .answers { margin: 0.25rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
-.answerQ { display: block; font-size: 0.8125rem; color: var(--text-secondary); }
 .answerA { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
 .fileLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
 .file { overflow-wrap: anywhere; text-align: left; }

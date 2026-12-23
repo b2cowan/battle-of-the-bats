@@ -11,15 +11,15 @@ import Link from 'next/link';
 import MoneySummaryBand from '@/components/coaches/MoneySummaryBand';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { Callout, ClubRow, ClubRowList, ClubSection, RepChip, RowAction, repKit } from '../RepKit';
-import { sessionPriceAdmin, sessionWhenLine, sortSessions, type CampFacts } from '@/lib/club-event-camp';
+import { campSpan, sessionPriceAdmin, sessionWhenLine, sortSessions, type CampFacts } from '@/lib/club-event-camp';
 import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
 import { EVENTS_WORDS as EW } from '@/lib/club-events-words';
 import { CAMP_LIVE, CAMP_SIGNUP_WORDS as W, campWaitingCount, type CampAdminRow, type CampSignupsRead } from '@/lib/club-camp-signup';
 import { useClubBrief } from '../ClubBriefProvider';
-import { campCollected } from '@/lib/club-camp-money';
+import { campCollected, campRemindOpen } from '@/lib/club-camp-money';
 import { CAMP_MONEY_WORDS as MW } from '@/lib/club-camp-money-words';
 import { money } from '@/lib/club-event-price';
-import { sendSessionCancel } from './campApi';
+import { sendCampReminder, sendSessionCancel, useCampReminder } from './campApi';
 import ev from './Events.module.css';
 import css from './CampSignups.module.css';
 
@@ -38,7 +38,13 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
   const [asking, setAsking] = useState<{ id: string; name: string; cancel: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reminding, setReminding] = useState(false);
   const camp = read?.camps.find(c => c.id === eventId) ?? null;
+  // C21 (Session 5 second half): from 7 days before the rest-due day, "5 families still owe the rest" and Send a reminder.
+  const restDueOn = facts.settings.restDueOn;
+  // Asked of the server only inside the window (the same rule it checks), so a camp page outside it makes no extra read.
+  const remindWindow = !!camp && !!read && campRemindOpen({ restDueOn, firstDay: campSpan(facts.sessions)?.first ?? null, cancelled }, read.today);
+  const reminder = useCampReminder(slug, eventId, remindWindow);
   const rows = (read?.rows ?? []).filter(r => r.eventId === eventId);
   // A press here changes what the sidebar's Events row counts (every camp), so the brief reads again.
   const { reload: reloadBrief } = useClubBrief();
@@ -79,6 +85,18 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
   const got = campCollected(rows);
   const asks = new Set(rows.filter(r => r.money?.asks).map(r => r.signup.id)).size;
 
+  async function remind() {
+    if (busy) return;
+    setBusy(true); setError(null);
+    const r = await sendCampReminder(slug, eventId);
+    setBusy(false);
+    // A refusal (another person's reminder went today, the window closed) re-reads the line, so the button follows the facts.
+    if (!r.ok) { setError(r.error); void reminder.reload(); return; }
+    setReminding(false);
+    onSaid(r.failed ? 'bad' : 'good', MW.list.remindSent(r.sent, r.failed));
+    void reminder.reload();
+  }
+
   async function go() {
     if (!asking || busy) return;
     setBusy(true); setError(null);
@@ -112,6 +130,17 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
         <Callout tone="warn" role="status" action={<Link className="btn btn-outline" href={`${base}&view=accepted`}>{MW.list.open}</Link>}>
           <b>{MW.list.askHead(asks)}</b>
           <span className={repKit.calloutSub}>{MW.list.askBody}</span>
+        </Callout>
+      )}
+      {restDueOn && remindWindow && reminder.read?.open && reminder.read.families > 0 && (
+        <Callout tone="warn" role="status"
+          action={reminder.read.lastOn === read!.today ? undefined
+            : <button type="button" className="btn btn-outline" onClick={() => { setError(null); setReminding(true); }}>{MW.list.remind}</button>}>
+          <b>{MW.list.remindHead(reminder.read.families)}</b>
+          <span className={repKit.calloutSub}>
+            {MW.list.remindBody(restDueOn, read!.today)}
+            {reminder.read.lastOn && ` ${MW.list.remindLast(reminder.read.lastOn, read!.today)}`}
+          </span>
         </Callout>
       )}
       <ClubSection title={CW.sessions}>
@@ -154,6 +183,18 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
           <Link className={ev.factDoor} href={`/${slug}/admin/events/${eventId}/questions`} aria-label={EW.signupCard.editQuestions}>{EW.signupCard.edit}</Link>
         </p>
       </ClubSection>
+      {reminding && reminder.read && (
+        <KitDialog kind="question" busy={busy} onClose={() => { setReminding(false); setError(null); }} title={MW.list.remindTitle}
+          footer={(
+            <>
+              <DialogCancel />
+              <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void remind()}>{MW.list.remind}</button>
+            </>
+          )}>
+          <p className={ev.askBody}>{MW.list.remindAsk(reminder.read.families)}</p>
+          {error && <p className={ev.fieldError} role="alert">{error}</p>}
+        </KitDialog>
+      )}
       {asking && (() => {
         const n = campFamilies(rows, asking.id);
         return (

@@ -1,0 +1,81 @@
+# Board Ready Stage 7 · Camps Session 5 second half — accounting review
+**Last verified:** 2026-12-23
+**Re-verify by:** 2027-12-23, or sooner if: a club holds a Taxable camp in Québec, Saskatchewan, British Columbia or
+Manitoba; someone reads Saskatchewan bulletin PST-76 in full; the first live camp payment lands; a later session
+proposes collecting QST or a provincial sales tax.
+**Depends on facts:** FieldLogicHQ is GST/HST-registered and is not the seller of a camp (the club is). Camps are
+behind the held switch `campsOpen()`, so production is held. This is the PRODUCT's customer books; our own books are
+unchanged by this half.
+
+## Question(s) this answers
+- Is the own-sales-tax warning for a Taxable camp in QC, BC, MB or SK true, and is it strong enough?
+- Are the public camp page's fee, currency and seller lines true before a family signs up?
+- Does the rest-due reminder email, the clean-up that keeps a sign-up owed money back (mig 671), the cancellable
+  receipts link, or the audit log money sentences change any receipt, credit note or book entry?
+- Does the help section `club-events-camp-money` say what the product does?
+
+## Finding
+**MEDIUM: the own-sales-tax warning understates the risk in Québec and Saskatchewan.** The words live in
+`lib/club-event-camp-words.ts` as `CW.tax.ownSalesTax`, and the help note "Québec, British Columbia, Manitoba and
+Saskatchewan" in `lib/help-content/org.tsx` says the same. Today it says only "if it applies". The four provinces are
+not alike for a camp fee:
+- **Québec:** QST mirrors GST. Programs for children 14 and under are exempt under both taxes, and a camp that is
+  taxable for GST is generally taxable for QST at 9.975%. QST is a separate registration with Revenu Québec. A
+  QST-registered club that marks a camp Taxable owes QST, and because the prices include tax, that QST comes out of the
+  price the family already paid. The receipt shows GST only.
+- **Saskatchewan:** since 2022-10-01, PST on admissions, entertainment and recreation has generally followed the GST
+  treatment. It has a similar exemption for children's programs and the same small-supplier relief. Bulletin PST-76 is
+  the authority. Its text was not retrieved, so this rests on two law-firm summaries.
+- **British Columbia:** PST does not apply to admissions or to class and workshop fees with no goods, so a camp fee is
+  usually not subject to PST.
+- **Manitoba:** RST applies to goods and to listed services. No bulletin was found that taxes camp admission. It is
+  likely not taxable, but this is not confirmed.
+
+The province rule (`heldIn`: the venue's province, else the club's billing province) is correct and is the same rule
+that picks the rate. The warning never refuses, as the owner ruled on 2026-12-21.
+
+**LOW: the warning shows only in the camp's edit window.** The camp page's read-only GST/HST fact does not repeat
+it. Since a club sees the warning when it picks Taxable, this is acceptable.
+
+**Fine as built:**
+- **Public page lines.** `MW.pay.feeBefore` is true: the processing fee shows under each button on Your sign-up
+  before paying, and the line shows only when the club passes the fee to families. The term "processing fee" matches
+  Your sign-up's buttons. `MW.pay.cad` is true. `MW.pay.seller` names the club as seller and says FieldLogicHQ is not
+  part of the sale, which matches our position and Your sign-up's wording. A priced camp with no address is already
+  shut, so the seller line never runs without one.
+- **Rest-due reminder (C21).** It carries no amount, so it creates no receipt, invoice or book entry. It points to the
+  sign-up page, which shows the live balance. Nothing can go stale.
+- **Clean-up, mig 671.** `club_camp_owes_back` keeps a sign-up while a refund is pending, waiting or by hand, or while
+  a request to withdraw is unanswered. The money record, receipts and credit notes were never in the sweep, so the
+  books are unaffected. One side effect: a refund to send by hand that is never marked refunded keeps the sign-up, and
+  its name clearing, indefinitely. The Needs attention line for refunds to send yourself already surfaces it. The
+  retention side belongs to /legal.
+- **Receipts link.** `link_version` invalidates the old link only. Receipt numbers and versions are unchanged.
+- **Audit log sentences.** Amounts are taken from the stored cents through `money()`, so they read as dollars and
+  match the payment and refund records. Wording only: "withdraw request" in `audit.signup.withdrawYes`, where the
+  product elsewhere says "request to withdraw". That is a /marketing consistency point, not money.
+- **Help, the rest.** What a family owes, how they pay, marking money received, refunds (our fee and the card fee
+  kept, except on a cancel), receipts and credit notes, and the clean-up section all match the code.
+
+## Recommendation
+1. Give the warning a province-specific second sentence: stronger in QC and SK, softer in BC and MB. Make the same
+   change to the help note. The exact words are in the session report, and the owner chooses (see the owner
+   questions).
+2. Keep collecting QST and SK PST out of scope for now. Collecting them would need the club's QST or PST number on the
+   receipt and a second tax line in the books, which belongs in a later session if a Québec or Saskatchewan club asks.
+3. No change for the fee, seller, reminder, clean-up, link or audit amounts.
+
+## Sources
+- [Revenu Québec — Recreational programs (public service bodies, GST/HST and QST)](https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/special-cases-gsthst-and-qst/public-service-bodies-gsthst-and-qst/special-cases-regarding-public-service-bodies/recreational-programs/) — accessed 2026-12-23
+- [Revenu Québec — Products and services for children (GST and QST)](https://www.revenuquebec.ca/en/citizens/consumption-taxes/taxable-zero-rated-or-tax-exempt-goods-and-services/gst-and-qst/other-situations/products-and-services-for-children/) — accessed 2026-12-23
+- [CRA GI-037 — Children's camps operated by public sector bodies](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/gi-037/childrens-camps-operated-public-sector-bodies.html) — accessed 2026-12-23
+- [Miller Thomson — New PST on admission and entertainment charges in Saskatchewan](https://millerthomson.com/en/insights/tax-notes/new-pst-admission-entertainment-charges-saskatchewan) — pointer to PST-76, not primary; accessed 2026-12-23
+- [Ryan — Exemptions from Saskatchewan PST on admissions and entertainment](https://ryan.com/canada/about-ryan/news-and-insights/2022/exemptions-from-saskatchewan-pst-on-admissions-entertainment/) — pointer, not primary; accessed 2026-12-23
+- [Government of BC — PST frequently asked questions](https://www2.gov.bc.ca/gov/content/taxes/sales-taxes/pst/faqs) — accessed 2026-12-23
+- [Government of BC — PST on conferences, trade shows and other events](https://www2.gov.bc.ca/gov/content/taxes/sales-taxes/pst/publications/conferences-trade-shows-other-events) — accessed 2026-12-23
+- [Manitoba Finance — RST Bulletin 001](https://www.gov.mb.ca/finance/taxation/pubs/bulletins/001.pdf) — accessed 2026-12-23
+
+## Professional sign-off needed?
+Not for FieldLogicHQ's own books. A club holding a Taxable camp in Québec or Saskatchewan needs its own accountant to
+confirm whether it owes QST or PST. The warning should tell it so. Read PST-76 itself before relying on the
+Saskatchewan line.

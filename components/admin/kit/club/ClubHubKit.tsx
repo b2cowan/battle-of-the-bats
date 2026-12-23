@@ -132,7 +132,10 @@ const BRIEF_CARDS: BriefCardSpec[] = [
   },
 ];
 
-type Attention = { pendingTournamentCount: number; pendingLeagueCount: number; openLeagueSeasonId: string | null; pendingCampCount?: number };
+type Attention = {
+  pendingTournamentCount: number; pendingLeagueCount: number; openLeagueSeasonId: string | null; pendingCampCount?: number;
+  campRestOwing?: { families: number; eventId: string | null };
+};
 type Checklist = StillToDoChecklist;
 
 /**
@@ -286,6 +289,10 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   if (attention && canOpen('module_events') && (attention.pendingCampCount ?? 0) > 0) {
     const door = MORNING_REGISTRATION_DOORS.camps;
     extraCards.push({ key: 'camps', label: door.label, n: attention.pendingCampCount!, sub: door.sub, href: door.href(base) });
+  }
+  if (attention && canOpen('module_events') && (attention.campRestOwing?.families ?? 0) > 0) {
+    const door = MORNING_REGISTRATION_DOORS.campRest;
+    extraCards.push({ key: 'campRest', label: door.label, n: attention.campRestOwing!.families, sub: door.sub(attention.campRestOwing!.families), href: door.href(base, attention.campRestOwing!.eventId) });
   }
   if (attention && canOpen('module_tournaments') && attention.pendingTournamentCount > 0) {
     const door = MORNING_REGISTRATION_DOORS.tournament;

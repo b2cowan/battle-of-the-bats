@@ -34,20 +34,22 @@ export function campSignupToken(signupId: string, version: number): string | nul
  * A PAID CAMP'S RECEIPTS, once its sign-up is gone (Session 4, C13; drawing tab 9). The same address, its own message, so neither
  * link opens the other. The id is the paid record's, and the number a sign-up's link keeps its version in is here the day the link
  * stops (days since 1970), so a link runs out by itself 30 days after it was sent and "Email me my link" sends a fresh one.
+ * The record's `link_version` is signed in too, unwritten (owner ruling 2026-12-21, call 3; Session 5 second half): "Email me my
+ * link" moves it on, so the link sent before stops working at once. Version 0 reads every link sent before this.
  */
 const RECEIPTS_LINK = signedSignupLink('camp-receipts');
 export const CAMP_RECEIPTS_LINK_DAYS = 30;
 const dayNumber = (day: string) => Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000);
 const dayOfNumber = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10);
 
-export function campReceiptsToken(recordId: string, today = tournamentToday()): string | null {
+export function campReceiptsToken(recordId: string, linkVersion: number, today = tournamentToday()): string | null {
   const secret = payLinkSecret();
-  return secret ? RECEIPTS_LINK.sign(recordId, secret, dayNumber(today) + CAMP_RECEIPTS_LINK_DAYS) : null;
+  return secret ? RECEIPTS_LINK.sign(recordId, secret, dayNumber(today) + CAMP_RECEIPTS_LINK_DAYS, linkVersion) : null;
 }
-/** The record a receipts link opens and its last day, or null: forged, another link's, or run out. */
-export function readCampReceiptsToken(token: string, today = tournamentToday()): { recordId: string; until: string } | null {
+/** The record a receipts link opens and its last day, or null: forged, another link's, cancelled by a newer one, or run out. */
+export function readCampReceiptsToken(token: string, linkVersion: number, today = tournamentToday()): { recordId: string; until: string } | null {
   const secret = payLinkSecret();
-  const read = secret ? RECEIPTS_LINK.read(token, secret) : null;
+  const read = secret ? RECEIPTS_LINK.read(token, secret, linkVersion) : null;
   return read && read.version >= dayNumber(today) ? { recordId: read.signupId, until: dayOfNumber(read.version) } : null;
 }
 

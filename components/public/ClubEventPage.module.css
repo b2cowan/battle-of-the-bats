@@ -74,6 +74,8 @@ p.cancelled {
 .boxBig { margin: 0; font: 600 1rem/1.4 var(--club-text-face); color: var(--club-text); }
 .boxLine { margin: 0; font: 400 0.875rem/1.4 var(--club-text-face); color: var(--club-soft); }
 .boxGo { justify-self: start; min-height: 44px; padding: 0 22px; font-size: 1rem; }
+/* A camp's fee line and who sells it, under the button (Session 5 second half): the pay box's small print, at its size. */
+.boxSmall { margin: 0; font: 400 0.8125rem/1.45 var(--club-text-face); color: var(--club-soft); overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .box { padding: 14px 16px; }
   .boxGo { justify-self: stretch; }

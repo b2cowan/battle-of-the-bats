@@ -77,6 +77,36 @@ export async function sendSessionCancel(slug: string, eventId: string, sessionId
   }
 }
 
+// ─── C21: families still owing the rest, and Send a reminder (Session 5 second half) ───────────────────────────────
+
+export type CampReminderRead = { open: boolean; families: number; lastOn: string | null };
+
+/** The camp page's reminder line: read once the page has shown (null until read, or when it couldn't be). */
+export function useCampReminder(slug: string, eventId: string, enabled: boolean) {
+  const [read, setRead] = useState<CampReminderRead | null>(null);
+  const reload = useCallback(async () => {
+    if (!slug || !enabled) return;
+    try {
+      const r = await moneyFetch<CampReminderRead>(eventsApi(slug, `/${eventId}/camp-signups/reminder`));
+      setRead(r.ok ? r.data : null);
+    } catch {
+      setRead(null);
+    }
+  }, [slug, eventId, enabled]);
+  useDeferredLoad(!!slug && enabled, reload);
+  return { read, reload };
+}
+
+/** Send a reminder: how many families it went to, and how many didn't send. */
+export async function sendCampReminder(slug: string, eventId: string): Promise<{ ok: true; sent: number; failed: number } | { ok: false; error: string }> {
+  try {
+    const r = await moneyFetch<{ sent: number; failed: number }>(eventsApi(slug, `/${eventId}/camp-signups/reminder`), { method: 'POST' });
+    return r.ok ? { ok: true, sent: r.data.sent, failed: r.data.failed } : { ok: false, error: refusalText(r.data, W.say.failed) };
+  } catch {
+    return { ok: false, error: W.say.failed };
+  }
+}
+
 /** "+ Add a sign-up": the field errors when it names fields; `sent` says whether the link went (null: not asked for). */
 export async function sendCampAdd(slug: string, eventId: string, body: { children: unknown[]; contact: { name: string; email: string; phone: string }; sendLink: boolean }):
   Promise<{ ok: true; sent: boolean | null } | { ok: false; error: string; errors: CampSignupErrors }> {
@@ -93,14 +123,26 @@ export const openCampAnswerFile = (slug: string, eventId: string, signupId: stri
   openSignedFile(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}/files/${fileId}`));
 
 /** One sign-up, opened: its guardian, children and answers (`health`: whether health answers were read for this person). */
-export async function readCampRecordOnce(slug: string, eventId: string, signupId: string): Promise<{ record: CampRecord; health: boolean } | null> {
-  try {
-    const r = await moneyFetch<{ record: CampRecord; health: boolean }>(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}`));
-    return r.ok ? r.data : null;
-  } catch {
-    return null;
-  }
+export function readCampRecordOnce(slug: string, eventId: string, signupId: string): Promise<{ record: CampRecord; health: boolean } | null> {
+  // Two reads of the same sign-up at the same moment share one request: opening the window records a health opening, and two
+  // racing reads both missed the half-hour check and recorded it twice (owner 2026-12-22, a doubled Audit log line).
+  const key = `${slug}/${eventId}/${signupId}`;
+  const already = recordReads.get(key);
+  if (already) return already;
+  const read = (async () => {
+    try {
+      const r = await moneyFetch<{ record: CampRecord; health: boolean }>(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}`));
+      return r.ok ? r.data : null;
+    } catch {
+      return null;
+    } finally {
+      recordReads.delete(key);
+    }
+  })();
+  recordReads.set(key, read);
+  return read;
 }
+const recordReads = new Map<string, Promise<{ record: CampRecord; health: boolean } | null>>();
 
 // ─── One sign-up's money (Session 4) ───────────────────────────────────────────────────────────────────────────────
 

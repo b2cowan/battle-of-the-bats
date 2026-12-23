@@ -74,6 +74,8 @@ export const CAMP_MONEY_WORDS = {
     go: (cents: number, r: Rail) => `Pay ${money(cents)} by ${byRail(r)}`,
     other: (r: Rail) => `Pay by ${byRail(r)}`,
     otherHint: (r: Rail) => (r === 'bank_debit' ? 'The bank debit fee shows before you pay.' : 'The card fee shows before you pay.'),
+    // The public camp page, before signing up (Session 5 second half, owner ruling 2026-12-21, item 8): no amount is known yet.
+    feeBefore: 'Paying online adds a processing fee, shown before you pay.',
     bankHow: 'You approve the debit by signing in to your bank. It clears in up to 5 business days, and we email you when it does.', // the event's words
     opening: 'Opening the payment page…',
     cad: 'All amounts are in Canadian dollars.',
@@ -161,6 +163,19 @@ export const CAMP_MONEY_WORDS = {
     open: 'Open', // (not drawn)
     collected: 'Collected',
     stillOwed: (cents: number) => `${money(cents)} still owed`,
+    // C21 (Session 5 second half): the camp page's line from 7 days before the rest-due day, and its press.
+    remindHead: (n: number) => (n === 1 ? '1 family still owes the rest' : `${n} families still owe the rest`),
+    remindBody: (by: string, today: string) => (today > by ? `The rest was due ${day(by)}.` : `The rest is due ${day(by)}.`),
+    // Said when the button is gone too, so the reason shows (/marketing 2026-12-23).
+    remindLast: (on: string, today: string) => (on === today ? 'A reminder went today. You can send another tomorrow.' : `The last reminder went ${day(on)}.`),
+    remind: 'Send a reminder',
+    remindTitle: 'Send a reminder?',
+    remindAsk: (n: number) => `${n === 1 ? 'The family' : `Each of the ${n} families`} still owing gets one email with a link to their sign-up page, which shows what’s left and how to pay.`,
+    remindSent: (sent: number, failed: number) => (failed
+      ? `A reminder went to ${sent} of ${sent + failed} families. ${failed} didn’t send.`
+      : `A reminder went to ${sent === 1 ? '1 family' : `${sent} families`}.`),
+    remindToday: 'A reminder already went today. You can send another tomorrow.',
+    remindNone: 'No family owes anything on this camp now.',
   },
   /** One sign-up's money, in the club's window (not drawn: the shipped sign-up window's rows). */
   record: {
@@ -356,12 +371,22 @@ export const CAMP_MONEY_WORDS = {
     /** A cancelled camp or session, to a family whose money is going back. */
     cancelled: (cents: number) => `What you paid for it, ${money(cents)}, is being refunded, any card fee included.`,
     questions: (contact: string | null, club: string) => questionsLine(contact, club),
+    /** C21 (Session 5 second half): Send a reminder, to each family still owing. Their sign-up link only, never an amount or a child. */
+    restReminder: {
+      // "In full": true for a family with a deposit paid and for one with nothing paid yet (/marketing 2026-12-23).
+      subject: (camp: string) => `A reminder about your camp fee: ${camp}`,
+      heading: 'A reminder about your camp fee',
+      body: (camp: string, by: string, today: string) => (today > by
+        ? `The fee for ${camp} was due in full ${day(by)}. Your sign-up page shows what’s left and how to pay.`
+        : `The fee for ${camp} is due in full by ${day(by)}. Your sign-up page shows what’s left and how to pay.`),
+    },
     /** "Email me my link" after the clean-up (C13). */
     receiptsLink: {
       subject: (camp: string) => `Your receipts for ${camp}`,
       heading: 'Your receipts',
       body: (camp: string) => `Here’s the link to your receipts for ${camp}.`,
-      small: 'Anyone with this link can open your receipts, so keep it to yourself. It works for 30 days.',
+      // Session 5 second half (owner ruling 2026-12-21, call 3): a new link stops the one before.
+      small: 'Anyone with this link can open your receipts, so keep it to yourself. It works for 30 days, or until you ask for a new one.',
       button: 'Your receipts',
     },
   },

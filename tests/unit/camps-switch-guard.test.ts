@@ -71,6 +71,7 @@ describe('closed: Camp and Clinic are not offered, and the server refuses them',
     assert.ok(heldHelpSectionIds().includes('club-events-camps'));
     assert.ok(heldHelpSectionIds().includes('club-events-camp-signups'));
     assert.ok(heldHelpSectionIds().includes('club-events-camp-staff'));
+    assert.ok(heldHelpSectionIds().includes('club-events-camp-money'));
   });
 });
 
@@ -101,6 +102,10 @@ describe('every camp door asks the one question (source holds)', () => {
       // The instructor's card on Today (owner 2026-12-22, after walk §717 E).
       'lib/club-camp-instructor-places.ts',
       'lib/club-camp-staff-server.ts',
+      // Session 5 second half: C21's families still owing and Send a reminder; the instructor's Terms door on the coach sign-up,
+      // refused while camps are held (the first half's /review).
+      'lib/club-camp-reminder-server.ts',
+      'app/api/auth/coach-signup/route.ts',
       'lib/club-camp-receipt-server.ts',
       'lib/club-camp-refund-server.ts',
       'lib/club-event-shut-server.ts',
@@ -135,11 +140,19 @@ describe('every camp door asks the one question (source holds)', () => {
     // Session 3 second half: the club's side (Events › Sign-ups, the camp page's half) is held the same way.
     const src = code('lib/club-camp-signup-server.ts') + '\n' + code('lib/club-camp-signup-place.ts') + '\n' + code('lib/club-camp-admin-server.ts')
       + '\n' + code('lib/club-camp-form-family.ts') + '\n' + code('lib/club-camp-form-admin.ts');
-    // A door is every exported async function but the two reads only a door reaches (the live counts, the form).
-    const doors = [...src.matchAll(/export async function (\w+)\([^]*?\{\n([^]*?)\n\}/g)]
-      .filter(m => !['readCampSessionLive', 'readCampSignupForm'].includes(m[1]));
+    // A door is every exported async function but the two reads only a door reaches (the live counts, the form) and the clean-up,
+    // which runs whether camps are switched on or not (/legal S3 A5): it only deletes. The offer lapse asks the hold like a door
+    // (/review 2026-12-23): held, its offer emails are held, so a lapse would offer the next child silently.
+    const clocks = ['runCampSweep'];
+    const all = [...src.matchAll(/export async function (\w+)\([^]*?\{\n([^]*?)\n\}/g)];
+    const doors = all.filter(m => !['readCampSessionLive', 'readCampSignupForm', ...clocks].includes(m[1]));
     assert.ok(doors.length >= 20, `the doors are found (${doors.length})`);
     for (const [, name, body] of doors) assert.match(body.split('\n').slice(0, 3).join('\n'), /campsOpen\(\)/, `${name} asks the hold first`);
+    for (const clock of clocks) {
+      const found = all.find(m => m[1] === clock);
+      assert.ok(found, `${clock} is found`);
+      assert.doesNotMatch(found![2], /campsOpen\(\)/, `${clock} runs while camps are held`);
+    }
     // The event box never answers for a camp (its own box does, behind the hold).
     assert.match(code('lib/club-event-signup-server.ts'), /if \(isCampKind\(event\.kind\)\) return \{ kind: 'none' \};/);
   });
@@ -151,14 +164,17 @@ describe('every camp door asks the one question (source holds)', () => {
     }
   });
   it('Session 4: every door that takes, marks or gives back a camp\'s money asks it first; money that already arrived still lands', () => {
-    const src = code('lib/club-camp-money-server.ts') + '\n' + code('lib/club-camp-refund-server.ts') + '\n' + code('lib/club-camp-receipt-server.ts') + '\n' + code('lib/club-camp-money-club-server.ts');
+    const src = code('lib/club-camp-money-server.ts') + '\n' + code('lib/club-camp-refund-server.ts') + '\n' + code('lib/club-camp-receipt-server.ts') + '\n' + code('lib/club-camp-money-club-server.ts')
+      + '\n' + code('lib/club-camp-reminder-server.ts');
     const first = (name: string) => {
       const at = src.indexOf(`export async function ${name}(`);
       assert.ok(at >= 0, `${name} is found`);
       return src.slice(src.indexOf('> {\n', at), at + 1600).split('\n').slice(1, 3).join('\n');
     };
     for (const door of ['openCampPage', 'markCampReceived', 'undoCampReceived', 'refundCampSignup', 'declineCampWithdraw', 'markCampRefunded', 'askCampWithdraw',
-      'dropCampWithdraw', 'readCampClubMoney', 'readCampReceiptsPage', 'campHasReceipts', 'sendCampLinks']) {
+      'dropCampWithdraw', 'readCampClubMoney', 'readCampReceiptsPage', 'campHasReceipts', 'sendCampLinks',
+      // Session 5 second half (C21): the families still owing and Send a reminder.
+      'countCampRestOwing', 'readCampReminder', 'sendCampRestReminder']) {
       assert.match(first(door), /campsOpen\(\)/, `${door} asks the hold first`);
     }
     // Stripe's answers are taken whatever the switch says: a paid page, a cleared or returned debit and a refund are never lost.

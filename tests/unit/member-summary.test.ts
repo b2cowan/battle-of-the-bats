@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { whatTheyCanOpen } from '../../lib/member-access.ts';
 import {
   AUDIT_LOG_ACTIONS, auditChangeSentence, describeOverrideChange, isPayLinkAuditAction, isTeamStructureAuditAction, MEMBER_AUDIT_ACTIONS,
-  PAY_LINK_AUDIT_ACTIONS, TEAM_STRUCTURE_AUDIT_ACTIONS, teamStructureAuditTarget, CLUB_TEAM_AUDIT_ACTIONS,
+  PAY_LINK_AUDIT_ACTIONS, CAMP_SIGNUP_AUDIT_ACTIONS, TEAM_STRUCTURE_AUDIT_ACTIONS, teamStructureAuditTarget, CLUB_TEAM_AUDIT_ACTIONS,
   PEOPLE_AUDIT_ACTIONS,
 } from '../../lib/member-audit.ts';
 import {
@@ -176,7 +176,9 @@ describe('the audit log reads as sentences (specimen 11)', () => {
       // Board Ready Stage 7 Session 5 (C12c, C24): a camp's health openings, guardian phone taps and staff changes.
       'camp_health_opened', 'camp_guardian_phone_opened', 'camp_staff_added', 'camp_staff_removed',
       // Owner 2026-12-23: "An instructor may see this answer" turned on or off on a camp question.
-      'camp_question_instructor_set']);
+      'camp_question_instructor_set',
+      // Camps Session 5 second half (2026-12-23): an instructor's or helper's sessions changed, and Sessions 3 and 4's lines.
+      'camp_staff_sessions_changed', ...CAMP_SIGNUP_AUDIT_ACTIONS]);
     assert.equal(auditChangeSentence('club_time_open_off', {}), 'Stopped coaches and house league from booking club time not given to them');
     assert.equal(auditChangeSentence('rep_level_created', { name: 'Rep' }), 'Added level Rep');
     assert.equal(auditChangeSentence('rep_level_changed', { before: { name: 'Rep' }, after: { name: 'Premier' } }), 'Renamed level Rep → Premier');
@@ -195,7 +197,8 @@ describe('the audit log reads as sentences (specimen 11)', () => {
     assert.equal(auditChangeSentence('gst_hst_registration_changed', { change: 'registered' }), 'Registered for GST/HST');
     assert.equal(auditChangeSentence('gst_hst_registration_changed', { change: 'unregistered' }), 'No longer registered for GST/HST');
     assert.deepEqual([...PAY_LINK_AUDIT_ACTIONS], ['pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped']);
-    assert.ok(!AUDIT_LOG_ACTIONS.some(a => a.startsWith('plan_') || a.includes('cancel') || a.includes('billing') || a.startsWith('family_')));
+    // No plan or billing line (a camp SESSION cancelled, Camps Session 5 second half, is a camp line, not a plan's cancel).
+    assert.ok(!AUDIT_LOG_ACTIONS.some(a => a.startsWith('plan_') || (a.includes('cancel') && !a.startsWith('camp_session_')) || a.includes('billing') || a.startsWith('family_')));
     assert.ok(isPayLinkAuditAction('pay_link_stopped'));
     assert.ok(!isPayLinkAuditAction('member_invited'));
   });

@@ -134,6 +134,9 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
           {owedLine && <p className={styles.boxLine}>{owedLine}</p>}
           {owedLine && campBox.taxed && <p className={styles.boxLine}>{PAID_WORDS.box.taxIncluded}</p>}
           <Link href={signUpHref} className={`${kit.btn} ${kit.btnPrimary} ${styles.boxGo}`}>{CS.box.signUp}</Link>
+          {/* Session 5 second half (owner ruling 2026-12-21): the card-fee line and who sells it, as Your sign-up's pay box says them. */}
+          {campBox.money?.feeOnline && <p className={styles.boxSmall}>{MW.pay.feeBefore}</p>}
+          {campBox.money && <p className={styles.boxSmall}>{MW.pay.cad} {MW.pay.seller(clubName, campBox.money.address)}</p>}
         </div>
       )}
       {campBox?.kind === 'closed' && (

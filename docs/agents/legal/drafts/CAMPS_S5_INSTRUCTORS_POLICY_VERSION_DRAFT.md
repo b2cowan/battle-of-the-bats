@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| **Version** | draft 0.1 |
+| **Version** | draft 0.2 |
 | **Status** | **draft for the owner, 2026-12-21. Not frozen, not registered, `draftPath` not set.** Written against the frozen `lib/legal-documents/privacy/2026-12-21.md` and `data-terms/2026-12-21.md`, which name no camp, no instructor and no person under 18. Checked against the Session 5 code the same day (`BOARD_READY_STAGE7_CAMPS_S5_REVIEW.md`). |
 | **Effective date** | none yet. Goes out with the Session 6 version, dated the promote day (see "Where it goes" below). |
-| **Last reviewed** | 2026-12-21 |
+| **Last reviewed** | 2026-12-23 |
 | **Starts from** | `privacy/2026-12-21.md`, `data-terms/2026-12-21.md` (frozen; never edit them) |
-| **Change log** | 0.1 (2026-12-21): P-I1 to P-I5 and D-I1, D-I2 written from the built Session 5 code. |
+| **Change log** | 0.1 (2026-12-21): P-I1 to P-I5 and D-I1, D-I2 written from the built Session 5 code. 0.2 (2026-12-23, Session 5 second half, `BOARD_READY_STAGE7_CAMPS_S5B_REVIEW.md`): P-I4 reworded (the openings list and Here ticks now go on the usual day even when a sign-up owed money back is kept); P-I6 (a sign-up owed money back is kept until settled) and P-I7 (a new receipts link stops the one before it) added, both amending S4 review defect 1’s sentences; D-I1 names who may add an instructor (owner ruling 2026-12-23); publishing condition 3 updated now that S3 A5 is built. |
 
 > NOTE — Do not publish, freeze or re-hash anything from this file. One dated Privacy Policy and Data Terms version carries
 > the whole camps release (Sessions 2 to 5, plus the "Under 18" sentences in `PEOPLE_UNDER_18_REVIEW.md` §2, which no frozen
@@ -58,12 +58,26 @@ The sign-up form tells a family when an instructor may read an answer.
 **P-I4 — §9, "How long we keep information", a new bullet after the camp bullet:**
 
 - **A camp’s instructors and helpers** (§5). The list of who opened a sign-up’s health answers (their name as it was then,
-  whether they opened as an instructor or as club staff, and when) and each tick that a child was here are deleted with the
-  sign-up. The club’s audit log keeps one line for each opening for as long as the organization exists: who opened it, when,
+  whether they opened as an instructor or as club staff, and when) and each tick that a child was here are deleted on the
+  day the sign-up’s answers are (P-I6). The club’s audit log keeps one line for each opening for as long as the organization exists: who opened it, when,
   which session and the sign-up’s reference, never a child’s name or an answer. A person’s place on a camp (their name,
   their email address if they are an instructor, the sessions, and when an instructor accepted) stays until the club deletes
   the camp or the person; it is the club’s record. When an account is closed, a name in these records stays as it was typed
   (see "Where a club’s own record needs to show who did something", above).
+
+**P-I6 — §9, the camp bullet the Session 6 version writes (S4 review defect 1): after "The rest of the sign-up is deleted 90 days after the camp’s last day." add:**
+
+A sign-up still owed money back (a refund the club has to send, a refund on its way, or a request to withdraw the club hasn’t
+answered) is kept, with the names and contact details, until it is settled, and then deleted. Its answers, files and ticks are
+still deleted on the usual day.
+
+> NOTE — S4’s sentence reads "90 days after the camp’s last day"; a cancelled camp’s sign-up goes 30 days after the cancel
+> (the sweep, `671`). The release session writes both clocks: "…90 days after the camp’s last day, or 30 days after a
+> cancelled camp was cancelled."
+
+**P-I7 — §9, the receipts-link sentence the Session 6 version writes (S4 review defect 1): after "It works for 30 days." add:**
+
+A new link stops the one before it.
 
 **P-I5 — §8 "Children" (only if the owner wants it said once more; no change is needed to ship):** nothing. A helper under 18 has
 no account (the "Under 18" sentences in `PEOPLE_UNDER_18_REVIEW.md` §2 say so in §5); §8 stays true.
@@ -75,10 +89,11 @@ no account (the "Under 18" sentences in `PEOPLE_UNDER_18_REVIEW.md` §2 say so i
 **A camp’s instructors.** If you name someone an instructor on a camp, they can read, for the children accepted into their own
 sessions and only from the day before a session’s first day to the day after its last, each child’s name and age, the
 guardian’s name and phone number, and the answers you mark "An instructor may see this answer". A health answer you mark
-that way is shown to the instructor only when they tap it. We record each opening in the sign-up’s list of openings and in
+that way is shown to the instructor only when they tap it. We record each opening, who and when, in
 your audit log before the answer is shown, and it does not open if the record cannot be written. We record the same way each
 time your staff open a camp sign-up’s health answers. An instructor never sees a payment, an email address, a postal address
-or a file. A helper you add to a session is a name only, of any age. Which people to name, whether to let an instructor read a
+or a file. Only your people who can also open your registrations can name an instructor or give one more sessions. A helper you add to
+a session is a name only, of any age. Which people to name, whether to let an instructor read a
 health answer, and getting the consent the law requires from a family (and for a helper under 18, from their parent or
 guardian) are your organization’s decisions and responsibility (§2). The sign-up form tells a family when an instructor may
 read an answer.
@@ -97,7 +112,7 @@ of the flip, not a cleanup.** While `CAMPS_OPEN = false` nothing here contradict
 ## Before this can be published
 1. The camp sentences of Sessions 2 to 4 (S3 review list B, S4 review defects 1 and 2) and the "Under 18" sentences are in the same version.
 2. The two code MUSTs in `BOARD_READY_STAGE7_CAMPS_S5_REVIEW.md` (the family is told about a non-health question an instructor may read; "An instructor may see this answer" cannot be turned on once families have answered) are built. Without them D-I1's last sentence ("The sign-up form tells a family…") is untrue.
-3. One clean production run of the camp clean-up (S3 A5) before P-I4's "deleted with the sign-up" is stated as fact.
+3. One clean production run of the camp clean-up before P-I4 and P-I6 are stated as fact. S3 A5 is built (Session 5 second half): the clean-up runs while camps are held, so the run can come before the flip; check the nightly job’s result on production first.
 4. Words through `/marketing`.
 
 ## For a lawyer's eye

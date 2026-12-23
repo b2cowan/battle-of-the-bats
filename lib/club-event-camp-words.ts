@@ -141,6 +141,14 @@ export const CAMP_WORDS = {
     taxableHintClub: (venue: string | null) => venue
       ? `Your club’s rate, from the address on your billing. If ${venue} is in another province, set the province on the venue. Your prices include it.`
       : 'Your club’s rate, from the address on your billing. Your prices include it.', // (not drawn)
+    /** Owner ruling 2026-12-21 (Session 5 second half, item 8): a Taxable camp held in a province with its own sales tax. A warning,
+     *  never a refusal. `province` is its name ("Québec"). */
+    // /accounting S5B (2026-12-23): Québec's QST and Saskatchewan's PST usually follow GST on a camp fee; BC's PST and Manitoba's RST
+    // usually don't apply to one. `code` is the province's two letters.
+    ownSalesTax: (province: string, { tax, followsGst }: { tax: string; followsGst: boolean }, gstPct: string) =>
+      `${province} has its own sales tax (${tax}). Only the ${gstPct}% GST is collected on this camp. ` + (followsGst
+        ? `In ${province}, ${tax} usually applies when GST does, so your club may owe it out of the price. Ask your accountant.`
+        : `${tax} doesn’t usually apply to camp fees. If it does, it’s your club’s to handle.`),
     // /accounting's warning words (drawing tab 2), verbatim. Never a block; the default never flips.
     olderYears: 'Some of these birth years are 15 or older. A camp mostly for children 15 and older is usually taxable. Ask your accountant.',
     overnight: 'Camps with sleepovers are usually taxable, at any age. If the children sleep over for much of the camp, choose Taxable. One overnight trip inside a day camp may not be; ask your accountant.',

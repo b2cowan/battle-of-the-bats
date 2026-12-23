@@ -13,7 +13,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { fetchAllIn } from './supabase-paging';
 import { tournamentToday } from './timezone';
 import { cache } from 'react';
-import { gstRegisteredOn, readClubGstHst, readClubRefundPolicy, readClubTaxRate, type ClubTaxRate } from './club-money-settings-server';
+import { gstRegisteredOn, readClubGstHst, readClubRefundPolicy, readClubTaxPlace, readClubTaxRate, type ClubTaxRate } from './club-money-settings-server';
 import { PAID_WORDS as PW, type PaidHow, type PayMethod } from './club-event-paid-words';
 import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
 import { MANUAL_HOLD_END, holdDay, holdEndsAt, isPriced, unitPrices } from './club-event-price';
@@ -40,7 +40,8 @@ export type PaidSetup = {
   isOwner: boolean;
   /** Registered for GST/HST on this day (ruling 10): only then does the window offer Taxable or Exempt. `rate` is null when the
    *  club's billing address names no province we can read. */
-  tax: { registered: false } | { registered: true; rate: ClubTaxRate | null; /** The day it took effect (Club seats Stage 2, ruling 6). */ from: string };
+  tax: { registered: false } | { registered: true; rate: ClubTaxRate | null; /** The day it took effect (Club seats Stage 2, ruling 6). */ from: string;
+    /** The club's billing province (a camp's provincial sales tax warning, Camps Session 5 second half), or null. */ province: string | null };
   /** People coming on this event with a price on their sign-up (held or paid): the window's "keep the price" line and the
    *  paid-to-free refusal read it. 0 for a new event. */
   pricedComing: number;
@@ -66,7 +67,7 @@ export async function readPaidSetup(org: { id: string; name: string } & Entitlem
   return {
     clubName: org.name, policy, isOwner: role === 'owner',
     eventWords: ownRefundWords(org, 'event', policy, own),
-    tax: registered && gst.from ? { registered: true, rate: await readClubTaxRate(org.id, today), from: gst.from } : { registered: false },
+    tax: registered && gst.from ? { registered: true, ...(await readClubTaxPlace(org.id, today)), from: gst.from } : { registered: false },
     pricedComing: priced,
     hasAddress: !!address,
   };

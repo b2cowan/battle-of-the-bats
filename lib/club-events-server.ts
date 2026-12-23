@@ -262,6 +262,14 @@ export async function clubHasCamps(orgId: string): Promise<boolean> {
   return (count ?? 0) > 0;
 }
 
+/** The club's camps and clinics, not cancelled, whose rest is due on or before `upTo`, with their sessions: the only camps the
+ *  rest reminder (C21) can be open on, read without the club's whole event list. */
+export async function readCampsRestDueBy(orgId: string, upTo: string): Promise<ClubEvent[]> {
+  const rows = await fetchAll<Row>((a, b) => supabaseAdmin.from('club_events').select(COLUMNS).eq('org_id', orgId).in('kind', ['camp', 'clinic'])
+    .is('cancelled_at', null).not('rest_due_on', 'is', null).lte('rest_due_on', upTo).order('id').range(a, b));
+  return withCamps(orgId, rows.map(mapRow));
+}
+
 /** One of the club's events, or null when it isn't this club's (or is gone). A camp comes with its sessions. */
 export async function readClubEvent(orgId: string, id: string): Promise<ClubEvent | null> {
   if (!isUuid(id)) return null;

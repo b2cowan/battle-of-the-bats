@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camps Session 5 walk</title>
+<meta name="claude:search" content="A checkable walk-through for camps and clinics, Session 5 second half: a club reminds families who still owe the rest of a camp fee, only some staff can add a camp instructor, the sign-up window shows document ticks, a Québec camp warns about provincial sales tax, the public camp page names who sells it, and a family's receipts link stops working once a new one is sent. Tick each step, note what didn't pass, and copy a summary. A QA checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#12201c,#e8f1ec);--soft:light-dark(#55635e,#a7b8b0);--line:light-dark(#dde5e1,#25352f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f5f8f6,#14211c);--ok:light-dark(#0b7a4b,#6fdca5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px}
+header p{margin:4px 0;color:var(--lime);max-width:70ch}
+.login{margin-top:16px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.login b{color:#fff}.login code{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.meter{flex:1 1 200px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{margin-top:28px}
+h2{font:700 22px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+li.done{border-color:var(--ok)}
+li.fail{border-color:var(--coral)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.n{font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;width:2.2em}
+.do{font-weight:600;overflow-wrap:anywhere}
+.see{color:var(--soft);margin-top:2px}
+q{quotes:"“" "”"}q{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button{min-height:36px;font-size:14px;padding:0 12px}
+.fail .tools .no{border-color:var(--coral);color:var(--coral)}
+textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+.fail textarea,.noted textarea{display:block}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:12px 14px;border-radius:6px;margin-top:12px}
+.proven{border-left-color:var(--ok)}
+.links{display:grid;gap:4px;margin-top:6px}.links code{overflow-wrap:anywhere;font-size:14px}
+#copied{color:var(--ok);font-weight:600}
+.mail{margin-top:10px;background:#fbf8f2;border-radius:10px;padding:16px 10px}
+.mail .card{max-width:600px;margin:0 auto;background:#fff;border:1px solid #c9c1b2;border-radius:12px;padding:24px 22px;font-family:Arial,Helvetica,sans-serif;color:#211c15}
+.mail .mark{font-size:18px;font-weight:700;margin:0 0 18px}
+.mail h3{font-size:1.3rem;margin:0 0 .8rem;color:#211c15}
+.mail p{margin:0 0 12px;color:#211c15}
+.mail .btn{display:inline-block;background:#d9f99d;border:1px solid #55641c;border-radius:10px;padding:12px 22px;font-weight:700;color:#211c15;margin:4px 0 16px}
+.mail .foot{color:#665f57;font-size:.82rem}
+.mail .subj{font:600 14px Inter,sans-serif;color:#55635e;margin:0 auto 10px;max-width:600px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Camps and clinics, Session 5 (second half)</h1>
+  <p>Money and records around a camp. The club reminds families who still owe the rest. Only staff who also open Registrations can add an instructor. The sign-up window shows document ticks. A Québec camp warns about provincial sales tax. The public camp page says who sells it. A family’s old receipts link stops once a new one is sent.</p>
+  <p>On dev (your own computer, the dev server), in <b>UAT Rep Club</b>. Camps stay switched off on production. The first half passed 41 of 41 (ledger §717).</p>
+  <div class="login">
+    <div><b>UAT Rep Club owner:</b> <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Eli Events, staff who opens Events but not Registrations:</b> <code>uat-events-only@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Sign in at:</b> <code>http://localhost:3000/auth/login</code></div>
+  </div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="count">0 of 0</span><span class="meter"><i id="fill"></i></span>
+  <button class="main" id="copy" type="button">Copy summary</button><span id="copied" aria-live="polite"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="note proven"><b>Already proven, no need to walk:</b>
+    <ul>
+      <li>A sign-up still owed money back is kept past its 90 days, and its answers are still cleared on schedule (a rolled-back run on dev).</li>
+      <li>Deleting a camp that holds an instructor’s health opening works (a rolled-back run on dev).</li>
+      <li>The clean-up runs while camps are switched off. Waiting-list offers don’t move on then, because their emails are held too (tests).</li>
+      <li>The server refuses an instructor add, more sessions and a new invite from someone who can’t read health answers, whatever the screen shows (tests).</li>
+      <li>Every receipts link sent before today still opens (tests).</li>
+      <li>Two families who don’t count: one paid in full, and one waiting for your answer to a request to withdraw. Neither is sent a reminder (tests and the walk’s data).</li>
+      <li>The <q>Paying online adds a processing fee, shown before you pay.</q> line shows only when your club passes the card fee to families. UAT Rep Club doesn’t, so you won’t see it in this walk (tests).</li>
+    </ul>
+  </div>
+  <div class="note"><b>Before you start:</b> today on dev is Wed, Dec 23. The walk’s data: <q>Second-half walk camp</q> (rest due Sun, Dec 27; Week 1 starts Jan 11), with four accepted children:
+    <ul>
+      <li>Mila Reyes: deposit paid, $200 owed, waiver ticked.</li>
+      <li>Zoe Holt: nothing paid, $300 owed.</li>
+      <li>Theo Dube: paid in full.</li>
+      <li>Isha Malik: deposit paid, and her family has asked to withdraw.</li>
+    </ul>
+    Also: <q>Second-half walk clinic (Québec)</q> at Centre sportif Laval, Taxable; and <q>Second-half walk past camp</q> (Nov 3–7), paid by Eva Lund for Finn Lund. A reminder can go once a day, so to walk section A again, ask for the walk’s data to be made again.
+    <div class="links">
+      <div>Club home: <code>http://localhost:3000/uat-rep-club/admin</code></div>
+      <div>Camp page: <code>http://localhost:3000/uat-rep-club/admin/events/a3c128ba-322a-4469-823a-760f39eb4d72</code></div>
+      <div>Québec clinic page: <code>http://localhost:3000/uat-rep-club/admin/events/ddca5350-3b4e-4f84-b844-7f37eaaca5e0</code></div>
+      <div>Public camp page: <code>http://localhost:3000/uat-rep-club/events/second-half-walk-camp-2027-4</code></div>
+      <div>Past camp’s public page: <code>http://localhost:3000/uat-rep-club/events/second-half-walk-past-camp-2027-2</code></div>
+      <div>Eva Lund’s receipts link (sent before today): <code>http://localhost:3000/uat-rep-club/events/second-half-walk-past-camp-2027-2/your-sign-up/P7D1J-k_T7WhisMUnrurqA.ndPYi0oMgQz-z1zrug23Kw.20840</code></div>
+    </div>
+  </div>
+  <div class="note proven"><b>The reminder email, as it is sent</b> (built from the camp emails’ one layout; words checked by /legal and /marketing). On dev a test address is never handed to the mail service, so read it here. Step 7 asks for your yes on its words.
+    <div class="mail">
+      <p class="subj">Subject: A reminder about your camp fee: Second-half walk camp</p>
+      <div class="card">
+        <p class="mark">UAT Rep Club</p>
+        <h3>A reminder about your camp fee</h3>
+        <p>The fee for Second-half walk camp is due in full by Sun, Dec 27. Your sign-up page shows what’s left and how to pay.</p>
+        <span class="btn">Your sign-up</span>
+        <p class="foot">Anyone with this link can open your sign-up, so keep it to yourself.</p>
+        <p class="foot">Reference (the family’s own, eight characters).</p>
+        <p class="foot">Sent by <b>UAT Rep Club</b> because you signed up for this camp.</p>
+      </div>
+    </div>
+  </div>
+  <div id="list"></div>
+</div></main>
+<script>
+{
+const S = [
+ { h: 'A · Families who still owe the rest', lede: 'Normal window, signed in as the UAT Rep Club owner.', steps: [
+  ['Open the club home.', 'Under <q>This morning</q>, a card <q>Camp fees</q> with <b>2</b> and <q>families still owe the rest</q>. (Isha’s family isn’t counted: they’re waiting for your answer to their request to withdraw.)'],
+  ['Press the <q>Camp fees</q> card.', 'The page for <q>Second-half walk camp</q>. Above <q>Sessions</q>, a line <q>2 families still owe the rest</q> with <q>The rest is due Sun, Dec 27.</q> and a button <q>Send a reminder</q>.'],
+  ['Open Today (<code>http://localhost:3000/today</code>).', 'A line <q>2 families still owe the rest of a camp fee</q>, with <q>UAT Rep Club</q>. Pressing it opens the camp page.'],
+  ['On the camp page, press <q>Send a reminder</q>.', 'A window <q>Send a reminder?</q>: <q>Each of the 2 families still owing gets one email with a link to their sign-up page, which shows what’s left and how to pay.</q> with <q>Cancel</q> and <q>Send a reminder</q>.'],
+  ['Press <q>Cancel</q>, then <q>Send a reminder</q> again, then <q>Send a reminder</q> in the window.', 'A green line <q>A reminder went to 2 families.</q> The camp’s line now reads <q>2 families still owe the rest</q>, <q>The rest is due Sun, Dec 27. A reminder went today. You can send another tomorrow.</q> and has no button.'],
+  ['Reload the page.', 'Still no <q>Send a reminder</q> button, and still <q>A reminder went today. You can send another tomorrow.</q> The <q>Camp fees</q> card on the club home still says 2 (they still owe).'],
+  ['Read the reminder email in the box near the top of this page. Tick this step if its words are right; if not, write what should change.', 'Your yes on the email’s words: no amount, no child’s name, only their sign-up link.'],
+  ['Open Organization, then <q>Audit log</q>.', 'The newest line: <q>Sent 2 families a reminder about the rest of a camp fee</q>, by you, about <q>Second-half walk camp</q>. Below it, the walk’s setup also shows as camp lines, each about the camp and never a child, such as <q>Marked $100.00 received on a camp sign-up</q> and <q>Added a camp sign-up by hand</q>.'],
+ ]},
+ { h: 'B · Document ticks in the sign-up window', lede: 'Still the owner, on the camp page.', steps: [
+  ['Open the camp’s <q>Sign-ups</q> and press <q>Mila Reyes</q>.', 'The sign-up’s window has a part <q>Documents</q> under Mila, with <q>Second-half walk waiver</q> and a line saying it was ticked, with the day.'],
+  ['Close it and press <q>Zoe Holt</q>.', 'Under Zoe, <q>Documents</q> shows <q>Second-half walk waiver</q> with <q>Not ticked yet</q>.'],
+ ]},
+ { h: 'C · Who can add an instructor', lede: 'A private (incognito) window, signed in as Eli Events. Eli opens Events but not Registrations.', steps: [
+  ['Open the camp page.', '<q>Instructors and helpers</q> shows <q>Priya Nair</q>, <q>Instructor</q>, <q>Week 1</q>, <q>Signed in</q>.'],
+  ['Press <q>Add an instructor or helper</q>.', '<q>Helper</q> is chosen. <q>Instructor</q> is greyed, with <q>Only people who also open Registrations can add an instructor, because an instructor may see health answers.</q>'],
+  ['Press <q>Add them here</q>. Type Noah, Park, email noah.park@uat-rep-club.local, tick Week 1, and press <q>Add helper</q>.', '<q>Noah was added.</q> A row <q>Noah Park</q>, <q>Helper</q>, <q>Week 1</q>, <q>No sign-in</q>.'],
+  ['Press Priya’s row.', 'The window <q>Priya Nair’s sessions</q>: Week 1 ticked; Week 2 unticked and greyed, with <q>Only people who also open Registrations can give an instructor more sessions. You can still take sessions away.</q> Press <q>Cancel</q>.'],
+  ['On Noah’s row press <q>Remove</q>, then <q>Remove</q>.', '<q>Noah Park was removed.</q> Anyone who opens Events can take someone off.'],
+  ['In the owner’s window, reload the camp page and press <q>Add an instructor or helper</q>.', '<q>Instructor</q> is chosen and not greyed. Press <q>Cancel</q>.'],
+ ]},
+ { h: 'D · A Québec camp and provincial sales tax', lede: 'The owner’s window.', steps: [
+  ['Open the Québec clinic page and press <q>Edit</q> to open the clinic’s window. Find <q>GST/HST</q>.', '<q>Taxable</q> is chosen, and under it an amber line: <q>Québec has its own sales tax (QST). Only the 5% GST is collected on this camp. In Québec, QST usually applies when GST does, so your club may owe it out of the price. Ask your accountant.</q> Nothing stops a save.'],
+  ['Choose <q>Exempt</q>.', 'The amber line goes. Close the window without saving.'],
+ ]},
+ { h: 'E · The public camp page says who sells it', lede: 'The private window: sign Eli out first, then open the public camp page.', steps: [
+  ['Look under the <q>Sign up</q> button.', '<q>All amounts are in Canadian dollars.</q> and <q>Sold by UAT Rep Club, 1 Walk Street, Toronto ON, M1M 1M1. FieldLogicHQ provides this page and is not part of the sale.</q>'],
+ ]},
+ { h: 'F · A new receipts link stops the old one', lede: 'The private window, signed out.', steps: [
+  ['Open Eva Lund’s receipts link.', '<q>Your receipts</q>, <q>Second-half walk past camp, Nov 3–7, 2026</q> and a reference, a row <q>Receipt for camp fees · Finn Lund · $250.00</q> with <q>Open the receipt</q>, and <q>This link works until Jan 22, 2027; Email me my link sends a fresh one.</q>'],
+  ['Open the past camp’s public page.', '<q>This camp ended on Nov 7.</q>, <q>Need your receipt?</q>, a box <q>Your email</q> and <q>Email me my link</q>, with <q>If this email paid for the camp, we send a link to its receipts.</q>'],
+  ['Type family-e@uat-rep-club.local and press <q>Email me my link</q>.', '<q>Check your inbox</q> and <q>If family-e@uat-rep-club.local has a sign-up for Second-half walk past camp, the link is on its way.</q> (On dev the email isn’t delivered.)'],
+  ['Open Eva Lund’s receipts link again.', '<q>This link no longer works</q> and <q>Check that you opened the whole link from your email, or ask the club for help.</q> The new link that was just sent replaced it.'],
+ ]},
+ { h: 'G · The help says so', lede: 'The owner’s window.', steps: [
+  ['Open Help, then <q>Organization</q>, and search for <q>send a reminder</q>.', 'The answer <q>What a family owes</q> in <q>Camp money, refunds and receipts</q>, with a note <q>Reminding families who still owe</q>. It says one a day, never an amount, and that a family waiting on a request to withdraw isn’t sent one.'],
+  ['Search for <q>instructor</q> and open <q>Adding an instructor or helper</q>.', 'A line: <q>Only people who also open Registrations can add an instructor, give one more sessions or send the invite again, because an instructor may see health answers. Anyone who opens Events can add a helper or take someone off.</q>'],
+ ]},
+];
+const KEY = 'camps-s5b-walk-v1';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+let n = 0;
+const all = [];
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
+  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h });
+  return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button><button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
+}).join('')}</ol></section>`).join('');
+const paint = () => {
+  let done = 0;
+  for (const s of all) {
+    const v = st[s.id] || {}; const li = document.getElementById(s.id);
+    document.getElementById(s.id + 'c').checked = !!v.ok;
+    const t = document.getElementById(s.id + 't'); if (document.activeElement !== t) t.value = v.note || '';
+    li.classList.toggle('done', !!v.ok); li.classList.toggle('fail', !!v.fail); li.classList.toggle('noted', !!v.open || !!v.note);
+    if (v.ok) done++;
+  }
+  document.getElementById('count').textContent = `${done} of ${all.length}`;
+  document.getElementById('fill').style.width = (100 * done / all.length) + '%';
+};
+document.addEventListener('change', e => { const id = e.target.id; if (id.endsWith('c')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), ok: e.target.checked, fail: e.target.checked ? false : (st[k] || {}).fail }; save(); paint(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id.endsWith('t')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), note: e.target.value }; save(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return; const k = b.dataset.id; const v = st[k] || {};
+  if (b.classList.contains('no')) st[k] = { ...v, fail: !v.fail, ok: false }; else st[k] = { ...v, open: !v.open };
+  save(); paint(); if (st[k].fail || st[k].open) document.getElementById(k + 't').focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const pass = all.filter(s => (st[s.id] || {}).ok).length;
+  const fails = all.filter(s => (st[s.id] || {}).fail);
+  const notes = all.filter(s => (st[s.id] || {}).note && !(st[s.id] || {}).fail);
+  const open = all.filter(s => !(st[s.id] || {}).ok && !(st[s.id] || {}).fail);
+  const line = s => `  ${s.n}. ${plain(s.d).slice(0, 90)}${(st[s.id] || {}).note ? `\n     Note: ${(st[s.id] || {}).note}` : ''}`;
+  const text = [`Camps Session 5 walk (second half): ${pass} of ${all.length} passed.`,
+    fails.length ? `Didn't pass (${fails.length}):\n${fails.map(line).join('\n')}` : 'Didn\'t pass: none.',
+    notes.length ? `Notes on passed steps:\n${notes.map(line).join('\n')}` : '',
+    open.length ? `Not walked: ${open.map(s => s.n).join(', ')}` : 'Every step walked.'].filter(Boolean).join('\n\n');
+  const say = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; } catch (e) { say.textContent = 'Copy was blocked. Select the steps by hand.'; }
+  setTimeout(() => { say.textContent = ''; }, 3000);
+});
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(s => ({ Step: s.n, Section: s.sec, Do: plain(s.d), Passed: (st[s.id] || {}).ok ? 'yes' : (st[s.id] || {}).fail ? 'no' : '', Note: (st[s.id] || {}).note || '' }))));
+paint();
+}
+</script>
+</body>
+</html>

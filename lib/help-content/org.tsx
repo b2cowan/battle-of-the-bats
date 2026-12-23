@@ -4200,7 +4200,7 @@ const orgHelp: HelpPageContent = {
         'offered until', 'offer not kept', 'add a sign-up', 'add by hand', 'send the link again', 'cancel this session', 'put it back', 'spots taken',
         'accept sign-ups while there are spots', 'offer a freed spot', 'sign up by', 'guardian', 'guardian line', 'year of birth', 'file question',
         'documents to read', 'waiver', 'health answer', 'withdraw', 'keep the spot', 'your sign-up', 'join the waitlist again'],
-      searchText: 'take sign-ups on the camp’s page sign-ups tab beside events all camps all sessions view search children or guardians child session guardian fee place state early bird added by hand on the waitlist since approve several at once tick decline move to another session no email tell the family put on the waitlist send the link again free spot next in line give more time never past the session’s first day take the offer back declined withdrawn by the family offer not kept offer taken back birth years not checked nothing is emailed spots taken full to review waitlist sign-ups to review cancel this session put it back families are emailed no child is named questions edit every sign-up asks for each child once per sign-up file 8 mb pdf typed text every document is required health answers registrations received not accepted spot offered until offer ended keep the spot give up the spot take off the session withdraw from the camp link stops working 30 days after the camp removed 90 days nothing to pay yet',
+      searchText: 'take sign-ups on the camp’s page sign-ups tab beside events all camps all sessions view search children or guardians child session guardian fee place state early bird added by hand on the waitlist since approve several at once tick decline move to another session no email tell the family put on the waitlist send the link again free spot next in line give more time never past the session’s first day take the offer back declined withdrawn by the family offer not kept offer taken back birth years not checked nothing is emailed spots taken full to review waitlist sign-ups to review cancel this session put it back families are emailed no child is named questions edit every sign-up asks for each child once per sign-up file 8 mb pdf typed text every document is required health answers registrations received not accepted spot offered until offer ended keep the spot give up the spot take off the session withdraw from the camp link stops working 30 days after the camp removed 90 days pay now card bank debit receipt ask to withdraw owed money back stays until settled documents ticked not ticked yet document ticks',
       content: (
         <p>
           Once a camp or clinic takes sign-ups, families sign up on its public page with no account. You run them from <strong>Sign-ups</strong>, a tab beside <strong>Events</strong> that appears once your club has a camp or clinic, and from the camp&rsquo;s own page.
@@ -4244,7 +4244,7 @@ const orgHelp: HelpPageContent = {
                 <li><strong>Send the link again</strong>: emails the family their sign-up link.</li>
               </ul>
               <p>Once a session has started or is cancelled, its rows offer only <strong>Send the link again</strong>.</p>
-              <p>Press a child&rsquo;s name to read the whole sign-up: guardian, email, phone, reference, when the guardian line was ticked, and the answers. Health answers show only to someone who also opens <strong>Registrations</strong>.</p>
+              <p>Press a child&rsquo;s name to read the whole sign-up: guardian, email, phone, reference, when the guardian line was ticked, and the answers. Health answers show only to someone who also opens <strong>Registrations</strong>. If the camp&rsquo;s form asks for documents, each child&rsquo;s <strong>Documents</strong> show too: ticked, and when, or not ticked yet.</p>
               <HelpNote variant="info" title="Needs attention">Children waiting for review are counted on <strong>Needs attention</strong>.</HelpNote>
             </>
           ),
@@ -4326,7 +4326,8 @@ const orgHelp: HelpPageContent = {
                 <li><strong>Take</strong> a child off a session, or <strong>withdraw</strong> them from the camp. Their answers are deleted once they are in no session. A session already under way stays on your list, with the answers.</li>
                 <li><strong>Join the waitlist again</strong> after an offer ended, at the back.</li>
               </ul>
-              <p>There is nothing to pay online yet. The link stops working 30 days after the camp. Sign-ups are removed 90 days after the camp, or 30 days after a cancel you haven&rsquo;t put back; a child you declined goes 30 days after that.</p>
+              <p>Once a child is accepted into a session with a price, <strong>Your sign-up</strong> shows what to pay now, by card or bank debit if your club takes online payments, and each child&rsquo;s receipt. Once money is received for a child, the family uses <strong>Ask to withdraw</strong> instead. See <em>Camp money, refunds and receipts</em>.</p>
+              <p>The link stops working 30 days after the camp. Sign-ups are removed 90 days after the camp, or 30 days after a cancel you haven&rsquo;t put back; a child you declined goes 30 days after that. {/* Session 5 second half (c) */}A sign-up still owed money back stays until it&rsquo;s settled.</p>
             </>
           ),
         },
@@ -4364,6 +4365,7 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="Instructor">Gets one email to sign in. Sees only the accepted children in their own sessions.</HelpDef>
                 <HelpDef term="Helper">Any age. Adding them sends no invite and gives no sign-in or children&rsquo;s information. Your staff and the instructors in their sessions see the name.</HelpDef>
               </HelpDefs>
+              <p>Only people who also open <strong>Registrations</strong> can add an instructor, give one more sessions or send the invite again, because an instructor may see health answers. Anyone who opens Events can add a helper or take someone off.</p>
               <p>A person under 18 can be a helper, not an instructor. Tick <strong>Under 18</strong> when you add them here, and the email becomes the parent&rsquo;s, and optional.</p>
               <p>The list shows each person&rsquo;s <strong>Sign-in</strong>: <em>Invited</em>, <em>Signed in</em>, <em>Invite expired</em>, <em>Invite didn&rsquo;t send</em>, or <em>No sign-in</em> for a helper. Press <strong>Send the invite again</strong> on a line that hasn&rsquo;t signed in yet. <strong>Change sessions</strong> moves them between sessions.</p>
             </>
@@ -4421,6 +4423,138 @@ const orgHelp: HelpPageContent = {
               <p><strong>Document types</strong> on People offers <strong>Camp instructors</strong> and <strong>Camp helpers</strong> under <strong>Needed by</strong> once your club has a camp. A missing document shows an amber warning on the person. It never blocks them.</p>
               <p><strong>Remove</strong> ends their camp access at once and nothing else: a list already open on their phone clears the next time it loads, and their own account isn&rsquo;t touched. A removed helper&rsquo;s name comes off the sessions.</p>
               <p>An instructor also loses the list the day after their last session ends, or when the camp or all their sessions are cancelled.</p>
+            </>
+          ),
+        },
+      ],
+    },
+    {
+      // HELD with camps (lib/help-content/held.ts, `campsOpen()`). Board Ready Stage 7 Session 4 (money, refunds, receipts) and
+      // Session 5's second half; the words quoted are lib/club-camp-money-words.ts's and lib/club-event-camp-words.ts's.
+      id: 'club-events-camp-money',
+      heading: 'Camp money, refunds and receipts',
+      summary: 'What a family owes once a child is accepted, how they pay, marking money received, answering a request to withdraw, refunds, receipts and credit notes, and GST/HST on a camp.',
+      keywords: ['camp money', 'camp fees', 'camp payment', 'pay for a camp', 'deposit', 'deposits', 'the rest', 'rest due', 'rest due by', 'what’s due now',
+        'everything', 'to pay now', 'fee column', 'collected', 'still owed', 'owed', 'mark received', 'another amount', 'undo', 'part payment',
+        'card', 'bank debit', 'card fee', 'processing fee', 'how to pay', 'how families pay', 'ask to withdraw', 'answer the request', 'say no',
+        'withdraw', 'refund', 'refund a camp', 'nothing back', 'everything received', 'mark refunded', 'to send yourself', 'refund on its way',
+        'credit note', 'receipt', 'receipt for camp fees', 'receipts', 'your receipts', 'email me my link', 'receipts link', 'camps and clinics',
+        'camp and clinic fees', 'gst/hst', 'taxable', 'exempt', 'tax included', 'province', 'venue province', 'pst', 'qst', 'provincial sales tax',
+        'send a reminder', 'reminder', 'families still owe', 'camp fees card', 'this morning', 'today', 'clean-up', 'needs attention',
+        'canadian dollars', 'sold by', 'who sells', 'mailing address', 'public camp page'],
+      searchText: 'once a child is accepted into a session with a price they owe it deposit set per session the rest by the camp’s rest due day accepted after that day pays all of it keep an offered spot by paying to pay now what’s due now everything card bank debit card fee shows before you pay how families pay payable to fee column paid owed due collected still owed mark received all of it the deposits another amount date received how reference records under camps and clinics camp and clinic fees receipt reissued undo voided book entries paid online refund it instead ask to withdraw until the session starts answer the request sessions everything received another amount nothing back take them off these sessions spots go to the next children say no why for the family refund goes back the way they paid newest payment first paid to you directly send it yourself mark refunded fieldlogichq’s fee and the card fee aren’t returned cancel a camp or session refunded card fee included receipt for camp fees each child versions credit note taxable refund complete not a donation receipt your receipts page email me my link new link old link stops working 30 days seven days before the rest is due this morning camp fees card today families still owe the rest send a reminder one email your sign-up link never an amount waiting for an answer to a request to withdraw not sent one a day reached no family doesn’t count cancelled camp all amounts are in canadian dollars sold by your club’s name and mailing address public camp page paying online adds a processing fee if its email doesn’t go the link before it keeps working sign-up owed money back stays past 90 days answers and files removed on schedule gst/hst exempt taxable venue province club billing province prices include it can’t change once anyone has paid quebec british columbia manitoba saskatchewan only the 5% gst provincial sales tax is your club’s to handle',
+      content: (
+        <p>
+          Give a camp&rsquo;s sessions a price, and a family pays once their child is accepted. The camp&rsquo;s window needs your club&rsquo;s refund policy, mailing address and GST/HST rate before a priced camp takes a sign-up. The camp&rsquo;s page says which is missing.
+        </p>
+      ),
+      subtopics: [
+        {
+          id: 'club-events-camp-money-t-owed',
+          title: 'What a family owes',
+          content: (
+            <>
+              <p>A child accepted into a session owes its price, or its early-bird price if they signed up in time. The price is fixed on the sign-up, so a later change or a move doesn&rsquo;t alter it.</p>
+              <HelpDefs>
+                <HelpDef term="Deposit">Set for each session. A session with a deposit takes it now and the rest by the camp&rsquo;s rest-due day. A session without one is due whole.</HelpDef>
+                <HelpDef term="After the rest-due day">A child accepted after it pays all of it at once.</HelpDef>
+                <HelpDef term="An offered spot">The family keeps it by paying what&rsquo;s due for it.</HelpDef>
+              </HelpDefs>
+              <p>On <strong>Sign-ups</strong>, the <strong>Fee</strong> column shows <em>Paid</em>, what&rsquo;s paid of the price, what&rsquo;s owed, and the day it was due once it&rsquo;s late. The camp&rsquo;s page shows <strong>Collected</strong> and how much is still owed.</p>
+              {/* Session 5 second half (a): the rest-due reminder. */}
+              <HelpNote variant="info" title="Reminding families who still owe">From seven days before the rest is due until the camp starts, a <strong>Camp fees</strong> card on <strong>This morning</strong> and a line on <strong>Today</strong> say how many families still owe it. On the camp&rsquo;s page, <strong>Send a reminder</strong> sends each of them one email with their <strong>Your sign-up</strong> link, never an amount. A family waiting for your answer to a request to withdraw isn&rsquo;t sent one. You can send one a day; a reminder that reached no family doesn&rsquo;t count. A cancelled camp offers none.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-money-t-pay',
+          title: 'How a family pays',
+          content: (
+            <>
+              <p>On <strong>Your sign-up</strong>, <strong>To pay now</strong> offers <strong>What&rsquo;s due now</strong> (the deposits) or <strong>Everything</strong>. The refund policy shows above the buttons, and your club&rsquo;s name and mailing address below.</p>
+              <ul>
+                <li>If your club takes online payments, the family pays by card or bank debit. When your club passes the card fee to families, it shows under each button before they pay. A bank debit clears in up to 5 business days.</li>
+                <li>If not, the page shows what you wrote in <strong>How families pay</strong>, payable to your club, with their reference. You then mark the money received.</li>
+              </ul>
+              <p>The acceptance email names the price and any deposit, and points to the sign-up page. It has no pay button.</p>
+              <p>Before anyone signs up, the camp&rsquo;s public page says the amounts are in Canadian dollars and who sells the camp: your club&rsquo;s name and mailing address. When your club passes the card fee to families, it also says paying online adds a processing fee, shown before they pay.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-money-t-received',
+          title: 'Marking money received',
+          content: (
+            <>
+              <HelpSteps>
+                <li>On <strong>Sign-ups</strong>, press <strong>Mark received</strong> on the row, or open the sign-up and use its <strong>Money</strong> part.</li>
+                <li>Choose the amount: what&rsquo;s due now, all of it, or <strong>Another amount</strong> for a part payment.</li>
+                <li>Enter the <strong>Date received</strong> and <strong>How</strong>. A <strong>Reference</strong> is optional; don&rsquo;t type a person&rsquo;s name.</li>
+                <li>Press <strong>Mark received</strong>.</li>
+              </HelpSteps>
+              <p>It&rsquo;s recorded under <strong>Camps and clinics › Camp and clinic fees</strong> in your books, and each child&rsquo;s receipt is issued again with it.</p>
+              <p><strong>Undo</strong> voids its book entries, which stay visible, and the amount is owed again. A payment made online, or one a refund has started on, can&rsquo;t be undone: refund it instead.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-money-t-refund',
+          title: 'Requests to withdraw and refunds',
+          content: (
+            <>
+              <p>Once money is received for a child, the family can&rsquo;t withdraw them by themselves. They press <strong>Ask to withdraw</strong> on <strong>Your sign-up</strong>, until the session starts, and the child stays in until you answer. The request shows on <strong>Needs attention</strong> and on the sign-up.</p>
+              <p>Press <strong>Answer the request</strong>, tick the <strong>Sessions</strong>, and choose:</p>
+              <HelpDefs>
+                <HelpDef term="Everything received">All the money received for those sessions.</HelpDef>
+                <HelpDef term="Another amount">Part of it.</HelpDef>
+                <HelpDef term="Nothing back">When your refund policy lets you keep it.</HelpDef>
+                <HelpDef term="Take them off these sessions">Their spots go to the next children.</HelpDef>
+              </HelpDefs>
+              <p>Or press <strong>Say no</strong>, with an optional note that goes in their email. Either way the family is emailed. <strong>Refund</strong> on a row does the same without a request.</p>
+              <ul>
+                <li>Money paid online goes back the way they paid, newest payment first. FieldLogicHQ&rsquo;s fee and the card fee aren&rsquo;t returned.</li>
+                <li>Money paid to you directly is yours to send. Send it, then press <strong>Mark refunded</strong> on the sign-up. Refunds to send yourself, and online refunds that couldn&rsquo;t go back, show on <strong>Needs attention</strong>.</li>
+                <li>Cancelling a camp or a session refunds what families paid for it, any card fee included.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-money-t-receipts',
+          title: 'Receipts and credit notes',
+          content: (
+            <>
+              <p>Each child has a <strong>Receipt for camp fees</strong> on <strong>Your sign-up</strong>. It shows the money received, never the prices, and is issued again as a new version whenever a payment or refund changes it. It is not a donation receipt.</p>
+              <p>On a taxable camp, a finished refund adds a credit note under the receipt, and the family is emailed it.</p>
+              {/* Session 5 second half (b): the receipts link can be cancelled. */}
+              <p>The sign-up link stops working 30 days after the camp. After that, <strong>Email me my link</strong> on the camp&rsquo;s page sends a link to the family&rsquo;s receipts, which works for 30 days. Each new link stops the one before it; if its email doesn&rsquo;t go, the link before it keeps working.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-money-t-tax',
+          title: 'GST/HST on a camp',
+          content: (
+            <>
+              <p>In the camp&rsquo;s window, <strong>GST/HST</strong> is <strong>Exempt</strong> to start: camps and clinics for children 14 and under usually are. Choose <strong>Taxable</strong> only if your accountant says so.</p>
+              <ul>
+                <li>The rate is the venue&rsquo;s province, set on the venue. With none, it is your club&rsquo;s, from the address on your billing.</li>
+                <li>Your prices include the tax.</li>
+                <li>Once anyone has paid, the choice can&rsquo;t change for that camp.</li>
+              </ul>
+              {/* Session 5 second half (d): the GST-only provinces warning. */}
+              <HelpNote variant="warning" title="Québec, British Columbia, Manitoba and Saskatchewan">A taxable camp held there collects only the 5% GST. In Québec and Saskatchewan, the provincial sales tax usually applies when GST does, so your club may owe it out of the price: ask your accountant. In British Columbia and Manitoba it usually doesn&rsquo;t apply to camp fees. The camp&rsquo;s window says so, and never stops you.</HelpNote>
+            </>
+          ),
+        },
+        {
+          // Session 5 second half (c): the clean-up waits while money is owed back.
+          id: 'club-events-camp-money-t-cleanup',
+          title: 'When money is still owed back',
+          content: (
+            <>
+              <p>A sign-up is removed 90 days after the camp, unless it is still owed money back: a refund you have to send, a refund on its way, or a request to withdraw you haven&rsquo;t answered. It stays, with its names and contact, so you can still finish the refund. Its answers and files are still removed on schedule.</p>
+              <p>Once it is settled, the sign-up goes the next time the clean-up runs. A paid sign-up&rsquo;s money record and receipts stay, as your books need.</p>
             </>
           ),
         },

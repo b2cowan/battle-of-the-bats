@@ -13,6 +13,7 @@ import { canHouseLeague } from '@/lib/house-league-access';
 import { leagueRegistrationsWaitingLine } from '@/lib/league-registrations-waiting';
 import { opensEvents } from '@/lib/club-events-place';
 import { countCampToReview } from '@/lib/club-camp-signup-server';
+import { countCampRestOwing, NO_CAMP_REST } from '@/lib/club-camp-reminder-server';
 import type { AuthContextWithRole } from '@/lib/api-auth';
 
 const NO_LEAGUE_LINE = { count: 0, oldestSeasonId: null };
@@ -24,6 +25,8 @@ export interface AttentionSummary {
   pendingTryoutCount: number;
   /** Board Ready Stage 7 Session 3 (C8): children in a camp session waiting for the club's review (Events › Sign-ups). */
   pendingCampCount: number;
+  /** Session 5 second half (C21): families still owing on camps inside their reminder window, and the camp to open. */
+  campRestOwing: { families: number; eventId: string | null };
 }
 
 /** `leagueOnly`: Today reads just the league and camp lines, so the tournament and tryout counts are not asked for (they answer 0). */
@@ -46,6 +49,7 @@ export async function readAttentionSummary(ctx: AuthContextWithRole, { leagueOnl
     league,
     pendingTryoutCount,
     pendingCampCount,
+    campRestOwing,
   ] = await Promise.all([
     // Pending tournament team registrations
     (async () => {
@@ -104,6 +108,10 @@ export async function readAttentionSummary(ctx: AuthContextWithRole, { leagueOnl
     canSeeCamps
       ? countCampToReview(orgId).catch(e => { console.error('[attention-summary] camp review read failed:', e); return 0; })
       : Promise.resolve(0),
+    // C21: families still owing the rest, from 7 days before a camp's rest-due day. A failed read leaves the card off.
+    canSeeCamps
+      ? countCampRestOwing(orgId).catch(e => { console.error('[attention-summary] camp balance read failed:', e); return NO_CAMP_REST; })
+      : Promise.resolve(NO_CAMP_REST),
   ]);
 
   return {
@@ -112,5 +120,6 @@ export async function readAttentionSummary(ctx: AuthContextWithRole, { leagueOnl
     openLeagueSeasonId: league.oldestSeasonId,
     pendingTryoutCount,
     pendingCampCount,
+    campRestOwing,
   };
 }

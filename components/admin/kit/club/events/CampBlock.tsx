@@ -28,6 +28,7 @@ import { formatEventDateRange, formatShortWeekdayDate, isCalendarDate, tournamen
 import { ratePct } from '@/lib/club-event-price';
 import { campShutReason, campTaxRate } from '@/lib/club-camp-money';
 import { provinceName } from '@/lib/canadian-provinces';
+import { ownSalesTaxOf } from '@/lib/gst-hst-rates';
 import {
   SESSION_NAME_MAX, campIsPriced, campSpan, campTaxWarnings, checkSessionDraft, newSessionDraft, sessionPriceAdmin, sessionWhenLine,
   sortSessions, type CampSession, type SessionDraft, type SessionField, type SessionFieldErrors,
@@ -450,7 +451,11 @@ export function CampTaxField({ kind, draft, setup, venue, locked, change, errLin
   const first = campSpan(sessions)?.first;
   const year = Number((first ?? tournamentToday()).slice(0, 4));
   const years = (v: string | undefined) => (/^\d{4}$/.test((v ?? '').trim()) ? Number(v) : null);
-  const warnings = draft.taxClass === 'taxable' ? []
+  // The province the camp is held in: the venue's, or the club's own where the venue names none (the rate's own rule).
+  const heldIn = venue?.province || setup.tax.province;
+  const own = ownSalesTaxOf(heldIn);
+  const warnings = draft.taxClass === 'taxable'
+    ? (rate && heldIn && own ? [CW.tax.ownSalesTax(provinceName(heldIn) ?? heldIn, own, ratePct(rate.bp))] : [])
     : campTaxWarnings(kind, { bornFrom: years(draft.bornFrom), bornTo: years(draft.bornTo), overnight: draft.overnight === true }, sessions, year);
   return (
     <fieldset className={`${evCss.choices} ${evCss.signupBlock}`}>

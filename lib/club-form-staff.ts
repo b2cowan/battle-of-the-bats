@@ -195,15 +195,12 @@ export async function readRegistrationForm(input: { seasonId: string; reg: Staff
     ? (input.reg.guardian_email ? sibs.eq('signup_ref', input.reg.signup_ref).eq('guardian_email', input.reg.guardian_email)
       : sibs.eq('signup_ref', input.reg.signup_ref).is('guardian_email', null))
     : sibs.eq('id', input.reg.id);
-  const [qs, docs, siblings, ticks] = await Promise.all([
+  const [qs, docsOf, siblings] = await Promise.all([
     formQuestions(formId),
-    documentSteps(formId),
+    readSubjectDocuments(formId, 'league_registrations', [input.reg.id]),
     siblingsRead.order('registered_at'),
-    supabaseAdmin.from('club_form_ticks').select('document_id, version_id, moved, sentence, ticked_at, handed_over_at')
-      .eq('form_id', formId).eq('subject_table', 'league_registrations').eq('subject_id', input.reg.id).order('ticked_at', { ascending: false }),
   ]);
   if (siblings.error) throw siblings.error;
-  if (ticks.error) throw ticks.error;
   const read = await answersFor(formId, [input.reg], qs.map(q => q.id));
   const answers = read.answers.get(input.reg.id)!;
   const cleared = read.clears.get(input.reg.id)!;
@@ -230,8 +227,31 @@ export async function readRegistrationForm(input: { seasonId: string; reg: Staff
   const live = qs.filter(q => !q.archived_at).map(toAnswer);
   const archived = qs.filter(q => q.archived_at && answers.has(q.id)).map(toAnswer);
 
-  const trows = (ticks.data ?? []) as { document_id: string; version_id: string | null; moved: boolean; sentence: string; ticked_at: string; handed_over_at: string | null }[];
-  const documents: RecordDocument[] = docs.map(d => {
+  return { answers: live, archived, documents: docsOf.get(input.reg.id) ?? [] };
+}
+
+/**
+ * Each subject's "Documents": every live document of the form with the subject's newest tick and what it stands for (a tick is never
+ * editable; a version is named only when the tick names one). House league's record and a camp child's sign-up window (Camps
+ * Session 5 second half, /legal S3 A3) read the same lines.
+ */
+export async function readSubjectDocuments(formId: string, subjectTable: 'league_registrations' | 'club_camp_children', subjectIds: readonly string[]):
+  Promise<Map<string, RecordDocument[]>> {
+  const out = new Map<string, RecordDocument[]>();
+  if (!subjectIds.length) return out;
+  const [docs, trows] = await Promise.all([
+    documentSteps(formId),
+    fetchAll<{ subject_id: string; document_id: string; version_id: string | null; moved: boolean; sentence: string; ticked_at: string; handed_over_at: string | null }>((a, b) =>
+      supabaseAdmin.from('club_form_ticks').select('subject_id, document_id, version_id, moved, sentence, ticked_at, handed_over_at')
+        .eq('form_id', formId).eq('subject_table', subjectTable).in('subject_id', [...subjectIds]).order('ticked_at', { ascending: false }).order('id').range(a, b)),
+  ]);
+  if (!docs.length) return out;
+  for (const subject of subjectIds) out.set(subject, docLines(docs, trows.filter(t => t.subject_id === subject)));
+  return out;
+}
+
+function docLines(docs: Awaited<ReturnType<typeof documentSteps>>, trows: readonly { document_id: string; version_id: string | null; moved: boolean; sentence: string; ticked_at: string; handed_over_at: string | null }[]): RecordDocument[] {
+  return docs.map(d => {
     const mine = trows.filter(t => t.document_id === d.id);
     const last = mine[0];
     const noOf = new Map(d.steps.map(s => [s.id, s.versionNo]));
@@ -247,7 +267,6 @@ export async function readRegistrationForm(input: { seasonId: string; reg: Staff
       } : null,
     };
   });
-  return { answers: live, archived, documents };
 }
 
 /**

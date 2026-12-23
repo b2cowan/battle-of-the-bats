@@ -15,6 +15,7 @@ import { campNoteOf } from './club-camp-refund-server';
 import { CAMP_RECORD_COLUMNS, type CampRecord } from './club-camp-money-server';
 import { sendCampRecordMail } from './club-camp-mail';
 import { readCampReceiptsToken } from './club-camp-link';
+import { idOfSignupToken } from './club-event-signup-link';
 import { signupLinkWorks } from './club-event-signup';
 import { sendCampLinkAgain } from './club-camp-signup-server';
 import type { ClubEvent } from './club-events';
@@ -76,12 +77,15 @@ export type CampReceiptsPage = {
 /** What a receipts link opens, for this club's this camp. Null: forged, run out, another camp's, or nothing to show. */
 export async function readCampReceiptsPage(orgId: string, eventId: string, token: string): Promise<CampReceiptsPage | null> {
   if (!campsOpen()) return null;
-  const link = readCampReceiptsToken(token);
-  if (!link) return null;
-  const { data, error } = await supabaseAdmin.from('club_camp_records').select('id, camp_name, ref, camp_starts_on, camp_ends_on, signup_gone_on')
-    .eq('id', link.recordId).eq('org_id', orgId).eq('event_id', eventId).maybeSingle();
+  // The record first: its link_version says whether this link is still the newest (a cancelled one is any other's).
+  const recordId = idOfSignupToken(token);
+  if (!recordId) return null;
+  const { data, error } = await supabaseAdmin.from('club_camp_records').select('id, camp_name, ref, camp_starts_on, camp_ends_on, signup_gone_on, link_version')
+    .eq('id', recordId).eq('org_id', orgId).eq('event_id', eventId).maybeSingle();
   if (error) throw error;
   if (!data) return null;
+  const link = readCampReceiptsToken(token, Number(data.link_version) || 0);
+  if (!link) return null;
   const receipts = await readCampReceiptRows(data.id as string);
   return receipts.length ? {
     recordId: data.id as string, camp: data.camp_name as string, ref: data.ref as string, firstDay: data.camp_starts_on as string, lastDay: data.camp_ends_on as string,
@@ -114,7 +118,30 @@ export async function sendCampLinks(org: Org, event: ClubEvent, email: string, t
     .ilike('contact_email', pattern).order('created_at');
   if (error) throw error;
   for (const r of ((data ?? []) as unknown as CampRecord[]).filter(x => same(x.contact_email))) {
+    // A new link, and the one sent before stops working (owner ruling 2026-12-21, call 3). Moved on only if nobody moved it first.
+    const current = Number(r.link_version) || 0;
+    const linkVersion = await nextReceiptsLink(r.id, current);
+    if (linkVersion == null) continue;
     const E = MW.email.receiptsLink;
-    await sendCampRecordMail(org, r, 'club_camp_receipts_link', { subject: E.subject(r.camp_name), heading: E.heading, body: E.body(r.camp_name) });
+    const went = await sendCampRecordMail(org, { ...r, link_version: linkVersion }, 'club_camp_receipts_link', { subject: E.subject(r.camp_name), heading: E.heading, body: E.body(r.camp_name) });
+    // Nothing went: the link the family already has works again, rather than leaving them none (/review 2026-12-23). Only if no
+    // later press moved it on.
+    if (!went) await backReceiptsLink(r.id, linkVersion, current);
   }
+}
+
+/** Undoes `nextReceiptsLink` when its email didn't go, unless another press moved the number on since. */
+async function backReceiptsLink(recordId: string, from: number, to: number): Promise<void> {
+  const { error } = await supabaseAdmin.from('club_camp_records').update({ link_version: to, updated_at: new Date().toISOString() })
+    .eq('id', recordId).eq('link_version', from);
+  if (error) console.error('[camp-receipts] the receipts link was not put back after its email failed:', error.message);
+}
+
+/** Moves a paid record's receipts link on by one from the number just read (the old link stops working); the new number, or null
+ *  when another send moved it first. */
+async function nextReceiptsLink(recordId: string, current: number): Promise<number | null> {
+  const { data: moved, error: mErr } = await supabaseAdmin.from('club_camp_records').update({ link_version: current + 1, updated_at: new Date().toISOString() })
+    .eq('id', recordId).eq('link_version', current).select('link_version');
+  if (mErr) throw mErr;
+  return moved && moved.length ? current + 1 : null;
 }

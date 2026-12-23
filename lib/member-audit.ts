@@ -5,6 +5,7 @@ import { HELPING_WITH } from './volunteer-words';
 import { joinWithAnd } from './utils';
 import { CLEAR_DETAILS_WORDS } from './registration-words';
 import { STAFF_WORDS } from './club-camp-staff-words';
+import { money } from './club-event-price';
 import { inviteChoice } from './invite-choices';
 
 /**
@@ -94,9 +95,23 @@ export const isPeopleAuditAction = (action: string): boolean =>
  *  question, on, answers }`, the question's label as it was and how many answers it held then. Written by
  *  lib/club-form-editor.ts `patchQuestion`, only for a camp's form, only when the switch changes. */
 export const CAMP_QUESTION_INSTRUCTOR_ACTION = 'camp_question_instructor_set';
-export const CAMP_STAFF_AUDIT_ACTIONS = ['camp_health_opened', 'camp_guardian_phone_opened', 'camp_staff_added', 'camp_staff_removed', CAMP_QUESTION_INSTRUCTOR_ACTION] as const;
-export const isCampStaffAuditAction = (action: string): boolean =>
-  (CAMP_STAFF_AUDIT_ACTIONS as readonly string[]).includes(action);
+export const CAMP_STAFF_AUDIT_ACTIONS = ['camp_health_opened', 'camp_guardian_phone_opened', 'camp_staff_added', 'camp_staff_removed', CAMP_QUESTION_INSTRUCTOR_ACTION, 'camp_staff_sessions_changed'] as const;
+/**
+ * Sessions 3 and 4's camp lines (second half, 2026-12-23: written since 2026-12-19 and never listed). The writers'
+ * payloads hold ids only (`{ eventId, row | signup, session?, cents?, method?, ... }`): the "To" is the camp, and no sentence
+ * names a child or a family. Written in lib/club-camp-admin-server.ts, -money-server.ts and -refund-server.ts.
+ */
+export const CAMP_SIGNUP_AUDIT_ACTIONS = [
+  'camp_signup_approve', 'camp_signup_decline', 'camp_signup_waitlist', 'camp_signup_offer', 'camp_signup_more_time', 'camp_signup_take_back',
+  'camp_signup_move', 'camp_signup_add', 'camp_signup_send_link', 'camp_session_cancel', 'camp_session_put_back',
+  'camp_payment_received', 'camp_payment_undone', 'camp_withdraw_yes', 'camp_refund', 'camp_withdraw_no', 'camp_refund_marked',
+  // C21 (lib/club-camp-reminder-server.ts): `{ eventId, families, failed }`.
+  'camp_rest_reminder_sent',
+] as const;
+export const CAMP_AUDIT_ACTIONS = [...CAMP_STAFF_AUDIT_ACTIONS, ...CAMP_SIGNUP_AUDIT_ACTIONS] as const;
+/** Any camp line (staff, sign-ups, money): the target is the camp, never a person. */
+export const isCampAuditAction = (action: string): boolean =>
+  (CAMP_AUDIT_ACTIONS as readonly string[]).includes(action);
 /** The "To" of a camp line: the camp, and for a health opening its session and the sign-up's reference (no child). */
 export function campStaffAuditTarget(action: string, payload: Record<string, unknown> | null, campName: string | null): string {
   const camp = campName ?? 'Deleted event';
@@ -174,9 +189,12 @@ export function clubTeamAuditTarget(payload: Record<string, unknown> | null): st
 
 /** Everything the owner's log lists (the route's `?scope=members`): the member changes, the pay-link and the form actions,
  *  the club's privacy link, its GST/HST registration, its levels, age groups and labels, and every club-side team change. */
-export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...CLUB_TIME_AUDIT_ACTIONS, ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS, ...PEOPLE_AUDIT_ACTIONS, TEAM_DETAILS_CLEARED_ACTION, ...CAMP_STAFF_AUDIT_ACTIONS] as const;
+export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...CLUB_TIME_AUDIT_ACTIONS, ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS, ...PEOPLE_AUDIT_ACTIONS, TEAM_DETAILS_CLEARED_ACTION, ...CAMP_AUDIT_ACTIONS] as const;
 
 const asText = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
+const CS = STAFF_WORDS.audit.signup;
+/** A camp line's amount, "$40.00"; null when the payload has none (or nothing back). */
+const centsOf = (v: unknown): string | null => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? money(v) : null);
 const asAge = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const agesText = (young: number | null, old: number | null): string | null =>
   young === null || old === null ? null : young === old ? `age ${young}` : `ages ${young}–${old}`;
@@ -454,6 +472,26 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
       return STAFF_WORDS.audit.staffRemoved(p.kind === 'helper' ? 'helper' : 'instructor');
     case CAMP_QUESTION_INSTRUCTOR_ACTION:
       return p.on === false ? STAFF_WORDS.audit.instructorOff : STAFF_WORDS.audit.instructorOn;
+    case 'camp_staff_sessions_changed':
+      return STAFF_WORDS.audit.staffSessions(p.kind === 'helper' ? 'helper' : 'instructor');
+    case 'camp_signup_approve': return CS.approve;
+    case 'camp_signup_decline': return CS.decline;
+    case 'camp_signup_waitlist': return CS.waitlist;
+    case 'camp_signup_offer': return CS.offer;
+    case 'camp_signup_more_time': return CS.more_time;
+    case 'camp_signup_take_back': return CS.take_back;
+    case 'camp_signup_move': return CS.move;
+    case 'camp_signup_add': return CS.add;
+    case 'camp_signup_send_link': return CS.sendLink;
+    case 'camp_session_cancel': return CS.sessionCancel;
+    case 'camp_session_put_back': return CS.sessionPutBack;
+    case 'camp_payment_received': return CS.received(centsOf(p.cents));
+    case 'camp_payment_undone': return CS.undone;
+    case 'camp_withdraw_yes': return CS.withdrawYes(centsOf(p.cents));
+    case 'camp_refund': return CS.refund(centsOf(p.cents));
+    case 'camp_withdraw_no': return CS.withdrawNo;
+    case 'camp_refund_marked': return CS.refundMarked;
+    case 'camp_rest_reminder_sent': return CS.restReminder(Number(p.families) || 0);
     case HEALTH_EXPORT_ACTION:
       // Board Ready Stage 5 Part 3 Session 3B: the same log line for an event's sign-ups (`{ eventId }`).
       return p.eventId ? 'Exported an event’s sign-ups with health answers' : 'Exported registrations with health answers';

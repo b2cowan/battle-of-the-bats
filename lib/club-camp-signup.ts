@@ -16,6 +16,7 @@ import { bornMeta, JAN_1 } from './born-years';
 import { money } from './club-event-price';
 import type { CampSettings } from './club-event-camp';
 import type { CampAdminMoney } from './club-camp-money';
+import type { RecordDocument } from './club-form-staff-words';
 
 /** One child's state in one session (mig 666 `club_camp_child_sessions.state`). */
 export type CampChildState = 'review' | 'accepted' | 'waitlist' | 'offered' | 'declined' | 'withdrawn' | 'lapsed';
@@ -76,7 +77,10 @@ export type CampBox =
   | { kind: 'none' }
   | { kind: 'open' | 'closed'; byDay: string | null; auto: boolean; sessions: Record<string, CampSessionBox>; allFull: boolean;
       /** Session 4: its prices hold tax ("Tax included."). */
-      taxed: boolean };
+      taxed: boolean;
+      /** Session 5 second half (owner ruling 2026-12-21, item 8): a priced camp's seller line (the club's mailing address) and whether
+       *  paying online adds a fee the family pays, as Your sign-up's pay box says them. Null for a free camp. */
+      money: { address: string | null; feeOnline: boolean } | null };
 
 /** Does a new child in this session join its waitlist? */
 export const joinsWaitlist = (b: CampSessionBox): boolean => b.waiting || b.left <= 0;
@@ -207,10 +211,10 @@ export type CampSignupsRead = { camps: CampAdminCamp[]; rows: CampAdminRow[]; to
 export type CampRecordAnswer = { label: string; text: string; health: boolean; file?: { id: string; name: string; size: number } };
 export type CampRecord = {
   id: string; ref: string; name: string; email: string; phone: string | null; byHand: boolean; guardianAt: string | null;
-  children: { id: string; position: number; firstName: string; lastName: string; age: string; byHand: boolean; withdrawn: boolean; answers: CampRecordAnswer[] }[];
+  children: { id: string; position: number; firstName: string; lastName: string; age: string; byHand: boolean; withdrawn: boolean; answers: CampRecordAnswer[];
+    /** /legal S3 A3 (Session 5 second half): each document of the camp form, with this child's newest tick (house league's lines). */
+    documents: RecordDocument[] }[];
   once: CampRecordAnswer[];
-  /** Health answers opened (C12c, mig 671): who and when, newest first. Only for a reader who may read health answers. */
-  openings?: { who: string; as: 'instructor' | 'club'; at: string }[];
   /** This reader may read health answers, but the opening couldn't be recorded, so none are shown (C12c fail-closed). */
   healthUnrecorded?: boolean;
 };
@@ -620,7 +624,6 @@ export const CAMP_SIGNUP_WORDS = {
     guardianTicked: (d: string) => `Ticked ${d}`, // (not drawn)
     byHand: 'Added by hand: not ticked by the family', // (not drawn) /legal S3 (2) SHOULD
     once: 'For the whole sign-up', // (not drawn)
-    health: 'Health', // (not drawn) the answer's chip
     noAnswers: 'No answers.', // (not drawn)
     withdrawn: 'Withdrawn from the camp. Their answers are removed.', // (not drawn)
     healthHidden: 'Health answers aren’t shown: only staff who run sign-ups can read them.', // (not drawn)

@@ -74,4 +74,11 @@ export const MORNING_REGISTRATION_DOORS = {
     sub: 'to review',
     href: (base: string) => `${base}/events/sign-ups?view=review`,
   },
+  // Session 5 second half (C21): families still owing the rest of a camp fee, from 7 days before its rest-due day; the camp's
+  // page holds Send a reminder.
+  campRest: {
+    label: 'Camp fees',
+    sub: (n: number) => (n === 1 ? 'family still owes the rest' : 'families still owe the rest'),
+    href: (base: string, eventId: string | null) => (eventId ? `${base}/events/${eventId}` : `${base}/events`),
+  },
 } as const;

@@ -26,10 +26,12 @@ export interface InstructorPlace { orgName: string; orgSlug: string; camps: stri
 
 export async function readInstructorPlaces(userId: string, now = new Date()): Promise<InstructorPlace[]> {
   if (!campsOpen()) return [];
-  const lines = await fetchAll<PlaceLine>((a, b) => supabaseAdmin.from('club_camp_staff')
-    .select('id, org_id, club_events(name, cancelled_at)')
+  // A person the club ticked Under 18 is no instructor (the instructor page refuses them, `linesOf`), so their card goes too
+  // (/review 2026-12-23).
+  const lines = (await fetchAll<PlaceLine & { club_helpers: { under_18: boolean } | null }>((a, b) => supabaseAdmin.from('club_camp_staff')
+    .select('id, org_id, club_events(name, cancelled_at), club_helpers(under_18)')
     .eq('user_id', userId).eq('kind', 'instructor').not('accepted_at', 'is', null).is('removed_at', null)
-    .order('id').range(a, b));
+    .order('id').range(a, b))).filter(l => !l.club_helpers?.under_18);
   if (lines.length === 0) return [];
   const sessions = await fetchAllIn<PlaceSession>(lines.map(l => l.id), (ids, a, b) => supabaseAdmin.from('club_camp_staff_sessions')
     .select('staff_id, club_event_sessions(days, cancelled_at)').in('staff_id', ids).order('staff_id').order('session_id').range(a, b));

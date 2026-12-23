@@ -29,6 +29,7 @@ import { notify } from './notify';
 import { writeOrgAudit } from './org-audit';
 import { isCalendarDate, tournamentToday } from './timezone';
 import { PAY_METHODS } from './club-event-paid-words';
+import type { CampChildState } from './club-camp-signup';
 
 type Org = { id: string; name: string; slug: string };
 export type CampActor = { id: string; name: string };
@@ -38,14 +39,14 @@ const cents = (n: unknown): number => Number(n) || 0;
 
 // ─── What is owed and paid ──────────────────────────────────────────────────────────────────────────────────────────
 
-export type CampMoneyRow = CampRowMoney & { signupId: string };
+export type CampMoneyRow = CampRowMoney & { signupId: string; state: CampChildState };
 
 /** Every child-and-session's money, for one sign-up or the whole camp, by its row. */
 export async function readCampMoney(eventId: string, signupId: string | null): Promise<Map<string, CampMoneyRow>> {
   const { data, error } = await supabaseAdmin.rpc('club_camp_money', { p_event: eventId, p_signup: signupId });
   if (error) throw error;
   return new Map(((data ?? []) as Record<string, string | number | null>[]).map(r => [r.row_id as string, {
-    row: r.row_id as string, line: (r.line_id as string | null) ?? null, signupId: r.signup_id as string,
+    row: r.row_id as string, line: (r.line_id as string | null) ?? null, signupId: r.signup_id as string, state: r.state as CampChildState,
     priceCents: cents(r.price_cents), depositCents: r.deposit_cents == null ? null : Number(r.deposit_cents),
     paidCents: cents(r.paid_cents), clearingCents: cents(r.clearing_cents), openingCents: cents(r.opening_cents),
     backCents: cents(r.back_cents), goingCents: cents(r.going_cents), heldCents: cents(r.held_cents), owedCents: cents(r.owed_cents),
@@ -65,7 +66,7 @@ export type CampRecord = CampMailRecord & {
   camp_kind: 'camp' | 'clinic'; contact_name: string | null; seller_name: string; seller_address: string | null; tax_class: 'taxable' | 'exempt' | 'none';
   tax_name: 'GST' | 'HST' | null; tax_rate_bp: number | null; refund_policy: string; refund_fixed_line: string | null;
 };
-export const CAMP_RECORD_COLUMNS = 'id, org_id, event_id, signup_id, ref, camp_name, camp_kind, contact_name, contact_email, seller_name, seller_address, tax_class, tax_name, tax_rate_bp, refund_policy, refund_fixed_line';
+export const CAMP_RECORD_COLUMNS = 'id, org_id, event_id, signup_id, ref, camp_name, camp_kind, contact_name, contact_email, seller_name, seller_address, tax_class, tax_name, tax_rate_bp, refund_policy, refund_fixed_line, link_version';
 
 /** Null: a camp that was free when this sign-up was made, or another club's. */
 export async function campRecordOfSignup(orgId: string, signupId: string): Promise<CampRecord | null> {

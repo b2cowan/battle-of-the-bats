@@ -7,6 +7,7 @@ import { authAccountExistsForEmail } from '@/lib/auth-account-lookup';
 import { getAssistantInviteByToken } from '@/lib/assistant-invites';
 import { leagueCoachInviteProvesEmail } from '@/lib/house-league-coach-invites';
 import { campInviteProvesEmail } from '@/lib/club-camp-instructor-server';
+import { campsOpen } from '@/lib/camps-open';
 import { resolveTrustedAppOrigin } from '@/lib/app-origin';
 import {
   sendSignupVerificationEmail, shouldRequireEmailVerification, takeCoachSignupBudget, verificationRedirect, verificationReturnPath,
@@ -92,7 +93,9 @@ export const POST = withObservability(async (req: NextRequest) => {
   // The Terms box (GST/HST Stage 6 step 6.3, §20 (1)): refused BEFORE anything is created. Null while the legal pages are off.
   const termsRefusal = accountDoorRefusal(body);
   if (termsRefusal) return termsRefusal;
-  const termsDoor = termsDoorFrom(body.termsDoor, COACH_SIGNUP_DOORS, 'coach_signup');
+  // The camp instructor's door only while camps are switched on (Camps Session 5 second half, from the first half's /review):
+  // with the hold shut no invite page exists, so the tick is kept under the ordinary door.
+  const termsDoor = termsDoorFrom(body.termsDoor, campsOpen() ? COACH_SIGNUP_DOORS : COACH_SIGNUP_DOORS.filter(d => d !== 'camp_instructor_invite'), 'coach_signup');
   // Only a well-formed request spends budget.
   const ip = clientIpFrom(req);
   if (!takeCoachSignupBudget(ip, email)) {

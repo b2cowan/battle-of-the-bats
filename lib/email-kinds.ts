@@ -227,6 +227,8 @@ export const EMAIL_KINDS = {
   club_camp_refund_recorded:            { klass: 'family', label: 'Camp refund sent by the club' },
   club_camp_withdraw_answer:            { klass: 'family', label: 'Answer to a camp withdrawal request' },
   club_camp_receipts_link:              { klass: 'family', label: 'Camp receipts link' },
+  // Session 5 second half (C21): Send a reminder, to each family still owing the rest; the Your sign-up link only.
+  club_camp_rest_reminder:              { klass: 'family', label: 'Camp fee reminder' },
   // Board Ready Stage 5 Part 4 Session 2 (rulings 7 and 27): a paid sign-up's spots held (the family's copy, standing alone), and
   // the one email when unpaid spots are released.
   club_event_spots_held:                { klass: 'family', label: 'Club event spots held' },

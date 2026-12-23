@@ -41,6 +41,7 @@ export const campInviteUrl = (rawToken: string) => `${SITE_URL}/auth/accept-camp
 
 export const CAMP_STAFF_ADDED_ACTION = 'camp_staff_added';
 export const CAMP_STAFF_REMOVED_ACTION = 'camp_staff_removed';
+export const CAMP_STAFF_SESSIONS_ACTION = 'camp_staff_sessions_changed';
 
 export interface CampStaffLine {
   id: string;
@@ -62,7 +63,13 @@ export interface CampStaffRead {
   people: CampStaffPerson[];
   /** C19: children holding a spot with a health answer no instructor may see, until the camp starts; null after. */
   hiddenHealth: number | null;
+  /** This reader may add an instructor, give one more sessions or send their invite again (owner ruling 2026-12-23: only staff
+   *  who may read event health answers, `readsEventHealth`, because an instructor may see them). Helpers and Remove: anyone. */
+  instructors: boolean;
 }
+
+/** Who is putting a person on a camp: the actor, and whether they may read event health answers (the route asks it). */
+export type StaffActor = Actor & { readsHealth: boolean };
 
 export type StaffOutcome<T> = { ok: true; value: T } | { ok: false; status: number; error: string };
 const refuse = (status: number, error: string): StaffOutcome<never> => ({ ok: false, status, error });
@@ -95,7 +102,7 @@ async function readLines(orgId: string, eventId: string): Promise<{ rows: StaffR
 }
 
 /** The camp page's part: its lines, the People the window picks from, and C19's count. Null while camps are held. */
-export async function readCampStaff(orgId: string, event: ClubEvent, now = new Date()): Promise<CampStaffRead | null> {
+export async function readCampStaff(orgId: string, event: ClubEvent, readsHealth: boolean, now = new Date()): Promise<CampStaffRead | null> {
   if (!campsOpen()) return null;
   const [{ rows, sessionsOf }, helpers, hiddenHealth] = await Promise.all([
     readLines(orgId, event.id), readHelpers(orgId), countHiddenHealth(orgId, event, tournamentToday(now)),
@@ -119,7 +126,7 @@ export async function readCampStaff(orgId: string, event: ClubEvent, now = new D
     .map(h => ({ id: h.id, name: nameOf(h), first: firstOf(h), under18: h.under_18, hasEmail: !h.under_18 && !!h.email?.trim(),
       email: !h.under_18 && (nameCount.get(nameOf(h).toLowerCase()) ?? 0) > 1 ? h.email : null }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  return { lines, people, hiddenHealth };
+  return { lines, people, hiddenHealth, instructors: readsHealth };
 }
 
 /**
@@ -264,10 +271,11 @@ const sessionsValid = (event: ClubEvent, ids: readonly string[]) => {
 };
 
 /** Put a person on the camp (the window's Add). An instructor is invited by one email; a helper gets nothing. */
-export async function addCampStaff(actor: Actor, org: { id: string; name: string }, event: ClubEvent, input: AddStaffInput):
+export async function addCampStaff(actor: StaffActor, org: { id: string; name: string }, event: ClubEvent, input: AddStaffInput):
   Promise<StaffOutcome<{ line: CampStaffLine; mailed: boolean | null }>> {
   if (!campsOpen()) return refuse(404, S.say.gone);
   if (input.kind !== 'instructor' && input.kind !== 'helper') return refuse(400, S.say.failed);
+  if (input.kind === 'instructor' && !actor.readsHealth) return refuse(403, S.say.instructorHealthOnly);
   const sessionIds = sessionsValid(event, input.sessionIds ?? []);
   if (!sessionIds) return refuse(400, S.say.noSessions);
 
@@ -331,7 +339,7 @@ async function liveLine(orgId: string, eventId: string, staffId: string): Promis
 }
 
 /** Change a line's sessions (the window opened from the row). The People role's words follow. */
-export async function changeCampStaffSessions(actor: Actor, event: ClubEvent, staffId: string, ids: string[]): Promise<StaffOutcome<{ sessionIds: string[] }>> {
+export async function changeCampStaffSessions(actor: StaffActor, event: ClubEvent, staffId: string, ids: string[]): Promise<StaffOutcome<{ sessionIds: string[] }>> {
   if (!campsOpen()) return refuse(404, S.say.gone);
   const row = await liveLine(actor.orgId, event.id, staffId);
   if (!row) return refuse(404, S.say.gone);
@@ -342,6 +350,9 @@ export async function changeCampStaffSessions(actor: Actor, event: ClubEvent, st
   const had = new Set((have ?? []).map(r => String(r.session_id)));
   const add = sessionIds.filter(id => !had.has(id));
   const drop = [...had].filter(id => !sessionIds.includes(id));
+  // A session added to an instructor opens more children to them: only a health reader (owner ruling 2026-12-23). Taking
+  // sessions away, and any change to a helper, stays open to anyone who opens Events.
+  if (add.length && row.kind === 'instructor' && !actor.readsHealth) return refuse(403, S.say.instructorHealthOnly);
   if (add.length) {
     const { error: aErr } = await supabaseAdmin.from('club_camp_staff_sessions').upsert(
       add.map(session_id => ({ staff_id: row.id, session_id, org_id: actor.orgId })), { onConflict: 'staff_id,session_id', ignoreDuplicates: true });
@@ -352,12 +363,14 @@ export async function changeCampStaffSessions(actor: Actor, event: ClubEvent, st
     if (dErr) throw dErr;
   }
   await writeRole(actor.orgId, actor, row, event, sessionIds);
+  if (add.length || drop.length) await writeOrgAudit(actor.orgId, actor.userId, event.id, CAMP_STAFF_SESSIONS_ACTION, { eventId: event.id, staffId: row.id, kind: row.kind, sessions: sessionIds.length });
   return { ok: true, value: { sessionIds } };
 }
 
 /** Send an instructor who hasn't signed in yet a fresh 7-day invite. */
-export async function resendCampInvite(actor: Actor, org: { id: string; name: string }, event: ClubEvent, staffId: string): Promise<StaffOutcome<{ mailed: boolean }>> {
+export async function resendCampInvite(actor: StaffActor, org: { id: string; name: string }, event: ClubEvent, staffId: string): Promise<StaffOutcome<{ mailed: boolean }>> {
   if (!campsOpen()) return refuse(404, S.say.gone);
+  if (!actor.readsHealth) return refuse(403, S.say.instructorHealthOnly);
   const row = await liveLine(org.id, event.id, staffId);
   if (!row) return refuse(404, S.say.gone);
   if (row.kind !== 'instructor' || row.accepted_at) return refuse(409, S.say.notAccepted);

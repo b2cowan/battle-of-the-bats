@@ -213,12 +213,19 @@ export type InstructorHome =
   | { kind: 'removed'; campName: string }
   | { kind: 'none' };
 
-type LineRow = { id: string; event_id: string; helper_id: string; removed_at: string | null; club_events: { name: string; cancelled_at: string | null } | null };
+type LineRow = { id: string; event_id: string; helper_id: string; removed_at: string | null; club_events: { name: string; cancelled_at: string | null } | null;
+  club_helpers: { under_18: boolean } | null };
 
+/**
+ * The person's accepted instructor lines. A line whose People person has since been ticked Under 18 reads as removed (Session 5
+ * second half, from the first half's /review): an instructor is 18 or older (C12a), so the club's tick in People ends access at
+ * once, as Remove does.
+ */
 async function linesOf(userId: string, orgId: string): Promise<LineRow[]> {
-  return fetchAll<LineRow>((a, b) => supabaseAdmin.from('club_camp_staff')
-    .select('id, event_id, helper_id, removed_at, club_events(name, cancelled_at)')
+  const rows = await fetchAll<LineRow>((a, b) => supabaseAdmin.from('club_camp_staff')
+    .select('id, event_id, helper_id, removed_at, club_events(name, cancelled_at), club_helpers(under_18)')
     .eq('org_id', orgId).eq('user_id', userId).eq('kind', 'instructor').not('accepted_at', 'is', null).order('id').range(a, b));
+  return rows.map(l => (l.club_helpers?.under_18 && !l.removed_at ? { ...l, removed_at: 'under_18' } : l));
 }
 
 type SessionRow = { staff_id: string; club_event_sessions: { id: string; name: string; days: string[]; cancelled_at: string | null } | null };
@@ -419,5 +426,9 @@ export async function logGuardianPhone(user: { id: string }, orgId: string, sess
   if (!campsOpen()) return;
   const at = await openSession(user.id, orgId, sessionId, tournamentToday(now)).catch(() => null);
   if (!at || !isUuid(childId)) return;
+  // Only a child accepted in this session (the first half's /review: the tap is the phone's word, so the line is checked here).
+  const { data: row } = await supabaseAdmin.from('club_camp_child_sessions').select('id')
+    .eq('org_id', orgId).eq('session_id', sessionId).eq('child_id', childId).eq('state', 'accepted').maybeSingle();
+  if (!row) return;
   await writeOrgAudit(orgId, user.id, at.line.event_id, CAMP_GUARDIAN_PHONE_ACTION, { eventId: at.line.event_id, sessionId, staffId: at.line.id });
 }

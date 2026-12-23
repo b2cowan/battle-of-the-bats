@@ -16,7 +16,7 @@ import type { ClubEvent } from '@/lib/club-events';
  * ONE CAMP SIGN-UP, OPENED (Board Ready Stage 7 Session 3, second half). Anyone who opens Events.
  * GET — the guardian (name, email, phone, the guardian line's tick), each child ("10 this year") and the answers to the club's
  *   questions. A health answer only for staff who may read an event's (`readsEventHealth`); `health` says whether it was read.
- *   Their opening is recorded first (C12c, Session 5) and the openings are listed; unrecorded, `record.healthUnrecorded`.
+ *   Their opening is recorded first (C12c, Session 5; the list of openings left the window 2026-12-22); unrecorded, `record.healthUnrecorded`.
  * POST { act: 'send_link' } — Send the link again. At most three an hour for one sign-up (the event's rule).
  */
 export const dynamic = 'force-dynamic';

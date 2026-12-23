@@ -18,7 +18,7 @@ import { Mail } from 'lucide-react';
 import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
 import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
-import { LoadFailed, PageLoading, RecordAction, RepChip, repKit } from '../RepKit';
+import { LoadFailed, PageLoading, RecordAction, repKit } from '../RepKit';
 import { formatStoredDate } from '@/lib/timezone';
 import { CAMP_SIGNUP_WORDS as W, type CampAdminRow, type CampRecord, type CampRecordAnswer, type CampRowAct } from '@/lib/club-camp-signup';
 import { openCampAnswerFile, readCampRecordOnce, useCampMoney } from './campApi';
@@ -29,7 +29,6 @@ import { STAFF_FORM_WORDS as FW } from '@/lib/club-form-staff-words';
 import { sizeLine } from '@/lib/club-form-signup';
 import css from './CampSignups.module.css';
 import { displayPhone } from '@/lib/phone-format';
-import { dayAndClockWords } from '@/lib/calendar-recipe';
 import { STAFF_WORDS as SW } from '@/lib/club-camp-staff-words';
 
 /** The presses shown as buttons at the foot's right, in this order, ahead of the row's own next step. */
@@ -77,15 +76,17 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
   }, [slug, row.eventId, row.signup.id, tries]);
 
   const openFile = (fileId: string) => openCampAnswerFile(slug, row.eventId, row.signup.id, fileId);
+  // The question in the left column, the answer in the right, as the guardian's facts above (owner 2026-12-22: a chip on each
+  // health answer and the question over its answer was clutter).
   const answers = (list: readonly CampRecordAnswer[]) => list.length === 0 ? <p className={ck.hint}>{R.noAnswers}</p> : (
-    <ul className={css.answers}>
+    <dl className={`${css.facts} ${css.answerFacts}`}>
       {list.map((a, i) => (
-        <li key={i}>
-          <span className={css.answerQ}>{a.label} {a.health && <RepChip tone="info">{R.health}</RepChip>}</span>
-          <span className={css.answerA}>{a.file ? <FileAnswer file={a.file} open={openFile} /> : a.text}</span>
-        </li>
+        <div key={i} className={css.factPair}>
+          <dt>{a.label}</dt>
+          <dd className={css.answerA}>{a.file ? <FileAnswer file={a.file} open={openFile} /> : a.text}</dd>
+        </div>
       ))}
-    </ul>
+    </dl>
   );
   const r = read?.record;
   // The link's one-hour life and the audit log are said once, and only when there is a file to open.
@@ -129,6 +130,20 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
               <h3 className={`${css.formSection} ${css.childSection}`}>{`${c.firstName} ${c.lastName}`}</h3>
               <p className={ck.hint}>{c.byHand ? W.list.byHand(c.age) : c.age}</p>
               {c.withdrawn ? <p className={ck.hint}>{R.withdrawn}</p> : answers(c.answers)}
+              {/* /legal S3 A3 (Session 5 second half): each document's tick, in house league's record words; a tick is never editable. */}
+              {!c.withdrawn && c.documents.length > 0 && (
+                <>
+                  <p className={css.docsHead}>{FW.documentsHead}</p>
+                  <dl className={`${css.facts} ${css.answerFacts}`}>
+                    {c.documents.map(d => (
+                      <div key={d.documentId} className={css.factPair}>
+                        <dt>{d.name}</dt>
+                        <dd className={css.answerA}>{d.state === 'again' || d.state === 'none' ? <><b>{FW.needsNewTick}</b><br /></> : null}{FW.tickLine(d)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              )}
             </div>
           ))}
           {r.once.length > 0 && (
@@ -139,23 +154,15 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
           )}
           {r.healthUnrecorded ? <p className={repKit.formError} role="alert">{SW.record.unrecorded}</p>
             : !read!.health && <p className={ck.hint}>{R.healthHidden}</p>}
-          {/* Session 5 (C12c): every opening of this sign-up's health answers, who and when, in two columns. */}
-          {r.openings && r.openings.length > 0 && (
-            <>
-              <h3 className={css.formSection}>{SW.record.openings}</h3>
-              <p className={ck.hint}>{SW.record.openedNote}</p>
-              <dl className={css.facts}>
-                {r.openings.map((o, i) => (
-                  <div key={i} className={css.factPair}><dt>{SW.record.openingWho(o.who, o.as)}</dt><dd>{dayAndClockWords(o.at)}</dd></div>
-                ))}
-              </dl>
-            </>
-          )}
           {hasFile && <p className={ck.hint}>{FW.fileNote}</p>}
         </>
       )}
       {/* Outside the read: the press is the row's, so it stands while the sign-up loads or fails to. */}
-      {shown.length === 0 && rest.map(a => <RecordAction key={a} icon={<Mail size={13} aria-hidden />} onClick={() => onAct(a)}>{actLabel(a)}</RecordAction>)}
+      {shown.length === 0 && rest.length > 0 && (
+        <div className={css.endPresses}>
+          {rest.map(a => <RecordAction key={a} icon={<Mail size={13} aria-hidden />} onClick={() => onAct(a)}>{actLabel(a)}</RecordAction>)}
+        </div>
+      )}
     </KitDialog>
   );
 }

@@ -78,7 +78,7 @@ export default function CampStaffPart({ slug, eventId, campName, facts, cancelle
                 trail={<RepChip tone={TONE[l.state]}>{P.state[l.state]}</RepChip>}
                 actions={(
                   <>
-                    {(l.state === 'invited' || l.state === 'invite_failed' || l.state === 'expired') && (
+                    {read.instructors && (l.state === 'invited' || l.state === 'invite_failed' || l.state === 'expired') && (
                       <RowAction disabled={busy} onClick={() => void inviteAgain(l)}>{P.sendAgain}</RowAction>
                     )}
                     <RowAction quiet onClick={() => { setError(null); setRemoving(l); }}>{P.remove}</RowAction>
@@ -89,7 +89,7 @@ export default function CampStaffPart({ slug, eventId, campName, facts, cancelle
         )}
       </ClubSection>
       {opened && (
-        <CampStaffWindow slug={slug} eventId={eventId} campName={campName} facts={facts} people={read.people} line={opened.line}
+        <CampStaffWindow slug={slug} eventId={eventId} campName={campName} facts={facts} people={read.people} line={opened.line} instructors={read.instructors}
           onClose={() => setOpened(null)}
           onDone={said => { setOpened(null); onSaid(said.tone, said.text); void reload(); }} />
       )}

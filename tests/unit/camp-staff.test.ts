@@ -146,3 +146,62 @@ describe('the club’s Audit log shows Session 5’s camp lines (C12c, C24)', as
     assert.match(staff, /CAMP_STAFF_REMOVED_ACTION = 'camp_staff_removed'/);
   });
 });
+
+describe('the Add window says an adult needs an email before Add, not after', () => {
+  const win = readFileSync('components/admin/kit/club/events/CampStaffWindow.tsx', 'utf8');
+  it('labels the field required for an adult, and a parent\u2019s as optional', () => {
+    assert.match(S.window.email, /required/);
+    assert.match(S.window.parentEmail, /optional/);
+    assert.match(win, /under18 \? W\.parentEmail : W\.email/);
+    // No line under the Under 18 tick: "optional" shows only on the parent's field, once the tick is made.
+    assert.equal('under18Hint' in S.window, false);
+  });
+  it('refuses an empty adult address and a malformed one on the spot, with the server\u2019s own sentences', () => {
+    assert.match(win, /adding && !under18 && !email\.trim\(\)\) \{ setError\(S\.say\.noEmail\)/);
+    assert.match(win, /adding && email\.trim\(\) && !looksLikeEmail\(email\.trim\(\)\)\) \{ setError\(S\.say\.badEmail\)/);
+  });
+});
+
+// Second half (2026-12-23): Sessions 3 and 4's camp lines were written to the club's log since 2026-12-19 and never listed,
+// and changing an instructor's or helper's sessions wrote no line. Each is listed now, with its own sentence; the "To" is the
+// camp; no sentence names a child or a family (the payloads hold ids only).
+describe('the club’s Audit log shows Sessions 3 and 4’s camp lines and the sessions change', async () => {
+  const { AUDIT_LOG_ACTIONS, CAMP_SIGNUP_AUDIT_ACTIONS, auditChangeSentence, campStaffAuditTarget, isCampAuditAction } = await import('../../lib/member-audit.ts');
+  const { AUDIT_SCOPE_GROUPS } = await import('../../lib/audit-log-scope.ts');
+  const all = [...CAMP_SIGNUP_AUDIT_ACTIONS, 'camp_staff_sessions_changed'];
+  it('each is on the owner’s log, a camp line, with a sentence of its own and a line in What’s listed here', () => {
+    const scoped = new Set(AUDIT_SCOPE_GROUPS.flatMap(g => g.lines.flatMap(l => [...l.actions])));
+    for (const a of all) {
+      assert.ok((AUDIT_LOG_ACTIONS as readonly string[]).includes(a), `${a} is listed`);
+      assert.ok(isCampAuditAction(a), `${a} is a camp line (its target is the camp, never a person)`);
+      const s = auditChangeSentence(a, { cents: 4000, childName: 'Maya Chen' });
+      assert.ok(s && s !== a, `${a} has a sentence`);
+      assert.ok(!/Maya|Chen/.test(s ?? ''), `${a}: never a child's name`);
+      assert.ok(scoped.has(a), `${a} has a line in What's listed here`);
+    }
+  });
+  it('money lines say the amount when there is one', () => {
+    assert.equal(auditChangeSentence('camp_payment_received', { cents: 4000 }), 'Marked $40.00 received on a camp sign-up');
+    assert.equal(auditChangeSentence('camp_refund', { cents: 1250 }), 'Refunded $12.50 on a camp sign-up');
+    assert.equal(auditChangeSentence('camp_withdraw_yes', { cents: 0 }), 'Said yes to a request to withdraw from a camp');
+    assert.equal(auditChangeSentence('camp_staff_sessions_changed', { kind: 'helper' }), 'Changed a camp helper’s sessions');
+  });
+  it('the "To" is the camp', () => {
+    assert.equal(campStaffAuditTarget('camp_signup_approve', { row: 'x' }, 'Summer camp'), 'Summer camp');
+    assert.equal(campStaffAuditTarget('camp_payment_received', { cents: 4000 }, null), 'Deleted event');
+  });
+  it('the writers write exactly these codes', () => {
+    const admin = readFileSync('lib/club-camp-admin-server.ts', 'utf8');
+    assert.match(admin, /`camp_signup_\$\{act\}`/);
+    for (const a of ['camp_signup_move', 'camp_signup_add', 'camp_signup_send_link', 'camp_session_cancel', 'camp_session_put_back']) {
+      assert.ok(admin.includes(`'${a}'`), `${a} written in club-camp-admin-server.ts`);
+    }
+    const signup = readFileSync('lib/club-camp-signup.ts', 'utf8');
+    assert.match(signup, /CAMP_DECIDE_ACTS: readonly CampDecideAct\[\] = \['approve', 'decline', 'waitlist', 'offer', 'more_time', 'take_back'\]/);
+    const money = readFileSync('lib/club-camp-money-server.ts', 'utf8');
+    for (const a of ['camp_payment_received', 'camp_payment_undone']) assert.ok(money.includes(`'${a}'`), a);
+    const refund = readFileSync('lib/club-camp-refund-server.ts', 'utf8');
+    for (const a of ['camp_withdraw_yes', 'camp_refund', 'camp_withdraw_no', 'camp_refund_marked']) assert.ok(refund.includes(`'${a}'`), a);
+    assert.match(readFileSync('lib/club-camp-staff-server.ts', 'utf8'), /CAMP_STAFF_SESSIONS_ACTION = 'camp_staff_sessions_changed'/);
+  });
+});
