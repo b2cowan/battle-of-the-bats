@@ -585,7 +585,7 @@ const familiesHelp: HelpPageContent = {
             and their consent, every dues line and payment (including a payment the club sent to a coach), documents,
             waivers and consents (a house-league sign-up&rsquo;s documents read as <em>agreed to</em> or <em>ticked</em>), the dates the club messaged them, <strong>Notes about the family</strong>, and
             records joined &mdash; and what it doesn&rsquo;t, under <em>Not in this file</em>: coaching records stay
-            with each team, including a coach&rsquo;s pinned note about a player. Every export is recorded in the club&rsquo;s audit log.
+            with each team, including a coach&rsquo;s pinned note about a player. We keep a record of each export (who made it and when), but it isn&rsquo;t shown on the Audit log page.
           </p>
         </>
       ),
