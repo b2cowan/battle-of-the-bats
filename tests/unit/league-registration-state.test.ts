@@ -72,7 +72,7 @@ describe('the doors and the server', () => {
   });
   it('the sign-up route refuses through the state, not the status alone', () => {
     const route = readCode('app/api/league/[orgSlug]/[seasonSlug]/register/route.ts');
-    assert.match(route, /const closed = registrationRefusal\(season\);/);
+    assert.match(route, /const closed = registrationRefusal\(season, clubWallClock\(undefined, orgTimeZone\(org\)\)\);/);
     assert.doesNotMatch(route, /season\.status !== 'registration_open'/);
   });
   it('the season route remembers when the convenor closed it, and starts a season its date closed', () => {

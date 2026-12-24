@@ -53,7 +53,7 @@ describe('1 · one rule decides a team’s tryout state; every surface reads it'
   });
   it('the tab asks the same window as the page (four weeks)', () => {
     const avail = readCode('lib/org-section-availability.ts');
-    assert.match(avail, /anyListedTryout\(org\.id, tournamentToday\(\)\)/);
+    assert.match(avail, /anyListedTryout\(org\.id, today, orgTimeZone\(org\)\)/);
     assert.match(readCode(READS), /addCalendarDays\(today, -TRYOUT_LISTED_DAYS\)/);
     assert.match(readCode('lib/org-public-sections.ts'), /\{ key: 'teams',\s+label: 'Teams' \},\s*\{ key: 'tryouts',\s+label: 'Tryouts' \},/);
   });
@@ -164,7 +164,7 @@ describe('6 · birth years: one rule, pinned on every surface they show (Stage 4
     assert.match(readCode(VIEW), /tryoutSeasonMeta\(season, born\)/);
     assert.match(readCode('lib/tryout-season.ts'), /born \? `\$\{base\} · \$\{born\}` : base/);
     // The Tryouts row leads with the line; the house-league division card reads it under the season's sport.
-    assert.match(readCode(TRYOUTS_PAGE), /tryoutsRowSub\(t\.standing, t\.season, today, t\.born\.line\)/);
+    assert.match(readCode(TRYOUTS_PAGE), /tryoutsRowSub\(t\.standing, t\.season, today, t\.born\.line, zone\)/);
     assert.match(readCode(`${ORG}/league/[seasonSlug]/page.tsx`), /bornFactsOf\(\{ from: d\.bornFromYear, to: d\.bornToYear \}, org\.birthdayCutoffs, season\.sport\)/);
     // The home's team grid carries NO birth years (owner 2026-10-22: a tile is a name and the Tryouts open chip). The level
     // lines that replace it for most clubs say a range (S4-1), built by lib/club-public-team-list.ts, never in the component.

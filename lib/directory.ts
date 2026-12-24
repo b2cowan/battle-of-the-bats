@@ -4,7 +4,7 @@ import { effectiveOrgFacts, effectiveStatuses } from '@/lib/entitlement-grants';
 import type { DoorRow } from '@/lib/free-time';
 import { getSportPack } from '@/lib/sports';
 import { provinceName, isProvinceCode } from '@/lib/canadian-provinces';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { isOrgHomeRealDestination } from '@/lib/module-entitlements';
 import type { Organization } from '@/lib/types';
 import { clubTeamsAddress, publicClubRefusal, type PublicClubAccessOrg } from '@/lib/public-club-access';
@@ -170,8 +170,14 @@ export async function getDirectoryListings(
   const dateFrom = (params.dateFrom ?? '').trim();
   const dateTo   = (params.dateTo ?? '').trim();
 
-  // America/Toronto date (not UTC) so timeframe bucketing doesn't roll over mid-evening Eastern.
-  const today = tournamentToday();
+  // The day each tournament's CLUB is on (not UTC), so timeframe bucketing doesn't roll over mid-evening in that club's
+  // own zone: worked out once per zone below, from each club's own row.
+  const todayInZone = new Map<string, string>();
+  const todayOf = (zone: string) => {
+    let day = todayInZone.get(zone);
+    if (day === undefined) { day = tournamentToday(undefined, zone); todayInZone.set(zone, day); }
+    return day;
+  };
 
   const canceledIds = await getUnlistedOrgIds();
 
@@ -227,7 +233,7 @@ export async function getDirectoryListings(
   const orgIds = Array.from(new Set(hardRows.map(r => r.org_id)));
   const { data: orgRows, error: orgErr } = await supabaseAdmin
     .from('organizations')
-    .select('id, name, slug, logo_url')
+    .select('id, name, slug, logo_url, time_zone')
     .in('id', orgIds);
   if (orgErr) throw orgErr;
   const orgMap = new Map((orgRows ?? []).map(o => [o.id, o]));
@@ -242,7 +248,7 @@ export async function getDirectoryListings(
     .map(r => {
       const org = orgMap.get(r.org_id);
       if (!org) return null; // org missing → would be a dead link
-      const timeframe = computeTimeframe(r.status, r.start_date, r.end_date, today);
+      const timeframe = computeTimeframe(r.status, r.start_date, r.end_date, todayOf(orgTimeZone({ timeZone: org.time_zone as string | null })));
       return {
         id: r.id,
         tournamentName: r.name as string,
@@ -513,7 +519,7 @@ export async function getClubPageSitemapEntries(): Promise<{ href: string }[]> {
   const { data: orgRows, error } = await scopeFollowableOrgs(
     supabaseAdmin
       .from('organizations')
-      .select('id, slug, is_public, plan_id, subscription_status, enabled_addons, account_kind'),
+      .select('id, slug, is_public, plan_id, subscription_status, enabled_addons, account_kind, time_zone'),
   ).limit(SCAN_CEILING);
   if (error) throw error;
   const factsById = await effectiveOrgFacts((orgRows ?? []) as DoorRow[]);
@@ -535,10 +541,29 @@ export async function getClubPageSitemapEntries(): Promise<{ href: string }[]> {
   // (the plan's Events, the hold included) — the event page's own question, so the sitemap and the page cannot disagree.
   const eventClubs = (orgRows ?? []).filter(o => asks(o, a => publicClubRefusal(a, 'events') === null));
   if (!clubs.length && !eventClubs.length) return [];
-  const today = tournamentToday();
+  // Each club's own day: the clubs are grouped by zone, and each group is asked with ITS day.
+  const zoneOf = (o: (typeof clubs)[number]) => orgTimeZone({ timeZone: o.time_zone as string | null });
+  const zoneDays = new Map<string, string>();
+  const todayOfZone = (zone: string) => {
+    let day = zoneDays.get(zone);
+    if (day === undefined) { day = tournamentToday(undefined, zone); zoneDays.set(zone, day); }
+    return day;
+  };
+  const byZone = (list: typeof clubs) => {
+    const groups = new Map<string, string[]>();
+    for (const o of list) { const z = zoneOf(o); const ids = groups.get(z); if (ids) ids.push(o.id); else groups.set(z, [o.id]); }
+    return groups;
+  };
+  const mergedByZone = async <V>(list: typeof clubs, read: (ids: string[], today: string, timeZone: string) => Promise<Map<string, V>>) => {
+    const merged = new Map<string, V>();
+    for (const part of await Promise.all([...byZone(list)].map(([zone, ids]) => read(ids, todayOfZone(zone), zone)))) {
+      for (const [id, v] of part) merged.set(id, v);
+    }
+    return merged;
+  };
   // Independent of the teams read below: started first, awaited with the tryouts.
   // A failed events read lists no events and never takes the club's other pages out of the sitemap with it.
-  const eventsRead = readSearchableEventAddresses(eventClubs.map(o => o.id), today).catch(() => new Map<string, string[]>());
+  const eventsRead = mergedByZone(eventClubs, readSearchableEventAddresses).catch(() => new Map<string, string[]>());
 
   // In slices (an `.in()` list is a URL), each read to its end (the database answers at most 1000 rows at a time).
   const teamRows: { org_id: string; slug: string; name: string }[] = [];
@@ -558,7 +583,7 @@ export async function getClubPageSitemapEntries(): Promise<{ href: string }[]> {
     }
   }
 
-  const [tryoutsByClub, eventsByClub] = await Promise.all([readTryoutsForClubs(clubs.map(o => o.id), today), eventsRead]);
+  const [tryoutsByClub, eventsByClub] = await Promise.all([mergedByZone(clubs, readTryoutsForClubs), eventsRead]);
   const teamsByClub = new Map<string, { slug: string; name: string }[]>();
   for (const t of teamRows) teamsByClub.set(t.org_id, [...(teamsByClub.get(t.org_id) ?? []), t]);
   // Each read holds only the clubs it was asked for, so one pass over both lists asks each its own.
@@ -569,7 +594,7 @@ export async function getClubPageSitemapEntries(): Promise<{ href: string }[]> {
       orgSlug: o.slug,
       teamSlugs: (teamsByClub.get(o.id) ?? []).sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { numeric: true })).map(t => t.slug),
       openTryoutSlugs: tryouts.filter(t => t.standing.state === 'open').map(t => t.slug),
-      tryoutsPage: tryouts.some(t => isListedTryout(t.standing, today)),
+      tryoutsPage: tryouts.some(t => isListedTryout(t.standing, todayOfZone(zoneOf(o)))),
       eventSlugs: eventsByClub.get(o.id) ?? [],
     });
   }).map(href => ({ href }));

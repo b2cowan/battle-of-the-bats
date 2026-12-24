@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getDivisionsForSeason } from '@/lib/db';
 import { isPublicLeagueSeason } from '@/lib/league-game-changes-server';
-import { clubDay, registrationState } from '@/lib/league-registration-state';
+import { clubDay, clubWallClock, registrationState } from '@/lib/league-registration-state';
 import { resolvePublicLeagueContext } from '@/lib/public-league';
 import { clubPageMetadata, getClubSeason, getClubSiteContent } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
@@ -13,7 +13,7 @@ import RegisterForm from '@/components/league/RegisterForm';
 import type { FormDivision } from '@/lib/league-signup';
 import { cutoffFor } from '@/lib/born-years';
 import { seasonDates } from '@/lib/house-league-season';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone } from '@/lib/timezone';
 import { friendMaxFor } from '@/lib/league-friends';
 import { ensureSeasonForm, signupFormView } from '@/lib/club-form-server';
 import { getOrgPrivacyPolicyHref } from '@/lib/privacy-policy';
@@ -53,7 +53,11 @@ export default async function RegisterPage({
 
   // The dates and the status together (9b-1 Part 4): the form shows only while it takes a sign-up, and a closed form
   // says why (copy §12).
-  const regState = registrationState(season);
+  // The club's clock (Club time zone 2C): the form opens and closes on the club's own wall clock, as the sign-up route reads it.
+  const zone = orgTimeZone(org);
+  const nowWall = clubWallClock(undefined, zone);
+  const today = nowWall.slice(0, 10);
+  const regState = registrationState(season, nowWall);
   const registrationOpen = regState === 'open';
 
   // What the form forecasts from (9b-1 Part 5): each division's birth years, price, note, and what holds a spot (accepted
@@ -80,8 +84,8 @@ export default async function RegisterPage({
     bornFromYear: d.bornFromYear, bornToYear: d.bornToYear, price: d.price, earlyPrice: d.earlyPrice,
   }));
   const notYet = regState === 'opensAhead' || regState === 'notSet' || regState === 'draft';
-  const closedLine = regState === 'opensAhead' ? `Registration for ${season.name} opens ${clubDay(season.registrationOpenAt!)}.`
-    : regState === 'closedByDate' ? `Registration for ${season.name} closed ${clubDay(season.registrationCloseAt!)}.`
+  const closedLine = regState === 'opensAhead' ? `Registration for ${season.name} opens ${clubDay(season.registrationOpenAt!, today)}.`
+    : regState === 'closedByDate' ? `Registration for ${season.name} closed ${clubDay(season.registrationCloseAt!, today)}.`
     : regState === 'closedByYou' ? 'Registration for this season has closed.'
     : regState === 'ended' ? 'This season is no longer taking registrations.'
     : 'This season hasn’t opened for registration.';
@@ -133,7 +137,7 @@ export default async function RegisterPage({
           divisions={divisions}
           season={{ registrationFee: season.registrationFee, earlyBirdUntil: season.earlyBirdUntil, autoApproveUnderCapacity: season.autoApproveUnderCapacity }}
           cutoff={cutoffFor(org.birthdayCutoffs, season.sport)}
-          today={tournamentToday()}
+          today={today}
           contact={{ email: siteContent?.contactEmail ?? null, phone: null }}
           friendMax={friendMaxFor(org.planId, season.friendRequestsMax)}
           photoQuestion={photoContact !== null}

@@ -19,6 +19,7 @@ import { ScheduleMatchup } from './PublicGameRow';
 import PublicDoorRow, { PublicLinkList } from './PublicDoorRow';
 import PublicSectionHead from './PublicSectionHead';
 import UnfollowConfirmSheet from './UnfollowConfirmSheet';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import PublicPage from './PublicPage';
 import kit from './ClubKit.module.css';
 import parts from './PublicParts.module.css';
@@ -31,12 +32,13 @@ const withheld = (data: Profile): data is WithheldTeamProfile => 'scheduleWithhe
 export function PublicTeamBody({ data, now, orgSlug, tournamentSlug }: {
   data: PreviewTeamProfile; now: Date; orgSlug: string; tournamentSlug: string;
 }) {
+  const zone = useOrgTimeZone(); // the club's own clock, as the server drew the page
   const orgHref = useOrgHref(orgSlug);
   const { followedTeamId, follow } = useFollowedTeam(orgSlug, tournamentSlug);
   const accountIds = useAccountFollowedTeamIds(orgSlug, tournamentSlug);
   const [confirm, setConfirm] = useState(false);
   const { team, standings, preview } = data;
-  const view = useMemo(() => teamProfileView(data, now), [data, now]);
+  const view = useMemo(() => teamProfileView(data, now, zone), [data, now, zone]);
   const live = view.moment.kind === 'live';
   const name = splitTeamQualifier(team.name);
   const followed = followedTeamId === team.id || accountIds.has(team.id);
@@ -140,6 +142,7 @@ export default function PublicTeamPage({ orgSlug, tournamentSlug, teamId }: {
   orgSlug: string; tournamentSlug: string; teamId: string;
 }) {
   const router = useRouter();
+  const zone = useOrgTimeZone(); // the club's own clock, as the server drew the page
   const key = `${orgSlug}/${tournamentSlug}/${teamId}`;
   const [entry, setEntry] = useState<{ key: string; data: Profile | null; error: 'missing' | 'failed' | null; now: Date } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -148,7 +151,7 @@ export default function PublicTeamPage({ orgSlug, tournamentSlug, teamId }: {
   const division = useRef<string | null>(null);
   const lastCheck = useRef<string | null>(null);
   const { tournamentStartDate, tournamentEndDate, tournamentStatus } = useOrgNav();
-  const eventOn = isTournamentInProgress({ startDate: tournamentStartDate, endDate: tournamentEndDate, status: tournamentStatus });
+  const eventOn = isTournamentInProgress({ startDate: tournamentStartDate, endDate: tournamentEndDate, status: tournamentStatus }, zone);
   usePublicTournamentLive({
     orgSlug,
     tournamentSlug,
@@ -212,15 +215,15 @@ export default function PublicTeamPage({ orgSlug, tournamentSlug, teamId }: {
   useEffect(() => {
     if (!current?.data || withheld(current.data)) return;
     const tick = () => setEntry(previous => previous?.key === key ? { ...previous, now: new Date() } : previous);
-    const change = teamProfileNextChange(current.data, new Date());
+    const change = teamProfileNextChange(current.data, new Date(), zone);
     // If a render straddled kickoff, catch up immediately; otherwise wake at the next game boundary.
-    const previousChange = teamProfileNextChange(current.data, current.now);
+    const previousChange = teamProfileNextChange(current.data, current.now, zone);
     const due = previousChange !== null && previousChange <= Date.now();
     const timer = change !== null || due ? setTimeout(tick, due ? 0 : Math.min(change! - Date.now() + 10, 2_147_483_647)) : null;
     const visible = () => { if (document.visibilityState === 'visible') tick(); };
     document.addEventListener('visibilitychange', visible);
     return () => { if (timer !== null) clearTimeout(timer); document.removeEventListener('visibilitychange', visible); };
-  }, [current, key]);
+  }, [current, key, zone]);
   if (current?.data && !withheld(current.data)) return <PublicTeamBody key={key} data={current.data} now={current.now}
     orgSlug={orgSlug} tournamentSlug={tournamentSlug} />;
   if (current?.data && withheld(current.data)) return <PublicPage data-public-team="withheld" data-public-team-ready>

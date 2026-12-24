@@ -8,6 +8,7 @@
  */
 import { useRefreshOnChange } from '@/lib/hooks/useRefreshOnChange';
 import { publicGameRefreshSignature } from '@/lib/public-game-detail';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 
 interface Props {
   orgSlug: string;
@@ -22,9 +23,11 @@ interface Props {
 }
 
 export default function GameDetailLiveRefresher({ orgSlug, tournamentSlug, gameId, initialSignature, enabled, requireFinalization }: Props) {
+  // The club's clock, as the server signed the page (the game's state turns at its own start, in the club's zone).
+  const zone = useOrgTimeZone();
   useRefreshOnChange({
     orgSlug, tournamentSlug, enabled, initialSignature,
-    sign: data => publicGameRefreshSignature(data.games.find(g => g.id === gameId) ?? null, requireFinalization),
+    sign: data => publicGameRefreshSignature(data.games.find(g => g.id === gameId) ?? null, requireFinalization, undefined, zone),
   });
   return null;
 }

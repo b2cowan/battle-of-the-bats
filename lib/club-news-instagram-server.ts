@@ -107,7 +107,7 @@ export interface StaffInstagramRequest {
 }
 
 /** The door's data: the club's up posts with an Instagram post, and its open requests. */
-export async function staffInstagramDoor(orgId: string, today: string = tournamentToday(), openIn?: RequestRow[]): Promise<{ posts: StaffInstagramPost[]; requests: StaffInstagramRequest[] }> {
+export async function staffInstagramDoor(orgId: string, today: string = tournamentToday(), openIn?: RequestRow[]): Promise<{ posts: StaffInstagramPost[]; requests: StaffInstagramRequest[] }> { // tz-default: platform staff takedown clock (platform admin stays Toronto)
   const [rows, open] = await Promise.all([
     fetchAll<{ id: string; headline: string | null; link_url: string | null; state: string; link_own_post_at: string | null;
       link_own_post_version: string | null; link_nobody_said_no_at: string | null; link_nobody_said_no_version: string | null }>(
@@ -162,7 +162,7 @@ export interface StaffInstagramFacts { postId: string | null; code: string }
 
 /** Step 1: tell the club (and, urgent, switch the box off at once in the same write). */
 export async function tellClubInstagram(orgId: string, actor: Actor, body: { postId?: unknown; parentWroteOn?: unknown; reason?: unknown; urgent?: unknown },
-  today: string = tournamentToday()): Promise<{ ok: true; facts: StaffInstagramFacts; switchedOff: boolean; deadline: string } | Fail> {
+  today: string = tournamentToday()): Promise<{ ok: true; facts: StaffInstagramFacts; switchedOff: boolean; deadline: string } | Fail> { // tz-default: platform staff takedown clock
   const reason = reasonOf(body.reason);
   if (!reason) return SAY_WHY;
   const wrote = typeof body.parentWroteOn === 'string' ? body.parentWroteOn : '';
@@ -201,7 +201,7 @@ const openRequestOf = (orgId: string, body: { requestId?: unknown; reason?: unkn
 
 /** Step 2: switch the box off, only after the 10th day. */
 export async function switchInstagramOff(orgId: string, actor: Actor, body: { requestId?: unknown; reason?: unknown },
-  today: string = tournamentToday()): Promise<{ ok: true; facts: StaffInstagramFacts } | Fail> {
+  today: string = tournamentToday()): Promise<{ ok: true; facts: StaffInstagramFacts } | Fail> { // tz-default: platform staff takedown clock
   const got = await openRequestOf(orgId, body);
   if ('ok' in got) return got;
   const { r, reason } = got;

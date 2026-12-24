@@ -43,16 +43,18 @@ export function scheduleLandingDay(dates: string[], today: string, pick: string 
   return (pick && dates.includes(pick) ? pick : dates.find(d => d >= today) ?? dates.at(-1)) ?? 'all';
 }
 
-export function scheduleInitialSelection({ games, divisions, teams, tournament, preference, followedTeamId, highlightId, today, now }: {
+export function scheduleInitialSelection({ games, divisions, teams, tournament, preference, followedTeamId, highlightId, today, now, timeZone }: {
   games: Game[]; divisions: Division[]; teams: PublicTeam[]; tournament: PublicTournamentFacts | null;
   preference: string | null; followedTeamId: string | null; highlightId: string | null; today: string; now: Date;
+  /** The club's zone (`orgTimeZone(org)`); omitted = Toronto. */
+  timeZone?: string;
 }): { division: string; stage: ScheduleStage; day: string | null; highlight: string | null } {
   const visible = visibleScheduleGames(games, divisions);
   const target = visible.find(g => g.id === highlightId);
   const followed = teams.find(t => t.id === followedTeamId);
   const division = target?.divisionId ?? followed?.divisionId ?? divisions.find(d => d.name === preference)?.id ?? '';
   const playoffsToday = visible.some(g => (!division || g.divisionId === division) && g.isPlayoff &&
-    (g.date === today || publicGameState(g, true, now) === 'live'));
+    (g.date === today || publicGameState(g, true, now, timeZone) === 'live'));
   const stage = target ? (target.isPlayoff ? 'playoff' : 'pool') : !hasRoundRobin(tournament) ? 'playoff' :
     hasPlayoffs(tournament) && playoffsToday ? 'playoff' : 'pool';
   return { division, stage, day: target ? target.date || 'all' : null, highlight: target?.id ?? null };
@@ -105,12 +107,12 @@ export function scheduleGames({ games, teams, divisions, division, stage, pool =
  * A game that ended with no score at all (a forfeit entered without one) is never listed either: a held card would say
  * "Final" over "No score yet", so it just joins the list.
  */
-export function justEndedGameIds(previous: Game[], next: Game[], requireFinalization: boolean, was: Date, now: Date): string[] {
+export function justEndedGameIds(previous: Game[], next: Game[], requireFinalization: boolean, was: Date, now: Date, timeZone?: string): string[] {
   const before = new Map(previous.map(g => [g.id, g]));
   return next.filter(g => {
     const old = before.get(g.id);
-    if (!old || hasNoScoreYet(g) || publicGameState(old, requireFinalization, was) !== 'live') return false;
-    const state = publicGameState(g, requireFinalization, now);
+    if (!old || hasNoScoreYet(g) || publicGameState(old, requireFinalization, was, timeZone) !== 'live') return false;
+    const state = publicGameState(g, requireFinalization, now, timeZone);
     return state === 'final' || state === 'unofficial';
   }).map(g => g.id);
 }

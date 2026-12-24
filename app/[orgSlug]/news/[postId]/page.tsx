@@ -15,7 +15,7 @@ import InstagramPanel from '@/components/public/InstagramPanel';
 import { NEWS_PHOTO_ALT, NEWS_PUBLIC_WORDS as W, NEWS_TAKE_DOWN_SUBJECT, newsDay, newsShareDescription } from '@/lib/club-news-words';
 import { usableContactEmail } from '@/lib/email-club-identity';
 import { photoSrc } from '@/lib/club-photos';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { isUuid } from '@/lib/utils';
 import PublicPage from '@/components/public/PublicPage';
 import PublicDoorRow, { PublicLinkList } from '@/components/public/PublicDoorRow';
@@ -34,7 +34,7 @@ const readPost = cache(async (orgSlug: string, postId: string) => {
   const club = await getClubBySlug(orgSlug);
   if (!club || publicClubRefusal(club, 'news') || !isUuid(postId)) return null;
   const href = await orgLinks(orgSlug);
-  return readClubNewsPost(club, tournamentToday(), href, postId);
+  return readClubNewsPost(club, tournamentToday(undefined, orgTimeZone(club)), href, postId);
 });
 
 /**
@@ -85,7 +85,7 @@ export default async function ClubNewsPostPage({ params }: { params: Promise<{ o
   );
 
   const { post, teams } = found;
-  const today = tournamentToday();
+  const today = tournamentToday(undefined, orgTimeZone(org));
   // Club Website 8C-2 (T10): a club post a trophy links to says so, with a link to the trophy case. Read live on every visit
   // (never the cached News), and only where the trophy case page opens: a hidden or removed trophy takes the link with it.
   // Started now, beside the reads below; a failed read shows no line, never a broken post.

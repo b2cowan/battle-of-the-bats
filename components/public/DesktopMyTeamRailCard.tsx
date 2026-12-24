@@ -16,6 +16,8 @@ import type { Game, PublicTeam } from '@/lib/types';
 import { isTournamentInProgress, useFollowedTeam } from '@/lib/follow';
 import { isGameLive, gameStartMs, isGameUpcoming, hasNoScoreYet, NO_SCORE_YET, DEFAULT_GAME_DURATION_MINUTES } from '@/lib/game-status';
 import { tournamentToday } from '@/lib/timezone';
+import { shortMonthDay } from '@/lib/public-date-words';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import { fetchPublicTournamentData } from '@/lib/public-tournament-client';
 import { usePublicTournamentLive } from '@/lib/hooks/usePublicTournamentLive';
 import { useVisibleClock } from '@/lib/hooks/useVisibleClock';
@@ -35,17 +37,18 @@ type CardFeed = {
   source: PublicTournamentPageData;
 };
 
-const readCard = (data: PublicTournamentPageData): CardFeed => ({
+const readCard = (data: PublicTournamentPageData, timeZone: string): CardFeed => ({
   teams: data.teams ?? [],
   games: data.games ?? [],
   tournamentId: data.tournament?.id ?? '',
   alertsEnabled: !!data.fanAlertsEnabled,
-  tournamentOver: !!data.tournament && tournamentFinished(data.tournament),
-  inProgress: isTournamentInProgress(data.tournament),
+  tournamentOver: !!data.tournament && tournamentFinished(data.tournament, undefined, timeZone),
+  inProgress: isTournamentInProgress(data.tournament, timeZone),
   source: data,
 });
 
 function DesktopMyTeamRailCard() {
+  const zone = useOrgTimeZone(); // the club's own clock, as the layout drew the page
   const params = useParams();
   const orgSlug = (params?.orgSlug as string) || '';
   const tournamentSlug = (params?.tournamentSlug as string) || '';
@@ -59,17 +62,17 @@ function DesktopMyTeamRailCard() {
     let cancelled = false;
     void fetchPublicTournamentData(orgSlug, tournamentSlug, 'schedule-preview').then(data => {
       if (cancelled || !data) return;
-      setFeed(readCard(data));
+      setFeed(readCard(data, zone));
     });
     return () => { cancelled = true; };
-  }, [followedTeamId, orgSlug, tournamentSlug]);
+  }, [followedTeamId, orgSlug, tournamentSlug, zone]);
 
   usePublicTournamentLive({
     orgSlug,
     tournamentSlug,
     section: 'schedule-preview',
     enabled: !!followedTeamId && !!feed?.inProgress,
-    onData: data => setFeed(previous => previous?.source === data ? previous : readCard(data)),
+    onData: data => setFeed(previous => previous?.source === data ? previous : readCard(data, zone)),
   });
   // Live and next by the clock (kickoff, the end of the window), re-read every 30 s like the dock's, never while hidden.
   const now = new Date(useVisibleClock(30_000, !!followedTeamId && !!feed?.inProgress));
@@ -82,10 +85,10 @@ function DesktopMyTeamRailCard() {
   const teamGames = games
     .filter(g => g.status !== 'cancelled' && (g.homeTeamId === team.id || g.awayTeamId === team.id))
     .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''));
-  const today = tournamentToday();
-  const liveGame = teamGames.find(g => isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now)) ?? null;
+  const today = tournamentToday(undefined, zone);
+  const liveGame = teamGames.find(g => isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now, zone)) ?? null;
   const nextGame = !liveGame
-    ? teamGames.find(g => g.status === 'scheduled' && (gameStartMs(g) == null ? g.date >= today : isGameUpcoming(g, now))) ?? null
+    ? teamGames.find(g => g.status === 'scheduled' && (gameStartMs(g, zone) == null ? g.date >= today : isGameUpcoming(g, now, zone))) ?? null
     : null;
 
   const opponentName = (g: Game) => {
@@ -115,7 +118,7 @@ function DesktopMyTeamRailCard() {
         <div className={styles.row}>
           <span className={styles.nextLabel}>NEXT</span>
           <span className={styles.nextVal}>
-            {new Date(`${nextGame.date}T12:00:00`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}
+            {shortMonthDay(nextGame.date, zone)}
             {nextGame.time ? ` · ${formatTime(nextGame.time)}` : ''}
           </span>
           <span className={styles.opp}>vs {opponentName(nextGame)}</span>

@@ -24,13 +24,14 @@ import { isGameDayCheckOn } from '@/lib/club-game-live';
 import { useVisiblePoll } from '@/lib/hooks/useVisiblePoll';
 import { addCalendarDays, zonedWallClockToUtc } from '@/lib/timezone';
 import { LIVE_MS } from '@/lib/public-score-check';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 
 /** How long one check waits for an answer before it gives up: two ticks of the one rhythm (30 seconds). */
 export const CHECK_GIVES_UP_MS = 2 * LIVE_MS;
 
-/** The instant the club day after `today` starts (club time; Eastern until a club setting exists, plan §9 3974). */
-export function nextClubDayMs(today: string): number | null {
-  const iso = zonedWallClockToUtc(addCalendarDays(today, 1), '00:00');
+/** The instant the club day after `today` starts (club time: the club's own zone, Eastern until it names one). */
+export function nextClubDayMs(today: string, timeZone?: string): number | null {
+  const iso = zonedWallClockToUtc(addCalendarDays(today, 1), '00:00', timeZone);
   return iso ? Date.parse(iso) : null;
 }
 
@@ -71,7 +72,8 @@ export function useClubGamesCheck({ orgSlug, window: checkWindow, since, today, 
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
-  const turnMs = today ? nextClubDayMs(today) : null;
+  const zone = useOrgTimeZone();
+  const turnMs = today ? nextClubDayMs(today, zone) : null;
   useVisiblePoll(async () => {
     if (busy.current) return;
     const now = Date.now();

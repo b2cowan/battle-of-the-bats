@@ -27,11 +27,11 @@ export function hasPublicPlayoffBracket(tournament: PublicTournamentFacts, divis
     || games.some(g => g.isPlayoff && published.has(g.divisionId)));
 }
 
-export function playoffDoorSub(data: PlayoffDoorData, divisionId: string, now: Date): string | null {
+export function playoffDoorSub(data: PlayoffDoorData, divisionId: string, now: Date, timeZone?: string): string | null {
   const division = data.divisions.find(d => d.id === divisionId);
   if (!division || !data.games.some(g => g.divisionId === divisionId && g.isPlayoff)) return null;
   const count = qualificationCaption(division);
-  const next = nextPlayoffGame({ ...data, divisionId, now });
+  const next = nextPlayoffGame({ ...data, divisionId, now, timeZone });
   const state = next.kind === 'live' ? publicGameRound(next.game) === 'Championship' ? 'the championship is live now' : 'playoffs are live now'
     : next.kind === 'upcoming' ? `starts ${formatShortWeekdayDate(next.game.date).split(',')[0]}` : null;
   return [count, state].filter(Boolean).join(' · ') || null;
@@ -90,21 +90,23 @@ export type NextPlayoffGame =
   | { kind: 'none' };
 
 /** One chosen division. TBD sides remain eligible; past unscored and cancelled games cannot become Up next. */
-export function nextPlayoffGame({ games, teams, divisions, divisionId, requireFinalization, now }: {
+export function nextPlayoffGame({ games, teams, divisions, divisionId, requireFinalization, now, timeZone }: {
   games: Game[];
   teams: PublicTeam[];
   divisions: Division[];
   divisionId: string;
   requireFinalization: boolean;
   now: Date;
+  /** The club's zone (`orgTimeZone(org)`); omitted = Toronto. */
+  timeZone?: string;
 }): NextPlayoffGame {
   const division = divisions.find(d => d.id === divisionId && d.scheduleVisibility === 'published');
   if (!division) return { kind: 'none' };
   const list = scheduleGames({ games, teams, divisions, division: divisionId, stage: 'playoff' }).games;
-  const live = list.find(g => publicGameState(g, requireFinalization, now) === 'live');
+  const live = list.find(g => publicGameState(g, requireFinalization, now, timeZone) === 'live');
   if (live) return { kind: 'live', game: live };
-  const next = list.find(g => publicGameState(g, requireFinalization, now) === 'upcoming'
-    && (gameStartMs(g) ?? -Infinity) > now.getTime());
+  const next = list.find(g => publicGameState(g, requireFinalization, now, timeZone) === 'upcoming'
+    && (gameStartMs(g, timeZone) ?? -Infinity) > now.getTime());
   if (next) return { kind: 'upcoming', game: next };
   // Reuse the tier-aware crown rule; an unresolved reset or placement game still blocks completion.
   if (isTournamentPlayoffsComplete(list, [division])) {

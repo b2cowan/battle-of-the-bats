@@ -55,8 +55,8 @@ describe('the words and the rule (lib/public-freshness.ts)', () => {
   });
   it('every time goes through the one clock (formatTime of the club wall-clock) and the words live once', () => {
     const code = readCode('lib/public-freshness.ts');
-    assert.match(code, /formatTime\(utcToZonedInputs\(lastGoodAt\)\.time\)/);
-    assert.match(code, /orgDayKey\(lastGoodAt\)/);
+    assert.match(code, /formatTime\(utcToZonedInputs\(lastGoodAt, timeZone\)\.time\)/);
+    assert.match(code, /orgDayKey\(lastGoodAt, timeZone\)/);
     assert.doesNotMatch(code, /toLocale(?:Time|Date)?String|Intl\.DateTimeFormat|getHours/);
     assert.equal(freshnessView({ lastGoodAt: AFTERNOON, today: DAY, failures: 0 })?.text,
       `Updated ${formatTime(timezone.utcToZonedInputs(AFTERNOON).time)}`);

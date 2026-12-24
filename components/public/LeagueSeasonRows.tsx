@@ -30,16 +30,18 @@ export type PublicLeagueSeason = {
   href: string;
 };
 
-export default function LeagueSeasonRows({ seasons, today, label }: {
+export default function LeagueSeasonRows({ seasons, today, timeZone, label }: {
   seasons: readonly PublicLeagueSeason[];
   today: string;
+  /** The club's zone (Club time zone 2C): its wall clock decides when a season's form opens and closes. */
+  timeZone: string;
   label: string;
 }) {
   return (
     <ul className={s.list} aria-label={label}>
       {seasons.map(season => {
         const href = season.href;
-        const state = publicSeasonState(season, today);
+        const state = publicSeasonState(season, today, timeZone);
         return (
           <li key={season.id} className={s.row}>
             <div className={s.top}>
@@ -48,7 +50,7 @@ export default function LeagueSeasonRows({ seasons, today, label }: {
             </div>
             {season.earlyBird && <p className={s.early}>{earlyBirdLine(season.earlyBird, today)}</p>}
             <div className={s.links}>
-              {publicSeasonLinks(season, href).map(l => (
+              {publicSeasonLinks(season, href, today, timeZone).map(l => (
                 <Link key={l.label} href={l.href} className={`${s.link}${l.primary ? ` ${s.linkPrimary}` : ''}`} aria-label={`${l.label}, ${season.name}`}>
                   {l.label}
                 </Link>

@@ -131,10 +131,13 @@ export function isReadyToFinalize(opts: {
 export function isWithinEventDates(
   startDate?: string | null,
   endDate?: string | null,
-  today: string = tournamentToday(),
+  today?: string,
+  /** The club's zone (`orgTimeZone(org)`), for the "today" this works out itself. Omitted = Toronto. */
+  timeZone?: string,
 ): boolean {
   if (!startDate || !endDate) return false;
-  return today >= startDate && today <= endDate;
+  const day = today ?? tournamentToday(undefined, timeZone);
+  return day >= startDate && day <= endDate;
 }
 
 /**
@@ -146,8 +149,9 @@ export function isWithinEventDates(
  */
 export function isTournamentInProgress(
   tournament: { startDate?: string | null; endDate?: string | null; status?: string | null } | null | undefined,
+  timeZone?: string,
 ): boolean {
-  return !!tournament && tournament.status === 'active' && isWithinEventDates(tournament.startDate, tournament.endDate);
+  return !!tournament && tournament.status === 'active' && isWithinEventDates(tournament.startDate, tournament.endDate, undefined, timeZone);
 }
 
 /** The one fact about a game the game-day rule reads — each caller maps its own rows onto it. */
@@ -181,10 +185,11 @@ export function isGameDay(opts: {
   endDate?: string | null;
   firstGameStarted: boolean;
   today?: string;
+  timeZone?: string;
 }): boolean {
   // A single-day event may store no end date: it ends on its start date (the coach chip and the
   // dates-passed rule below read it the same way), so the day itself is game day.
-  return isWithinEventDates(opts.startDate, opts.endDate ?? opts.startDate, opts.today) || opts.firstGameStarted;
+  return isWithinEventDates(opts.startDate, opts.endDate ?? opts.startDate, opts.today, opts.timeZone) || opts.firstGameStarted;
 }
 
 export function resolvePhase(opts: { status?: string | null; isGameDay: boolean }): TournamentPhase {
@@ -211,8 +216,9 @@ export function resolveEventPhase(opts: {
   endDate?: string | null;
   firstGameStarted: boolean;
   today?: string;
+  timeZone?: string;
 }): TournamentPhase {
-  const today = opts.today ?? tournamentToday();
+  const today = opts.today ?? tournamentToday(undefined, opts.timeZone);
   const end = opts.endDate ?? opts.startDate;
   const datesPassed = Boolean(end) && today > (end as string);
   return resolvePhase({ status: opts.status, isGameDay: isGameDay(opts) || datesPassed });

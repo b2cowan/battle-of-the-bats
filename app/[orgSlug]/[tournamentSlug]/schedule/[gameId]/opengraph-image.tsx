@@ -5,6 +5,8 @@ import { teamColor, teamInitials } from '@/lib/team-color';
 import { publicGameStatus, DEFAULT_GAME_DURATION_MINUTES } from '@/lib/game-status';
 import { publicGameDetailView } from '@/lib/public-game-detail';
 import { getClubBySlug } from '@/lib/club-page-meta';
+import { orgTimeZone } from '@/lib/timezone';
+import { shareGameDay } from '@/lib/public-date-words';
 
 export const alt = 'Tournament score';
 export const size = { width: 1200, height: 630 };
@@ -34,12 +36,14 @@ async function loadCard(params: Promise<{ orgSlug: string; tournamentSlug: strin
     if (!data?.tournament) return null;
     // A preview club (Track P) shares no card (the plain one instead): a pasted link must not show the club's name and logo as theirs.
     if ((await getClubBySlug(orgSlug))?.isPreview) return null;
+    // The club's own clock (the same cached read of the club).
+    const zone = orgTimeZone(await getClubBySlug(orgSlug));
 
     const game = data.games.find(g => g.id === gameId);
     if (!game) return null;
     const requireFinalization = data.organization.requireScoreFinalization ?? true;
     // The card's words follow the game's page: names, score, state and round come from the page's own view.
-    const view = publicGameDetailView(game, { ...data, requireFinalization });
+    const view = publicGameDetailView(game, { ...data, requireFinalization, timeZone: zone });
     const away = view.sides[0].name;
     const home = view.sides[1].name;
     const hasScore = view.hasScore;
@@ -48,7 +52,7 @@ async function loadCard(params: Promise<{ orgSlug: string; tournamentSlug: strin
 
     // One shared definition (J6-013): a game in its time-window is LIVE; a submitted
     // score awaiting confirmation is UNOFFICIAL, never "PENDING" on a share card (J6-015).
-    const state = publicGameStatus(game, game.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, requireFinalization);
+    const state = publicGameStatus(game, game.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, requireFinalization, undefined, zone);
     const isLive = state === 'live';
     const isUnofficial = state === 'unofficial';
     const statusLabel = (view.cancelled ? 'Cancelled' : view.stateLabel ?? 'Up next').toUpperCase();
@@ -56,9 +60,7 @@ async function loadCard(params: Promise<{ orgSlug: string; tournamentSlug: strin
     const t = data.tournament;
     const theme = await shareImageTheme(orgSlug, t);
 
-    const dateLabel = game.date
-      ? new Date(`${game.date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
-      : '';
+    const dateLabel = shareGameDay(game.date, zone);
     const gameType = view.round;
 
     return {

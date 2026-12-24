@@ -97,7 +97,7 @@ describe('3 · each program’s rule is called, behind its switch and plan', () 
   it('house league and rep teams each ask the site and plan check once, before the rule, and skip it on a no', () => {
     assert.match(body, /const leagueOn = !publicClubRefusal\(org, 'league'\);/);
     assert.match(body, /const teamsOn = !publicClubRefusal\(org, 'teams'\);/);
-    assert.match(body, /leagueOn \? publicLeagueGamesBetween\(org\.id, fromIso, toIso\) : null,/);
+    assert.match(body, /leagueOn \? publicLeagueGamesBetween\(org\.id, fromIso, toIso, zone\) : null,/);
     assert.match(body, /teamsOn \? getPublicTeamGamesBetween\(\{ org, fromIso, toIso, now: nowMs \}\) : null,/);
     assert.equal(body.match(/publicClubRefusal\(/g)?.length, 3, 'the check is asked once per program');
   });

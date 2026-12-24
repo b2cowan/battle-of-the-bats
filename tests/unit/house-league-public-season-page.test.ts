@@ -140,7 +140,7 @@ describe('4 · the words the cards use (copy §2, §5)', () => {
 
 describe('5 · the page draws the two shapes', () => {
   const page = readCode(PAGE);
-  const seasonAt = page.indexOf("seasonPageShape(season) === 'season'");
+  const seasonAt = page.indexOf("seasonPageShape(season, nowWall) === 'season'");
   it('the season shape returns before anything of the sign-up shape: no price, no spots, no grey box, no Register', () => {
     assert.ok(seasonAt > 0);
     const seasonShape = page.slice(seasonAt, page.indexOf('const divisions: DivisionWithCount[]'));

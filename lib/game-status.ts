@@ -48,16 +48,19 @@ export type LiveGameInput = {
  * @param durationMinutes resolved per-game length (caller passes the game's own
  *                        duration, falling back to the tournament default).
  * @param now             injectable for tests; defaults to the current instant.
+ * @param timeZone        the club's zone (`orgTimeZone(org)`): a game's naive date + time is the wall clock THERE.
+ *                        Omitted = Toronto, as before a club could name its own zone.
  */
 export function isGameLive(
   game: LiveGameInput,
   durationMinutes: number,
   now: Date = new Date(),
+  timeZone?: string,
 ): boolean {
   // Finalized, forfeited, or cancelled games are never live — a terminal result
   // beats the time window (forfeit is a terminal app-level status, lib/types.ts).
   if (game.status === 'completed' || game.status === 'forfeit' || game.status === 'cancelled') return false;
-  const startIso = zonedWallClockToUtc(game.date, game.time);
+  const startIso = zonedWallClockToUtc(game.date, game.time, timeZone);
   if (!startIso) return false;
   const startMs = Date.parse(startIso);
   if (Number.isNaN(startMs)) return false;
@@ -69,8 +72,8 @@ export function isGameLive(
 /** The game's scheduled kickoff as epoch milliseconds (tournament-timezone aware),
  *  or null if date/time are missing/malformed. Use for time-aware "next game"
  *  selection so a past-due unscored game stops pinning as NEXT all day (J6-039). */
-export function gameStartMs(game: Pick<LiveGameInput, 'date' | 'time'>): number | null {
-  const iso = zonedWallClockToUtc(game.date, game.time);
+export function gameStartMs(game: Pick<LiveGameInput, 'date' | 'time'>, timeZone?: string): number | null {
+  const iso = zonedWallClockToUtc(game.date, game.time, timeZone);
   if (!iso) return null;
   const ms = Date.parse(iso);
   return Number.isNaN(ms) ? null : ms;
@@ -79,8 +82,8 @@ export function gameStartMs(game: Pick<LiveGameInput, 'date' | 'time'>): number 
 /** True if the game's scheduled start is still in the future (tournament-timezone
  *  aware). Hides the "now" read inside the helper so it stays pure at React render
  *  call sites — pair with a status check for "next game" selection (J6-039). */
-export function isGameUpcoming(game: Pick<LiveGameInput, 'date' | 'time'>, now: Date = new Date()): boolean {
-  const startMs = gameStartMs(game);
+export function isGameUpcoming(game: Pick<LiveGameInput, 'date' | 'time'>, now: Date = new Date(), timeZone?: string): boolean {
+  const startMs = gameStartMs(game, timeZone);
   return startMs != null && startMs > now.getTime();
 }
 
@@ -97,9 +100,10 @@ export function publicGameStatus(
   durationMinutes: number,
   requireFinalization: boolean,
   now: Date = new Date(),
+  timeZone?: string,
 ): PublicGameState {
   if (game.status === 'cancelled') return 'cancelled';
-  if (isGameLive(game, durationMinutes, now)) return 'live';
+  if (isGameLive(game, durationMinutes, now, timeZone)) return 'live';
   if (game.status === 'completed' || game.status === 'forfeit') return 'final';
   if (game.status === 'submitted') return requireFinalization ? 'unofficial' : 'final';
   return 'upcoming';
@@ -111,8 +115,9 @@ export function publicGameState(
   game: LiveGameInput & { durationMinutes?: number | null },
   requireFinalization: boolean,
   now: Date = new Date(),
+  timeZone?: string,
 ): PublicGameState {
-  return publicGameStatus(game, game.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, requireFinalization, now);
+  return publicGameStatus(game, game.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, requireFinalization, now, timeZone);
 }
 
 /** Fan-language label for a public game state — no organizer workflow vocabulary
@@ -155,6 +160,7 @@ export function selectTeamGames(
   teamId: string,
   today: string,
   now: Date = new Date(),
+  timeZone?: string,
 ): TeamGameSelection {
   const teamGames = games
     .filter(g => g.status !== 'cancelled' && (g.homeTeamId === teamId || g.awayTeamId === teamId))
@@ -164,11 +170,11 @@ export function selectTeamGames(
     });
 
   const live = teamGames.find(
-    g => isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now),
+    g => isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now, timeZone),
   ) ?? null;
 
   const next = teamGames.find(
-    g => g.status === 'scheduled' && (gameStartMs(g) == null ? g.date >= today : isGameUpcoming(g, now)),
+    g => g.status === 'scheduled' && (gameStartMs(g, timeZone) == null ? g.date >= today : isGameUpcoming(g, now, timeZone)),
   ) ?? null;
 
   // teamGames is already sorted ascending — the last match in filtered order
@@ -178,7 +184,7 @@ export function selectTeamGames(
       g.status !== 'scheduled' &&
       g.homeScore != null &&
       g.awayScore != null &&
-      !isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now),
+      !isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now, timeZone),
     )
     .at(-1) ?? null;
 

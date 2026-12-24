@@ -7,7 +7,7 @@ import { resolvePublicLeagueContext } from '@/lib/public-league';
 import { clubPageMetadata } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
 import { liveLeagueSeasons, orderSeasons } from '@/lib/house-league-season';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import LeagueSeasonRows from '@/components/public/LeagueSeasonRows';
 import { withEarlyBird } from '@/lib/league-early-bird';
 import PublicPage from '@/components/public/PublicPage';
@@ -44,9 +44,11 @@ export default async function LeagueIndexPage({
   // Club Tier Stage 4a). This page used to say "No seasons have been published yet. Check back soon."
   if (visibleSeasons.length === 0) notFound();
 
-  const today = tournamentToday();
+  // The club's clock (Club time zone 2C): its today and its wall clock pick each row's chip, links and early bird.
+  const zone = orgTimeZone(org);
+  const today = tournamentToday(undefined, zone);
   const withHref = <T extends { slug: string }>(list: T[]) => list.map(s => ({ ...s, href: orgHref(`/league/${s.slug}`) }));
-  const running = withHref(await withEarlyBird(liveLeagueSeasons(visibleSeasons), today));
+  const running = withHref(await withEarlyBird(liveLeagueSeasons(visibleSeasons), today, zone));
   const past = withHref(orderSeasons(visibleSeasons.filter(s => s.status === 'completed' || s.status === 'archived')));
 
   // The light ground and the club's bar and footer come from the club's frame (Club Tier Stage 4b-1); the page only
@@ -61,14 +63,14 @@ export default async function LeagueIndexPage({
       {running.length > 0 && (
         <section className={kit.section} aria-labelledby="league-running">
           <PublicSectionHead id="league-running" title="Running now" count={running.length} />
-          <LeagueSeasonRows seasons={running} today={today} label="Running now" />
+          <LeagueSeasonRows seasons={running} today={today} timeZone={zone} label="Running now" />
         </section>
       )}
 
       {past.length > 0 && (
         <section className={kit.section} aria-labelledby="league-past">
           <PublicSectionHead id="league-past" title="Past seasons" count={past.length} />
-          <LeagueSeasonRows seasons={past} today={today} label="Past seasons" />
+          <LeagueSeasonRows seasons={past} today={today} timeZone={zone} label="Past seasons" />
         </section>
       )}
     </PublicPage>

@@ -14,6 +14,7 @@ import { useOrgHref } from '@/lib/use-public-pathname';
 import { usePublicTournamentLive } from '@/lib/hooks/usePublicTournamentLive';
 import { fetchPublicTournamentData } from '@/lib/public-tournament-client';
 import { tournamentToday } from '@/lib/timezone';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import type { PublicTournamentPageData } from '@/lib/public-tournament-data';
 import type { Game, PublicTeam } from '@/lib/types';
 
@@ -53,7 +54,8 @@ export function useTodaysTournamentGames() {
   const orgHref = useOrgHref(orgSlug);
   const { tournamentStartDate, tournamentEndDate, tournamentStatus } = useOrgNav();
 
-  const today = tournamentToday();
+  const zone = useOrgTimeZone();
+  const today = tournamentToday(undefined, zone);
   const inWindow = !!tournamentStartDate && !!tournamentEndDate &&
     tournamentStatus !== 'completed' && tournamentStatus !== 'cancelled' &&
     today >= tournamentStartDate && today <= tournamentEndDate;

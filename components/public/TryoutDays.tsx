@@ -10,14 +10,14 @@ import { tryoutDayParts, type TryoutDay } from '@/lib/tryout-season';
  * enters these in the tryout setup; nothing new to type. A cancelled day, and a day already passed, is left out (the
  * caller hands in the remaining days). Absent when none remain.
  */
-export default function TryoutDays({ days, sport }: { days: readonly TryoutDay[]; sport: string | null }) {
+export default function TryoutDays({ days, sport, timeZone }: { days: readonly TryoutDay[]; sport: string | null; timeZone?: string }) {
   if (days.length === 0) return null;
   return (
     <section className={kit.section} aria-labelledby="tryout-days">
       <PublicSectionHead id="tryout-days" title="Tryout days" />
       <div className={kit.list}>
         {days.map((d, i) => {
-          const p = tryoutDayParts(d, sport);
+          const p = tryoutDayParts(d, sport, timeZone);
           return (
             <div key={`${d.startsAt}-${i}`} className={styles.day}>
               <div className={styles.dayWhen}>{p.dayLabel}</div>

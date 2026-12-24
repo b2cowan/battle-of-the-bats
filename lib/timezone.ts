@@ -1,12 +1,12 @@
 /**
  * Timezone helpers — wall-clock ⇄ UTC for league scheduling (J3-047).
  *
- * The platform serves Canadian sports organizations and standardizes on
- * `America/Toronto` for all orgs (V1) — the same convention already used by the
- * ICS export (`lib/export/ics.ts`) and tournament setup
- * (`app/api/admin/setup-tournament/route.ts`). When a non-Ontario org onboards,
- * promote ORG_TIME_ZONE to a per-org column and thread it through these helpers;
- * every caller already passes through here, so that becomes a one-line change.
+ * A club has a clock: `organizations.time_zone` (mig 674), one of the seven Canadian zones in CLUB_TIME_ZONES, default
+ * `America/Toronto`. ORG_TIME_ZONE is that DEFAULT — what every helper below uses when its caller names no zone, which is
+ * every caller today. A surface moves to the club's own clock when it passes `orgTimeZone(org)` (server code) or
+ * `useOrgTimeZone()` (a client component under the club's layout); until then it reads Eastern, as it always has.
+ * Plan and stage order: docs/projects/active/CLUB_TIME_ZONE_PLAN.md. The Settings choice appears LAST, once every surface
+ * is converted, so no club can pick a zone and see half the product on Toronto's clock.
  *
  * The bug these fix (J3-047): game/practice times were stored by doing
  * `new Date(`${date}T${time}`).toISOString()` on the SERVER — parsed in the Node
@@ -19,8 +19,39 @@
  * third-party tz library.
  */
 
-/** The org timezone for V1. All Canadian orgs schedule in Toronto local time. */
+/** The DEFAULT club timezone, and the zone every helper uses when its caller names none. A club's own is `orgTimeZone(org)`. */
 export const ORG_TIME_ZONE = 'America/Toronto';
+
+/**
+ * The seven zones a club can pick (mig 674's CHECK carries the same ids; `tests/unit/club-time-zone.test.ts` holds the two
+ * together). `label` is the Settings choice's words; the city names the zone. Saskatchewan keeps its own entry because it has
+ * no daylight saving; Newfoundland is the half-hour zone. Order is west to east reversed on purpose: Eastern first (the default),
+ * then the rest by distance from it, so the most common choices sit at the top of a list.
+ */
+export const CLUB_TIME_ZONES = [
+  { id: 'America/Toronto',   label: 'Eastern (Toronto)' },
+  { id: 'America/Winnipeg',  label: 'Central (Winnipeg)' },
+  { id: 'America/Regina',    label: 'Saskatchewan (Regina, no daylight saving)' },
+  { id: 'America/Edmonton',  label: 'Mountain (Edmonton)' },
+  { id: 'America/Vancouver', label: 'Pacific (Vancouver)' },
+  { id: 'America/Halifax',   label: 'Atlantic (Halifax)' },
+  { id: 'America/St_Johns',  label: 'Newfoundland (St. John’s)' },
+] as const;
+
+export type ClubTimeZone = (typeof CLUB_TIME_ZONES)[number]['id'];
+
+export function isClubTimeZone(value: unknown): value is ClubTimeZone {
+  return typeof value === 'string' && CLUB_TIME_ZONES.some(z => z.id === value);
+}
+
+/**
+ * A club's clock, from the club (or anything carrying its `timeZone`). An absent, empty or unknown value reads as the
+ * default, never as an error: a page must not fail over a clock. This is the ONE way server code gets a club's zone;
+ * client components read it from `useOrgTimeZone()`.
+ */
+export function orgTimeZone(org: { timeZone?: string | null } | null | undefined): ClubTimeZone | typeof ORG_TIME_ZONE {
+  return isClubTimeZone(org?.timeZone) ? org.timeZone : ORG_TIME_ZONE;
+}
 
 /**
  * Signed offset (in minutes) of `timeZone` relative to UTC at a given UTC instant:
@@ -238,8 +269,8 @@ export function formatInOrgZone(
  * "Wed, Nov 18, 2026" — a stored instant's day in the org's zone, weekday first. The one exported spelling (Public tournament
  * pages Stage 10, the printable rules' stamp); several older surfaces still type the same options privately.
  */
-export function formatOrgShortWeekdayDay(iso: string | null | undefined): string {
-  return formatInOrgZone(iso, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+export function formatOrgShortWeekdayDay(iso: string | null | undefined, timeZone: string = ORG_TIME_ZONE): string {
+  return formatInOrgZone(iso, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }, 'en-CA', timeZone);
 }
 
 /**
@@ -247,8 +278,8 @@ export function formatOrgShortWeekdayDay(iso: string | null | undefined): string
  * Slicing the raw string instead (`iso.slice(0, 10)`) reads the UTC day, which is a different
  * date for every event after 8 PM Eastern.
  */
-export function orgDayKey(iso: string | null | undefined): string {
-  return utcToZonedInputs(iso).date;
+export function orgDayKey(iso: string | null | undefined, timeZone: string = ORG_TIME_ZONE): string {
+  return utcToZonedInputs(iso, timeZone).date;
 }
 
 /**
@@ -422,14 +453,14 @@ export function mondayOfDay(date: string): string {
  * so a Sunday game after 8 p.m. Eastern filed into the next week. Every week grouping reads this instead: the
  * instant's org-zone day first ({@link orgDayKey}), then its Monday.
  */
-export function orgWeekKey(iso: string | null | undefined): string {
-  const day = orgDayKey(iso);
+export function orgWeekKey(iso: string | null | undefined, timeZone: string = ORG_TIME_ZONE): string {
+  const day = orgDayKey(iso, timeZone);
   return day ? mondayOfDay(day) : '';
 }
 
 /** The month (`YYYY-MM`) a stored instant falls in, in the org's zone — the month groupings' one key (Ask 8). */
-export function orgMonthKey(iso: string | null | undefined): string {
-  return orgDayKey(iso).slice(0, 7);
+export function orgMonthKey(iso: string | null | undefined, timeZone: string = ORG_TIME_ZONE): string {
+  return orgDayKey(iso, timeZone).slice(0, 7);
 }
 
 export function daysBetweenDateStrings(from: string, to: string): number {
@@ -500,8 +531,8 @@ export function formatDayMonth(value: string | null | undefined): string {
  * leads a row list's rows (standard §3.10.4): the two hubs and the lineup picker. Lives here so
  * the two callers cannot spell the same two-call expression apart.
  */
-export function formatOrgDayMonth(iso: string): string {
-  return `${formatInOrgZone(iso, { day: 'numeric' })} ${formatInOrgZone(iso, { month: 'short' })}`;
+export function formatOrgDayMonth(iso: string, timeZone: string = ORG_TIME_ZONE): string {
+  return `${formatInOrgZone(iso, { day: 'numeric' }, 'en-CA', timeZone)} ${formatInOrgZone(iso, { month: 'short' }, 'en-CA', timeZone)}`;
 }
 
 const LONG_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -589,10 +620,10 @@ export function formatWeekRange(from: string, to: string, withYear = true): stri
  */
 export function formatStoredDate(
   value: string | null | undefined,
-  opts: { withYear?: boolean; longMonth?: boolean } = {},
+  opts: { withYear?: boolean; longMonth?: boolean; timeZone?: string } = {},
 ): string {
   if (!value) return '—';
-  const parts = parseDateOnlyParts(value.length > 10 ? orgDayKey(value) : value);
+  const parts = parseDateOnlyParts(value.length > 10 ? orgDayKey(value, opts.timeZone) : value);
   if (!parts) return '—';
   const month = opts.longMonth ? LONG_MONTHS[parts.m - 1] : SHORT_MONTHS[parts.m - 1];
   return `${month} ${parts.d}${opts.withYear === false ? '' : `, ${parts.y}`}`;
@@ -605,9 +636,15 @@ export function formatStoredDate(
  * of payment keeps its full stamp (`paidAtLabel`); an event's own date and a deadline are not record days.
  * A date (`YYYY-MM-DD`) or a timestamp (read in the org zone). `today` is the club's today, passed by a caller that has one.
  */
-export function formatRecordDay(value: string | null | undefined, today: string = tournamentToday()): string {
+export function formatRecordDay(
+  value: string | null | undefined,
+  today?: string,
+  timeZone: string = ORG_TIME_ZONE,
+): string {
   if (!value) return '—';
-  const day = value.length > 10 ? orgDayKey(value) : value;
+  // The club's today, in the club's zone: a caller that names a zone and no `today` must not compare against Eastern's.
+  if (today === undefined) today = tournamentToday(new Date(), timeZone);
+  const day = value.length > 10 ? orgDayKey(value, timeZone) : value;
   return formatStoredDate(day, { withYear: day.slice(0, 4) !== today.slice(0, 4) });
 }
 

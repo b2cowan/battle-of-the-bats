@@ -63,7 +63,8 @@ describe('D2 · a live game nobody has scored', () => {
 describe('D3 · the club fallback list', () => {
   it('reads each card\'s status from the club home\'s own rule, in its words', () => {
     const code = readCode(FALLBACK);
-    assert.match(code, /clubTournamentRows\(activeTournaments, tournamentToday\(\), href\)/);
+    assert.match(code, /const zone = orgTimeZone\(org\);\n\s*const today = tournamentToday\(undefined, zone\);/);
+    assert.match(code, /clubTournamentRows\(activeTournaments, today, href, zone\)/);
     assert.match(code, /TOURNAMENT_STATUS_WORD\[status\]/);
     assert.doesNotMatch(code, /<Star[^>]*\/>\s*Live\b/, 'no "Live" on every card');
   });

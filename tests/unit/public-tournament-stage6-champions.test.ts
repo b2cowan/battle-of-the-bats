@@ -141,7 +141,7 @@ describe('Stage 6 Part 3: the live and preview Champions readers use the existin
     // the hidden-Standings answer has nothing to refresh.
     assert.equal((page.match(/\breturn </g) ?? []).length, 2);
     assert.match(page, /return <PublicChampionsPage standingsHidden /);
-    assert.match(page, /return <>\s*\{isTournamentInProgress\(tournament\) && isPublicPageEnabled\(tournament, 'schedule'\) && <TournamentScoresRefresher[^]*?\/>\}\s*<PublicChampionsPage standingsHidden=\{false\} cards=\{crowned \? championCards\(tierChampions, sortedDivisions\.length > 1\) : \[\]\}/);
+    assert.match(page, /return <>\s*\{isTournamentInProgress\(tournament, orgTimeZone\(org\)\) && isPublicPageEnabled\(tournament, 'schedule'\) && <TournamentScoresRefresher[^]*?\/>\}\s*<PublicChampionsPage standingsHidden=\{false\} cards=\{crowned \? championCards\(tierChampions, sortedDivisions\.length > 1\) : \[\]\}/);
     assert.match(page, /const crowned = playoffsComplete && tierChampions\.length > 0 && !resultsWithheld;/);
     const preview = between(readCode('app/[orgSlug]/admin/tournaments/preview/[tournamentSlug]/[section]/page.tsx'),
       "if (section === 'champions')", 'const [registerDivisions');

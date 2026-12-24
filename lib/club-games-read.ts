@@ -6,7 +6,7 @@ import { publicTournamentGamesBetween } from './public-tournament-data';
 import { clubGameSpan, isoWindow, leagueGamePhase } from './club-game-live';
 import { publicGameState } from './game-status';
 import { checkWindowOf, tournamentDaySpans } from './public-score-check';
-import { addCalendarDays, orgDayKey, tournamentToday, zonedWallClockToUtc } from './timezone';
+import { addCalendarDays, orgDayKey, orgTimeZone, tournamentToday, zonedWallClockToUtc } from './timezone';
 import type { Organization } from './types';
 import { parkFieldWords } from './field-parts';
 
@@ -112,13 +112,13 @@ export interface ClubGamesRead {
   checkWindow: { from: string; to: string } | null;
 }
 
-export type ClubGamesOrg = PublicClubAccessOrg & Pick<Organization, 'id' | 'slug' | 'requireScoreFinalization'>;
+export type ClubGamesOrg = PublicClubAccessOrg & Pick<Organization, 'id' | 'slug' | 'requireScoreFinalization' | 'timeZone'>;
 
 /** The window as instants: the start of the day two days back, to the start of tomorrow (club time). */
-export function clubGamesWindow(today: string): { fromIso: string; toIso: string; days: string[] } {
+export function clubGamesWindow(today: string, timeZone?: string): { fromIso: string; toIso: string; days: string[] } {
   const first = addCalendarDays(today, -CLUB_GAMES_DAYS_BACK);
-  const fromIso = zonedWallClockToUtc(first, '00:00');
-  const toIso = zonedWallClockToUtc(addCalendarDays(today, 1), '00:00');
+  const fromIso = zonedWallClockToUtc(first, '00:00', timeZone);
+  const toIso = zonedWallClockToUtc(addCalendarDays(today, 1), '00:00', timeZone);
   if (!fromIso || !toIso) throw new Error(`The games window could not be read for ${today}`);
   const days = Array.from({ length: CLUB_GAMES_DAYS_BACK + 1 }, (_, i) => addCalendarDays(today, -i));
   return { fromIso, toIso, days };
@@ -132,8 +132,9 @@ export async function readClubGames(
 ): Promise<ClubGamesRead> {
   const now = options.now ?? new Date();
   const nowMs = now.getTime();
-  const today = tournamentToday(now);
-  const { fromIso, toIso, days } = clubGamesWindow(today);
+  const zone = orgTimeZone(org);
+  const today = tournamentToday(now, zone);
+  const { fromIso, toIso, days } = clubGamesWindow(today, zone);
   const empty: ClubGamesRead = { asOf: now.toISOString(), today, days, rows: [], tournaments: [], checkWindow: null };
   if (publicClubRefusal(org, 'home')) return empty;
 
@@ -141,7 +142,7 @@ export async function readClubGames(
   const leagueOn = !publicClubRefusal(org, 'league');
   const teamsOn = !publicClubRefusal(org, 'teams');
   const [league, rep, tournaments] = await Promise.all([
-    leagueOn ? publicLeagueGamesBetween(org.id, fromIso, toIso) : null,
+    leagueOn ? publicLeagueGamesBetween(org.id, fromIso, toIso, zone) : null,
     teamsOn ? getPublicTeamGamesBetween({ org, fromIso, toIso, now: nowMs }) : null,
     // Tournaments answer to their own rule, never the site's switch (every tournament page's rule).
     publicTournamentGamesBetween(org, days[days.length - 1], today),
@@ -162,7 +163,7 @@ export async function readClubGames(
       const facility = g.orgVenueFacilityId ? league!.places.facilities.get(g.orgVenueFacilityId) : undefined;
       const row = {
         program: 'league' as const,
-        day: orgDayKey(moved ? g.movedFrom : g.scheduledAt),
+        day: orgDayKey(moved ? g.movedFrom : g.scheduledAt, zone),
         startsAt: moved ? g.movedFrom : g.scheduledAt,
         endsAt: moved ? null : g.endsAt,
         group: d.name,
@@ -202,7 +203,7 @@ export async function readClubGames(
             : 'coming';
     const row = {
       program: 'rep' as const,
-      day: orgDayKey(entry.startsAt),
+      day: orgDayKey(entry.startsAt, zone),
       startsAt: entry.startsAt,
       endsAt: entry.endsAt,
       group: team.name,
@@ -230,7 +231,7 @@ export async function readClubGames(
     for (const g of t.games) {
       if (!g.date || g.status === 'cancelled') continue;
       const day = (byDay[g.date] ??= { games: 0, live: 0, final: 0, first: null, last: null });
-      const state = publicGameState(g, t.requireFinalization, now);
+      const state = publicGameState(g, t.requireFinalization, now, zone);
       day.games += 1;
       if (state === 'live') day.live += 1;
       if (state === 'final') day.final += 1;
@@ -246,7 +247,7 @@ export async function readClubGames(
   // own length (Stage 6C: the day's last game used to run the platform's booking length).
   const played = rows.filter(r => r.day === today && r.state !== 'cancelled' && r.state !== 'postponed' && r.state !== 'moved' && r.state !== 'placeClosed')
     .map(r => ({ startsAt: r.startsAt, endsAt: r.endsAt, owed: r.state !== 'final' }));
-  const check = checkWindowOf([...played.flatMap(clubGameSpan), ...tournaments.flatMap(t => tournamentDaySpans(t.games, today))]);
+  const check = checkWindowOf([...played.flatMap(clubGameSpan), ...tournaments.flatMap(t => tournamentDaySpans(t.games, today, zone))]);
 
   return {
     asOf: now.toISOString(),

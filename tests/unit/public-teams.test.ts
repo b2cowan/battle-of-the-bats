@@ -152,7 +152,7 @@ describe('“Finished” in the browser is the band’s “Finished” (2026-12-
       'app/[orgSlug]/admin/tournaments/preview/[tournamentSlug]/[section]/page.tsx']) {
       assert.match(readCode(file), /tournamentFinished\(/, file);
     }
-    assert.match(readCode('components/public/PublicTeams.tsx'), /teamRowLine\([^;]*standingsShown, finished\)/);
+    assert.match(readCode('components/public/PublicTeams.tsx'), /teamRowLine\([^;]*standingsShown, finished, zone\)/);
   });
 });
 

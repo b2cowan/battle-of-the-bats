@@ -6,6 +6,7 @@ import { publicGameDetailView } from '@/lib/public-game-detail';
 import { changedScheduleGameIds } from '@/lib/public-schedule';
 import { usePublicMarks } from '@/lib/hooks/usePublicMarks';
 import { useOrgHref } from '@/lib/use-public-pathname';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import type { Division, Game, PublicTeam, Venue } from '@/lib/types';
 import { ScheduleMatchup } from '@/components/public/PublicGameRow';
 import scheduleStyles from '@/components/public/PublicSchedule.module.css';
@@ -19,6 +20,7 @@ export default function PublicBracket({ games, teams, divisions, venues, orgSlug
   const orgHref = useOrgHref(orgSlug);
   const rounds = publicBracketRounds(games);
   const large = rounds.length > 2 || rounds.some(round => round.games.length > 2);
+  const zone = useOrgTimeZone(); // the club's own clock: a game's state turns at its start in the club's zone
   const [zoom, setZoom] = useState(1);
   const [expanded, setExpanded] = useState(false);
   const [connectors, setConnectors] = useState<string[]>([]);
@@ -118,7 +120,7 @@ export default function PublicBracket({ games, teams, divisions, venues, orgSlug
         {rounds.map((round, index) => <section className={styles.round} key={`${round.rank}:${index}`} aria-label={round.title}>
           <h3>{round.title}</h3><div className={styles.games}>
             {round.games.map(game => {
-              const view = publicGameDetailView(game, { games, teams, divisions, venues, requireFinalization, now });
+              const view = publicGameDetailView(game, { games, teams, divisions, venues, requireFinalization, now, timeZone: zone });
               const final = view.state === 'final' || view.state === 'unofficial';
               const decided = final && view.sides.some(s => s.trailing);
               const label = publicBracketGameLabel(game) || 'Playoff game';

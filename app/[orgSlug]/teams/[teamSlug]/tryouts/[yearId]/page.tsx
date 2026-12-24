@@ -6,7 +6,7 @@ import { resolvePublicTryout } from '@/lib/public-tryout';
 import { orgLinks } from '@/lib/org-links';
 import { clubPageMetadata } from '@/lib/club-page-meta';
 import { teamTryoutPageName } from '../tryout-metadata';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +32,7 @@ export default async function TryoutLandingPage({
   const resolved = await resolvePublicTryout(orgSlug, teamSlug);
   if (!resolved) notFound();
   const href = await orgLinks(orgSlug);
-  const { team, seasons, live, contactEmail } = resolved;
+  const { org, team, seasons, live, contactEmail } = resolved;
   if (!seasons.some(s => s.id === yearId)) notFound();
   if (live?.id === yearId) redirect(href(`/teams/${teamSlug}/tryouts`));
   return (
@@ -46,7 +46,8 @@ export default async function TryoutLandingPage({
       season={null}
       upcoming={[]}
       lastDay={null}
-      today={tournamentToday()}
+      today={tournamentToday(undefined, orgTimeZone(org))}
+      timeZone={orgTimeZone(org)}
       contactEmail={contactEmail}
       registerHref={href(`/teams/${teamSlug}/tryouts/register`)}
     />

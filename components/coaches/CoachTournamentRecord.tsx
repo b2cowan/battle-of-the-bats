@@ -46,7 +46,7 @@ import { getPlanGatingMap } from '@/lib/plan-gating-server';
 import type { GameStatus, TournamentSettings, PlayoffConfig } from '@/lib/types';
 import { isPublicPageEnabled, type PublicPageKey } from '@/lib/public-pages';
 import styles from './CoachTournamentRecord.module.css';
-import { tournamentToday, formatEventDateRange, formatShortWeekdayDate, formatStoredDate, daysBetweenDateStrings } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday, formatEventDateRange, formatShortWeekdayDate, formatStoredDate, daysBetweenDateStrings } from '@/lib/timezone';
 
 // Empty-slot sentinel some games use instead of NULL for an unassigned team
 // (matches the public game page / opengraph image resolution).
@@ -208,15 +208,19 @@ export default async function CoachTournamentRecord({
   // Follow-ups B: a finished tournament's head coach is read only, for everyone (the PATCH route refuses with the same rule).
   const eventFinished = isEventFinished(tournament?.status);
 
-  let org: { slug: string; name: string; logo_url: string | null } | null = null;
+  let org: { slug: string; name: string; logo_url: string | null; time_zone: string | null } | null = null;
   if (tournament?.org_id) {
     const { data: orgData } = await supabaseAdmin
       .from('organizations')
-      .select('slug, name, logo_url')
+      .select('slug, name, logo_url, time_zone')
       .eq('id', tournament.org_id)
       .maybeSingle();
     org = orgData;
   }
+  // The HOST club's clock (Club time zone 2B review, 2026-12-24): a tournament's game times are the hosting club's wall
+  // clock, and a coach's own club may sit in another zone. "Playing now" (the chip and the live list) reads it; the
+  // rest of this page still reads Toronto until the coach screens convert.
+  const hostZone = orgTimeZone(org?.time_zone ? { timeZone: org.time_zone } : null);
   // Our own team owes no entry fee on every plan (owner 2026-10-21): no plan gate.
   const clubOwnTeam = Boolean(tournament?.org_id && await isOurTournamentTeam(tournament.org_id, registrationId));
 
@@ -459,6 +463,8 @@ export default async function CoachTournamentRecord({
     const playingNow = initialGames.some(g => isGameLive(
       { status: g.status, date: g.date, time: g.time },
       g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES,
+      undefined,
+      hostZone,
     ));
     if (isFinishedLifecycle(life)) {
       eventChip = { label: finish ? `Finished · ${finishLabel(finish)}` : 'Finished', tone: 'mute' };
@@ -620,6 +626,7 @@ export default async function CoachTournamentRecord({
                       pollEnabled={canLinkPublic && !isResultPhase}
                       alertSlotId={SCHEDULE_ALERT_SLOT_ID}
                       initialGames={initialGames}
+                      timeZone={hostZone}
                     />
                   </>
                 ) : team.status === 'accepted' ? (

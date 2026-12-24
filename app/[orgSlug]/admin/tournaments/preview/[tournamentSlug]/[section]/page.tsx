@@ -28,6 +28,7 @@ import { deriveTierChampions, isTournamentPlayoffsComplete } from '@/lib/champio
 import { championCards } from '@/lib/public-host-card';
 import RegisterContent from '@/components/public/RegisterContent';
 import { tournamentFinished } from '@/lib/club-site-home';
+import { orgTimeZone } from '@/lib/timezone';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +45,8 @@ export default async function TournamentPreviewSectionPage({
   if (!VALID_SECTIONS.has(section)) notFound();
 
   const { org, tournament } = await getTournamentPreviewContext(orgSlug, tournamentSlug);
+  // The club's clock, as the live pages read it (Club time zone 2B review): the preview must match them.
+  const zone = orgTimeZone(org);
   const readOptions = { admin: true };
   if (section !== 'champions' && !isPublicPageEnabled(tournament, section as PublicPageKey)) notFound();
 
@@ -155,7 +158,8 @@ export default async function TournamentPreviewSectionPage({
         divisions={divisions}
         prefName={null}
         contactEmail={contactEmail}
-        finished={tournamentFinished(tournament)}
+        finished={tournamentFinished(tournament, undefined, zone)}
+        timeZone={zone}
       />
     );
   }
@@ -170,7 +174,7 @@ export default async function TournamentPreviewSectionPage({
     return <PublicRules
       orgSlug={orgSlug} tournamentSlug={tournamentSlug} pageEnabled
       rules={rules} resources={resources} divisions={divisions} prefName={null} contactEmail={contactEmail} isPreview
-      finished={tournamentFinished(tournament)} />;
+      finished={tournamentFinished(tournament, undefined, zone)} />;
   }
 
   // ── Champions ─────────────────────────────────────────────────────────────
@@ -193,7 +197,7 @@ export default async function TournamentPreviewSectionPage({
     const cards = playoffsComplete && divisions.every(division => division.scheduleVisibility === 'published')
       ? championCards(tierChampions, sortedDivisions.length > 1) : [];
     return <PublicChampionsPage standingsHidden={false} cards={cards} homeHref={`/${orgSlug}/admin/tournaments/preview/${tournamentSlug}`}
-      showPlayoffs isPreview finished={tournamentFinished(tournament)} />;
+      showPlayoffs isPreview finished={tournamentFinished(tournament, undefined, zone)} />;
   }
 
   // ── Register (preview — the real form, with submission disabled) ───────────

@@ -79,9 +79,9 @@ export interface HomeGamesView {
 }
 
 /** "9:00 a.m." for a game on `today`, else its day ("Thu, Nov 26"): the row's head line (tab 3). */
-export function gameHeadTime(row: Pick<ClubGameRow, 'day' | 'startsAt'>, today: string): string {
+export function gameHeadTime(row: Pick<ClubGameRow, 'day' | 'startsAt'>, today: string, timeZone?: string): string {
   if (row.day !== today) return formatShortWeekdayDate(row.day);
-  return row.startsAt ? orgClock(row.startsAt) : '';
+  return row.startsAt ? orgClock(row.startsAt, timeZone) : '';
 }
 
 /** The failure line in one piece, for a club with no house league schedule to link. */
@@ -120,12 +120,12 @@ function dayRange(days: string[]): string {
 }
 
 /** Where one tournament's row sits and what its second line says (tab 3, "A tournament"). Null: no row. */
-export function tournamentItem(t: ClubTournamentDay, today: string, nowMs: number): { band: Exclude<GamesBandKey, 'off'>; sub: string } | null {
+export function tournamentItem(t: ClubTournamentDay, today: string, nowMs: number, timeZone?: string): { band: Exclude<GamesBandKey, 'off'>; sub: string } | null {
   const d = t.days[today];
   if (d && d.games > 0) {
     const games = `${pluralize(d.games, 'game')} today`;
     if (d.live > 0) return { band: 'live', sub: `${d.live} live now · ${games}` };
-    const at = (time: string | null) => (time ? zonedWallClockToUtc(today, time.slice(0, 5)) : null);
+    const at = (time: string | null) => (time ? zonedWallClockToUtc(today, time.slice(0, 5), timeZone) : null);
     const firstIso = at(d.first);
     if (firstIso && nowMs < Date.parse(firstIso)) return { band: 'later', sub: `${games} · first at ${formatTime(d.first!)}` };
     if (d.final >= d.games) return { band: 'results', sub: `${games} · all final` };
@@ -165,7 +165,7 @@ function moreRow(key: GamesBandKey, rest: HomeGameItem[]): { title: string; sub:
 /** More than this many house league games called off in one season on one day become one row (tab 2, Rained out). */
 const CALLED_OFF_AS_ONE = 3;
 
-function calledOffItems(rows: ClubGameRow[]): HomeGameItem[] {
+function calledOffItems(rows: ClubGameRow[], timeZone?: string): HomeGameItem[] {
   const items: HomeGameItem[] = [];
   const bySeason = new Map<string, ClubGameRow[]>();
   for (const r of rows) {
@@ -182,7 +182,7 @@ function calledOffItems(rows: ClubGameRow[]): HomeGameItem[] {
     const how = only === 'postponed' || only === 'cancelled' ? only : 'not being played';
     const places = new Set(games.map(g => g.place).filter(Boolean));
     const first = [...games].sort(byStart(false))[0];
-    const clock = first.startsAt ? orgClock(first.startsAt) : '';
+    const clock = first.startsAt ? orgClock(first.startsAt, timeZone) : '';
     items.push({
       kind: 'calledOff',
       key: `off|${path}`,
@@ -214,7 +214,7 @@ function bandOf(r: ClubGameRow, today: string): GamesBandKey | null {
  * The games part, or null when it is absent (G1). `now` is the moment the read was made for (its `asOf`) so a held check
  * and the page say the same; the tournament's "first at" and "all final" turn on it.
  */
-export function homeGamesView(read: Pick<ClubGamesRead, 'today' | 'rows' | 'tournaments'>, now: number): HomeGamesView | null {
+export function homeGamesView(read: Pick<ClubGamesRead, 'today' | 'rows' | 'tournaments'>, now: number, timeZone?: string): HomeGamesView | null {
   const { today } = read;
   const rows: Record<GamesBandKey, ClubGameRow[]> = { live: [], later: [], results: [], off: [] };
   const items: Record<Exclude<GamesBandKey, 'off'>, HomeGameItem[]> = { live: [], later: [], results: [] };
@@ -227,7 +227,7 @@ export function homeGamesView(read: Pick<ClubGamesRead, 'today' | 'rows' | 'tour
   let anyToday = rows.live.length + rows.later.length + rows.off.length > 0 || rows.results.some(r => r.day === today);
   // Tournaments first in their band (A3): the most games, one row.
   for (const t of read.tournaments) {
-    const placed = tournamentItem(t, today, now);
+    const placed = tournamentItem(t, today, now, timeZone);
     if (!placed) continue;
     if (t.days[today]?.games) anyToday = true;
     items[placed.band].push({ kind: 'tournament', key: `t|${t.path}`, name: t.name, path: t.path, sub: placed.sub });
@@ -248,7 +248,7 @@ export function homeGamesView(read: Pick<ClubGamesRead, 'today' | 'rows' | 'tour
       capped('live', GAMES_HOME_WORDS.live),
       capped('later', GAMES_HOME_WORDS.later),
       capped('results', GAMES_HOME_WORDS.latest),
-      rows.off.length ? { key: 'off' as const, title: GAMES_HOME_WORDS.off, items: calledOffItems(rows.off), more: null } : null,
+      rows.off.length ? { key: 'off' as const, title: GAMES_HOME_WORDS.off, items: calledOffItems(rows.off, timeZone), more: null } : null,
     ].filter((b): b is HomeGamesBand => !!b);
     // A capped band ends the part with each season's own schedule, opening on today (G4). One row per season with a
     // game today, in the order the seasons first appear.
@@ -276,6 +276,6 @@ export function tournamentsWithGamesToday(read: Pick<ClubGamesRead, 'today' | 't
 }
 
 /** The moved game's new day for its line ("Moved to Sat, Dec 5"), or null — the Moved pill alone (tab 3). */
-export function movedLine(row: Pick<ClubGameRow, 'movedTo'>): string | null {
-  return row.movedTo ? GAMES_HOME_WORDS.movedTo(formatShortWeekdayDate(orgDayKey(row.movedTo))) : null;
+export function movedLine(row: Pick<ClubGameRow, 'movedTo'>, timeZone?: string): string | null {
+  return row.movedTo ? GAMES_HOME_WORDS.movedTo(formatShortWeekdayDate(orgDayKey(row.movedTo, timeZone))) : null;
 }

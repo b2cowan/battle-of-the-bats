@@ -26,6 +26,8 @@ export const publicTournamentContactEmail = cache((tournamentId: string, orgFall
 export async function publicFrameBandFacts(
   tournament: Pick<Tournament, 'id' | 'status' | 'startDate' | 'endDate' | 'championsCrownedAt'>,
   skip: { register: boolean; news: boolean; rules: boolean },
+  /** The club's zone (`orgTimeZone(org)`): "today" for the registration state. Omitted = Toronto. */
+  timeZone?: string,
 ): Promise<{ registrationOpen: boolean; frameContent: FrameTabContent }> {
   const [divisions, regTeams, announcements, rules, resources] = await Promise.all([
     getDivisions(tournament.id, { admin: true }),
@@ -35,7 +37,7 @@ export async function publicFrameBandFacts(
     skip.rules ? Promise.resolve([]) : getResources(tournament.id, { admin: true }),
   ]);
   const registration = regTeams
-    ? getRegistrationState(tournament, divisions, regTeams.filter(t => t.status !== 'rejected'))
+    ? getRegistrationState(tournament, divisions, regTeams.filter(t => t.status !== 'rejected'), timeZone)
     : null;
   return {
     registrationOpen: registration?.state === 'open',

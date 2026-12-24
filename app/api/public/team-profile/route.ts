@@ -10,6 +10,7 @@ import { resolveGameVenueLabel } from '@/lib/venue-label';
 import { decidedFinalFor } from '@/lib/champions';
 import { withheldTeamProfile } from '@/lib/public-teams';
 import { tournamentFinished } from '@/lib/club-site-home';
+import { orgTimeZone } from '@/lib/timezone';
 import { teamProfilePreview } from '@/lib/public-team-profile';
 import { DEFAULT_GAME_DURATION_MINUTES } from '@/lib/game-status';
 import { clubTeamLinkForRegistration } from '@/lib/team-two-pages-server';
@@ -57,7 +58,7 @@ export const GET = withObservability(async (req: Request) => {
   // the caller sent a `publicFrame=1` flag, so anyone leaving it off read the team's coach, seed, pool and division. No
   // caller sends a flag since Stage 8 Part 4a, and nothing here reads one.
   if (division.scheduleVisibility !== 'published') {
-    return NextResponse.json(withheldTeamProfile(team, division.name, tournamentFinished(tournament)));
+    return NextResponse.json(withheldTeamProfile(team, division.name, tournamentFinished(tournament, undefined, orgTimeZone(org))));
   }
 
   // The team's games show only where the public Schedule shows them (the page is on and the division is published);
@@ -156,5 +157,6 @@ export const GET = withObservability(async (req: Request) => {
     requireFinalization: tournament.requireScoreFinalization ?? org.requireScoreFinalization ?? true, now: new Date(),
     crownStamp: tournament.championsCrownedAt ?? null,
     defaultDuration: tournament.settings?.game_duration_minutes ?? DEFAULT_GAME_DURATION_MINUTES,
+    timeZone: orgTimeZone(org),
   }));
 }, { route: '/api/public/team-profile' });

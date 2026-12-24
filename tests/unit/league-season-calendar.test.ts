@@ -178,7 +178,8 @@ describe('the public schedule (g1) reads every game and never a practice', () =>
     assert.doesNotMatch(page, /getSeasonGamesEveryStatus/);
     assert.match(read('lib/league-game-changes-server.ts'), /getSeasonGamesEveryStatus\(season\.id\)/);
     assert.match(page, /practices: \[\],/);
-    assert.equal(page.match(/timesInZoneSentence\(\)/g)?.length, 1, 'the zone is said once');
+    assert.equal(page.match(/timesInZoneSentence\(zone\)/g)?.length, 1, 'the zone is said once (the club\'s)');
+    assert.doesNotMatch(page, /timesInZoneSentence\(\)/);
     const db = read('lib/db.ts');
     const fn = db.slice(db.indexOf('export async function getSeasonGamesEveryStatus'), db.indexOf('export async function getOrgPlaceNames'));
     assert.doesNotMatch(fn, /\.neq\('status'|\.in\('status'|\.eq\('status'/);

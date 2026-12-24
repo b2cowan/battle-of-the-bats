@@ -124,11 +124,11 @@ describe('the host card\'s Open now list (Ask 4 / Ask B)', () => {
     const data = readCode('lib/club-home-data.ts');
     // Board Ready Stage 5 Part 3 Session 3B (E5): both readers pass the same events read, so the card still shows the home's list.
     // Club Website Stage 4C: the home holds the events read once, for Open now and for News's "never both" (N2).
-    assert.match(data, /const openEvents = await eventsRead;\s*const openNow = clubOpenNowRows\(publicLeagueSeasons, clubTryouts, today, href, openEvents\);/);
+    assert.match(data, /const openEvents = await eventsRead;\s*const openNow = clubOpenNowRows\(publicLeagueSeasons, clubTryouts, today, href, openEvents, zone\);/);
     assert.match(data, /const eventsRead = openNowEvents\(org, today\);/);
     const body = data.slice(data.indexOf('export async function loadHostClubOpenNow'));
     assert.match(body, /if \(!isPublicClubSiteOpen\(org\) \|\| !hasModuleEntitlement\(org, 'module_public_site'\)\) return null;/);
-    assert.match(body, /openNowEvents\(org, today\),[\s\S]*?clubOpenNowRows\(leagueSeasons\.filter\(isPublicLeagueSeason\), tryouts, today, href, events\)/);
+    assert.match(body, /openNowEvents\(org, today\),[\s\S]*?clubOpenNowRows\(leagueSeasons\.filter\(isPublicLeagueSeason\), tryouts, today, href, events, zone\)/);
   });
 });
 

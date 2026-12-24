@@ -77,6 +77,7 @@ export default function TournamentOverview({
   inAppFoot,
   sponsors,
   hostColours,
+  timeZone,
 }: {
   orgSlug: string;
   tournamentSlug: string;
@@ -115,10 +116,12 @@ export default function TournamentOverview({
   /** The tournament's sponsors showing today (`tournamentSponsorsFor`; the preview's come without links). Empty = absent. */
   sponsors: readonly PublicSponsor[];
   hostColours: HostCardColours;
+  /** The club's zone (`orgTimeZone(org)`): a game's start and the posts' days are the club's own clock. Omitted = Toronto. */
+  timeZone?: string;
 }) {
   const gameDay = moment === 'gameDay';
   const now = new Date(); // a force-dynamic page: the render's own clock, as TournamentHomeContent's
-  const { live, upNext, latest } = gameDay && showSchedulePage ? gameDayLists(games, today, now) : { live: [], upNext: [], latest: [] };
+  const { live, upNext, latest } = gameDay && showSchedulePage ? gameDayLists(games, today, now, timeZone) : { live: [], upNext: [], latest: [] };
 
   const divisionName = (id: string) => divisions.find(d => d.id === id)?.name ?? '';
   const round = (g: Game) => (g.isPlayoff && g.bracketCode ? fanRoundLabel(g.bracketCode) : null);
@@ -181,14 +184,14 @@ export default function TournamentOverview({
   // A schedule still held back leaves game day with no game to list: say so once, rather than a page of nothing
   // (Stage 0 · D1's fact, in the before-the-event facts list's words).
   const withheldEl = gameDay && showSchedulePage && scheduleWithheld && !live.length && !upNext.length && !latest.length
-    ? <p className={styles.note}>{tournamentFinished(tournament, today)
+    ? <p className={styles.note}>{tournamentFinished(tournament, today, timeZone)
       ? 'This tournament is finished. The organizer did not post a schedule.'
       : 'The schedule is not posted yet. Games and results show here once the organizer posts it.'}</p>
     : null;
   const newsEl = posts.length > 0 ? (
     <section className={styles.section} aria-labelledby="overview-news">
       <PublicSectionHead id="overview-news" title="News" link={{ href: newsHref, label: 'All announcements' }} />
-      <PublicPostList posts={posts} />
+      <PublicPostList posts={posts} timeZone={timeZone} />
     </section>
   ) : null;
 

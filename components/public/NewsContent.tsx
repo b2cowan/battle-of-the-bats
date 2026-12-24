@@ -6,6 +6,8 @@ import PublicPage from '@/components/public/PublicPage';
 import PublicSectionHead from '@/components/public/PublicSectionHead';
 import parts from '@/components/public/PublicParts.module.css';
 import { orgLinks } from '@/lib/org-links';
+import { ORG_TIME_ZONE } from '@/lib/timezone';
+import { longWeekdayDay } from '@/lib/public-date-words';
 import styles from '@/app/[orgSlug]/news/news.module.css';
 
 type NewsContentProps = {
@@ -21,21 +23,16 @@ type NewsContentProps = {
   contactEmail: string | null;
   /** The tournament is over: an empty page says so instead of promising posts. */
   finished?: boolean;
+  /** The club's zone (`orgTimeZone(org)`): the day an announcement is read in. Omitted = Toronto. */
+  timeZone?: string;
 };
 
-function formatDate(d: string) {
-  if (!d) return '';
-  const datePart = d.includes('T') ? d.split('T')[0] : d;
-  return new Date(datePart + 'T12:00:00').toLocaleDateString('en-CA', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-  });
-}
-
 function AnnouncementCard({
-  ann, pinned,
+  ann, pinned, timeZone,
 }: {
   ann: Announcement;
   pinned: boolean;
+  timeZone: string;
 }) {
   return (
     <div className={`card ${styles.annCard} ${pinned ? styles.pinnedCard : ''}`}>
@@ -46,7 +43,7 @@ function AnnouncementCard({
               <Star size={9} fill="currentColor" />&nbsp;Pinned
             </span>
           )}
-          <span className={styles.annDate}>{formatDate(ann.date)}</span>
+          <span className={styles.annDate}>{longWeekdayDay(ann.date, timeZone)}</span>
         </div>
       </div>
 
@@ -71,6 +68,7 @@ export default async function NewsContent({
   view,
   contactEmail,
   finished = false,
+  timeZone = ORG_TIME_ZONE,
 }: NewsContentProps) {
   const href = await orgLinks(orgSlug);
   if (!pageEnabled) {
@@ -142,7 +140,7 @@ export default async function NewsContent({
               <PublicSectionHead id="news-pinned" title="Pinned announcements" />
               <div className={styles.annList}>
                 {pinned.map(ann => (
-                  <AnnouncementCard key={ann.id} ann={ann} pinned />
+                  <AnnouncementCard key={ann.id} ann={ann} pinned timeZone={timeZone} />
                 ))}
               </div>
             </section>
@@ -153,7 +151,7 @@ export default async function NewsContent({
               {pinned.length > 0 && <PublicSectionHead id="news-recent" title="Recent announcements" />}
               <div className={styles.annList}>
                 {regular.map(ann => (
-                  <AnnouncementCard key={ann.id} ann={ann} pinned={false} />
+                  <AnnouncementCard key={ann.id} ann={ann} pinned={false} timeZone={timeZone} />
                 ))}
               </div>
             </section>

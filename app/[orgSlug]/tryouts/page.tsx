@@ -23,7 +23,7 @@ import {
   tryoutsRowSub,
   tryoutWhen,
 } from '@/lib/tryout-season';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { orgLinks } from '@/lib/org-links';
 import kit from '@/components/public/ClubKit.module.css';
 import styles from '@/components/public/TryoutPage.module.css';
@@ -39,8 +39,8 @@ import PublicPage from '@/components/public/PublicPage';
 export const dynamic = 'force-dynamic';
 
 /** The teams this page lists today: open, not open yet, or finished in the last four weeks (the tab's own rule). */
-async function listedTryouts(orgId: string, today: string) {
-  const { teams } = await readClubTryouts(orgId, today);
+async function listedTryouts(orgId: string, today: string, timeZone: string) {
+  const { teams } = await readClubTryouts(orgId, today, timeZone);
   const listed = teams.filter(t => isListedTryout(t.standing, today));
   return { listed, year: sharedSeasonYear(listed.map(t => ({ seasonYear: t.season.year }))) };
 }
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<{ orgSlug: 
   return clubPageMetadata(orgSlug, async club => {
     if (clubTeamsAddress(club) !== 'teams-page') return null;
     // The club's own card (the page is the whole club's tryouts): `clubPageMetadata`'s default.
-    const { listed, year } = await listedTryouts(club.id, tournamentToday());
+    const { listed, year } = await listedTryouts(club.id, tournamentToday(undefined, orgTimeZone(club)), orgTimeZone(club));
     return listed.length > 0
       ? { name: tryoutsPageTitle(year), description: tryoutsPageDescription(year) }
       : { name: tryoutsPageTitle(null) };
@@ -93,10 +93,12 @@ export default async function ClubTryoutsPage({
   const org = await requirePublicClubPage(orgSlug, 'teams');
   if (clubTeamsAddress(org) !== 'teams-page') notFound();
 
-  const today = tournamentToday();
+  // The club's clock (Club time zone 2C): its today, its tryout days and the day its last tryouts finished.
+  const zone = orgTimeZone(org);
+  const today = tournamentToday(undefined, zone);
   // The off-season date is a one-row read: asked beside the list, used only when the list is empty.
-  const lastRead = lastClubTryoutDay(org.id, today).catch(() => null);
-  const [{ listed, year }, site] = await Promise.all([listedTryouts(org.id, today), getClubSiteContent(org.id)]);
+  const lastRead = lastClubTryoutDay(org.id, today, zone).catch(() => null);
+  const [{ listed, year }, site] = await Promise.all([listedTryouts(org.id, today, zone), getClubSiteContent(org.id)]);
   const email = site?.contactEmail?.trim() || null;
 
   if (listed.length === 0) {
@@ -141,7 +143,7 @@ export default async function ClubTryoutsPage({
   };
   // Once checked, a phone row says its birth years, then the day and place, each on its own line.
   const phoneLines = (t: Row, marked: boolean) => {
-    const w = tryoutWhen(t.standing, today);
+    const w = tryoutWhen(t.standing, today, zone);
     return <>
       <RowLine text={joinSub([t.born.line, seasonOf(t)])} marked={marked} />
       <RowLine text={w ? joinSub([w.day, w.place]) : null} />
@@ -149,13 +151,13 @@ export default async function ClubTryoutsPage({
   };
   // The computer's When cell: the day over the place.
   const whenOf = (t: Row) => {
-    const w = tryoutWhen(t.standing, today);
+    const w = tryoutWhen(t.standing, today, zone);
     return w ? <><span className={listStyles.whenDay}>{w.day}</span><RowLine text={w.place} /></> : null;
   };
   // The When column only while some team in THAT table has a day to show (an open team with no days says nothing there),
   // and the Age group column only while some team has an age group: never a column of empty cells. Under a pick the
   // matches and the undated teams are two tables, so each asks for itself.
-  const hasDay = (levels: PublicLevel<Row>[]) => levels.some(l => l.ages.some(a => a.rows.some(r => tryoutWhen(r.item.standing, today) != null)));
+  const hasDay = (levels: PublicLevel<Row>[]) => levels.some(l => l.ages.some(a => a.rows.some(r => tryoutWhen(r.item.standing, today, zone) != null)));
   const hasWhen = hasDay(list.levels);
   const ageCol = ageColumn(list.shaped, list.levels);
 
@@ -180,7 +182,7 @@ export default async function ClubTryoutsPage({
 
       {/* Before the club checks its age groups, today's list at every width: each row's line leads with its birth years. */}
       {!list.shaped && list.levels.length > 0 && <div className={kit.list} data-levels={framedLevels(list.levels)}>
-        <PhoneTeamLevels levels={list.levels} {...rows} linesOf={t => <RowLine text={tryoutsRowSub(t.standing, t.season, today, t.born.line)} />} />
+        <PhoneTeamLevels levels={list.levels} {...rows} linesOf={t => <RowLine text={tryoutsRowSub(t.standing, t.season, today, t.born.line, zone)} />} />
       </div>}
 
       {/* Once checked (tab 4): the Teams page's shape — a phone list, and on a computer a table with a When column, so no row

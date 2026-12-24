@@ -7,6 +7,7 @@ import { isPublicPageEnabled } from '@/lib/public-pages';
 import type { Division, Resource, RuleSection } from '@/lib/types';
 import PublicRules from '@/components/public/PublicRules';
 import { tournamentFinished } from '@/lib/club-site-home';
+import { orgTimeZone } from '@/lib/timezone';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,5 +56,5 @@ export default async function RulesPage({
   return <PublicRules
     orgSlug={orgSlug} tournamentSlug={tournamentSlug} pageEnabled={pageEnabled}
     rules={rules} resources={resources} divisions={divisions} prefName={prefName} view={view} contactEmail={contactEmail}
-    finished={tournamentFinished(tournament)} />;
+    finished={tournamentFinished(tournament, undefined, orgTimeZone(org))} />;
 }

@@ -6,9 +6,9 @@ import { resolvePublicClub } from './public-club-page';
 import { resolvePublicTryout } from './public-tryout';
 import { readTeamTryout } from './club-tryouts';
 import { isPublicLeagueSeason } from './league-game-changes-server';
-import { clubDay, registrationState } from './league-registration-state';
+import { clubDay, clubWallClock, registrationState } from './league-registration-state';
 import { isTeamWorkspaceOrg } from './team-workspace-kind';
-import { addCalendarDays, orgDayKey, tournamentToday } from './timezone';
+import { addCalendarDays, orgDayKey, orgTimeZone, tournamentToday } from './timezone';
 import { withEarlyBird } from './league-early-bird';
 import { saveWords } from './house-league-season';
 import { orgHref } from './club-base';
@@ -72,7 +72,8 @@ export async function seasonOpeningPage(orgSlug: string, seasonSlug: string): Pr
   const season = await getClubSeason(org.id, seasonSlug);
   if (!season || !isPublicLeagueSeason(season)) return null;
   const club = await clubForWords(org);
-  const coming = registrationState(season) === 'opensAhead';
+  // The club's own wall clock (Club time zone 2C), as the season page and the sign-up route read it: they never disagree.
+  const coming = registrationState(season, clubWallClock(undefined, orgTimeZone(org))) === 'opensAhead';
   if (!openingEmailOffered({ switchOn: openingEmailOn(), club, coming })) return null;
   const words = openingEmailConsent(club, { kind: 'season', seasonName: season.name });
   if (!words || !season.registrationOpenAt) return null;
@@ -88,7 +89,9 @@ export async function tryoutOpeningPage(orgSlug: string, teamSlug: string): Prom
   const resolved = await resolvePublicTryout(orgSlug, teamSlug);
   if (!resolved || isTeamWorkspaceOrg(resolved.org)) return null;
   const { org, team, seasons } = resolved;
-  const { season, standing } = await readTeamTryout(team, seasons, tournamentToday());
+  // The club's own today (Club time zone 2C), as the team's tryout page reads it.
+  const zone = orgTimeZone(org);
+  const { season, standing } = await readTeamTryout(team, seasons, tournamentToday(undefined, zone), zone);
   if (!season) return null;
   const club = await clubForWords(org);
   if (!openingEmailOffered({ switchOn: openingEmailOn(), club, coming: standing.state === 'notOpenYet' })) return null;

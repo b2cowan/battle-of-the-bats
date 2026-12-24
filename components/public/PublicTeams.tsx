@@ -13,6 +13,7 @@ import { isStandalonePWA } from '@/lib/device';
 import { isPublicPageEnabled } from '@/lib/public-pages';
 import { tournamentFinished } from '@/lib/club-site-home';
 import { tournamentToday } from '@/lib/timezone';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import { useOrgHref } from '@/lib/use-public-pathname';
 import type { PublicTeam } from '@/lib/types';
 import PublicTournamentState from './PublicTournamentState';
@@ -39,6 +40,7 @@ interface Props {
 
 /** Preview-only Teams. Its server feed and authoritative replacements contain published divisions only. */
 export default function PublicTeams({ orgSlug, tournamentSlug, isPreview = false, initialData, initialNow }: Props) {
+  const zone = useOrgTimeZone(); // the club's own clock, as the server drew the page
   const orgHref = useOrgHref(orgSlug);
   const router = useRouter();
   const [fetched, setData] = useState(initialData ?? null);
@@ -68,7 +70,7 @@ export default function PublicTeams({ orgSlug, tournamentSlug, isPreview = false
   }, [orgSlug, tournamentSlug, isPreview, initialData, attempt]);
 
   usePublicTournamentLive({ orgSlug, tournamentSlug, section: 'teams-preview',
-    enabled: !isPreview && isTournamentInProgress(data?.tournament ?? null), onData: next => {
+    enabled: !isPreview && isTournamentInProgress(data?.tournament ?? null, zone), onData: next => {
       if (data && competitionShellSignature(next) !== competitionShellSignature(data)) router.refresh();
       setData(next); setClock(new Date());
       if (divisionId && !next.divisions.some(d => d.id === divisionId)) setDivisionId('');
@@ -86,10 +88,10 @@ export default function PublicTeams({ orgSlug, tournamentSlug, isPreview = false
   const now = useMemo(() => new Date(nowMs), [nowMs]);
   const standingsShown = isPublicPageEnabled(data?.tournament, 'standings') && isPublicPageEnabled(data?.tournament, 'schedule');
   // The band's own "Finished" rule, as on Schedule.
-  const finished = !!data?.tournament && tournamentFinished(data.tournament, tournamentToday(now));
+  const finished = !!data?.tournament && tournamentFinished(data.tournament, tournamentToday(now, zone), zone);
   // Each team's moment reads the whole schedule, so it is built once per feed, not per keystroke or filter change.
   const moments = useMemo(() => new Map((data?.teams ?? []).map(team => [team.id, teamMoment({ ...data!, teamId: team.id,
-    requireFinalization: data!.organization.requireScoreFinalization ?? data!.tournament?.requireScoreFinalization ?? true, now })])), [data, now]);
+    requireFinalization: data!.organization.requireScoreFinalization ?? data!.tournament?.requireScoreFinalization ?? true, now, timeZone: zone })])), [data, now, zone]);
   // Standard R8: name what the box matches — coaches only where the club shows them (lib/public-teams matches t.coach).
   const searchWords = teamSearchWords(data?.teams ?? []);
   const groups = data ? teamsGroups({ ...data, divisionId: selectedDivision, query }) : [];  const state = failed ? 'failed' : !data ? 'loading' : !data.pageEnabled || !data.tournament ? 'unavailable'
@@ -126,7 +128,7 @@ export default function PublicTeams({ orgSlug, tournamentSlug, isPreview = false
                 const standings = data.standingsByDivision[division.id] ?? [];
                 const record = standings.find(row => row.teamId === team.id);
                 const moment = moments.get(team.id)!;
-                const line = teamRowLine(record, teamPlace(team, division, standings), moment, now, standingsShown, finished);
+                const line = teamRowLine(record, teamPlace(team, division, standings), moment, now, standingsShown, finished, zone);
                 const liveAt = line.indexOf('Live now');
                 // A8: a link row, two lines — the name, then "{coach} · {record} · {place} · {next}". The coach is the
                 // bracketed part of the team's public name, so the club's coach-names rule is already applied to it.

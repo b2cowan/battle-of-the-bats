@@ -230,16 +230,18 @@ export async function publicSeasonGamesBetween(
  */
 export async function publicSeasonCheckWindow(
   season: Pick<LeagueSeason, 'id' | 'status' | 'seasonStartDate' | 'seasonEndDate'>, divisions: readonly LeagueDivision[], now: Date = new Date(),
+  /** The club's zone (Club time zone 2C): today and its midnight-to-midnight are the club's. Omitted = Toronto. */
+  timeZone?: string,
 ): Promise<{ from: string; to: string } | null> {
-  const today = tournamentToday(now);
+  const today = tournamentToday(now, timeZone);
   // A season that cannot play today is not read at all (most visits to an old season's page).
   if (!mayPlayIn(season, today, today)) return null;
-  const fromIso = zonedWallClockToUtc(today, '00:00');
-  const toIso = zonedWallClockToUtc(addCalendarDays(today, 1), '00:00');
+  const fromIso = zonedWallClockToUtc(today, '00:00', timeZone);
+  const toIso = zonedWallClockToUtc(addCalendarDays(today, 1), '00:00', timeZone);
   if (!fromIso || !toIso) return null;
   try {
     const { games } = await publicSeasonGamesBetween(season, divisions, fromIso, toIso);
-    return leagueCheckWindow(games, now.getTime());
+    return leagueCheckWindow(games, now.getTime(), timeZone);
   } catch (error) {
     console.error('[league] check window read failed', { seasonId: season.id, error });
     return null;
@@ -272,12 +274,13 @@ function mayPlayIn(season: Pick<LeagueSeason, 'status' | 'seasonStartDate' | 'se
  * home's read, Stage 1 G11), so a failed read can never look like a quiet day.
  * Trips per season: the divisions and the window together, then the held rows (after the games, as above) and the teams.
  */
-export async function publicLeagueGamesBetween(orgId: string, fromIso: string, toIso: string): Promise<{
+export async function publicLeagueGamesBetween(orgId: string, fromIso: string, toIso: string, timeZone?: string): Promise<{
   seasons: PublicLeagueSeasonGames[];
   /** The club's places by id (a closed one's too), read only when a game is found. */
   places: Awaited<ReturnType<typeof getOrgPlaceNames>>;
 }> {
-  const fromDay = orgDayKey(fromIso), toDay = orgDayKey(toIso);
+  // The window's first and last club days, in the club's zone (omitted = Toronto): only to skip seasons that cannot play.
+  const fromDay = orgDayKey(fromIso, timeZone), toDay = orgDayKey(toIso, timeZone);
   const seasons = (await getLeagueSeasons(orgId, { strict: true }))
     .filter(isPublicLeagueSeason)
     .filter(s => mayPlayIn(s, fromDay, toDay));

@@ -10,8 +10,8 @@ import { bornFactsOf, hasBornYears, type BornFacts } from './club-born-public';
 import { seasonPhrase } from './season-phrase';
 import { bornYearsOf } from './born-years';
 import { hasModuleEntitlement } from './module-entitlements';
-import { tournamentToday } from './timezone';
-import { takesSignups } from './league-registration-state';
+import { orgTimeZone, tournamentToday } from './timezone';
+import { clubWallClock, takesSignups } from './league-registration-state';
 import { orgHref } from './club-base';
 import type { Organization } from './types';
 
@@ -59,6 +59,7 @@ export async function readClubTeams(
   orgId: string,
   cutoffs: Organization['birthdayCutoffs'],
   ageGroupsCheckedAt?: Organization['ageGroupsCheckedAt'],
+  timeZone?: string,
 ): Promise<ClubTeamsRead> {
   const ageOrg = { id: orgId, birthdayCutoffs: cutoffs, ageGroupsCheckedAt };
   const checked = isAgeListChecked(ageOrg);
@@ -70,7 +71,7 @@ export async function readClubTeams(
   const [shown, placed, tryoutsRead] = await Promise.all([
     teamsRead,
     placedRead,
-    readClubTryouts(orgId, tournamentToday()).then(r => r.teams, () => null),
+    readClubTryouts(orgId, tournamentToday(undefined, timeZone), timeZone).then(r => r.teams, () => null),
   ]);
   const tryouts = tryoutsRead ?? [];
   // With no years read, the new shape could only claim the club had listed none: list as before checking.
@@ -134,7 +135,7 @@ export async function readClubLeagueDivisions(org: Organization, orgSlug: string
   const base = orgHref({ slug: orgSlug, ownHost: !!ownBase?.ownHost }, `/league/${season.slug}`);
   return {
     // The register door only while the form takes a sign-up (its dates and status together, 9b-1 Part 4).
-    href: takesSignups(season) ? `${base}/register` : base,
+    href: takesSignups(season, clubWallClock(undefined, orgTimeZone(org))) ? `${base}/register` : base,
     seasonWords: seasonPhrase(season.name),
     divisions,
   };

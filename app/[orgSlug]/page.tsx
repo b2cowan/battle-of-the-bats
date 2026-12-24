@@ -18,7 +18,7 @@ import ClubSiteHome from '@/components/public/ClubSiteHome';
 import LeagueSeasonRows from '@/components/public/LeagueSeasonRows';
 import { withEarlyBird } from '@/lib/league-early-bird';
 import { liveLeagueSeasons } from '@/lib/house-league-season';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import styles from './Home.module.css';
 import club from './ClubHome.module.css';
 import kit from '@/components/public/ClubKit.module.css';
@@ -123,12 +123,16 @@ export default async function HomePage({ params }: { params: Promise<{ orgSlug: 
     hasModuleEntitlement(org, 'module_house_league') ? getLeagueSeasons(org.id) : Promise.resolve([]),
     hasModuleEntitlement(org, 'module_rep_teams')    ? getOpenTryoutsByOrg(org.id) : Promise.resolve([]),
   ]) : [[], []];
+  // The club's clock (Club time zone 2C): one zone and one today for the rows below, read after the reads above so the
+  // early bird's day and the season rows' wall clock are the same moment.
+  const zone = orgTimeZone(org);
+  const today = tournamentToday(undefined, zone);
 
   const defaultPublicSeasons  = defaultLeagueSeasons.filter(isPublicLeagueSeason);
   const defaultShowLeague     = defaultPublicSeasons.length > 0;
   // EVERY live season is a row (Club Tier Stage 9a, Q14) — the same rows as the league page and the site home. Before it
   // this home named only the newest (F04), in its own words ("Season in progress — …").
-  const defaultLiveSeasons    = (await withEarlyBird(liveLeagueSeasons(defaultPublicSeasons))).map(s => ({
+  const defaultLiveSeasons    = (await withEarlyBird(liveLeagueSeasons(defaultPublicSeasons), today, zone)).map(s => ({
     id: s.id, name: s.name, status: s.status, seasonStartDate: s.seasonStartDate, seasonEndDate: s.seasonEndDate,
     registrationOpenAt: s.registrationOpenAt, registrationCloseAt: s.registrationCloseAt, registrationClosedAt: s.registrationClosedAt,
     earlyBird: s.earlyBird,
@@ -141,7 +145,7 @@ export default async function HomePage({ params }: { params: Promise<{ orgSlug: 
           <h2 className={club.sectionTitle}>House league</h2>
         </div>
         {defaultLiveSeasons.length > 0 ? (
-          <LeagueSeasonRows seasons={defaultLiveSeasons} today={tournamentToday()} label="House league seasons" />
+          <LeagueSeasonRows seasons={defaultLiveSeasons} today={today} timeZone={zone} label="House league seasons" />
         ) : (
           <Link href={href('/league')} className={`card ${styles.archivesCta} ${club.archivesCta}`}>
             <div>
@@ -201,7 +205,7 @@ export default async function HomePage({ params }: { params: Promise<{ orgSlug: 
   // 2+ active tournaments — tournament selector. Each card's status is the club home's own, true to its dates
   // (Live now / This weekend / Registration open / Finished, or its dates alone) — never "Live" on every card (D3).
   const statusById = new Map(
-    (await clubTournamentRows(activeTournaments, tournamentToday(), href)).map(row => [row.id, row.status]),
+    (await clubTournamentRows(activeTournaments, today, href, zone)).map(row => [row.id, row.status]),
   );
   return (
     <div className={`${styles.page} ${club.home}`}>

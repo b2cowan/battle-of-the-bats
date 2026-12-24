@@ -174,11 +174,11 @@ export type CoachPhotoEventKind = 'game' | 'tournament' | 'none';
 
 /** An event's date as the coach's photo screens write it: "Wed, Nov 25" for a game, "Nov 14–15" for a tournament, "Nov 26"
  *  for a send under no game. Null when there is no date. */
-export function photoEventDate(kind: CoachPhotoEventKind, on: string | null, endOn: string | null): string | null {
+export function photoEventDate(kind: CoachPhotoEventKind, on: string | null, endOn: string | null, timeZone?: string): string | null {
   if (!on) return null;
   if (kind === 'game') return formatShortWeekdayDate(on);
   if (kind === 'tournament') return formatEventDateRange(on, endOn, false);
-  return formatStoredDate(on, { withYear: false });
+  return formatStoredDate(on, { withYear: false, timeZone });
 }
 
 /** One choice of where a send is filed ("From"): a game, a tournament, or no game. */
@@ -227,10 +227,10 @@ export function fromTitle(o: PhotoFromOption): string {
 export const fromDay = (o: PhotoFromOption): string => (o.kind === 'tournament' ? o.endOn ?? o.on : o.on) ?? '';
 
 /** A From choice's second line: "Wed, Nov 25, 6:30 p.m." / "Tournament, Nov 14–15" / what "No game" is for. */
-export function fromLine(o: PhotoFromOption): string {
+export function fromLine(o: PhotoFromOption, timeZone?: string): string {
   if (o.kind === 'none') return PHOTO_FROM_WORDS.noGameLine;
-  if (o.kind === 'game' && o.at) return dayAndClockWords(o.at);
-  const date = photoEventDate(o.kind, o.on, o.endOn);
+  if (o.kind === 'game' && o.at) return dayAndClockWords(o.at, timeZone);
+  const date = photoEventDate(o.kind, o.on, o.endOn, timeZone);
   if (o.kind === 'tournament') return date ? `Tournament, ${date}` : 'Tournament';
   return date ?? '';
 }

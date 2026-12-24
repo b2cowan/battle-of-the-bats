@@ -68,6 +68,8 @@ export interface SeasonCalendarInput {
   practiceSchedule?: ReadonlyMap<string, { scheduleId: string; scheduleName: string }>;
   /** The reader opens the club's schedules (the schedule's name is a door). */
   canOpenSchedules?: boolean;
+  /** The club's zone: the day a game or practice files under (Club time zone 2C). Omitted = Toronto. */
+  timeZone?: string;
   /** The server's clash read, by booking key (`league_game:…`, `league_practice:…`). */
   clashes?: ReadonlyMap<string, Pick<CalendarBooking, 'clash' | 'clashesWith'>>;
   /** The server's permit read, by booking key. */
@@ -219,7 +221,7 @@ export function seasonCalendar(input: SeasonCalendarInput): SeasonCalendar {
     const slot = slotOf(g);
     const b: SeasonBooking = {
       ...common(key), key, kind: 'game',
-      day: g.scheduledAt ? orgDayKey(g.scheduledAt) : '',
+      day: g.scheduledAt ? orgDayKey(g.scheduledAt, input.timeZone) : '',
       ...(g.scheduledAt ? span(g.scheduledAt, g.endsAt) : { startMs: 0, endMs: 0, hasEnd: false, allDay: false }),
       who: `${team(g.homeTeamId)} vs ${team(g.awayTeamId)}`,
       what: input.divisionName.get(g.divisionId) ?? '',
@@ -243,7 +245,7 @@ export function seasonCalendar(input: SeasonCalendarInput): SeasonCalendar {
     const from = p.clubScheduleSlotId ? input.practiceSchedule?.get(p.clubScheduleSlotId) : undefined;
     bookings.push({
       ...common(key), key, kind: 'practice',
-      day: orgDayKey(p.scheduledAt),
+      day: orgDayKey(p.scheduledAt, input.timeZone),
       ...span(p.scheduledAt, p.endsAt),
       teamId: p.teamId,
       // The club calendar's spelling ("13U AAA practice"), so a practice reads as one in every view and window title.

@@ -8,12 +8,12 @@ import styles from './PublicParts.module.css';
  * post) is redrawn in its stage and can take this. A pinned post says so in words; no star (owner, 2026-10-28: the
  * stars are few).
  */
-export default function PublicPostList({ posts }: { posts: Announcement[] }) {
+export default function PublicPostList({ posts, timeZone }: { posts: Announcement[]; timeZone?: string }) {
   if (posts.length === 0) return null;
   return (
     <ul className={styles.posts}>
       {posts.map(p => {
-        const date = formatStoredDate(p.date, { withYear: false });
+        const date = formatStoredDate(p.date, { withYear: false, timeZone });
         return (
           <li key={p.id} className={styles.post}>
             <small>{p.pinned ? `Pinned · ${date}` : date}</small>

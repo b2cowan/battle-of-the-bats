@@ -2,7 +2,7 @@ import 'server-only';
 import { notFound, redirect } from 'next/navigation';
 import { getOrganizationBySlug, getTournamentsByOrg } from './db';
 import { orgLinks } from './org-links';
-import { tournamentToday } from './timezone';
+import { orgTimeZone, tournamentToday } from './timezone';
 import { shortcutEnded } from './club-site-home';
 
 /**
@@ -42,7 +42,7 @@ export async function forwardClubShortcut(orgSlug: string, shortcut: ClubShortcu
 export async function forwardToRunningTournament(orgSlug: string, path: string): Promise<void> {
   const org = await getOrganizationBySlug(orgSlug);
   // The first one marked running that has not ended: an old one left marked running must not hide a tournament running now.
-  const today = tournamentToday();
+  const today = tournamentToday(undefined, orgTimeZone(org));
   const active = org ? (await getTournamentsByOrg(org.id)).find(t => t.status === 'active' && !shortcutEnded(t, today)) ?? null : null;
   if (!active?.slug) return;
   // Spelled for the address the visitor is on (a club's own address has no club name in its paths).

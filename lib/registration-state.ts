@@ -26,6 +26,8 @@ export function getRegistrationState(
   divisions: Division[],
   /** Non-rejected registrations (used for capacity). */
   registrations: Team[],
+  /** The club's zone (`orgTimeZone(org)`): "today" is the club's day. Omitted = Toronto. */
+  timeZone?: string,
 ): RegistrationInfo {
   if (tournament.status === 'completed') {
     return {
@@ -37,7 +39,7 @@ export function getRegistrationState(
   }
 
   // Over but never marked completed (past its last day, or crowned with nothing left): never "underway".
-  if ((tournament.status === 'active' || tournament.status === 'archived') && tournamentFinished(tournament)) {
+  if ((tournament.status === 'active' || tournament.status === 'archived') && tournamentFinished(tournament, undefined, timeZone)) {
     return {
       state: 'closed',
       label: 'Registration closed',
@@ -58,7 +60,7 @@ export function getRegistrationState(
   // Event underway (or past) → registration is closed even if the tournament row
   // is still "active". Games are happening; lead with the schedule/results.
   // Tournament-local date so this closes at the venue's midnight, not UTC's (J6-056).
-  const today = tournamentToday();
+  const today = tournamentToday(undefined, timeZone);
   if (tournament.startDate && today >= tournament.startDate) {
     return {
       state: 'closed',

@@ -199,8 +199,8 @@ export const CALENDAR_WORDS = {
 /** An instant's wall clock in the org's zone, "18:00" — what the house clock formatters take. */
 const hm = (ms: number) => utcToZonedInputs(new Date(ms).toISOString()).time;
 
-/** A clock label for an instant, in the org's zone: "6:00 p.m." (the club board's `orgClock`). */
-export const clockOf = (ms: number): string => orgClock(new Date(ms).toISOString());
+/** A clock label for an instant, in the org's zone: "6:00 p.m." (the club board's `orgClock`). Omitted zone = Toronto. */
+export const clockOf = (ms: number, timeZone?: string): string => orgClock(new Date(ms).toISOString(), timeZone);
 
 /** "5:30–7:30 p.m." — a booking's time; its start alone when it holds no end; "All day" for an untimed tournament day. */
 export function timeWords(b: Pick<CalendarBooking, 'startMs' | 'endMs' | 'hasEnd' | 'allDay'>): string {

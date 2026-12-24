@@ -11,7 +11,7 @@ import { clubTournamentParts, TOURNAMENT_STATUS_WORD } from '@/lib/club-site-hom
 import { isSectionShown } from '@/lib/club-site-sections';
 import { siteSectionCarries } from '@/lib/public-site-editor-facts';
 import { orgLinks } from '@/lib/org-links';
-import { formatEventDateRange, tournamentToday } from '@/lib/timezone';
+import { formatEventDateRange, orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { finishedTournamentResults, type FinishedResults } from '@/lib/club-past-tournaments';
 import { championCells, type ChampionCells } from '@/lib/past-tournament-champions';
 import kit from '@/components/public/ClubKit.module.css';
@@ -57,7 +57,7 @@ export default async function ClubTournamentsPage({ params }: { params: Promise<
   if (!isSectionShown('tournaments', prefs, carries)) notFound();
   const pastShown = isSectionShown('archives', prefs, carries);
 
-  const today = tournamentToday();
+  const today = tournamentToday(undefined, orgTimeZone(org));
   const [all, archives] = await Promise.all([
     tournamentsRead,
     pastShown ? listClubArchives(org.id, { strict: true }) : Promise.resolve([]),
@@ -67,7 +67,7 @@ export default async function ClubTournamentsPage({ params }: { params: Promise<
   // The finished tournaments' results and the current rows read side by side.
   const [results, current] = await Promise.all([
     pastShown ? finishedTournamentResults(parts.finished) : Promise.resolve(new Map<string, FinishedResults>()),
-    clubTournamentRows(parts.current, today, href),
+    clubTournamentRows(parts.current, today, href, orgTimeZone(org)),
   ]);
 
   // Past tournaments, one shape for both kinds (ruling A1, Stage 8 follow-ups A). A finished one not sealed yet opens its

@@ -66,6 +66,8 @@ describe('Stage 5 review: the page clock works without a replacement feed', () =
       // Stage 6C: the page joins the tab's one check (stubbed: this exercises the local clock alone).
       '@/components/OrgNavContext': {useOrgNav:()=>({tournamentStartDate:null,tournamentEndDate:null,tournamentStatus:null})},
       '@/lib/hooks/usePublicTournamentLive': {usePublicTournamentLive(){}},
+      // The page reads the club's zone from the layout's provider; this render has no React tree, so the hook is stubbed (Eastern).
+      '@/components/shared/OrgTimeZoneContext': {useOrgTimeZone:()=>'America/Toronto'},
     });
     try {
       class ClockDate extends OriginalDate {

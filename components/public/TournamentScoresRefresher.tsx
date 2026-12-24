@@ -10,6 +10,7 @@
  */
 import { useRefreshOnChange } from '@/lib/hooks/useRefreshOnChange';
 import { publicScoresSignature, type ScoresScope } from '@/lib/public-game-detail';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 
 export default function TournamentScoresRefresher({ orgSlug, tournamentSlug, initialSignature, requireFinalization, scope = 'all' }: {
   orgSlug: string;
@@ -20,9 +21,11 @@ export default function TournamentScoresRefresher({ orgSlug, tournamentSlug, ini
   scope?: ScoresScope;
 }) {
   // Mounted only while the event is on (the page asks isTournamentInProgress), so it is always enabled.
+  // The club's clock, as the server signed the page.
+  const zone = useOrgTimeZone();
   useRefreshOnChange({
     orgSlug, tournamentSlug, enabled: true, initialSignature,
-    sign: data => publicScoresSignature(data.games ?? [], requireFinalization, scope),
+    sign: data => publicScoresSignature(data.games ?? [], requireFinalization, scope, undefined, zone),
   });
   return null;
 }

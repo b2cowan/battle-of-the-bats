@@ -12,7 +12,7 @@ import { hasRoundRobin } from '@/lib/tournament-phase';
 import { crownStands } from '@/lib/club-site-home';
 import { isPublicBracketVisible } from '@/lib/public-pages';
 import { publicPosts } from '@/lib/public-tournament-shape';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { hasPlanFeature } from '@/lib/plan-features';
 import { runsInviteOnlyEvents } from '@/lib/invite-only-event';
 import { showsFreeCredit } from '@/lib/plan-config';
@@ -167,7 +167,8 @@ export default async function TournamentLayout({
   // Game-day window — gates the My-Team dock (mirrors lib/follow isTournamentInProgress
   // without importing the client module into this server component). Tournament-local
   // date so the dock survives the UTC day boundary on the final evening (J6-056).
-  const todayISO = tournamentToday();
+  const zone = orgTimeZone(org);
+  const todayISO = tournamentToday(undefined, zone);
   // "Effectively finished" for the shell (the install, alert and create-an-account nudges): marked complete, the bracket's champion already stamped (champions_crowned_at
   // is on the loaded record — no extra query), or the event has run past its end date.
   // Mirrors the games-derived finished signal the overview body uses, kept cheap for every
@@ -221,6 +222,7 @@ export default async function TournamentLayout({
         tournament,
         divisions,
         regTeams.filter(t => t.status !== 'rejected'),
+        zone,
       )
     : null;
   // Champions: `championsCrownedAt` is the one-time, D1-safe stamp lib/champions-notify.ts only claims once no

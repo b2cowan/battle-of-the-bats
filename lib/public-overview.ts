@@ -19,15 +19,15 @@ const LATEST_RESULT_ROWS = 3;
 
 const byStart = (a: Game, b: Game) => (a.date || '').localeCompare(b.date || '') || (a.time || '').localeCompare(b.time || '');
 
-export function gameDayLists(games: Game[], today: string, now: Date = new Date()): { live: Game[]; upNext: Game[]; latest: Game[] } {
+export function gameDayLists(games: Game[], today: string, now: Date = new Date(), timeZone?: string): { live: Game[]; upNext: Game[]; latest: Game[] } {
   const sorted = [...games].sort(byStart);
-  const live = sorted.filter(g => isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now));
+  const live = sorted.filter(g => isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now, timeZone));
   const liveIds = new Set(live.map(g => g.id));
   const upNext = sorted
     .filter(g => {
       if (g.status !== 'scheduled' || liveIds.has(g.id) || !g.date || g.date < today) return false;
       if (g.date > today) return true;
-      const start = gameStartMs(g);
+      const start = gameStartMs(g, timeZone);
       return start != null && start > now.getTime();
     })
     .slice(0, UP_NEXT_ROWS);

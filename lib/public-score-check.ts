@@ -73,11 +73,11 @@ const tournamentResultIn = (status: string) => status === 'completed' || status 
 export interface TournamentGameFacts { date?: string | null; time?: string | null; status: string; durationMinutes?: number | null }
 
 /** A tournament day's games as spans: a cancelled game or one with no time keeps none; each runs its own length. */
-export function tournamentDaySpans(games: readonly TournamentGameFacts[], day: string): CheckSpan[] {
+export function tournamentDaySpans(games: readonly TournamentGameFacts[], day: string, timeZone?: string): CheckSpan[] {
   const spans: CheckSpan[] = [];
   for (const g of games) {
     if (g.date !== day || g.status === 'cancelled') continue;
-    const startMs = gameStartMs(g);
+    const startMs = gameStartMs(g, timeZone);
     if (startMs === null) continue;
     spans.push({
       startMs,
@@ -113,11 +113,12 @@ export function tournamentCheckMs(
   data: { games?: readonly TournamentGameFacts[]; tournament?: { startDate?: string | null; endDate?: string | null; status?: string | null } | null } | null,
   today: string,
   now: number = Date.now(),
+  timeZone?: string,
 ): number | null {
   if (!data) return LIVE_MS;
   const t = data.tournament;
   if (t?.status && t.status !== 'active') return null;
   if (t?.endDate && today > t.endDate) return null;
   if (t?.startDate && today < t.startDate) return BEFORE_EVENT_MS;
-  return isLiveForChecking(tournamentDaySpans(data.games ?? [], today), now) ? LIVE_MS : IDLE_MS;
+  return isLiveForChecking(tournamentDaySpans(data.games ?? [], today, timeZone), now) ? LIVE_MS : IDLE_MS;
 }

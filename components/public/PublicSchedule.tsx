@@ -9,6 +9,7 @@ import { freshnessView } from '@/lib/public-freshness';
 import { isTournamentInProgress, readFollowedTeamId, useFollowedTeam } from '@/lib/follow';
 import { getDivisionPref, setDivisionPref } from '@/lib/division-cookie';
 import { tournamentToday, formatShortWeekdayDate, formatStoredDate } from '@/lib/timezone';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import { gameStartMs, publicGameState } from '@/lib/game-status';
 import { computePlacementStandings } from '@/lib/playoff-standings';
 import { hasPlayoffs, hasRoundRobin } from '@/lib/tournament-phase';
@@ -40,6 +41,8 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   orgSlug: string; tournamentSlug: string; isPreview?: boolean; initialData?: PublicTournamentPageData;
 }) {
   const orgHref = useOrgHref(orgSlug);
+  // The club's own clock: the server drew this page in the same zone (the layout's one provider), so a day and a start agree.
+  const zone = useOrgTimeZone();
   const [data, setData] = useState(initialData ?? null);
   const [failed, setFailed] = useState(false);
   const [division, setDivision] = useState('');
@@ -95,7 +98,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   }, [orgSlug, tournamentSlug, initialData]);
 
   // The page checks only on the event's dates, never in the admin preview; the freshness line shows only while it does.
-  const checking = !isPreview && isTournamentInProgress(data?.tournament ?? null);
+  const checking = !isPreview && isTournamentInProgress(data?.tournament ?? null, zone);
   usePublicTournamentLive({ orgSlug, tournamentSlug, section: 'schedule-preview',
     enabled: checking,
     // A check with failures before any good answer keeps the page's own arrival time.
@@ -104,7 +107,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
       const before = previous.current?.games ?? [];
       const changed = changedScheduleGameIds(before, next.games);
       const now = new Date();
-      const ended = justEndedGameIds(before, next.games, next.organization.requireScoreFinalization ?? true, clock ?? now, now);
+      const ended = justEndedGameIds(before, next.games, next.organization.requireScoreFinalization ?? true, clock ?? now, now, zone);
       previous.current = next;
       markSettling(ended); // before the new data lands, so the ended game never drops out of its card for a frame
       setData(next); // whole authoritative payload: removed games disappear, new ids appear exactly once
@@ -121,7 +124,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
     const followId = !isPreview && isStandalonePWA() ? readFollowedTeamId(orgSlug, tournamentSlug) : null;
     const now = new Date();
     const pick = scheduleInitialSelection({ ...data, preference: isPreview ? null : getDivisionPref(orgSlug),
-      followedTeamId: followId, highlightId: pendingHighlight.current ?? null, today: tournamentToday(), now });
+      followedTeamId: followId, highlightId: pendingHighlight.current ?? null, today: tournamentToday(undefined, zone), now, timeZone: zone });
     highlightOwnsSelection.current = Boolean(pick.highlight);
     appliedFollow.current = followId;
     setDivision(pick.division);
@@ -133,7 +136,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
     if (!isPreview && pick.division && (pick.highlight || followId)) {
       setDivisionPref(orgSlug, data.divisions.find(d => d.id === pick.division)?.name ?? '');
     }
-  }, [data, isPreview, orgSlug, tournamentSlug]);
+  }, [data, isPreview, orgSlug, tournamentSlug, zone]);
 
   useEffect(() => {
     if (isPreview || !installed || !data || !followedTeamId || followedTeamId === appliedFollow.current || highlightOwnsSelection.current) return;
@@ -154,7 +157,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
     return () => { clearTimeout(scroll); clearTimeout(clear); };
   }, [highlight]);
 
-  const today = tournamentToday();
+  const today = tournamentToday(undefined, zone);
   const games = useMemo(() => visibleScheduleGames(data?.games ?? [], data?.divisions ?? []), [data]);
   const followed = !isPreview && installed ? data?.teams.find(t => t.id === followedTeamId) : undefined;
   const effectiveStage = !hasRoundRobin(data?.tournament) ? 'playoff' : !hasPlayoffs(data?.tournament) ? 'pool' : stage;
@@ -180,7 +183,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   const requireFinalization = data.organization.requireScoreFinalization ?? true;
   const allWithheld = divisions.length > 0 && divisions.every(d => d.scheduleVisibility !== 'published');
   const divisionWithheld = Boolean(division && divisions.find(d => d.id === division)?.scheduleVisibility !== 'published');
-  const canRegister = isPublicPageEnabled(tournament, 'register') && Boolean(getRegistrationState(tournament, divisions, []).cta);
+  const canRegister = isPublicPageEnabled(tournament, 'register') && Boolean(getRegistrationState(tournament, divisions, [], zone).cta);
   const basePath = `/${tournamentSlug}`;
   const gameHref = (id: string) => isPreview ? undefined : orgHref(`${basePath}/schedule/${id}`);
   const names = (g: Game) => gameSideNames(g, id => teams.find(t => t.id === id)?.name ?? 'TBD', fanPlaceholder);
@@ -191,7 +194,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   const heldAsCard = (g: Game, state: ReturnType<typeof publicGameState>): 'final' | 'unofficial' | false =>
     settling.has(g.id) && (state === 'final' || state === 'unofficial') && state;
   const row = (g: Game) => {
-    const state = publicGameState(g, requireFinalization, clock);
+    const state = publicGameState(g, requireFinalization, clock, zone);
     const ended = heldAsCard(g, state);
     if (state === 'live' || ended) {
       const when = g.time ? formatTime(g.time) : 'TBD';
@@ -222,8 +225,8 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
       const pool = selection.poolTags.get(g.id);
       const prev = list[index - 1];
       const poolHead = slotHeads && effectiveStage === 'playoff' && pool && (pool !== selection.poolTags.get(prev?.id ?? '') || prev?.divisionId !== g.divisionId);
-      const state = publicGameState(g, requireFinalization, clock);
-      const nextHead = slotHeads && upNextToday && !upNextShown && state === 'upcoming' && (gameStartMs(g) ?? 0) > clock.getTime();
+      const state = publicGameState(g, requireFinalization, clock, zone);
+      const nextHead = slotHeads && upNextToday && !upNextShown && state === 'upcoming' && (gameStartMs(g, zone) ?? 0) > clock.getTime();
       const card = state === 'live' || Boolean(heldAsCard(g, state));
       if (poolHead || nextHead || card) flush();
       if (poolHead) blocks.push(<PublicSectionHead key={`pool-${g.id}`} title={`${!division ? `${divisionName(g)} · ` : ''}${pool} Playoffs`} />);
@@ -240,9 +243,9 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   // The door's sub-line is one division's: the picked one, or the only one; "All divisions" with several says nothing.
   const doorDivision = division || (activeDivisions.length === 1 ? activeDivisions[0].id : '');
   // The band's own "Finished" rule (lib/club-site-home.ts): a finished event never promises games still to come.
-  const finished = tournamentFinished(tournament, today);
-  const notices = isTournamentInProgress(tournament) ? (data.announcements ?? []).filter(a => a.pinned && !dismissed.has(a.id)) : [];
-  const fresh = checking ? freshnessView({ today, failures: checkStatus.failures,
+  const finished = tournamentFinished(tournament, today, zone);
+  const notices = isTournamentInProgress(tournament, zone) ? (data.announcements ?? []).filter(a => a.pinned && !dismissed.has(a.id)) : [];
+  const fresh = checking ? freshnessView({ today, failures: checkStatus.failures, timeZone: zone,
     lastGoodAt: checkStatus.lastGoodAt === null ? null : new Date(checkStatus.lastGoodAt).toISOString() }) : null;
   const heldBackDoors = !isPreview && (isPublicPageEnabled(tournament, 'teams') || canRegister) && <PublicLinkList>
     {isPublicPageEnabled(tournament, 'teams') && <PublicDoorRow href={orgHref(`${basePath}/teams`)} label="Teams" />}
@@ -279,7 +282,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
       {!divisionWithheld && datesVisible && <div className={styles.days} data-rail={selection.dates.length > 5 || undefined} role="group" aria-label="Game day" ref={rail}>
         <button type="button" aria-pressed={effectiveDay === 'all'} onClick={() => setDay('all')}>All</button>
         {selection.dates.map(d => <button type="button" key={d} aria-pressed={effectiveDay === d} data-today={d === today || undefined} onClick={() => setDay(d)}>
-          {d === today ? 'Today' : formatShortWeekdayDate(d).split(',')[0]}<small>{formatStoredDate(d, { withYear: false })}</small>
+          {d === today ? 'Today' : formatShortWeekdayDate(d).split(',')[0]}<small>{formatStoredDate(d, { withYear: false, timeZone: zone })}</small>
         </button>)}
       </div>}
       {/* The freshness line: on a phone a row of its own under the day buttons; at a desk on the day buttons' row, at the games
@@ -299,7 +302,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
         })}
         {dayGames.length === 0 && <div className={styles.state}><h2>{query.trim() || myGames ? 'No matching games' : finished ? 'No games posted' : 'No games scheduled'}</h2><p>{query.trim() || myGames ? 'Try another team or clear the search.' : finished ? 'This tournament is finished. No games were posted here.' : 'Games will appear here once the organizer posts them.'}</p></div>}
         {effectiveStage === 'playoff' && !isPreview && hasPublicPlayoffBracket(tournament, divisions, games) && <PublicLinkList><PublicDoorRow href={orgHref(`${basePath}/${SCHEDULE_BRACKET_DOOR.path}`)} label={SCHEDULE_BRACKET_DOOR.label}
-          sub={(doorDivision ? playoffDoorSub({ tournament, divisions, games, teams, requireFinalization }, doorDivision, clock) : null) ?? SCHEDULE_BRACKET_DOOR.line} /></PublicLinkList>}
+          sub={(doorDivision ? playoffDoorSub({ tournament, divisions, games, teams, requireFinalization }, doorDivision, clock, zone) : null) ?? SCHEDULE_BRACKET_DOOR.line} /></PublicLinkList>}
       </>}
     </>}
   </PublicPage>;

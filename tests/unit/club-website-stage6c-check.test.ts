@@ -134,7 +134,7 @@ describe('the live rule (S2, S7)', () => {
   it('the club home\'s window: every program\'s game owes its result, and tournaments use each game\'s own length', () => {
     const read = readCode('lib/club-games-read.ts');
     assert.match(read, /\.map\(r => \(\{ startsAt: r\.startsAt, endsAt: r\.endsAt, owed: r\.state !== 'final' \}\)\)/);
-    assert.match(read, /tournaments\.flatMap\(t => tournamentDaySpans\(t\.games, today\)\)/);
+    assert.match(read, /tournaments\.flatMap\(t => tournamentDaySpans\(t\.games, today, zone\)\)/);
     assert.doesNotMatch(read, /zonedWallClockToUtc\(today, d\.(first|last)\)/, 'the day\'s last game no longer runs the booking length');
     assert.match(readCode('lib/hooks/useClubGamesCheck.ts'), /\(now >= toMs && seenAsOf\.current < toMs\)/, 'until an answer made after the close');
   });
@@ -419,20 +419,20 @@ describe('every public score surface goes through the one check (6C build 4, 5, 
     // never re-read; the recap re-renders on a playoff game only.
     const champions = readCode('app/[orgSlug]/[tournamentSlug]/champions/page.tsx');
     // Not while the Schedule page is off (the check carries no games then); the event's own finalization rule first.
-    assert.match(champions, /\{isTournamentInProgress\(tournament\) && isPublicPageEnabled\(tournament, 'schedule'\) && <TournamentScoresRefresher/);
+    assert.match(champions, /\{isTournamentInProgress\(tournament, orgTimeZone\(org\)\) && isPublicPageEnabled\(tournament, 'schedule'\) && <TournamentScoresRefresher/);
     assert.match(champions, /scope="playoffs"/);
-    assert.match(champions, /initialSignature=\{serverScoresSignature\(\{ games: allGames, acceptedTeams: teams, divisions, scheduleShown: true \},\s+requireFinalization, 'playoffs'\)\}/);
+    assert.match(champions, /initialSignature=\{serverScoresSignature\(\{ games: allGames, acceptedTeams: teams, divisions, scheduleShown: true \},\s+requireFinalization, 'playoffs', orgTimeZone\(org\)\)\}/);
     const home = readCode('components/public/TournamentHomeContent.tsx');
-    assert.match(home, /\{!isPreview && showSchedulePage && isTournamentInProgress\(tournament\) && <TournamentScoresRefresher /, 'never in the organizer\'s preview');
+    assert.match(home, /\{!isPreview && showSchedulePage && isTournamentInProgress\(tournament, zone\) && <TournamentScoresRefresher /, 'never in the organizer\'s preview');
     assert.match(home, /initialSignature=\{serverScoresSignature\(\{ games: allGames, acceptedTeams: teams, divisions, scheduleShown: true \},/);
     for (const page of [champions, home]) {
       assert.match(page, /const requireFinalization = tournament\.requireScoreFinalization \?\? org\.requireScoreFinalization \?\? true;/);
     }
-    assert.match(readCode('components/public/TournamentScoresRefresher.tsx'), /sign: data => publicScoresSignature\(data\.games \?\? \[\], requireFinalization, scope\),/);
+    assert.match(readCode('components/public/TournamentScoresRefresher.tsx'), /sign: data => publicScoresSignature\(data\.games \?\? \[\], requireFinalization, scope, undefined, zone\),/);
     assert.match(readCode('lib/hooks/useRefreshOnChange.ts'), /if \(signature !== signatureRef\.current\) \{\n\s+signatureRef\.current = signature;\n\s+router\.refresh\(\);/);
     const card = readCode('components/public/DesktopMyTeamRailCard.tsx');
     assert.match(card, /usePublicTournamentLive\(\{[\s\S]*?enabled: !!followedTeamId && !!feed\?\.inProgress,/);
-    assert.match(card, /onData: data => setFeed\(previous => previous\?\.source === data \? previous : readCard\(data\)\),/);
+    assert.match(card, /onData: data => setFeed\(previous => previous\?\.source === data \? previous : readCard\(data, zone\)\),/);
   });
   it('the server\'s signature equals the check\'s for the same games (held-back, withdrawn and unfilled sides blanked)', async () => {
     const { serverScoresSignature, publicScoresSignature } = await import('../../lib/public-game-detail.ts');

@@ -21,6 +21,8 @@ import { resolveGameVenueLabel } from '@/lib/venue-label';
 import { useFollowedTeam } from '@/lib/follow';
 import { isGameLive, gameStartMs, hasNoScoreYet, NO_SCORE_YET, DEFAULT_GAME_DURATION_MINUTES } from '@/lib/game-status';
 import { tournamentToday } from '@/lib/timezone';
+import { shortMonthDay } from '@/lib/public-date-words';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import { fetchPublicTournamentData } from '@/lib/public-tournament-client';
 import { usePublicTournamentLive } from '@/lib/hooks/usePublicTournamentLive';
 import { useVisibleClock } from '@/lib/hooks/useVisibleClock';
@@ -53,6 +55,7 @@ function formatCountdown(ms: number): string {
 }
 
 function MyTeamDock({ orgSlug, tournamentSlug, inProgress, fanAlertsEnabled }: Props) {
+  const zone = useOrgTimeZone(); // the club's own clock, as the layout gated the dock
   const href = useOrgHref(orgSlug);
   const { followedTeamId, unfollow } = useFollowedTeam(orgSlug, tournamentSlug);
   const [teams, setTeams] = useState<PublicTeam[]>([]);
@@ -118,7 +121,7 @@ function MyTeamDock({ orgSlug, tournamentSlug, inProgress, fanAlertsEnabled }: P
   const nowMs = useVisibleClock(30_000, active);
 
   const team = followedTeamId ? teams.find(t => t.id === followedTeamId) ?? null : null;
-  const today = tournamentToday();
+  const today = tournamentToday(undefined, zone);
   const now = new Date(nowMs);
 
   const teamGames = useMemo(
@@ -134,12 +137,12 @@ function MyTeamDock({ orgSlug, tournamentSlug, inProgress, fanAlertsEnabled }: P
   // old "submitted score = live" heuristic that never turned off. nextGame is time-aware so
   // a past-due unscored game stops pinning as NEXT all day (J6-039).
   const liveGame = teamGames.find(
-    g => isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now),
+    g => isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now, zone),
   ) ?? null;
   const nextGame = !liveGame
     ? teamGames.find(g => {
         if (g.status !== 'scheduled') return false;
-        const startMs = gameStartMs(g);
+        const startMs = gameStartMs(g, zone);
         return startMs == null ? g.date >= today : startMs > nowMs;
       }) ?? null
     : null;
@@ -190,7 +193,7 @@ function MyTeamDock({ orgSlug, tournamentSlug, inProgress, fanAlertsEnabled }: P
 
   // Tournament-timezone start instant so the countdown is correct regardless of the
   // viewer's device zone (and so it never goes stale at the UTC day boundary).
-  const nextStartMs = nextGame ? gameStartMs(nextGame) : null;
+  const nextStartMs = nextGame ? gameStartMs(nextGame, zone) : null;
   const countdownMs = nextStartMs != null ? nextStartMs - nowMs : null;
   const scheduleHref = href(`/${tournamentSlug}/schedule`);
   // Resolve the venue LIVE (a venue/facility rename propagates immediately) instead
@@ -259,7 +262,7 @@ function MyTeamDock({ orgSlug, tournamentSlug, inProgress, fanAlertsEnabled }: P
             <div className={styles.expandRow}>
               <span className={styles.expandLabel}>Start</span>
               <span>
-                {new Date(nextGame.date + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}
+                {shortMonthDay(nextGame.date, zone)}
                 {nextGame.time ? ` · ${formatTime(nextGame.time)}` : ''}
               </span>
             </div>

@@ -103,10 +103,11 @@ export function clubGameSpan(g: ClubGameTimes): CheckSpan[] {
 export function leagueCheckWindow(
   games: readonly { scheduledAt: string | null; endsAt: string | null; status: string; homeScore: number | null; awayScore: number | null }[],
   now: number = Date.now(),
+  timeZone?: string,
 ): { from: string; to: string } | null {
-  const today = orgDayKey(new Date(now).toISOString());
+  const today = orgDayKey(new Date(now).toISOString(), timeZone);
   return isoWindow(gameDayCheckWindow(games
-    .filter(g => g.scheduledAt && orgDayKey(g.scheduledAt) === today && g.status !== 'cancelled' && g.status !== 'postponed')
+    .filter(g => g.scheduledAt && orgDayKey(g.scheduledAt, timeZone) === today && g.status !== 'cancelled' && g.status !== 'postponed')
     .map(g => ({ startsAt: g.scheduledAt, endsAt: g.endsAt, owed: leagueGamePhase(g, now) !== 'final' }))));
 }
 

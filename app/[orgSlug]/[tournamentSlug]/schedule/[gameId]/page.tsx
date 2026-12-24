@@ -10,6 +10,7 @@ import { previewBandText, previewTitle } from '@/lib/preview-org';
 import { publicFrameHost } from '@/lib/public-frame';
 import { resolveOrgHomeHref } from '@/lib/module-entitlements';
 import { getOrganizationBySlug } from '@/lib/db';
+import { orgTimeZone } from '@/lib/timezone';
 
 type GameDetailParams = Promise<{
   orgSlug: string;
@@ -24,12 +25,12 @@ export async function generateMetadata({ params }: { params: GameDetailParams })
     const game = data?.games.find(item => item.id === gameId);
     if (!data?.tournament || !game) return {};
 
-    const view = publicGameDetailView(game, { ...data, requireFinalization: data.organization.requireScoreFinalization ?? true });
+    // A preview club (Track P): the share title and description say so; the tab already does, by the org layout's template.
+    const club = await getClubBySlug(orgSlug);
+    const view = publicGameDetailView(game, { ...data, requireFinalization: data.organization.requireScoreFinalization ?? true, timeZone: orgTimeZone(club) });
     const [away, home] = view.sides;
     const title = view.hasScore ? `${away.name} ${away.score} – ${home.score} ${home.name} · ${view.stateLabel}` : `${away.name} vs ${home.name}`;
     const description = [data.tournament.name, view.round, view.date, view.field].join(' · ');
-    // A preview club (Track P): the share title and description say so; the tab already does, by the org layout's template.
-    const club = await getClubBySlug(orgSlug);
     if (club?.isPreview) {
       const shareTitle = previewTitle(title);
       const shareText = previewBandText(club.name);
@@ -54,6 +55,8 @@ export default async function PublicGameDetailsPage({
   const orgHomeHref = getOrganizationBySlug(orgSlug)
     .then(org => (org ? resolveOrgHomeHref(org) : null))
     .catch(() => null);
+  // The club's clock, from the same cached read of the club (a failed read is Toronto's, never the page's).
+  const clubZone = getClubBySlug(orgSlug).then(club => orgTimeZone(club), () => orgTimeZone(null));
   const data = await getPublicTournamentPageData(orgSlug, tournamentSlug, 'schedule-preview');
   if (!data) notFound();
 
@@ -71,5 +74,5 @@ export default async function PublicGameDetailsPage({
   const frameHost = publicFrameHost(data.organization.name, data.tournament.name, await orgHomeHref);
   const host = frameHost?.kind === 'hosted' ? { ...frameHost, href: orgHref('') } : frameHost;
 
-  return <PublicGameDetails game={game} data={data} orgSlug={orgSlug} tournamentSlug={tournamentSlug} orgHref={orgHref} host={host} />;
+  return <PublicGameDetails game={game} data={data} orgSlug={orgSlug} tournamentSlug={tournamentSlug} orgHref={orgHref} host={host} timeZone={await clubZone} />;
 }

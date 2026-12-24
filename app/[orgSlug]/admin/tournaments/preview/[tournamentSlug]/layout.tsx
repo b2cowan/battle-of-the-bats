@@ -5,7 +5,7 @@ import { hasRoundRobin } from '@/lib/tournament-phase';
 import { resolveOrgHomeHref } from '@/lib/module-entitlements';
 import { runsInviteOnlyEvents } from '@/lib/invite-only-event';
 import { showsFreeCredit } from '@/lib/plan-config';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { publicFrameBandFacts, publicTournamentContactEmail } from '@/lib/public-frame-server';
 import { publicFrameAttr, publicFrameBand, publicFrameHost, publicFrameRoleCss } from '@/lib/public-frame';
 import TournamentBand from '@/components/public/TournamentBand';
@@ -31,6 +31,8 @@ export default async function TournamentPreviewLayout({
   const hiddenPages = !hasRoundRobin(tournament)
     ? Array.from(new Set([...(tournament.publicHiddenPages ?? []), 'standings' as const]))
     : (tournament.publicHiddenPages ?? []);
+  // The club's clock, as the live layout reads it (Club time zone 2B review): the preview must match the live band.
+  const zone = orgTimeZone(org);
   const previewBase = `/${orgSlug}/admin/tournaments/preview/${tournamentSlug}`;
 
   // Public tournament pages Stage 6 (Ask 14): the same facts the live layout computes, the same skip-when-hidden rule — one
@@ -40,11 +42,11 @@ export default async function TournamentPreviewLayout({
       register: hiddenPages.includes('register') || runsInviteOnlyEvents(org.planId),
       news: hiddenPages.includes('news'),
       rules: hiddenPages.includes('rules'),
-    }),
+    }, zone),
     resolveOrgHomeHref(org).catch(() => null),
     publicTournamentContactEmail(tournament.id, org.contactEmail ?? null).catch(() => null),
   ]);
-  const band = publicFrameBand(org, tournament, tournamentToday(), registrationOpen);
+  const band = publicFrameBand(org, tournament, tournamentToday(undefined, zone), registrationOpen);
   const host = publicFrameHost(org.name, tournament.name, orgHomeHref);
   return (
     <>

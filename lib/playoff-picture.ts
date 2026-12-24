@@ -134,6 +134,7 @@ function buildDivisionPicture(
   teamName: (id?: string | null) => string,
   venueLabelFor: (g: Game) => string,
   today: string,
+  timeZone?: string,
 ): DivisionPlayoffPicture | null {
   if (playoffGames.length === 0) return null;
 
@@ -246,7 +247,7 @@ function buildDivisionPicture(
       time: g.time || undefined,
       venueLabel: venueLabelFor(g) || undefined,
       status: g.status,
-      isLive: isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES),
+      isLive: isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, undefined, timeZone),
       home, away,
     });
   }
@@ -300,14 +301,17 @@ export function buildPlayoffPicture(
   teamName: (id?: string | null) => string,
   venueLabelFor: (g: Game) => string,
   /** Injectable for tests; defaults to the tournament-timezone "today" (never raw UTC). */
-  today: string = tournamentToday(),
+  today?: string,
+  /** The club's zone (`orgTimeZone(org)`): the day, and a game's start, are the club's own clock. Omitted = Toronto. */
+  timeZone?: string,
 ): PlayoffPicture {
+  const day = today ?? tournamentToday(undefined, timeZone);
   const out: DivisionPlayoffPicture[] = [];
   for (const division of divisions) {
     const playoffGames = games.filter(g => g.divisionId === division.id && g.isPlayoff && g.status !== 'cancelled');
     if (playoffGames.length === 0) continue;
     const rows = standingsByDivision[division.id] ?? [];
-    const pic = buildDivisionPicture(division, rows, playoffGames, teamName, venueLabelFor, today);
+    const pic = buildDivisionPicture(division, rows, playoffGames, teamName, venueLabelFor, day, timeZone);
     if (pic) out.push(pic);
   }
   return { hasPlayoffs: out.length > 0, divisions: out };

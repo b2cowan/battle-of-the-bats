@@ -7,6 +7,8 @@ import { useOrgHref, usePublicPathname, useWwwHref } from '@/lib/use-public-path
 import { isPublicPageEnabled } from '@/lib/public-pages';
 import { deliverFile } from '@/lib/export/deliver-file';
 import { getRegistrationState } from '@/lib/registration-state';
+import { shortMonthDayYear } from '@/lib/public-date-words';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import { Division, TournamentRegistrationField } from '@/lib/types';
 import { registerShowsFees, type PublicTournament } from '@/lib/public-tournament-shape';
 import PublicTournamentState from '@/components/public/PublicTournamentState';
@@ -146,13 +148,9 @@ function formatMoney(amount: number) {
   }).format(amount);
 }
 
-function formatDate(date: string | null) {
+function formatDate(date: string | null, timeZone: string) {
   if (!date) return null;
-  return new Date(`${date}T12:00:00`).toLocaleDateString('en-CA', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  return shortMonthDayYear(date, timeZone);
 }
 
 function resolveFeeSchedule(tournament: PublicTournament | null, group: Division | undefined): FeeSchedule | null {
@@ -192,6 +190,7 @@ function PaymentPanel({ feeSchedule, instructions, style, online = false }: {
    *  platform" and the review then says "pay online" (they disagreed until 2026-10-30). */
   online?: boolean;
 }) {
+  const zone = useOrgTimeZone(); // a due date is read in the club's own zone
   return (
     <div className={styles.paymentNotice} style={style}>
       <div className={styles.paymentNoticeHeader}>
@@ -203,16 +202,16 @@ function PaymentPanel({ feeSchedule, instructions, style, online = false }: {
           <div>
             <span>Total fee</span>
             <strong>{formatMoney(feeSchedule.totalFeeAmount)}</strong>
-            {formatDate(feeSchedule.totalFeeDueDate) && (
-              <em>Due {formatDate(feeSchedule.totalFeeDueDate)}</em>
+            {formatDate(feeSchedule.totalFeeDueDate, zone) && (
+              <em>Due {formatDate(feeSchedule.totalFeeDueDate, zone)}</em>
             )}
           </div>
           {feeSchedule.depositAmount ? (
             <div>
               <span>Deposit</span>
               <strong>{formatMoney(feeSchedule.depositAmount)}</strong>
-              {formatDate(feeSchedule.depositDueDate) && (
-                <em>Due {formatDate(feeSchedule.depositDueDate)}</em>
+              {formatDate(feeSchedule.depositDueDate, zone) && (
+                <em>Due {formatDate(feeSchedule.depositDueDate, zone)}</em>
               )}
             </div>
           ) : null}
@@ -237,11 +236,12 @@ function PaymentPanel({ feeSchedule, instructions, style, online = false }: {
 
 /** YYYY-MM-DD → YYYYMMDD, offset by `addDays` (used for all-day ICS DTEND, which is exclusive). */
 function toIcsDate(date: string, addDays = 0): string {
-  const d = new Date(`${date}T00:00:00`);
-  d.setDate(d.getDate() + addDays);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+  // A calendar day plus whole days, worked in UTC: no device zone (or daylight change) can move it.
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + addDays);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
   return `${y}${m}${day}`;
 }
 
@@ -293,6 +293,7 @@ export default function RegisterContent({ isPreview = false, initialData = null 
   const orgSlug        = params.orgSlug as string;
   const tournamentSlug = params.tournamentSlug as string;
   const orgHref        = useOrgHref(orgSlug);
+  const zone           = useOrgTimeZone(); // the club's own clock, as the server drew the page
   // The coaches portal and password reset exist only on FieldLogicHQ: on a club's own web address these are absolute (Club Tier 4e).
   const www            = useWwwHref();
 
@@ -1008,7 +1009,7 @@ export default function RegisterContent({ isPreview = false, initialData = null 
   const gateTournament = isPreview && tournament?.status === 'draft'
     ? { ...tournament, status: 'active' as const }
     : tournament;
-  const registrationInfo = gateTournament ? getRegistrationState(gateTournament, divisions, []) : null;
+  const registrationInfo = gateTournament ? getRegistrationState(gateTournament, divisions, [], zone) : null;
   const isRegistrationOpen = registrationInfo?.state === 'open' || registrationInfo?.state === 'waitlist';
   const notOpen = !isRegistrationOpen;
 

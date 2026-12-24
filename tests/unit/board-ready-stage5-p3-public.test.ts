@@ -155,7 +155,7 @@ describe('ruling 4: the card, the preview line, the sitemap and the index', () =
     const map = lib.slice(lib.indexOf('export async function readSearchableEventAddresses'));
     assert.match(map, /if \(!eventReaches\(e, 'public'\) \|\| publicEventState\(e, today\) !== 'coming'\) continue;/);
     assert.match(code('lib/directory.ts'), /const eventClubs = \(orgRows \?\? \[\]\)\.filter\(o => asks\(o, a => publicClubRefusal\(a, 'events'\) === null\)\);/);
-    assert.match(code('lib/directory.ts'), /readSearchableEventAddresses\(eventClubs\.map\(o => o\.id\), today\)/);
+    assert.match(code('lib/directory.ts'), /mergedByZone\(eventClubs, readSearchableEventAddresses\)/);
   });
 });
 
@@ -163,7 +163,7 @@ describe('ruling 7 (E11): the public season row', () => {
   it('is the families\' listing read with the public audience, only in a published division, never a copy', () => {
     const page = code('app/[orgSlug]/league/[seasonSlug]/schedule/page.tsx');
     assert.match(page, /const eventsRead = activeDivision\s*\? readSeasonEventRows\(org, season\.id, activeDivision\.id\)/);
-    assert.match(page, /const bookings = withClubEvents\(gameBookings, coming \? \[\] : eventRows\);\s*const \{ earlier, ahead \} = seasonWeeks\(bookings, today\);/,
+    assert.match(page, /const bookings = withClubEvents\(gameBookings, coming \? \[\] : eventRows, zone\);\s*const \{ earlier, ahead \} = seasonWeeks\(bookings, today\);/,
       'a week holding only an event gets its heading');
     assert.doesNotMatch(page, /from\('club_event/);
     assert.match(code('components/public/ClubEventScheduleRow.tsx'), /<GameStatusPill state="cancelled" \/>/, 'the games\' Cancelled pill');

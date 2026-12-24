@@ -18,13 +18,13 @@ import type { FamilyScheduleEntry } from './family-view';
  */
 
 /** "Sat, Aug 9" — always in the ORG's timezone, never the viewer's device zone. */
-export function scheduleDayLabel(iso: string): string {
-  return formatInOrgZone(iso, { weekday: 'short', month: 'short', day: 'numeric' });
+export function scheduleDayLabel(iso: string, timeZone?: string): string {
+  return formatInOrgZone(iso, { weekday: 'short', month: 'short', day: 'numeric' }, 'en-CA', timeZone);
 }
 
 /** "2:00 p.m." — same zone rule. */
-export function scheduleTimeLabel(iso: string): string {
-  return formatInOrgZone(iso, { hour: 'numeric', minute: '2-digit' });
+export function scheduleTimeLabel(iso: string, timeZone?: string): string {
+  return formatInOrgZone(iso, { hour: 'numeric', minute: '2-digit' }, 'en-CA', timeZone);
 }
 
 /** "vs Falcons" / "at Falcons" — which preposition a matchup reads with. */

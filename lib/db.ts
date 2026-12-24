@@ -48,7 +48,7 @@ import { DEFAULT_SPORT } from './sports';
 import { SELF_TOKEN_HASH_PREFIX } from './tryout-evaluator-token';
 import { resolveCoachCapabilities, type CoachCapabilities, type AssistantCapabilityGrants } from './coach-capabilities';
 import { normalizeGuardianEmail, normalizeGuardianEmailRequired } from './guardian-email';
-import { tournamentToday, addCalendarDays, wallClockStringToUtc, orgDayKey, zonedWallClockToUtc, formatStoredDate } from './timezone';
+import { tournamentToday, addCalendarDays, wallClockStringToUtc, orgDayKey, zonedWallClockToUtc, formatStoredDate, orgTimeZone } from './timezone';
 import { WRAPPED_RECORD_EVENT_TYPES } from './season-wrapped';
 import { readStoredEventKind, scrimmageFlagFor } from './coach-schedule-vocab';
 import { storedCutoffs } from './born-years';
@@ -1859,6 +1859,8 @@ function mapOrg(r: any): Organization {
     // Who the club lists as a coach (mig 352). An absent column reads as the default — each coach decides.
     coachNamesPolicy: sanitizeCoachNamesPolicy(r.coach_names_policy),
     tournamentLookPolicy: sanitizeTournamentLookPolicy(r.tournament_look_policy),
+    // The club's clock (mig 674). An absent or unknown value reads as Eastern: a page never fails over a clock.
+    timeZone: orgTimeZone(r.time_zone ? { timeZone: r.time_zone } : null),
   };
 }
 

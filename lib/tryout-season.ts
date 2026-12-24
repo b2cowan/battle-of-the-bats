@@ -69,13 +69,15 @@ export function tryoutStandingOf<D extends TryoutDay>(input: {
   season: { tryoutOpen: boolean } | null;
   /** That season's tryout days, any order, cancelled ones included. */
   days: readonly D[];
-  /** The club's today (`tournamentToday()`). */
+  /** The club's today (`tournamentToday(undefined, zone)`). */
   today: string;
+  /** The club's zone: the day each tryout falls on (Club time zone 2C). Omitted = Toronto. */
+  timeZone?: string;
 }): TryoutStanding<D> {
   if (input.isArchived || !input.season) return { state: 'closed', upcoming: [], heldDays: [], last: null, lastDay: null };
   const held = input.days
     .filter(d => d.status !== 'cancelled')
-    .map(d => ({ d, key: orgDayKey(d.startsAt) }))
+    .map(d => ({ d, key: orgDayKey(d.startsAt, input.timeZone) }))
     .sort((a, b) => Date.parse(a.d.startsAt) - Date.parse(b.d.startsAt));
   const upcoming = held.filter(h => h.key >= input.today).map(h => h.d);
   const state: TryoutState = input.season.tryoutOpen ? 'open'
@@ -119,9 +121,9 @@ export function sharedSeasonYear(teams: readonly { seasonYear: number | null }[]
 
 // ── The words ──────────────────────────────────────────────────────────────────────────────────
 
-/** "HH:MM" in the club's zone, for `formatTimeRange`. */
-function clock(iso: string): string {
-  return utcToZonedInputs(iso).time;
+/** "HH:MM" in the club's zone, for `formatTimeRange` (omitted zone = Toronto). */
+function clock(iso: string, timeZone?: string): string {
+  return utcToZonedInputs(iso, timeZone).time;
 }
 
 export interface TryoutDayParts {
@@ -135,11 +137,11 @@ export interface TryoutDayParts {
   directionsName: string;
 }
 
-export function tryoutDayParts(d: TryoutDay, sport: string | null | undefined): TryoutDayParts {
+export function tryoutDayParts(d: TryoutDay, sport: string | null | undefined, timeZone?: string): TryoutDayParts {
   const venue = d.location?.trim() || '';
   return {
-    dayLabel: dayLabel(d.startsAt),
-    time: formatTimeRange(clock(d.startsAt), d.endsAt ? clock(d.endsAt) : null),
+    dayLabel: dayLabel(d.startsAt, timeZone),
+    time: formatTimeRange(clock(d.startsAt, timeZone), d.endsAt ? clock(d.endsAt, timeZone) : null),
     place: [venue, surfaceLabel(sport, d.fieldNumber)].filter(Boolean).join(' · '),
     directions: directionsHref(d.locationAddress?.trim() || null),
     directionsName: venue ? `Directions to ${venue}` : 'Directions',
@@ -157,9 +159,9 @@ export function sharedPlace(days: readonly TryoutDay[]): string | null {
  * only; one to nine spelled, then digits; the place only when every remaining day is there (naming one venue when the days
  * are split sends someone to the wrong park). Null when no day remains.
  */
-export function tryoutDaysLine(upcoming: readonly TryoutDay[]): string | null {
+export function tryoutDaysLine(upcoming: readonly TryoutDay[], timeZone?: string): string | null {
   if (upcoming.length === 0) return null;
-  const first = dayLabel(upcoming[0].startsAt);
+  const first = dayLabel(upcoming[0].startsAt, timeZone);
   const n = upcoming.length;
   const when = n === 1 ? first : `${spelledCount(n)} days from ${first}`;
   const place = sharedPlace(upcoming);
@@ -210,18 +212,18 @@ export function tryoutSeasonMeta(season: TryoutSeasonName, born?: string | null)
 /** A Tryouts page row's line: the next day and its place; a finished team, its last day (with its year when that was
  *  last year — the four-week window can cross New Year); none, its season. Given the team's born line (`bornLine`:
  *  "Born 2017–2018"), it leads: "Born 2017–2018 · Mon, Sep 7 · Lions Park" (D8); a team with no years starts at the day. */
-export function tryoutsRowSub(s: TryoutStanding, season: TryoutSeasonName, today: string, born?: string | null): string {
-  const w = tryoutWhen(s, today);
+export function tryoutsRowSub(s: TryoutStanding, season: TryoutSeasonName, today: string, born?: string | null, timeZone?: string): string {
+  const w = tryoutWhen(s, today, timeZone);
   return joinSub([born, ...(w ? [w.day, w.place] : [tryoutSeasonMeta(season)])]) ?? '';
 }
 
 /** A Tryouts row's day and place, apart (Team Structure Stage 4, tab 4: the computer's When column says the day over the
  *  place): the next day; a finished team, its last day (with its year when that was last year); null when it has no day. */
-export function tryoutWhen(s: TryoutStanding, today: string): { day: string; place: string | null } | null {
+export function tryoutWhen(s: TryoutStanding, today: string, timeZone?: string): { day: string; place: string | null } | null {
   const next = s.upcoming[0];
   const d = next ?? (s.state === 'finished' ? s.last : null);
   if (!d) return null;
-  return { day: next || !s.lastDay ? dayLabel(d.startsAt) : pastDay(s.lastDay, today), place: d.location?.trim() || null };
+  return { day: next || !s.lastDay ? dayLabel(d.startsAt, timeZone) : pastDay(s.lastDay, today), place: d.location?.trim() || null };
 }
 
 /** The home's one tryouts row: "7 teams · Rep Sep 7–9 · Select Sep 11–13" when the groups are honest, else one range. */

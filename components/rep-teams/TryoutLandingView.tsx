@@ -33,7 +33,7 @@ import { possessive } from '@/lib/utils';
  * in every state (a second "See the team" at the foot went to the same page and was removed, owner 2026-10-21).
  */
 export default function TryoutLandingView({
-  orgSlug, teamSlug, team, state, season, born = null, upcoming, lastDay, today, contactEmail, coachContact = null, registerHref, teamHref: teamHrefProp,
+  orgSlug, teamSlug, team, state, season, born = null, upcoming, lastDay, today, timeZone, contactEmail, coachContact = null, registerHref, teamHref: teamHrefProp,
   preview = false, openingEmail = null,
 }: {
   orgSlug: string;
@@ -48,6 +48,8 @@ export default function TryoutLandingView({
   upcoming: readonly TryoutDay[];
   lastDay: string | null;
   today: string;
+  /** The club's zone: each tryout day's date and time (Club time zone 2C). Omitted = Toronto (the admin blurb preview). */
+  timeZone?: string;
   /** The club's public-site contact (resolvePublicTryout), never the org's phantom `contactEmail` (F09). */
   contactEmail: string | null;
   /**
@@ -104,7 +106,7 @@ export default function TryoutLandingView({
         <TryoutChip state={state} className={styles.chip} />
       </div>
 
-      {(state === 'open' || state === 'notOpenYet') && <TryoutDays days={upcoming} sport={team.sport} />}
+      {(state === 'open' || state === 'notOpenYet') && <TryoutDays days={upcoming} sport={team.sport} timeZone={timeZone} />}
 
       {blurbSection}
 

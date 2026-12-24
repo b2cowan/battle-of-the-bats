@@ -3,7 +3,7 @@ import { readPublicGames } from '@/lib/public-games';
 import type { Organization, Tournament } from '@/lib/types';
 import { isPublicPageEnabled } from '@/lib/public-pages';
 import { getRegistrationState } from '@/lib/registration-state';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { heroFirstPitchISO } from '@/lib/tournament-hero-copy';
 import { deriveTierChampions } from '@/lib/champions';
 import { toPublicTeam } from '@/lib/public-tournament-data';
@@ -65,13 +65,14 @@ export default async function TournamentHomeContent({
   const sponsors = isPreview ? sponsorsWithoutLinks(sponsorsNow) : sponsorsNow;
   // Only published divisions' games — an unpublished schedule never reaches this page (D1).
   const { games: allGames, withheld: scheduleWithheld } = await readPublicGames(tournament.id, divisions);
-  const now = tournamentToday();
+  const zone = orgTimeZone(org);
+  const now = tournamentToday(undefined, zone);
 
   // Sanitized (J6-001 / toPublicTeam); allTeams stays raw for the server-only registration maths.
   const teams = allTeams.filter(team => team.status === 'accepted').map(team => toPublicTeam(team, tournament.coachNamesShowOnPublic === true));
   const activeRegistrations = allTeams.filter(team => team.status !== 'rejected');
 
-  const registration = getRegistrationState(tournament, divisions, activeRegistrations);
+  const registration = getRegistrationState(tournament, divisions, activeRegistrations, zone);
   // An invite-only event (the free plan, a Premium coach's event) takes no registrations and has no spots (the free
   // tournament tier, R6): no registration words, no Register button, and Teams is a count. A hidden Registration page
   // on any plan hides the same blocks — the switch the nav and the other pages already honoured.
@@ -159,10 +160,10 @@ export default async function TournamentHomeContent({
     <>
     {/* S10 (Stage 6C): Live now / Latest results stay current while the event is on (not while the Schedule page is off:
         the check then carries no games to watch); draws nothing. */}
-    {!isPreview && showSchedulePage && isTournamentInProgress(tournament) && <TournamentScoresRefresher orgSlug={orgSlug}
+    {!isPreview && showSchedulePage && isTournamentInProgress(tournament, zone) && <TournamentScoresRefresher orgSlug={orgSlug}
       tournamentSlug={tournamentSlug} requireFinalization={requireFinalization}
       initialSignature={serverScoresSignature({ games: allGames, acceptedTeams: teams, divisions, scheduleShown: true },
-        requireFinalization)} />}
+        requireFinalization, 'all', zone)} />}
     <TournamentOverview
       orgSlug={orgSlug}
       tournamentSlug={tournamentSlug}
@@ -191,6 +192,7 @@ export default async function TournamentHomeContent({
       inAppFoot={inAppFoot}
       sponsors={sponsors}
       hostColours={{ fill: clubRoles.fill, onFill: clubRoles.onFill, edge: clubRoles.edge }}
+      timeZone={zone}
     />
     </>
   );

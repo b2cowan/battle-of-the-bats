@@ -23,7 +23,7 @@ import { forwardToRunningTournament } from '@/lib/club-shortcut';
 import { isUuid } from '@/lib/utils';
 import { readTeamTryout } from '@/lib/club-tryouts';
 import { tryoutDaysLine } from '@/lib/tryout-season';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { firstSentence } from '@/lib/club-site';
 import { sportLabel } from '@/lib/sports';
 import { shareCardPath, sportsTeamJsonLd, teamCard, TEAM_DESCRIPTION_FALLBACK } from '@/lib/club-share';
@@ -94,13 +94,13 @@ export default async function TeamPublicPage({
   // pays no extra query on a page that gets public traffic.
   // The season under the name is the team's live one; an archived team has none.
   const liveYear = team.isArchived ? null : liveSeasonOf(programYears);
-  const today = tournamentToday();
+  const today = tournamentToday(undefined, orgTimeZone(org));
   const [publicSchedule, siteContent, tryout, coaches, teamPhotoId, news, ageRow] = await Promise.all([
     getPublicTeamSchedule({ org, team }),
     // The club's public contact (the Public Site editor's), for the quiet tryout sentence — never the org row (F09).
     getClubSiteContent(org.id),
     // The door's days line (Stage 4b-2b): the tryout days still ahead — read only when the door shows.
-    openYear ? readTeamTryout(team, programYears, today) : Promise.resolve(null),
+    openYear ? readTeamTryout(team, programYears, today, orgTimeZone(org)) : Promise.resolve(null),
     // Coaches (Club Tier 4c-2 Part B): only coaches who switched their own name on, name and role only. Never an email,
     // a phone or a player — and never the head coach's tryout address, which belongs to the tryout page alone.
     // An optional section: a failed read leaves it out rather than taking the page down. Only while the team has a live
@@ -123,7 +123,7 @@ export default async function TeamPublicPage({
     ? Object.fromEntries([...(await tournamentTeamPathsForSchedule(org.id, team.id, publicSchedule.entries))]
       .map(([id, path]) => [id, href(path)]))
     : {};
-  const daysLine = tryoutDaysLine(tryout?.standing.upcoming ?? []);
+  const daysLine = tryoutDaysLine(tryout?.standing.upcoming ?? [], orgTimeZone(org));
   // A club team shows its READ age group once the list is checked; its typed division only until then (older teams) — the
   // one decision (Team Structure Stage 3b, ruling an).
   const meta = teamMetaLine(ageOrDivisionText(ageOrDivision(
@@ -196,6 +196,7 @@ export default async function TeamPublicPage({
           <RepTeamPublicSchedule
             view={publicSchedule}
             tournamentLinks={tournamentLinks}
+            timeZone={orgTimeZone(org)}
             // Club Tier 6d (B3, Ask 3): the feed is this page's own address with /calendar on the end — no secret.
             subscribe={{ feedPath: href(`/teams/${team.slug}/calendar`), calendarName: teamCalendarName(team.name, org.name) }}
           />

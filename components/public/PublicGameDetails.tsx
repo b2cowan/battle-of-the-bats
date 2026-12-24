@@ -32,15 +32,17 @@ export function PublicGameUnavailable({ homeHref }: { homeHref: string }) {
 }
 
 /** Server-rendered preview body. The route has already applied the public schedule and division gates. */
-export default function PublicGameDetails({ game, data, orgSlug, tournamentSlug, orgHref, host = null }: {
+export default function PublicGameDetails({ game, data, orgSlug, tournamentSlug, orgHref, host = null, timeZone }: {
   game: Game; data: PublicTournamentPageData; orgSlug: string; tournamentSlug: string; orgHref: (path: string) => string;
   /** The host row inside the app (One app C1-B, P3), its door already addressed. */
   host?: PublicFrameHost | null;
+  /** The club's zone (`orgTimeZone(org)`): the game's start and the event's days are the club's own clock. Omitted = Toronto. */
+  timeZone?: string;
 }) {
   const tournament = data.tournament!;
   // The data layer already lays the tournament's own rule over the organization's.
   const requireFinalization = data.organization.requireScoreFinalization ?? true;
-  const view = publicGameDetailView(game, { ...data, requireFinalization });
+  const view = publicGameDetailView(game, { ...data, requireFinalization, timeZone });
   const [away, home] = view.sides;
   const gameHref = orgHref(`/${tournamentSlug}/schedule/${game.id}`);
   const teamLinks = isPublicPageEnabled(tournament, 'teams');
@@ -61,7 +63,7 @@ export default function PublicGameDetails({ game, data, orgSlug, tournamentSlug,
   // shared columns put the score card in the main column and when-and-where beside it (placed by CSS, not re-ordered).
   return <PublicPage data-public-game data-state={view.state}>
     <GameDetailLiveRefresher orgSlug={orgSlug} tournamentSlug={tournamentSlug} gameId={game.id}
-      initialSignature={view.refreshSignature} enabled={tournament.status === 'active' && isWithinEventDates(tournament.startDate, tournament.endDate)} requireFinalization={requireFinalization} />
+      initialSignature={view.refreshSignature} enabled={tournament.status === 'active' && isWithinEventDates(tournament.startDate, tournament.endDate, undefined, timeZone)} requireFinalization={requireFinalization} />
     <div className={`${parts.cols} ${styles.cards}`}>
       <section className={styles.whenWhere} aria-label="When and where">
         <div className={styles.timeLine}><h1 className={view.cancelled ? styles.softTime : undefined}>{view.time}</h1>

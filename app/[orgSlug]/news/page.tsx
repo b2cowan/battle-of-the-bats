@@ -11,7 +11,7 @@ import { readNewsTournamentDoor } from '@/lib/club-news-door';
 import { comingUpShows, newsPageCut, NEWS_PAGE_SIZE } from '@/lib/club-news-rules';
 import { NEWS_PUBLIC_WORDS as W, NEWS_TAKE_DOWN_SUBJECT } from '@/lib/club-news-words';
 import { usableContactEmail } from '@/lib/email-club-identity';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import PublicPage from '@/components/public/PublicPage';
 import PublicSectionHead from '@/components/public/PublicSectionHead';
 import { NewsComingUp, NewsPostCard, NewsTakeDownLine, NewsTournamentDoor } from '@/components/public/ClubNewsParts';
@@ -60,7 +60,7 @@ export default async function ClubNewsPage({
   // The one rule (Club Tier Stage 4a): News rides the public site (N20).
   const org = await requirePublicClubPage(orgSlug, 'news');
   const href = await orgLinks(orgSlug);
-  const today = tournamentToday();
+  const today = tournamentToday(undefined, orgTimeZone(org));
   const [news, door, email] = await Promise.all([
     readClubNews(org, today, href),
     readNewsTournamentDoor(org, today),

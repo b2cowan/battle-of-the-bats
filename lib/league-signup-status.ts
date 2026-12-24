@@ -90,7 +90,11 @@ export async function signupRowsFromAnchor(anchor: SignupAnchorRow): Promise<Sig
   return (data ?? []) as unknown as SignupStatusRow[];
 }
 
-export async function buildSignupStatus(season: LeagueSeason, clubName: string, rows: SignupStatusRow[], friendMax = 0): Promise<SignupStatus> {
+export async function buildSignupStatus(
+  season: LeagueSeason, clubName: string, rows: SignupStatusRow[], friendMax = 0,
+  /** The club's zone: the day a child moved team (Club time zone 2C). Omitted = Toronto. */
+  timeZone?: string,
+): Promise<SignupStatus> {
   const finished = season.status === 'completed' || season.status === 'archived';
   const asks = friendMax > 0 && !finished;
   const ids = rows.map(r => String(r.id));
@@ -126,7 +130,7 @@ export async function buildSignupStatus(season: LeagueSeason, clubName: string, 
       kept: ended && r.end_money === 'kept' && received > 0 ? { amount: received, reason: r.end_money_reason ?? '' } : null,
       withdrawRequestedAt: r.withdraw_requested_at ?? null,
       endedAt: r.ended_at ?? null,
-      team: r.status === 'active' ? teamOf(r, teams) : null,
+      team: r.status === 'active' ? teamOf(r, teams, timeZone) : null,
       friends: codes && asked && !ended ? {
         code: codes.get(String(r.id)) ? showFriendCode(codes.get(String(r.id))!) : null,
         asked: asked.get(String(r.id)) ?? [],
@@ -171,7 +175,7 @@ async function readTeamFacts(seasonId: string, rows: readonly SignupStatusRow[])
 }
 
 /** One accepted child's team, as the family reads it. */
-function teamOf(r: SignupStatusRow, facts: TeamFacts): SignupStatusRegistration['team'] {
+function teamOf(r: SignupStatusRow, facts: TeamFacts, timeZone?: string): SignupStatusRegistration['team'] {
   const publishedAt = r.division_id ? facts.published.get(r.division_id) ?? null : null;
   if (!publishedAt || !r.team_id) return { name: null, coaches: [], movedFrom: null };
   const movedAfterPublish = !!r.previous_team_id && !!r.team_changed_at && r.previous_team_id !== r.team_id
@@ -180,6 +184,6 @@ function teamOf(r: SignupStatusRow, facts: TeamFacts): SignupStatusRegistration[
   return {
     name: facts.names.get(r.team_id) ?? null,
     coaches: facts.coaches.get(r.team_id) ?? [],
-    movedFrom: from ? { team: from, day: orgDayKey(r.team_changed_at!) } : null,
+    movedFrom: from ? { team: from, day: orgDayKey(r.team_changed_at!, timeZone) } : null,
   };
 }

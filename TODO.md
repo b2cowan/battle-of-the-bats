@@ -38,6 +38,7 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **The public face, warm** — status on the board · plan [PUBLIC_FACE_WARM_PLAN.md](docs/projects/active/PUBLIC_FACE_WARM_PLAN.md)
 - [ ] **Every tournament game on a real venue** — status on the board · plan [TOURNAMENT_REAL_VENUES_ONLY_PLAN.md](docs/projects/active/TOURNAMENT_REAL_VENUES_ONLY_PLAN.md)
 - [ ] **Club Website Enhancements** — status on the board · plan [CLUB_WEBSITE_ENHANCEMENTS_PLAN.md](docs/projects/active/CLUB_WEBSITE_ENHANCEMENTS_PLAN.md)
+- [ ] **Club time zone** (loose-ends ask 1) — status on the board under Club Website Enhancements · plan [CLUB_TIME_ZONE_PLAN.md](docs/projects/active/CLUB_TIME_ZONE_PLAN.md)
 - [ ] **Alerts and emails that never leave (hosting drops un-awaited sends)** — status on the board · plan [HOSTING_DROPPED_SENDS_FIX_PLAN.md](docs/projects/active/HOSTING_DROPPED_SENDS_FIX_PLAN.md)
 - [ ] **One app: families, fans and staff, in the app stores** — status on the board · plan [ONE_APP_PLAN.md](docs/projects/active/ONE_APP_PLAN.md)
 - [ ] **Club seats and navigation** — status on the board · plan [CLUB_SEATS_AND_NAVIGATION_PLAN.md](docs/projects/active/CLUB_SEATS_AND_NAVIGATION_PLAN.md)

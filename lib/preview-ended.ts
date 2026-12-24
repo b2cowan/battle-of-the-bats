@@ -31,7 +31,7 @@ export function endedPageShows(removedAt: string | null | undefined, now: Date =
  * send), spelled as the removal date is (`removalDateLabel`). null when there is no readable instant.
  */
 export function previewDayLabel(iso: string | null | undefined): string | null {
-  const day = orgDayKey(iso);
+  const day = orgDayKey(iso); // tz-default: a preview has no club of its own (the plan keeps previews on Toronto)
   return day ? `${formatShortWeekdayDate(day)}, ${day.slice(0, 4)}` : null;
 }
 

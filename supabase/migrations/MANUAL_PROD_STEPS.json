@@ -1475,6 +1475,10 @@
     "672_a_camp_instructor_has_no_club_age_tick.sql": {
       "prod": "pending",
       "note": "Board Ready Stage 7 Session 5 (owner yes to apply to dev 2026-12-22; applied to dev 2026-12-22). Replaces 671's club_camp_staff_instructor_shape CHECK so an instructor line no longer needs club_age_at (the club's own 18-or-older tick is gone); no column is dropped and no data is written; re-runnable. ORDER: immediately after 671, before any promote carrying Session 5 camps code (the add-an-instructor window no longer sends the tick, so every instructor add would fail on a database holding 671 without 672). Added to this list 2026-12-23 after /review found it missing."
+    },
+    "674_a_club_has_a_time_zone.sql": {
+      "prod": "pending",
+      "note": "Club time zone plan Stage 1 (owner yes 2026-12-23; applied to dev 2026-12-23). Adds organizations.time_zone text NOT NULL DEFAULT 'America/Toronto' with a CHECK on the seven Canadian zones (organizations_time_zone_check). Every existing club keeps Eastern; no data is written; re-runnable; fast (a constant default). ORDER: BEFORE the promote that carries Stage 2A (REQUIRED, not optional: the public directory and the sitemap name the column in their own reads, so code promoted ahead of this migration breaks /discover, /scores, the public tournaments list and the sitemap; every other read uses select(*) and would only read Eastern). Read back on prod: select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'organizations' and column_name = 'time_zone' -> 1; select count(*) from organizations where time_zone <> 'America/Toronto' -> 0. Counts and schema only on prod."
     }
   }
 }

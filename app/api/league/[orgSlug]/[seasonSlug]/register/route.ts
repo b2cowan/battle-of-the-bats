@@ -9,8 +9,8 @@ import { withObservability } from '@/lib/observability';
 import { throttlePublicForm, throttlePublicFormRecipient } from '@/lib/public-form-throttle';
 import { placeLeagueRegistration } from '@/lib/league-registration-place';
 import { leaguePrice } from '@/lib/league-price';
-import { isCalendarDate, tournamentToday } from '@/lib/timezone';
-import { registrationRefusal } from '@/lib/league-registration-state';
+import { isCalendarDate, orgTimeZone, tournamentToday } from '@/lib/timezone';
+import { clubWallClock, registrationRefusal } from '@/lib/league-registration-state';
 import { cutoffFor, bornFitsDate } from '@/lib/born-years';
 import { normalizeGuardianEmailRequired } from '@/lib/guardian-email';
 import { recordLeagueMarketingConsent } from '@/lib/org-people';
@@ -109,7 +109,8 @@ export const POST = withObservability(async (req: Request,
   if (!season) return NextResponse.json({ error: 'Season not found' }, { status: 404 });
 
   // 1. The form takes a sign-up only while its status AND its dates say so (9b-1 Part 4, S2·b); the refusal says why.
-  const closed = registrationRefusal(season);
+  // On the club's own wall clock (Club time zone 2C), as the register page reads it: the two can never disagree.
+  const closed = registrationRefusal(season, clubWallClock(undefined, orgTimeZone(org)));
   if (closed) return NextResponse.json({ error: closed, code: 'not_open' }, { status: 409 });
 
   let body: Record<string, unknown>;
@@ -238,7 +239,7 @@ export const POST = withObservability(async (req: Request,
 
   // 4. Each child through the one locked step, in the form's order; its own outcome.
   const reference = newReference();
-  const today = tournamentToday();
+  const today = tournamentToday(undefined, orgTimeZone(org));
   // Every document was ticked (checked above); the time is the server's, once for the sign-up. `waiver_accepted_at` keeps its
   // meaning — the family AGREED to something — so it is set only when a document asked "I have read and agree" (/legal
   // 2026-11-20: a code of conduct ticked "I have read" is not a waiver accepted). Every tick is recorded either way.

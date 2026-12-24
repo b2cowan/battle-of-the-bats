@@ -36,7 +36,7 @@ describe('MUST 1: the button shows only when every condition holds', () => {
   });
   it('the page and the route ask the same reader (a season: the Form opens ahead; a tryout: not open yet, never a standalone team)', () => {
     const server = readCode('lib/opening-email-server.ts');
-    assert.match(server, /registrationState\(season\) === 'opensAhead'/);
+    assert.match(server, /registrationState\(season, clubWallClock\(undefined, orgTimeZone\(org\)\)\) === 'opensAhead'/);
     assert.match(server, /standing\.state === 'notOpenYet'/);
     assert.match(server, /isTeamWorkspaceOrg\(resolved\.org\)\) return null/, 'q9: no "Email me" for a standalone coach’s team');
     assert.match(server, /resolvePublicClub\(orgSlug, 'league'\)/, 'the club’s public gate (its plan’s modules)');

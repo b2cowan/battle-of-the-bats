@@ -3,7 +3,7 @@ import { publicClubRefusal } from '@/lib/public-club-access';
 import { readTeamTryout } from '@/lib/club-tryouts';
 import { shareCardPath, tryoutCardFor } from '@/lib/club-share';
 import { tryoutPageDescription } from '@/lib/tryout-season';
-import { orgDayKey, tournamentToday } from '@/lib/timezone';
+import { orgDayKey, orgTimeZone, tournamentToday } from '@/lib/timezone';
 import type { Organization } from '@/lib/types';
 
 /** The page part of the four tryout pages' tab titles (Club Tier Stage 4b-1): the team's tryouts, or its application
@@ -28,9 +28,11 @@ export function teamTryoutPageMeta(orgSlug: string, teamSlug: string) {
     if (publicClubRefusal(club, 'teams')) return null;
     const team = await getClubTeam(club.id, teamSlug);
     if (!team) return null;
-    const today = tournamentToday();
-    const { season, standing } = await readTeamTryout(team, await getClubTeamSeasons(team.id), today);
-    const firstUpcoming = standing.upcoming[0] ? orgDayKey(standing.upcoming[0].startsAt) : null;
+    // The club's clock (Club time zone 2C), as the page under this title reads it.
+    const zone = orgTimeZone(club);
+    const today = tournamentToday(undefined, zone);
+    const { season, standing } = await readTeamTryout(team, await getClubTeamSeasons(team.id), today, zone);
+    const firstUpcoming = standing.upcoming[0] ? orgDayKey(standing.upcoming[0].startsAt, zone) : null;
     const seasonName = { year: season?.year ?? null, name: season?.name ?? '' };
     return {
       name: `${team.name} tryouts`,

@@ -84,10 +84,13 @@ const regOf = (s: Dated): RegDated => ({
   status: s.status, registrationOpenAt: s.registrationOpenAt ?? null, registrationCloseAt: s.registrationCloseAt ?? null,
   registrationClosedAt: s.registrationClosedAt ?? null,
 });
-/** The wall clock a "today" stands for: now on the real today, midday on a test's. */
-const wallFor = (today: string) => (today === tournamentToday() ? clubWallClock() : `${today}T12:00`);
+/** The wall clock a "today" stands for: now on the real today, midday on a test's. Both in the club's zone (omitted = Toronto). */
+const wallFor = (today: string, timeZone?: string) => {
+  const now = clubWallClock(undefined, timeZone);
+  return now.startsWith(today) ? now : `${today}T12:00`;
+};
 
-const dayLabel = (value: string, today: string) => formatStoredDate(value, { withYear: !value.startsWith(today.slice(0, 4)) });
+const dayLabel = (value: string, today: string) => formatStoredDate(value, { withYear: !value.startsWith(today.slice(0, 4)) }); // tz-default: a stored day (date-only), never re-zoned
 /** A stored date's day (date-only, or a timestamp's first ten characters). */
 const dayOf = (v?: string | null) => v?.slice(0, 10) ?? null;
 
@@ -106,13 +109,14 @@ function phase(season: Dated, today: string): { kind: 'upcoming'; start: string 
  * The pill (copy §2): status decides, and on a running season the club's today against its dates picks the word. Whole
  * days, the end date inclusive; no start date counts as started, no end date as not yet ended.
  */
-export function seasonState(season: Dated, today: string = tournamentToday()): { label: string; tone: SeasonTone } {
+export function seasonState(season: Dated, today?: string, timeZone?: string): { label: string; tone: SeasonTone } {
+  today ??= tournamentToday(undefined, timeZone);
   switch (season.status) {
     case 'draft': return { label: 'Getting ready', tone: 'neutral' };
     // An opened season follows its dates (S2·b): "Opens Jun 1", "Registration open", "Closed Aug 1".
     case 'registration_open': {
-      const state = registrationState(regOf(season), wallFor(today));
-      return { label: registrationChip(regOf(season), wallFor(today)) ?? 'Registration open', tone: state === 'open' ? 'green' : 'neutral' };
+      const state = registrationState(regOf(season), wallFor(today, timeZone));
+      return { label: registrationChip(regOf(season), wallFor(today, timeZone)) ?? 'Registration open', tone: state === 'open' ? 'green' : 'neutral' };
     }
     case 'registration_closed': return { label: 'Registration closed', tone: 'neutral' };
     case 'completed':
@@ -126,7 +130,8 @@ export function seasonState(season: Dated, today: string = tournamentToday()): {
 }
 
 /** True when a running season is past its last day and not yet completed (the home's "complete it" line). */
-export function isPastItsEnd(season: Dated, today: string = tournamentToday()): boolean {
+export function isPastItsEnd(season: Dated, today?: string, timeZone?: string): boolean {
+  today ??= tournamentToday(undefined, timeZone);
   return season.status === 'active' && phase(season, today).kind === 'ended';
 }
 
@@ -177,9 +182,10 @@ export function liveLeagueSeasons<T extends Dated & { createdAt?: string | null 
  * has completed — its link and its standings page title — never for a date that has passed.
  * The season page's header chip reads this same function, so a season is never named two ways.
  */
-export function publicSeasonState(season: Dated, today: string = tournamentToday()): { label: string; tone: 'ok' | 'neutral' } | null {
+export function publicSeasonState(season: Dated, today?: string, timeZone?: string): { label: string; tone: 'ok' | 'neutral' } | null {
+  today ??= tournamentToday(undefined, timeZone);
   if (season.status === 'registration_open' || season.status === 'registration_closed') {
-    return { label: registrationChip(regOf(season), wallFor(today)) ?? 'Registration closed', tone: 'neutral' };
+    return { label: registrationChip(regOf(season), wallFor(today, timeZone)) ?? 'Registration closed', tone: 'neutral' };
   }
   if (season.status !== 'active') return null;
   const p = phase(season, today);
@@ -192,7 +198,7 @@ export function publicSeasonState(season: Dated, today: string = tournamentToday
 // ── The season's own page once registration closes (§0k; words HOUSE_LEAGUE_PUBLIC_SEASON_PAGE_COPY.md, accepted 2026-11-04) ──
 
 /** A day in a sentence: "October 25, 2026", or "May 2" when the year is said once at the end (copy §1 `line.fmt`). */
-const longDay = (day: string, withYear = true) => formatStoredDate(day, { longMonth: true, withYear });
+const longDay = (day: string, withYear = true) => formatStoredDate(day, { longMonth: true, withYear }); // tz-default: a stored day (date-only), never re-zoned
 
 /** "May 2 to October 25, 2026"; each day keeps its year across a new year; a one-day season reads once ("May 2, 2026"). */
 function datesSpan(start: string, end: string): string {
@@ -209,7 +215,8 @@ export const SEASON_CONCLUDED = 'This season has concluded.';
  * alone reads "Starts" / "Started"; the end alone "Runs until" while it runs and nothing once it has passed (the chip says
  * "Ended {date}"). Neither day: the finished sentence alone, otherwise no line.
  */
-export function seasonDatesLine(season: Dated, today: string = tournamentToday()): string | null {
+export function seasonDatesLine(season: Dated, today?: string, timeZone?: string): string | null {
+  today ??= tournamentToday(undefined, timeZone);
   const start = dayOf(season.seasonStartDate), end = dayOf(season.seasonEndDate);
   if (isFinishedLeagueSeason(season)) {
     const tail = start && end ? ` It ran ${datesSpan(start, end)}.`
@@ -237,7 +244,8 @@ export const NEXT_SEASON_WORDS = {
  * An old season (§0k P3): finished, or past its last day whatever its status — a season the club left on "Registration
  * closed" after its last day is as old to a family as one that reads "Ended" (/review 2026-11-04).
  */
-export function isOldSeason(season: Dated, today: string = tournamentToday()): boolean {
+export function isOldSeason(season: Dated, today?: string, timeZone?: string): boolean {
+  today ??= tournamentToday(undefined, timeZone);
   const end = dayOf(season.seasonEndDate);
   return isFinishedLeagueSeason(season) || (end != null && today > end);
 }
@@ -253,10 +261,11 @@ export type NextSeasonDoor<T> =
  * newest first, three at most then "· {n} more", and open the club's House league page. None: no card.
  */
 export function nextSeasonDoor<T extends Dated & { id: string; name: string; createdAt?: string | null }>(
-  season: T, seasons: readonly T[], today: string = tournamentToday(),
+  season: T, seasons: readonly T[], today?: string, timeZone?: string,
 ): NextSeasonDoor<T> | null {
+  today ??= tournamentToday(undefined, timeZone);
   if (!isOldSeason(season, today)) return null;
-  const wallNow = wallFor(today);
+  const wallNow = wallFor(today, timeZone);
   const open = newerSeasons(season, seasons.filter(s => s.status !== 'draft'))
     .filter(s => registrationState(regOf(s), wallNow) === 'open');
   if (open.length === 0) return null;
@@ -279,9 +288,10 @@ export type PublicSeasonLink = { label: string; href: string; primary?: boolean 
  * takes sign-ups; the season page while sign-ups are closed; Schedule and Standings once it is under way or done.
  * `seasonHref` is the season's public page; its sub-pages hang off it.
  */
-export function publicSeasonLinks(season: Dated, seasonHref: string, today: string = tournamentToday()): PublicSeasonLink[] {
+export function publicSeasonLinks(season: Dated, seasonHref: string, today?: string, timeZone?: string): PublicSeasonLink[] {
+  today ??= tournamentToday(undefined, timeZone);
   // Register only while the form takes a sign-up (its dates and its status together, Part 4).
-  if (season.status === 'registration_open' && registrationState(regOf(season), wallFor(today)) === 'open') {
+  if (season.status === 'registration_open' && registrationState(regOf(season), wallFor(today, timeZone)) === 'open') {
     return [{ label: 'Register', href: `${seasonHref}/register`, primary: true }, { label: 'Season page', href: seasonHref }];
   }
   if (season.status === 'registration_open' || season.status === 'registration_closed') return [{ label: 'Season page', href: seasonHref }];
@@ -330,9 +340,9 @@ export function seasonDates(season: Pick<Dated, 'seasonStartDate' | 'seasonEndDa
   if (!start && !end) return null;
   if (start && end) {
     const sameYear = start.slice(0, 4) === end.slice(0, 4);
-    return `${formatStoredDate(start, { withYear: !sameYear })} – ${formatStoredDate(end, { withYear: true })}`;
+    return `${formatStoredDate(start, { withYear: !sameYear })} – ${formatStoredDate(end, { withYear: true })}`; // tz-default: stored days (date-only)
   }
-  return formatStoredDate((start ?? end)!, { withYear: true });
+  return formatStoredDate((start ?? end)!, { withYear: true }); // tz-default: a stored day (date-only), never re-zoned
 }
 
 /** What the home and the checklist read off one season's summary. */
@@ -386,7 +396,8 @@ function daysUntil(until: string, today: string): number {
  * The line a public season row carries while the early bird runs: "Save $20 · early bird through Oct 31", and in its last
  * week "Save $20 · early bird ends in 6 days". The date is the club's day, never re-zoned.
  */
-export function earlyBirdLine(offer: EarlyBirdOffer, today: string = tournamentToday()): string {
+export function earlyBirdLine(offer: EarlyBirdOffer, today?: string, timeZone?: string): string {
+  today ??= tournamentToday(undefined, timeZone);
   const left = daysUntil(offer.until, today);
   const tail = left <= 0 ? 'ends today' : left === 1 ? 'ends tomorrow' : left <= 7 ? `ends in ${left} days` : `through ${clubDay(offer.until, today)}`;
   return `${saveWords(offer)} · early bird ${tail}`;
@@ -510,12 +521,14 @@ export function openRegistrationRefusal(season: ChecklistSeason, divisions: read
 export function seasonNoteLine(
   f: SeasonFacts & { registrationCloseAt?: string | null; registrationFee: number | null },
   canRun: boolean,
-  today: string = tournamentToday(),
+  today?: string,
+  timeZone?: string,
 ): string | null {
+  today ??= tournamentToday(undefined, timeZone);
   if (isPastItsEnd(f, today)) return canRun ? 'Past its end date: complete it from the season page' : 'Past its end date';
   if (f.status === 'registration_open') {
     // The dates run the form (Part 4, copy §5.3): the line says what they are doing.
-    const reg = regOf(f), state = registrationState(reg, wallFor(today));
+    const reg = regOf(f), state = registrationState(reg, wallFor(today, timeZone));
     if (state === 'opensAhead') return `Opens ${clubDay(f.registrationOpenAt!, today)}`;
     if (state === 'closedByDate') return `Registration closed ${clubDay(f.registrationCloseAt!, today)}`;
     return f.registrationCloseAt ? `Registration closes ${clubDay(f.registrationCloseAt, today)}` : null;

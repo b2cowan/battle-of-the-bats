@@ -215,7 +215,7 @@ describe('D19 / W3 and D18 / W4 — one record day, and a record of money shows 
     assert.equal(formatRecordDay('2025-10-24', '2026-12-12'), 'Oct 24, 2025');
     assert.equal(formatRecordDay(null, '2026-12-12'), '—');
     assert.match(readCode('lib/house-league-registrations.ts'), /export const regDay = [^\n]*formatRecordDay\(value, today\)/);
-    assert.match(readCode('lib/league-registration-state.ts'), /return formatRecordDay\(v\.slice\(0, 10\), today\);/);
+    assert.match(readCode('lib/league-registration-state.ts'), /return formatRecordDay\(v\.slice\(0, 10\), today, timeZone\);/);
     assert.match(readCode('components/public/PayBlock.tsx'), /const clubDay = \(iso: string \| null\) => \(iso \? formatRecordDay\(iso\) : ''\);/);
   });
 

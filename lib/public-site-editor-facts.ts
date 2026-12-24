@@ -6,7 +6,7 @@ import { clubTournamentParts, runningLeagueSeason } from '@/lib/club-site-home';
 import { countListedTeams } from '@/lib/org-section-availability';
 import { countPublicRepTeams } from '@/lib/public-team-schedule';
 import { listClubArchives } from '@/lib/club-archives';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import type { Organization, OrgPublicSiteContent } from '@/lib/types';
 import type { SectionCarries, SectionFacts } from '@/lib/club-site-sections';
 
@@ -38,7 +38,7 @@ export async function publicSiteEditorFacts(
     carries.teams ? countListedTeams(org.id) : 0,
     carries.tournaments
       ? Promise.all([getTournamentsByOrg(org.id), listClubArchives(org.id)])
-          .then(([all, sealed]) => clubTournamentParts(all, sealed, tournamentToday()))
+          .then(([all, sealed]) => clubTournamentParts(all, sealed, tournamentToday(undefined, orgTimeZone(org))))
           .then(p => ({ current: p.current.length, past: p.finished.length + p.archives.length }), () => NO_TOURNAMENTS)
       : NO_TOURNAMENTS,
     carries.league ? getLeagueSeasons(org.id).catch(() => []) : [],

@@ -60,7 +60,7 @@ describe('2 · the three public surfaces draw the one list', () => {
   });
   it('the season page: its header chip is the row’s tag, none when finished; the retired words are gone (9f·3, 9f·4)', () => {
     const page = readCode('app/[orgSlug]/league/[seasonSlug]/page.tsx');
-    assert.match(page, /const chip = publicSeasonState\(season, today\);/);
+    assert.match(page, /const chip = publicSeasonState\(season, today, zone\);/);
     assert.match(page, /const chipRow = chip && \(/);
     // "This season has concluded." moved from the grey box to the line under the title (§0k), built by seasonDatesLine;
     // tests/unit/house-league-public-season-page.test.ts pins the line and the rest of the season shape.
@@ -70,7 +70,7 @@ describe('2 · the three public surfaces draw the one list', () => {
     assert.doesNotMatch(page, /Final standings →|'Standings →'/);
   });
   it('the site home: every live season is a row', () => {
-    assert.match(readCode('lib/club-home-data.ts'), /seasons: \(await withEarlyBird\(liveLeagueSeasons\(publicLeagueSeasons\), today\)\)\.map/);
+    assert.match(readCode('lib/club-home-data.ts'), /seasons: \(await withEarlyBird\(liveLeagueSeasons\(publicLeagueSeasons\), today, zone\)\)\.map/);
     assert.match(readCode('components/public/ClubSiteHome.tsx'), /<LeagueSeasonRows seasons=\{p\.league\.seasons\}/);
   });
   it('the fallback home: the same rows, its own old words retired', () => {
@@ -86,7 +86,7 @@ describe('2 · the three public surfaces draw the one list', () => {
   });
   it('Open now keeps listing every season taking sign-ups (9a·7) — by its dates and status together (9b-1 Part 4)', () => {
     // The list is shaped in lib/club-open-now.ts (Public tournament Stage 2), fed the home's public seasons.
-    assert.match(readCode('lib/club-open-now.ts'), /leagueSeasons\.filter\(s => takesSignups\(s\)\)\.map/);
+    assert.match(readCode('lib/club-open-now.ts'), /leagueSeasons\.filter\(s => takesSignups\(s, nowWall\)\)\.map/);
     assert.match(readCode('lib/club-home-data.ts'), /clubOpenNowRows\(publicLeagueSeasons,/);
   });
 });
@@ -133,8 +133,8 @@ describe('3 · the early bird where families choose (owner 2026-10-25)', () => {
     assert.equal(promotesEarlyBird(s('registration_open', '2026-10-20T08:00', '2026-11-30T17:00', null), NOW), false, 'no early-bird day');
   });
   it('the three public lists carry it, and the season page leads with the price today', () => {
-    assert.match(readCode('app/[orgSlug]/league/page.tsx'), /withEarlyBird\(liveLeagueSeasons\(visibleSeasons\), today\)/);
-    assert.match(readCode('app/[orgSlug]/page.tsx'), /withEarlyBird\(liveLeagueSeasons\(defaultPublicSeasons\)\)/);
+    assert.match(readCode('app/[orgSlug]/league/page.tsx'), /withEarlyBird\(liveLeagueSeasons\(visibleSeasons\), today, zone\)/);
+    assert.match(readCode('app/[orgSlug]/page.tsx'), /withEarlyBird\(liveLeagueSeasons\(defaultPublicSeasons\), today, zone\)/);
     assert.match(readCode('app/[orgSlug]/league/[seasonSlug]/page.tsx'), /earlyBirdOffer\(divisions, season, today\)/);
   });
 });

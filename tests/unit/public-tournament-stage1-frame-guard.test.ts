@@ -360,7 +360,7 @@ describe('Part 2: the desk, the footer and the admin preview', () => {
     assert.doesNotMatch(readCode('lib/public-tournament-theme.ts'), /buildPublicLightModeCssVars/);
     assert.equal((preview.match(/<TournamentBand\b/g) ?? []).length, 1);
     assert.equal((preview.match(/<TournamentSideRail\b/g) ?? []).length, 1);
-    assert.match(preview, /const band = publicFrameBand\(org, tournament, tournamentToday\(\), registrationOpen\);/,
+    assert.match(preview, /const band = publicFrameBand\(org, tournament, tournamentToday\(undefined, zone\), registrationOpen\);/,
       'the live band\'s one helper');
     assert.match(preview, /basePath=\{previewBase\}\s*\/>\s*<TournamentSideRail basePath=\{previewBase\}/);
     assert.match(band, /\{!preview && <SharePageButton/);

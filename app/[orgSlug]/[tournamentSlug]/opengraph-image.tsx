@@ -2,7 +2,8 @@ import { ImageResponse } from 'next/og';
 import { getPublicTournamentPageData } from '@/lib/public-tournament-data';
 import { shareImageTheme } from '@/lib/tournament-share-look';
 import { isGameLive, DEFAULT_GAME_DURATION_MINUTES } from '@/lib/game-status';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
+import { shareEventRange } from '@/lib/public-date-words';
 import { deriveChampions, isTournamentPlayoffsComplete, type ChampionInfo } from '@/lib/champions';
 import { isPublicPageEnabled } from '@/lib/public-pages';
 import { getClubBySlug } from '@/lib/club-page-meta';
@@ -37,20 +38,6 @@ interface CardData {
   liveInfo: LiveInfo | null;
 }
 
-function fmtRange(start?: string, end?: string): string {
-  if (!start) return '';
-  const s = new Date(`${start}T12:00:00`);
-  if (!end || end === start) {
-    return s.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
-  }
-  const e = new Date(`${end}T12:00:00`);
-  const sameMonth = s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth();
-  if (sameMonth) {
-    return `${s.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}–${e.getDate()}, ${e.getFullYear()}`;
-  }
-  return `${s.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} – ${e.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })}`;
-}
-
 async function loadCard(params: Promise<{ orgSlug: string; tournamentSlug: string }>): Promise<CardData | null> {
   try {
     const { orgSlug, tournamentSlug } = await params;
@@ -59,6 +46,8 @@ async function loadCard(params: Promise<{ orgSlug: string; tournamentSlug: strin
     if (!data?.tournament) return null;
     // A preview club (Track P) shares no card (the plain one instead): a pasted link must not show the club's name and logo as theirs.
     if ((await getClubBySlug(orgSlug))?.isPreview) return null;
+    // The club's own clock (the same cached read of the club).
+    const zone = orgTimeZone(await getClubBySlug(orgSlug));
     const t = data.tournament;
     const theme = await shareImageTheme(orgSlug, t);
 
@@ -80,13 +69,13 @@ async function loadCard(params: Promise<{ orgSlug: string; tournamentSlug: strin
 
     // ── Game-day / live detection (J6-008) ───────────────────────────────────
     const now = new Date();
-    const today = tournamentToday(now);
+    const today = tournamentToday(now, zone);
     const todayGames = games.filter(g => g.date === today && g.status !== 'cancelled');
     let liveInfo: LiveInfo | null = null;
     // The live score line is the Schedule's content: a hidden Schedule page hides it here too.
     if (todayGames.length > 0 && isPublicPageEnabled(t, 'schedule')) {
       const liveGames = todayGames.filter(g =>
-        isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now),
+        isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now, zone),
       );
       let topScore: string | null = null;
       const scoredLive = liveGames.find(g => g.homeScore != null && g.awayScore != null);
@@ -101,7 +90,7 @@ async function loadCard(params: Promise<{ orgSlug: string; tournamentSlug: strin
     return {
       name: t.name,
       orgName: data.organization?.name ?? '',
-      dateLabel: fmtRange(t.startDate, t.endDate),
+      dateLabel: shareEventRange(t.startDate, t.endDate, zone),
       teamCount: teams.length,
       divisionCount: divisions.length,
       // No count tiles rather than zeros: while every division is held back, and while the Teams page is off (the section

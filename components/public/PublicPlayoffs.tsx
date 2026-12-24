@@ -29,6 +29,7 @@ import PublicPage from './PublicPage';
 import DivisionPill from './DivisionPill';
 import styles from './PublicPlayoffs.module.css';
 import { tournamentFinished } from '@/lib/club-site-home';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 
 interface Props {
   orgSlug: string;
@@ -39,6 +40,7 @@ interface Props {
 
 /** The bracket has exactly one preview home. Shared tournament data refreshes; device preferences hydrate separately. */
 export default function PublicPlayoffs({ orgSlug, tournamentSlug, initialData, initialNow }: Props) {
+  const zone = useOrgTimeZone(); // the club's own clock, as the server drew the page
   const orgHref = useOrgHref(orgSlug);
   const router = useRouter();
   const [data, setData] = useState(initialData);
@@ -54,7 +56,7 @@ export default function PublicPlayoffs({ orgSlug, tournamentSlug, initialData, i
     if (remembered) setPick(remembered.id);
   }, [data.divisions, orgSlug]);
   usePublicTournamentLive({ orgSlug, tournamentSlug, section: 'playoffs',
-    enabled: isTournamentInProgress(data.tournament),
+    enabled: isTournamentInProgress(data.tournament, zone),
     onData: next => {
       setData(next); setClock(new Date());
       if (competitionShellSignature(next) !== competitionShellSignature(data)) router.refresh();
@@ -66,14 +68,14 @@ export default function PublicPlayoffs({ orgSlug, tournamentSlug, initialData, i
     <PublicTournamentState title="Playoffs unavailable" description="The organizer has hidden results and standings for this tournament." />
   </PublicPage>;
 
-  const finished = tournamentFinished(tournament, tournamentToday(clock));
+  const finished = tournamentFinished(tournament, tournamentToday(clock, zone), zone);
   const requireFinalization = data.organization.requireScoreFinalization ?? tournament.requireScoreFinalization ?? true;
   const games = division ? data.games.filter(game => game.divisionId === division.id && game.isPlayoff) : [];
   const teams = data.teams.filter(team => team.divisionId === division?.id);
   const teamName = (id?: string | null) => teams.find(team => team.id === id)?.name ?? 'TBD';
-  const selected = nextPlayoffGame({ games, teams, divisions: data.divisions, divisionId: division?.id ?? '', requireFinalization, now: clock });
+  const selected = nextPlayoffGame({ games, teams, divisions: data.divisions, divisionId: division?.id ?? '', requireFinalization, now: clock, timeZone: zone });
   const picture = buildPlayoffPicture(tournament, division ? [division] : [], teams, games, data.standingsByDivision,
-    teamName, game => resolveGameVenueLabel(game, data.venues), tournamentToday(clock)).divisions[0];
+    teamName, game => resolveGameVenueLabel(game, data.venues), tournamentToday(clock, zone), zone).divisions[0];
   const nextGame = selected.kind === 'live' || selected.kind === 'upcoming' ? selected.game : null;
   const names = nextGame ? gameSideNames(nextGame, teamName, fanPlaceholder) : null;
   const stakes = nextGame ? getPlayoffStakes(nextGame, games) : null;

@@ -19,6 +19,7 @@ import PublicPage from '@/components/public/PublicPage';
 import { ClubSponsoredBy } from '@/components/public/ClubSponsors';
 import { divisionSponsorsFor } from '@/lib/club-sponsorships-server';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
+import { orgTimeZone } from '@/lib/timezone';
 import kit from '@/components/public/ClubKit.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -70,7 +71,7 @@ export default async function PublicStandingsPage({
   const [standings, checkWindow, sponsors] = await Promise.all([
     active && active.showStandings && published ? computeStandings(active.id, season.sport) : null,
     // G6: the table updates on the 15-second check while a game of the season is on today.
-    publicSeasonCheckWindow(season, divisions, renderedAt),
+    publicSeasonCheckWindow(season, divisions, renderedAt, orgTimeZone(org)),
     // Board Ready Stage 6 (ask 1): the active division's sponsors, a quiet line under its tab. A failed read draws no line.
     active ? divisionSponsorsFor(org.id, [active.id]).catch((): Record<string, never[]> => ({})) : null,
   ]);

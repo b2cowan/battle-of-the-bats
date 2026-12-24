@@ -270,7 +270,7 @@ const ROWS: Record<string, Row> = {
     what: 'Paid and refund days', kept: 'a record carries the year when it is not this year (W3, formatRecordDay)', where: 'formatRecordDay in lib/timezone.ts',
     cells: {
       tournament_team: { kept: [p('lib/team-payments.ts', /return paidOn \? formatRecordDay\(paidOn, today\) : earlier;/)] },
-      league_signup: { kept: [p('lib/league-registration-state.ts', /return formatRecordDay\(v\.slice\(0, 10\), today\);/)] },
+      league_signup: { kept: [p('lib/league-registration-state.ts', /return formatRecordDay\(v\.slice\(0, 10\), today, timeZone\);/)] },
       event: { kept: [p('components/admin/kit/club/events/WhosComing.tsx', /const day = \(value: string\) => formatRecordDay\(value\);/)] },
       // A due day is a deadline, not a record day: it stays "Apr 2". The sponsor's page and papers keep the year always (filed by a business).
       sponsorship: { kept: [{ value: () => DEAL_WORDS.deal.paymentVoided('2025-03-01', 'Pat', 'typo'), is: 'Voided Mar 1, 2025 by Pat: typo' }, { value: () => DEAL_WORDS.deal.figDue('2025-04-02'), is: 'due Apr 2' }, p(SD, /const day = \(d: string\) => formatRecordDay\(d\);/), p('components/admin/kit/club/sponsorships/DealPaymentWindows.tsx', /\$\{formatRecordDay\(p\.receivedOn\)\} · \$\{how\}/)] },

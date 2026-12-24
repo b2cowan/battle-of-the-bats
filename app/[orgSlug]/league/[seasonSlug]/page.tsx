@@ -11,8 +11,8 @@ import { orgLinks } from '@/lib/org-links';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { LeagueDivision } from '@/lib/types';
 import { bornFactsOf } from '@/lib/club-born-public';
-import { formatStoredDate, tournamentToday } from '@/lib/timezone';
-import { clubDay, promotesEarlyBird, publicRegistrationLine, registrationState, seasonPageShape, takesSignups } from '@/lib/league-registration-state';
+import { formatStoredDate, orgTimeZone } from '@/lib/timezone';
+import { clubDay, clubWallClock, promotesEarlyBird, publicRegistrationLine, registrationState, seasonPageShape, takesSignups } from '@/lib/league-registration-state';
 import { seasonOpeningPage } from '@/lib/opening-email-server';
 import OpeningEmailButton from '@/components/public/OpeningEmailButton';
 import { NEXT_SEASON_WORDS, dollarsLine, isOldSeason, nextSeasonDoor, priceRangeLine, publicSeasonState, saveWords, seasonDatesLine } from '@/lib/house-league-season';
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ orgSlug: 
  *  characters ARE the club's day — re-zoning them showed an early-morning close as the day before. */
 function formatDate(iso: string | null): string {
   if (!iso) return '—';
-  return formatStoredDate(iso.slice(0, 10), { longMonth: true });
+  return formatStoredDate(iso.slice(0, 10), { longMonth: true }); // tz-default: a stored day (date-only), never re-zoned
 }
 
 interface DivisionWithCount extends LeagueDivision {
@@ -80,11 +80,14 @@ export default async function LeagueSeasonPage({
   if (!isPublicLeagueSeason(season)) notFound();
 
   const rawDivisions = await getDivisionsForSeason(season.id);
-  const today = tournamentToday();
+  // The club's clock (Club time zone 2C): its today and its wall clock decide every chip, line and door on this page.
+  const zone = orgTimeZone(org);
+  const nowWall = clubWallClock(undefined, zone);
+  const today = nowWall.slice(0, 10);
   // The header chip is the index row's tag (9f·3, 9f·4): Registration open · closed · Starts {date} · Playing now · Ended
   // {date}, and none on a finished season — one function, so a season is never named two ways.
-  const chip = publicSeasonState(season, today);
-  const registrationOpen = takesSignups(season);
+  const chip = publicSeasonState(season, today, zone);
+  const registrationOpen = takesSignups(season, nowWall);
   const chipRow = chip && (
     <div className={kit.chipRow}>
       <span className={`${kit.chip} ${registrationOpen || chip.tone === 'ok' ? kit.chipOk : kit.chipNeutral}`}>
@@ -101,7 +104,7 @@ export default async function LeagueSeasonPage({
   );
 
   // ── The season shape (§0k P1): from the day registration closes. ──
-  if (seasonPageShape(season) === 'season') {
+  if (seasonPageShape(season, nowWall) === 'season') {
     // An age group is listed when the standings page would show its table: standings on and its schedule published (9e·4,
     // 9e·5). Their tables in parallel — the standings page's own read, one per age group — and the club's seasons for the card.
     const listed = rawDivisions.filter(d => d.showStandings && isDivisionSchedulePublic(d));
@@ -111,11 +114,11 @@ export default async function LeagueSeasonPage({
       // The club's seasons only where the card can show: an old season's page.
       isOldSeason(season, today) ? getLeagueSeasons(org.id) : Promise.resolve([]),
       // G6: the standings blocks update on the 15-second check while a game of the season is on today.
-      publicSeasonCheckWindow(season, rawDivisions, renderedAt),
+      publicSeasonCheckWindow(season, rawDivisions, renderedAt, zone),
     ]);
     // No table before the first score anywhere: the band is absent and Schedule is the one button.
     const anyScored = tables.some(t => t.scored);
-    const door = nextSeasonDoor(season, seasons, today);
+    const door = nextSeasonDoor(season, seasons, today, zone);
     const datesLine = seasonDatesLine(season, today);
 
     // The club page column (club round C2 + C5): on the logo edge, 960 at most, 24 between sections.
@@ -231,15 +234,15 @@ export default async function LeagueSeasonPage({
   const hasStandings = playTables.some(t => t.scored);
 
   // The dates and the status together (9b-1 Part 4, lib/league-registration-state.ts): the form, the chip and the line agree.
-  const regLine = publicRegistrationLine(season);
+  const regLine = publicRegistrationLine(season, nowWall);
   // "Email me when it opens" (Club Website Stage 9, Session 9A): only while the Form opens is ahead, and only when the one
   // rule (both identity facts, the policy switch) offers it. The same reader the sign-up route asks, so they never disagree.
-  const opening = registrationState(season) === 'opensAhead'
+  const opening = registrationState(season, nowWall) === 'opensAhead'
     ? await seasonOpeningPage(orgSlug, seasonSlug).catch(() => null)
     : null;
   const priceRange = seasonPriceRange(divisions, season);
   // The early bird while it runs (owner 2026-10-25): the price a family pays today leads, with what it saves and until when.
-  const offer = promotesEarlyBird(season) ? earlyBirdOffer(divisions, season, today) : null;
+  const offer = promotesEarlyBird(season, nowWall) ? earlyBirdOffer(divisions, season, today) : null;
   const priceToday = (d: LeagueDivision) => leaguePrice(d, season, today);
   const earlyRange = offer ? seasonPriceRange(divisions.map(d => ({ price: priceToday(d)?.amount ?? null, earlyPrice: null })), { registrationFee: null }) : null;
 
@@ -282,7 +285,7 @@ export default async function LeagueSeasonPage({
                 {rangeLine(offer && earlyRange ? earlyRange : priceRange)}
               </div>
               {offer && (
-                <span className={kit.rowSub}>{saveWords(offer)} through {clubDay(offer.until)}, then {rangeLine(priceRange)}</span>
+                <span className={kit.rowSub}>{saveWords(offer)} through {clubDay(offer.until, today)}, then {rangeLine(priceRange)}</span>
               )}
             </div>
           )}
@@ -344,7 +347,7 @@ export default async function LeagueSeasonPage({
                         <div style={{ fontSize: '1rem', fontWeight: 700, color: cardSave > 0 ? 'var(--club-ok)' : 'var(--club-text)' }}>
                           {dollarsLine(cardPrice.amount)}{cardSave > 0 && ` · Save ${dollarsLine(cardSave)}`}
                         </div>
-                        {cardSave > 0 && <span className={kit.rowSub}>Early bird through {clubDay(offer.until)}, then {dollarsLine(cardPrice.regular)}</span>}
+                        {cardSave > 0 && <span className={kit.rowSub}>Early bird through {clubDay(offer.until, today)}, then {dollarsLine(cardPrice.regular)}</span>}
                       </div>
                     )}
                   </div>

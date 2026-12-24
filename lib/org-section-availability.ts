@@ -6,7 +6,7 @@ import { orgSectionsFor, type OrgSection } from '@/lib/org-public-sections';
 import type { Organization, OrgPublicSiteContent } from '@/lib/types';
 import { clubTeamsAddress, isPublicClubSiteOpen } from './public-club-access';
 import { anyListedTryout } from './club-tryouts';
-import { tournamentToday } from './timezone';
+import { orgTimeZone, tournamentToday } from './timezone';
 import { newsTabShows } from './club-news-door';
 import { normalizeHiddenSections, normalizeSectionOrder, shownByClub } from './club-site-sections';
 import { onClubSiteOnly } from './sealed-record-public';
@@ -173,6 +173,7 @@ export async function resolveOrgSections(
   if (!hasModuleEntitlement(org, 'module_public_site')) return [];
 
   const withTeams = clubTeamsAddress(org) === 'teams-page';
+  const today = tournamentToday(undefined, orgTimeZone(org));
   const [league, teams, tryouts, tournaments, news, siteContent] = await Promise.all([
     siteContentRead.then(c => houseLeagueTabShows(org, c)),
     // The Teams tab (Stage 4b-2a): the plan carries rep teams (the same question the Teams page asks —
@@ -180,14 +181,14 @@ export async function resolveOrgSections(
     withTeams ? anyListedTeam(org.id) : Promise.resolve(false),
     // The Tryouts tab (Stage 4b-2b, Ask 14): seasonal — while any listed team is open, not open yet, or finished in the
     // last four weeks (`tryoutsTabShows`, asked yes/no). Its address keeps working all year; only the tab leaves.
-    withTeams ? anyListedTryout(org.id, tournamentToday()) : Promise.resolve(false),
+    withTeams ? anyListedTryout(org.id, today, orgTimeZone(org)) : Promise.resolve(false),
     // The page refuses without the tournaments module (PAGE_MODULE.tournaments), so the tab needs it too.
     hasModuleEntitlement(org, 'module_tournaments')
-      ? siteContentRead.then(c => tournamentsTabShows(org.id, tournamentToday(), c?.homeSectionsHidden))
+      ? siteContentRead.then(c => tournamentsTabShows(org.id, today, c?.homeSectionsHidden))
       : Promise.resolve(false),
     // The News tab (Club Website Stage 4, N3, E2): a post up, a coming event, or a tournament playing today (its door is on
     // the page). The page itself always answers; only the tab leaves. A failed read costs the tab, never the bar.
-    newsTabShows(org, tournamentToday()).catch(() => false),
+    newsTabShows(org, today).catch(() => false),
     siteContentRead,
   ]);
 

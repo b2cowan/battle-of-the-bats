@@ -5,6 +5,7 @@ import type { Organization } from './types';
 import { storedCutoffs } from './born-years';
 import { sanitizeCoachNamesPolicy } from './coach-names-policy';
 import { sanitizeTournamentLookPolicy } from './tournament-look';
+import { orgTimeZone } from './timezone';
 
 type OrganizationRow = {
   id: string;
@@ -45,6 +46,8 @@ type OrganizationRow = {
   /** Who the club lists as a coach (mig 352); the select is `*`. */
   coach_names_policy?: unknown;
   tournament_look_policy?: unknown;
+  /** The club's clock (mig 674, Club time zone Stage 1); the select is `*`. */
+  time_zone?: string | null;
 };
 
 function mapOrganization(row: OrganizationRow): Organization {
@@ -86,6 +89,9 @@ function mapOrganization(row: OrganizationRow): Organization {
     // Who the club lists as a coach (mig 352) — fails closed to 'coaches_choose' (each coach decides).
     coachNamesPolicy: sanitizeCoachNamesPolicy(row.coach_names_policy),
     tournamentLookPolicy: sanitizeTournamentLookPolicy(row.tournament_look_policy),
+    // The club's clock (mig 674). Copied here by hand like every field: without it the club layout's zone provider, and
+    // every other club read through getClubBySlug, reads every club as Eastern (Club time zone 2B review, 2026-12-24).
+    timeZone: orgTimeZone(row.time_zone ? { timeZone: row.time_zone } : null),
   };
 }
 

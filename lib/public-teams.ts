@@ -78,12 +78,14 @@ export function teamSearchWords(teams: ReadonlyArray<{ coach?: string | null }>)
 }
 
 /** Pool and playoff games share the existing selectors; the legacy pages keep their old rules. */
-export function teamMoment({ teamId, games, teams, divisions, tournament, requireFinalization, now, champion, playoffPending }: {
+export function teamMoment({ teamId, games, teams, divisions, tournament, requireFinalization, now, champion, playoffPending, timeZone }: {
   teamId: string; games: Game[]; teams: PublicTeam[]; divisions: Division[];
   tournament: Pick<Tournament, 'settings'> | null; requireFinalization: boolean; now: Date;
   /** The profile feed knows the full division's completion state without shipping its other games. */
   champion?: boolean;
   playoffPending?: boolean;
+  /** The club's zone (`orgTimeZone(org)`): "today" and a game's start are the club's own clock. Omitted = Toronto. */
+  timeZone?: string;
 }): TeamMoment {
   const team = teams.find(t => t.id === teamId);
   const division = divisions.find(d => d.id === team?.divisionId && d.scheduleVisibility === 'published');
@@ -94,7 +96,7 @@ export function teamMoment({ teamId, games, teams, divisions, tournament, requir
     ...g, durationMinutes: g.durationMinutes ?? divisions.find(d => d.id === g.divisionId)?.settings?.game_duration_minutes
       ?? tournament?.settings?.game_duration_minutes ?? DEFAULT_GAME_DURATION_MINUTES,
   }));
-  const selected = selectTeamGames(list, teamId, tournamentToday(now), now);
+  const selected = selectTeamGames(list, teamId, tournamentToday(now, timeZone), now, timeZone);
   const game = selected.live ?? selected.next;
   if (game) {
     const names = gameSideNames(game, id => teams.find(t => t.id === id)?.name ?? 'TBD', fanPlaceholder);
@@ -106,7 +108,7 @@ export function teamMoment({ teamId, games, teams, divisions, tournament, requir
     if (final) return { kind: 'champion', game: final };
     return { kind: list.length ? playoffPending ? 'pending' : 'none' : 'empty' };
   }
-  const crown = nextPlayoffGame({ games, teams, divisions, divisionId: division.id, requireFinalization, now });
+  const crown = nextPlayoffGame({ games, teams, divisions, divisionId: division.id, requireFinalization, now, timeZone });
   if (crown.kind === 'champion' && crown.teamId === teamId) return { kind: 'champion', game: crown.game };
   return { kind: list.length ? unfilledPlayoffGame(games, division.id) ? 'pending' : 'none' : 'empty' };
 }
@@ -137,11 +139,11 @@ export const gameTimeWord = (time: string | null | undefined): string => time ? 
  *  nothing still to come (owner 2026-12-19): no "next game to be confirmed", no "scheduled yet". A team with no games
  *  there says nothing about them: with the Schedule page hidden the feed holds none, so "none were posted" could be false. */
 export function teamRowLine(record: Pick<DivisionStandingRow, 'w' | 'l' | 't'> | undefined,
-  place: ReturnType<typeof teamPlace>, moment: TeamMoment, now: Date, standingsShown = true, finished = false): string {
+  place: ReturnType<typeof teamPlace>, moment: TeamMoment, now: Date, standingsShown = true, finished = false, timeZone?: string): string {
   let next: string | null;
   if (moment.kind === 'live') next = `Live now vs ${moment.opponent}`;
   else if (moment.kind === 'upcoming') {
-    const day = gameDayWord(moment.game.date, tournamentToday(now));
+    const day = gameDayWord(moment.game.date, tournamentToday(now, timeZone));
     next = `next ${[day === 'Tomorrow' ? 'tomorrow' : day, gameTimeWord(moment.game.time)].filter(Boolean).join(' ')} vs ${moment.opponent}`;
   } else if (moment.kind === 'empty') next = finished ? null : 'no games scheduled yet';
   else next = moment.kind === 'pending' && !finished ? 'next game to be confirmed' : 'no more games';

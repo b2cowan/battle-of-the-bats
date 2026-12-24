@@ -29,7 +29,7 @@ import { readClubTeams, type ClubTeamsRead } from '@/lib/club-public-teams';
 import { homeTeamLines, publicTeamList } from '@/lib/club-public-team-list';
 import { placeOr } from '@/lib/team-order';
 import { readClubTryouts } from '@/lib/club-tryouts';
-import { formatEventDateRange, tournamentToday } from '@/lib/timezone';
+import { formatEventDateRange, orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { getRegistrationState } from '@/lib/registration-state';
 import { getClubSiteContent } from '@/lib/club-page-meta';
 import { orgHref } from '@/lib/club-base';
@@ -52,13 +52,15 @@ export async function clubTournamentRows(
   ts: readonly Tournament[],
   today: string,
   href: (path: string) => string,
+  /** The club's zone (`orgTimeZone(org)`): the registration rule reads "today" and "finished" in it. Omitted = Toronto. */
+  timeZone?: string,
 ): Promise<ClubSiteHomeProps['tournaments']> {
   const thisYear = today.slice(0, 4);
   return Promise.all(ts.map(async t => {
     const asksRegistration = t.status === 'active' && !!t.startDate && today < t.startDate && !t.publicHiddenPages?.includes('register');
     const registrationOpen = asksRegistration
       ? await Promise.all([getDivisions(t.id, { admin: true }), getTeams(t.id, { admin: true })])
-          .then(([divisions, teams]) => getRegistrationState(t, divisions, teams.filter(x => x.status !== 'rejected')).state === 'open')
+          .then(([divisions, teams]) => getRegistrationState(t, divisions, teams.filter(x => x.status !== 'rejected'), timeZone).state === 'open')
       : false;
     return {
       id: t.id,
@@ -79,7 +81,8 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
   // F1/F3: the Follow button shows only when the org passes the SAME eligibility gate a follow write validates against.
   const showFollow = isFollowableOrg(org);
   const withTeams = clubTeamsAddress(org) === 'teams-page';
-  const today = tournamentToday();
+  const zone = orgTimeZone(org);
+  const today = tournamentToday(undefined, zone);
   // Board Ready Stage 6 (asks 1, 11): the home strip is the club's places from the one sponsor list, showing today, at most
   // 20. A failed read costs the home its strip, never the page.
   const sponsorList = publicSponsorsFor(org.id, org.planId).catch(() => ({ home: [], about: [] }));
@@ -108,10 +111,10 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
     getClubSiteContent(org.id),
     hasModuleEntitlement(org, 'module_house_league') ? getLeagueSeasons(org.id) : Promise.resolve([]),
     // The club's listed teams and its open tryouts — the same read the Teams page makes.
-    withTeams ? readClubTeams(org.id, org.birthdayCutoffs, org.ageGroupsCheckedAt) : Promise.resolve(NO_TEAMS),
+    withTeams ? readClubTeams(org.id, org.birthdayCutoffs, org.ageGroupsCheckedAt, zone) : Promise.resolve(NO_TEAMS),
     // Every listed team's tryout and its days, for Open now's tryouts (Stage 4b-2b) — the Tryouts page's own read.
     // A failed tryout read costs the home its tryouts row, never the page.
-    withTeams ? readClubTryouts(org.id, today).catch(() => ({ teams: [], groups: [] })) : Promise.resolve({ teams: [], groups: [] }),
+    withTeams ? readClubTryouts(org.id, today, zone).catch(() => ({ teams: [], groups: [] })) : Promise.resolve({ teams: [], groups: [] }),
     shelfBannerRead,
   ]);
   // House league: a draft season is not public. EVERY live season is a row (Club Tier Stage 9a, Q14; before it the home
@@ -121,20 +124,21 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
     href: href('/league'),
     title: 'House league',
     sub: 'Past seasons and results',
-    seasons: (await withEarlyBird(liveLeagueSeasons(publicLeagueSeasons), today)).map(s => ({
+    seasons: (await withEarlyBird(liveLeagueSeasons(publicLeagueSeasons), today, zone)).map(s => ({
       id: s.id, name: s.name, status: s.status, seasonStartDate: s.seasonStartDate, seasonEndDate: s.seasonEndDate,
       registrationOpenAt: s.registrationOpenAt, registrationCloseAt: s.registrationCloseAt, registrationClosedAt: s.registrationClosedAt,
       earlyBird: s.earlyBird,
       href: href(`/league/${s.slug}`),
     })),
     today,
+    timeZone: zone,
   };
 
   // Open now: every open house-league registration, the events taking sign-ups (Board Ready Stage 5 Part 3 Session 3B,
   // through the events' one public door) and the tryouts, nearest deadline first — the one list the tournament Overview's
   // host card shows too (lib/club-open-now.ts). A failed events read costs Open now its event rows, never the page.
   const openEvents = await eventsRead;
-  const openNow = clubOpenNowRows(publicLeagueSeasons, clubTryouts, today, href, openEvents);
+  const openNow = clubOpenNowRows(publicLeagueSeasons, clubTryouts, today, href, openEvents, zone);
 
   // News (N1, N2, N23, N24): never both with Open now — its open events and the tryout seasons it shows are left out here.
   const newsList = await newsRead;
@@ -154,7 +158,7 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
   // Tournaments, chosen and ordered by `clubHomeTournaments` (running and coming first; one that just finished after).
   // A club that hid the section is not asked for them at all.
   const shownTournaments = isSectionShown('tournaments', sectionPrefs, carries) ? clubHomeTournaments(allTournaments, today) : [];
-  const [games, tournamentRows] = await Promise.all([gamesRead, clubTournamentRows(shownTournaments, today, href)]);
+  const [games, tournamentRows] = await Promise.all([gamesRead, clubTournamentRows(shownTournaments, today, href, zone)]);
   // G9: while a tournament's games are on the home's Today, its card says "Games today", not "Live now".
   const playingToday = games ? tournamentsWithGamesToday(games) : new Set<string>();
   const slugById = new Map(shownTournaments.map(t => [t.id, t.slug]));
@@ -180,7 +184,7 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
     tournaments,
     // Absent when the read found nothing to show (G1); a failed read is drawn as its line (G11).
     news: newsRows.length ? { rows: newsRows, allHref: href('/news') } : null,
-    games: games === null || homeGamesView(games, Date.parse(games.asOf))
+    games: games === null || homeGamesView(games, Date.parse(games.asOf), zone)
       ? { initial: games, leagueHref, ownHost: !!base?.ownHost }
       : null,
     about: siteContent?.description?.trim() || null,
@@ -206,15 +210,16 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
  */
 export async function loadHostClubOpenNow(org: Organization, href: (path: string) => string): Promise<ClubOpenNowRow[] | null> {
   if (!isPublicClubSiteOpen(org) || !hasModuleEntitlement(org, 'module_public_site')) return null;
-  const today = tournamentToday();
+  const zone = orgTimeZone(org);
+  const today = tournamentToday(undefined, zone);
   const [leagueSeasons, tryouts, events] = await Promise.all([
     hasModuleEntitlement(org, 'module_house_league') ? getLeagueSeasons(org.id).catch(() => []) : Promise.resolve([]),
     clubTeamsAddress(org) === 'teams-page'
-      ? readClubTryouts(org.id, today).catch(() => ({ teams: [], groups: [] }))
+      ? readClubTryouts(org.id, today, zone).catch(() => ({ teams: [], groups: [] }))
       : Promise.resolve({ teams: [], groups: [] }),
     openNowEvents(org, today),
   ]);
-  return clubOpenNowRows(leagueSeasons.filter(isPublicLeagueSeason), tryouts, today, href, events);
+  return clubOpenNowRows(leagueSeasons.filter(isPublicLeagueSeason), tryouts, today, href, events, zone);
 }
 
 /** Open now's event rows through the events' one public door (it asks the club's page rule itself); a failed read costs

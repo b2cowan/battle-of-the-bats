@@ -14,7 +14,7 @@ import {
 } from '@/lib/club-public-team-list';
 import { placeOr } from '@/lib/team-order';
 import { houseLeagueTabShows } from '@/lib/org-section-availability';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { pluralize } from '@/lib/utils';
 import AnchorToVisible from '@/components/public/AnchorToVisible';
 import ClubListTools from '@/components/public/ClubListTools';
@@ -82,7 +82,7 @@ export default async function ClubTeamsPage({
 
   // A failed house-league read costs the divisions a pick would add, never the page; a failed tab question costs the line.
   const [read, league, hlTab] = await Promise.all([
-    readClubTeams(org.id, org.birthdayCutoffs, org.ageGroupsCheckedAt),
+    readClubTeams(org.id, org.birthdayCutoffs, org.ageGroupsCheckedAt, orgTimeZone(org)),
     readClubLeagueDivisions(org, orgSlug).catch(() => null),
     getClubSiteContent(org.id).then(site => houseLeagueTabShows(org, site)).catch(() => false),
   ]);
@@ -99,7 +99,7 @@ export default async function ClubTeamsPage({
   const { menu, pick } = bornPickOf(
     [...read.teams.map(t => t.born), ...(league?.divisions.map(d => d.born) ?? [])],
     asked.born,
-    Number(tournamentToday().slice(0, 4)),
+    Number(tournamentToday(undefined, orgTimeZone(org)).slice(0, 4)),
   );
   // The list in the one order (Team Structure Stage 4): before the club checks its age groups, today's list and today's
   // filter; once checked, the age group said once, each team by its label, and a pick MARKS its team (ruling p).

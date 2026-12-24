@@ -18,6 +18,7 @@ import { serverScoresSignature } from '@/lib/public-game-detail';
 import { isTournamentInProgress } from '@/lib/tournament-phase';
 import { orgLinks } from '@/lib/org-links';
 import { tournamentFinished } from '@/lib/club-site-home';
+import { orgTimeZone } from '@/lib/timezone';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,11 +71,11 @@ export default async function ChampionsPage({
   const requireFinalization = tournament.requireScoreFinalization ?? org.requireScoreFinalization ?? true;
   const crowned = playoffsComplete && tierChampions.length > 0 && !resultsWithheld;
   return <>
-    {isTournamentInProgress(tournament) && isPublicPageEnabled(tournament, 'schedule') && <TournamentScoresRefresher
+    {isTournamentInProgress(tournament, orgTimeZone(org)) && isPublicPageEnabled(tournament, 'schedule') && <TournamentScoresRefresher
       orgSlug={orgSlug} tournamentSlug={tournamentSlug} requireFinalization={requireFinalization} scope="playoffs"
       initialSignature={serverScoresSignature({ games: allGames, acceptedTeams: teams, divisions, scheduleShown: true },
-        requireFinalization, 'playoffs')} />}
+        requireFinalization, 'playoffs', orgTimeZone(org))} />}
     <PublicChampionsPage standingsHidden={false} cards={crowned ? championCards(tierChampions, sortedDivisions.length > 1) : []}
-      homeHref={publicBase} showPlayoffs={showPlayoffs} finished={tournamentFinished(tournament)} />
+      homeHref={publicBase} showPlayoffs={showPlayoffs} finished={tournamentFinished(tournament, undefined, orgTimeZone(org))} />
   </>;
 }

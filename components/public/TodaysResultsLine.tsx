@@ -21,6 +21,7 @@ import { publicGameStatus, isGameUpcoming, DEFAULT_GAME_DURATION_MINUTES } from 
 import { bracketRoundLabel } from '@/lib/playoff-bracket';
 import { useTodaysTournamentGames, teamShort, isPendingPlayoffSlot } from '@/lib/hooks/useTodaysTournamentGames';
 import { useVisibleClock } from '@/lib/hooks/useVisibleClock';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import { useParams } from 'next/navigation';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import { pageCarriesTicker } from '@/lib/public-ticker-pages';
@@ -71,6 +72,7 @@ export default function TodaysResultsLine() {
 }
 
 function ResultsLine() {
+  const zone = useOrgTimeZone(); // the club's own clock, as the strip's hook reads today
   const { tournamentSlug, today, teams, todayGames, requireFinalization, gameHref } = useTodaysTournamentGames();
 
   // The × — hidden for the rest of the tournament's day on this device. `undefined` until storage is read, so the line
@@ -107,7 +109,7 @@ function ResultsLine() {
     const later: LineGame[] = [];
     for (const g of todayGames) {
       const pending = isPendingPlayoffSlot(g);
-      const state = publicGameStatus(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, requireFinalization, at);
+      const state = publicGameStatus(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, requireFinalization, at, zone);
       const scored = g.homeScore != null && g.awayScore != null;
       const base = {
         id: g.id,
@@ -124,7 +126,7 @@ function ResultsLine() {
         results.push({ ...base, kind: 'final', winner });
       } else if (state === 'live' && !pending) {
         live.push({ ...base, kind: 'live', winner: null });
-      } else if (state === 'upcoming' && isGameUpcoming(g, at)) {
+      } else if (state === 'upcoming' && isGameUpcoming(g, at, zone)) {
         later.push({ ...base, kind: 'later', awayScore: null, homeScore: null, winner: null });
       }
     }
@@ -136,7 +138,7 @@ function ResultsLine() {
     ];
     // gameHref is rebuilt each render from stable inputs; the games and teams are what change the reel.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [todayGames, teams, requireFinalization, now]);
+  }, [todayGames, teams, requireFinalization, now, zone]);
 
   const show = reel.length > 0 && hiddenOn !== undefined && !hiddenToday;
 

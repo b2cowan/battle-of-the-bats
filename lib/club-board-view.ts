@@ -38,8 +38,8 @@ export function orgWeekdayDay(iso: string): string {
 }
 
 /** "10:00 a.m." — an instant's clock in the org's zone, through the house clock (`formatTime`). */
-export function orgClock(iso: string): string {
-  const hm = formatInOrgZone(iso, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+export function orgClock(iso: string, timeZone?: string): string {
+  const hm = formatInOrgZone(iso, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, 'en-CA', timeZone);
   return hm ? formatTime(hm) : '';
 }
 

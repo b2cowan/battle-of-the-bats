@@ -24,6 +24,7 @@ import DivisionPill from './DivisionPill';
 import parts from './PublicParts.module.css';
 import styles from './PublicStandings.module.css';
 import { tournamentFinished } from '@/lib/club-site-home';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 
 interface Props {
   orgSlug: string;
@@ -45,6 +46,7 @@ function Differential({ row }: { row: DivisionStandingRow }) {
 
 /** Preview-only Standings. The bracket is on Playoffs; the legacy body keeps its original bracket. */
 export default function PublicStandings({ orgSlug, tournamentSlug, isPreview = false, initialData }: Props) {
+  const zone = useOrgTimeZone(); // the club's own clock, as the server drew the page
   const orgHref = useOrgHref(orgSlug);
   const router = useRouter();
   const [fetched, setFetched] = useState<PublicTournamentPageData | null>(initialData ?? null);
@@ -85,7 +87,7 @@ export default function PublicStandings({ orgSlug, tournamentSlug, isPreview = f
   useEffect(() => () => { if (changeTimer.current) clearTimeout(changeTimer.current); }, []);
 
   usePublicTournamentLive({ orgSlug, tournamentSlug, section: 'standings-preview',
-    enabled: !isPreview && isTournamentInProgress(data?.tournament),
+    enabled: !isPreview && isTournamentInProgress(data?.tournament, zone),
     onData: next => {
       if (data && competitionShellSignature(next) !== competitionShellSignature(data)) router.refresh();
       const moved = standingsRankChanges(previous.current?.standingsByDivision[division?.id ?? ''] ?? [],
@@ -110,10 +112,10 @@ export default function PublicStandings({ orgSlug, tournamentSlug, isPreview = f
   if (!data?.tournament) return <PublicPage aria-busy="true"><p className={styles.counts}>Loading standings…</p></PublicPage>;
 
   const tournament = data.tournament;
-  const finished = tournamentFinished(tournament);
+  const finished = tournamentFinished(tournament, undefined, zone);
   const rows = division ? data.standingsByDivision[division.id] ?? [] : [];
   const requireFinalization = data.organization.requireScoreFinalization ?? tournament.requireScoreFinalization ?? true;
-  const counts = division ? standingsCounts(tournament, division, data.games, requireFinalization, clock ?? new Date(0), finished) : '';
+  const counts = division ? standingsCounts(tournament, division, data.games, requireFinalization, clock ?? new Date(0), finished, zone) : '';
   const pools = division?.pools ?? [];
   const groups = pools.length >= 2 ? pools.map(pool => ({ ...pool, rows: rows.filter(row => row.poolId === pool.id) }))
     : [{ id: division?.id ?? '', name: '', rows }];
@@ -200,7 +202,7 @@ export default function PublicStandings({ orgSlug, tournamentSlug, isPreview = f
         </div>
       </PublicDisclosure>}
       {showPlayoffsDoor && <PublicDoorRow href={orgHref(`/${tournamentSlug}/playoffs`)} label={SCHEDULE_BRACKET_DOOR.label}
-        sub={(division ? playoffDoorSub({ ...data, tournament, requireFinalization }, division.id, clock ?? new Date(0)) : null) ?? SCHEDULE_BRACKET_DOOR.line} />}
+        sub={(division ? playoffDoorSub({ ...data, tournament, requireFinalization }, division.id, clock ?? new Date(0), zone) : null) ?? SCHEDULE_BRACKET_DOOR.line} />}
     </PublicLinkList>}
   </PublicPage>;
 }

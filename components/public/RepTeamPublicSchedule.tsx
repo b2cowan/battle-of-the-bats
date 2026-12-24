@@ -46,7 +46,7 @@ const TONE_CLASS: Record<'win' | 'loss' | 'neutral', string> = {
  * link — its title stretched over the row, so Up next's Directions stays its own button beside it (a link cannot hold a
  * link). The calendar row keeps its look (the registered exception); only the cursor and the hover say it opens.
  */
-function Row({ entry, link }: { entry: FamilyScheduleEntry; link?: string }) {
+function Row({ entry, link, timeZone }: { entry: FamilyScheduleEntry; link?: string; timeZone: string }) {
   const cancelled = entry.status === 'cancelled';
   const score = scheduleScoreText(entry);
   // A marked game (Club Website Stage 2, K9): the club closed its place; it waits for its coach to give it a new date. Its
@@ -59,7 +59,7 @@ function Row({ entry, link }: { entry: FamilyScheduleEntry; link?: string }) {
   return (
     <div className={`${styles.row} ${entry.isNextUp ? styles.next : ''} ${cancelled ? styles.cancelled : ''} ${mark ? styles.marked : ''}`}>
       <div className={styles.when}>
-        {scheduleDayLabel(entry.startsAt)}<br />{scheduleTimeLabel(entry.startsAt)}
+        {scheduleDayLabel(entry.startsAt, timeZone)}<br />{scheduleTimeLabel(entry.startsAt, timeZone)}
       </div>
       <div className={styles.what}>
         {entry.isNextUp && <span className={styles.nextLabel}>Up next</span>}
@@ -90,8 +90,10 @@ function Row({ entry, link }: { entry: FamilyScheduleEntry; link?: string }) {
   );
 }
 
-export default function RepTeamPublicSchedule({ view, subscribe, tournamentLinks }: {
+export default function RepTeamPublicSchedule({ view, subscribe, tournamentLinks, timeZone }: {
   view: FamilyTeamView;
+  /** The club's zone (Club time zone 2C): each row's day and time on the club's own clock. */
+  timeZone: string;
   /** Entry id → the team's tournament page, for the club's own tournament's games (club round C6, lib/team-two-pages.ts). */
   tournamentLinks: Record<string, string>;
   /** Club Tier 6d (B3): the Subscribe button on the heading line — passed by the page exactly when it renders the
@@ -103,7 +105,7 @@ export default function RepTeamPublicSchedule({ view, subscribe, tournamentLinks
   // What already happened folds above Up next (C3); the next few show; the rest of the season is on demand. A season
   // that is all played lists its games plainly — a fold over everything would hide the whole section.
   const { earlier, upcoming, later } = splitPublicSchedule(view.entries);
-  const row = (e: FamilyScheduleEntry) => <Row key={e.id} entry={e} link={tournamentLinks[e.id]} />;
+  const row = (e: FamilyScheduleEntry) => <Row key={e.id} entry={e} link={tournamentLinks[e.id]} timeZone={timeZone} />;
 
   return (
     <section className={kit.section} aria-labelledby="schedule">

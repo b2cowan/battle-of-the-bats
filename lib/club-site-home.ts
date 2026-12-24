@@ -67,8 +67,8 @@ export function tournamentHomeStatus(
 
 /** The band's "Finished", for a tournament's own pages: a finished one never says something is still coming
  *  (owner 2026-12-21). */
-export const tournamentFinished = (t: DatedTournament, today: string = tournamentToday()) =>
-  tournamentHomeStatus(t, today, false) === 'finished';
+export const tournamentFinished = (t: DatedTournament, today?: string, timeZone?: string) =>
+  tournamentHomeStatus(t, today ?? tournamentToday(undefined, timeZone), false) === 'finished';
 
 /** A tournament's last day (its end, else its start) is behind the club's today: the club's short addresses (`/schedule`,
  *  `/results`, …) stop forwarding into it, even while it is still marked running (owner 2026-12-02, Club Website 4C). */

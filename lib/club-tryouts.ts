@@ -111,6 +111,8 @@ export async function readTeamTryout(
   team: Pick<RepTeam, 'isArchived'>,
   seasons: readonly RepProgramYear[],
   today: string,
+  /** The club's zone: the day each tryout falls on (Club time zone 2C). Omitted = Toronto. */
+  timeZone?: string,
 ): Promise<{ season: RepProgramYear | null; standing: TryoutStanding }> {
   const season = team.isArchived ? null : liveSeasonOf(seasons);
   // A failed days read leaves the page standing: no days, rather than no page (the sign-up switch still decides "open").
@@ -118,7 +120,7 @@ export async function readTeamTryout(
     console.error('[club-tryouts] tryout days read failed', error);
     return [] as TryoutDay[];
   }) : [];
-  return { season, standing: tryoutStandingOf({ isArchived: team.isArchived, season, days, today }) };
+  return { season, standing: tryoutStandingOf({ isArchived: team.isArchived, season, days, today, timeZone }) };
 }
 
 export interface ClubTryoutTeam {
@@ -137,7 +139,7 @@ export interface ClubTryoutTeam {
 }
 
 /** These clubs' listed teams with their tryouts, by club (two batched reads: the live seasons, then their days). */
-async function tryoutTeamsOf(seasons: readonly LiveSeasonRow[], today: string): Promise<Map<string, ClubTryoutTeam[]>> {
+async function tryoutTeamsOf(seasons: readonly LiveSeasonRow[], today: string, timeZone?: string): Promise<Map<string, ClubTryoutTeam[]>> {
   const byClub = new Map<string, ClubTryoutTeam[]>();
   if (seasons.length === 0) return byClub;
   const daysBySeason = new Map<string, TryoutDay[]>();
@@ -157,7 +159,7 @@ async function tryoutTeamsOf(seasons: readonly LiveSeasonRow[], today: string): 
       season: { id: r.id, name: r.name, year: r.year ?? null },
       bornYears: bornYearsOf(r),
       sport: r.rep_teams?.sport ?? null,
-      standing: tryoutStandingOf({ isArchived: false, season: { tryoutOpen: !!r.tryout_open }, days, today }),
+      standing: tryoutStandingOf({ isArchived: false, season: { tryoutOpen: !!r.tryout_open }, days, today, timeZone }),
     }]);
   }
   return byClub;
@@ -168,38 +170,38 @@ async function tryoutTeamsOf(seasons: readonly LiveSeasonRow[], today: string): 
  * season, is not here — it has nothing to announce. Once per request: the Tryouts page, its title, the home and the
  * Teams page ask it together.
  */
-export const readClubTryouts = cache(async (orgId: string, today: string): Promise<{ teams: ClubTryoutTeam[]; groups: RepTeamGroup[] }> => {
+export const readClubTryouts = cache(async (orgId: string, today: string, timeZone?: string): Promise<{ teams: ClubTryoutTeam[]; groups: RepTeamGroup[] }> => {
   const [seasons, groups] = await Promise.all([liveClubSeasons(orgId), getClubTeamGroups(orgId)]);
-  return { teams: (await tryoutTeamsOf(seasons, today)).get(orgId) ?? [], groups };
+  return { teams: (await tryoutTeamsOf(seasons, today, timeZone)).get(orgId) ?? [], groups };
 });
 
 /** Many clubs' listed teams with their tryouts, for the sitemap: four reads for all of them, never one set per club. */
-export async function readTryoutsForClubs(orgIds: readonly string[], today: string): Promise<Map<string, ClubTryoutTeam[]>> {
-  return tryoutTeamsOf(await liveSeasonsOf(orgIds), today);
+export async function readTryoutsForClubs(orgIds: readonly string[], today: string, timeZone?: string): Promise<Map<string, ClubTryoutTeam[]>> {
+  return tryoutTeamsOf(await liveSeasonsOf(orgIds), today, timeZone);
 }
 
-/** The club's today at midnight, as an instant — where "a day before today" ends. */
-function startOfClubDay(day: string): string {
-  return zonedWallClockToUtc(day, '00:00') ?? `${day}T00:00:00.000Z`;
+/** The club's today at midnight, as an instant — where "a day before today" ends. In the club's zone (omitted = Toronto). */
+function startOfClubDay(day: string, timeZone?: string): string {
+  return zonedWallClockToUtc(day, '00:00', timeZone) ?? `${day}T00:00:00.000Z`;
 }
 
 /**
  * The last tryout day the club ever held (any season, a team not archived), for the Tryouts address out of season: "The
  * club's last tryouts finished on …". Null when it never held one.
  */
-export async function lastClubTryoutDay(orgId: string, today: string): Promise<string | null> {
+export async function lastClubTryoutDay(orgId: string, today: string, timeZone?: string): Promise<string | null> {
   const { data, error } = await supabaseAdmin
     .from('rep_tryout_sessions')
     .select('starts_at, rep_teams!team_id!inner(is_archived)')
     .eq('org_id', orgId)
     .neq('status', 'cancelled')
     .eq('rep_teams.is_archived', false)
-    .lt('starts_at', startOfClubDay(today))
+    .lt('starts_at', startOfClubDay(today, timeZone))
     .order('starts_at', { ascending: false })
     .limit(1);
   if (error) throw error;
   const at = (data?.[0] as { starts_at?: string } | undefined)?.starts_at;
-  return at ? orgDayKey(at) : null;
+  return at ? orgDayKey(at, timeZone) : null;
 }
 
 /**
@@ -209,7 +211,7 @@ export async function lastClubTryoutDay(orgId: string, today: string): Promise<s
  * day inside it. The live seasons are the request's shared read (the page beneath asks it too); then at most one
  * one-row probe. Fails QUIET and closed: a hiccup costs a tab, never the page.
  */
-export async function anyListedTryout(orgId: string, today: string): Promise<boolean> {
+export async function anyListedTryout(orgId: string, today: string, timeZone?: string): Promise<boolean> {
   try {
     // Side by side: the club's live seasons (shared with the page beneath) and the seasons holding a day in the window.
     // Most clubs hold a handful of days in any four weeks; the cap only bounds a probe that is then matched to live seasons.
@@ -220,7 +222,7 @@ export async function anyListedTryout(orgId: string, today: string): Promise<boo
         .select('program_year_id')
         .eq('org_id', orgId)
         .neq('status', 'cancelled')
-        .gte('starts_at', startOfClubDay(addCalendarDays(today, -TRYOUT_LISTED_DAYS)))
+        .gte('starts_at', startOfClubDay(addCalendarDays(today, -TRYOUT_LISTED_DAYS), timeZone))
         .limit(500),
     ]);
     if (windowed.error) throw windowed.error;

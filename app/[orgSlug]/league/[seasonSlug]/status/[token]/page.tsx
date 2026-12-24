@@ -20,6 +20,7 @@ import kit from '@/components/public/ClubKit.module.css';
 import card from '../EmailMyLinkForm.module.css';
 import { friendMaxFor } from '@/lib/league-friends';
 import { yourSignupPhotos } from '@/lib/club-photo-answers';
+import { orgTimeZone } from '@/lib/timezone';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,7 +65,7 @@ export default async function YourSignupPage({
   // Club Website Stage 3 (3C): the photo answers, read alongside (never throws; null leaves the block out).
   const photosP = link.ok ? yourSignupPhotos(org.id, season.name, link.rows) : Promise.resolve(null);
   const [found, pay] = link.ok
-    ? await Promise.all([buildSignupStatus(season, org.name, link.rows, friendMaxFor(org.planId, season.friendRequestsMax)), buildLeaguePayView(link.registrationId, contactEmail)])
+    ? await Promise.all([buildSignupStatus(season, org.name, link.rows, friendMaxFor(org.planId, season.friendRequestsMax), orgTimeZone(org)), buildLeaguePayView(link.registrationId, contactEmail)])
     : [null, null];
   const [signupForm, photos] = await Promise.all([signupFormP, photosP]);
   // Signed-in family accounts Stage 4a, Part 6.6: the way back to the app, once a child on this sign-up is on a team (tier on only).

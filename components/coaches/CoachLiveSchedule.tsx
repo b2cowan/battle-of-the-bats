@@ -65,6 +65,9 @@ interface Props {
   /** When set, the change bar is hoisted into that DOM node (above the heading). */
   alertSlotId?: string;
   initialGames: CoachScheduleGame[];
+  /** The zone of the club HOSTING the tournament (often not the coach's own club): its games' times are that club's
+   *  clock. "Playing now" and the live check's pace both read it, so they cannot disagree. */
+  timeZone: string;
 }
 
 type LivePatch = Pick<CoachScheduleGame, 'myScore' | 'oppScore' | 'status' | 'date' | 'time' | 'dateLabel' | 'timeLabel' | 'location'>;
@@ -109,6 +112,7 @@ export default function CoachLiveSchedule({
   pollEnabled,
   alertSlotId,
   initialGames,
+  timeZone,
 }: Props) {
   const [games, setGames] = useState<CoachScheduleGame[]>(initialGames);
   // Changes detected since this page was loaded, and whether the coach waved them away. Session-only:
@@ -129,6 +133,7 @@ export default function CoachLiveSchedule({
     // The cadence is the public one (lib/public-score-check.ts): 15 s while today's games are on, a minute between
     // them, two minutes before the event (Club Website Stage 6C; it was 30 s on game day and 2 minutes before).
     enabled: pollEnabled,
+    timeZone,
     // The tournament left the public pages: the check stops, and the coach's own screen stays as it is (it is not a public
     // page, so it never reloads for a take-down).
     onGone: () => {},
@@ -234,6 +239,7 @@ export default function CoachLiveSchedule({
             { status: game.status, date: game.date, time: game.time },
             game.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES,
             new Date(nowMs),
+            timeZone,
           );
           const hasScore = game.myScore !== null && game.oppScore !== null &&
             (live || game.status === 'completed' || game.status === 'submitted' || game.status === 'forfeit');

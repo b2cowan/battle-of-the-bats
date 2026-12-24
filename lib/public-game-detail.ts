@@ -37,9 +37,9 @@ export function getPlayoffStakes(game: Game, allGames: Game[]): { text: string; 
 
 /** Derived state is part of the new page's signature: kickoff/end can change the face with no score edit. */
 const faceSignature = (game: Game, state: string) => `${game.homeScore ?? ''}:${game.awayScore ?? ''}:${game.status}:${state}`;
-export function publicGameRefreshSignature(game: Game | null, requireFinalization: boolean, now: Date = new Date()): string {
+export function publicGameRefreshSignature(game: Game | null, requireFinalization: boolean, now: Date = new Date(), timeZone?: string): string {
   if (!game) return 'missing';
-  return faceSignature(game, publicGameState(game, requireFinalization, now));
+  return faceSignature(game, publicGameState(game, requireFinalization, now, timeZone));
 }
 
 /** Which games a page's signature covers: every game (the Overview), or only the playoffs (the Champions recap draws
@@ -51,10 +51,10 @@ export type ScoresScope = 'all' | 'playoffs';
  *  Final, a game turning live, a bracket slot filled, a reschedule, a game added or withheld (Club Website Stage 6C, S10).
  *  Order-free. Takes the games in the public answer's shape (`schedule-preview`); a server page signs its own read
  *  through `serverScoresSignature`, so the two never differ when nothing changed. */
-export function publicScoresSignature(games: readonly Game[], requireFinalization: boolean, scope: ScoresScope = 'all', now: Date = new Date()): string {
+export function publicScoresSignature(games: readonly Game[], requireFinalization: boolean, scope: ScoresScope = 'all', now: Date = new Date(), timeZone?: string): string {
   return games
     .filter(g => scope === 'all' || g.isPlayoff)
-    .map(g => `${g.id}=${publicGameRefreshSignature(g, requireFinalization, now)}:${g.homeTeamId ?? ''}:${g.awayTeamId ?? ''}:${g.date ?? ''}:${g.time ?? ''}`)
+    .map(g => `${g.id}=${publicGameRefreshSignature(g, requireFinalization, now, timeZone)}:${g.homeTeamId ?? ''}:${g.awayTeamId ?? ''}:${g.date ?? ''}:${g.time ?? ''}`)
     .sort()
     .join('|');
 }
@@ -69,12 +69,13 @@ export function serverScoresSignature(
   read: { games: readonly Game[]; acceptedTeams: readonly { id: string; divisionId: string }[]; divisions: readonly Division[]; scheduleShown: boolean },
   requireFinalization: boolean,
   scope: ScoresScope = 'all',
+  timeZone?: string,
 ): string {
-  if (!read.scheduleShown) return publicScoresSignature([], requireFinalization, scope);
+  if (!read.scheduleShown) return publicScoresSignature([], requireFinalization, scope, undefined, timeZone);
   const published = new Set(read.divisions.filter(d => d.scheduleVisibility === 'published').map(d => d.id));
   const teamIds = new Set(read.acceptedTeams.filter(t => published.has(t.divisionId)).map(t => t.id));
   return publicScoresSignature(read.games.filter(g => published.has(g.divisionId)).map(g => publishedGameTeams(g, teamIds)),
-    requireFinalization, scope);
+    requireFinalization, scope, undefined, timeZone);
 }
 
 /** Where "Directions" opens: the venue's address, else its name; null when the game has no location at all. */
@@ -83,10 +84,12 @@ export function gameDirections(game: Game, venues: Venue[]): string | null {
   return directionsHref(address || resolveGameVenueLabel(game, venues).trim() || null);
 }
 
-export function publicGameDetailView(game: Game, { games, teams, divisions, venues, requireFinalization, now = new Date() }: {
+export function publicGameDetailView(game: Game, { games, teams, divisions, venues, requireFinalization, now = new Date(), timeZone }: {
   games: Game[]; teams: PublicTeam[]; divisions: Division[]; venues: Venue[]; requireFinalization: boolean; now?: Date;
+  /** The club's zone (`orgTimeZone(org)`); omitted = Toronto. */
+  timeZone?: string;
 }) {
-  const state = publicGameState(game, requireFinalization, now);
+  const state = publicGameState(game, requireFinalization, now, timeZone);
   const cancelled = state === 'cancelled';
   const live = state === 'live';
   const hasScore = !cancelled && (live ? !hasNoScoreYet(game) : (state === 'final' || state === 'unofficial') && game.homeScore != null && game.awayScore != null);
@@ -100,7 +103,7 @@ export function publicGameDetailView(game: Game, { games, teams, divisions, venu
   const location = resolveGameVenueLabel(game, venues).trim();
   const field = resolveGameFieldLabel(game, venues).trim();
   const stakes = getPlayoffStakes(game, games);
-  const start = gameStartMs(game);
+  const start = gameStartMs(game, timeZone);
   const round = publicGameRound(game);
   const division = divisions.find(d => d.id === game.divisionId)?.name ?? 'Division TBD';
   const scores = { away: hasScore ? game.awayScore ?? 0 : null, home: hasScore ? game.homeScore ?? 0 : null };

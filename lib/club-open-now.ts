@@ -11,7 +11,7 @@
  */
 import { clubTeamBands, orderOpenNow } from './club-site-home';
 import { registrationDay } from './house-league-season';
-import { takesSignups } from './league-registration-state';
+import { clubWallClock, takesSignups } from './league-registration-state';
 import { homeTryoutsRowSub, isListedTryout, openNowTryouts, sharedSeasonYear, tryoutDaysLine, tryoutSeasonMeta, tryoutsPageTitle } from './tryout-season';
 import { formatStoredDate } from './timezone';
 import type { ClubTryoutTeam } from './club-tryouts';
@@ -47,9 +47,12 @@ export function clubOpenNowRows(
   today: string,
   href: (path: string) => string,
   events: readonly OpenNowEvent[] = [],
+  timeZone?: string,
 ): ClubOpenNowRow[] {
   const thisYear = today.slice(0, 4);
-  const day = (value: string) => formatStoredDate(value, { withYear: !value.startsWith(thisYear) });
+  const day = (value: string) => formatStoredDate(value, { withYear: !value.startsWith(thisYear), timeZone });
+  // The form's open/close against the club's own wall clock (Club time zone 2C), as its season page reads it.
+  const nowWall = clubWallClock(undefined, timeZone);
 
   // Open now's tryouts (Stage 4b-2b, Ask 14 round 2): more than one team open or not open yet → ONE row, the door to the
   // Tryouts page; exactly one team open → its own row with its days line; otherwise none (the one rule decides).
@@ -58,7 +61,7 @@ export function clubOpenNowRows(
     key: `tryout-${tryoutPick.team.season.id}`,
     href: href(`/teams/${tryoutPick.team.slug}/tryouts`),
     title: `${tryoutPick.team.name} tryouts`,
-    sub: tryoutDaysLine(tryoutPick.team.standing.upcoming) ?? tryoutSeasonMeta(tryoutPick.team.season),
+    sub: tryoutDaysLine(tryoutPick.team.standing.upcoming, timeZone) ?? tryoutSeasonMeta(tryoutPick.team.season),
     deadline: null,
   }] : tryoutPick.kind === 'season' ? [{
     key: 'tryouts',
@@ -73,7 +76,7 @@ export function clubOpenNowRows(
   }] : [];
 
   return orderOpenNow([
-    ...leagueSeasons.filter(s => takesSignups(s)).map(s => {
+    ...leagueSeasons.filter(s => takesSignups(s, nowWall)).map(s => {
       // The admin's form stores the close time as typed, with a Z on the end (house-league page), so its date part is
       // the day the club typed. A day already behind today is not said: "Sign up by" a past date is not a deadline.
       const closes = registrationDay(s.registrationCloseAt);

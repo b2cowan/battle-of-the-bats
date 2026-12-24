@@ -14,6 +14,7 @@ import { sideResult } from '@/lib/public-game-row';
 import { fetchClubGames, useClubGamesCheck } from '@/lib/hooks/useClubGamesCheck';
 import { freshnessView } from '@/lib/public-freshness';
 import { tournamentToday } from '@/lib/timezone';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import { usePublicMarks } from '@/lib/hooks/usePublicMarks';
 import { ScheduleMatchup, type GameRowState, type MatchupSide } from './PublicGameRow';
 import DirectionsLink from './DirectionsLink';
@@ -49,6 +50,7 @@ export default function ClubGamesPart({ orgSlug, ownHost, initial, leagueHref }:
   /** The house league schedule the failure line points to, or null when the club shows no house league. */
   leagueHref: string | null;
 }) {
+  const zone = useOrgTimeZone();
   const [read, setRead] = useState<ClubGamesRead | null>(initial);
   const [trying, setTrying] = useState(false);
   const onRead = useCallback((incoming: ClubGamesRead) => {
@@ -57,7 +59,7 @@ export default function ClubGamesPart({ orgSlug, ownHost, initial, leagueHref }:
   // `today`: a tab left open past midnight reads the new day (Club Website loose ends, 2026-12-21).
   const { failures } = useClubGamesCheck({ orgSlug, window: read?.checkWindow ?? null,
     since: initial?.asOf ?? new Date(0).toISOString(), today: read?.today, onRead });
-  const view = useMemo(() => (read ? homeGamesView(read, Date.parse(read.asOf)) : null), [read]);
+  const view = useMemo(() => (read ? homeGamesView(read, Date.parse(read.asOf), zone) : null), [read, zone]);
   const href = (path: string) => orgHref({ slug: orgSlug, ownHost }, path);
   // Quiet motion (Club Website Stage 6, S5): a row whose score or state changed since the last answer rings where it stands; a row
   // that moved from Live now to Final lands in its new band with the ring and a settled pill. Nothing slides, and an answer that
@@ -109,7 +111,7 @@ export default function ClubGamesPart({ orgSlug, ownHost, initial, leagueHref }:
 
   if (!view) return null;
   // Today is the club's own, not the read's: a read from before midnight says its day once the day has turned.
-  const fresh = read.checkWindow ? freshnessView({ lastGoodAt: read.asOf, today: tournamentToday(), failures }) : null;
+  const fresh = read.checkWindow ? freshnessView({ lastGoodAt: read.asOf, today: tournamentToday(undefined, zone), failures, timeZone: zone }) : null;
   return (
     <section className={kit.section} aria-labelledby="games">
       <PublicSectionHead id="games" title={view.title} note={view.date ?? undefined}
@@ -176,6 +178,7 @@ function Item({ item, band, today, href, settle }: {
 
 /** One game, as tab 3 draws each kind. */
 function GameRow({ row, today, href, settle }: { row: ClubGameRow; today: string; href: (path: string) => string; settle: boolean }) {
+  const zone = useOrgTimeZone();
   const live = row.state === 'live';
   const final = row.state === 'final';
   const rep = row.program === 'rep';
@@ -199,14 +202,14 @@ function GameRow({ row, today, href, settle }: { row: ClubGameRow; today: string
     ? undefined : row.state;
   const noScore = live && !rep ? W.scoreAfter
     : (live && !score) || row.state === 'noScore' ? W.noScoreYet
-      : row.state === 'moved' ? movedLine(row) ?? undefined
+      : row.state === 'moved' ? movedLine(row, zone) ?? undefined
         : row.closedPlace ? MARK_WORDS.line({ place: row.closedPlace })
         : undefined;
   // The field on a game still to play or on now; Directions only on Live now and only to a real address (tab 3).
   const showPlace = row.place && (live || row.state === 'coming' || row.state === 'postponed' || row.state === 'cancelled');
   const directions = live ? directionsHref(row.address) : null;
   return (
-    <ScheduleMatchup form="stacked" pill={!live} state={state} settle={settle} time={gameHeadTime(row, today)} division={gameContext(row)}
+    <ScheduleMatchup form="stacked" pill={!live} state={state} settle={settle} time={gameHeadTime(row, today, zone)} division={gameContext(row)}
       href={href(row.path)} sides={sides} noScore={noScore}
       place={showPlace ? { text: row.place!, action: directions ? <DirectionsLink href={directions} name={`Directions to ${row.place}`} /> : undefined } : undefined} />
   );

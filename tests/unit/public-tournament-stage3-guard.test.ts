@@ -121,7 +121,7 @@ describe('a game\'s page and desktop (Part 3)', () => {
     assert.match(metadata, /const view = publicGameDetailView\(game, /);
     assert.doesNotMatch(metadata, /isPublicFrameOn|frameOn/);
     const og = readCode('app/[orgSlug]/[tournamentSlug]/schedule/[gameId]/opengraph-image.tsx');
-    assert.match(og, /const view = publicGameDetailView\(game, \{ \.\.\.data, requireFinalization \}\);/);
+    assert.match(og, /const view = publicGameDetailView\(game, \{ \.\.\.data, requireFinalization, timeZone: zone \}\);/);
     assert.match(og, /const away = view\.sides\[0\]\.name;/);
     assert.match(og, /const gameType = view\.round;/);
     // The old words' path is gone: no switch, no old status labels or round names, no hand-resolved team names.
@@ -131,7 +131,7 @@ describe('a game\'s page and desktop (Part 3)', () => {
     const schedule = readCode('components/public/PublicSchedule.tsx');
     assert.match(schedule, /renderGames\(dated, true, date === today\)/);
     assert.doesNotMatch(schedule, /Earlier today|PublicDisclosure/);
-    assert.match(schedule, /upNextToday && !upNextShown && state === 'upcoming' && \(gameStartMs\(g\) \?\? 0\) > clock\.getTime\(\)/);
+    assert.match(schedule, /upNextToday && !upNextShown && state === 'upcoming' && \(gameStartMs\(g, zone\) \?\? 0\) > clock\.getTime\(\)/);
     assert.match(schedule, /groupPoolPlayoffs\(input, selection\.poolTags\)/);
   });
   it('the refresher tracks score, state and removal — its old score-only mode left with the old page', () => {
@@ -141,7 +141,7 @@ describe('a game\'s page and desktop (Part 3)', () => {
     assert.doesNotMatch(refresh, /intervalMs|setInterval|_000/);
     assert.match(refresh, /requireFinalization: boolean;/, 'required: there is no caller without it');
     // The shared refresh (lib/hooks/useRefreshOnChange.ts, the Overview's and Champions' too) on the schedule check.
-    assert.match(refresh, /useRefreshOnChange\(\{\n\s+orgSlug, tournamentSlug, enabled, initialSignature,\n\s+sign: data => publicGameRefreshSignature\(data\.games\.find\(g => g\.id === gameId\) \?\? null, requireFinalization\),/);
+    assert.match(refresh, /useRefreshOnChange\(\{\n\s+orgSlug, tournamentSlug, enabled, initialSignature,\n\s+sign: data => publicGameRefreshSignature\(data\.games\.find\(g => g\.id === gameId\) \?\? null, requireFinalization, undefined, zone\),/);
     assert.doesNotMatch(refresh, /requireFinalization !== undefined|game\.homeScore/);
     const hook = readCode('lib/hooks/useRefreshOnChange.ts');
     assert.match(hook, /usePublicTournamentLive\(\{\n\s+orgSlug,\n\s+tournamentSlug,\n\s+section: 'schedule-preview',\n\s+enabled,/);

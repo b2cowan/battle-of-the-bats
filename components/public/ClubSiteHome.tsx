@@ -88,7 +88,7 @@ export interface ClubSiteHomeProps {
   /** "All teams" in the section's head, opening the Teams page at the top. */
   allTeamsHref: string;
   /** House league: every live season as a row (Stage 9a, Q14); with none live, the one row to the league page. */
-  league: { href: string; title: string; sub: string; seasons: PublicLeagueSeason[]; today: string } | null;
+  league: { href: string; title: string; sub: string; seasons: PublicLeagueSeason[]; today: string; timeZone: string } | null;
   tournaments: HomeTournament[];
   /** The games part (Club Website Stage 1), right under Open now: the one games read as first rendered (null = it failed,
    *  G11), or null for no part at all (nothing today and no result in two days, G1). */
@@ -186,7 +186,7 @@ export default async function ClubSiteHome(p: ClubSiteHomeProps) {
     <section className={kit.section} aria-labelledby="house-league" {...siteEdit('home')}>
       <PublicSectionHead id="house-league" title="House league" />
       {p.league.seasons.length > 0 ? (
-        <LeagueSeasonRows seasons={p.league.seasons} today={p.league.today} label="House league seasons" />
+        <LeagueSeasonRows seasons={p.league.seasons} today={p.league.today} timeZone={p.league.timeZone} label="House league seasons" />
       ) : (
         <div className={kit.list}>
           <Link href={p.league.href} className={kit.row}>

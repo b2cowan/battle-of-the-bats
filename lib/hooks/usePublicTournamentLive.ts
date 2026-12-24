@@ -33,6 +33,7 @@ import { useEffect, useRef } from 'react';
 import { fetchPublicTournamentAnswer } from '@/lib/public-tournament-client';
 import { BACKOFF_CAP_MS, GONE_RELOAD_GUARD_MS, tournamentCheckMs } from '@/lib/public-score-check';
 import { tournamentToday } from '@/lib/timezone';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import type {
   PublicTournamentPageData,
   PublicTournamentSection,
@@ -66,6 +67,8 @@ interface SharedCheck {
   /** When the last good answer arrived (ms), or null before the first; failed checks in a row since. */
   lastGoodAt: number | null;
   failures: number;
+  /** The club's zone: "today" and a game's start are the club's own clock (omitted = Toronto). */
+  timeZone?: string;
   /** The route said the tournament is no longer public: no check runs again. */
   gone: boolean;
   onVisibility: () => void;
@@ -131,7 +134,7 @@ async function run(check: SharedCheck): Promise<void> {
   check.failures = 0;
   check.lastGoodAt = Date.now();
   // …and set again from the answer, which decides the pace (live, between games, before the event, over).
-  check.baseMs = tournamentCheckMs(data, tournamentToday());
+  check.baseMs = tournamentCheckMs(data, tournamentToday(undefined, check.timeZone), undefined, check.timeZone);
   check.paceMs = check.baseMs;
   schedule(check);
   // One part failing on an answer never starves the others of it (they used to own separate timers).
@@ -149,13 +152,14 @@ export function subscribePublicTournamentCheck(
   listener: Listener,
   onGone?: GoneListener,
   onStatus?: StatusListener,
+  timeZone?: string,
 ): () => void {
   const key = `${orgSlug}\n${tournamentSlug}\n${section}`;
-  const firstMs = tournamentCheckMs(null, tournamentToday());
+  const firstMs = tournamentCheckMs(null, tournamentToday(undefined, timeZone), undefined, timeZone);
   const check: SharedCheck = sharedChecks.get(key) ?? {
     orgSlug, tournamentSlug, section, listeners: new Set(), goneListeners: new Set(), statusListeners: new Set(), timer: null,
     // No answer yet: the first check comes at the live pace, and its answer sets the pace from then on.
-    baseMs: firstMs, paceMs: firstMs, sent: 0, delivered: 0, lastGoodAt: null, failures: 0, gone: false,
+    baseMs: firstMs, paceMs: firstMs, sent: 0, delivered: 0, lastGoodAt: null, failures: 0, gone: false, timeZone,
     // Back in view: one catch-up check at once, then the rhythm. Hidden: the timer stops.
     onVisibility: () => { if (document.visibilityState === 'visible') void run(check); else schedule(check); },
   };
@@ -197,6 +201,10 @@ interface Options {
   /** When the check last had a good answer and how many failed since, on every good or failed answer (the freshness
    *  line, lib/public-freshness.ts). */
   onStatus?: StatusListener;
+  /** The zone of the club that HOSTS the tournament. Omitted = the club whose pages these are (`useOrgTimeZone()`),
+   *  which is the host on the public tournament pages; a coach's page can show another club's tournament, so it passes
+   *  the host's zone here. */
+  timeZone?: string;
 }
 
 /** Reload so the page shows what a fresh visit would — at most once per address in {@link GONE_RELOAD_GUARD_MS}, so a
@@ -221,7 +229,10 @@ export function usePublicTournamentLive({
   onData,
   onGone = reloadForTakeDown,
   onStatus,
+  timeZone: hostTimeZone,
 }: Options): void {
+  const pageZone = useOrgTimeZone();
+  const timeZone = hostTimeZone ?? pageZone;
   // Keep the latest callbacks in refs so joining the check doesn't reset on every render (onData is typically an inline
   // closure).
   const onDataRef = useRef(onData);
@@ -236,6 +247,6 @@ export function usePublicTournamentLive({
   useEffect(() => {
     if (!enabled || !orgSlug || !tournamentSlug) return;
     return subscribePublicTournamentCheck(orgSlug, tournamentSlug, section, data => onDataRef.current(data),
-      () => onGoneRef.current(), status => onStatusRef.current?.(status));
-  }, [orgSlug, tournamentSlug, section, enabled]);
+      () => onGoneRef.current(), status => onStatusRef.current?.(status), timeZone);
+  }, [orgSlug, tournamentSlug, section, enabled, timeZone]);
 }

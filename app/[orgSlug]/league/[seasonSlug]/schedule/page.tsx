@@ -12,7 +12,7 @@ import { SCHEDULE_PUBLIC_WORDS as P } from '@/lib/league-schedule-words';
 import { resolvePublicLeagueContext } from '@/lib/public-league';
 import { clubPageMetadata, getClubSeason } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
-import { orgDayKey, timesInZoneSentence } from '@/lib/timezone';
+import { orgDayKey, orgTimeZone, timesInZoneSentence } from '@/lib/timezone';
 import { dayHeading, dayWords, weekRangeWords } from '@/lib/calendar-recipe';
 import { clockOf, whereWords } from '@/lib/club-calendar-view';
 import {
@@ -84,6 +84,8 @@ export default async function PublicSchedulePage({
   const season = await getClubSeason(org.id, seasonSlug);
   if (!season) notFound();
   if (!isPublicLeagueSeason(season)) notFound();
+  // The club's clock (Club time zone 2C): every day a game files under, every time it shows and the zone sentence.
+  const zone = orgTimeZone(org);
 
   const [divisions, teams, places] = await Promise.all([
     getDivisionsForSeason(season.id),
@@ -107,6 +109,7 @@ export default async function PublicSchedulePage({
   const sponsorsRead = activeDivision ? divisionSponsorsFor(org.id, [activeDivision.id]).catch((): Record<string, never[]> => ({})) : null;
 
   const { bookings: gameBookings, needsDate } = seasonCalendar({
+    timeZone: zone,
     seasonName: season.name,
     sport: season.sport,
     games: activeDivision ? games.filter(g => g.divisionId === activeDivision.id) : games,
@@ -123,7 +126,7 @@ export default async function PublicSchedulePage({
   });
   const renderedAt = new Date();
   const nowMs = renderedAt.getTime();
-  const today = orgDayKey(renderedAt.toISOString());
+  const today = orgDayKey(renderedAt.toISOString(), zone);
   const teamName = new Map(teams.map(t => [t.id, t.name]));
   const nameOf = (id: string | null) => (id && teamName.get(id)) || 'A team';
   // K17 (Club Website Stage 2): "Needs a new date" moves to the top while it holds a game postponed in the last 7 days, so
@@ -135,7 +138,7 @@ export default async function PublicSchedulePage({
       : false,
     eventsRead,
   ]);
-  const bookings = withClubEvents(gameBookings, coming ? [] : eventRows);
+  const bookings = withClubEvents(gameBookings, coming ? [] : eventRows, zone);
   const { earlier, ahead } = seasonWeeks(bookings, today);
   const hasGames = bookings.length + needsDate.length > 0;
   const sponsoredBy = activeDivision ? sponsors?.[activeDivision.id] ?? [] : [];
@@ -143,7 +146,7 @@ export default async function PublicSchedulePage({
     <section className={kit.section}>
       <PublicSectionHead title={SEASON_SCHEDULE_WORDS.needsDate} />
       <ul className={`${kit.list} ${parts.gameList}`}>
-        {needsDate.map(b => <GameRow key={b.key} booking={b} nameOf={nameOf} nowMs={nowMs} />)}
+        {needsDate.map(b => <GameRow key={b.key} booking={b} nameOf={nameOf} nowMs={nowMs} zone={zone} />)}
       </ul>
     </section>
   );
@@ -154,7 +157,7 @@ export default async function PublicSchedulePage({
     <PublicPage frame="club">
       {/* G6: checks every 15 seconds while a game of the season is on today; draws nothing. */}
       <LeagueScoresRefresher orgSlug={orgSlug} seasonSlug={seasonSlug} renderedAt={renderedAt.toISOString()}
-        window={leagueCheckWindow(games, nowMs)} />
+        window={leagueCheckWindow(games, nowMs, zone)} />
       <div>
         <Link href={href(`/league/${seasonSlug}`)} className={kit.back}>
           ← {season.name}
@@ -190,18 +193,18 @@ export default async function PublicSchedulePage({
         <div className={kit.empty}>{SEASON_PUBLIC_WORDS.noGames}</div>
       ) : (
         <div>
-          <p className={column.zone}>{timesInZoneSentence()}</p>
+          <p className={column.zone}>{timesInZoneSentence(zone)}</p>
           <div className={column.weeks}>
             {needsDateOnTop && needsDateSection}
             {earlier.length > 0 && (
               <details className={column.earlier}>
                 <summary>{SEASON_SCHEDULE_WORDS.earlierWeeks(earlier.length)}</summary>
                 <div className={column.weeks}>
-                  {earlier.map(w => <Week key={w.monday} week={w} today={today} nameOf={nameOf} nowMs={nowMs} href={href} />)}
+                  {earlier.map(w => <Week key={w.monday} week={w} today={today} nameOf={nameOf} nowMs={nowMs} href={href} zone={zone} />)}
                 </div>
               </details>
             )}
-            {ahead.map(w => <Week key={w.monday} week={w} today={today} nameOf={nameOf} nowMs={nowMs} href={href} />)}
+            {ahead.map(w => <Week key={w.monday} week={w} today={today} nameOf={nameOf} nowMs={nowMs} href={href} zone={zone} />)}
             {!needsDateOnTop && needsDateSection}
           </div>
         </div>
@@ -222,7 +225,7 @@ type ScheduleItem =
  * The games and the club events as one list, by start (E11): an event sits among the games by its time on its first day, and
  * All day orders first in its day. Several days are one row, on the first day.
  */
-function withClubEvents(games: readonly SeasonBooking[], events: readonly SeasonEventRow[]): ScheduleItem[] {
+function withClubEvents(games: readonly SeasonBooking[], events: readonly SeasonEventRow[], zone: string): ScheduleItem[] {
   const items: ScheduleItem[] = games.map(b => ({ kind: 'game', key: b.key, day: b.day, ms: b.startMs, booking: b }));
   for (const row of events) {
     // The event's first day as every team schedule reads it (All day starts at the day's midnight).
@@ -231,7 +234,7 @@ function withClubEvents(games: readonly SeasonBooking[], events: readonly Season
     const ms = Date.parse(first.startsAt);
     items.push({
       kind: 'event', key: `event:${row.event.id}`, day: first.day, ms: ms - (first.allDay ? 1 : 0),
-      time: first.allDay ? CLUB_EVENT_ROW_WORDS.allDay : clockOf(ms), row,
+      time: first.allDay ? CLUB_EVENT_ROW_WORDS.allDay : clockOf(ms, zone), row,
     });
   }
   // A stable sort: games keep the calendar's order among themselves.
@@ -239,12 +242,12 @@ function withClubEvents(games: readonly SeasonBooking[], events: readonly Season
 }
 
 /** A week: "Jun 14 – 20, 2027 · this week" as the section's heading row (R4), its games, and the today line in this week only. */
-function Week({ week, today, nameOf, nowMs, href }: { week: SeasonWeek<ScheduleItem>; today: string; nameOf: NameOf; nowMs: number; href: Href }) {
+function Week({ week, today, nameOf, nowMs, href, zone }: { week: SeasonWeek<ScheduleItem>; today: string; nameOf: NameOf; nowMs: number; href: Href; zone: string }) {
   const line = todayLineAt(week, today);
   const head = weekRangeWords(week.monday) + (line === null ? '' : ` · ${SEASON_SCHEDULE_WORDS.thisWeek}`);
   const todayLine = <li key="today" className={column.todayLine}>{dayHeading(today, today)}</li>;
   const rows = week.bookings.map(item => (item.kind === 'game'
-    ? <GameRow key={item.key} booking={item.booking} nameOf={nameOf} nowMs={nowMs} />
+    ? <GameRow key={item.key} booking={item.booking} nameOf={nameOf} nowMs={nowMs} zone={zone} />
     : <EventRow key={item.key} item={item} href={href} />));
   if (line !== null) rows.splice(line, 0, todayLine);
   return (
@@ -263,7 +266,7 @@ function Week({ week, today, nameOf, nowMs, href }: { week: SeasonWeek<ScheduleI
  * carries none), Cancelled and Postponed in the one pill set, and a game re-dated and sent "Moved" with the date families
  * heard. The division is not repeated: the division tabs above already say it.
  */
-function GameRow({ booking: b, nameOf, nowMs }: { booking: SeasonBooking; nameOf: NameOf; nowMs: number }) {
+function GameRow({ booking: b, nameOf, nowMs, zone }: { booking: SeasonBooking; nameOf: NameOf; nowMs: number; zone: string }) {
   const game = b.source.kind === 'game' ? b.source.game : null;
   if (!game) return null; // a practice is never public: the page passes none
   const postponed = b.state === 'postponed';
@@ -288,14 +291,14 @@ function GameRow({ booking: b, nameOf, nowMs }: { booking: SeasonBooking; nameOf
   return (
     <li className={live ? scheduleStyles.edge : undefined}>
       <ScheduleMatchup
-        time={dated ? clockOf(b.startMs) : SEASON_PUBLIC_WORDS.dateToCome}
+        time={dated ? clockOf(b.startMs, zone) : SEASON_PUBLIC_WORDS.dateToCome}
         round={dated ? (postponed ? SEASON_PUBLIC_WORDS.was(dayWords(b.day)) : dayWords(b.day)) : null}
         division={null}
         state={state}
         keepTime
         sides={[side(game.awayTeamId, game.awayScore, game.homeScore), side(game.homeTeamId, game.homeScore, game.awayScore)]}
         noScore={live ? GAMES_HOME_WORDS.scoreAfter
-          : movedFrom ? P.movedWas(dayWords(orgDayKey(movedFrom)), clockOf(Date.parse(movedFrom))) : undefined}
+          : movedFrom ? P.movedWas(dayWords(orgDayKey(movedFrom, zone)), clockOf(Date.parse(movedFrom), zone)) : undefined}
         place={place ? { text: place } : undefined}
       />
     </li>

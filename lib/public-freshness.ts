@@ -40,17 +40,19 @@ export interface FreshnessView {
  * What the line shows: from the last good answer's instant, today's club day and the failed checks in a row since. Null
  * with no instant (nothing to say yet: the line never says "Updated" without a time).
  */
-export function freshnessView({ lastGoodAt, today, failures }: {
+export function freshnessView({ lastGoodAt, today, failures, timeZone }: {
   /** The last good answer's instant (ISO), or null before the first. */
   lastGoodAt: string | null;
   /** Today's club day (YYYY-MM-DD): `tournamentToday()`. */
   today: string;
   failures: number;
+  /** The club's zone (`orgTimeZone(org)` / `useOrgTimeZone()`): the clock and the day it is read in. Omitted = Toronto. */
+  timeZone?: string;
 }): FreshnessView | null {
   if (!lastGoodAt) return null;
-  const time = formatTime(utcToZonedInputs(lastGoodAt).time);
+  const time = formatTime(utcToZonedInputs(lastGoodAt, timeZone).time);
   if (!time) return null;
-  const day = orgDayKey(lastGoodAt);
+  const day = orgDayKey(lastGoodAt, timeZone);
   const when = day === today ? time : `${formatShortWeekdayDate(day)} ${FRESHNESS_WORDS.at} ${time}`;
   const warn = failures >= FRESHNESS_WARN_FAILURES;
   return { text: `${FRESHNESS_WORDS.updated} ${when}`, warn, say: warn ? FRESHNESS_WORDS.say : null };

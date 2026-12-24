@@ -1,7 +1,6 @@
 import { getDivisionsForSeason } from '@/lib/db';
 import { earlyBirdOffer, type EarlyBirdOffer } from '@/lib/league-price';
-import { promotesEarlyBird, type RegDated } from '@/lib/league-registration-state';
-import { tournamentToday } from '@/lib/timezone';
+import { clubWallClock, promotesEarlyBird, type RegDated } from '@/lib/league-registration-state';
 import type { LeagueSeason } from '@/lib/types';
 
 /**
@@ -14,12 +13,16 @@ import type { LeagueSeason } from '@/lib/types';
  */
 export async function withEarlyBird<T extends RegDated & Pick<LeagueSeason, 'id' | 'registrationFee' | 'earlyBirdUntil'>>(
   seasons: readonly T[],
-  today: string = tournamentToday(),
+  today?: string,
+  /** The club's zone: its today and its wall clock (Club time zone 2C). Omitted = Toronto. */
+  timeZone?: string,
 ): Promise<(T & { earlyBird: EarlyBirdOffer | null })[]> {
+  const nowWall = clubWallClock(undefined, timeZone);
+  const day = today ?? nowWall.slice(0, 10);
   return Promise.all(seasons.map(async s => {
-    if (!promotesEarlyBird(s)) return { ...s, earlyBird: null };
+    if (!promotesEarlyBird(s, nowWall)) return { ...s, earlyBird: null };
     try {
-      return { ...s, earlyBird: earlyBirdOffer(await getDivisionsForSeason(s.id), s, today) };
+      return { ...s, earlyBird: earlyBirdOffer(await getDivisionsForSeason(s.id), s, day) };
     } catch {
       return { ...s, earlyBird: null };
     }

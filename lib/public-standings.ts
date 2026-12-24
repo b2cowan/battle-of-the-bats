@@ -73,12 +73,12 @@ export function qualificationCaption(division: Division): string {
   return count > 0 ? `Top ${count}${perPool ? ' per pool' : ''} advance` : '';
 }
 
-export function standingsCounts(tournament: PublicTournamentFacts, division: Division, games: Game[], requireFinalization: boolean, now: Date, finished = false): string {
+export function standingsCounts(tournament: PublicTournamentFacts, division: Division, games: Game[], requireFinalization: boolean, now: Date, finished = false, timeZone?: string): string {
   if (division.scheduleVisibility !== 'published') return '';
   const counts = { final: 0, submitted: 0, remaining: 0 };
   for (const game of games) {
     if (game.divisionId !== division.id || game.isPlayoff) continue;
-    const state = publicGameState(game, requireFinalization, now);
+    const state = publicGameState(game, requireFinalization, now, timeZone);
     if (state === 'final') counts.final++;
     else if (state === 'unofficial') counts.submitted++;
     else if (state !== 'cancelled') counts.remaining++;

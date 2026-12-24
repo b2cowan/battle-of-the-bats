@@ -11,6 +11,8 @@ import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import ClubFrame from '@/components/public/ClubFrame';
 import PreviewBand from '@/components/public/PreviewBand';
 import { PublicClubProvider } from '@/components/public/PublicClubContext';
+import { OrgTimeZoneProvider } from '@/components/shared/OrgTimeZoneContext';
+import { orgTimeZone } from '@/lib/timezone';
 import { isPublicClubSiteOpen } from '@/lib/public-club-access';
 import { bareHost, isOwnHost } from '@/lib/own-hosts';
 import { requestHost } from '@/lib/request-host';
@@ -178,6 +180,8 @@ export default async function OrgLayout({
             ⚠ This layout still refuses ONLY a club that does not exist: tournament pages stay up when the site is off
             (BUSINESS_DECISIONS 2026-07-22); each club page asks the one rule itself (lib/public-club-page.ts). */}
         {/* `teamsPage`: the Teams tab is up exactly when the club has a Teams page to send a lost visitor to (4b-2a). */}
+        {/* The club's clock for every client component under it (Club time zone plan, Stage 1): every club reads Eastern until a later stage switches the choice on. */}
+        <OrgTimeZoneProvider timeZone={orgTimeZone(org)}>
         <PublicClubProvider club={{ slug: orgSlug, name: org.name, siteOpen, teamsPage: frameClub.sections.some(s => s.key === 'teams') }}>
           {/* Club Tier Stage 4b-1 — the club's site (its bar, its footer, its light ground and type) around every club
               page. The frame decides WHICH pages wear it (this layout also wraps tournament pages and the signed-in
@@ -186,6 +190,7 @@ export default async function OrgLayout({
             {children}
           </ClubFrame>
         </PublicClubProvider>
+        </OrgTimeZoneProvider>
       </div>
     </>
   );

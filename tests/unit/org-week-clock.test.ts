@@ -77,10 +77,10 @@ describe('every week grouping reads the org-zone key (no device or server clock 
     assert.match(page, /seasonWeeks\(bookings, today\)/);
     // One reading of the clock for the page (club website game day), turned into the org-zone day.
     assert.match(page, /const renderedAt = new Date\(\);/);
-    assert.match(page, /const today = orgDayKey\(renderedAt\.toISOString\(\)\);/);
+    assert.match(page, /const today = orgDayKey\(renderedAt\.toISOString\(\), zone\);/);
     assert.doesNotMatch(page, /getDay\(\)|toLocale(Date|Time)?String\(/, 'no server-clock day or time');
     const lib = read('lib/league-season-calendar.ts');
-    assert.match(lib, /day: g\.scheduledAt \? orgDayKey\(g\.scheduledAt\) : ''/);
+    assert.match(lib, /day: g\.scheduledAt \? orgDayKey\(g\.scheduledAt, input\.timeZone\) : ''/);
     assert.match(lib, /const monday = mondayOfDay\(b\.day\);/);
   });
   for (const f of files) {

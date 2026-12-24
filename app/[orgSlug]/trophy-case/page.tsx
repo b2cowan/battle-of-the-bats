@@ -6,7 +6,7 @@ import { requirePublicClubPage } from '@/lib/public-club-page';
 import { publicClubRefusal } from '@/lib/public-club-access';
 import { clubPageMetadata } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
-import { tournamentToday } from '@/lib/timezone';
+import { orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { readPublicTrophyCase } from '@/lib/club-trophies-public';
 import { medalCount, sinceYear } from '@/lib/club-trophies-public-rules';
 import { TROPHY_PUBLIC_WORDS as W, caseDescription, casePlacingsLine } from '@/lib/club-trophies-words';
@@ -58,7 +58,7 @@ export default async function ClubTrophyCasePage({ params }: { params: Promise<{
           <p className={kit.sub}>{casePlacingsLine(trophies.length, medalCount(trophies).champions, since)}</p>
         </div>
       </div>
-      <ClubTrophyCase trophies={trophies} thisYear={Number(tournamentToday().slice(0, 4))} since={since} />
+      <ClubTrophyCase trophies={trophies} thisYear={Number(tournamentToday(undefined, orgTimeZone(org)).slice(0, 4))} since={since} />
     </PublicPage>
   );
 }

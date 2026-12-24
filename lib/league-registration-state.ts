@@ -33,8 +33,12 @@ export type RegDated = {
   registrationClosedAt?: string | null;
 };
 
-/** The club's wall clock as the stored times read: "2026-10-25T14:05". */
-export function clubWallClock(now: { date: string; time: string } = tournamentNow()): string {
+/**
+ * The club's wall clock as the stored times read: "2026-10-25T14:05". A public page passes its club's zone
+ * (`clubWallClock(undefined, orgTimeZone(org))`) as `nowWall`; a caller that names neither reads Toronto's clock, as before.
+ */
+export function clubWallClock(now?: { date: string; time: string }, timeZone?: string): string {
+  now ??= tournamentNow(undefined, timeZone);
   return `${now.date}T${now.time.slice(0, 5)}`;
 }
 
@@ -85,12 +89,14 @@ export function promotesEarlyBird(season: RegDated & { earlyBirdUntil: string | 
 }
 
 /** A stored day as the club reads it (copy §0): "Jun 1", and "Jun 1, 2028" only when the year is not this year. */
-export function clubDay(v: string, today: string = tournamentToday()): string {
+export function clubDay(v: string, today?: string, timeZone?: string): string {
+  today ??= tournamentToday(undefined, timeZone);
   // A stored day's own date part (a season date is written as a day): never re-zoned, as before.
-  return formatRecordDay(v.slice(0, 10), today);
+  return formatRecordDay(v.slice(0, 10), today, timeZone);
 }
 
-const day = (v: string | null | undefined) => (v ? clubDay(v) : null);
+/** A stored day in a line, its year judged against the club's day that `nowWall` names (the club's now, in its zone). */
+const dayIn = (v: string | null | undefined, nowWall: string) => (v ? clubDay(v, nowWall.slice(0, 10)) : null);
 
 /** The refusal a family reads when the form can't take a sign-up (copy §12), or null when it can. */
 export function registrationRefusal(season: RegDated, nowWall: string = clubWallClock()): string | null {
@@ -108,9 +114,9 @@ export function registrationRefusal(season: RegDated, nowWall: string = clubWall
 /** The staff pill and the public chip (copy §5.3): "Opens Jun 1" · "Registration open" · "Closed Aug 1" · "Registration closed". */
 export function registrationChip(season: RegDated, nowWall: string = clubWallClock()): string | null {
   switch (registrationState(season, nowWall)) {
-    case 'opensAhead': return `Opens ${day(season.registrationOpenAt)}`;
+    case 'opensAhead': return `Opens ${dayIn(season.registrationOpenAt, nowWall)}`;
     case 'open': return 'Registration open';
-    case 'closedByDate': return `Closed ${day(season.registrationCloseAt)}`;
+    case 'closedByDate': return `Closed ${dayIn(season.registrationCloseAt, nowWall)}`;
     case 'closedByYou': return 'Registration closed';
     default: return null;
   }
@@ -119,17 +125,21 @@ export function registrationChip(season: RegDated, nowWall: string = clubWallClo
 /** The public season page's line under its chip (copy §5.3). It never says who closed it. */
 export function publicRegistrationLine(season: RegDated, nowWall: string = clubWallClock()): string | null {
   switch (registrationState(season, nowWall)) {
-    case 'opensAhead': return `Registration opens ${day(season.registrationOpenAt)}.`;
-    case 'open': return season.registrationCloseAt ? `Registration closes ${day(season.registrationCloseAt)}.` : null;
-    case 'closedByDate': return `Registration closed ${day(season.registrationCloseAt)}.`;
+    case 'opensAhead': return `Registration opens ${dayIn(season.registrationOpenAt, nowWall)}.`;
+    case 'open': return season.registrationCloseAt ? `Registration closes ${dayIn(season.registrationCloseAt, nowWall)}.` : null;
+    case 'closedByDate': return `Registration closed ${dayIn(season.registrationCloseAt, nowWall)}.`;
     case 'closedByYou': return 'Registration for this season has closed.';
     default: return null;
   }
 }
 
-/** The Registration block's dates row (copy §5.2): the value, the line under it, and which door it offers. */
-export function registrationDatesRow(season: RegDated, nowWall: string = clubWallClock()):
+/**
+ * The Registration block's dates row (copy §5.2): the value, the line under it, and which door it offers. `timeZone` is the
+ * club's, for the day the convenor pressed Close (a real moment); omitted = Toronto.
+ */
+export function registrationDatesRow(season: RegDated, nowWall: string = clubWallClock(), timeZone?: string):
   { value: string; sub: string | null; door: 'set' | 'close' | 'reopen' | null } {
+  const day = (v: string | null | undefined) => dayIn(v, nowWall);
   const range = [day(season.registrationOpenAt), day(season.registrationCloseAt)].filter(Boolean).join(' – ');
   switch (registrationState(season, nowWall)) {
     case 'notSet': return { value: range || 'Not set', sub: 'Set when the form opens and closes.', door: 'set' };
@@ -138,7 +148,7 @@ export function registrationDatesRow(season: RegDated, nowWall: string = clubWal
     case 'open': return { value: range || 'No dates set', sub: season.registrationCloseAt ? `Open until ${day(season.registrationCloseAt)}.` : 'Open until you close it.', door: 'close' };
     case 'closedByDate': return { value: `Closed ${day(season.registrationCloseAt)}`, sub: 'The close date passed.', door: 'reopen' };
     case 'closedByYou': {
-      const on = season.registrationClosedAt ? clubDay(orgDayKey(season.registrationClosedAt)) : null;
+      const on = season.registrationClosedAt ? clubDay(orgDayKey(season.registrationClosedAt, timeZone), nowWall.slice(0, 10)) : null;
       return {
         value: on ? `You closed registration on ${on}.` : 'You closed registration.',
         sub: season.registrationCloseAt ? `The close date was ${day(season.registrationCloseAt)}.` : null,

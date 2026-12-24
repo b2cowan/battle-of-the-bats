@@ -296,6 +296,9 @@ export interface Organization {
   /** Who the club lists under Coaches on a team's public page (mig 352). Absent = 'coaches_choose'. Read it through
    *  `coachNameListing()` in lib/coach-names-policy.ts, never by comparing strings. */
   coachNamesPolicy?: import('./coach-names-policy').CoachNamesPolicy;
+  /** The club's clock (mig 674, Club time zone Stage 1): one of the seven ids in `CLUB_TIME_ZONES`. Absent = Eastern. Read it
+   *  through `orgTimeZone(org)` in lib/timezone.ts, never directly. */
+  timeZone?: string;
   /** The club's rule for its tournaments' look (mig 426, Public tournament pages Stage 1a). Absent = 'club_default'. Read
    *  it through `resolveTournamentLook()` in lib/tournament-look.ts, never by comparing strings. */
   tournamentLookPolicy?: import('./tournament-look').TournamentLookPolicy;

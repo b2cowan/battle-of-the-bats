@@ -3,14 +3,14 @@ import { cache } from 'react';
 import { revalidateTag, unstable_cache } from 'next/cache';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
-import { addCalendarDays, formatStoredDate, orgDayKey } from './timezone';
+import { addCalendarDays, formatStoredDate, orgDayKey, orgTimeZone } from './timezone';
 import { publicRepTeamIds } from './public-team-schedule';
 import { readClubTryouts } from './club-tryouts';
 import { tryoutDayParts } from './tryout-season';
 import { readComingUpEvents, type ComingUpEvent } from './club-event-public-server';
 import { getDivisionsForSeason, getLeagueSeasons } from './db';
 import { isPublicLeagueSeason } from './league-game-changes-server';
-import { takesSignups } from './league-registration-state';
+import { clubWallClock, takesSignups } from './league-registration-state';
 import { postPhotosShowing, type PostPhoto } from './club-photos-news';
 import {
   NEWS_READY_DAYS, cleanNewsLink, comingUpShows, findRosteredName, inReadyWindow, newsWinFails, spotsFact, winPostsItself,
@@ -48,14 +48,14 @@ export interface NewsSettings { tryoutsOn: boolean; spotsOn: boolean; winsAutoOn
 const DEFAULT_SETTINGS: NewsSettings = { tryoutsOn: true, spotsOn: true, winsAutoOn: false, winsAutoOnDay: null };
 
 /** A club's three switches (a missing row is the defaults: tryouts and spots on, wins off). */
-export async function readNewsSettings(orgId: string): Promise<NewsSettings> {
+export async function readNewsSettings(orgId: string, timeZone?: string): Promise<NewsSettings> {
   const { data, error } = await supabaseAdmin.from('news_settings')
     .select('tryouts_on, spots_on, wins_auto_on, wins_auto_on_at').eq('org_id', orgId).maybeSingle();
   if (error) throw error;
   if (!data) return DEFAULT_SETTINGS;
   return {
     tryoutsOn: data.tryouts_on as boolean, spotsOn: data.spots_on as boolean, winsAutoOn: data.wins_auto_on as boolean,
-    winsAutoOnDay: data.wins_auto_on_at ? orgDayKey(data.wins_auto_on_at as string) : null,
+    winsAutoOnDay: data.wins_auto_on_at ? orgDayKey(data.wins_auto_on_at as string, timeZone) : null,
   };
 }
 
@@ -194,7 +194,8 @@ export interface NewsCore {
  * for the first time).
  */
 export async function readNewsCore(org: Organization, today: string): Promise<NewsCore> {
-  const settings = await readNewsSettings(org.id);
+  const zone = orgTimeZone(org);
+  const settings = await readNewsSettings(org.id, zone);
   // The earliest game day a win can still matter: Ready's 14 days, or the day "Post every win by itself" was turned on.
   const readyFrom = addCalendarDays(today, -(NEWS_READY_DAYS - 1));
   const fromDay = settings.winsAutoOn && settings.winsAutoOnDay && settings.winsAutoOnDay < readyFrom ? settings.winsAutoOnDay : readyFrom;
@@ -207,8 +208,8 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
       .eq('org_id', org.id).eq('result', 'win').in('event_type', ['league_game', 'tournament_game'])
       // A day's margin on the UTC instant; the club's day is decided below.
       .gte('starts_at', `${addCalendarDays(fromDay, -1)}T00:00:00Z`).order('id').range(from, to)),
-    settings.tryoutsOn ? openTryouts(org.id, today) : Promise.resolve([]),
-    settings.spotsOn ? openSpots(org.id) : Promise.resolve([]),
+    settings.tryoutsOn ? openTryouts(org.id, today, zone) : Promise.resolve([]),
+    settings.spotsOn ? openSpots(org.id, zone) : Promise.resolve([]),
     readComingUpEvents(org, today),
   ]);
   const teamName = new Map(teams.map(t => [t.id, t.name]));
@@ -233,7 +234,7 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
   const autoWins: Record<string, unknown>[] = [];
   for (const g of recentWins) {
     if (!sayable(g) || winRows.has(g.id)) continue;
-    const day = orgDayKey(g.starts_at);
+    const day = orgDayKey(g.starts_at, zone);
     if (day > today) continue;
     if (settings.winsAutoOn && winPostsItself(day, settings.winsAutoOnDay)) {
       autoWins.push({ org_id: org.id, kind: 'win', state: 'on_site', source_event_id: g.id, posted_at: new Date().toISOString() });
@@ -279,7 +280,7 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
     if (r.kind === 'club' && r.headline) {
       const link = r.link_url ? cleanNewsLink(r.link_url) : null;
       keep(r, {
-        key: r.id, id: r.id, kind: 'club', day: orgDayKey(r.posted_at ?? r.first_seen_at), teamIds: [], headline: r.headline,
+        key: r.id, id: r.id, kind: 'club', day: orgDayKey(r.posted_at ?? r.first_seen_at, zone), teamIds: [], headline: r.headline,
         line: null, details: r.details, ownLine: null, door: null,
         link: link?.ok ? { url: link.url, network: link.network, text: NEWS_LINK_TEXT[link.network] } : null,
       });
@@ -291,14 +292,14 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
       if (wonAs !== teamName.get(g.team_id)) filedAs[r.id] = wonAs;
       const words = winWords(g, wonAs, newsWinFails(gameFacts(g), true) !== 'not_a_win');
       keep(r, {
-        key: r.id, id: r.id, kind: 'win', day: orgDayKey(g.starts_at), teamIds: [g.team_id], ...words,
+        key: r.id, id: r.id, kind: 'win', day: orgDayKey(g.starts_at, zone), teamIds: [g.team_id], ...words,
         details: null, ownLine: r.own_line, link: null, door: null,
       }, sayable(g));
     } else if (r.kind === 'tryouts' && r.source_program_year_id) {
       const t = tryoutBySeason.get(r.source_program_year_id);
       if (!t) continue; // closed, the switch off, or the team gone: the post is not up
       keep(r, {
-        key: r.id, id: r.id, kind: 'tryouts', day: orgDayKey(r.first_seen_at), teamIds: t.teamId ? [t.teamId] : [],
+        key: r.id, id: r.id, kind: 'tryouts', day: orgDayKey(r.first_seen_at, zone), teamIds: t.teamId ? [t.teamId] : [],
         tryoutSeasonId: t.seasonId, headline: tryoutsHeadline(t.team), line: tryoutsDaysLine(t.days), details: null, ownLine: null,
         link: null, door: { path: '/tryouts', text: TRYOUTS_LINK },
       });
@@ -306,7 +307,7 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
       const s = spotsByDivision.get(r.source_division_id);
       if (!s) continue;
       keep(r, {
-        key: r.id, id: r.id, kind: 'spots', day: orgDayKey(r.first_seen_at), teamIds: [],
+        key: r.id, id: r.id, kind: 'spots', day: orgDayKey(r.first_seen_at, zone), teamIds: [],
         headline: s.fact.kind === 'full' ? spotsFullHeadline(s.division) : spotsLeftHeadline(s.fact.left, s.division),
         line: spotsLine(s.season, s.closes), details: null, ownLine: null, link: null,
         door: { path: `/league/${s.seasonSlug}/register`, text: spotsLink(s.division) },
@@ -329,7 +330,8 @@ const NEWS_CACHE_SECONDS = 60;
  * `readClubNews` asks the one photo rule on every request, so a No, a take-down or a post coming down hides its photos at once.
  */
 async function cachedNewsCore(org: Organization, today: string): Promise<NewsCore> {
-  return unstable_cache(() => readNewsCore(org, today), ['club-news-core', org.id, today], {
+  // Keyed on the club's zone too (Club time zone 2C): its days are the club's, so a zone change is a new core.
+  return unstable_cache(() => readNewsCore(org, today), ['club-news-core', org.id, today, orgTimeZone(org)], {
     tags: [clubNewsTag(org.id)], revalidate: NEWS_CACHE_SECONDS,
   })();
 }
@@ -457,7 +459,7 @@ function winWords(g: NewsGameRow, team: string, withScore = true): { headline: s
  * down, no longer a win, off a public schedule or naming a rostered player is in neither, so it has no picture. The team is
  * the name the win was won under, as its headline says it.
  */
-export function winPictureFacts(core: NewsCore, eventId: string | null, postId: string | null): WinPictureFacts | null {
+export function winPictureFacts(core: NewsCore, eventId: string | null, postId: string | null, timeZone?: string): WinPictureFacts | null {
   if (!eventId) return null;
   const says = postId ? core.posts.some(p => p.id === postId && p.kind === 'win') : core.ready.some(w => w.eventId === eventId);
   const g = says ? core.games.find(x => x.id === eventId) : undefined;
@@ -465,15 +467,15 @@ export function winPictureFacts(core: NewsCore, eventId: string | null, postId: 
   return {
     team: (postId ? core.filedAs[postId] : undefined) ?? winTeamName(g, new Map(Object.entries(core.teamNames))),
     opponent: g.opponent.trim(), teamScore: g.team_score, opponentScore: g.opponent_score,
-    place: g.location?.trim() || null, day: orgDayKey(g.starts_at),
+    place: g.location?.trim() || null, day: orgDayKey(g.starts_at, timeZone),
   };
 }
 
 /** The open tryouts (`readClubTryouts`: an unarchived team's live season with its tryout switch on), with their days. */
-async function openTryouts(orgId: string, today: string): Promise<Array<{
+async function openTryouts(orgId: string, today: string, timeZone?: string): Promise<Array<{
   seasonId: string; teamId: string | null; team: string; days: { day: string; time: string | null; place: string | null }[];
 }>> {
-  const { teams } = await readClubTryouts(orgId, today);
+  const { teams } = await readClubTryouts(orgId, today, timeZone);
   const open = teams.filter(t => t.standing.state === 'open');
   if (open.length === 0) return [];
   const { data, error } = await supabaseAdmin.from('rep_program_years').select('id, team_id').eq('org_id', orgId).in('id', open.map(t => t.season.id));
@@ -482,17 +484,18 @@ async function openTryouts(orgId: string, today: string): Promise<Array<{
   return open.map(t => ({
     seasonId: t.season.id, teamId: teamOf.get(t.season.id) ?? null, team: t.name,
     days: t.standing.upcoming.map(d => {
-      const parts = tryoutDayParts(d, t.sport);
+      const parts = tryoutDayParts(d, t.sport, timeZone);
       return { day: parts.dayLabel, time: parts.time || null, place: parts.place || null };
     }),
   }));
 }
 
 /** The divisions Spots left speaks for: a public season taking sign-ups, a limit set, 5 or fewer left or full (N8). */
-async function openSpots(orgId: string): Promise<Array<{
+async function openSpots(orgId: string, timeZone?: string): Promise<Array<{
   divisionId: string; division: string; season: string; seasonSlug: string; closes: string | null; fact: NonNullable<ReturnType<typeof spotsFact>>;
 }>> {
-  const seasons = (await getLeagueSeasons(orgId)).filter(s => isPublicLeagueSeason(s) && takesSignups(s));
+  const nowWall = clubWallClock(undefined, timeZone);
+  const seasons = (await getLeagueSeasons(orgId)).filter(s => isPublicLeagueSeason(s) && takesSignups(s, nowWall));
   const out: Array<{ divisionId: string; division: string; season: string; seasonSlug: string; closes: string | null; fact: NonNullable<ReturnType<typeof spotsFact>> }> = [];
   for (const season of seasons) {
     const divisions = (await getDivisionsForSeason(season.id)).filter(d => d.capacity != null);
@@ -506,7 +509,7 @@ async function openSpots(orgId: string): Promise<Array<{
       if (!fact) continue;
       out.push({
         divisionId: d.id, division: d.name, season: season.name, seasonSlug: season.slug, fact,
-        closes: season.registrationCloseAt ? formatStoredDate(season.registrationCloseAt.slice(0, 10)) : null,
+        closes: season.registrationCloseAt ? formatStoredDate(season.registrationCloseAt.slice(0, 10), { timeZone }) : null,
       });
     }
   }

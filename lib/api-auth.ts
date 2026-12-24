@@ -20,6 +20,7 @@ import { readSessionTwoStep, type SessionTwoStep } from './two-step-session';
 import { requiredSeatNeed, seatTwoStepRequirement, type OrgTwoStepFacts, type SeatRequirement } from './two-step-rule';
 import { TwoStepRequiredError } from './two-step-gate';
 import { sharedRead } from './batch-shared-reads';
+import { orgTimeZone } from './timezone';
 
 export interface AuthContext {
   user: User;
@@ -102,6 +103,8 @@ type AuthOrgRow = {
   /** Who the club lists as a coach (mig 352); the select is `*`. */
   coach_names_policy?: unknown;
   tournament_look_policy?: unknown;
+  /** The club's clock (mig 674, Club time zone Stage 1); the select is `*`. */
+  time_zone?: string | null;
   /** The club's public look. The row is read with `*`, so these are always present. */
   theme_preset?: string | null;
   theme_primary?: string | null;
@@ -325,6 +328,9 @@ export async function getAuthContext(options: AuthContextOptions = {}): Promise<
       themeFont: orgRow.theme_font ?? undefined,
       themeCardStyle: orgRow.theme_card_style ?? undefined,
       heroBannerUrl: orgRow.hero_banner_url ?? undefined,
+      // The club's clock (mig 674). Copied by hand like every field here: without it every admin route reads the club
+      // as Eastern (Club time zone 2B review, 2026-12-24).
+      timeZone: orgTimeZone(orgRow.time_zone ? { timeZone: orgRow.time_zone } : null),
     };
 
     // Grants are applied FIRST so a platform-admin `subscription_status: 'active'` override can still
