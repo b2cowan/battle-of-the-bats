@@ -11,7 +11,7 @@ The UX Flow role evaluates what users experience while completing tasks: entry p
 Before reviewing, load the available UX context:
 
 1. `memory/project_ux_review.md` - prior UX findings and phase status, if present.
-2. `memory/design_principles.md` - UX conventions for empty states, forms, tables, and modals, if present.
+2. `docs/agents/design/DESIGN_PRINCIPLES.md` - UX conventions for empty states, forms, tables, and modals, if present.
 3. `docs/projects/active/UX_REVIEW_PLAN.md` - active finding descriptions, if present.
 4. `docs/projects/archive/UX_REVIEW_PLAN.md` - archived finding descriptions, if no active plan exists.
 5. `docs/agents/design/PHONE_STANDARD.md` - the phone standard (rules PH1 on, each Ruled or Proposed). Binding for any flow at phone width: check it against every Ruled row; a Proposed row is not enforced.

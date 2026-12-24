@@ -123,7 +123,7 @@ Pages rendered inside the tournament context (sidebar shows tournament nav).
 
 ## Notes & cross-references
 
-- Design decisions go in `memory/design_decisions.md` — see also `memory/design_system.md` for token reference and `memory/design_principles.md` for UX philosophy.
+- Design decisions go in `memory/design_decisions.md` — see also `docs/agents/design/DESIGN_SYSTEM.md` for token reference and `docs/agents/design/DESIGN_PRINCIPLES.md` for UX philosophy.
 - Screenshot storage convention: TBD — agree on folder before first screenshot pass.
 - Plan-gated pages (Post-Event Summary, Branding advanced options) should be reviewed in both Free and Plus states.
 - Schedule page has the most visual complexity (4 sub-components); treat it as two review passes: list view and bracket view.

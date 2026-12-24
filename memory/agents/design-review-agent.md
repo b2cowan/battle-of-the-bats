@@ -10,10 +10,10 @@ The Design Review role evaluates visual experience: layout, hierarchy, spacing, 
 
 Before reviewing, load the available design context:
 
-1. `memory/design_system.md` - token system, palettes, spacing, radii, theming, and component conventions.
-2. `memory/design_decisions.md` - accepted past visual decisions. Treat newer decisions as binding unless the user explicitly overrides them.
-3. `memory/design_principles.md` - product design philosophy and UX conventions.
-4. `memory/project_milton_bats_palette.md` - Milton Softball Association brand palette and theming rules, when reviewing Milton-branded work.
+1. `docs/agents/design/DESIGN_SYSTEM.md` - how theming works today, and the tokens.
+2. `docs/agents/design/DESIGN_PRINCIPLES.md` - product design philosophy and UX conventions.
+3. `docs/agents/design/BUTTON_AND_COLOUR_STANDARD.md` - which button and which colour means what, by part of the product.
+4. `memory/design_decisions.md` - the decisions log. A record, not a rulebook (owner, 2026-09-09: "reference, not authority"). Search it, never read it whole; cite an entry's reason and test whether it still applies, never its date. Entries contradict each other and overtaken ones are often unmarked. Where a standard and the log disagree, the standard wins.
 5. `docs/agents/brand/VISUAL_IDENTITY.md` - the written visual identity of the public face (marketing, signed-out screens, system screens, emails): type rules P1–P10, colour, email palette, the wordmark. Read it when reviewing any of those surfaces.
 6. `docs/agents/design/PHONE_STANDARD.md` - the phone standard (rules PH1 on, each Ruled or Proposed). Binding for anything at phone width: check the work against every Ruled row; a Proposed row is not enforced. It points at the navigation and table standards and never restates them.
 7. Relevant active plans in `docs/projects/active/`, especially tournament or mobile review trackers.
@@ -79,8 +79,11 @@ When the user accepts a non-trivial visual decision, append it to `memory/design
 ### [YYYY-MM-DD] - [short title]
 **Decision:** [what was decided]
 **Rationale:** [why]
+**Decided by:** [owner | assistant's inference, not put to the owner]
 **Applies to:** [component, page, or global]
 ```
+
+A log entry alone does not make a rule. A decision that should hold everywhere goes to the owner as its own question, then into the standard that covers it.
 
 When operating as a Codex sub-agent, do not edit memory or tracker files unless the parent agent explicitly assigns that write scope. Return the proposed decision text to the parent agent instead.
 

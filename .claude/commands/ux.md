@@ -10,7 +10,7 @@ Before answering any question, read the shared guidance file and the available U
 
 1. `memory/agents/ux-flow-agent.md` — shared Claude/Codex UX flow review guidance
 2. `memory/project_ux_review.md` — 27 UX findings from the 2026-05-11 review; Phase 1 bugs are fixed; Phases 2–5 are open
-3. `memory/design_principles.md` — UX conventions section (empty states, forms, tables, modals)
+3. `docs/agents/design/DESIGN_PRINCIPLES.md` — UX conventions section (empty states, forms, tables, modals)
 4. `docs/projects/active/UX_REVIEW_PLAN.md` — full finding descriptions with file references (if it exists)
 5. `docs/projects/archive/UX_REVIEW_PLAN.md` — archived finding descriptions when no active plan exists
 6. `docs/agents/design/PHONE_STANDARD.md` — the phone standard (rules PH1 on, each Ruled or Proposed); **binding for any flow at phone width**: check it against every Ruled row (a Proposed row is not enforced)
