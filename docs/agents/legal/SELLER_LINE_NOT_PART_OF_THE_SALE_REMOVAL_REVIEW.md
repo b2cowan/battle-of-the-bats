@@ -22,7 +22,7 @@ Code read after the edit: `lib/club-camp-money-words.ts` seller line and receipt
 ## Recommendation
 1. **Ship as is.** No replacement sentence and no link to the terms is needed on the family's side.
 2. **SHOULD (not a gate):** keep Payments Terms §2 exactly as is; it now carries all of this. Do not shorten it in a later version without a new `/legal` look.
-3. **SHOULD:** add the club's mailing address to the paid-event page seller line the way the camp line does, and keep the warn-the-club-before-switch-on rule for a missing address (pre-existing; this edit makes it matter more). Route to `/plan`.
+3. **DONE 2026-12-24 (owner asked):** the paid-event check step now reads "Sold by {club}, {mailing address}." from the club's public mailing address, as the camp line does; no address, no comma. Still owed: the warn-the-club-before-switch-on rule for a missing address (pre-existing; `/plan`).
 4. **SHOULD:** the earlier reviews and drawings that quote the sentence as "minimum words" are superseded on this point. The Paid Events review's list now carries a pointer here; the old drawings and walk sheets (camps S4 and S5B walks, paid-events walk) still quote it and will not match the screen when re-run.
 5. **Condition to revisit:** if a "Powered by FieldLogicHQ" mark or any FieldLogicHQ branding is later added to a pay page or receipt, re-read this; a branded page beside a silent seller line is the case where a family could mistake us for the seller.
 

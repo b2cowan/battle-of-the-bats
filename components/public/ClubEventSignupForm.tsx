@@ -31,6 +31,8 @@ export type PersonDraft = { key: number; firstName: string; lastName: string; ch
 
 export type SignupFormProps = {
   clubName: string;
+  /** The club's public mailing address, for the seller line on the check step (create only). */
+  sellerAddress?: string | null;
   questions: SignupQuestion[];
   stamp: string;
   /** Where the sign-up posts (create), or Your sign-up's route (change). */
@@ -203,7 +205,7 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
 
   if (check) {
     return (
-      <CheckStep check={check} clubName={p.clubName} note={checkNote} wordsNote={wordsNote} busy={busy} top={top}
+      <CheckStep check={check} clubName={p.clubName} sellerAddress={p.sellerAddress ?? null} note={checkNote} wordsNote={wordsNote} busy={busy} top={top}
         onBack={() => { setCheck(null); setCheckNote(''); setWordsNote(''); }} onGo={rail => void submit(null, 'hold', rail)} />
     );
   }
@@ -312,8 +314,8 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
  * figures are the server's, worked from the event as it is now; nothing is held until the press. A $0.00 total is free: no
  * hold, no policy, and the button reads "Sign up" (ruling 6).
  */
-function CheckStep({ check, clubName, note, wordsNote, busy, top, onBack, onGo }: {
-  check: CheckView; clubName: string; note: string; wordsNote: string; busy: boolean; top: string; onBack: () => void; onGo: (rail: PayRail | null) => void;
+function CheckStep({ check, clubName, sellerAddress, note, wordsNote, busy, top, onBack, onGo }: {
+  check: CheckView; clubName: string; sellerAddress: string | null; note: string; wordsNote: string; busy: boolean; top: string; onBack: () => void; onGo: (rail: PayRail | null) => void;
 }) {
   const C = PW.checkStep;
   const O = PW.online.check;
@@ -380,7 +382,7 @@ function CheckStep({ check, clubName, note, wordsNote, busy, top, onBack, onGo }
           {busy ? C.holding : check.free ? C.freeGo : C.hold}
         </button>
       )}
-      <p className={css.small}>{C.seller(clubName)}</p>
+      <p className={css.small}>{C.seller(clubName, sellerAddress)}</p>
     </div>
   );
 }

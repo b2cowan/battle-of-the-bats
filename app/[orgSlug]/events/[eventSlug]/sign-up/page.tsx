@@ -6,6 +6,7 @@ import { requirePublicClubPage } from '@/lib/public-club-page';
 import { clubPageMetadata } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
 import { getOrgPrivacyPolicyHref } from '@/lib/privacy-policy';
+import { readClubMailingAddress } from '@/lib/club-event-money-server';
 import { readCampSignupPage, readClubEventPage, readEventSignupPage } from '@/lib/club-event-public-server';
 import { EVENT_SIGNUP_WORDS as SW, signupWhenLine } from '@/lib/club-event-signup';
 import { eventWhenLine } from '@/lib/club-events';
@@ -72,11 +73,13 @@ export default async function ClubEventSignupPage({ params }: Params) {
       </PublicPage>
     );
   }
+  // The seller's address beside "Sold by {club}" on the check step (/legal 2026-12-24): the club's public mailing address, if it has one.
+  const sellerAddress = await readClubMailingAddress(org.id).catch(() => null);
   return (
     <PublicPage frame="club" width="form">
       <LeaveSpentSignupForm eventHref={eventHref} />
       <ClubEventSignupScreen
-        clubName={org.name} eventName={event.name}
+        clubName={org.name} sellerAddress={sellerAddress} eventName={event.name}
         whenLine={eventWhenLine(event)}
         whenShort={signupWhenLine(event)}
         spotsLeft={box.spotsLeft}

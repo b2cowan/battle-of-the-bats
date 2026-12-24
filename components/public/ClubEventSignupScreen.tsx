@@ -19,7 +19,7 @@ import css from './ClubEventSignup.module.css';
  * reference, who is on the list (first names), where the link went, and Open your sign-up. The email carries the same link.
  */
 export default function ClubEventSignupScreen(p: {
-  clubName: string; eventName: string; whenLine: string; whenShort: string; spotsLeft: number | null;
+  clubName: string; sellerAddress?: string | null; eventName: string; whenLine: string; whenShort: string; spotsLeft: number | null;
   questions: SignupQuestion[]; stamp: string; postUrl: string; privacyHref: string | null;
   eventHref: string;
   /** Your sign-up's path inside the club's site, ending in "/": the token is added. */
@@ -87,7 +87,7 @@ export default function ClubEventSignupScreen(p: {
           {p.spotsLeft != null && <><br />{SW.box.spotsLeft(p.spotsLeft)}</>}
         </p>
       </div>
-      <ClubEventSignupForm mode="create" clubName={p.clubName} questions={p.questions} stamp={p.stamp}
+      <ClubEventSignupForm mode="create" clubName={p.clubName} sellerAddress={p.sellerAddress ?? null} questions={p.questions} stamp={p.stamp}
         postUrl={p.postUrl} privacyHref={p.privacyHref} spotsLeft={p.spotsLeft} price={p.price ?? null} onWhen={setMovedTo}
         onDone={r => {
           setDone({

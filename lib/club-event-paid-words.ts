@@ -154,7 +154,7 @@ export const PAID_WORDS = {
     hold: 'Hold my spots',
     holding: 'Holding your spots…', // (not drawn)
     freeGo: 'Sign up',
-    seller: (club: string) => `Sold by ${club}.`,
+    seller: (club: string, address: string | null) => `Sold by ${club}${address ? `, ${address}` : ''}.`,
     priceChanged: 'This event’s price or tax changed while you were signing up. Check the new total.', // (not drawn)
     /** Part 4 Session 5: the club moved the event while this page was open; nothing was held or charged. (/legal and /marketing to read.) */
     eventMoved: (when: string, where: string) => `The club moved this event to ${when}${where ? `, ${where}` : ''} while you were signing up. Nothing has been held or charged. Check the details, then go on if the new details work for you.`, // (not drawn; /legal 2026-12-03: "details", since a move can be the place alone)
