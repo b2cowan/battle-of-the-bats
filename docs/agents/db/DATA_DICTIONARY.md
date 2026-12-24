@@ -10478,9 +10478,6 @@ The **intra-org recreational house-league** module (`league_*`) — sign-ups, di
 <!-- dict:col:league_season_time_asks.asked_by -->
 **`season_id`** (uuid, PK; FK → `league_seasons.id` ON DELETE CASCADE) / **`org_id`** (uuid, NOT NULL; FK → `organizations.id` ON DELETE CASCADE; index `(org_id, asked_at)` — the card's read) / **`asked_at`** (timestamptz, NOT NULL, default now — when it last asked; "Asked Nov 13", "asked 9 days ago") / **`asked_by`** (uuid, nullable; FK → `auth.users.id` ON DELETE SET NULL — the league admin who asked; **never shown to the league admin** (13c C6 A), the owner's card reads "by its league admin", not a name). _Dev/prod:_ dev-applied 2026-11-13; prod owed BEFORE the 13d code.
 
-## `league_divisions`
-<!-- dict:table:league_divisions -->
-
 ## `org_access_asks`
 <!-- dict:table:org_access_asks -->
 
@@ -10496,6 +10493,9 @@ The **intra-org recreational house-league** module (`league_*`) — sign-ups, di
 <!-- dict:col:org_access_asks.asked_at -->
 <!-- dict:col:org_access_asks.left_at -->
 **`org_id`** (uuid, NOT NULL; FK → `organizations.id` ON DELETE CASCADE; leads the PK `(org_id, asked_by, access)`) / **`asked_by`** (uuid, NOT NULL; FK → `auth.users.id` ON DELETE CASCADE — the member who asked; shown by name to the owners and member managers only, never to anyone else; `delete-at-close` in `lib/account-close-plan.ts`) / **`access`** (text, NOT NULL; check `org_access_asks_access_check` — one of the 12 switches in `ASKABLE_ACCESS`, e.g. `module_families`, `fields_permits`, `module_tournaments`; no free text) / **`asked_at`** (timestamptz, NOT NULL, default now — when it last asked; "Asked Dec 23") / **`left_at`** (timestamptz, nullable — set by Leave it; null while it waits). _Dev/prod:_ dev-applied 2026-12-23; prod goes with the release.
+
+## `league_divisions`
+<!-- dict:table:league_divisions -->
 
 **Purpose:** structured sub-groups **within** a season (e.g. "Division A") — each with its own capacity, draft, teams, schedule and standings. Distinct from the Tournaments-module `divisions` table (a season's old free-text `division` label was dropped by mig 360).
 

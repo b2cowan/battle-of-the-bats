@@ -3519,14 +3519,14 @@ export type NotificationEventType =
   // Stage 13d (13d-2 A): a league admin pressed "Ask for time" — one bell to the owner(s). The ask itself waits on the
   // owner's and admins' This morning until the season has time. 'know' kinds; TS-union change only (no DB CHECK).
   | 'house_league_time_asked'
-  // Coach Chat (Project 1 — Tournament Chat). These default push ON (the chat-app model).
-  | 'chat_message'
-  // A targeted @mention — a DISTINCT, higher-priority event so it still reaches a coach who has muted
   // Club seats Stage 4 (rulings 1 to 4, 2026-12-23): a member pressed "Ask for access" on a page wall — one bell to each owner and
   // member manager, never the asker ('act': deleted when the ask is answered, left or its asker leaves; lib/access-asks-server.ts);
   // and the asker's one notice once the access is given ('know'). Bell only. TS-union change only (no DB CHECK).
   | 'access_asked'
   | 'access_given'
+  // Coach Chat (Project 1 — Tournament Chat). These default push ON (the chat-app model).
+  | 'chat_message'
+  // A targeted @mention — a DISTINCT, higher-priority event so it still reaches a coach who has muted
   // general chat_message notifications. Defaults push ON; intentionally not in the settings UI yet
   // (so it can't be silenced there). No DB CHECK on event_type, so this is a TS-union change only.
   | 'chat_mention'
