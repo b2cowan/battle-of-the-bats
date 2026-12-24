@@ -380,3 +380,20 @@
   animation: shimmer 1.4s ease infinite;
 }
 @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+
+/* ── Phone width (One app C3-A, owner ruling 12 and 2026-12-23 ask 1): the app's own pages read at 12px and up on every
+      phone, and every door is 44px. The small mono labels give up letter spacing first; a badge grows taller, never
+      narrower. "All following" is a 44px door (it was 16px tall). A computer keeps every rule above. */
+@media (max-width: 900px) {
+  .kicker,
+  .wsKind,
+  .wsBadge,
+  .wsMeta,
+  .lapsedMeta,
+  .lapsedCta,
+  .hideBtn,
+  .followStatus,
+  .pastSummary,
+  .headLink { font-size: var(--type-support); letter-spacing: 0.04em; }
+  .headLink { min-height: var(--tap-min, 44px); }
+}

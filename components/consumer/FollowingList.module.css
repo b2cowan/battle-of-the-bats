@@ -220,7 +220,7 @@
   border: 1px solid transparent;
   transition: filter 0.15s ease, border-color 0.15s ease;
 }
-/* INK CHIP — main action in-context (see the ruling note in ScoresClient.module.css). */
+/* INK CHIP — main action in-context (owner 2026-07-30: ink = the main action, lime = conversion, olive = links). */
 .btnPrimary { background: var(--home-ink); color: var(--home-paper); }
 .btnPrimary:hover { background: var(--home-ink-soft); }
 .btnPrimary:disabled { opacity: 0.6; cursor: default; }
@@ -257,24 +257,6 @@
   margin: 0 0 1.1rem;
   line-height: 1.5;
 }
-.emptyCta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.6rem 1.1rem;
-  border-radius: var(--home-radius-pill);
-  /* INK CHIP — main action in-context (see the ruling note in ScoresClient.module.css). */
-  background: var(--home-ink);
-  color: var(--home-paper);
-  font-family: var(--font-data);
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: background 0.15s ease;
-}
-.emptyCta:hover { background: var(--home-ink-soft); }
 
 /* ── Desktop widening (WI-7) — this file's FIRST breakpoint ───────────────── */
 /* The column grows to the shared --app-col measure. A follow row is a short card
@@ -292,4 +274,16 @@
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     align-items: start;
   }
+}
+
+/* ── Phone width (One app C3-A, owner ruling 12 and 2026-12-23 ask 1): nothing reads under 12px, and the footnote's link
+      to Notification settings is a 44px door (it was 21px; C3-C replaces the footnote with a Score alerts row). A
+      computer keeps every rule above. */
+@media (max-width: 900px) {
+  .back,
+  .kicker,
+  .status,
+  .claimTeams,
+  .btn { font-size: var(--type-support); letter-spacing: 0.02em; }
+  .alertsLink { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
 }

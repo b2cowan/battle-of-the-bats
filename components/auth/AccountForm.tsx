@@ -39,10 +39,17 @@ export function StartFoot({ children, split = false, legal = false }: { children
 /** The id of a field's hint line, for the input's aria-describedby (the hint is read with the field). */
 export const hintId = (fieldId: string) => `${fieldId}-hint`;
 
-/** The heading (the display face, sentence case, one per screen), its one sub line, and the step line when there is one. */
-export function StartHead({ title, sub, steps }: { title: ReactNode; sub?: ReactNode; steps?: ReactNode }) {
+/**
+ * The heading (the display face, sentence case, one per screen), its one sub line, and the step line when there is one.
+ * `named`: the app's top bar already names this page at phone width (Sign in and Create account, One app C3 ruling 11),
+ * so there the heading is hidden from sight but kept for a screen reader, and the sub line leads the form, left-aligned.
+ * Not `data-bar-named` (display: none): the bar stays plain text on these addresses (`heading: 'page'` in
+ * lib/consumer-page-bar.ts) because /auth/login also draws the two-step code step, whose own heading must stay the one
+ * <h1>. A computer keeps the heading.
+ */
+export function StartHead({ title, sub, steps, named = false }: { title: ReactNode; sub?: ReactNode; steps?: ReactNode; named?: boolean }) {
   return (
-    <div className={styles.head}>
+    <div className={named ? `${styles.head} ${styles.headNamed}` : styles.head}>
       <h1 className={styles.title}>{title}</h1>
       {sub && <p className={styles.sub}>{sub}</p>}
       {steps}

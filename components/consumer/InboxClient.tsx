@@ -47,7 +47,7 @@ export default function InboxClient() {
   const lead = reading ? entryMembers(reading)[0] : null;
 
   return (
-    <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr}>
+    <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr} data-app-floor="">
       <div className={`${feedStyles.page} ${styles.page}`}>
         {/* At phone width the app's top bar carries the name and the gear (One app C1-A). */}
         <div className={styles.titleRow} data-bar-named="">

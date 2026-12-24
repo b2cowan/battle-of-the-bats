@@ -18,6 +18,7 @@ import {
 } from '@/lib/scores-view';
 import { teamColor, teamInitials } from '@/lib/team-color';
 import warm from './warmTheme.module.css';
+import FindTeamButton from './FindTeamButton';
 import styles from './ScoresClient.module.css';
 
 /** The anon-safe platform live board (SSR'd) — the signed-out / zero-follows fallback. */
@@ -71,7 +72,7 @@ export default function ScoresClient({ liveBoard }: { liveBoard: ScoresBoardItem
   // Still resolving the first payload — the loading line (the SSR shell already painted the board).
   if (!payload && loading) {
     return (
-      <div className={`${warm.warmTab} ${styles.page}`}>
+      <div className={`${warm.warmTab} ${styles.page}`} data-app-floor="">
         <Header />
         <LoadingState label={APP_LOADING['/scores']} inline />
       </div>
@@ -81,7 +82,7 @@ export default function ScoresClient({ liveBoard }: { liveBoard: ScoresBoardItem
   // Nothing personal → the platform-wide live board + a gentle nudge (never a dead page).
   if (!hasPersonal) {
     return (
-      <div className={`${warm.warmTab} ${styles.page}`}>
+      <div className={`${warm.warmTab} ${styles.page}`} data-app-floor="">
         <Header />
         <PlatformBoard board={liveBoard} signedIn={payload?.signedIn ?? false} />
       </div>
@@ -110,7 +111,7 @@ export default function ScoresClient({ liveBoard }: { liveBoard: ScoresBoardItem
   const gamesKicker = liveCount > 0 ? 'My Games' : hasUpcomingGame ? 'Next up' : 'Recent results';
 
   return (
-    <div className={`${warm.warmTab} ${styles.page}`}>
+    <div className={`${warm.warmTab} ${styles.page}`} data-app-floor="">
       <Header />
 
       <div className={styles.filterRow}>
@@ -402,14 +403,10 @@ function PlatformBoard({ board, signedIn }: { board: ScoresBoardItem[]; signedIn
         <p className={styles.nudgeText}>
           {signedIn
             ? 'Follow a team or tournament and its scores show up here — live, today, and your recent results.'
-            : 'Sign in or follow a team to build your own scoreboard — your live games, today, and recent results in one place.'}
+            : 'Follow a team to build your own scoreboard — your live games, today, and recent results in one place.'}
         </p>
-        <div className={styles.nudgeActions}>
-          <Link href="/discover" className={`${styles.nudgeBtn} ${styles.nudgePrimary}`}>Browse tournaments</Link>
-          {!signedIn && (
-            <Link href="/auth/login?next=%2Fscores" className={`${styles.nudgeBtn} ${styles.nudgeGhost}`}>Sign in</Link>
-          )}
-        </div>
+        {/* One door (One app C3, ruling 7): the bottom bar already carries Sign in. */}
+        <FindTeamButton />
       </div>
     </>
   );

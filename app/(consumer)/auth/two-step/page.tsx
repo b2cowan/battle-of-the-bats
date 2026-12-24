@@ -10,6 +10,7 @@ import { twoStepStepUrl } from '@/lib/two-step-paths';
 import { TWO_STEP_FRESH_CODE } from '@/lib/code-again';
 import { chooseLoginDestination } from '@/lib/login-destination';
 import { isStandalonePWA } from '@/lib/device';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import styles from './two-step.module.css';
 
 /**
@@ -113,6 +114,7 @@ function SetUp() {
   const newCodesOnly = searchParams.get('step') === 'codes';
   const why = searchParams.get('why');
   const phone = usePhoneLayout();
+  const inApp = useInStoreApp();
 
   const [screen, setScreen] = useState<Screen>({ kind: 'loading' });
   const [status, setStatus] = useState<Status | null>(null);
@@ -311,13 +313,16 @@ function SetUp() {
         <img src={enrolment.qrCode} alt="QR code to scan with your authenticator app" />
       </div>
     );
-    const keyRow = (lead: string) => (
+    // `inlineCopy` false: the app's branch gives Copy a full-width button of its own instead (ruling 15).
+    const keyRow = (lead: string, inlineCopy = true) => (
       <p className={styles.keyRow}>
         <span>{lead}</span>
         <span className={styles.key}>{groupKey(enrolment.secret)}</span>
-        <button type="button" className={styles.copy} onClick={() => copy(enrolment.secret, 'key')}>
-          {copied === 'key' ? 'Copied' : 'Copy'}
-        </button>
+        {inlineCopy && (
+          <button type="button" className={styles.copy} onClick={() => copy(enrolment.secret, 'key')}>
+            {copied === 'key' ? 'Copied' : 'Copy'}
+          </button>
+        )}
       </p>
     );
     return (
@@ -328,7 +333,20 @@ function SetUp() {
           steps={<StartSteps current={1} labels={STEP_LABELS} ariaLabel="Set-up steps" />}
         />
         <form className={accountForm.form} onSubmit={e => turnOn(e, enrolment)}>
-          {phone ? (
+          {inApp ? (
+            // ⚖ Inside the store app the key leads (One app C3, ruling 15, owner 2026-12-23): the authenticator is on this
+            // same phone, so copy the key, then open the app; the code to scan waits below for another device.
+            <>
+              <ol className={styles.steps}>
+                <li><strong>Add FieldLogicHQ to your authenticator app</strong></li>
+              </ol>
+              {keyRow('Your key:', false)}
+              <button type="button" className={accountForm.secondary} onClick={() => copy(enrolment.secret, 'key')} id="two-step-copy-key">
+                {copied === 'key' ? 'Copied' : 'Copy the key'}
+              </button>
+              <a className={accountForm.secondary} href={enrolment.uri}>Open in your authenticator app</a>
+            </>
+          ) : phone ? (
             <>
               <ol className={styles.steps}>
                 <li><strong>Add FieldLogicHQ to your authenticator app</strong></li>
@@ -375,11 +393,18 @@ function SetUp() {
           <button type="submit" className={accountForm.primary} disabled={busy} id="two-step-turn-on">
             {busy ? 'Turning it on…' : 'Turn on two-step sign-in'}
           </button>
-          {phone && !showQr && (
+          {phone && !inApp && !showQr && (
             <button type="button" className={accountForm.textBtn} onClick={() => setShowQr(true)}>Show the QR code</button>
           )}
           {notNow && (
             <button type="button" className={accountForm.textBtn} onClick={goOn}>Not now</button>
+          )}
+          {inApp && (
+            <section className={styles.otherDevice} aria-labelledby="two-step-other-device">
+              <h2 className={styles.otherDeviceHead} id="two-step-other-device">Using another device?</h2>
+              <p className={styles.otherDeviceText}>Scan this code with the authenticator app on that device.</p>
+              {qr}
+            </section>
           )}
         </form>
       </StartColumn>

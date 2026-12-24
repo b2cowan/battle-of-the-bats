@@ -1,0 +1,21 @@
+/* The ink button (owner 2026-07-30: the consumer's main action is the ink chip; olive is never a button fill, lime is for
+   the moments that grow the business). --home-ink flips to a white chip under Dark. One next step, so one button: it
+   sizes to its words and sits at the start of its column. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  min-height: var(--tap-min, 44px);
+  padding: 0 1rem;
+  border-radius: 8px;
+  background: var(--home-ink);
+  color: var(--home-paper);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: var(--type-body);
+  font-weight: 700;
+  text-decoration: none;
+}
+.button:hover { background: var(--home-ink-soft); }
+.button:focus-visible { outline: 2px solid var(--home-ink); outline-offset: 2px; }

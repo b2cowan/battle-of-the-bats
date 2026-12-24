@@ -17,6 +17,7 @@ import {
 } from '@/lib/my-schedule-view';
 import { monthWords, stackedDay } from '@/lib/calendar-recipe';
 import warm from './warmTheme.module.css';
+import FindTeamButton from './FindTeamButton';
 import styles from './ScheduleClient.module.css';
 
 const ALL = PICK_ALL;
@@ -203,7 +204,7 @@ export default function ScheduleClient() {
   const nothing = !!data && !empty && rows.length === 0 && !canEarlier && !canLater;
 
   return (
-    <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr}>
+    <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr} data-app-floor="">
       <div className={styles.page} ref={pageRef}>
         {/* At phone width the app's top bar names the page (One app C1-A). */}
         <h1 className={styles.title} data-bar-named="">{W.title}</h1>
@@ -228,7 +229,7 @@ export default function ScheduleClient() {
             <CalendarDays size={28} aria-hidden />
             <p className={styles.emptyTitle}>{W.emptyTitle}</p>
             <p className={styles.quiet}>{W.emptyBody}</p>
-            <Link href="/discover" className={styles.cta}>{W.findTeam}</Link>
+            <FindTeamButton />
           </div>
         )}
 

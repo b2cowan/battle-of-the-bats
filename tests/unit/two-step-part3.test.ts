@@ -347,3 +347,26 @@ describe('8 · the fixes from the review', () => {
     assert.ok(move.includes('staffIds.filter(uid => !alreadySeated.has(uid))'));
   });
 });
+
+describe('Two-step set-up inside the store app leads with the key (One app C3, ruling 15, owner 2026-12-23)', () => {
+  const page = readCode('app/(consumer)/auth/two-step/page.tsx');
+
+  it('reads "inside the app" from the one hook, on the one detector', () => {
+    assert.match(page, /const inApp = useInStoreApp\(\);/);
+  });
+
+  it('the key first: Copy the key, then Open in your authenticator app, before the code field', () => {
+    const inApp = page.indexOf('{inApp ? (');
+    const copyKey = page.indexOf("'Copy the key'");
+    const open = page.indexOf('>Open in your authenticator app</a>');
+    const field = page.indexOf('id="two-step-setup-code"');
+    assert.ok(inApp > 0 && inApp < copyKey && copyKey < open && open < field, 'in that order');
+  });
+
+  it('the code to scan sits below, under "Using another device?"; a browser keeps today\'s two screens', () => {
+    assert.match(page, /\{inApp && \(\s*<section className=\{styles\.otherDevice\}[\s\S]*?>Using another device\?<\/h2>[\s\S]*?\{qr\}/);
+    assert.match(page, /\) : phone \? \(/, 'the phone browser\'s branch is still there');
+    assert.match(page, /<li><strong>Scan this code with the app<\/strong><\/li>/, 'and the computer\'s');
+    assert.match(page, /\{phone && !inApp && !showQr && \(/, 'Show the QR code is not offered inside the app: the code is already below');
+  });
+});

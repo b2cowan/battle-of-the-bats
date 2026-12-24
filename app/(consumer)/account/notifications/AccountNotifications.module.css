@@ -241,12 +241,25 @@
   border-color: rgba(var(--home-olive-rgb), 0.45);
   box-shadow: 0 0 0 1px rgba(var(--home-olive-rgb), 0.18), var(--home-shadow-sm);
 }
+/* The row IS the switch (a <button role="switch">, One app C3 ruling 13): native chrome reset, so it reads exactly as
+   the icon-text-switch row it was. */
 .pauseMain {
   display: flex;
   align-items: center;
   gap: 0.85rem;
   padding: 1rem;
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
+.pauseMain:disabled { cursor: default; }
+.pauseMain:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -4px; border-radius: var(--home-radius); }
+.pauseMain:disabled .pauseToggle { opacity: 0.5; }
+.pauseSubPhone { display: none; }
 .pauseIcon {
   width: 40px;
   height: 40px;
@@ -283,9 +296,7 @@
   border-radius: var(--home-radius-pill);
   background: rgba(var(--home-line-rgb), 0.12);
   border: 1px solid var(--home-line-strong);
-  cursor: pointer;
   transition: background 0.18s ease, border-color 0.18s ease;
-  padding: 0;
 }
 .pauseToggle::after {
   content: '';
@@ -298,10 +309,8 @@
   background: var(--home-dim);
   transition: transform 0.18s ease, background 0.18s ease;
 }
-.pauseToggle[aria-checked="true"] { background: var(--home-lime); border-color: var(--home-lime); }
-.pauseToggle[aria-checked="true"]::after { background: var(--home-lime-ink); transform: translateX(20px); }
-.pauseToggle:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
-.pauseToggle:disabled { opacity: 0.5; cursor: default; }
+.pauseMain[aria-checked="true"] .pauseToggle { background: var(--home-lime); border-color: var(--home-lime); }
+.pauseMain[aria-checked="true"] .pauseToggle::after { background: var(--home-lime-ink); transform: translateX(20px); }
 
 /* Protected-floor chips — what still gets through, always shown. */
 .protectedChips {
@@ -352,10 +361,29 @@
       card's inner edges (Option B). The page keeps a small gutter so cards never touch
       the screen edge. Desktop keeps its roomier padding. ──────────────────────────────── */
 @media (max-width: 640px) {
-  .page { padding-left: 0.7rem; padding-right: 0.7rem; }
+  /* The page keeps the 16px side margin every page has (One app C3, ruling 13; it was 11px here). */
   .cardBody { padding-left: 0.6rem; padding-right: 0.6rem; }
   /* Customize grid → edge-to-edge within the card body: drop its own side padding and
      left/right frame so the notification table gets the full width. */
   .customize { border-left: 0; border-right: 0; border-radius: 0; }
   .customizeBody { padding-left: 0; padding-right: 0; }
+}
+
+/* ── Phone width (One app C3, rulings 12 and 13, owner 2026-12-23) ─────────────────────────────
+      No lime anywhere on this page: Pause's "on" and the signed-out Sign in are ink (ink = the main
+      action, 2026-07-30). Pause's two "still on" chips become one sentence, "Signed in as" goes
+      (Account shows it), and nothing reads under 12px. A computer keeps every rule above. */
+@media (max-width: 900px) {
+  .signedInAs { display: none; }
+  .pauseSubWide,
+  .protectedChips { display: none; }
+  .pauseSubPhone { display: block; }
+  .pauseMain[aria-checked="true"] .pauseToggle { background: var(--home-ink); border-color: var(--home-ink); }
+  .pauseMain[aria-checked="true"] .pauseToggle::after { background: var(--home-paper); }
+  .pauseCard.on { border-color: var(--home-line-strong); box-shadow: var(--home-shadow-sm); }
+  .page .signInInk { background: var(--home-ink); border-color: var(--home-ink); color: var(--home-paper); }
+  .pauseSub,
+  .pausedNote,
+  .signedOutNote { font-size: var(--type-support); }
+  .roleTag { font-size: var(--type-support); letter-spacing: 0.02em; }
 }

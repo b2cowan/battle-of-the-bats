@@ -238,7 +238,7 @@ function LoginForm() {
 
   return (
     <StartColumn>
-      <StartHead title="Sign in" sub="Welcome back." />
+      <StartHead title="Sign in" sub="Welcome back." named />
 
       <form onSubmit={handleSubmit} className={accountForm.form}>
         {/* Above the fields: why the person is here. A link that failed (the callback passes the reason, U3 included),

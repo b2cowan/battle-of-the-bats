@@ -15,7 +15,8 @@ const page = readCode('app/(consumer)/auth/login/page.tsx');
 
 describe('sign-in is the one account step (F04)', () => {
   it('the start column, the shared fields and the one loading line; no card, no typewriter capitals', () => {
-    assert.match(page, /<StartHead title="Sign in" sub="Welcome back\." \/>/);
+    // `named`: at phone width the top bar names the page, so the heading is hidden there (One app C3, ruling 11).
+    assert.match(page, /<StartHead title="Sign in" sub="Welcome back\." named \/>/);
     assert.match(page, /<EmailField\s+id="login-email"/);
     assert.match(page, /<PasswordField id="login-password" purpose="current"/);
     assert.match(page, /id="login-submit"/);

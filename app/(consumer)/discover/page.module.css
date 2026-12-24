@@ -652,3 +652,30 @@
   .moreFilters { display: none; flex-direction: column; gap: 0.6rem; width: 100%; }
   .moreFilters.moreFiltersOpen { display: flex; }
 }
+
+/* ── Phone width (One app C3-A, owner rulings 12 and 2026-12-23 ask 1): nothing reads under 12px and nothing to tap is
+      under 44px, on every phone (the app, the installed web app, a phone browser). Small headings give up letter
+      spacing first; pills grow taller, never narrower. The selects take 16px, the field size on a phone (H1). A computer
+      keeps every rule above. C3-B redraws these controls; until then they keep their shape at the floor. */
+@media (max-width: 900px) {
+  .filterBtn { min-height: var(--tap-min, 44px); font-size: var(--type-support); letter-spacing: 0.02em; }
+  .viewBtn { width: var(--tap-min, 44px); height: var(--tap-min, 44px); }
+  /* The search and the selects take the phone's 16px and 44px up to 900 (the ≤640 rule above stopped short of a tablet). */
+  .searchInput,
+  .filterSelect { font-size: 1rem; min-height: var(--tap-min, 44px); }
+  .moreFiltersToggle,
+  .browseHeading,
+  .resultCount,
+  .statusBadge,
+  .metaItem,
+  .cardFooter,
+  .loadMoreBtn,
+  .searchLoading,
+  .resultGroupTitle,
+  .headLink { font-size: var(--type-support); letter-spacing: 0.02em; }
+  .moreFiltersToggle,
+  .loadMoreBtn,
+  .headLink { min-height: var(--tap-min, 44px); }
+  /* The count sat at 0.9em of a 10px pill (about 9px); at the floor it is the pill's own size. */
+  .chipCount { font-size: 1em; }
+}

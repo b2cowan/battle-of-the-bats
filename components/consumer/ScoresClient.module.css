@@ -434,34 +434,7 @@
   line-height: 1.5;
   margin: 0 0 0.75rem;
 }
-.nudgeActions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.nudgeBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.55rem 1.05rem;
-  border-radius: var(--home-radius-pill);
-  font-family: var(--font-data);
-  font-weight: 700;
-  font-size: 0.7rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-/* INK CHIP — the primary action on a screen you're already using. Owner ruling 2026-07-30:
-   ink = main action in-context; lime = the brand/conversion moment (sign-up, upgrade, start a
-   tournament, Send); olive stays on links, active tabs and the followed star. This is the same
-   emphasis device the warm screens already use for the active filter pill, and it's the only
-   fill that fully separates from any tinted panel. Under Dark the ink/paper pair flips to a
-   white chip on the dark ground — still the strongest thing on screen. */
-.nudgePrimary { background: var(--home-ink); color: var(--home-paper); }
-/* Not brightness() — on a near-black fill that barely moves. Step to the softer ink instead. */
-.nudgePrimary:hover { background: var(--home-ink-soft); }
-.nudgeGhost { background: transparent; border-color: var(--home-line-strong); color: var(--home-ink); }
-.nudgeGhost:hover { border-color: var(--home-ink); }
+/* Its one door is the shared FindTeamButton (One app C3, ruling 7): the ink chip of the 2026-07-30 ruling. */
 
 /* ── Empty ─────────────────────────────────────────────────────────────────── */
 
@@ -500,4 +473,22 @@
      click-through has nothing left to reveal and retires with it. */
   .eventsGrid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
   .moreTile { display: none; }
+}
+
+/* ── Phone width (One app C3-A, owner ruling 12 and 2026-12-23 ask 1): nothing reads under 12px and the All and Live
+      pills are 44px doors (they were 29px), on every phone. Small labels give up letter spacing first; chips grow
+      taller, never narrower. A computer keeps every rule above. C3-B redraws the pills as one switch. */
+@media (max-width: 900px) {
+  .filterPill { min-height: var(--tap-min, 44px); }
+  .filterPill,
+  .kicker,
+  .eventChip,
+  .eventFragment,
+  .moreTile,
+  .dayLabel,
+  .gameMeta,
+  .wlChip,
+  .showMore,
+  .boardMeta,
+  .boardLive { font-size: var(--type-support); letter-spacing: 0.02em; }
 }

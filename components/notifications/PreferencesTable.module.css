@@ -387,6 +387,46 @@
   .eventDesc[aria-expanded="true"] .descText { display: block; }
 }
 
+/* ── Phone width (One app C3, rulings 12 and 13, owner 2026-12-23) ─────────────────────────────
+      No lime on Notification settings: "on" is the ink fill with a paper knob (ink = the main action,
+      2026-07-30; it flips to a light chip under Dark). Every switch is a 44px tap area with the same
+      36×20 track drawn inside it: a transparent border (12px top and bottom, 4px at the sides, so it
+      still fits a 46px column) holds the room, the background stays inside it, and an inset shadow
+      draws the track's hairline where the border used to. Nothing reads under 12px. A computer keeps
+      every rule above. */
+@media (max-width: 900px) {
+  .toggle {
+    width: var(--tap-min, 44px);
+    height: var(--tap-min, 44px);
+    border: 0 solid transparent;
+    border-width: 12px 4px;
+    border-radius: 14px / 22px;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 1px var(--home-line-strong);
+  }
+  .toggle::after { top: 3px; left: 3px; }
+  .toggleOn { background: var(--home-ink); border-color: transparent; box-shadow: inset 0 0 0 1px var(--home-ink); }
+  .toggleOn::after { background: var(--home-paper); }
+  /* Some on, some off: neutral too (the olive tint is lime under Dark). */
+  .toggleMixed { background: rgba(var(--home-line-rgb), 0.12); border-color: transparent; box-shadow: inset 0 0 0 1px var(--home-ink-soft); }
+  .toggleMixed::before { top: 10px; left: 9px; background: var(--home-ink); }
+  .groupCaption { font-size: var(--type-support); }
+  .channelLabel { font-size: var(--type-support); letter-spacing: 0; }
+  .channelLabel svg { display: none; }
+  /* A group's "N types" pill opens its list: a 44px tap area the same way, the pill drawn inside it (the sweep,
+     2026-12-23: it measured 19px). The negative margin keeps the label row's height as it was. */
+  .groupCount {
+    min-height: var(--tap-min, 44px);
+    margin: -12px 0;
+    border: 0 solid transparent;
+    border-width: 12px 0;
+    border-radius: 20px / 22px;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 1px var(--home-line-strong);
+  }
+  .groupCount:hover { border-color: transparent; color: var(--home-ink); box-shadow: inset 0 0 0 1px var(--home-ink); }
+}
+
 /* ── Skeleton ────────────────────────────────────────────────────────────────── */
 
 .skeletonRow td {

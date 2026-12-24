@@ -291,26 +291,31 @@ function PauseMasterCard({ paused, onChange }: { paused: boolean; onChange: (v: 
 
   return (
     <div className={`${styles.pauseCard} ${paused ? styles.on : ''}`}>
-      <div className={styles.pauseMain}>
+      {/* The whole row is the switch (One app C3, ruling 13): never a 26px target. */}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={paused}
+        aria-label="Pause all notifications"
+        className={styles.pauseMain}
+        disabled={saving}
+        onClick={toggle}
+      >
         <span className={styles.pauseIcon} aria-hidden><BellOff size={20} /></span>
         <span className={styles.pauseText}>
           <span className={styles.pauseTitle}>Pause notifications</span>
-          <span className={styles.pauseSub}>
+          {/* A computer keeps the line and the two chips below; a phone says it in one sentence (ruling 13). */}
+          <span className={`${styles.pauseSub} ${styles.pauseSubWide}`}>
             {paused
               ? <>Paused — only the alerts below still get through.</>
               : <>Mutes everything except the alerts below.<span className={styles.pauseSubExtra}> <strong>Off</strong> — you&rsquo;re receiving normally.</span></>}
           </span>
+          <span className={`${styles.pauseSub} ${styles.pauseSubPhone}`}>
+            {paused && 'Paused. '}Failed payments and @mentions still reach you.
+          </span>
         </span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={paused}
-          aria-label="Pause all notifications"
-          className={styles.pauseToggle}
-          disabled={saving}
-          onClick={toggle}
-        />
-      </div>
+        <span className={styles.pauseToggle} aria-hidden />
+      </button>
       <div className={styles.protectedChips}>
         <span className={styles.protectedChip}>Failed payment · still on</span>
         <span className={styles.protectedChip}>@mentions · still on</span>
@@ -385,7 +390,8 @@ export default function AccountNotificationsClient({
         {/* h2, not h1: the desktop settings shell's "Account" h1 carries the screen; the
             sibling section panes (Appearance / Get the app / Help) are h2 as well. */}
         <h2 className={styles.title} data-bar-named="">Notification settings</h2>
-        <p className={styles.subtitle}>
+        {/* Not at phone width (One app C3, ruling 13): Account already shows who is signed in. */}
+        <p className={`${styles.subtitle} ${styles.signedInAs}`}>
           Signed in as {userEmail}
           {cards.length > 0 && ' — one card per workspace you belong to.'}
         </p>

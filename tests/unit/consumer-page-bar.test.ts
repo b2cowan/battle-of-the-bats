@@ -186,3 +186,23 @@ describe('C1-A — the names are the pages\' own words (one spelling)', () => {
     assert.equal(consumerBarAt('/family/signup/x', true)?.name, SIGNUP_LINK_WORDS.title);
   });
 });
+
+describe('C3-A — Sign in and Create account name themselves once (ruling 11, owner 2026-12-23)', () => {
+  it('their card heading leaves sight at phone width (kept for a screen reader); the welcome line leads, left-aligned', () => {
+    assert.match(readSource('app/(consumer)/auth/login/page.tsx'), /<StartHead title="Sign in" sub="Welcome back\." named \/>/);
+    const signup = readSource('app/(consumer)/auth/signup/AccountOnlySignup.tsx');
+    assert.match(signup, /<StartHead title="Create your account" sub="Your teams, scores and alerts in one place\." named \/>/);
+    assert.match(signup, /<StartHead title="Create your account" named \/>/, 'its loading fallback too');
+    const head = readSource('components/auth/AccountForm.tsx');
+    assert.match(head, /className=\{named \? `\$\{styles\.head\} \$\{styles\.headNamed\}` : styles\.head\}/);
+    const css = readSource('components/auth/AccountForm.module.css');
+    assert.match(css, /@media \(max-width: 900px\) \{\s*\.headNamed \{ text-align: left; \}\s*\.headNamed \.title \{\s*position: absolute;/);
+  });
+
+  it('the bar stays plain text there: /auth/login also draws the two-step code step, whose heading is the one <h1>', () => {
+    assert.equal(consumerBarAt('/auth/login', false)?.heading, 'page');
+    assert.equal(consumerBarAt('/auth/login', false)?.name, 'Sign in');
+    assert.equal(consumerBarAt('/auth/signup', false)?.heading, 'page');
+    assert.equal(consumerBarAt('/auth/signup', false)?.name, 'Create account');
+  });
+});

@@ -38,6 +38,22 @@
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--home-line);
 }
+/* The bar names the page at phone width (StartHead `named`, One app C3 ruling 11): the heading leaves sight (a screen
+   reader keeps it) and the welcome line leads the form, left-aligned like the fields under it. */
+@media (max-width: 900px) {
+  .headNamed { text-align: left; }
+  .headNamed .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
 .title {
   margin: 0.25rem 0 0.5rem;
   font-family: var(--font-display);

@@ -1173,28 +1173,40 @@ function probeInPage(opts) {
   // The ladder is untouched: the surfaces remap their two smallest steps to support in CSS, and
   // this rule is what stops a future declaration reintroducing a 10px word at the fence. Measured
   // before the rule: 66 of the console's 122 words at 10–11px.
-  if (wanted('field-floor')) {
+  //
+  // One walk for both floors (this one and the app floor below): every word with text of its own inside a surface carrying `attr`, measured against
+  // `floorOf(el)`. Own text is tested first (free), so the wrappers that make up most of a page skip the layout read.
+  const scanTextFloor = (attr, rule, floorOf, detailOf) => {
     const seen = new Set();
-    for (const surface of Array.from(root.querySelectorAll('[data-field-floor]'))) {
+    for (const surface of Array.from(root.querySelectorAll(`[${attr}]`))) {
       if (!visible(surface)) continue;
       for (const el of Array.from(surface.querySelectorAll('*'))) {
-        if (!visible(el) || isExempt(el)) continue;
-        const ownText = Array.from(el.childNodes)
-          .filter((n) => n.nodeType === 3)
-          .map((n) => n.textContent.trim())
-          .join(' ')
-          .trim();
-        if (!ownText) continue;
+        if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
         const size = parseFloat(getComputedStyle(el).fontSize);
-        const floor = el.closest('[data-field-key]') ? 14 : 12;
-        if (size < floor - 0.5) {
-          const sig = `${sigOf(el)}·${Math.round(size)}px`;
-          if (seen.has(sig)) continue;
-          seen.add(sig);
-          add('field-floor', sig, `${Math.round(size)}px on a surface read standing up (floor ${floor}px${floor === 14 ? ' — the value a coach looks for' : ''})`);
-        }
+        const floor = floorOf(el);
+        if (size >= floor - 0.5 || !visible(el) || isExempt(el)) continue;
+        const sig = `${sigOf(el)}·${Math.round(size)}px`;
+        if (seen.has(sig)) continue;
+        seen.add(sig);
+        add(rule, sig, `${Math.round(size)}px ${detailOf(floor)}`);
       }
     }
+  };
+  if (wanted('field-floor')) {
+    scanTextFloor('data-field-floor', 'field-floor', (el) => (el.closest('[data-field-key]') ? 14 : 12),
+      (floor) => `on a surface read standing up (floor ${floor}px${floor === 14 ? ' — the value a coach looks for' : ''})`);
+  }
+
+  // ── App floor (One app C3, owner ruling 12, 2026-12-23) ─────────────────────────────────
+  //
+  // The app's own pages (Today, Discover, Scores, Following, Schedule, Inbox, Account and its pages, signing in) declare
+  // `data-app-floor` on their root. At phone width (≤ 900px, the width the app's rulings are drawn at; C3-A ask 1: every
+  // phone) nothing readable inside one is under 12px. The ladder is untouched: the root remaps its two smallest steps to
+  // support at that width (app/globals.css) and each page's own small sizes rise in a phone-width block. A computer keeps
+  // every size, so the rule does not run at a computer's width. The two bars sit outside the roots (ask 2), and the family
+  // pages and the paused chat do not declare one yet (ask 4).
+  if (wanted('app-floor') && window.innerWidth <= 900) {
+    scanTextFloor('data-app-floor', 'app-floor', () => 12, () => "on the app's own page at phone width (floor 12px)");
   }
 
   // ── Field size (One app Track C, owner ruling H1, 2026-12-19) ─────────────────────────────
@@ -2328,6 +2340,7 @@ if (mode === 'report') {
   md += `| \`contrast\` | Text is readable against what is painted behind it. |\n`;
   md += `| \`hidden-behind-chrome\` | Nothing usable hides under a fixed bar. |\n`;
   md += `| \`field-size\` | A typed-in field reads at 16px or more — at touch widths only, so an iPhone does not zoom on a tap. |\n`;
+  md += `| \`app-floor\` | On the app's own pages (\`data-app-floor\`) nothing reads under 12px — at phone width (≤900px) only. |\n`;
   md += `| \`control-width\` | An icon-only control is ${TAP_FLOOR}px wide as well as tall — at touch widths only. |\n`;
   md += `| \`type-ladder\` | Every table cell — and every line of a row list — reads at a size on the type ladder (membership, not pixels). |\n`;
   md += `| \`list-ground\` | A row list sits on the card: the first painted ancestor behind a row IS the card token, painted by exactly one thing; at ≤ 640 each row is its own card and nothing paints a slab behind the stack. Read from the ancestor, never the row (F-24). |\n\n`;

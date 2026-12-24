@@ -28,6 +28,30 @@
 }
 .qr img { width: 100%; height: 100%; display: block; }
 
+/* Inside the store app the key leads and the code to scan waits here, for another device (One app C3, ruling 15). */
+.otherDevice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--home-line);
+}
+.otherDeviceHead {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--home-ink);
+}
+.otherDeviceText {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--home-dim);
+}
+
 /* The key and the backup codes: the data face (a named exception for recorded codes, design ask D). */
 .keyRow {
   display: flex;

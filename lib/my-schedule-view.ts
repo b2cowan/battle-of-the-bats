@@ -103,7 +103,6 @@ export const SCHEDULE_WORDS = {
   toBeSet: 'To be set',
   emptyTitle: 'Nothing on your schedule',
   emptyBody: 'Games and events for your teams, and the teams you follow, show here.',
-  findTeam: 'Find a team',
   failed: 'Your schedule didn’t load.',
   moreFailed: 'Those days didn’t load.',
   retry: 'Try again',

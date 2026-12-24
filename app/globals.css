@@ -2926,3 +2926,17 @@ html[data-app-shell] [data-web-footer] { display: none; }
 @media (max-width: 900px) {
   [data-consumer-shell] [data-bar-named] { display: none !important; }
 }
+
+/* ⚖ THE APP'S OWN PAGES READ AT 12PX AND UP ON A PHONE (One app C3, owner ruling 12, 2026-12-23; C3-A asks 1 to 4 ruled
+   the same day). Today, Discover, Scores, Following, Schedule, Inbox, Account and its pages, and signing in declare
+   `data-app-floor` on their root; inside it the ladder's two smallest steps (label 11px, token 10px) resolve to support
+   (12px) at phone width, the way the coach portal's field floor does for its standing-up screens (2026-09-20). The
+   ladder itself is untouched, the coach portal's row list keeps its 11px weekday, and a computer keeps every size.
+   The bars stay as they are (ask 2), and the family pages and the paused chat wait for C4 and the chat's return (ask 4).
+   The layout check's `app-floor` rule and tests/unit/one-app-c3a-floor.test.ts hold it. */
+@media (max-width: 900px) {
+  [data-app-floor] {
+    --type-label: var(--type-support);
+    --type-token: var(--type-support);
+  }
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import FindTeamButton from '@/components/consumer/FindTeamButton';
 import { getAuthUserCached } from '@/lib/supabase-server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { effectiveOrgFactsOf } from '@/lib/entitlement-grants';
@@ -69,8 +70,10 @@ export default async function AccountNotificationsPage({
           <p className={styles.subtitle}>Sign in to manage what the platform sends you.</p>
         </div>
         <div className={accountStyles.ctaStack}>
-          <Link href="/auth/login?next=%2Faccount%2Fnotifications" className={accountStyles.ctaPrimary}>Sign in</Link>
-          <Link href="/discover" className={accountStyles.ctaGhost}>Browse tournaments</Link>
+          {/* No lime on this page at phone width (One app C3, ruling 13): Sign in is its one ink button there. */}
+          <Link href="/auth/login?next=%2Faccount%2Fnotifications" className={`${accountStyles.ctaPrimary} ${styles.signInInk}`}>Sign in</Link>
+          {/* The shared next step's words (ruling 7), as this page's second, outlined door. */}
+          <FindTeamButton className={accountStyles.ctaGhost} />
         </div>
         <p className={styles.signedOutNote}>
           You don&rsquo;t need an account to follow teams and watch live scores — following works on

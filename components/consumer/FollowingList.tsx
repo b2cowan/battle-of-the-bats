@@ -15,6 +15,7 @@ import type { FollowedTeamAccount, FollowedRepTeamAccount } from '@/lib/fan-foll
 import type { FollowFeedEntry } from '@/lib/follow-feed';
 import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import warm from './warmTheme.module.css';
+import FindTeamButton from './FindTeamButton';
 import styles from './FollowingList.module.css';
 
 /**
@@ -180,7 +181,7 @@ export default function FollowingList({
     : 'blank';
 
   return (
-    <div className={`${warm.warmTab} ${styles.page}`}>
+    <div className={`${warm.warmTab} ${styles.page}`} data-app-floor="">
       {/* At phone width the app's top bar carries the name and the way back (One app C1-A). */}
       <div className={styles.headerRow} data-bar-named="">
         <Link href="/discover" className={styles.back}>
@@ -221,7 +222,7 @@ export default function FollowingList({
             Find a tournament, team, or organization and tap Follow — it&rsquo;ll show up here
             {signedIn ? ' on every device you sign in on.' : '.'}
           </p>
-          <Link href="/discover" className={styles.emptyCta}>Browse tournaments →</Link>
+          <FindTeamButton />
         </div>
       ) : view === 'unavailable' ? (
         <p className={styles.unavailable}>

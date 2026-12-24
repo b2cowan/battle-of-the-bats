@@ -123,7 +123,7 @@ function AccountOnlyForm() {
     <StartColumn>
       {/* Fans are this mode's main audience now (conversion sweep 2026-07-14, Journey B finding 3) — no invitation is
           implied. */}
-      <StartHead title="Create your account" sub="Your teams, scores and alerts in one place." />
+      <StartHead title="Create your account" sub="Your teams, scores and alerts in one place." named />
 
       {verificationEmail ? (
         <VerifyEmailSent
@@ -175,7 +175,7 @@ function AccountOnlyForm() {
 /** The account-only sign-up (`/auth/signup?account=1`); useSearchParams needs its boundary. */
 export default function AccountOnlySignup() {
   return (
-    <Suspense fallback={<StartColumn><StartHead title="Create your account" /></StartColumn>}>
+    <Suspense fallback={<StartColumn><StartHead title="Create your account" named /></StartColumn>}>
       <AccountOnlyForm />
     </Suspense>
   );

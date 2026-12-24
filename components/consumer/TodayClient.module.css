@@ -232,19 +232,7 @@
 .action:focus-visible,
 .actionPrimary:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
 
-/* A new account's one way forward: find something to follow. */
-.cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-height: var(--tap-min, 44px);
-  padding: 0 1rem;
-  border-radius: 8px;
-  background: var(--home-olive);
-  color: var(--home-paper);
-  font-weight: 700;
-  text-decoration: none;
-  align-self: flex-start;
+/* ── Phone width (One app C3-A, owner ruling 12): the section labels read at 12px; letter spacing yields first. */
+@media (max-width: 900px) {
+  .kicker { font-size: var(--type-support); letter-spacing: 0.04em; }
 }
-.cta:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }

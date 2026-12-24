@@ -212,10 +212,9 @@ export default function PushDeviceTester() {
             <BellRing size={14} />
             {enabling ? 'Turning on…' : 'Turn on notifications on this device'}
           </button>
-          <span className={styles.enableHint}>
-            Turning the <strong>Push</strong> toggle green isn’t enough on its own — tap here to
-            register this phone so it can receive notifications.
-          </span>
+          {/* One true sentence (One app C3, ruling 13): a fan's screen has no Push switch to point at, and on every
+              screen what turns alerts on for a device is this button. */}
+          <span className={styles.enableHint}>Alerts reach this device only once you turn them on here.</span>
           {enableError && (
             enableQuiet
               ? <div className={styles.enableNote}>{enableError}</div>

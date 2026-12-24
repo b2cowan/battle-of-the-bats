@@ -109,6 +109,9 @@ const RULES: Rule[] = [
   { at: /^\/start\/tournament$/, bar: () => own(down('Start a tournament', START)) },
   { at: /^\/start\/claim\/[^/]+$/, bar: () => own(top('Claim your club')) },
   // ── Signing in, and the pages an email or a sign-in lands on ──
+  // Sign in and Create account name themselves once (One app C3, ruling 11, 2026-12-23): at phone width their card's heading
+  // leaves sight (StartHead `named`, kept for a screen reader) and this bar is the name you see. The bar stays plain text
+  // (`own`) because /auth/login also draws the two-step code step, whose own heading is the screen's one <h1>.
   { at: /^\/auth\/(login|callback|select-org)$/, bar: () => own(top('Sign in')) },
   { at: /^\/auth\/signup$/, bar: () => own(down('Create account', SIGN_IN)) },
   { at: /^\/auth\/(forgot-password|reset-confirm)$/, bar: () => own(down('Reset password', SIGN_IN)) },

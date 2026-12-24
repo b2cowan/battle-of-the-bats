@@ -455,3 +455,9 @@
      Display-only, so the zone filter state survives a rotation back to a wide viewport. */
   .zones { display: none; }
 }
+
+/* ── Phone width (One app C3-A, owner ruling 12): the Inbox's section counts read at 12px. A computer keeps them.
+   Aimed at the app's pages: the coach and club-admin notifications pages draw this stylesheet too, and keep their size. */
+@media (max-width: 900px) {
+  [data-app-floor] .sectionCount { font-size: var(--type-support); }
+}

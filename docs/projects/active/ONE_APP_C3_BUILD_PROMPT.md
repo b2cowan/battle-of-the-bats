@@ -194,6 +194,46 @@ form. Notification settings becomes rows that are switches, one sentence that is
 - **The plan label pin.** A test that `PlansClient`'s data-driven plan label is shown only as a fact (no link, no price)
   inside the app, named after the 2026-12-14 ruling, so a later change cannot turn it into a door.
 
+**Asks ruled (owner, 2026-12-23, all four as recommended).** 1: every phone width (the app, the installed web app, a phone
+browser); computers unchanged; 14 and 15 inside the app only. 2: the bottom bar is left as it is (and the top bar's line),
+named in the guard. 3: the Schedule's weekday rises on the app's pages only. 4: the family pages and the paused chat wait
+for C4 and the chat's return, listed as owner calls in the walk.
+
+**Built (2026-12-23, not committed; walk owed).**
+- *The floor* reuses the coach portal's field-floor idea (2026-09-20): each page root declares `data-app-floor` (Today,
+  Discover, Scores, Following, Schedule, Inbox, the account layout, the auth layout) and `app/globals.css` lifts
+  `--type-label` and `--type-token` to 12px inside it at 900px and under, which also lifts the Schedule's weekday without
+  touching the coach portal (ask 3). The literal sizes under 12px rise in a phone-width block in each page's own stylesheet.
+  Held twice: `tests/unit/one-app-c3a-floor.test.ts` (static: every literal under 12px is raised again below it; the bars'
+  `ConsumerShell.module.css` and the portals' `notifications.module.css` are the named exclusions) and a new `app-floor` rule
+  in `scripts/check-layout-invariants.mjs` (measured, phone width only).
+- *The targets:* the layout sweep's existing 44px `tap-floor` rule, extended to four new screens (`one-app-discover`,
+  `one-app-scores-signed-out`, `one-app-following-empty`, `one-app-notifications`). The workspace grids' switches on
+  Notification settings sit three to a row, so they keep their drawn 36×20 track inside a 44px tap area (a transparent
+  border) rather than becoming whole rows; the fan rows and Pause are whole-row switches. Send test and Turn off reach 44px too.
+- *One wording:* `lib/find-team.ts` and `components/consumer/FindTeamButton.tsx` (the ink chip; Today's old button was an
+  olive fill). Two departures from the brief's list, both owner calls in the walk: Discover's own empty line takes no button
+  (a door to Discover on Discover), and signed-out Notification settings keeps Sign in as its one ink button with the shared
+  words on the outlined second door.
+- *Sign in and Create account:* `StartHead named` hides the card heading from sight at phone width (kept for a screen
+  reader) rather than `data-bar-named`, and the bar stays `own()`: /auth/login also draws the two-step code step, whose
+  heading must stay the screen's one `<h1>`.
+- *Notification settings:* the false sentence was the device panel's "Push toggle" hint (the workspace cards' Push
+  sentences are true: they have a Push column), now "Alerts reach this device only once you turn them on here." Lime fills
+  become ink at phone width; olive accents stay (in Dark they draw in the theme's lime, as everywhere in the app). The
+  button keeps its words, "Turn on notifications on this device" (the drawing said "Allow alerts on this phone").
+- *Get the app* redirects in the page; *two-step* uses `useInStoreApp`; the plan pin is in `app-store-no-plans-guard`.
+- Help: the two two-step answers name the in-app screen.
+- */simplify and /review (same day):* the two floor rules in the sweep share one walker; a raise in a stylesheet the portals
+  also draw is aimed at `[data-app-floor]` (the notification feed's counts had reached the coach and admin notification
+  pages; the Inbox's view-pill counts likewise); the census reads every stylesheet the pages load, not only the app's
+  folders (it missed Today's invitations card, now raised). The rendered sweep found four more, fixed: "TODAY" 4px wider
+  than the Schedule's date column, a group's "N types" pill 19px tall, Discover's search and selects short of 44px and
+  16px between 641 and 900, and the grid's "some on" switch still olive. Two new owner calls in the walk: the one wording
+  on a computer too (ruling 7's "everywhere" against "a computer is unchanged"), and the device sentence on a computer.
+  The Today bar's accepted icon finding re-keys every day because its record holds the date (a sweep-baseline matter,
+  not this work).
+
 ## Session C3-C — Today and Following tell the truth
 
 **What a person sees.** A new fan's Today says one sentence and offers "Find a team to follow", with the Scores row under

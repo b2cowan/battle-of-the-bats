@@ -357,3 +357,9 @@
 .returnBar:hover {
   color: var(--home-ink);
 }
+
+/* ── Phone width (One app C3-A, owner ruling 12): the account pages read at 12px and up. A computer keeps every rule. */
+@media (max-width: 900px) {
+  .identityLabel,
+  .railNote { font-size: var(--type-support); letter-spacing: 0.02em; }
+}

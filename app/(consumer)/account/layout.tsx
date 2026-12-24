@@ -25,7 +25,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
   const paysForPlans = payer ? (await readPlansYouPayForTeams(payer.id)).length > 0 : false;
 
   return (
-    <div className={`${warm.warmTab} ${styles.accountFill}`}>
+    <div className={`${warm.warmTab} ${styles.accountFill}`} data-app-floor="">
       {/* Way home for a coach/admin who arrived through the strip's account menu — renders
           nothing for everyone else (COACH_ACCOUNT_MENU_PLAN.md). */}
       <AccountReturnBar />

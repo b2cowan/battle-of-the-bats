@@ -86,7 +86,7 @@ export default function FanAlertsCard({ data }: { data: FanCardData }) {
             {data.teamCount === 1 ? 'The team you follow' : `All ${data.teamCount} teams you follow`}, every event
           </div>
         </div>
-        <span className={cardStyles.roleTag}>Fan</span>
+        <span className={`${cardStyles.roleTag} ${styles.fanTag}`}>Fan</span>
       </div>
       <div className={cardStyles.cardBody}>
         {error && <PageNotice notice={{ tone: 'bad', text: error }} inline />}
@@ -116,22 +116,27 @@ export default function FanAlertsCard({ data }: { data: FanCardData }) {
             )}
           </p>
         )}
+        {/* The whole row is the switch (One app C3, ruling 13): a tap anywhere on it, never a 20px target. */}
         {ROWS.map(row => (
-          <div key={row.key} className={styles.row}>
-            <div className={styles.rowText}>
-              <div className={styles.rowLabel}>{row.label}</div>
-              <div className={styles.rowBlurb}>{row.blurb}</div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={prefs[row.key]}
-              aria-label={row.label}
-              disabled={saving}
+          <button
+            key={row.key}
+            type="button"
+            role="switch"
+            aria-checked={prefs[row.key]}
+            aria-label={row.label}
+            disabled={saving}
+            className={styles.row}
+            onClick={() => toggle(row.key)}
+          >
+            <span className={styles.rowText}>
+              <span className={styles.rowLabel}>{row.label}</span>
+              <span className={styles.rowBlurb}>{row.blurb}</span>
+            </span>
+            <span
+              aria-hidden
               className={`${tableStyles.toggle} ${prefs[row.key] ? tableStyles.toggleOn : ''} ${saving ? tableStyles.toggleDisabled : ''}`}
-              onClick={() => toggle(row.key)}
             />
-          </div>
+          </button>
         ))}
         {note && <p className={styles.deviceNote}>{note}</p>}
         {data.noAlertEvents.length > 0 && (

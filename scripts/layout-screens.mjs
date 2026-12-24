@@ -1722,6 +1722,9 @@ export const SCREENS = [
   { id: 'admin-hub-treasurer',         area: 'hub', session: 'repClubTreasurer', ready: '[data-club-hub]', path: (c) => `/${c.clubSlug}/admin` },
   { id: 'admin-club-setup',            area: 'hub', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/onboarding?plan=club` },
   { id: 'admin-org-members-treasurer', area: 'org', session: 'repClubTreasurer', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members` },
+  // Club seats Stage 4A: the page wall with Ask for access beside Back (a treasurer holds no tournament control, so every tournament
+  // page is the wall, in the club's own frame). The button wraps under Back, full width, on a phone.
+  { id: 'admin-tournaments-wall-treasurer', area: 'org', session: 'repClubTreasurer', ready: '[data-not-yours] [data-access-ask]', path: (c) => `/${c.clubSlug}/admin/tournaments/schedule` },
   { id: 'admin-org-members-invite',    area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,
     interact: openKitInvite, scope: '[data-kit-dialog]' },
   { id: 'admin-org-members-invite-level', area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,
@@ -2589,6 +2592,18 @@ export const SCREENS = [
   // row's end, and the four-week window's Show earlier / Show later. Every width: the computer keeps Today's 720 column.
   { id: 'one-app-schedule', session: 'coach', path: () => '/schedule', ready: 'h1:has-text("Schedule")',
     route: 'app/(consumer)/schedule/page' },
+  // C3-A (2026-12-23): the rest of the app's own pages, so the tap floor and the app-floor rule (12px at phone width) reach
+  // them. A visitor's Discover, signed-out Scores (the live board and its one "Find a team to follow" door) and an empty
+  // All following; the coach's Notification settings (Pause, the workspace switches, the device panel). Every width: a
+  // computer keeps its look, and the sweep is what proves it.
+  { id: 'one-app-discover', session: 'anon', path: () => '/discover', ready: '[data-app-floor]',
+    route: 'app/(consumer)/discover/page' },
+  { id: 'one-app-scores-signed-out', session: 'anon', path: () => '/scores', ready: '[data-find-team]',
+    route: 'app/(consumer)/scores/page' },
+  { id: 'one-app-following-empty', session: 'anon', path: () => '/following', ready: '[data-find-team]',
+    route: 'app/(consumer)/following/page' },
+  { id: 'one-app-notifications', session: 'coach', path: () => '/account/notifications', ready: 'h2:has-text("Notification settings")',
+    route: 'app/(consumer)/account/notifications/page' },
 
   // ── ACCOUNT › CLOSE MY ACCOUNT (Stage 4, 2026-12-15). The coach fixture is a head coach on a paid team, so the page draws
   // the paid-team block, What ends and What stays. Nothing is clicked: the Close button would close the fixture's account.

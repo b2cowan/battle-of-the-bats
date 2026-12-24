@@ -389,3 +389,27 @@ describe('the hidden routes are held by the proxy and the page swap by one pair 
     assert.ok(!/a\[href\^="\/(?:pricing|start|coaches\/start|for-|pitch)"\]/.test(net), 'no bare-prefix selector: it would hide a club whose slug starts with the same letters');
   });
 });
+
+describe('Plans you pay for, inside the app: the plan is a fact with no door (ruled 2026-12-14; pinned by One app C3-A)', () => {
+  // The page shows the plan's NAME from data (card.planLabel). The 2026-12-14 ruling allows that as a fact; this holds it to a
+  // fact, so a later change cannot turn it into a link or put a price beside it. The no-plans scan above matches literal
+  // plan names only, which a data-driven label never is.
+  const client = readCode('app/(consumer)/account/plans/PlansClient.tsx');
+
+  it('the label is a definition in the facts list, never inside a link or a button', () => {
+    assert.match(client, /\{card\.planLabel && <><dt>\{W\.facts\.plan\}<\/dt><dd>\{card\.planLabel\}<\/dd><\/>\}/);
+    assert.equal((client.match(/card\.planLabel/g) ?? []).length, 2, 'read in one place only');
+    assert.doesNotMatch(client, /<(?:Link|a)\b/, 'no link anywhere on the page\'s cards');
+  });
+
+  it('the doors (Stripe\'s billing page, stop paying) are hidden in the app, which reads that they are managed on the web', () => {
+    assert.match(client, /<p className=\{security\.fine\} data-store-only="">\{STORE_APP_WORDS\.managedOnWeb\}<\/p>/);
+    assert.match(client, /<div className=\{security\.acts\} data-store-hidden="">/);
+  });
+
+  it('the label is the plan\'s name from the plan list, never a price', () => {
+    const server = readCode('lib/team-payer-server.ts');
+    assert.match(server, /const plan = x\.org\.plan_id && x\.org\.plan_id in PLAN_CONFIG \? PLAN_CONFIG\[x\.org\.plan_id as OrgPlan\]\.label : null;/);
+    assert.match(server, /planLabel: x\.live \? plan : null,/);
+  });
+});

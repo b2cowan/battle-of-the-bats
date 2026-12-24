@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { APP_SHELL_ATTR, APP_SHELL_UA_TOKEN, isAppShellUserAgent, isStoreHiddenPath } from '../../lib/app-shell.ts';
+import { APP_SHELL_ATTR, APP_SHELL_UA_TOKEN, STORE_HIDDEN_PATHS, isAppShellUserAgent, isStoreHiddenPath } from '../../lib/app-shell.ts';
 import { readCodeOnly as readCode } from './_source-code';
 
 /** The store app's marker (lib/app-shell.ts; One app, Android session 1, 2026-12-12). */
@@ -48,4 +48,17 @@ describe('the phone More sheets stand on the shared Back step', () => {
       assert.doesNotMatch(code, /addEventListener\('popstate'|history\.pushState/, 'no hand-rolled history (SettingsKit\'s pattern is not copied)');
     });
   }
+});
+
+describe('Get the app, inside the app (One app C3, ruling 14, owner 2026-12-23)', () => {
+  it('opens Account inside the app, on the one detector, and a browser keeps the page', () => {
+    const page = readCode('app/(consumer)/account/get-the-app/page.tsx');
+    assert.match(page, /if \(isAppShellUserAgent\(\(await headers\(\)\)\.get\('user-agent'\)\)\) redirect\('\/account'\);/);
+    assert.match(page, /<GetAppQr size=\{92\} \/>/, 'a browser still gets the code');
+  });
+
+  it('is decided in the page, not added to the plan pages the proxy sends to the front door', () => {
+    assert.ok(!(STORE_HIDDEN_PATHS as readonly string[]).includes('/account/get-the-app'));
+    assert.ok(!readCode('proxy.ts').includes('get-the-app'));
+  });
 });

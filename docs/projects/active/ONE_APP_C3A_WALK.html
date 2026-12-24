@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One app · Track C · Session C3-A walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product's own app pages: the owner checks at phone width that no word is under 12px, every tap target is thumb-sized, the empty screens offer one dark Find a team to follow button, Sign in names itself once, and Notification settings has whole-row switches with no lime. Each step has a box to tick and a note, owner calls have answer choices, and a button copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6f5, #121715); --surface: light-dark(#ffffff, #1a211e); --ink: light-dark(#18211d, #e5ece8);
+  --muted: light-dark(#5b6862, #9aa8a1); --line: light-dark(#d5ddd9, #2e3833); --accent: light-dark(#1f6b4f, #6fcca4);
+  --accent-soft: light-dark(#e2efe9, #1f3a2f); --warn: light-dark(#9a5b00, #f0b75c); --warn-soft: light-dark(#fbefd9, #3a2c14);
+  --bad: light-dark(#a3322b, #f08a80); --bad-soft: light-dark(#f8e3e1, #3d1f1c);
+}
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Instrument Sans", "Segoe UI", system-ui, sans-serif; padding: 24px 16px 72px; overflow-x: clip; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 32px; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 0; }
+p { margin: 0; max-width: 70ch; }
+code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.card.key { border-color: var(--accent); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.count { color: var(--muted); font-weight: 600; }
+.part { display: grid; gap: 10px; }
+.part > header { display: grid; gap: 4px; }
+.part > header .who { color: var(--muted); }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.issue { border-color: var(--bad); background: var(--bad-soft); }
+.step input[type=checkbox] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; }
+.step .n { font-weight: 700; }
+.step .see { color: var(--ink); }
+.step .see b { font-weight: 600; }
+.step .lab { font-size: 13px; color: var(--muted); font-weight: 600; }
+.step textarea { width: 100%; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); resize: vertical; }
+.issueBtn { justify-self: start; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.step.issue .issueBtn { border-color: var(--bad); color: var(--bad); }
+.call { display: grid; gap: 8px; padding: 12px; border: 1px dashed var(--warn); border-radius: 8px; background: var(--surface); }
+.call .q { font-weight: 600; }
+.call label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; }
+.call input[type=radio] { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+button.primary { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--accent); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copied { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card key">
+    <h1>Session C3-A walk: words, the 12px floor and the 44px targets</h1>
+    <p class="lead">At phone width, the app's own pages no longer have tiny words or tiny buttons. Every empty screen offers one dark "Find a team to follow" button. Sign in names itself once. Notification settings has rows you tap anywhere and no lime. A computer looks exactly as it did.</p>
+    <dl>
+      <dt>Where</dt><dd>Parts 1 to 4: your computer's Chrome at <code>http://localhost:3000</code>, phone width (press F12, then the phone icon, and pick a 390-wide phone). Part 5: the <b>FLHQ Dev · WebView</b> test app on your Pixel, after I say staging has this work.</dd>
+      <dt>Password</dt><dd><code>UATPassword2026!</code> for every login below.</dd>
+      <dt>Logins</dt><dd>A visitor (signed out) · <code>uat-visitor-g@uat-walk.local</code> (a new fan who follows nothing) · <code>uat-visitor-f@uat-walk.local</code> (a follower) · <code>uat-club-coach-15aaa@uat-rep-club.local</code> (the rep club's coach)</dd>
+    </dl>
+    <p class="note">Not built yet (later sessions): Today's past game without a score and the Score alerts row (C3-C); Discover and Scores as rows (C3-B); the Inbox rows (C3-D). Until C3-B, Discover's pills and grid switch keep their shape, only taller.</p>
+  </header>
+
+  <div class="bar"><span class="count" id="count"></span><span><button type="button" class="primary" id="copy">Copy summary</button> <span class="copied" id="copied" hidden>Copied</span></span></div>
+
+  <div id="parts"></div>
+
+  <section class="card">
+    <h2>Your calls on defaults you haven't seen</h2>
+    <p class="lead">I built these on a default. Pick one each; the summary carries your answers.</p>
+    <div id="calls"></div>
+  </section>
+
+  <div class="bar"><span></span><button type="button" class="primary" id="copy2">Copy summary</button></div>
+</div>
+
+<script>
+{
+const PARTS = [
+  { t: 'Part 1 · A visitor, signed out', who: 'Signed out, Chrome at phone width', steps: [
+    ['Open http://localhost:3000/scores.', 'The live board, or "No games are live right now". Under it one sentence, "Follow a team to build your own scoreboard…", and <b>one dark button with a magnifier, "Find a team to follow"</b>. No Sign in button beside it.'],
+    ['Tap Find a team to follow.', 'Discover opens.'],
+    ['Look at the Upcoming &amp; live, Completed and All pills.', 'Each pill is <b>thumb-tall (44px)</b>, and its words read at the size of the tournament dates, not smaller.'],
+    ['Tap the list icon beside the tournament count.', 'The tournaments switch to a list. Both icons are thumb-sized squares.'],
+    ['Open http://localhost:3000/following.', '"You\u2019re not following anything yet", and the same <b>dark Find a team to follow button</b> (it used to say "BROWSE TOURNAMENTS \u2192").'],
+    ['Open http://localhost:3000/auth/login.', 'The top bar says <b>Sign in</b>. The card starts with <b>"Welcome back."</b>, left-aligned. There is no second big "Sign in" heading above the email field.'],
+    ['Tap Create account at the bottom of the card.', 'The bar says <b>Create account</b>. The card starts with "Your teams, scores and alerts in one place.", left-aligned, with no "Create your account" heading.'],
+    ['Turn the phone toolbar off (computer width).', 'A computer is unchanged: the big centred "Create your account" heading is back.'],
+    ['Turn the phone toolbar back on and open http://localhost:3000/account/notifications.', '"Sign in to manage what the platform sends you." <b>Sign in is a dark button</b> (it was lime). Under it an outlined button with a magnifier, "Find a team to follow".'],
+  ]},
+  { t: 'Part 2 · A new fan who follows nothing', who: 'uat-visitor-g@uat-walk.local', steps: [
+    ['Tap Sign in and sign in as uat-visitor-g@uat-walk.local.', 'Today opens.'],
+    ['Look at Today.', '"Nothing here yet…" and the <b>dark Find a team to follow button</b> (it used to be olive green).'],
+    ['Tap Schedule in the bottom bar.', '"Nothing on your schedule", one sentence, and the <b>dark Find a team to follow button</b> (it used to say "Find a team").'],
+    ['Tap Today, then the magnifier at the top right.', 'Discover opens. Its line "Nothing here yet \u2014 follow a team, tournament, or organization\u2026" has <b>no button under it</b> (an owner call below).'],
+    ['Tap Today, then turn the phone toolbar off (computer width).', 'Sizes are as before on a computer, but the button is the <b>same dark "Find a team to follow"</b> (an owner call below). Turn the toolbar back on.'],
+  ]},
+  { t: 'Part 3 · A follower: Notification settings', who: 'uat-visitor-f@uat-walk.local', steps: [
+    ['Sign out (Account, Sign out) and sign in as uat-visitor-f@uat-walk.local.', 'Today opens with your followed teams.'],
+    ['Open Discover (the magnifier) and find "Following \u00b7 Tournaments".', 'Its <b>All following</b> link beside the heading is thumb-tall, not a thin line of text.'],
+    ['Tap All following, then the "Account \u00b7 Notifications" link in the line at the bottom.', 'Notification settings opens. The link was easy to hit.'],
+    ['Look under the title.', 'No "Signed in as \u2026" line. The page sits <b>16px from the screen edge</b>, like every other page.'],
+    ['Look at the Pause notifications row.', 'One sentence under it: <b>"Failed payments and @mentions still reach you."</b> The two "\u2026 still on" chips are gone.'],
+    ['Tap the words "Pause notifications" (not the switch).', 'Pause turns on. The switch is <b>dark, not lime</b>, and the "Notifications are paused" note shows.'],
+    ['Tap the row again.', 'Pause is off again.'],
+    ['Look at the Followed teams card\u2019s header.', 'No "FAN" tag at its right.'],
+    ['Tap the words "Game alerts" (not the switch).', 'The Game alerts switch flips. On is a <b>dark fill with a light knob</b>, never lime.'],
+    ['Tap "Game alerts" again.', 'Back as it was.'],
+    ['Find the device panel ("Your notification devices").', 'If this browser has no alerts yet: a full-width <b>dark "Turn on notifications on this device"</b> button and one line under it, "Alerts reach this device only once you turn them on here." No sentence about a "Push toggle" and no "No devices registered yet" paragraph.'],
+    ['Tap the round-arrow Refresh icon at the panel\u2019s top right.', 'The arrow spins and the list reloads. The icon is a thumb-sized square.'],
+    ['Turn the phone toolbar off (computer width).', 'A computer is unchanged: the "Signed in as" line, the two chips and the lime switches are back.'],
+  ]},
+  { t: 'Part 4 · The rep club\u2019s coach', who: 'uat-club-coach-15aaa@uat-rep-club.local', steps: [
+    ['Turn the phone toolbar back on, sign out and sign in as uat-club-coach-15aaa@uat-rep-club.local.', 'You land where this coach always lands.'],
+    ['Open http://localhost:3000/schedule.', 'Each day\u2019s weekday in the date block reads a touch larger (12px). <b>TODAY</b> fits its date column. Nothing is cut or crowded.'],
+    ['Open http://localhost:3000/account/notifications and find the club card\u2019s Bell, Push and Email switches.', 'The three columns still fit beside each group\u2019s name; the BELL, PUSH and EMAIL labels sit on one line.'],
+    ['Tap a group\u2019s small "N types" pill beside its name.', 'The group opens to its list of types; tap again and it closes. The pill looks as small as before but is easy to hit.'],
+    ['Tap one Bell switch, then tap it again.', 'It turns on (dark) and off. A slightly off-centre tap still catches it.'],
+    ['Open http://localhost:3000/inbox.', 'The section counts and times read at the same size as the dates elsewhere, not smaller.'],
+  ]},
+  { t: 'Part 5 · Inside the Android app (after I say staging has this work)', who: 'uat-visitor-f@uat-walk.local in the FLHQ Dev \u00b7 WebView app', steps: [
+    ['Open the app and tap Account.', 'Account opens. Words on Account and its rows are no smaller than 12px.'],
+    ['Tap Sign-in &amp; security, then Turn on two-step sign-in.', 'The set-up screen starts with <b>"Your key:"</b> and the key, then <b>Copy the key</b>, then <b>Open in your authenticator app</b>.'],
+    ['Tap Copy the key, then Open in your authenticator app.', 'The button says <b>Copied</b>, then your authenticator app opens with FieldLogicHQ ready to add. (If nothing opens, note it: the app may not be allowed to open that kind of link.)'],
+    ['Scroll to the bottom of the screen.', 'Under <b>"Using another device?"</b>, the QR code to scan. No "Show the QR code" button.'],
+    ['Tap Not now (or the back arrow).', 'You leave without turning anything on.'],
+    ['Tap Inbox, then the gear at the top right.', 'Notification settings looks as in Part 3: rows you tap anywhere, dark switches, no lime.'],
+  ]},
+];
+
+const CALLS = [
+  ['Discover\u2019s own empty line (a signed-in fan who follows nothing) has no button: a "Find a team to follow" button there would open Discover on Discover, and the search box is just above.', ['Keep it with no button', 'Give it the button anyway']],
+  ['Signed-out Notification settings: Sign in stays its one dark button, and "Find a team to follow" is the outlined second button (your ruling: one ink button on that page).', ['Keep as built', 'Make Find a team to follow the dark one and drop Sign in']],
+  ['Notification settings\u2019 device button keeps its words, "Turn on notifications on this device" (the drawing said "Allow alerts on this phone").', ['Keep the words', 'Use "Allow alerts on this phone"']],
+  ['Switches are dark (ink) when on, in Warm and Dark, where the drawing showed olive in Warm. In Dark, olive is lime, which your ruling took off this page.', ['Keep ink', 'Olive in Warm, ink in Dark']],
+  ['The club and coach cards\u2019 switches sit three to a row, so each has an invisible 44px tap area around a switch drawn at the old size, instead of a whole-row switch.', ['Keep as built', 'Redraw that card for phones']],
+  ['The family pages and the paused chat still have small words (ask 4): they wait for C4 and the chat\u2019s return.', ['Keep them waiting', 'Raise them now']],
+  ['"Find a team to follow" is the one dark button on a computer too (Today, Schedule, Scores, All following, signed-out Notification settings), and signed-out Scores drops its Sign in there as well (a computer\u2019s top bar still has Sign in). Your C3 rulings are phone rulings, but ruling 7 says "everywhere", and two wordings for one door would drift.', ['Keep it at every width (recommended)', 'Phone only: a computer keeps the old buttons']],
+  ['The device panel\u2019s new sentence, "Alerts reach this device only once you turn them on here.", shows on a computer too. The old sentence told a fan to turn a "Push toggle green" that a fan\u2019s screen does not have.', ['Keep it at every width (recommended)', 'Computer keeps the old sentence']],
+];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let n = 0;
+$('#parts').innerHTML = PARTS.map((p, pi) => `
+  <section class="card part">
+    <header><h2>${esc(p.t)}</h2><span class="who">${esc(p.who)}</span></header>
+    <ol class="steps">${p.steps.map(([d, s]) => { n++; return `
+      <li class="step" id="s${n}">
+        <input type="checkbox" id="c${n}" aria-label="Step ${n} passed">
+        <div class="body">
+          <span class="n">${n}. ${d}</span>
+          <span class="lab">You should see</span>
+          <span class="see">${s}</span>
+          <button type="button" class="issueBtn" data-i="${n}" aria-pressed="false">Something\u2019s off</button>
+          <textarea id="t${n}" placeholder="Note (optional)" aria-label="Note for step ${n}"></textarea>
+        </div>
+      </li>`; }).join('')}</ol>
+  </section>`).join('');
+const TOTAL = n;
+$('#calls').innerHTML = CALLS.map(([q, opts], ci) => `
+  <div class="call"><span class="q">${ci + 1}. ${esc(q)}</span>
+    ${opts.map((o, oi) => `<label><input type="radio" name="call${ci}" id="call${ci}_${oi}" value="${oi}"> <span>${esc(o)}${oi === 0 ? ' (built)' : ''}</span></label>`).join('')}
+  </div>`).join('');
+
+const KEY = 'c3a-walk-v1';
+let issues = {};
+function save() {
+  const d = { issues, f: {} };
+  document.querySelectorAll('input, textarea').forEach((e) => { d.f[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; });
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+}
+function paint() {
+  let done = 0;
+  for (let i = 1; i <= TOTAL; i++) {
+    const ok = $('#c' + i).checked; if (ok) done++;
+    const li = $('#s' + i); li.classList.toggle('done', ok && !issues[i]); li.classList.toggle('issue', !!issues[i]);
+    li.querySelector('.issueBtn').setAttribute('aria-pressed', issues[i] ? 'true' : 'false');
+  }
+  $('#count').textContent = `${done} of ${TOTAL} checked` + (Object.keys(issues).length ? ` \u00b7 ${Object.keys(issues).length} with something off` : '');
+}
+try {
+  const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (d) { issues = d.issues || {}; for (const [id, v] of Object.entries(d.f || {})) { const e = document.getElementById(id); if (!e) continue; if (e.type === 'checkbox' || e.type === 'radio') e.checked = !!v; else e.value = v; } }
+} catch (e) {}
+document.addEventListener('input', () => { save(); paint(); });
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.issueBtn'); if (!b) return;
+  const i = b.dataset.i; if (issues[i]) delete issues[i]; else issues[i] = 1;
+  save(); paint();
+});
+
+function summary() {
+  const lines = ['One app C3-A walk'];
+  let i = 0;
+  for (const p of PARTS) {
+    lines.push('', p.t + ' (' + p.who + ')');
+    for (const [d] of p.steps) {
+      i++;
+      const mark = issues[i] ? 'OFF' : $('#c' + i).checked ? 'ok' : '--';
+      const note = $('#t' + i).value.trim();
+      lines.push(`${i}. [${mark}] ${d.replace(/&amp;/g, '&')}${note ? ' | Note: ' + note : ''}`);
+    }
+  }
+  const done = Array.from({ length: TOTAL }, (_, k) => $('#c' + (k + 1)).checked).filter(Boolean).length;
+  lines.splice(1, 0, `${done} of ${TOTAL} checked, ${Object.keys(issues).length} with something off`);
+  lines.push('', 'Owner calls');
+  CALLS.forEach(([q, opts], ci) => {
+    const pick = document.querySelector(`input[name=call${ci}]:checked`);
+    lines.push(`${ci + 1}. ${q.split(':')[0]}: ${pick ? opts[+pick.value] : 'not answered'}`);
+  });
+  return lines.join('\n');
+}
+async function copy() {
+  try { await navigator.clipboard.writeText(summary()); $('#copied').hidden = false; setTimeout(() => { $('#copied').hidden = true; }, 2500); }
+  catch (e) { const t = document.createElement('textarea'); t.value = summary(); document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+}
+$('#copy').addEventListener('click', copy);
+$('#copy2').addEventListener('click', copy);
+paint();
+}
+</script>
+</body>
+</html>

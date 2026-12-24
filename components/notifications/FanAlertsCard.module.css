@@ -41,11 +41,23 @@
 
 /* ── Switch rows ─────────────────────────────────────────────────────────────── */
 
+/* The row IS the switch (a <button role="switch">), so its native chrome is reset and it reads exactly as the
+   label-plus-switch row it was. */
 .row {
   display: flex;
   align-items: center;
   gap: 0.85rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
+.row:disabled { cursor: default; }
+.row:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 4px; border-radius: 4px; }
 .row + .row {
   border-top: 1px solid var(--home-line);
   padding-top: 0.85rem;
@@ -54,12 +66,14 @@
 .rowText { flex: 1 1 auto; min-width: 0; }
 
 .rowLabel {
+  display: block;
   font-weight: 600;
   font-size: 0.88rem;
   color: var(--home-ink);
 }
 
 .rowBlurb {
+  display: block;
   font-size: 0.7rem;
   color: var(--home-dim);
   margin-top: 0.15rem;
@@ -89,4 +103,15 @@
   font-size: 0.72rem;
   line-height: 1.5;
   color: var(--home-amber);
+}
+
+/* ── Phone width (One app C3, rulings 12 and 13, owner 2026-12-23): each row is a 44px-and-up switch, nothing reads
+      under 12px, and the "Fan" tag goes. A computer keeps every rule above. */
+@media (max-width: 900px) {
+  .row { min-height: var(--tap-min, 44px); }
+  .row + .row { padding-top: 0.6rem; }
+  .rowBlurb,
+  .gateNote,
+  .deviceNote { font-size: var(--type-support); }
+  .fanTag { display: none; }
 }

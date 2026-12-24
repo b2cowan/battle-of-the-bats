@@ -15,6 +15,7 @@ import { BAR_ACTIONS, todayDateLabel } from '@/lib/consumer-page-bar';
 import { fireConsumerEvent } from '@/lib/consumer-events-client';
 import { clearTripFromToday, markTripFromTodayOnClick } from '@/lib/from-today';
 import PendingInvitationsCard from '@/components/home/PendingInvitationsCard';
+import FindTeamButton from './FindTeamButton';
 import {
   useHideWorkspace, PastFollows, HiddenWorkspaces, HideRow, LapsedCard, WorkspaceCard, WaitingWorkspaceCard, FollowCard, OrgCard,
 } from './HomePersonalization';
@@ -108,7 +109,7 @@ export default function TodayClient() {
   const [lead, ...rest] = next;
 
   return (
-    <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr} onClickCapture={markTripFromTodayOnClick}>
+    <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr} onClickCapture={markTripFromTodayOnClick} data-app-floor="">
       <div className={styles.page}>
         {/* At phone width the app's top bar carries the name, the date and the search (One app C1-A). */}
         <div className={styles.titleRow} data-bar-named="">
@@ -231,7 +232,7 @@ export default function TodayClient() {
         {newAccount && (
           <section className={styles.section}>
             <p className={styles.quiet}>Nothing here yet. Follow a team, tournament or club and its games show up here.</p>
-            <Link href="/discover" className={styles.cta}><Search size={16} aria-hidden /> Find a team to follow</Link>
+            <FindTeamButton />
             {/* Not inside the store app (lib/app-shell.ts; plan §8.3): the start page sells plans. */}
             <Link href="/start" className={home.startLine} data-store-hidden="">Want to run your own? Start a team or a tournament</Link>
           </section>

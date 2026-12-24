@@ -22,7 +22,7 @@ import styles from './auth.module.css';
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={warm.warmTab}>
+    <div className={warm.warmTab} data-app-floor="">
       <div className={styles.authSurface}>{children}</div>
     </div>
   );

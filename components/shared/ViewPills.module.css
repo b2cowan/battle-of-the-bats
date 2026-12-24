@@ -39,3 +39,9 @@
 @media (max-width: 768px) {
   .pill { min-height: var(--tap-min, 44px); }
 }
+
+/* ── Phone width, the app's own pages only (One app C3-A, owner ruling 12): the Inbox's pill counts read at 12px. Aimed
+      at `[data-app-floor]`: the club admin's lists draw these pills too and keep their size. */
+@media (max-width: 900px) {
+  [data-app-floor] .count { font-size: var(--type-support); }
+}

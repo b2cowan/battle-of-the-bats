@@ -133,7 +133,6 @@
 }
 .emptyTitle { margin: 0; font-weight: 700; color: var(--home-ink); }
 
-.cta,
 .door {
   display: inline-flex;
   align-items: center;
@@ -148,7 +147,6 @@
   text-decoration: none;
 }
 .door { width: 100%; }
-.cta:focus-visible,
 .door:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
 
 /* The row sheet's host: a layout-less element inside the warm ground, so the shared sheet attaches here and reads the
@@ -173,3 +171,13 @@
 }
 .facts dt { color: var(--home-ink-soft); }
 .facts dd { margin: 0; color: var(--home-ink); }
+
+/* ── Phone width (One app C3-A, owner ruling 12): the Now word and the state words read at 12px. The row list's weekday
+      rises through the page's data-app-floor (ask 3: the coach portal's row list keeps its 11px). */
+@media (max-width: 900px) {
+  .nowWord,
+  .state { font-size: var(--type-support); }
+  /* "TODAY" at 12px is about 4px wider than the row list's 2.5rem date column (the sweep, 2026-12-23): on the app's
+     Schedule that one date drops its letter spacing and may widen to fit. Three-letter weekdays still fit the column. */
+  .ground [data-today] { letter-spacing: 0; width: auto; min-width: 2.5rem; }
+}

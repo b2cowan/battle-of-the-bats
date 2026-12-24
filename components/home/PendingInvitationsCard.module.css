@@ -148,3 +148,11 @@
 .dialogText {
   margin: 0;
 }
+
+/* ── Phone width (One app C3-A, owner ruling 12 and 2026-12-23 ask 1): Today and Discover read at 12px and up on every
+      phone. The kicker and the two buttons give up letter spacing first. A computer keeps every rule above. */
+@media (max-width: 900px) {
+  .heading { font-size: var(--type-support); letter-spacing: 0.06em; }
+  .accept,
+  .decline { font-size: var(--type-support); letter-spacing: 0.02em; }
+}
