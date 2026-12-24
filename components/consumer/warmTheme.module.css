@@ -175,11 +175,13 @@
   color: var(--text-primary);
   box-shadow: none;
 }
+.kitWindow :global([data-kit-dialog] .btn-primary),
 .kitWindow :global([data-kit-dialog] .btn-lime) {
   background: var(--home-lime);
   border-color: var(--home-lime);
   color: var(--home-lime-ink);
 }
+.kitWindow :global([data-kit-dialog] .btn-primary:hover:not(:disabled)),
 .kitWindow :global([data-kit-dialog] .btn-lime:hover:not(:disabled)) {
   background: rgba(var(--home-lime-rgb), 0.82);
   border-color: rgba(var(--home-lime-rgb), 0.82);

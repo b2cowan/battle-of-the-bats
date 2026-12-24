@@ -387,7 +387,6 @@
   .pauseMain[aria-checked="true"] .pauseToggle { background: var(--home-ink); border-color: var(--home-ink); }
   .pauseMain[aria-checked="true"] .pauseToggle::after { background: var(--home-paper); }
   .pauseCard.on { border-color: var(--home-line-strong); box-shadow: var(--home-shadow-sm); }
-  .page .signInInk { background: var(--home-ink); border-color: var(--home-ink); color: var(--home-paper); }
   .pauseSub,
   .pausedNote,
   .signedOutNote { font-size: var(--type-support); }

@@ -142,13 +142,14 @@
   min-height: var(--tap-min, 44px);
   padding: 0 1rem;
   border-radius: 8px;
-  background: var(--home-olive);
-  color: var(--home-paper);
-  border: 1px solid var(--home-olive);
+  background: var(--home-lime);
+  color: var(--home-lime-ink);
+  border: 1px solid var(--home-lime);
   font-weight: 700;
   text-decoration: none;
 }
 .door { width: 100%; }
+.door:hover { background: rgba(var(--home-lime-rgb), 0.82); }
 .door:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
 
 /* The row sheet's host: a layout-less element inside the warm ground, so the shared sheet attaches here and reads the

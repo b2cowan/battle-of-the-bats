@@ -4,8 +4,8 @@ import { FIND_TEAM_TO_FOLLOW } from '@/lib/find-team';
 import styles from './FindTeamButton.module.css';
 
 /**
- * The one next step when there is nothing yet (One app C3, ruling 7): the ink button, opening Discover. `className`
- * replaces the ink chip where the page already has its one ink button (signed-out Notification settings: Sign in).
+ * The one next step when there is nothing yet (One app C3, ruling 7): the main button, opening Discover. `className`
+ * replaces the lime where the page already has its one main button (signed-out Notification settings: Sign in).
  */
 export default function FindTeamButton({ className = styles.button }: { className?: string }) {
   return (

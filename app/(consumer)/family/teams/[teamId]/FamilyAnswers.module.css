@@ -1,6 +1,6 @@
 /* "Families say if they're coming" on the parent's team page (Signed-in family accounts Stage 4b, Part 3; drawing tab 7).
    The pill sits in a 44 px tap area; In green and Maybe amber (the page's own chip colours); Out plain ink with an outline, so a
-   parent's own answer never reads as an error; Answer is the ink button the reminder email names. */
+   parent's own answer never reads as an error; Answer is the main button (lime, owner 2026-12-24) the reminder email names. */
 
 .hit {
   min-height: 44px;
@@ -45,7 +45,7 @@
 .pillLate { background: rgba(var(--home-amber-rgb), 0.14); color: var(--home-amber); }
 .pillMaybe { background: transparent; color: var(--home-ink-soft); outline: 1px dashed var(--home-ink-soft); outline-offset: -1px; }
 .pillOut { background: transparent; color: var(--home-ink); box-shadow: inset 0 0 0 1px var(--home-line-strong); }
-.pillAsk { background: var(--home-ink); color: var(--home-paper); }
+.pillAsk { background: var(--home-lime); color: var(--home-lime-ink); }
 .pillClosed { background: var(--home-fill); color: var(--home-dim); }
 
 /* Two children on one team: one line per child under the row. */

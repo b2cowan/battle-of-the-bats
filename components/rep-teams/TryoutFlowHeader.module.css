@@ -127,8 +127,9 @@
   text-decoration: none; white-space: nowrap;
 }
 .face:hover { color: rgba(255,255,255,0.85); }
-.faceOn { background: var(--logic-lime); color: var(--pitch-black); }
-.faceOn:hover { color: var(--pitch-black); }
+/* Chosen: the view pill's pale olive, in both themes (owner 2026-12-24, A2). */
+.faceOn { background: rgba(var(--logic-lime-rgb), 0.16); box-shadow: inset 0 0 0 1px var(--home-olive, var(--logic-lime)); color: var(--home-olive, var(--logic-lime)); }
+.faceOn:hover { color: var(--home-olive, var(--logic-lime)); }
 .faceHint { font-size: var(--type-support); color: rgba(255,255,255,0.45); }
 @media (max-width: 768px) {
   .face { min-height: 44px; }
@@ -202,17 +203,16 @@
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .tabBar {
   border-bottom-color: var(--home-line);
 }
-/* SOLID lime fills — next-action button, active/done progress numerals, and the active face
-   (glare-legible: tryout day is the surface these pills exist for) */
+/* SOLID lime fills — next-action button, active/done progress numerals */
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .nextBtn,
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .tabActive .tabNum,
-:global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .tabDone .tabNum,
-:global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .faceOn {
+:global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .tabDone .tabNum {
   background: var(--home-lime);
   color: var(--home-lime-ink);
 }
+:global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .faceOn,
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .faceOn:hover {
-  color: var(--home-lime-ink);
+  color: var(--home-olive);
 }
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .nextBtn:hover {
   background: rgba(var(--home-lime-rgb), 0.82);

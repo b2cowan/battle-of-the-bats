@@ -453,8 +453,9 @@
 }
 
 .segmentBtn[data-active='true'] {
-  color: var(--on-lime);
-  background: var(--logic-lime);
+  color: var(--home-olive, var(--logic-lime));
+  background: rgba(var(--logic-lime-rgb), 0.16);
+  box-shadow: inset 0 0 0 1px var(--home-olive, var(--logic-lime));
 }
 
 /* Helper under the assignment select — explains team-wide vs per-player at the

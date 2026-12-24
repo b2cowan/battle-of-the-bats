@@ -70,8 +70,8 @@ export default async function AccountNotificationsPage({
           <p className={styles.subtitle}>Sign in to manage what the platform sends you.</p>
         </div>
         <div className={accountStyles.ctaStack}>
-          {/* No lime on this page at phone width (One app C3, ruling 13): Sign in is its one ink button there. */}
-          <Link href="/auth/login?next=%2Faccount%2Fnotifications" className={`${accountStyles.ctaPrimary} ${styles.signInInk}`}>Sign in</Link>
+          {/* Sign in is this page's one main button (One app C3, ruling 13; lime since 2026-12-24). */}
+          <Link href="/auth/login?next=%2Faccount%2Fnotifications" className={accountStyles.ctaPrimary}>Sign in</Link>
           {/* The shared next step's words (ruling 7), as this page's second, outlined door. */}
           <FindTeamButton className={accountStyles.ctaGhost} />
         </div>

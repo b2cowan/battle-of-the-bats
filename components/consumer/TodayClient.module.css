@@ -226,7 +226,9 @@
   text-decoration: none;
   flex: 1 1 8rem;
 }
-.actionPrimary { background: var(--home-olive); color: var(--home-paper); border: 1px solid var(--home-olive); }
+/* Lime, never olive: olive is a link or a chosen thing (owner 2026-12-24, A1). */
+.actionPrimary { background: var(--home-lime); color: var(--home-lime-ink); border: 1px solid var(--home-lime); }
+.actionPrimary:hover { background: rgba(var(--home-lime-rgb), 0.82); }
 .action { background: var(--home-card); color: var(--home-ink); border: 1px solid var(--home-line-strong); }
 .action:hover { background: var(--home-olive-soft); }
 .action:focus-visible,

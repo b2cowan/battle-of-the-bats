@@ -2,9 +2,8 @@
    like our product standard"). It was the last square HUD card on Home: an olive-tinted panel with a white strip
    inside it, square mono buttons, a lime Accept. Now it is the claim card's recipe (FollowingList.module.css .claim):
    one plain white rounded card, the section kicker, pill buttons.
-   ⚖ Accept is the INK chip, not lime (owner ruling 2026-07-30, the note on .nudgePrimary in ScoresClient.module.css):
-   ink = the main action on a screen you are already using; lime = the brand/conversion moment. And no tinted panel —
-   the same ruling took the claim card off its olive tint because the primary button sat on its own colour family.
+   ⚖ Accept is the main button: lime (owner 2026-12-24, A1; it was ink). And no tinted panel: a filled button never sits on
+   its own colour family.
    Only Home renders this card, inside its .warm surface, so every value is a --home-* token: the Dark preference
    remaps those tokens itself, and the old per-theme override block is gone with the literals it was patching. */
 .wrap {
@@ -112,13 +111,12 @@
 }
 
 .accept {
-  background: var(--home-ink);
-  color: var(--home-paper);
+  background: var(--home-lime);
+  color: var(--home-lime-ink);
 }
 
-/* Not brightness() — on a near-black fill that barely moves. Step to the softer ink instead. */
 .accept:hover:not(:disabled) {
-  background: var(--home-ink-soft);
+  background: rgba(var(--home-lime-rgb), 0.82);
 }
 
 .decline {

@@ -1,0 +1,77 @@
+# Button and colour standard
+
+**Ruled by the owner 2026-12-24** (A1, A2 and A3 as recommended). Written from a survey of what the product ships, not from
+the decisions log. **Settled** rows are what the survey found already shipping; **Ruled** rows are the owner's. Check new
+work against both. A row marked **Open** is not enforced. Token values live in
+`app/globals.css`. Type and size of a public-face button: `docs/agents/brand/VISUAL_IDENTITY.md` P4.
+
+---
+
+## 1. What each button looks like
+
+| Button | Look | Tokens | Status |
+|---|---|---|---|
+| **Main** · the one thing this view is for | Lime with dark words | `--home-lime` / `--home-lime-ink` | **Ruled** (A1, A3), for every part of the product but a public page |
+| **Main, on a club's or event's public page** | The club's own colour | `--club-fill` / `--club-on-fill` | **Settled** |
+| **Secondary** | White card, a clear edge, dark words | `--card-bg` or `--home-card`, `--home-line-strong` | **Settled** |
+| **Quiet** · Cancel, Not now | No fill or a pale grey one, quieter words | `--home-fill` or none | **Settled** |
+| **Destructive** | A pale red ground with red words, never solid red | `--danger-rgb` at a low strength, `--danger` | **Settled** |
+| **Link** | Olive words | `--home-olive` | **Settled** |
+
+**Rules**
+1. **One main button per view.** Everything beside it is secondary or quiet.
+2. **Olive is never a button's fill.** It is for links, accents and what is chosen.
+3. **Lime is a fill, never words on a pale ground.**
+4. **No gradients** on a button.
+5. **A filled button never sits on a panel tinted its own colour:** it disappears into it.
+6. **Test both themes.** A lime fill takes `--home-lime-ink`, never `--home-ink`, which turns white in Dark.
+7. **Use the shared button.** In the admin that is the kit's; in the coaches portal the shared main and secondary buttons.
+
+## 2. What is chosen (a pill, a switch, a tab)
+
+| Control | Look | Status |
+|---|---|---|
+| A tab, the bottom bar | Olive, with an olive line or a pale olive ground | **Settled** |
+| A view or filter pill in the admin | Pale olive ground, olive words | **Settled** |
+| A pick-one switch or pill in the coaches portal and the consumer app | The same pale olive ground, olive words | **Ruled** (A2) |
+| An on/off switch | Varies: lime, dark ink on a phone, olive | **Open**, not asked |
+| Any of these on a club's public page | The club's colour | **Settled** |
+
+## 3. What a colour means
+
+| Colour | It says |
+|---|---|
+| Lime fill | press this |
+| Olive | a link, or where you are |
+| Red | live now, something failed, or this destroys something. A word or icon always says which |
+| Amber | waiting, or needs a look |
+| Green | done, or a win |
+| Blue | information |
+| The club's colour | you are on the club's page, never in our own chrome |
+
+---
+
+## 4. What the owner ruled (2026-12-24, all as recommended)
+
+A1 and A2 replace the ink button and the ink pill of 2026-07-30 and 2026-12-23. **A3 has one cost:** lime on a white screen is
+1.2 : 1, and that screen avoided lime for direct sunlight. Its words are 14 : 1, and an olive edge keeps the button's shape.
+
+| # | Question | Ruled | Not chosen |
+|---|---|---|---|
+| **A1** | What colour is the consumer app's main button? Today it ships three: lime (Account, security, alerts), dark ink (Find a team to follow, Following, invitations) and olive (Today, Schedule) | **Lime, as everywhere else.** One main button across the whole product. The black button has now been questioned on two screens (the game console's Save, 2026-09-22; Scores, 2026-12-24) | Keep ink for everyday actions and lime only for sign-up and upgrade (2026-07-30, repeated 2026-12-23). The product does not follow it today: on Account, "Sign in" is lime and "Create free account" is white |
+| **A2** | What does a chosen switch or pill look like in the coaches portal and the consumer app? | **Pale olive with olive words,** as the admin does. Lime then only ever means "press this" | Dark ink, which stands out more in sunlight |
+| **A3** | The practice run screen's big button is dark ink, while the live game console's is lime | **Lime,** so the two bench screens match | Keep ink there as a named exception |
+
+## 5. Where the product broke a rule (found and fixed 2026-12-24; held by `tests/unit/button-colour-standard.test.ts`)
+
+| Where | What was wrong |
+|---|---|
+| "Follow [team]?" prompt, opened from a shared link inside the installed app | On an event with no branding of its own, the button and its word are the same near-black, so the word cannot be read (`FollowDeepLinkPrompt.module.css` `.confirm`) |
+| "Get alerts on this device? Turn on", public tournament pages | Dark words on a dark club colour (`.btn-lime` inside `ClubFrame.module.css`) |
+| The start pages, signed in with Dark chosen | White words on lime (`start.module.css` `.ctaPrimary`) |
+| Some coach windows (documents, tryout day) and Account security, in Dark | The main button turns the club's colour or navy instead of lime (`.btn-primary` outside the admin kit) |
+| Today and Schedule | An olive main button (rule 2); goes with A1 |
+
+## Changes
+
+- **2026-12-24** Drafted, ruled and built.

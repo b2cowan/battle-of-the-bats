@@ -7,12 +7,12 @@ import { readSource } from './_source-code';
 /**
  * ⚖ ONE APP TRACK C, SESSION C3-A — ONE WORDING FOR THE NEXT STEP (owner ruling 7, 2026-12-23; brief
  * docs/projects/active/ONE_APP_C3_BUILD_PROMPT.md). Wherever there is nothing yet, the app's one next step is "Find a team
- * to follow": one ink button with the search icon, opening Discover. It replaced four wordings ("Find a team", "Browse
+ * to follow": one main button with the search icon, opening Discover. It replaced four wordings ("Find a team", "Browse
  * tournaments", "Browse tournaments →" and signed-out Scores' second button, Sign in, which the bottom bar already carries).
  *
  * Discover's own empty line takes no button (a door to Discover on Discover; the search box is above it), and the signed-out
- * Notification settings keeps Sign in as its one ink button with the shared words on its outlined second door (ruling 13:
- * one ink button on that page). Both are owner calls in the C3-A walk.
+ * Notification settings keeps Sign in as its one main button with the shared words on its outlined second door (ruling 13:
+ * one main button on that page). Both are owner calls in the C3-A walk.
  */
 
 const BUTTON_PAGES = [
@@ -28,13 +28,13 @@ describe('C3-A · "Find a team to follow", one constant and one button (ruling 7
     assert.equal(FIND_TEAM_TO_FOLLOW.href, '/discover');
   });
 
-  it('the button is the ink chip with the search icon, at the 44px floor', () => {
+  it('the button is the lime main button with the search icon, at the 44px floor', () => {
     const tsx = readSource('components/consumer/FindTeamButton.tsx');
     assert.match(tsx, /<Search size=\{16\} aria-hidden \/> \{FIND_TEAM_TO_FOLLOW\.label\}/);
     assert.match(tsx, /href=\{FIND_TEAM_TO_FOLLOW\.href\}/);
     const css = readSource('components/consumer/FindTeamButton.module.css');
-    assert.match(css, /background: var\(--home-ink\);/, 'ink, never olive or lime (owner 2026-07-30)');
-    assert.match(css, /color: var\(--home-paper\);/);
+    assert.match(css, /background: var\(--home-lime\);/, 'lime, as everywhere else (owner 2026-12-24, A1)');
+    assert.match(css, /color: var\(--home-lime-ink\);/);
     assert.match(css, /min-height: var\(--tap-min, 44px\);/);
   });
 
@@ -57,9 +57,9 @@ describe('C3-A · "Find a team to follow", one constant and one button (ruling 7
     assert.doesNotMatch(src, /nudgeGhost|nudgePrimary|nudgeBtn/);
   });
 
-  it('signed-out Notification settings: Sign in is its one ink button, the shared words on the outlined door', () => {
+  it('signed-out Notification settings: Sign in is its one main button, the shared words on the outlined door', () => {
     const src = readSource('app/(consumer)/account/notifications/page.tsx');
-    assert.match(src, /className=\{`\$\{accountStyles\.ctaPrimary\} \$\{styles\.signInInk\}`\}>Sign in</);
+    assert.match(src, /className=\{accountStyles\.ctaPrimary\}>Sign in</);
     assert.match(src, /<FindTeamButton className=\{accountStyles\.ctaGhost\} \/>/);
     assert.doesNotMatch(src, /Browse tournaments/);
   });

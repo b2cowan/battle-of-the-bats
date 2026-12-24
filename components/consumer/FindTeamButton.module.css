@@ -1,5 +1,5 @@
-/* The ink button (owner 2026-07-30: the consumer's main action is the ink chip; olive is never a button fill, lime is for
-   the moments that grow the business). --home-ink flips to a white chip under Dark. One next step, so one button: it
+/* The main button: lime with dark words, as everywhere else in the product (owner 2026-12-24, A1; it was the ink chip of
+   2026-07-30). docs/agents/design/BUTTON_AND_COLOUR_STANDARD.md. One next step, so one button: it
    sizes to its words and sits at the start of its column. */
 .button {
   display: inline-flex;
@@ -10,12 +10,12 @@
   min-height: var(--tap-min, 44px);
   padding: 0 1rem;
   border-radius: 8px;
-  background: var(--home-ink);
-  color: var(--home-paper);
+  background: var(--home-lime);
+  color: var(--home-lime-ink);
   font-family: var(--font-sans, system-ui, sans-serif);
   font-size: var(--type-body);
   font-weight: 700;
   text-decoration: none;
 }
-.button:hover { background: var(--home-ink-soft); }
+.button:hover { background: rgba(var(--home-lime-rgb), 0.82); }
 .button:focus-visible { outline: 2px solid var(--home-ink); outline-offset: 2px; }

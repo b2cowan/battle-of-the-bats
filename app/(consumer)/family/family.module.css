@@ -209,13 +209,13 @@
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  background: var(--home-ink);
-  color: var(--home-paper);
+  background: var(--home-lime);
+  color: var(--home-lime-ink);
   font-family: inherit;
 }
 
 .chip:hover {
-  background: var(--home-ink-soft);
+  background: rgba(var(--home-lime-rgb), 0.82);
 }
 
 .chip:disabled {

@@ -5504,7 +5504,7 @@ a.oneChip:hover { border-color: currentColor; }
 }
 .formCheck input { accent-color: var(--logic-lime); cursor: pointer; }
 
-/* Segmented Home / Away / Neutral choice — lime active fill (coach accent) */
+/* Segmented Home / Away / Neutral choice — the chosen half is the view pill's pale olive (owner 2026-12-24, A2) */
 /* ⚰ `.listToolbar` · `.listToolbarFact` · `.listToolbarFactPhoneDrop` (page-header ruling
    2026-08-11 → 2026-09-16). Roster, Schedule and a player's Results toolbar render the kit's
    `CoachListToolbar` now (owner ruling E). The fact and its phone drop had had NO caller since
@@ -5530,7 +5530,7 @@ a.oneChip:hover { border-color: currentColor; }
 }
 .segBtn:last-child { border-right: none; }
 .segBtn:hover { background: var(--home-olive-soft, rgba(255,255,255,0.09)); }
-.segBtnActive, .segBtnActive:hover { background: var(--logic-lime); color: var(--on-lime); }
+.segBtnActive, .segBtnActive:hover { background: rgba(var(--logic-lime-rgb), 0.16); box-shadow: inset 0 0 0 1px var(--home-olive, var(--logic-lime)); color: var(--home-olive, var(--logic-lime)); }
 /* The chosen half of a toggle that NARROWS (Notifications' Unread · All — owner 2026-10-19, Toolbar Rules Stage 3, on
    /design's review): the soft olive tint a narrowing wears when it is on, never the solid fill, which outshouted the view
    pills that pick the list. Square, as every narrowing is (Rule 4). Worn instead of `.segBtnActive`, after it here.
@@ -9474,7 +9474,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segBtn { border-right-color: var(--home-line); }
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segBtn:hover { background: var(--home-olive-soft); color: var(--text-primary); }
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segBtnActive,
-:global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segBtnActive:hover { background: var(--home-ink); color: var(--home-paper); }
+:global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segBtnActive:hover { background: rgba(var(--logic-lime-rgb), 0.16); box-shadow: inset 0 0 0 1px var(--home-olive); color: var(--home-olive); }
 /* D2 (2026-10-19): the chosen half of a narrowing toggle keeps the view pill's olive look on hover — the plain
    `.segBtn:hover` above outweighs the base `.segBtnNarrowOn` rule and would turn its word to ink. */
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segBtnNarrowOn,
@@ -10324,8 +10324,8 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 }
 .ppQuickChip:hover { color: var(--text-primary); border-color: var(--white-45); }
 .ppQuickChip[data-on='on'] {
-  color: var(--home-card, var(--bg)); background: var(--home-ink, var(--text-primary));
-  border-color: var(--home-ink, var(--text-primary));
+  color: var(--home-olive, var(--logic-lime)); background: rgba(var(--logic-lime-rgb), 0.16);
+  border-color: var(--home-olive, var(--logic-lime));
 }
 .ppClockSep { color: var(--text-tertiary); padding: 0 0.1rem; }
 .ppClockEnds { font-size: var(--type-support); color: var(--text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -11125,10 +11125,9 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 /* The library's tab switcher, BOTH its homes — the docked panel's Drills/Circuits face and the
    picker sheet's From-your-drills/From-your-circuits/Write-one tabs: the shared `.segChoice`
    recipe (Roster's List/Depth-chart, Home/Away/Neutral), not the bespoke separate-boxes pair
-   this control had quietly grown on its own — the touching pill with a dark active fill is the
+   this control had quietly grown on its own — the touching pill with a pale olive chosen half is the
    portal's one answer to a two-or-three-way switch. The count keeps its quiet ink at rest and
-   switches to the active segment's own (inverted) ink once selected, rather than staying dim
-   against a now-dark fill.
+   takes the chosen segment's own ink once selected.
    ⚠ PADDING ON A WRAPPER, NOT MARGIN ON THE `width:100%` ELEMENT ITSELF — that was the first cut
    of this rule and it bled the pill past the card's rounded corners: `.segChoiceFull` sizes the
    control to 100% of ITS containing block, so a side margin on that same element pushes its total
@@ -11290,8 +11289,8 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
      control may be; this one is read and hit without looking.
    · The block title is the largest type in the product (~28–32px) because at arm's length there
      is room for exactly one idea.
-   · The one filled control is the INK chip (2026-07-30 ruling). ⚠ LIME IS NEVER USED HERE —
-     it fails in direct sunlight and is reserved for conversion. Do not "brighten" this screen.
+   · The one filled control is LIME with dark words, as on the game console (owner 2026-12-24, A3; it was ink).
+     ⚠ ITS OLIVE EDGE STAYS: lime on white is 1.2 : 1, so in direct sunlight the edge is what shows the button's shape.
    · Overrun is `--warning` and nothing else happens: no sound, no vibration, no auto-advance
      (D26). A practice that runs long is normal.
    · The column caps at 30rem even on a desktop. This is a phone screen that a laptop may also
@@ -11421,8 +11420,8 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 .ppRunPrimary {
   flex: 1 1 auto; min-height: 3.5rem; display: grid; place-items: center; text-align: center;
   padding: 0.5rem 0.9rem; border-radius: 10px; cursor: pointer;
-  background: var(--home-ink, var(--white-90)); color: var(--home-paper, var(--bg));
-  border: 1px solid var(--home-ink, var(--white-90));
+  background: var(--home-lime, var(--logic-lime)); color: var(--home-lime-ink, var(--on-lime));
+  border: 2px solid var(--home-olive, var(--logic-lime));
   font-size: var(--type-heading); font-weight: 800; line-height: 1.25;
 }
 .ppRunSecondary {
@@ -11431,11 +11430,11 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   color: var(--text-secondary); font-size: var(--type-body); font-weight: 600;
 }
 /* A pointer that HOVERS only: a phone keeps the last-tapped button in its hover state, and the foot's
-   ink means "the one you'll tap next" (stage 3b) — a Rotate now or a "‹ Round 1" left in its hover
+   lime means "the one you'll tap next" (stage 3b) — a Rotate now or a "‹ Round 1" left in its hover
    shade after the tap read as a different button. (No `:disabled` face: neither button ever is — W4,
    and the foot's absent-never-greyed rule.) */
 @media (hover: hover) {
-  .ppRunPrimary:hover { background: var(--home-ink-soft, var(--white-80)); border-color: var(--home-ink-soft, var(--white-80)); }
+  .ppRunPrimary:hover { background: rgba(var(--home-lime-rgb, var(--logic-lime-rgb)), 0.82); }
   .ppRunSecondary:hover { color: var(--text-primary); border-color: var(--border); }
 }
 
@@ -11512,7 +11511,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   color: var(--text-tertiary);
 }
 /* The block arrows and, on the last block, "Done" (back to the plan) in the › place — the field's 56px,
-   outlined, INK when it is the one you'll tap next (`data-ink`). Never lime (the rules above). */
+   outlined, LIME when it is the one you'll tap next (`data-ink`; the name is from before 2026-12-24). */
 .ppRunArrow, .ppRunEnd {
   flex: 0 0 auto;
   min-width: 3.5rem;
@@ -11536,9 +11535,9 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   line-height: 1.2;
 }
 .ppRunArrow[data-ink], .ppRunEnd[data-ink] {
-  background: var(--home-ink, var(--white-90));
-  border-color: var(--home-ink, var(--white-90));
-  color: var(--home-paper, var(--bg));
+  background: var(--home-lime, var(--logic-lime));
+  border: 2px solid var(--home-olive, var(--logic-lime));
+  color: var(--home-lime-ink, var(--on-lime));
 }
 .ppRunEnd[data-ink] { font-size: var(--type-heading); font-weight: 800; }
 .ppRunCount {
@@ -15995,9 +15994,9 @@ th.gridColNow.gridColNow.gridColNow .duesThDate { color: var(--primary-light); }
 }
 .managerChip b { font-weight: 500; opacity: 0.75; margin-left: 0.3rem; font-variant-numeric: tabular-nums; }
 .managerChip:hover { color: var(--text-primary); }
-/* Selected chips use the fill token: --logic-lime becomes text-only olive in the warm theme. */
-.managerChipOn { background: var(--home-lime, var(--logic-lime)); border-color: var(--home-lime, var(--logic-lime)); color: var(--home-lime-ink, var(--on-lime)); }
-.managerChipOn:hover { color: var(--home-lime-ink, var(--on-lime)); }
+/* Chosen: the view pill's pale olive (owner 2026-12-24, A2). */
+.managerChipOn { background: rgba(var(--logic-lime-rgb), 0.16); border-color: var(--home-olive, var(--logic-lime)); color: var(--home-olive, var(--logic-lime)); }
+.managerChipOn:hover { color: var(--home-olive, var(--logic-lime)); }
 /* The band — the side, said once above its shelves, on the paper ground so it reads as a heading
    of headings rather than one more row. Bleeds through the pane's padding like the pane does. */
 .managerBand {

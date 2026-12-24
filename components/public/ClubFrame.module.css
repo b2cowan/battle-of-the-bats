@@ -146,6 +146,19 @@
   color: var(--club-text);
   font-family: var(--club-text-face);
 }
+/* The shared lime button on a public page is the club's main button. --logic-lime is the club's ink here and the button's
+   words are fixed dark, so a dark club colour drew dark on dark ("Turn on", found 2026-12-24). A window that wears the
+   portal's marker keeps true lime: its rule in globals.css is stronger. */
+.site :global(.btn-lime),
+.tokens :global(.btn-lime) {
+  background: var(--club-fill);
+  border-color: var(--club-fill);
+  color: var(--club-on-fill);
+}
+@media (hover: hover) {
+  .site :global(.btn-lime):hover:where(:not(:disabled)),
+  .tokens :global(.btn-lime):hover:where(:not(:disabled)) { background: rgba(var(--club-fill-rgb), 0.88); }
+}
 /* What only the page frame needs: the site fills the screen, its own skip link positions against it. */
 .site {
   position: relative;

@@ -270,12 +270,8 @@
 /* The group clips its corners with overflow:hidden, which swallows the global focus ring drawn
    2px OUTSIDE the button. Draw it inside instead — these hand out money and guardian contacts. */
 .segBtn:focus-visible { outline-offset: -2px; }
-.segBtnOn { background: var(--logic-lime); color: var(--pitch-black); font-weight: 700; }
-/* Warm portal: a lime FILL must stay TRUE lime with dark ink (E3 / the --logic-lime-fixed ruling). */
-:global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segBtnOn {
-  background: var(--home-lime);
-  color: var(--home-lime-ink);
-}
+/* Chosen: the view pill's pale olive, in both themes (owner 2026-12-24, A2). */
+.segBtnOn { background: rgba(var(--logic-lime-rgb), 0.16); box-shadow: inset 0 0 0 1px var(--home-olive, var(--logic-lime)); color: var(--home-olive, var(--logic-lime)); font-weight: 700; }
 
 /* A1 (2026-08-03): stands where the Roster Hidden/View control used to. */
 .standingNote {

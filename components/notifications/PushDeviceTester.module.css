@@ -284,8 +284,8 @@
   .removeBtn { flex: 1; justify-content: center; }
 }
 
-/* ── Phone width (One app C3, ruling 13, owner 2026-12-23). No lime on this page: the two lime
-      primaries become the ink button (ink = the main action, 2026-07-30). Every button reaches the
+/* ── Phone width (One app C3, ruling 13, owner 2026-12-23). The two main buttons stay
+      lime here too (owner 2026-12-24, A1; they were ink at this width). Every button reaches the
       44px floor, Refresh is a 44px icon, nothing reads under 12px, and while the panel offers
       "Turn on notifications on this device" it says one thing: the line under the button. A
       computer keeps every rule above. */
@@ -294,8 +294,6 @@
     /* The 44px box overhangs the title line, so the icon sits level with the title and adds no height. */
     margin: -10px -14px -12px 0; }
   .enableRow { padding: 0; border: 0; background: none; }
-  .enableBtn,
-  .testBtnPrimary { background: var(--home-ink); border-color: var(--home-ink); color: var(--home-paper); }
   .enableBtn { align-self: stretch; justify-content: center; min-height: var(--tap-min, 44px); font-size: var(--type-body); }
   .testBtn,
   .removeBtn { min-height: var(--tap-min, 44px); }

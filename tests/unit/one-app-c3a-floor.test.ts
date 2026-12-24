@@ -240,21 +240,21 @@ describe('C3-A · the nine targets reach 44px at phone width', () => {
   });
 });
 
-describe('C3-A · Notification settings: one true sentence, one ink button, no lime, 16px margin (ruling 13)', () => {
+describe('C3-A · Notification settings: one true sentence, one main button, 16px margin (ruling 13; the button is lime since 2026-12-24)', () => {
   it('the "Push toggle" sentence is gone; the device panel says what turns a device on', () => {
     const src = readSource('components/notifications/PushDeviceTester.tsx');
     assert.doesNotMatch(src, /toggle green/);
     assert.match(src, /Alerts reach this device only once you turn them on here\./);
   });
 
-  it('no lime fill at phone width: the switches\' "on", Pause, the device buttons and signed-out Sign in turn ink', () => {
+  it('at phone width the on/off switches are ink; the main buttons stay lime (owner 2026-12-24, A1)', () => {
     const table = readSource('components/notifications/PreferencesTable.module.css');
     assert.match(table, /\.toggleOn \{ background: var\(--home-ink\);/);
     const page = readSource('app/(consumer)/account/notifications/AccountNotifications.module.css');
     assert.match(page, /\.pauseMain\[aria-checked="true"\] \.pauseToggle \{ background: var\(--home-ink\);/);
-    assert.match(page, /\.page \.signInInk \{ background: var\(--home-ink\);/);
+    assert.doesNotMatch(page, /signInInk/);
     const tester = readSource('components/notifications/PushDeviceTester.module.css');
-    assert.match(tester, /\.enableBtn,\s*\.testBtnPrimary \{ background: var\(--home-ink\);/);
+    assert.doesNotMatch(tester, /background: var\(--home-ink\)/);
   });
 
   it('the page keeps the 16px side margin at phone width (the 11px override is gone)', () => {

@@ -75,8 +75,9 @@
   background: transparent; color: rgba(255,255,255,0.5); cursor: pointer;
 }
 .segBtn:hover { color: var(--white-90); }
-.segOn { background: var(--logic-lime); color: var(--pitch-black); }
-.segOn:hover { color: var(--pitch-black); }
+/* Chosen: the view pill's pale olive, in both themes (owner 2026-12-24, A2). */
+.segOn { background: rgba(var(--logic-lime-rgb), 0.16); box-shadow: inset 0 0 0 1px var(--home-olive, var(--logic-lime)); color: var(--home-olive, var(--logic-lime)); }
+.segOn:hover { color: var(--home-olive, var(--logic-lime)); }
 
 /* ── The weighting switch ────────────────────────────────────────────────── */
 .toggleRow {
@@ -387,14 +388,14 @@
 
 /* Lime AS FILL keeps true lime + dark ink (the ratified ink-on-lime CTA); the share bar and
    its track darken to olive so they read on paper. */
-:global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segOn,
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .trackOn {
   background: var(--home-lime);
   border-color: var(--home-lime);
   color: var(--home-lime-ink);
 }
+:global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segOn,
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segOn:hover {
-  color: var(--home-lime-ink);
+  color: var(--home-olive);
 }
 /* ⚠ ORDER IS LOAD-BEARING: `.track::after` and `.trackOn::after` have IDENTICAL specificity, so
    the OFF knob must be declared FIRST or it silently repaints the ON knob too. */

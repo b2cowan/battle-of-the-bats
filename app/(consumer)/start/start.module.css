@@ -286,7 +286,7 @@
   padding: 0.85rem 1rem;
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--home-ink);
+  color: var(--home-lime-ink); /* never --home-ink: it turns white in Dark, on lime */
   background: var(--home-lime);
   border: 0;
   border-radius: 10px;

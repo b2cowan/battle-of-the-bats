@@ -1476,15 +1476,16 @@ html[data-user-theme="warm"] [data-coach-warm-enabled] .btn-lime:where(:not([dat
    Warm it to the ratified ink-on-lime primary (same as .btn-lime / the coaches .btnPrimary CTA) — the
    ONE appealing warm primary language across the portal; olive stays a text/border accent, never a
    button FILL. Cold blue glow drops on paper. Used portal-wide (e.g. tryouts "Open day-of check-in"). */
+/* Dark too, since 2026-12-24: without it a coach window's main button fell back to the club's colour or navy. */
 :root [data-guest-kit] .btn-primary:where(:not([data-public-preview] *)),
-html[data-user-theme="warm"] [data-coach-warm-enabled] .btn-primary:where(:not([data-public-preview] *)) {
+html[data-user-theme] [data-coach-warm-enabled] .btn-primary:where(:not([data-public-preview] *)) {
   background: var(--home-lime);
   color: var(--home-lime-ink);
   box-shadow: none;
 }
 @media (hover: hover) {
 :root [data-guest-kit] .btn-primary:where(:not([data-public-preview] *)):hover:where(:not(:disabled)),
-html[data-user-theme="warm"] [data-coach-warm-enabled] .btn-primary:where(:not([data-public-preview] *)):hover:where(:not(:disabled)) {
+html[data-user-theme] [data-coach-warm-enabled] .btn-primary:where(:not([data-public-preview] *)):hover:where(:not(:disabled)) {
   background: rgba(var(--home-lime-rgb), 0.82);
   box-shadow: none;
   filter: none;

@@ -41,8 +41,10 @@
 
 .confirm {
   flex-shrink: 0;
-  background: var(--logic-lime);
-  color: var(--primary);
+  /* The event's own main button. The lime name is the club's INK on a public page, so an event with no branding drew its
+     word in the button's own near-black (found 2026-12-24). */
+  background: var(--primary);
+  color: var(--on-primary);
   border: none;
   border-radius: var(--radius-sm);
   font-weight: 800;
