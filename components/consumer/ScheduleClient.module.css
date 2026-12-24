@@ -132,6 +132,8 @@
   border-radius: var(--home-radius);
 }
 .emptyTitle { margin: 0; font-weight: 700; color: var(--home-ink); }
+/* The shared button starts at the left of its column; this card is centred, so the button is too. */
+.empty > [data-find-team] { align-self: center; margin-top: 0.5rem; }
 
 .door {
   display: inline-flex;
