@@ -17,6 +17,7 @@ import { money as formatMoney } from './online-payment-words';
 import { PAYOUTS_ACCOUNT_COLUMNS, factsFromRow, payoutsState, type PayoutsAccountRow } from './online-payment-account';
 import type { SettledNotice } from './types';
 import { isInquiry } from './online-payment-dispute';
+import { waitingAsks } from './access-asks-server';
 
 /**
  * NEEDS ATTENTION CLEARS ITSELF (owner ruling 2026-10-16, Owner QA §322 "Found before W2"; plan
@@ -513,6 +514,18 @@ const withdrawRequest: Resolver = async rows => {
     if (!g) { out.set(r.id, said(W.withdrawGone)); continue; }
     out.set(r.id, g.status === 'declined' || g.status === 'withdrawn' ? said(W.withdrawDone, { at: g.ended_at }) : 'waiting');
   }
+  return out;
+};
+
+/** A member's ask for access (Club seats Stage 4) — waits while that same ask waits (not answered, not left, not replaced by a
+ *  later ask, its asker still there). The ending paths delete these notices; this clears one they missed. */
+const accessAsked: Resolver = async rows => {
+  const out = new Map<string, Verdict>();
+  const keys = rows.map(r => ({ id: r.id, orgId: r.org_id, userId: meta(r, 'askerUserId'), access: meta(r, 'access'), askedAt: meta(r, 'askedAt') }))
+    .filter((k): k is { id: string; orgId: string; userId: string; access: string; askedAt: string } => !!k.userId && !!k.access && !!k.askedAt);
+  if (!keys.length) return out;
+  const waiting = await waitingAsks(keys);
+  for (const k of keys) out.set(k.id, waiting.has(`${k.orgId}|${k.userId}|${k.access}|${k.askedAt}`) ? 'waiting' : said(W.accessAskDone, { link: null }));
   return out;
 };
 
@@ -1084,6 +1097,7 @@ export const NEEDS_ATTENTION_END: Record<NeedsAttentionKind, Resolver> = {
   online_payment_over: onlinePaymentOver,
   card_disputed: cardDisputed,
   card_dispute_lost: cardDisputeLost,
+  access_asked: accessAsked,
 };
 
 const isNeedsAttention = (eventType: string): eventType is NeedsAttentionKind => (NEEDS_ATTENTION_KINDS as readonly string[]).includes(eventType);

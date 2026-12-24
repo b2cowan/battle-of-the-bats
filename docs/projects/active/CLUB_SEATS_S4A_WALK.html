@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 4A walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: a member who meets a page they cannot open asks for access, the owners and the people who manage members see one card and one notice, giving the access clears it and tells the member, Leave it clears it quietly, walls closed on purpose say what to do instead, and a treasurer who opens a tournament page meets the wall. Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club seats Stage 4A walk</h1>
+  <p class="lead">Asking for access from a page wall: who sees the ask, how it is given or left, the walls closed on purpose, and the tournament wall. 36 steps, one action each. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn’t.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev). Password for every sign-in: <code>UATPassword2026!</code> Sign out between sections. Do the sections in order: each starts where the last one left off. To walk it again, first run <code>node --env-file=.env.local scripts/seed-club-seats-stage4.mjs</code> (it clears the asks and switches Jordan Pike’s Families back off).</p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 of 36 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Not part of this walk</h2>
+    <p>Asking for field time on a team’s page and the house league’s Ask for this time are Session 4B. Who refunds, the who-owes list and Tell families it’s open are Session 4C. No step sends an email: an ask is a notice only.</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [ { "head": "A · An admin asks for Families", "login": [ "uat-club-admin-nofamilies@uat-rep-club.local (Jordan Pike, an admin with Families off)", "UAT Rep Club", "A computer" ] }, { "do": "Sign in, then go to the address localhost:3000/uat-rep-club/admin/families.", "see": "The club’s own sidebar and a wall: “Families isn’t one of your pages”, then “It’s the club’s household book: who owes, who is missing forms, who can’t be reached. Morgan Ellis (owner), or anyone who manages members, can give an admin access.” (The name may be Elliot Brandt, the club’s second owner.)" }, { "do": "Look at the buttons under the words.", "see": "The lime Back button and, beside it, an outlined “Ask for access” button." }, { "do": "Press Ask for access.", "see": "The button gives way to “Asked Dec 23.” and “The owners and the people who manage members see it on their Overview.” No button is left." }, { "do": "Reload the page.", "see": "The same two lines, still with no button." }, { "do": "Open the bell.", "see": "No notice about the ask: the person who asks is never told about their own ask." }, { "head": "B · A treasurer opens a tournament page", "login": [ "uat-club-treasurer@uat-rep-club.local (Avery Chen)", "UAT Rep Club", "A computer" ] }, { "do": "Sign out, sign in as the treasurer, then go to localhost:3000/uat-rep-club/admin/tournaments/schedule.", "see": "“Tournaments isn’t one of your pages”, then “It’s where the club runs its tournaments: teams, schedules, results and their payments. Morgan Ellis (owner), or anyone who manages members, can give a treasurer access.” No “Forbidden” anywhere." }, { "do": "Look at the top of the page and the sidebar.", "see": "The club’s own sidebar and header. No tournament header, no tournament’s pages in the sidebar, and no tournament’s name anywhere (the club has “UAT Rep Club Invitational 2026” running)." }, { "do": "Look at the browser tab’s title.", "see": "It doesn’t name a tournament." }, { "do": "Go to localhost:3000/uat-rep-club/admin/tournaments/dashboard.", "see": "The same wall, with an “Ask for access” button beside the Back button." }, { "do": "Press Ask for access.", "see": "“Asked Dec 23.” and “The owners and the people who manage members see it on their Overview.”" }, { "head": "C · The owner sees both asks, and leaves one", "login": [ "uat-club-owner@uat-rep-club.local (Morgan Ellis)", "UAT Rep Club", "A computer" ] }, { "do": "Sign out, sign in as the owner, and open the bell.", "see": "Two notices under Needs attention: “Jordan Pike asks for Families” and “Avery Chen asks for Tournaments”, each saying it “waits on your Overview until someone gives it or leaves it.”" }, { "do": "Go to the Overview.", "see": "A card “Asks for access” with the figure 2 and “2 people, the oldest asked Dec 23”." }, { "do": "Click that card.", "see": "The board opens with Jordan Pike’s Manage window open. At the top: “Jordan asked for Families on Dec 23.” and “Turn it on and Save to give it. Leave it clears the ask without telling Jordan.” The Families row is tinted, with a green rule on its left. Every other row looks as it always has." }, { "do": "Look at the window’s buttons at the bottom.", "see": "Cancel, then an outlined “Leave it”, then Save." }, { "do": "Press Cancel. Then open the bell and click “Avery Chen asks for Tournaments”.", "see": "The board opens with Avery Chen’s Manage window, the line “Avery asked for Tournaments on Dec 23.”, and the Tournaments row tinted." }, { "do": "Press Leave it.", "see": "The window closes. Nothing else on the board changes." }, { "do": "Open the bell, then go to the Overview.", "see": "Avery’s notice is gone (not moved anywhere). The card now reads “Asks for access”, figure 1, “Jordan Pike asked for Families on Dec 23”." }, { "head": "D · A member manager gives the access", "login": [ "uat-club-membership@uat-rep-club.local (Devon Achterberg, staff who manages members)", "UAT Rep Club", "A computer" ] }, { "do": "Sign out, sign in as Devon, and go to the Overview.", "see": "The same “Asks for access” card: figure 1, “Jordan Pike asked for Families on Dec 23”. Devon is staff, not an admin, and still sees it." }, { "do": "Open the bell.", "see": "“Jordan Pike asks for Families” under Needs attention. No notice about Avery." }, { "do": "Click the card on the Overview.", "see": "Jordan Pike’s Manage window, with the ask line and the Families row tinted." }, { "do": "Switch Families on in that row and press Save.", "see": "The window closes and the board says the change was saved." }, { "do": "Go back to the Overview, then open the bell.", "see": "No “Asks for access” card. Jordan’s notice is gone from the bell." }, { "head": "E · Afterwards, for the two who asked", "login": [ "uat-club-admin-nofamilies@ then uat-club-treasurer@uat-rep-club.local", "UAT Rep Club", "A computer" ] }, { "do": "Sign out, sign in as Jordan Pike, and open the bell.", "see": "One notice: “You can open Families now” and “Families is now one of your pages.” It doesn’t say who gave it." }, { "do": "Go to localhost:3000/uat-rep-club/admin/families.", "see": "The Families book opens. No wall." }, { "do": "Sign out, sign in as the treasurer, and open the bell.", "see": "Nothing about the ask: leaving it told Avery nothing." }, { "do": "Go to localhost:3000/uat-rep-club/admin/tournaments/schedule.", "see": "The wall, with “Asked Dec 23.” and no other line under it. No button: “Ask again” comes back after 7 days." }, { "head": "F · Walls closed on purpose: a level head", "login": [ "uat-club-head-senior@uat-rep-club.local (Quinn Delacroix, limited to Senior)", "UAT Rep Club", "A computer" ] }, { "do": "Sign out, sign in as Quinn, then go to localhost:3000/uat-rep-club/admin/families.", "see": "“Families isn’t one of your pages”, the household-book sentence, “It opens only for people who aren’t limited to certain teams.” and “Morgan Ellis (owner) can look a family up for you. You can email the families on your teams from Communications.” Only the Back button: no Ask for access." }, { "do": "Go to localhost:3000/uat-rep-club/admin/accounting.", "see": "“It’s the club’s books: the ledger, the budget and the money sent to teams. It opens only for people who aren’t limited to certain teams. For questions about the club’s money, ask the owner, an admin or the treasurer.” No Ask for access." }, { "do": "Go to localhost:3000/uat-rep-club/admin/org/members.", "see": "“It’s the club’s board: who is on it and what each person opens. It opens only for people who aren’t limited to certain teams. You can see who is on the club’s board under Organization › The board.” No Ask for access." }, { "do": "Go to localhost:3000/uat-rep-club/admin/schedules.", "see": "“It’s where the club hands out its field time to its programs. Morgan Ellis (owner), the club’s admins and the people who hold Fields and permits open it. To ask for field time, add the practice on your team’s page. If the club hasn’t given you that time, you can ask for it there.” No Ask for access." }, { "do": "Go to localhost:3000/uat-rep-club/admin/sponsorships.", "see": "“Sponsors belong to the whole club. If you have one in mind for your team, tell the owner or an admin.” at the end of the words. No Ask for access." }, { "head": "G · Other walls’ words", "login": [ "uat-club-fields@ then uat-club-league-admin@uat-rep-club.local", "UAT Rep Club", "A computer" ] }, { "do": "Sign out, sign in as uat-club-fields@uat-rep-club.local (Rowan Pickett, staff) and go to localhost:3000/uat-rep-club/admin/families.", "see": "The wall ends “…or anyone who manages members, can give a staff member access.” (the word “member” is there), with an Ask for access button. Don’t press it." }, { "do": "Sign out, sign in as uat-club-league-admin@uat-rep-club.local and go to localhost:3000/uat-rep-club/admin/schedules.", "see": "“…Morgan Ellis (owner), the club’s admins and the people who hold Fields and permits open it.” Only the Back button: a league admin can’t be given Fields and permits, so there is no ask." }, { "head": "H · On a phone", "login": [ "uat-club-fields@uat-rep-club.local (Rowan Pickett)", "UAT Rep Club", "A phone, or the browser’s phone view at 390 wide" ] }, { "do": "Sign in as Rowan on a phone and go to /uat-rep-club/admin/families.", "see": "The wall’s words, then the Back button and Ask for access each the full width, one under the other, both easy to tap." }, { "do": "Scroll the page sideways.", "see": "Nothing moves sideways: no part of the wall is cut off." }, { "head": "I · A club with nothing to ask", "login": [ "president@kestrel-bay.example.test", "Kestrel Bay", "A computer" ] }, { "do": "Sign out, sign in as Kestrel Bay’s president, and go to the Overview.", "see": "No “Asks for access” card, and nothing else new." } ];
+const KEY = 'club-seats-s4a-walk';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section>';
+document.getElementById('walk').innerHTML = html;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('input', e => { const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club seats Stage 4A walk: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

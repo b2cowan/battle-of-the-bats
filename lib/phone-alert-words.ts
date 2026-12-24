@@ -32,6 +32,8 @@ export const PHONE_ALERT_TITLE: Record<NotificationEventType, string | null> = {
   house_league_withdraw_request: 'New withdrawal request',
   house_league_time_given: null,
   house_league_time_asked: null,
+  access_asked: 'Someone asked for access to a page', // names the asker (Club seats Stage 4, /legal)
+  access_given: null, // names only the page
   event_withdraw_request: 'New withdrawal request',
   event_team_take_off_request: 'A coach asked you to take people off',
 

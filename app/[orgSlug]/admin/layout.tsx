@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { tournamentWalled } from '@/lib/tournament-wall';
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { readAdminTournamentSeed } from '@/lib/admin-tournament-list';
@@ -150,7 +151,9 @@ export default async function AdminLayout({
     !payoutsTabAsked ? Promise.resolve(false)
       : hasPlanFeature(authCtx.org.planId, 'online_payments') ? Promise.resolve(true)
       : clubHasPayouts(authCtx.org.id).catch(() => false),
-    onTournamentPage ? readAdminTournamentSeed(orgSlug, requestHeaders.get('x-search')) : Promise.resolve(undefined),
+    // Never for someone the tournament wall stops (Club seats Stage 4, legal MUST 9): no event's name reaches the page behind the wall.
+    onTournamentPage && !tournamentWalled({ role: authCtx.role, capabilities: authCtx.capabilities }, authCtx.org)
+      ? readAdminTournamentSeed(orgSlug, requestHeaders.get('x-search')) : Promise.resolve(undefined),
     isTournamentOnlyWorkspace(authCtx.org) || authCtx.org.subscriptionStatus === 'canceled'
       ? Promise.resolve(undefined)
       : readClubShape(authCtx.org).then(r => r.shape),

@@ -25,6 +25,7 @@ import { hasBillingAccess } from '@/lib/roles';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { permitsSetupMayShow } from '@/lib/place-setup';
 import type { ClubTaken } from '@/lib/permit-dates-off-view';
+import type { AccessAsksCard } from '@/lib/access-asks';
 import { EVENTS_SEGMENT, isAdminProgramKey, repTeamsTabs, type AdminProgramKey, type ClubShape } from '@/lib/admin-kit-nav';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
 
@@ -57,6 +58,8 @@ export type ClubBrief = {
   /** Stage 13d (A4): house league seasons asking for time — owners and admins on a plan with the club's schedule, only while
    *  a live season asks with no time given (absent otherwise and when the read failed). */
   timeAsks?: TimeAsksCard;
+  /** Club seats Stage 4 (rulings 2, 4): members' asks for access — owners and whoever manages members, only while one waits. */
+  accessAsks?: AccessAsksCard;
 };
 
 type State = { orgSlug: string | null; status: 'loading' | 'ready' | 'error'; brief: ClubBrief | null };

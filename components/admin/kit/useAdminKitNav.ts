@@ -30,6 +30,7 @@ import { opensSponsorships, opensTournamentSponsorList } from '@/lib/club-sponso
 import { opensPeople } from '@/lib/club-people-access';
 import { gstHstShows, moneySetupHome } from '@/lib/money-setup';
 import { opensEvents } from '@/lib/club-events-place';
+import { tournamentWalled } from '@/lib/tournament-wall';
 
 /**
  * The Organization links alone — what `useAdminKitNav` builds for the rail, without the rest of it. Organization's frame and
@@ -253,18 +254,22 @@ export function useAdminKitNav({ helpBack = null }: { helpBack?: string | null }
   // ⚖ Help wears the bar of the place it was opened from (One app C1-C, P5, 2026-12-19): a guide opened from an event's page
   // (its recorded `?back=`, inside this organization's admin) wears the event's bar; any other guide reads its own address.
   const openedFrom = isHelpPath(pathname) ? helpOpenedFrom(helpBack, [base]) : null;
+  // ⚖ Club seats Stage 4, ruling 13: someone the tournament wall stops (lib/tournament-wall.ts — the layout decides the page on the
+  // server) keeps the CLUB's frame on a tournament address: no event sidebar, no event bar, no event name. The same rule, asked here.
+  const walledFromTournaments = tournamentWalled({ role: userRole, capabilities: userCapabilities }, currentOrg);
   const onTournaments = isTournamentPhoneBarPath(openedFrom?.split(/[?#]/)[0] ?? pathname, base, { tournamentOnly });
+  const tournamentBarShown = onTournaments && !walledFromTournaments;
   // ⚖ An organization's tournament screens (Settings & access and its tabs, Plan & billing) wear the ORGANIZATION's sidebar,
   // never the event's (navigation Phase 2 Part B; E3): `isTournamentOrgScreen`, the one list. The Tournaments LIST is the
   // exception in a club that has an event: it wears the event's (owner 2026-11-10, amending T1) — `isTournamentEventShell`.
   // ⚖ Owner 2026-11-11: a tournament-only organization's Settings & access and Plan & billing keep the event's sidebar too.
-  const inEvent = isTournamentEventShell(pathname, base, { tournamentOnly, hasEvent: !!currentTournament });
+  const inEvent = !walledFromTournaments && isTournamentEventShell(pathname, base, { tournamentOnly, hasEvent: !!currentTournament });
   // The guide for where you are, in a new tab — the phone's More sheet foot (N7); on a desktop it is the account menu's
   // Help row (E16), which reads the same answer.
   const helpHref = adminHelpHref(pathname, base);
   // ⚖ THE OTHER PORTALS (E4, navigation Phase 1): one list, the rail's foot and the sheet's You read it.
   // The phone's list (navigation Phase 3 renamed the phone's bar, not the sheet's You doors).
-  const portalDoors = kitPortalDoors({ base, onTournaments, tournamentOnly, isCanceled, tournamentsDoor: order.door, canUse, coachDoor });
+  const portalDoors = kitPortalDoors({ base, onTournaments: tournamentBarShown, tournamentOnly, isCanceled, tournamentsDoor: order.door, canUse, coachDoor });
   // The computer's foot: in the event's shell (its pages, and the list in a club) the Club door; in the club, the Tournaments
   // door, which opens an event's Dashboard. An organization's other tournament screens wear the club's own foot. The phone's
   // More sheet keeps `portalDoors`.
@@ -308,7 +313,8 @@ export function useAdminKitNav({ helpBack = null }: { helpBack?: string | null }
     tournamentGroups,
     /** The event's sidebar on a computer: its own pages, "Your notifications" last (Part B, T2). The phone keeps `tournamentGroups`. */
     deskTournamentGroups: withHrefs(deskTournamentGroups(groups)),
-    onTournaments,
+    // The phone bar's flag, with the tournament wall applied (Club seats Stage 4, ruling 13).
+    onTournaments: tournamentBarShown,
     /** On one of the event's own pages: the event heads the sidebar and the strip names the page. */
     inEvent,
   };

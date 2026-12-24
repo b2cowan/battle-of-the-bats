@@ -471,6 +471,9 @@ const SPECIAL: Record<string, [Klass, string]> = {
 
 /** Every other production file that reads the tag: the list the scan found on 2026-10-30, each opened or read by the census helper. */
 const LIVE_ROW_FILES: string[] = [
+  // Club seats Stage 4: the tournament wall never walls a team workspace; a flipped club reads as a club (the tag is reset), so
+  // the wall applies to it like any club.
+  'lib/tournament-wall.ts',
   'app/api/admin/org/free-time/route.ts',
   'app/api/admin/org/team-links/route.ts',
   'app/api/admin/teams/our-teams/route.ts',

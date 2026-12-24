@@ -19,15 +19,6 @@
   },
   {
     "table_name": "announcements",
-    "policy_name": "announcements_anon_read",
-    "cmd": "SELECT",
-    "permissive": "PERMISSIVE",
-    "roles": "{public}",
-    "using_expr": "true",
-    "check_expr": null
-  },
-  {
-    "table_name": "announcements",
     "policy_name": "announcements_member_delete",
     "cmd": "DELETE",
     "permissive": "PERMISSIVE",
@@ -226,15 +217,6 @@
   },
   {
     "table_name": "diamonds",
-    "policy_name": "diamonds_anon_read",
-    "cmd": "SELECT",
-    "permissive": "PERMISSIVE",
-    "roles": "{public}",
-    "using_expr": "true",
-    "check_expr": null
-  },
-  {
-    "table_name": "diamonds",
     "policy_name": "diamonds_member_delete",
     "cmd": "DELETE",
     "permissive": "PERMISSIVE",
@@ -258,15 +240,6 @@
     "permissive": "PERMISSIVE",
     "roles": "{public}",
     "using_expr": "can_access_tournament(tournament_id)",
-    "check_expr": null
-  },
-  {
-    "table_name": "divisions",
-    "policy_name": "age_groups_anon_read",
-    "cmd": "SELECT",
-    "permissive": "PERMISSIVE",
-    "roles": "{public}",
-    "using_expr": "true",
     "check_expr": null
   },
   {
@@ -316,11 +289,11 @@
   },
   {
     "table_name": "games",
-    "policy_name": "games_anon_read",
+    "policy_name": "games_member_read",
     "cmd": "SELECT",
     "permissive": "PERMISSIVE",
-    "roles": "{public}",
-    "using_expr": "true",
+    "roles": "{authenticated}",
+    "using_expr": "can_access_tournament(tournament_id)",
     "check_expr": null
   },
   {
@@ -663,15 +636,6 @@
     "permissive": "PERMISSIVE",
     "roles": "{public}",
     "using_expr": "(is_org_member(id) OR (is_public = true))",
-    "check_expr": null
-  },
-  {
-    "table_name": "pools",
-    "policy_name": "pools_anon_read",
-    "cmd": "SELECT",
-    "permissive": "PERMISSIVE",
-    "roles": "{public}",
-    "using_expr": "true",
     "check_expr": null
   },
   {
@@ -2620,24 +2584,6 @@
   },
   {
     "table_name": "tournament_archives",
-    "policy_name": "anon_read_archives",
-    "cmd": "SELECT",
-    "permissive": "PERMISSIVE",
-    "roles": "{public}",
-    "using_expr": "true",
-    "check_expr": null
-  },
-  {
-    "table_name": "tournament_archives",
-    "policy_name": "archives_anon_read",
-    "cmd": "SELECT",
-    "permissive": "PERMISSIVE",
-    "roles": "{public}",
-    "using_expr": "true",
-    "check_expr": null
-  },
-  {
-    "table_name": "tournament_archives",
     "policy_name": "org_members_insert_archives",
     "cmd": "INSERT",
     "permissive": "PERMISSIVE",
@@ -2661,15 +2607,6 @@
     "permissive": "PERMISSIVE",
     "roles": "{public}",
     "using_expr": "(EXISTS ( SELECT 1\n   FROM organization_members m\n  WHERE ((m.organization_id = tournament_registration_fields.org_id) AND (m.user_id = auth.uid()) AND (COALESCE(m.status, 'active'::text) <> 'suspended'::text))))",
-    "check_expr": null
-  },
-  {
-    "table_name": "tournaments",
-    "policy_name": "tournaments_anon_read",
-    "cmd": "SELECT",
-    "permissive": "PERMISSIVE",
-    "roles": "{public}",
-    "using_expr": "true",
     "check_expr": null
   },
   {

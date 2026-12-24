@@ -2,6 +2,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { keepClubNameBeforeRemoval } from './kept-names-server';
 import { discardClubWorkUnlessAllowed } from './bank-check-work-server';
+import { deleteAsksOf } from './access-asks-server';
 
 /**
  * TAKE ONE CLUB'S MEMBERSHIP AWAY AND KEEP THE ACCOUNT — the membership-only half of Remove (J4-036), shared by Members'
@@ -21,6 +22,8 @@ export async function removeMembershipKeepAccount(
 ): Promise<string | null> {
   await supabaseAdmin.from('org_member_tournament_assignments').delete().eq('org_member_id', memberId);
   await supabaseAdmin.from('org_member_rep_group_scopes').delete().eq('member_id', memberId);
+  // Their asks for access, and the owners' notices naming them (Club seats Stage 4, legal MUST 5). Never throws.
+  await deleteAsksOf(org.id, userId);
   if (!opts.pendingInvite) await keepClubNameBeforeRemoval(userId, org.id);
   const { error } = await supabaseAdmin
     .from('organization_members')

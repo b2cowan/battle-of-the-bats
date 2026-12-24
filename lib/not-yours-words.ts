@@ -13,9 +13,13 @@ import type { OrgRole } from './types';
  * Accounting, Rep teams), "Access restricted … Ask the owner", "You don’t have access to this page" under the page's own
  * title, a page with no heading (PDF settings), "Nothing to show" (Schedules, Calendar) and three owner-only voices.
  *
- * ⚖ WHO GIVES ACCESS. Only the owner changes what a member can open (the member route refuses a capability change from
- * anyone else), so a page a person could be given says the OWNER, by name, and never "or an admin". A page that is the
- * owner's alone says so. A page the club's ROLES decide (Schedules: owner and admins build them) names the roles.
+ * ⚖ WHO GIVES ACCESS. Whoever manages members gives any access below the owner (owner ruling 2026-12-19: the member route
+ * asks `manage_members`), so a page a person could be given names the OWNER, by name, "or anyone who manages members" (Club
+ * seats Stage 4, ruling 5). Only the first owner is named; no other person is ever named on a wall (legal MUST 8). A page
+ * that is the owner's alone says so. A page the club's ROLES decide (PDF settings: owner and admins) names the roles.
+ * ⚖ A WALL THAT CAN BE ANSWERED GETS AN ASK (ruling 3): the button is lib/access-asks.ts's, shown only where the server says
+ * the access can be switched on for this person. A wall CLOSED ON PURPOSE (a member limited to some teams: Families,
+ * Accounting, Members, Sponsorships, Schedules) says what they can do instead (`instead`) and never offers an ask.
  *
  * Not this screen: a plan that does not carry the page (that card says "not on your plan" and stays), and an address that
  * does not exist (a real 404 stays a 404).
@@ -33,22 +37,44 @@ export type NotYoursWho =
   | 'leagueDesk'
   /** Anyone not limited to certain teams: no grant can change it for a limited member (Families, Stage 5a Ask 12). */
   | 'wholeClub'
+  /** The owner, the admins and the Fields and permits holders (Schedules: Club seats Stage 3 ruling 13; Stage 4 ruling 5). */
+  | 'fields'
   /** The people on the club's board, by seat: no switch can give it to a seat with nobody to write to (Communications, tab 4). */
   | 'board';
 
 export type NotYoursPage =
   | 'families' | 'familiesLimited' | 'accounting' | 'repTeams' | 'publicSite' | 'houseLeague' | 'seasonMoney' | 'seasonEmails'
   | 'pdfSettings' | 'settings' | 'billing' | 'auditLog' | 'members' | 'schedules' | 'calendar' | 'organization'
-  | 'communications' | 'communicationsBoard' | 'sponsorships' | 'sponsorshipsLimited' | 'events' | 'people' | 'peopleLimited';
+  | 'communications' | 'communicationsBoard' | 'sponsorships' | 'sponsorshipsLimited' | 'events' | 'people' | 'peopleLimited'
+  | 'accountingLimited' | 'membersLimited' | 'schedulesLimited' | 'tournaments';
 
-type PageWords = { title: string; what: string; who: NotYoursWho };
+/** `instead`: a wall closed on purpose says what the person can do instead (Club seats Stage 4, ruling 6). Facts, never a
+ *  promise; the owner is the only person it names (legal MUSTs 8 and 14). */
+type PageWords = { title: string; what: string; who: NotYoursWho; instead?: (ownerName: string | null) => string };
+
+const FAMILIES_WHAT = 'It’s the club’s household book: who owes, who is missing forms, who can’t be reached.';
+const ACCOUNTING_WHAT = 'It’s the club’s books: the ledger, the budget and the money sent to teams.';
+const MEMBERS_WHAT = 'It’s the club’s board: who is on it and what each person opens.';
+const SCHEDULES_WHAT = 'It’s where the club hands out its field time to its programs.';
+const SPONSORSHIPS_WHAT = 'It’s where the club sells sponsorships: its packages, its deals and where each sponsor shows.';
+/** "Morgan Ashby (owner)" or "The club’s owner" (sentence start). */
+const ownerAtStart = (ownerName: string | null) => (ownerName ? `${ownerName} (owner)` : 'The club’s owner');
 
 /** Each page: its name as the sidebar says it, one sentence of what it is, and who opens it. */
 export const NOT_YOURS_PAGES: Record<NotYoursPage, PageWords> = {
-  families: { title: 'Families', what: 'It’s the club’s household book: who owes, who is missing forms, who can’t be reached.', who: 'grant' },
-  // A member limited to some teams: Families is never given to them (a family spans every team), so no one is named.
-  familiesLimited: { title: 'Families', what: 'It’s the club’s household book: who owes, who is missing forms, who can’t be reached.', who: 'wholeClub' },
-  accounting: { title: 'Accounting', what: 'It’s the club’s books: the ledger, the budget and the money sent to teams.', who: 'grant' },
+  families: { title: 'Families', what: FAMILIES_WHAT, who: 'grant' },
+  // A member limited to some teams: Families is never given to them (a family spans every team). Only the owner is named, as the
+  // one who can look a family up — never the other holders (ruling 6: who can read children's records is not said).
+  familiesLimited: {
+    title: 'Families', what: FAMILIES_WHAT, who: 'wholeClub',
+    instead: o => `${ownerAtStart(o)} can look a family up for you. You can email the families on your teams from Communications.`,
+  },
+  accounting: { title: 'Accounting', what: ACCOUNTING_WHAT, who: 'grant' },
+  // Club seats Stage 4, ruling 5: never given to a member limited to some teams (Team Structure ruling aa), so no ask.
+  accountingLimited: {
+    title: 'Accounting', what: ACCOUNTING_WHAT, who: 'wholeClub',
+    instead: () => 'For questions about the club’s money, ask the owner, an admin or the treasurer.',
+  },
   repTeams: { title: 'Rep teams', what: 'It’s where the club runs its rep teams: rosters, coaches and each team’s season.', who: 'grant' },
   publicSite: { title: 'Public site', what: 'It’s where the club builds the website families visit.', who: 'grant' },
   houseLeague: { title: 'House league', what: 'It’s where the club runs its house league: seasons, registrations, teams and games.', who: 'grant' },
@@ -59,8 +85,19 @@ export const NOT_YOURS_PAGES: Record<NotYoursPage, PageWords> = {
   settings: { title: 'Settings', what: 'It holds the club’s name, web address, contact email and logo.', who: 'owner' },
   billing: { title: PLAN_BILLING_TITLE, what: 'It holds the club’s plan, its subscription and how it’s paid.', who: 'owner' },
   auditLog: { title: 'Audit log', what: 'It records changes to who has access to the club’s board and what they can do.', who: 'owner' },
-  members: { title: 'Members', what: 'It’s the club’s board: who is on it and what each person opens.', who: 'grant' },
-  schedules: { title: 'Schedules', what: 'It’s where the club hands out its field time to its programs.', who: 'ownerOrAdmin' },
+  members: { title: 'Members', what: MEMBERS_WHAT, who: 'grant' },
+  membersLimited: {
+    title: 'Members', what: MEMBERS_WHAT, who: 'wholeClub',
+    instead: () => 'You can see who is on the club’s board under Organization › The board.',
+  },
+  // Club seats Stage 4, ruling 5: the Fields and permits holders open it too (Stage 3). A staff member or a treasurer can be given
+  // the switch (the ask); a league admin or registrar can't (the server says so: no button).
+  schedules: { title: 'Schedules', what: SCHEDULES_WHAT, who: 'fields' },
+  // A member limited to some teams can't be given Fields and permits: their ask is on the practice booking line (4B).
+  schedulesLimited: {
+    title: 'Schedules', what: SCHEDULES_WHAT, who: 'fields',
+    instead: () => 'To ask for field time, add the practice on your team’s page. If the club hasn’t given you that time, you can ask for it there.',
+  },
   calendar: { title: 'Calendar', what: 'It shows the games, practices and events of the programs you open.', who: 'grant' },
   organization: { title: 'Organization', what: 'It holds the club’s board, its venues and its settings.', who: 'grant' },
   // Club Communications Stage 1 (tab 4): a board seat whose switch is off is given it back by the owner (`grant`); staff and
@@ -68,14 +105,20 @@ export const NOT_YOURS_PAGES: Record<NotYoursPage, PageWords> = {
   communications: { title: PLACE.name, what: PLACE.notYoursWhat, who: 'grant' },
   communicationsBoard: { title: PLACE.name, what: PLACE.notYoursWhat, who: 'board' },
   // Board Ready Stage 6 (ask 12 + note): a per-member access the owner can give anyone.
-  sponsorships: { title: 'Sponsorships', what: 'It’s where the club sells sponsorships: its packages, its deals and where each sponsor shows.', who: 'grant' },
-  // A member limited to some teams: never given to them (every sponsor and deal is the club's), so no one is named.
-  sponsorshipsLimited: { title: 'Sponsorships', what: 'It’s where the club sells sponsorships: its packages, its deals and where each sponsor shows.', who: 'wholeClub' },
+  sponsorships: { title: 'Sponsorships', what: SPONSORSHIPS_WHAT, who: 'grant' },
+  // A member limited to some teams: never given to them (every sponsor and deal is the club's).
+  sponsorshipsLimited: {
+    title: 'Sponsorships', what: SPONSORSHIPS_WHAT, who: 'wholeClub',
+    instead: () => 'Sponsors belong to the whole club. If you have one in mind for your team, tell the owner or an admin.',
+  },
   // Board Ready Stage 3 (ruling 2). Words settled by the /marketing pass of 2026-12-09.
   people: { title: 'People', what: 'It lists everyone who helps run the club, with their roles and the documents the club keeps for them.', who: 'grant' },
   peopleLimited: { title: 'People', what: 'It lists everyone who helps run the club, with their roles and the documents the club keeps for them.', who: 'wholeClub' },
   // Board Ready Stage 5 Part 1: the club's own events, given in Manage member (a team limit doesn't bar it).
   events: { title: 'Events', what: 'It’s where the club keeps its own events: its banquet, its AGM and anything else.', who: 'grant' },
+  // Club seats Stage 4, ruling 13: a tournament's pages for someone holding none of the tournament controls (decided by the
+  // admin layout, on the server). Nothing of the tournament itself is named (legal MUST 9).
+  tournaments: { title: 'Tournaments', what: 'It’s where the club runs its tournaments: teams, schedules, results and their payments.', who: 'grant' },
 };
 
 export const NOT_YOURS_WORDS = {
@@ -104,7 +147,8 @@ export function notYoursWhoSentence(who: NotYoursWho, ownerName: string | null, 
   const owner = ownerName ? `${ownerName} (owner)` : 'The club’s owner';
   switch (who) {
     case 'grant':
-      return `${owner} can give ${viewerRole ? roleWithArticle(viewerRole) : 'you'} access.`;
+      // Club seats Stage 4, ruling 5 (the 12-19 member-access ruling): whoever manages members gives access too.
+      return `${owner}, or anyone who manages members, can give ${viewerRole ? roleWithArticle(viewerRole) : 'you'} access.`;
     case 'owner':
       return ownerName ? `Only ${ownerName}, the owner, opens it.` : 'Only the club’s owner opens it.';
     case 'ownerOrAdmin':
@@ -115,5 +159,13 @@ export function notYoursWhoSentence(who: NotYoursWho, ownerName: string | null, 
       return `${owner}, ${ownerName ? 'the club’s' : 'its'} admins, league admins and league registrars open it.`;
     case 'board':
       return `${owner} and the people on the club’s board open it.`;
+    case 'fields':
+      return `${owner}, ${ownerName ? 'the club’s' : 'its'} admins and the people who hold Fields and permits open it.`;
   }
+}
+
+/** The wall's whole text under its heading: what the page is, who opens it, and (closed on purpose) what to do instead. */
+export function notYoursText(page: NotYoursPage, ownerName: string | null, viewerRole: OrgRole | string | null): string {
+  const w = NOT_YOURS_PAGES[page];
+  return [w.what, notYoursWhoSentence(w.who, ownerName, viewerRole), w.instead?.(ownerName)].filter(Boolean).join(' ');
 }

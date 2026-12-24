@@ -34,6 +34,7 @@ const REPO_ROOT = join(import.meta.dirname, '..', '..');
  *     a 500. These grant no data: the API rail stays closed underneath them.
  */
 const ALLOWED_SUSPENDED_ORG_FILES: Record<string, string> = {
+  'app/[orgSlug]/admin/tournaments/layout.tsx': 'page layer — the tournament wall (Club seats Stage 4); on a cancelled org the plan half answers "no wall" and the pages render under the admin layout’s CancellationGuard',
   'app/api/billing/usage/route.ts': 'read-only billing capability usage needed to assess retained capacity and a comeback plan; suspended billing access retained by owner ruling 2026-10-28; no program access or PII',
   // ── The comeback path. Without these a cancelled org can never pay us again. ──────────────
   'app/api/billing/cancel/confirm/route.ts': 'billing — comeback path',
@@ -247,6 +248,7 @@ describe('billing rail — a cancelled subscription stops working', () => {
       'app/[orgSlug]/admin/sponsorships/layout.tsx', // the same: its module gate redirects out (Board Ready Stage 6)
       'app/[orgSlug]/admin/people/layout.tsx', // the same: its module gate redirects out (Board Ready Stage 3)
       'app/[orgSlug]/admin/events/layout.tsx', // the same: its module gate redirects out (Board Ready Stage 5)
+      'app/[orgSlug]/admin/tournaments/layout.tsx', // the tournament wall: no wall on a cancelled org, so CancellationGuard answers (Club seats Stage 4)
       'app/[orgSlug]/admin/tournaments/sponsors/layout.tsx', // the same: its gate redirects out (Public tournament pages Part 3)
     ];
     const HANDLES_SUSPENSION = /isOrgBillingSuspended|suspendedOrgWall|SubscriptionEndedWall/;

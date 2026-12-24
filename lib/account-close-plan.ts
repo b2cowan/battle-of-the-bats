@@ -77,6 +77,7 @@ export const splitKey = (k: LinkKey): [string, string] => {
 export const CLASSIFIED_LINKS: Readonly<Record<LinkKey, Exclude<CloseVerdict, 'keep-as-who'>>> = {
   // ── CASCADE today (28) ────────────────────────────────────────────────────────────────────────────────────────────────
   'assistant_invite_tokens.invited_by_user_id': 'delete-at-close', // a closed person's outstanding invitations stop working
+  'org_access_asks.asked_by': 'delete-at-close', // an open ask must not keep reaching the owners for a closed person (Club seats Stage 4, mig 675)
   'bank_check_drafts.user_id': 'delete-at-wipe',
   'basic_coach_team_users.user_id': 'suspend-then-delete', // → removed; a solo free team goes with it at wipe
   'billing_locations.user_id': 'delete-at-wipe',

@@ -55,6 +55,7 @@ import FlipPill from '@/components/shared/FlipPill';
 import { useAdminFlip } from '@/lib/use-admin-flip';
 import { adminStripWord, WORKSPACE_KIND_LABEL } from '@/lib/workspace-labels';
 import { adminHelpHref, isTournamentEventShell } from '@/lib/admin-kit-nav';
+import { tournamentWalled } from '@/lib/tournament-wall';
 import { useTournament } from '@/lib/tournament-context';
 import { isTournamentOnlyWorkspace } from '@/lib/module-entitlements';
 import { useAdminPlace } from './useAdminPlace';
@@ -125,7 +126,7 @@ export default function AdminTopStrip({ notifCount, onNotifCountChange, suspende
    *  `/api/me/role-summary` for it after the first paint. The pill only shows the list; it changes nothing in it. */
   workspaces: WorkspaceDoor[];
 }) {
-  const { currentOrg, canOpen } = useOrg();
+  const { currentOrg, canOpen, userRole, userCapabilities } = useOrg();
   const flip = useAdminFlip();
   // Admin Design Continuity — the strip wears the COACHES PORTAL'S strip, stylesheet and all (one
   // stylesheet is the only way two strips cannot drift), its doors take their warm skins, and the
@@ -141,7 +142,9 @@ export default function AdminTopStrip({ notifCount, onNotifCountChange, suspende
   // ⚖ The event's shell says "Events": its own pages, and the Tournaments list in a club that has an event (owner 2026-11-10,
   // amending Part B's T1). The organization's other tournament screens (Settings & access, Plan & billing) say "Club".
   const { currentTournament } = useTournament();
-  const stripWord = adminStripWord({ onTournaments: isTournamentEventShell(pathname, base, { tournamentOnly, hasEvent: !!currentTournament }), tournamentOnly });
+  // Someone the tournament wall stops keeps the club's word, as they keep its sidebar (Club seats Stage 4, ruling 13).
+  const walled = tournamentWalled({ role: userRole, capabilities: userCapabilities }, currentOrg);
+  const stripWord = adminStripWord({ onTournaments: !walled && isTournamentEventShell(pathname, base, { tournamentOnly, hasEvent: !!currentTournament }), tournamentOnly });
   // The portal word: in the split strip, the short form for the sidebar-width cell (D4), which a collapsed sidebar hides
   // with the wordmark's name. A cancelled account's one page keeps its strip exactly as it was (no sidebar, no cell; on
   // a phone too): the full word, never hidden by a sidebar preference it has no sidebar for (/review, 2026-11-08).

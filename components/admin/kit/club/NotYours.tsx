@@ -25,6 +25,7 @@ export function NotYours({ page, title }: { page: NotYoursPage; title?: string }
       ownerName={boardOwnerName(people)}
       viewerRole={userRole}
       home={currentOrg ? memberHome(currentOrg.slug, userRole, currentOrg, page) : null}
+      orgSlug={currentOrg?.slug ?? null}
     />
   );
 }

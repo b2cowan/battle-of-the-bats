@@ -26,6 +26,8 @@ export const NOTIFICATION_EVENT_LABELS: Record<InboxEventType, string> = {
   club_schedule_league_changes:      'The club changed house league’s practices',
   house_league_time_given:           'The club gave house league time',
   house_league_time_asked:           'House league asks for time',
+  access_asked:                      'Someone asks for access',
+  access_given:                      'You were given access to a page',
   chat_message:                      'Chat message',
   // Intentionally NOT in NOTIFICATION_SECTIONS — an @mention is always delivered (not user-mutable here).
   chat_mention:                      'Chat @mention',
@@ -155,6 +157,8 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   club_schedule_league_changes:      'The club sent changes to its schedule that moved or cancelled house-league practices.',
   house_league_time_given:           'The club sends a schedule that gives house league time, or takes some back.',
   house_league_time_asked:           'A league admin asks the club for house league time.',
+  access_asked:                      'A member of the club asks for access to a page you can give them.',
+  access_given:                      'The club gives you access to a page you asked for.',
   chat_message:                      'A new message is posted in a tournament chat you are part of.',
   chat_mention:                      'Someone @mentions you in a tournament chat (always delivered).',
   tryout_offer_response:             'A tryout family accepts or declines an offer via their link — you confirm the roster spot.',
@@ -281,6 +285,13 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
     label: 'House league',
     module: 'module_house_league',
     eventTypes: ['house_league_registration_new', 'house_league_withdraw_request', 'club_schedule_league_changes', 'house_league_time_given', 'house_league_time_asked'],
+  },
+  // Club seats Stage 4 (rulings 1 to 4): an ask for access reaches the owners and whoever manages members (any role can be
+  // given that), and the asker hears once it is given — so the row is offered to every club member.
+  {
+    label: 'Access',
+    module: null,
+    eventTypes: ['access_asked', 'access_given'],
   },
   // ⚖ While chat is paused (2026-10-18, lib/chat-pause.ts) there is no chat to be told about: the row is not shown.
   // The stored preference is kept for the return.
@@ -502,6 +513,9 @@ export const NOTIFICATION_CATEGORY = {
   // Stage 13d: the time-given bell and the owner's ask bell are reads; the ask's action lives on This morning (it clears there).
   house_league_time_given:            'know',
   house_league_time_asked:            'know',
+  // Club seats Stage 4: an ask for access waits on the people who can give it; its notices go when it ends (lib/access-asks-server.ts).
+  access_asked:                       'act',
+  access_given:                       'know',
   coach_insights_digest:              'know',
   // A coach sent the practice plan — a read, not a decision to make.
   practice_plan_sent:                 'know',

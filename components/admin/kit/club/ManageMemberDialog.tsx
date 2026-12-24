@@ -58,6 +58,7 @@ import { PEOPLE_WORDS } from '@/lib/club-people-words';
 import { PLACE } from '@/lib/club-group-email-words';
 import { CLUB_PHOTO_WORDS } from '@/lib/club-photo-words';
 import { useSitePhotos } from './ClubBriefProvider';
+import { ACCESS_ASK_WORDS as AW, firstWord, type AccessAsksCard, type AskableAccess } from '@/lib/access-asks';
 
 /** Why a program a limited member never has is off, on its row (`LIMIT_BARRED_PROGRAMS`, lib/member-access.ts). */
 // Its order is the rows' order under Rep teams for a limited member (Stage 2 tab 4).
@@ -129,6 +130,8 @@ export default function ManageMemberDialog({
   onMakeCoOwner,
   onStepDown,
   coOwnerNames = [],
+  asks = [],
+  onAskLeft,
   onClose,
   onChanged,
 }: {
@@ -149,6 +152,11 @@ export default function ManageMemberDialog({
   onStepDown?: () => void;
   /** The club's other active owners, for the owner's own Role line ("Owner, with Jordan Lee"). */
   coOwnerNames?: string[];
+  /** Club seats Stage 4 (ruling 4): this person's asks for access that still wait (the server's list; empty when none or when the
+   *  viewer doesn't answer asks). Each shows a line at the top, marks its row, and offers Leave it. */
+  asks?: AccessAsksCard['asks'];
+  /** After Leave it: close and reload the asks. */
+  onAskLeft?: () => Promise<void> | void;
   onClose: () => void;
   /** Reload the list; `notice` for the page; `close` when the form's work is done. */
   onChanged: (notice: string | null, close: boolean) => Promise<void> | void;
@@ -184,6 +192,20 @@ export default function ManageMemberDialog({
   const noticeRef = useRef<HTMLDivElement | null>(null);
   const [ask, setAsk] = useState<Ask>(null);
   const [acting, setActing] = useState(false);
+  // Club seats Stage 4 (ruling 4): Leave it — the ask hides for everyone and nobody is told (the server's DELETE).
+  const askedFor = new Set(asks.map(a => a.access));
+  const askFirst = first === 'They' ? firstWord(asks[0]?.name ?? member.displayName ?? '') : first;
+  const [leaveFailed, setLeaveFailed] = useState(false);
+  async function leaveAsks() {
+    setActing(true);
+    setLeaveFailed(false);
+    const results = await Promise.all(asks.map(a => fetch(`/api/admin/access-asks${orgQuery}`, {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ memberId: member.id, access: a.access }),
+    }).then(r => r.ok, () => false)));
+    setActing(false);
+    if (results.some(ok => !ok)) { setLeaveFailed(true); return; }
+    await onAskLeft?.();
+  }
   const [impact, setImpact] = useState<RemoveImpact | null>(null);
   const [impactFailed, setImpactFailed] = useState(false);
   const [twoStep, setTwoStep] = useState<TwoStepLine | null>(null);
@@ -573,6 +595,9 @@ export default function ManageMemberDialog({
         ) : (
           <>
             <button type="button" className="btn btn-outline" onClick={onClose} disabled={saving || acting}>Cancel</button>
+            {asks.length > 0 && canChangeAccess && (
+              <button type="button" className="btn btn-outline" onClick={() => void leaveAsks()} disabled={saving || acting}>{AW.manage.leave}</button>
+            )}
             <button type="button" className="btn btn-lime" onClick={() => void save()} disabled={saving || acting}>
               {saving ? 'Saving…' : 'Save'}
             </button>
@@ -580,6 +605,13 @@ export default function ManageMemberDialog({
         )}
       >
         {refusal && <div ref={noticeRef}><PageNotice notice={refusalNotice(refusal, billingHref)} /></div>}
+        {asks.length > 0 && canChangeAccess && (
+          <div className={styles.askBlock} data-access-ask-line>
+            {asks.map(a => <p key={a.access} className={styles.askLine}>{AW.manage.line(askFirst, a.label, a.askedAt)}</p>)}
+            <p className={ck.hint}>{AW.manage.hint(askFirst)}</p>
+            {leaveFailed && <p className={styles.askFailed} role="alert">{AW.manage.leaveFailed}</p>}
+          </div>
+        )}
 
         {coachInvite ? (
           <div className={ck.field}>
@@ -709,6 +741,7 @@ export default function ManageMemberDialog({
                         }}
                         sentence={sentence}
                         fold={fold}
+                        marked={askedFor.has(a.module as AskableAccess)}
                       >
                         {fold === 'tournaments' && (
                           <>
@@ -1036,6 +1069,7 @@ function AccessRow({
   fold,
   note = null,
   initiallyOpen = false,
+  marked = false,
   children,
 }: {
   access: ProgramAccess;
@@ -1048,6 +1082,8 @@ function AccessRow({
   note?: string | null;
   /** The fold starts open (Stage 2a tab 4 note 1: the levels show without a tap). */
   initiallyOpen?: boolean;
+  /** Club seats Stage 4: the row a waiting ask is for (drawing: "the page marked"). */
+  marked?: boolean;
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState(initiallyOpen);
@@ -1058,7 +1094,7 @@ function AccessRow({
   const changed = access.override !== null && (editable || access.canOpen === on);
   return (
     <>
-      <tr>
+      <tr className={marked ? styles.askedRow : undefined} data-asked={marked || undefined}>
         <td className={ck.cellTitle}>
           {fold ? (
             <button type="button" className={styles.foldToggle} aria-expanded={open} onClick={() => setOpen(o => !o)}>

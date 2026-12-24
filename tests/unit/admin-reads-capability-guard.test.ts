@@ -32,6 +32,10 @@ const REPO = path.join(import.meta.dirname, '..', '..');
 
 /** Reads that every member of the club is meant to reach, and why. Paths are repo-relative route files. */
 const OPEN_TO_EVERY_MEMBER: Record<string, string> = {
+  // Club seats Stage 4A: the page wall's Ask for access button reads the CALLER'S OWN ask for one page (asked or not, and when).
+  // It names no one. The open asks (`view=open`) are refused to anyone who doesn't manage members.
+  'app/api/admin/access-asks/route.ts':
+    'the caller’s own ask for one page — nobody else’s, no names; the open asks are gated to the people who manage members',
   'app/api/admin/board/route.ts':
     'the board’s names and roles (no contact details) — every member’s screens name the board the same way',
   'app/api/admin/members/count/route.ts':

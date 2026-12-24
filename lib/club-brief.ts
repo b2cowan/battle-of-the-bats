@@ -19,6 +19,8 @@ import type { OrgRole } from '@/lib/types';
 import { canOpenClubSchedules } from '@/lib/club-schedule-gate';
 import { readTimeAsksCard } from '@/lib/league-time-handoff-server';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
+import { answersAsks, readOpenAsks } from '@/lib/access-asks-server';
+import type { AccessAsksCard } from '@/lib/access-asks';
 import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { opensClubPhotos } from '@/lib/club-photos-access';
 import { clubPhotoInboxCount } from '@/lib/club-photos-club';
@@ -112,7 +114,7 @@ type ClubBriefDetail = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type ClubBriefRead = { brief: { hub?: true; asOf: string; counts: ClubBriefCounts; shape: Awaited<ReturnType<typeof readClubShape>>['shape']; sitePhotos?: boolean; camps?: boolean; teams?: { active: number; groups: number }; detail: ClubBriefDetail; timeAsks?: TimeAsksCard } } | { error: unknown };
+export type ClubBriefRead = { brief: { hub?: true; asOf: string; counts: ClubBriefCounts; shape: Awaited<ReturnType<typeof readClubShape>>['shape']; sitePhotos?: boolean; camps?: boolean; teams?: { active: number; groups: number }; detail: ClubBriefDetail; timeAsks?: TimeAsksCard; accessAsks?: AccessAsksCard } } | { error: unknown };
 
 /** The brief for the person in `ctx` (their role, capabilities and rep-group scope decide every count). Never throws for
  *  a failed count: it answers `{ error }`, because a count that failed is not a zero. */
@@ -311,6 +313,19 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
     }
   }
 
+  // ── Asks for access (Club seats Stage 4, rulings 2 and 4): the owners and whoever manages members; never the viewer's own ask.
+  // Present only while one waits; a failed read leaves it ABSENT.
+  let accessAsks: AccessAsksCard | null = null;
+  const viewer = { userId: ctx.user.id, role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds };
+  if (!countsForToday && readHubParts && answersAsks(viewer)) {
+    reads.push((async () => {
+      try {
+        const asks = await readOpenAsks(org, viewer);
+        if (asks.length) accessAsks = { asks: asks.map(a => ({ memberId: a.memberId, name: a.name, access: a.access, label: a.label, askedAt: a.askedAt })) };
+      } catch (e) { console.error('[club-brief] the asks for access read failed:', e); }
+    })());
+  }
+
   const [shape] = await Promise.all([shapeRead, ...reads]);
   // A count that failed is not a zero — say so rather than print a calm 0 (the brief is a to-do list).
   if (fail.error) return { error: fail.error };
@@ -327,5 +342,6 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
       : {}),
     detail,
     ...(timeAsks ? { timeAsks } : {}),
+    ...(accessAsks ? { accessAsks } : {}),
   } };
 }

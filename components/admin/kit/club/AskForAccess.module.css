@@ -1,0 +1,11 @@
+/* "Ask for access" (Club seats Stage 4, drawing tab "Ask for access"): the wall's outline button beside its lime one, the
+   shape of house league's Ask for time; on a phone a full-width 44 px control under the text, never hidden. */
+.ask { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.6rem; vertical-align: middle; }
+.button { white-space: nowrap; }
+.said { color: var(--text-secondary); }
+.failed { color: var(--danger-text); font-size: var(--type-support); }
+
+@media (max-width: 640px) {
+  .ask { display: flex; width: 100%; }
+  .button { width: 100%; min-height: 44px; justify-content: center; }
+}

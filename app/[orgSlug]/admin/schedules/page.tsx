@@ -54,7 +54,7 @@ interface ListRead { schedules: ScheduleListRow[]; nothingToSchedule: boolean; c
 const BANDS = ['in_use', 'coming_up', 'ended'] as const;
 
 export default function SchedulesPage() {
-  const { currentOrg, loading: orgLoading } = useOrg();
+  const { currentOrg, loading: orgLoading, limitedToTeamGroups } = useOrg();
   usePageTitle(W.title);
   const isPhone = useIsPhone();
   const router = useRouter();
@@ -141,7 +141,9 @@ export default function SchedulesPage() {
   if (orgLoading || (!read && !failed) || (pickingDoor && !failed)) return <PageLoading header={header} label="Loading the schedules…" />;
   // ⚖ Ask 6 = A (Club Tier Stage 13a, F-NAV-12): a person who doesn't build schedules gets the ONE "not yours" screen; a plan
   // without the scheduler keeps its own card.
-  if (failed?.notYours) return <NotYours page="schedules" />;
+  // Club seats Stage 4, ruling 5: a member limited to some teams can't be given Fields and permits — their ask is on the
+  // practice booking line, which the wall points to.
+  if (failed?.notYours) return <NotYours page={limitedToTeamGroups ? 'schedulesLimited' : 'schedules'} />;
   if (failed?.refused) {
     return <div className={ck.pageWide}>{header}<EmptyCard icon={<ClipboardList size={28} aria-hidden />} title="Nothing to show">{failed.text}</EmptyCard></div>;
   }

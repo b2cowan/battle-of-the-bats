@@ -27,6 +27,7 @@ import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import { requireFreshCode } from '@/lib/two-step-fresh';
 import { requireEmailedCode } from '@/lib/step-code-server';
 import { roleChangeStartsGrace, startTwoStepGrace } from '@/lib/two-step-grace';
+import { answerAsksFor, deleteAsksOf } from '@/lib/access-asks-server';
 
 const VALID_CAPABILITIES = new Set<string>(ALL_CAPABILITY_KEYS);
 
@@ -314,6 +315,8 @@ export const DELETE = withObservability(async (req: Request, { params }: Params)
 
   // Sole membership → hard-delete the account (ON DELETE CASCADE removes the member row and
   // org_member_tournament_assignments). Reached only after the other-membership check above.
+  // Their asks for access cascade with the account; the owners' notices naming them don't, so they go first (Club seats Stage 4).
+  await deleteAsksOf(org.id, target.user_id);
   const { error: authError } = await supabaseAdmin.auth.admin.deleteUser(target.user_id);
   if (authError) {
     return NextResponse.json({ error: authError.message }, { status: 500 });
@@ -770,6 +773,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   }
 
   if (Object.keys(update).length === 0) {
+    // A save that only lifted or changed the level limit can open a page: answer the member's asks (Club seats Stage 4A).
+    if (scopeWrite || runsWrite !== undefined) await answerAsksFor(org, target.user_id);
     return NextResponse.json({ ok: true });
   }
 
@@ -875,6 +880,11 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
       })();
     }
   }
+
+  // ⚖ Club seats Stage 4, ruling 4: an ask for access is ANSWERED here, in the same request as the change — by the switch or
+  // by a role (or limit) that opens the page. Every copy of its notice goes and the member gets one "you can open it now"; an
+  // ask the change made impossible (now limited, suspended) ends quietly. No Audit log line for the ask (the change has one).
+  if (roleChanging || hasCapabilitiesUpdate || hasStatusUpdate || scopeWrite || runsWrite !== undefined) await answerAsksFor(org, target.user_id);
 
   return NextResponse.json({ ok: true, ...(hasRoleUpdate ? { role: update.role ?? target.role } : {}) });
 }, { route: '/api/admin/members/[memberId]' });

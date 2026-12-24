@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Lock } from 'lucide-react';
-import { NOT_YOURS_PAGES, NOT_YOURS_WORDS, notYoursWhoSentence, type NotYoursPage } from '@/lib/not-yours-words';
+import { NOT_YOURS_PAGES, NOT_YOURS_WORDS, notYoursText, type NotYoursPage } from '@/lib/not-yours-words';
+import { PAGE_ASKS } from '@/lib/access-asks';
+import AskForAccess from './AskForAccess';
 import type { OrgRole } from '@/lib/types';
 import styles from './NotYours.module.css';
 
@@ -15,6 +17,8 @@ export type NotYoursScreenProps = {
   /** Drawn under a place whose name is the pinned bar's `<h1>` (Admin header bar Phase 2): the refusal's title is then a
    *  second-level heading, so the page keeps ONE `<h1>` (a season's Email families, opened by someone not on the desk). */
   inPlace?: boolean;
+  /** The club's slug, for the ask (Club seats Stage 4). Without it no button is drawn. */
+  orgSlug?: string | null;
 };
 
 /**
@@ -23,9 +27,10 @@ export type NotYoursScreenProps = {
  * the page's CONTENT, inside the admin frame, so the nav still shows. Server-safe (no hooks): a server layout renders it
  * directly; a client page renders it through `NotYours`, which reads the owner's name and the home.
  */
-export function NotYoursScreen({ page, title, ownerName, viewerRole, home, inPlace = false }: NotYoursScreenProps) {
+export function NotYoursScreen({ page, title, ownerName, viewerRole, home, inPlace = false, orgSlug = null }: NotYoursScreenProps) {
   const words = NOT_YOURS_PAGES[page];
   const name = title ?? words.title;
+  const ask = PAGE_ASKS[page];
   const Heading = inPlace ? 'h2' : 'h1';
   return (
     <div className={styles.page} data-not-yours={page}>
@@ -33,10 +38,12 @@ export function NotYoursScreen({ page, title, ownerName, viewerRole, home, inPla
         <Lock size={22} aria-hidden />
         <p className={styles.eyebrow}>{name}</p>
         <Heading className={styles.title}>{NOT_YOURS_WORDS.heading(name)}</Heading>
-        <p className={styles.text}>{words.what} {notYoursWhoSentence(words.who, ownerName, viewerRole)}</p>
-        {home && (
+        <p className={styles.text}>{notYoursText(page, ownerName, viewerRole)}</p>
+        {(home || (ask && orgSlug)) && (
           <div className={styles.actions}>
-            <Link href={home.href} className="btn btn-lime">{NOT_YOURS_WORDS.back(home.label)}</Link>
+            {home && <Link href={home.href} className="btn btn-lime">{NOT_YOURS_WORDS.back(home.label)}</Link>}
+            {/* Club seats Stage 4 (rulings 1, 3): the ask, only where the server says this person's access can be switched on. */}
+            {ask && orgSlug && <AskForAccess access={ask} orgSlug={orgSlug} />}
           </div>
         )}
       </div>

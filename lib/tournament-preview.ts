@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getAuthContextWithScope } from '@/lib/api-auth';
 import { isOrgBillingSuspended } from '@/lib/org-billing-access';
 import { getTournamentBySlug } from '@/lib/db';
+import { tournamentWalled } from '@/lib/tournament-wall';
 import { resolvePublicTournamentTheme } from '@/lib/public-tournament-theme';
 import type { Organization, Tournament } from '@/lib/types';
 
@@ -22,6 +23,11 @@ export async function getTournamentPreviewContext(orgSlug: string, tournamentSlu
   // for a client that doesn't run JS. Same server-side `notFound()` shape the public archive and
   // tournament pages already use for a cancelled org. (/review 2026-08-06.)
   if (isOrgBillingSuspended(ctx.org)) notFound();
+
+  // ⚠ THE TOURNAMENT WALL, asked here too (Club seats Stage 4, ruling 13; /review 2026-12-23). The wall is drawn by the
+  // tournaments layout, and a layout is not a data guard: a page under it still renders on the server, and these pages read
+  // with `{ admin: true }`. Someone the wall stops gets a 404 here before any tournament is read.
+  if (tournamentWalled({ role: ctx.role, capabilities: ctx.capabilities }, ctx.org)) notFound();
 
   const tournament = await getTournamentBySlug(ctx.org.id, tournamentSlug);
   if (!tournament) notFound();

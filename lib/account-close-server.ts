@@ -9,6 +9,7 @@ import { endingDeps, readEndingAccount } from './plan-ending-server';
 import { endedPortalFreeTime, runningPortalFreeTime } from './portal-free-time-server';
 import { orgOwnerEmails } from './notify-recipients';
 import { removeAccountAlertAddresses } from './account-alert-addresses';
+import { deleteAskNoticesNaming } from './access-asks-server';
 import { countRecordsNaming, keepClubNames } from './kept-names-server';
 import { closedPlaceholderEmail, isClosedPlaceholderEmail } from './kept-names';
 import { accountIsReachable, reachableEmail } from './account-reachable';
@@ -279,6 +280,9 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
         const { error } = await q;
         fail(`Couldn’t remove a delete-at-close row (${link})`, error);
       }
+      // Their asks for access went above (org_access_asks.asked_by); the owners' bell notices that name them go with them
+      // (Club seats Stage 4, legal MUST 5: a note naming a colleague gets the ask's clock).
+      try { await deleteAskNoticesNaming(userId); } catch (e) { fail('Couldn’t remove the notices of their asks for access', e as { message: string }); }
     },
     plans: planDeps,
 

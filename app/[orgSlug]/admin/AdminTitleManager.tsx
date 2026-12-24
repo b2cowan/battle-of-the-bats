@@ -6,19 +6,22 @@ import { useOrg } from '@/lib/org-context';
 import { membersLabel } from '@/lib/member-access';
 import { useTournament } from '@/lib/tournament-context';
 import { adminTabTitle, isTournamentRoute } from '@/lib/admin-tab-title';
+import { tournamentWalled } from '@/lib/tournament-wall';
 
 /** Sets the browser tab's title; the rules (and why the tournament's name is on tournament pages only) are in
  *  `lib/admin-tab-title.ts`. */
 export default function AdminTitleManager() {
   const pathname = usePathname();
-  const { currentOrg } = useOrg();
+  const { currentOrg, userRole, userCapabilities } = useOrg();
+  // ⚖ Club seats Stage 4, ruling 13 (legal MUST 9): the tournament wall names no tournament — not in the tab either.
+  const walled = tournamentWalled({ role: userRole, capabilities: userCapabilities }, currentOrg);
   const { currentTournament } = useTournament();
 
   useEffect(() => {
     const title = adminTabTitle({
       pathname,
       orgName: currentOrg?.name,
-      tournamentName: currentTournament?.name,
+      tournamentName: walled ? undefined : currentTournament?.name,
       // The people page is "Staff & access" in a one-team workspace; the tab says what the page title says.
       membersLabel: membersLabel(currentOrg),
     });
@@ -38,7 +41,7 @@ export default function AdminTitleManager() {
     const observer = new MutationObserver(keep);
     observer.observe(document.head, { subtree: true, childList: true, characterData: true });
     return () => observer.disconnect();
-  }, [pathname, currentOrg, currentTournament?.name]);
+  }, [pathname, currentOrg, currentTournament?.name, walled]);
 
   return null;
 }

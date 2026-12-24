@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-22",
-  "total": 431,
+  "generated": "2026-12-23",
+  "total": 455,
   "counts": {
-    "tables": 14,
-    "columns": 191,
-    "indexes": 69,
-    "constraints": 80,
-    "rls": 77,
-    "policies": 0
+    "tables": 15,
+    "columns": 197,
+    "indexes": 72,
+    "constraints": 83,
+    "rls": 79,
+    "policies": 9
   },
   "items": [
     {
@@ -311,7 +311,15 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:org_access_asks.org_access_asks_access_check",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:org_venues.org_venues_province_code",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:organizations.organizations_time_zone_check",
       "sig": ""
     },
     {
@@ -1079,7 +1087,31 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:org_access_asks.access",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:org_access_asks.asked_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:org_access_asks.asked_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:org_access_asks.left_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:org_access_asks.org_id",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:org_venues.province",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:organizations.time_zone",
       "sig": ""
     },
     {
@@ -1403,6 +1435,26 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:org_access_asks.org_access_asks_asked_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:org_access_asks.org_access_asks_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:org_access_asks.org_access_asks_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:changed:notifications_org_needs_attention_idx",
+      "sig": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['access_asked'::text, 'assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text]))) :: CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+    },
+    {
+      "key": "index:changed:notifications_user_needs_attention_idx",
+      "sig": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['access_asked'::text, 'assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text]))) :: CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+    },
+    {
       "key": "index:only-dev:club_camp_health_openings_by_idx",
       "sig": ""
     },
@@ -1679,6 +1731,46 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:org_access_asks_pkey",
+      "sig": ""
+    },
+    {
+      "key": "policy:only-dev:games.games_member_read",
+      "sig": ""
+    },
+    {
+      "key": "policy:only-prod:announcements.announcements_anon_read",
+      "sig": ""
+    },
+    {
+      "key": "policy:only-prod:diamonds.diamonds_anon_read",
+      "sig": ""
+    },
+    {
+      "key": "policy:only-prod:divisions.age_groups_anon_read",
+      "sig": ""
+    },
+    {
+      "key": "policy:only-prod:games.games_anon_read",
+      "sig": ""
+    },
+    {
+      "key": "policy:only-prod:pools.pools_anon_read",
+      "sig": ""
+    },
+    {
+      "key": "policy:only-prod:tournament_archives.anon_read_archives",
+      "sig": ""
+    },
+    {
+      "key": "policy:only-prod:tournament_archives.archives_anon_read",
+      "sig": ""
+    },
+    {
+      "key": "policy:only-prod:tournaments.tournaments_anon_read",
+      "sig": ""
+    },
+    {
       "key": "table:only-dev:club_camp_health_openings",
       "sig": ""
     },
@@ -1732,6 +1824,10 @@
     },
     {
       "key": "table:only-dev:club_camp_withdraw_requests",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:org_access_asks",
       "sig": ""
     }
   ]

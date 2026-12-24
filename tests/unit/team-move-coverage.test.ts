@@ -94,6 +94,7 @@ const STAYS: Record<string, string> = {
   club_schedule_bill_rates: 'the rate each permit behind a club schedule’s bill was billed at (mig 489); a Coaches Portal holds no schedule or permit',
   club_sponsor_deal_refunds: 'refunds on the club’s sponsorship deals, with their ledger lines and credit notes (mig 530); the club’s books, never a team’s',
   league_season_time_asks: 'house league (a season’s ask for club time, mig 486)',
+  org_access_asks: 'a club member’s ask for access to a page (mig 675); club-side, a coach workspace has no member access to ask for',
   online_payment_stripe_fee_lines: 'Stripe’s own fees on the account’s Stripe balance (mig 501); online payments exclude the coach portal',
   org_deletion_requests: 'an owner’s ask that we delete THIS organization (mig 514): about that account and kept as its record. The move does not look for an open one (a known gap, its own work)',
   platform_charge_tax_looks: 'FieldLogicHQ staff’s mark on a sale of its own (mig 452): append-only, kept beside the tax records, never re-pointed',

@@ -27,6 +27,7 @@ import type { WorkspaceDoor } from '@/lib/user-contexts';
 import FocusedPageBar from '@/components/shared/FocusedPageBar';
 import { isClubPlan } from '@/lib/module-entitlements';
 import { CLUB_CHECKLIST_NAME } from '@/lib/club-setup-words';
+import { isTournamentPagePath, tournamentWalled } from '@/lib/tournament-wall';
 import styles from './admin.module.css';
 
 // Admin Design Continuity — the admin's frame (the rail, the phone bar, the phone's program row) and the
@@ -58,7 +59,11 @@ export default function AdminChrome({
 }) {
   // All hooks must be called unconditionally — before any early return.
   const pathname = usePathname();
-  const { currentOrg, userRole } = useOrg();
+  const { currentOrg, userRole, userCapabilities } = useOrg();
+  // ⚖ Club seats Stage 4, ruling 13 (legal MUST 9): on a tournament page, someone the wall stops sees no tournament identity in
+  // the header — the org's name alone, as a cancelled account does (lib/tournament-wall.ts; the page itself is the server's wall).
+  const tournamentWall = isTournamentPagePath(pathname, `/${currentOrg?.slug ?? ''}/admin`)
+    && tournamentWalled({ role: userRole, capabilities: userCapabilities }, currentOrg);
   // Focused shells (onboarding / help / tournament-preview) render no sidebar or bottom nav, so no
   // bell or badge consumes the notification count there. Compute this up front to gate the hook below.
   const isOnboarding = pathname.endsWith('/admin/onboarding');
@@ -181,7 +186,7 @@ export default function AdminChrome({
               {/* The Flip: one persistent shell header (event/org identity + status + pill), desktop
                   and mobile. Sticky, and never shrinks on scroll (Admin header bar, 2026-11-07).
                   Supersedes the old mobile top bar + the floating desktop pill. */}
-              <AdminEventHeader suspended={suspended} />
+              <AdminEventHeader suspended={suspended || tournamentWall} />
               <div className={styles.mainPad}>
                 {!suspended && <EnablePushBanner />}
                 {/* ⚰ The phone's "In <program>" row retired (Club Tier Stage 13i, A6): every place's pages are its own tab row. */}

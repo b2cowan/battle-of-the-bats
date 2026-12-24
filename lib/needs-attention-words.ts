@@ -133,6 +133,10 @@ export const SETTLED_WORDS = {
   inviteDeclinedOrCancelled: 'It was declined or cancelled.',
   inviteExpired: 'It expired.',
 
+  // A member's ask for access (access_asked, Club seats Stage 4). Neutral on purpose: never given or left, nor by whom (/legal).
+  // Rarely read: an ended ask's notices are deleted (lib/access-asks-server.ts); this covers one the deletion missed.
+  accessAskDone: 'This ask is no longer waiting.',
+
   // A family's ask to withdraw a house-league child (house_league_withdraw_request, Club Tier 9b-2)
   withdrawDone: 'The registration has ended.',
   withdrawGone: 'The registration is no longer on the season.',

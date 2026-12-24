@@ -18,5 +18,5 @@ export async function notYoursScreenProps(
   page: NotYoursPage,
 ): Promise<NotYoursScreenProps> {
   const ownerName = boardOwnerName(await boardNames(ctx.org.id, ['owner']));
-  return { page, ownerName, viewerRole: ctx.role, home: memberHome(ctx.org.slug, ctx.role, ctx.org, page) };
+  return { page, ownerName, viewerRole: ctx.role, home: memberHome(ctx.org.slug, ctx.role, ctx.org, page), orgSlug: ctx.org.slug };
 }

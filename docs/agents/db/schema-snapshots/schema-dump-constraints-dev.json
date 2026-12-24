@@ -10020,6 +10020,56 @@
     "update_rule": null
   },
   {
+    "table_name": "org_access_asks",
+    "constraint_name": "org_access_asks_asked_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "asked_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "org_access_asks",
+    "constraint_name": "org_access_asks_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "org_access_asks",
+    "constraint_name": "org_access_asks_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "org_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "org_access_asks",
+    "constraint_name": "org_access_asks_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "asked_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "org_access_asks",
+    "constraint_name": "org_access_asks_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "access",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
     "table_name": "org_audit_log",
     "constraint_name": "org_audit_log_org_id_fkey",
     "constraint_type": "FOREIGN KEY",

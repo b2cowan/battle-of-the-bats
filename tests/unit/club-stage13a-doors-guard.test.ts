@@ -35,10 +35,11 @@ const SLUG = 'harbourtown';
 const BASE = `/${SLUG}/admin`;
 
 describe('A1 · one "not yours" screen', () => {
-  // Every place the club admin refuses a member a page, and the screen it now renders.
+  // Every place the club admin refuses a member a page, and the screen it now renders. Club seats Stage 4 gave three of them
+  // a limited-member page (a page that can never be given to a member limited to some teams says so, with no ask).
   const SITES: [string, RegExp][] = [
     ['app/[orgSlug]/admin/families/layout.tsx', /<NotYoursScreen \{\.\.\.await notYoursScreenProps\(ctx, limited \? 'familiesLimited' : 'families'\)\} \/>/],
-    ['app/[orgSlug]/admin/accounting/layout.tsx', /<NotYoursScreen \{\.\.\.await notYoursScreenProps\(ctx, 'accounting'\)\} \/>/],
+    ['app/[orgSlug]/admin/accounting/layout.tsx', /<NotYoursScreen \{\.\.\.await notYoursScreenProps\(ctx, limited \? 'accountingLimited' : 'accounting'\)\} \/>/],
     ['app/[orgSlug]/admin/rep-teams/layout.tsx', /<NotYoursScreen \{\.\.\.await notYoursScreenProps\(ctx, 'repTeams'\)\} \/>/],
     ['app/[orgSlug]/admin/public-site/page.tsx', /<NotYours page="publicSite" \/>/],
     ['app/[orgSlug]/admin/house-league/page.tsx', /if \(!access\?\.read\) return <NotYours page="houseLeague" \/>/],
@@ -53,8 +54,8 @@ describe('A1 · one "not yours" screen', () => {
     ['components/admin/kit/club/SettingsKit.tsx', /<NotYours page="settings" \/>/],
     ['components/admin/kit/club/BillingKit.tsx', /<NotYours page="billing" \/>/],
     ['components/admin/kit/club/AuditLogKit.tsx', /<NotYours page="auditLog" \/>/],
-    ['components/admin/kit/club/MembersKit.tsx', /<NotYours page="members" title=\{pageTitle\} \/>/],
-    ['app/[orgSlug]/admin/schedules/page.tsx', /<NotYours page="schedules" \/>/],
+    ['components/admin/kit/club/MembersKit.tsx', /<NotYours page=\{familiesBarredFor\(userRole, limitedToTeamGroups\) \? 'membersLimited' : 'members'\} title=\{pageTitle\} \/>/],
+    ['app/[orgSlug]/admin/schedules/page.tsx', /<NotYours page=\{limitedToTeamGroups \? 'schedulesLimited' : 'schedules'\} \/>/],
     ['app/[orgSlug]/admin/calendar/page.tsx', /<NotYours page="calendar" \/>/],
     // Organization's door (and a Tournament plan's Settings & access) is the shared `TabsDoor` (navigation Phase 2 Part B).
     ['components/admin/kit/club/TabsDoor.tsx', /<NotYours page="organization" \/>/],
@@ -86,18 +87,21 @@ describe('A1 · one "not yours" screen', () => {
     }
   });
 
+  // Club seats Stage 4, ruling 5 (the 12-19 member-access ruling): whoever manages members gives access too — by that phrase,
+  // never "an admin" (a role), and still naming only the owner.
   it('the who-sentence names the owner, says the reader’s role in words, and never says an admin can grant access', () => {
-    assert.equal(notYoursWhoSentence('grant', 'Morgan Ellis', 'treasurer'), 'Morgan Ellis (owner) can give a treasurer access.');
-    assert.equal(notYoursWhoSentence('grant', null, 'admin'), 'The club’s owner can give an admin access.');
-    assert.equal(notYoursWhoSentence('grant', 'Morgan Ellis', null), 'Morgan Ellis (owner) can give you access.');
+    assert.equal(notYoursWhoSentence('grant', 'Morgan Ellis', 'treasurer'), 'Morgan Ellis (owner), or anyone who manages members, can give a treasurer access.');
+    assert.equal(notYoursWhoSentence('grant', null, 'admin'), 'The club’s owner, or anyone who manages members, can give an admin access.');
+    assert.equal(notYoursWhoSentence('grant', 'Morgan Ellis', null), 'Morgan Ellis (owner), or anyone who manages members, can give you access.');
     assert.equal(notYoursWhoSentence('owner', 'Morgan Ellis', 'admin'), 'Only Morgan Ellis, the owner, opens it.');
     assert.equal(notYoursWhoSentence('owner', null, 'admin'), 'Only the club’s owner opens it.');
     assert.equal(notYoursWhoSentence('ownerOrAdmin', 'Morgan Ellis', 'treasurer'), 'Morgan Ellis (owner) and the club’s admins open it.');
     assert.equal(notYoursWhoSentence('ownerOrAdmin', null, 'treasurer'), 'The club’s owner and its admins open it.');
     assert.equal(roleWithArticle('league_registrar'), 'a league registrar');
+    assert.equal(roleWithArticle('staff'), 'a staff member', 'Club seats Stage 4, ruling 5: the missing word restored');
     for (const [page, w] of Object.entries(NOT_YOURS_PAGES)) {
       if (w.who !== 'grant') continue;
-      assert.doesNotMatch(notYoursWhoSentence(w.who, 'Morgan Ellis', 'treasurer'), /admin/, `${page}: only the owner changes what a member opens`);
+      assert.doesNotMatch(notYoursWhoSentence(w.who, 'Morgan Ellis', 'treasurer'), /admin/, `${page}: the owner and the people who manage members give access — never "an admin"`);
     }
   });
 

@@ -22,11 +22,12 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ScrollText, UserPlus, ChevronRight, AlertTriangle } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
+import type { AccessAsksCard } from '@/lib/access-asks';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { hasCapability, countsAsSeat } from '@/lib/roles';
 import { PLAN_CONFIG } from '@/lib/plan-config';
 import { hasModuleEntitlement, planCarriesModule, isClubPlan } from '@/lib/module-entitlements';
-import { roleLabel, membersLabel, runsEveryLevelGrant, TOURNAMENT_LIMIT_WORDS } from '@/lib/member-access';
+import { roleLabel, membersLabel, runsEveryLevelGrant, TOURNAMENT_LIMIT_WORDS, familiesBarredFor } from '@/lib/member-access';
 import { getBillingHref, isTournamentTier } from '@/lib/billing-urls';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { formatStoredDate, orgDayKey, tournamentToday } from '@/lib/timezone';
@@ -78,7 +79,7 @@ function dayLabel(iso: string | null): string {
 }
 
 export default function MembersKit() {
-  const { currentOrg, userRole, userCapabilities, user, loading, canOpen } = useOrg();
+  const { currentOrg, userRole, userCapabilities, user, loading, canOpen, limitedToTeamGroups } = useOrg();
   const pageTitle = membersLabel(currentOrg);
   usePageTitle(pageTitle);
   const slug = currentOrg?.slug ?? '';
@@ -133,6 +134,29 @@ export default function MembersKit() {
     setInviteRole('official');
     setInviteOpen(true);
   }, [inviteParam, canManage, volunteersOffered]);
+
+  // Club seats Stage 4 (ruling 4): the open asks for access, for someone who answers them (the server decides; anyone else gets
+  // nothing). A door from the Overview card or the bell — `?manage={memberId}&ask={access}` — opens that person's Manage window
+  // once per door (ref-guarded, as the invite door). The window shows the ask's line and Leave it only while the ask still waits: opened
+  // after someone else answered it, it shows nothing.
+  const [asks, setAsks] = useState<AccessAsksCard['asks']>([]);
+  const loadAsks = useCallback(async () => {
+    if (!orgQuery || !canManage) return; // someone who doesn't answer asks keeps the empty list
+    const res = await fetch(`/api/admin/access-asks${orgQuery}&view=open`, { cache: 'no-store' }).catch(() => null);
+    const data = res?.ok ? await res.json().catch(() => null) as { asks?: AccessAsksCard['asks'] } | null : null;
+    setAsks(data?.asks ?? []);
+  }, [orgQuery, canManage]);
+  useEffect(() => { void loadAsks(); }, [loadAsks]);
+  const search = useSearchParams();
+  const manageParam = search.get('manage');
+  // Each door opens once: the last one handled is remembered, so a second ask's notice clicked while The board is already
+  // open (a new ?manage= on the same page) opens that person's window too, and a re-render never reopens a closed one.
+  const manageDoorRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!canManage || !manageParam || manageDoorRef.current === manageParam) return;
+    manageDoorRef.current = manageParam;
+    setManageId(manageParam);
+  }, [manageParam, canManage]);
 
   const loadMembers = useCallback(async () => {
     if (!orgQuery) return;
@@ -197,7 +221,8 @@ export default function MembersKit() {
   if (loading || !currentOrg || !userRole) return <LoadingState label={`Loading ${pageTitle.toLowerCase()}…`} />;
 
   // ⚖ Ask 6 = A (Club Tier Stage 13a, F-NAV-8): the ONE "not yours" screen.
-  if (!canSee) return <NotYours page="members" title={pageTitle} />;
+  // Club seats Stage 4, ruling 5: a member limited to some teams is never given it (Team Structure ruling aa) — the closed wall.
+  if (!canSee) return <NotYours page={familiesBarredFor(userRole, limitedToTeamGroups) ? 'membersLimited' : 'members'} title={pageTitle} />;
 
   const planCfg = PLAN_CONFIG[currentOrg.planId];
   const tournamentTier = isTournamentTier(currentOrg.planId);
@@ -561,11 +586,13 @@ export default function MembersKit() {
           onMakeCoOwner={isOwner && !isTeamWorkspaceOrg(currentOrg) ? () => setCoOwnerFor(manageTarget.id) : undefined}
           onStepDown={isOwner && !isTeamWorkspaceOrg(currentOrg) && manageTarget.userId === user?.id ? () => setStepDownOpen(true) : undefined}
           coOwnerNames={board.filter(m => m.role === 'owner' && m.status === 'active' && m.userId !== user?.id).map(memberName)}
+          asks={asks.filter(a => a.memberId === manageTarget.id)}
+          onAskLeft={async () => { setManageId(null); await loadAsks(); }}
           onClose={() => setManageId(null)}
           onChanged={async (text, closeDialog) => {
             if (closeDialog) setManageId(null);
             if (text) setNotice({ tone: 'good', text });
-            await loadMembers();
+            await Promise.all([loadMembers(), loadAsks()]);
           }}
         />
       )}

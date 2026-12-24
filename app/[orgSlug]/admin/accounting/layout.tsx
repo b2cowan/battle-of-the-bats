@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getAuthContextWithRole } from '@/lib/api-auth';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
-import { canOpenModule } from '@/lib/member-access';
+import { canOpenModule, familiesBarredFor } from '@/lib/member-access';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-entitlements';
 import AccountingFrame from '@/components/admin/kit/club/money/AccountingFrame';
 import { notYoursScreenProps } from '@/lib/not-yours-server';
@@ -36,7 +36,10 @@ export default async function AccountingLayout({
     if (isTeamWorkspaceOrg(ctx.org) || !hasModuleEntitlement(ctx.org, 'module_accounting')) {
       redirect(isTeamWorkspaceOrg(ctx.org) ? `/${ctx.org.slug}/coaches` : `/${ctx.org.slug}/admin`);
     }
-    return <NotYoursScreen {...await notYoursScreenProps(ctx, 'accounting')} />;
+    // Club seats Stage 4, ruling 5: a member limited to some teams is never given it (Team Structure ruling aa) — the wall
+    // says what to do instead and offers no ask.
+    const limited = familiesBarredFor(ctx.role, !!ctx.repGroupIds);
+    return <NotYoursScreen {...await notYoursScreenProps(ctx, limited ? 'accountingLimited' : 'accounting')} />;
   }
 
   return (

@@ -221,6 +221,9 @@ describe('two bells that never overlap (B1/B3)', () => {
       .sort();
     assert.deepEqual(touching, [
       'app/api/notifications/route.ts',
+      // Club seats Stage 4A: deletes ONE club-bell kind's rows (`access_asked`) for one asker when the ask ends, and reads that
+      // kind's rows by key for the Needs-attention resolver; it never lists a bell, so the bell rule has nothing to apply to.
+      'lib/access-asks-server.ts',
       'lib/db.ts',
       // Stage 4b "Family answers" (Part 8): folds a coach's own unread line of ONE kind, keyed by org AND kind like lib/db.ts's
       // dedupe; that kind is only ever filed on the club's bell, so it can never mix the two bells.

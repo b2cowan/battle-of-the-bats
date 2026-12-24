@@ -193,3 +193,11 @@ table.guideTable { border-collapse: separate; border-spacing: 0; }
 .reach dd:last-child { margin-bottom: 0; }
 /* The club's one level, said rather than offered (nothing to pick). */
 .inviteFixed { margin: 0; font-size: var(--type-support); font-weight: 600; color: var(--text-primary); }
+
+/* Club seats Stage 4 (ruling 4; drawing tab "What the owner sees"): a waiting ask for access — its line at the top of Manage,
+   and the asked-for row marked with the kit's olive wash and a left rule (never colour alone: the line names the page). */
+.askBlock { display: flex; flex-direction: column; gap: 0.2rem; margin: 0 0 0.9rem; }
+.askLine { margin: 0; font-size: var(--type-body); font-weight: 600; color: var(--text-primary); }
+.askFailed { margin: 0; font-size: var(--type-support); color: var(--danger-text); }
+.askedRow > td { background: var(--home-olive-soft); }
+.askedRow > td:first-child { box-shadow: inset 3px 0 0 var(--home-olive); }

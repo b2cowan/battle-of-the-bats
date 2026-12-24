@@ -33,6 +33,8 @@ export const EVENT_ICONS: Record<string, string> = {
   club_schedule_league_changes:      '🔁',
   house_league_time_given:           '🕒',
   house_league_time_asked:           '🙋',
+  access_asked:                      '🔑',
+  access_given:                      '✅',
   chat_message:                      '💬',
   chat_mention:                      '📣',
   tryout_offer_response:             '🤝',

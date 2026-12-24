@@ -25398,6 +25398,51 @@
     "ordinal_position": 9
   },
   {
+    "table_name": "org_access_asks",
+    "column_name": "org_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 1
+  },
+  {
+    "table_name": "org_access_asks",
+    "column_name": "asked_by",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 2
+  },
+  {
+    "table_name": "org_access_asks",
+    "column_name": "access",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 3
+  },
+  {
+    "table_name": "org_access_asks",
+    "column_name": "asked_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "NO",
+    "column_default": "now()",
+    "ordinal_position": 4
+  },
+  {
+    "table_name": "org_access_asks",
+    "column_name": "left_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 5
+  },
+  {
     "table_name": "org_audit_log",
     "column_name": "id",
     "data_type": "uuid",
@@ -29131,6 +29176,15 @@
     "is_nullable": "NO",
     "column_default": "true",
     "ordinal_position": 59
+  },
+  {
+    "table_name": "organizations",
+    "column_name": "time_zone",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "NO",
+    "column_default": "'America/Toronto'::text",
+    "ordinal_position": 60
   },
   {
     "table_name": "payments_terms_agreements",

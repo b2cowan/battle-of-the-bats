@@ -1,5 +1,5 @@
 import { LEAGUE_RUNNER_ROLES } from './house-league-access';
-import { ROLE_LABEL } from './member-access';
+import { ROLE_EMAIL_LABEL, ROLE_LABEL } from './member-access';
 import type { OrgRole } from './types';
 
 /**
@@ -19,9 +19,10 @@ function roleNoun(role: OrgRole | string): string {
   return (ROLE_LABEL[role as OrgRole] ?? role).toLowerCase();
 }
 
-/** "a treasurer", "an admin", "a league registrar". */
+/** "a treasurer", "an admin", "a league registrar", "a staff member". The noun is the emails' (`ROLE_EMAIL_LABEL`): staff alone
+ *  adds "member", because "can give a staff access" is not a sentence (Club seats Stage 4, ruling 5, 2026-12-23). */
 export function roleWithArticle(role: OrgRole | string): string {
-  const noun = roleNoun(role);
+  const noun = ROLE_EMAIL_LABEL[role as OrgRole] ?? roleNoun(role);
   return `${/^[aeiou]/.test(noun) ? 'an' : 'a'} ${noun}`;
 }
 

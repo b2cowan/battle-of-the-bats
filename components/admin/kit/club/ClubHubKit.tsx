@@ -71,6 +71,7 @@ import { outsideCardWords } from '@/lib/permit-words';
 import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 import { permitDoor } from '@/lib/permit-dates-off-view';
 import { NEW_SCHEDULE_ON_A_COMPUTER, TIME_HANDOFF_WORDS, timeAskHref } from '@/lib/league-time-handoff';
+import { ACCESS_ASK_WORDS, accessAskHref } from '@/lib/access-asks';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import LevelOrientation from './LevelOrientation';
 import { MORNING_BRIEF_DOORS, MORNING_REGISTRATION_DOORS, type MorningBriefDoor } from '@/lib/club-morning-doors';
@@ -308,6 +309,17 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
     extraCards.push({
       key: 'outside-permit', label: CSW.dateOffCount.cardLabel, n: outside.count, sub: outsideCardWords(outside.count, outside.days, outside.venues),
       href: permitDoor(permitsLink.href, outside.permitIds),
+    });
+  }
+  // "Asks for access" (Club seats Stage 4, rulings 2 and 4; drawing tab "What the owner sees"): beside house league's card, only
+  // while an ask waits. The brief carries it to the owners and whoever manages members, never with the viewer's own ask. The figure
+  // counts PEOPLE; the door opens The board with the oldest ask's person in Manage and the page marked (Manage opens on a phone too).
+  const accessAsks = brief?.accessAsks;
+  if (accessAsks?.asks.length) {
+    const oldest = accessAsks.asks[0];
+    extraCards.push({
+      key: 'access-asks', label: ACCESS_ASK_WORDS.card.label, n: new Set(accessAsks.asks.map(a => a.memberId)).size,
+      sub: ACCESS_ASK_WORDS.card.sub(accessAsks.asks), href: accessAskHref(base, oldest.memberId, oldest.access),
     });
   }
   // "House league asks for time" (Stage 13d, A4; drawing tab 3 note 3): after the cards that exist, only while true. The brief

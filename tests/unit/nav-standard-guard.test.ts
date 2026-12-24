@@ -139,7 +139,8 @@ describe('N6 · a door is named by where it goes', () => {
     assert.match(strip, /\{split \? stripWord : WORKSPACE_KIND_LABEL\.organization\}/);
     // ⚖ The event's shell says "Events": its pages, and the list in a club that has an event (owner 2026-11-10, amending Part B's
     // T1); the organization's other tournament screens (Settings & access, Plan & billing) say "Club" in a club.
-    assert.match(strip, /const stripWord = adminStripWord\(\{ onTournaments: isTournamentEventShell\(pathname, base, \{ tournamentOnly, hasEvent: !!currentTournament \}\), tournamentOnly \}\);/);
+    // Club seats Stage 4 (ruling 13): someone the tournament wall stops keeps the club's word.
+    assert.match(strip, /const stripWord = adminStripWord\(\{ onTournaments: !walled && isTournamentEventShell\(pathname, base, \{ tournamentOnly, hasEvent: !!currentTournament \}\), tournamentOnly \}\);/);
     assert.doesNotMatch(strip, /'(Admin( Area)?|Club|Events)'/, 'never typed in the strip');
     const words = readCode('lib/workspace-labels.ts');
     assert.match(words, /organization: 'Admin Area',/);
@@ -215,7 +216,8 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
     // ⚖ + Settings & access in the event's shell of a Tournament plan (owner 2026-11-11): the hairline follows whichever rows came first.
     // + a tournament-only organization's Sponsors above it (Public tournament pages Part 3).
     assert.match(foot, /\{\(billingLink \|\| \(inEvent && \(settingsAccess \|\| tournamentSponsorsLink\)\)\) && portalDoors\.length > 0 && <div className=\{styles\.footSep\} aria-hidden \/>\}/);
-    assert.match(readCode('components/admin/kit/useAdminKitNav.ts'), /const portalDoors = kitPortalDoors\(\{ base, onTournaments, tournamentOnly, isCanceled, tournamentsDoor: order\.door, canUse, coachDoor \}\);/);
+    // The phone flag, with the tournament wall applied (Club seats Stage 4, ruling 13: a walled member keeps the club's doors).
+    assert.match(readCode('components/admin/kit/useAdminKitNav.ts'), /const portalDoors = kitPortalDoors\(\{ base, onTournaments: tournamentBarShown, tournamentOnly, isCanceled, tournamentsDoor: order\.door, canUse, coachDoor \}\);/);
     assert.match(readCode(ADMIN_SHEET), /billingLink && <IntentPrefetchLink[\s\S]*?<billingLink\.icon size=\{17\}/);
     const hook = readCode('components/admin/kit/useAdminKitNav.ts');
     assert.match(hook, /const billingLink = kitBillingLink\(\{ orgSlug, planId: currentOrg\?\.planId, accountKind: currentOrg\?\.accountKind, role: userRole, capabilities: userCapabilities \}\)/);
