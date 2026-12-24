@@ -10,7 +10,7 @@
 >
 > Plan of record: [SIGNED_IN_FAMILY_ACCOUNTS_PLAN.md](SIGNED_IN_FAMILY_ACCOUNTS_PLAN.md) (Stage 4, plus the Stage 3b note and the Stage 14 hand-off
 > note under it) and its [PM brief](SIGNED_IN_FAMILY_ACCOUNTS_PM_BRIEF.md). Inputs: [SIGNED_IN_FAMILY_CENSUS.md](SIGNED_IN_FAMILY_CENSUS.md) (every door, with
-> path:line), the journeys page https://claude.ai/artifact/QmPoKvcyF3Bg1xpjCWw54C ([source](SIGNED_IN_FAMILY_JOURNEYS.html)), the earlier stages' drawings
+> path:line), the journeys page [SIGNED_IN_FAMILY_JOURNEYS.html](SIGNED_IN_FAMILY_JOURNEYS.html) (its artifact was deleted 2026-12-24), the earlier stages' drawings
 > ([Stage 3](SIGNED_IN_FAMILY_STAGE3_DRAWINGS.html)) and Club Tier Stage 14's drawings, **tab 7 is this stage's hand-off frame**
 > ([CLUB_TIER_STAGE14_DRAWINGS.html](CLUB_TIER_STAGE14_DRAWINGS.html)). Mark each fact **[V]** (you opened it this session, with file:line) or **[H]**
 > (handed to you here, unverified). Everything below is [H] unless marked. Branch `dev`; explicit pathspecs; ask before committing; never push.

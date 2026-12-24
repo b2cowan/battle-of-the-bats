@@ -81,7 +81,7 @@ plan's §9.
   bracket editor, coach Documents, and Help.
 - **What was ruled.** A third track beside the container and the releases, **Track C: feels like an app**, in seven
   stages: one frame; behaves like an app; the app's own pages; fan pages; staff phone jobs (in pieces, house league
-  first); the small things only an app can do; and scoring and the gate with no signal. The first stage is drawn at true
+  first); the small things only an app can do; and scoring and the gate with no signal. **An eighth was added on 2026-12-22: one navigation for everyone**, a deep dive so that a fan, a family, a coach, an admin, a volunteer and a camp instructor all get around the app, and back to Today, the same way. A difference stays only if there is a stated reason for it. The first stage is drawn at true
   size. Bars are **not** merged: each workspace keeps its own, as the plan already says.
 - **Why it matters.** It is what a tester and an Apple reviewer judge the app on, and nearly all of it reaches phones
   through the live site with no store upload.

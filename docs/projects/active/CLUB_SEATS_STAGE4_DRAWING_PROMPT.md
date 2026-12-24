@@ -200,5 +200,5 @@ with Families off and a season at the moment registration opens may need a seed 
 - [x] Drawing made, `/design` and `/ux` applied, opened for the owner, five cleanup candidates offered — https://claude.ai/artifact/V4Wb1oPg22Tvbh1TnXCBRs
 - [x] `/legal` (one line), `/billing` and `/dba` lines (in the drawing's Summary, The checks)
 - [x] Asks handed to the owner; plan checklist and board line updated (14 asks)
-- [ ] Owner ruled; recorded in the plan's Stage 4 checklist
-- [ ] Build prompt written
+- [x] Owner ruled all 14 as recommended (2026-12-23); recorded in the plan's Stage 4 checklist
+- [x] Build prompt written — [CLUB_SEATS_STAGE4_BUILD_PROMPT.md](CLUB_SEATS_STAGE4_BUILD_PROMPT.md) (2026-12-23)

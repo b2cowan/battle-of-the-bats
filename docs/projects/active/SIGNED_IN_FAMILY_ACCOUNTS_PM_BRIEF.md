@@ -1,7 +1,7 @@
 # Signed-in family accounts — PM Brief
 
 **Plan:** `SIGNED_IN_FAMILY_ACCOUNTS_PLAN.md` · **Decision:** Business Decisions Log, 2026-10-31 · **Journeys:**
-https://claude.ai/artifact/QmPoKvcyF3Bg1xpjCWw54C
+`SIGNED_IN_FAMILY_JOURNEYS.html` (its artifact was deleted 2026-12-24; the saved copy holds it)
 
 ## What changes for people
 

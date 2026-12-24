@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructor back to Today</title>
+<meta name="claude:search" content="Ruled B. A true-size phone drawing comparing two ways for a camp instructor to get from the My sessions screen back to the Today home screen: a back arrow in the top bar, or a bottom bar with an Account sheet holding a Today row. Shows the screens as they ship today, each option with numbered highlights, and two questions to answer with a copy-summary button. A UI mockup and design option comparison.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;650;700&family=IBM+Plex+Mono:wght@400&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EFE9DF,#1b1712);--ink:light-dark(#241E15,#F3EDE3);--soft:light-dark(#4A4235,#cfc6b8);--card:light-dark(#fff,#26211b);--rule:light-dark(rgba(70,55,30,.16),rgba(243,237,227,.16));--mark:#E0115F;--olive:light-dark(#57651E,#b9cc6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1.pg{font-size:clamp(30px,4.4vw,44px);line-height:1.05;margin:0 0 14px;letter-spacing:-.01em}
+.lede{font-size:17px;max-width:68ch;margin:0 0 12px;color:var(--soft)}
+.rec{font-size:17px;max-width:68ch;margin:0 0 18px}
+.rec b{color:var(--olive)}
+.changed{max-width:68ch;background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--mark);border-radius:10px;padding:12px 16px;font-size:15px}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 20px;max-width:70ch}
+.phones{display:flex;flex-wrap:wrap;gap:28px 32px;align-items:flex-start}
+figure{margin:0;width:390px;max-width:100%}
+figcaption{font-size:14px;color:var(--soft);margin-top:10px}
+figcaption b{color:var(--ink);display:block;font-size:15px}
+.notes{max-width:72ch;margin:24px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.notes li{display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:15px;border-radius:8px;padding:6px 8px;transition:background .4s}
+.notes li.flash{background:light-dark(rgba(224,17,95,.10),rgba(224,17,95,.22))}
+.num{width:24px;height:24px;border-radius:50%;background:var(--mark);color:#fff;font:700 13px/24px Inter,sans-serif;text-align:center}
+.plain{grid-template-columns:28px 1fr}
+.plain .num{background:transparent;color:var(--soft);border:1px solid var(--rule);line-height:22px}
+hr{border:0;border-top:1px solid var(--rule);margin:0}
+fieldset{border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:14px 16px 10px;margin:0 0 16px;max-width:72ch}
+legend{font-weight:700;padding:0 6px;font-size:16px}
+fieldset p{margin:0 0 8px;color:var(--soft);font-size:15px}
+.opt{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 4px;cursor:pointer;font-size:15px}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:#57651E;flex:none}
+.opt small{display:block;color:var(--soft);font-size:14px}
+button.copy{font:600 16px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid #57651E;background:#D9F99D;color:#241E15;cursor:pointer}
+button.copy:focus-visible,.opt input:focus-visible,.hl:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+#copied{margin-left:12px;color:var(--soft);font-size:14px}
+#fallback{display:none;width:100%;max-width:72ch;height:140px;margin-top:10px;font:14px/1.4 'IBM Plex Mono',monospace}
+.foot{font-size:14px;color:var(--soft);max-width:80ch}
+
+/* ── The phone: the shipped warm kit, fixed (GuestKitRoot), true size ── */
+.scr{--paper:#F8F4ED;--pi:#241E15;--ps:#4A4235;--pd:#615A54;--line:rgba(70,55,30,.12);--ls:rgba(70,55,30,.20);--po:#57651E;--pos:rgba(87,101,30,.10);--lime:#D9F99D;
+  position:relative;width:390px;max-width:100%;height:720px;overflow:hidden;background:var(--paper);color:var(--pi);font-family:Inter,sans-serif;font-size:14px;line-height:1.4;
+  border-radius:18px;box-shadow:0 0 0 1px rgba(36,30,21,.25),0 10px 30px rgba(36,30,21,.18)}
+.hd{min-height:53px;padding:7.2px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-bottom:1px solid var(--line)}
+.pb{display:flex;align-items:center;gap:8px;min-height:36px;flex:1}
+.bk{width:44px;height:44px;margin:-4px 0 -4px -12px;display:grid;place-items:center;border-radius:6px;color:var(--pd);flex:none}
+.brule{width:1px;align-self:stretch;margin:2px 0;background:var(--ls);flex:none}
+.id{display:grid;gap:2.4px}
+.nm{font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln{font:11px/1.3 'IBM Plex Mono',monospace;color:var(--pd)}
+.doors{display:flex;align-items:center;margin-block:-4px}
+.so{font-size:14px;font-weight:650;color:var(--ps);min-height:44px;padding:0 6px;display:flex;align-items:center}
+.sq{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--ls);background:#fff;color:var(--ps)}
+.im{padding:20px;display:grid;gap:16px}
+.ttl{font-size:20px;font-weight:700;line-height:1.25;margin:0}
+.cap{font-size:14px;color:var(--ps);margin:2px 0 0}
+.card{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:12px}
+.fig li{min-height:48px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--ps)}
+.fig b{color:var(--pi)}
+.card li+li{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr auto 44px;gap:12px;align-items:center;min-height:56px;padding:6px 10px 6px 16px}
+.cn{font-size:16px;font-weight:600;text-decoration:underline;text-decoration-color:var(--ls);text-underline-offset:3px;line-height:1.25}
+.cs{font-size:13px;color:var(--ps)}
+.hb{height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(131,80,6,.55);background:rgba(131,80,6,.14);font-size:14px;font-weight:600;display:grid;place-items:center}
+.hx{width:44px;height:44px;border:2px solid var(--ls);border-radius:10px;background:#fff;display:grid;place-items:center;font-size:20px;font-weight:700}
+.hx.on{border-color:var(--po);background:var(--lime)}
+.blk{background:#fff;border:1px solid var(--line);border-radius:12px;height:92px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.bar{height:10px;border-radius:5px;background:rgba(70,55,30,.10)}
+.asis{font-size:12px;color:var(--pd);text-align:center}
+.fb{position:absolute;left:0;right:0;bottom:72px;height:58px;padding:5.6px 9.6px;display:flex;gap:6.4px;background:var(--paper);border-top:1px solid var(--ls)}
+.fb span{flex:1;height:46px;border-radius:6px;border:1px solid var(--ls);background:#fff}
+.tb{position:absolute;left:0;right:0;bottom:0;height:72px;padding:6.4px 0;background:var(--paper);border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:3}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3.2px;padding:4px;font-size:11px;font-weight:700;letter-spacing:.01em;color:var(--pd);min-width:72px}
+.pill{width:46px;height:30px;border-radius:999px;display:grid;place-items:center;position:relative}
+.tab.cur{color:var(--po)}.tab.cur .pill{background:var(--pos)}
+.tab.cur .pill::after{content:"";position:absolute;bottom:1px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--po)}
+.dim{position:absolute;left:0;right:0;top:0;bottom:72px;background:rgba(36,30,21,.28);z-index:2}
+.sh{position:absolute;left:0;right:0;bottom:72px;z-index:3;background:#fff;border:1px solid var(--ls);border-bottom:0;border-radius:18px 18px 0 0;padding:6px 8px 14px;box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px}
+.shl{font:700 12px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ps);padding:0 9.6px}
+.shc{padding:4px 8px 0}
+.who{display:grid;gap:3.2px;padding:2px 2px 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.who b{font-size:16px;line-height:1.3}
+.who span{font-size:12px;color:var(--pd)}
+.mr{min-height:48px;display:flex;align-items:center;gap:12px;padding:0 4px;font-size:16px;font-weight:600}
+.mr svg{color:var(--ps)}
+/* Highlights: a click finds the note */
+.hl{outline:2px solid var(--mark);outline-offset:2px;border-radius:8px;cursor:pointer;position:relative}
+.tag{position:absolute;z-index:5;width:22px;height:22px;border-radius:50%;background:var(--mark);color:#fff;font:700 12px/22px Inter,sans-serif;text-align:center;pointer-events:none;box-shadow:0 0 0 2px #fff}
+@media (prefers-reduced-motion:reduce){.notes li{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1 class="pg">Getting back to Today from My sessions</h1>
+    <p class="lede">Since Dec 22, a camp instructor opens My sessions from a card on Today. On a phone, that screen has no way back to Today except Sign out. In the store app there is no address bar, and an iPhone has no back button.</p>
+    <div class="changed" style="border-left-color:#57651E;margin-bottom:16px"><b>Ruled Dec 22: B.</b> "I want our app experience to be consistent across." Staff tools get the same way back to Today as coaches and admins: the instructor gets the bottom bar, and the shared Account sheet gets a Today row (scorekeeper and gate too). This reverses the Dec 21 call. Still open: whether these screens also show the from-Today arrow that coaches and admins get.</div>
+    <p class="rec"><b>Recommended before the ruling: A.</b> It is the arrow you already ruled for a screen opened from Today (A2, Dec 19), added to the one screen that lacks it. The scorekeeper and gate keep no arrow, as you ruled on Dec 21.</p>
+    <div class="changed"><b>Changed since my first answer in chat.</b> A was proposed for all three staff screens. On Dec 21 you ruled "as built" that the scorekeeper and gate carry no arrow to Today (ledger §706, call 4: one screen, a gloved thumb). So A now covers the instructor only. B still touches all three, because the Account sheet is shared.</div>
+  </div>
+</header>
+
+<hr>
+<section class="band" id="today">
+  <div class="wrap">
+    <h2>Today, as shipped</h2>
+    <p class="sub">The instructor's bar has the screen's name, the club and Sign out, and nothing else. The scorekeeper has a bottom bar because a volunteer can switch between Score and Gate. Inside the app, its Account sheet holds only Sign out, because Install this app is hidden there.</p>
+    <div class="phones" id="p-today"></div>
+  </div>
+</section>
+
+<hr>
+<section class="band" id="a">
+  <div class="wrap">
+    <h2>A · An arrow back to Today in the top bar</h2>
+    <p class="sub">The one top bar recipe (A1): a back arrow and a hairline before the name. Nothing else on the screen moves.</p>
+    <div class="phones" id="p-a"></div>
+    <ol class="notes" id="n-a">
+      <li id="a1"><span class="num">1</span><span><b>Back arrow and hairline</b>, as on every screen one level down in the app. A tap opens Today. It is an arrow only, with no "Back to…" words; a screen reader says "Back to Today". It is the same 44px arrow the coach and admin bars draw when you arrive from Today.</span></li>
+      <li class="plain"><span class="num">·</span><span><b>Sign out stays</b> at the right of the bar. There is still no bottom bar, and the Here boxes stay where they are, so no tick moves under a thumb.</span></li>
+      <li class="plain"><span class="num">·</span><span><b>Scorekeeper and gate do not change</b>, as you ruled on Dec 21.</span></li>
+      <li class="plain"><span class="num">·</span><span><b>Ask 2 below:</b> show the arrow always, or only after arriving from Today's card? Coaches and admins get it only after arriving from Today, but they have a More sheet with a Today row to fall back on. The instructor has no such sheet, so if they arrive from the invitation email they are stuck again.</span></li>
+    </ol>
+  </div>
+</section>
+
+<hr>
+<section class="band" id="b">
+  <div class="wrap">
+    <h2>B · A bottom bar, and Today in the Account sheet</h2>
+    <p class="sub">The instructor gets the scorekeeper's bottom bar with two tabs. The shared Account sheet gains a Today row, so the scorekeeper and gate get it too.</p>
+    <div class="phones" id="p-b"></div>
+    <ol class="notes" id="n-b">
+      <li id="b1"><span class="num">1</span><span><b>The day-of bottom bar: My sessions and Account.</b> With one job, there are only two tabs. The Aug 7 decision named this as the design's weakest case. It also costs the list 72px, about one roster row.</span></li>
+      <li id="b2"><span class="num">2</span><span><b>Sign out leaves the top bar</b> and moves into Account, as on the scorekeeper's phone.</span></li>
+      <li id="b3"><span class="num">3</span><span><b>A new Today row</b> at the top of the Account sheet. Inside the app the sheet then has two rows: Today and Sign out.</span></li>
+      <li id="b4"><span class="num">4</span><span><b>The sheet is shared</b>, so the scorekeeper and gate get the Today row as well. That reopens two rulings: Dec 21 (no way back to Today on those screens) and Aug 7 (a public-site row removed because a volunteer "has no errand there"). Giving the row to the instructor only would split the one shared sheet into two versions.</span></li>
+    </ol>
+  </div>
+</section>
+
+<hr>
+<section class="band" id="asks">
+  <div class="wrap">
+    <h2>Your calls</h2>
+    <p class="sub">Pick one answer for each question, then copy the summary into the chat.</p>
+    <fieldset>
+      <legend>1 · Which way back for the instructor?</legend>
+      <label class="opt"><input type="radio" name="q1" id="q1a" value="A: an arrow back to Today in the top bar"><span>A: an arrow in the top bar (recommended)<small>Uses the existing rule for screens opened from Today. Scorekeeper and gate stay as ruled.</small></span></label>
+      <label class="opt"><input type="radio" name="q1" id="q1b" value="B: bottom bar plus a Today row in the Account sheet"><span>B: a bottom bar plus a Today row in Account<small>Reopens the Dec 21 and Aug 7 rulings for the scorekeeper and gate.</small></span></label>
+      <label class="opt"><input type="radio" name="q1" id="q1n" value="Neither: keep 'Sign out, nothing else'"><span>Neither: keep "Sign out, nothing else"<small>An instructor who opens it from Today stays stuck there in the app.</small></span></label>
+    </fieldset>
+    <fieldset>
+      <legend>2 · If A: when does the arrow show?</legend>
+      <label class="opt"><input type="radio" name="q2" id="q2a" value="Always on a phone"><span>Always on a phone (recommended)<small>The instructor has no More sheet with a Today row behind it, so an arrival from the invitation email would otherwise be stuck.</small></span></label>
+      <label class="opt"><input type="radio" name="q2" id="q2b" value="Only after arriving from Today's card"><span>Only after arriving from Today's card<small>The same rule coaches and admins follow.</small></span></label>
+    </fieldset>
+    <button type="button" class="copy" id="copy">Copy summary</button><span id="copied" role="status"></span>
+    <textarea id="fallback" readonly aria-label="Summary to copy"></textarea>
+  </div>
+</section>
+
+<hr>
+<footer class="band">
+  <div class="wrap foot">
+    <p>Drawn at true size (390 px wide) from the shipped instructor screen, scorekeeper bars and Account sheet, in the warm kit. Children's names are the sample names from the walk's test data. The scorekeeper's game cards and status filters are shown as plain blocks because they don't change.</p>
+    <p>Spotted while drawing, not part of these questions: the instructor's caption has three items joined by dots ("Week A · Tue, Dec 22 · day 2 of 14"). The standard allows at most two in a caption.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const I = {
+    back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    flip: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+    score: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+    gate: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+    acct: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+    sess: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+    out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+  };
+  const svg = (n, s, w) => '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + '</svg>';
+  // A highlight: outlined, tagged with its number, a click finds its note.
+  const hl = (html, note, n, pos) => '<div class="hl" tabindex="0" role="button" data-note="' + note + '" aria-label="Note ' + n + '">' + html + '<span class="tag" style="' + (pos || 'top:-12px;right:-12px') + '">' + n + '</span></div>';
+
+  const signOut = '<span class="so">Sign out</span>';
+  const flip = '<span class="sq" aria-label="Switch event">' + svg('flip', 20) + '</span>';
+  const backArrow = '<span class="bk">' + svg('back', 18) + '</span><span class="brule"></span>';
+
+  function header(o) {
+    const lead = o.back ? (o.backNote ? hl('<div style="display:flex;align-items:center;gap:8px;align-self:stretch">' + backArrow + '</div>', o.backNote, o.backN, 'bottom:-16px;left:2px') : backArrow) : '';
+    const doors = o.right ? (o.rightNote ? hl(o.right, o.rightNote, o.rightN, 'bottom:-16px;right:-4px') : o.right) : '';
+    return '<div class="hd"><div class="pb">' + lead + '<div class="id"><span class="nm">' + o.name + '</span><span class="ln">' + o.line + '</span></div></div><div class="doors">' + doors + '</div></div>';
+  }
+
+  const kids = [
+    { n: 'Ava Liu', a: '12 this year', h: true, here: true },
+    { n: 'Ella Brooks', a: '11 this year', h: false, here: true },
+    { n: 'Maya Chen', a: '10 this year', h: true, here: false },
+    { n: 'Owen Patel', a: '9 this year', h: false, here: false }
+  ];
+  const instructorMain = () => '<div class="im"><div><p class="ttl">Instructor walk camp</p><p class="cap">Week A · Tue, Dec 22 · day 2 of 14</p></div>' +
+    '<ul class="card fig"><li><span>Here today</span><b>2 of 4</b></li><li><span>Helping</span><b>Jake Moreno</b></li></ul>' +
+    '<ul class="card">' + kids.map(k => '<li class="row"><div><div class="cn">' + k.n + '</div><div class="cs">' + k.a + '</div></div>' +
+      (k.h ? '<span class="hb">Health</span>' : '<span></span>') + '<span class="hx' + (k.here ? ' on' : '') + '">' + (k.here ? '✓' : '') + '</span></li>').join('') + '</ul></div>';
+
+  const scoreMain = () => '<div class="im">' + [1, 2, 3, 4].map(() => '<div class="blk"><div class="bar" style="width:55%"></div><div class="bar" style="width:80%"></div><div class="bar" style="width:35%"></div></div>').join('') +
+    '<p class="asis">Today\'s games, as shipped (not redrawn)</p></div>';
+  const filterBar = '<div class="fb" aria-hidden="true"><span></span><span></span><span></span><span></span></div>';
+
+  const tab = (icon, label, cur) => '<div class="tab' + (cur ? ' cur' : '') + '"><span class="pill">' + svg(icon, 22, cur ? 2.5 : 1.8) + '</span>' + label + '</div>';
+  const scoreTabs = '<nav class="tb">' + tab('score', 'Score', true) + tab('gate', 'Gate') + tab('acct', 'Account') + '</nav>';
+  const scoreTabsAcct = '<nav class="tb">' + tab('score', 'Score') + tab('gate', 'Gate') + tab('acct', 'Account', true) + '</nav>';
+
+  const row = (icon, label) => '<div class="mr">' + svg(icon, 19) + label + '</div>';
+  function sheet(o) {
+    return '<div class="dim"></div><div class="sh"><div class="grab"></div><div class="shl">Account</div><div class="shc">' +
+      '<div class="who"><b>' + o.name + '</b><span>' + o.email + '</span><span>' + o.duties + '</span></div>' +
+      (o.today ? hl(row('sun', 'Today'), o.today, o.todayN, 'top:12px;right:8px') : '') + row('out', 'Sign out') + '</div></div>';
+  }
+
+  const phone = (inner, title, line) => '<figure><div class="scr">' + inner + '</div><figcaption><b>' + title + '</b>' + line + '</figcaption></figure>';
+
+  const instrHead = header({ name: 'My sessions', line: 'UAT Rep Club', right: signOut });
+  const scoreHead = header({ name: 'Field scores', line: 'Spring Classic', right: flip });
+
+  document.getElementById('p-today').innerHTML =
+    phone(instrHead + instructorMain(), 'Instructor, phone', 'Opened from Today\'s My sessions card. The only way off the screen is Sign out.') +
+    phone(scoreHead + scoreMain() + filterBar + scoreTabs, 'Scorekeeper, phone', 'The status filters above the Score, Gate and Account tabs.') +
+    phone(scoreHead + scoreMain() + filterBar + scoreTabsAcct + sheet({ name: 'Sam Rivera', email: 'sam.rivera@example.com', duties: 'Scoring · Gate — UAT Rep Club' }),
+      'Scorekeeper, Account open in the app', 'Who is signed in, then Sign out. There is no row back to Today, as you ruled on Dec 21.');
+
+  document.getElementById('p-a').innerHTML =
+    phone(header({ back: true, backNote: 'a1', backN: 1, name: 'My sessions', line: 'UAT Rep Club', right: signOut }) + instructorMain(),
+      'A · Instructor, phone', 'The arrow opens Today. Everything else is exactly as shipped.');
+
+  const bTabs = hl('<nav class="tb" style="position:static">' + tab('sess', 'My sessions', true) + tab('acct', 'Account') + '</nav>', 'b1', 1, 'top:-12px;left:12px');
+  const bTabsAcct = '<nav class="tb">' + tab('sess', 'My sessions') + tab('acct', 'Account', true) + '</nav>';
+  const bHead = header({ name: 'My sessions', line: 'UAT Rep Club', right: '<span class="so" style="opacity:.4;text-decoration:line-through" aria-hidden="true">Sign out</span>', rightNote: 'b2', rightN: 2 });
+  document.getElementById('p-b').innerHTML =
+    phone(bHead + instructorMain() + '<div style="position:absolute;left:0;right:0;bottom:0;z-index:3">' + bTabs + '</div>',
+      'B · Instructor, phone', 'Two tabs. Sign out is no longer in the top bar.') +
+    phone(bHead + instructorMain() + bTabsAcct + sheet({ name: 'Riley Park', email: 'riley.park@example.com', duties: 'Instructor — UAT Rep Club', today: 'b3', todayN: 3 }),
+      'B · Instructor, Account open in the app', 'Today, then Sign out.') +
+    phone(scoreHead + scoreMain() + filterBar + scoreTabsAcct + sheet({ name: 'Sam Rivera', email: 'sam.rivera@example.com', duties: 'Scoring · Gate — UAT Rep Club', today: 'b4', todayN: 4 }),
+      'B · Scorekeeper, Account open in the app', 'The shared sheet gives the scorekeeper and gate the Today row too.');
+
+  // A highlight's click finds and flashes its note.
+  const go = el => {
+    const n = document.getElementById(el.dataset.note);
+    if (!n) return;
+    n.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    n.classList.add('flash');
+    setTimeout(() => n.classList.remove('flash'), 1600);
+  };
+  document.addEventListener('click', e => { const h = e.target.closest('.hl'); if (h) go(h); });
+  document.addEventListener('keydown', e => { const h = e.target.closest && e.target.closest('.hl'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(h); } });
+
+  // Copy summary.
+  const pick = name => { const c = document.querySelector('input[name="' + name + '"]:checked'); return c ? c.value : 'not answered'; };
+  document.getElementById('copy').addEventListener('click', async () => {
+    const text = 'Instructor back to Today\n1. Which way back: ' + pick('q1') + '\n2. If A, when the arrow shows: ' + pick('q2');
+    const say = document.getElementById('copied');
+    const fb = document.getElementById('fallback');
+    try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; fb.style.display = 'none'; }
+    catch { fb.value = text; fb.style.display = 'block'; fb.select(); say.textContent = 'Select and copy the text below'; }
+  });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

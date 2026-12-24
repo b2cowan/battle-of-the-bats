@@ -19,7 +19,7 @@ export default function CampReceiptsPageView({ page, receiptUrl }: { page: CampR
       </div>
       <div className={css.people}>
         {page.receipts.map(r => (
-          <div key={r.childKey} className={`${kit.card} ${css.person}`}>
+          <div key={r.childKey} className={`${kit.card} ${css.person} ${css.receiptRow}`}>
             <p className={css.personName}>{W.row(r.child, r.totalCents)}</p>
             {/* org-slug-ok: the family's own route carries the club in its path */}
             <a className={reg.linkButton} href={`${receiptUrl}?child=${r.childKey}`} target="_blank" rel="noopener">{W.open}</a>

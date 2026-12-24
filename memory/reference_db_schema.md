@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-22 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-23 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-22
+# DB Schema Reference — 2026-12-23
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -1375,6 +1375,9 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, stripe_account_id NOT NU
 id (uuid), org_id (uuid) → organizations.id NOT NULL, online_payment_id (uuid) → online_payments.id NOT NULL, stripe_refund_id NOT NULL, amount (numeric) NOT NULL, stripe_created_at, created_at, assigned_at, assigned_by (uuid)
 - Indexes: online_refunds_unassigned_assigned_by_idx, online_refunds_unassigned_org_idx, online_refunds_unassigned_payment_idx, online_refunds_unassigned_stripe_key
 
+### org_access_asks
+org_id (uuid) → organizations.id NOT NULL, asked_by (uuid) NOT NULL, access NOT NULL, asked_at, left_at
+
 ### org_children
 id (uuid), org_id (uuid) → organizations.id NOT NULL, first_name NOT NULL, last_name, date_of_birth, created_at, updated_at, medical_notes, emergency_contact_name, emergency_contact_phone
 - Indexes: org_children_org_idx
@@ -1587,7 +1590,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **394 tables** across 10 modules.
+Total: **395 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1598,4 +1601,4 @@ Total: **394 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 207 tables
+- Other: 208 tables

@@ -6,7 +6,7 @@
 is PLACED ON A TEAM…" (amends 2026-10-29 "The end state is an app where everyone signs in").
 **PM brief:** `SIGNED_IN_FAMILY_ACCOUNTS_PM_BRIEF.md`
 **Inputs:** the census `SIGNED_IN_FAMILY_CENSUS.md` (every door, with its `path:line`) · the findings page
-https://claude.ai/artifact/89YK6LSVhBxPnzFnrRZtpo · the journeys page https://claude.ai/artifact/QmPoKvcyF3Bg1xpjCWw54C
+`SIGNED_IN_FAMILY_CENSUS.html` (its artifact was deleted 2026-12-23; the saved copy holds it) · the journeys page (its artifact was deleted 2026-12-24; the saved copy holds it)
 (source `SIGNED_IN_FAMILY_JOURNEYS.html`: who gets an account when, each journey after these fixes and in the end state).
 
 > **2026-11-04 (owner):** counsel no longer gates the guardian tier. Wherever this plan says counsel's sign-off gates it, read: the switch stays off until the owner turns it on, after real guardian consent wording are written (`/legal` drafts them). See BUSINESS_DECISIONS.md 2026-11-04.

@@ -33,7 +33,7 @@ The same row-security policies exist on dev and prod; only the **grants** differ
 
 | Feed | Where | Role | Table / event | Fields it reads |
 |---|---|---|---|---|
-| Public bracket | schedule + standings pages | anon / authenticated | `games` UPDATE by `tournament_id` | id, status, scores, team ids |
+| ~~Public bracket~~ (stale: no public page subscribes; they poll `/api/public/tournament-data` every 30 s through the published-division gate — corrected 2026-12-23) | schedule + standings pages | — | — | — |
 | Scorekeeper board | `/[org]/scorekeeper` | authenticated | `games` UPDATE | refetch trigger |
 | Admin live rail | admin layout + dashboard | authenticated | `games` UPDATE, `teams` INSERT | scores/status; a new team's `name` |
 | Notification bell | both portals | authenticated | `notifications` INSERT by `user_id` | `org_id` |
@@ -172,7 +172,7 @@ Policies already match (305/306), so after Stage 2 dev becomes a faithful replic
 
 1. **Approve Stage 1** as drafted.
 2. **The admin rail's "new team registered" line:** keep it (the draft: members see only the new team's name), or drop it. Dropping it means a small code change and removing `teams` from prod's publication.
-3. **Advisory:** limit `games_anon_read` to published schedules, which hides draft schedules from the public key. Its severity is low.
+3. **Advisory:** limit `games_anon_read` to published schedules, which hides draft schedules from the public key. Its severity is low. **Done differently 2026-12-23 (mig 673, dev):** nothing public reads `games`, so the public key loses it entirely and a signed-in session reads only its own tournaments' games. Plan: [TOURNAMENT_GAMES_PRIVATE_READ_PLAN.md](TOURNAMENT_GAMES_PRIVATE_READ_PLAN.md).
 4. **Guards, which are watched automation and built only on your explicit ask:**
    - Teach the snapshot/drift tooling to compare grants and policy bodies. It has now hidden a prod-only security door twice.
    - Add a migration guard that rejects new identity-blind write policies.

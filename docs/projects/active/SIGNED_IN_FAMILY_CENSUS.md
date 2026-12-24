@@ -8,7 +8,7 @@
 
 ## 0. Owner answers, 2026-10-31 (supersede the verdicts below where they differ)
 
-Findings and proposals page: https://claude.ai/artifact/89YK6LSVhBxPnzFnrRZtpo (source `SIGNED_IN_FAMILY_CENSUS.html`).
+Findings and proposals page: [SIGNED_IN_FAMILY_CENSUS.html](SIGNED_IN_FAMILY_CENSUS.html) (its artifact was deleted 2026-12-23; this saved copy holds it).
 
 - **Q1** — Signing up (house league or tryout) does **not** create an account. The account comes **when the child is confirmed
   on a team**, and is used for the schedule and team chat. → F1, F2 **Stays public**.
@@ -22,7 +22,7 @@ Findings and proposals page: https://claude.ai/artifact/89YK6LSVhBxPnzFnrRZtpo (
 - **Q6** — **Delete** the dormant claim link (recommendation accepted 2026-10-31).
 - **A** — house league's "confirmed" = **placed on a team** (accepted). **B** — a signed-in returning parent gets a pre-filled
   form; the public form stays (accepted; waits on Stage 14).
-- **Journeys asks 1–4** (accepted 2026-10-31, journeys page https://claude.ai/artifact/QmPoKvcyF3Bg1xpjCWw54C): tournament
+- **Journeys asks 1–4** (accepted 2026-10-31, journeys page `SIGNED_IN_FAMILY_JOURNEYS.html`, its artifact deleted 2026-12-24): tournament
   coaches keep their account at registration; an optional second guardian email; tidy up tournament registration now; "Your
   sign-up" also inside the app.
 - **Recorded** in `BUSINESS_DECISIONS.md` 2026-10-31; **build plan** `SIGNED_IN_FAMILY_ACCOUNTS_PLAN.md` + PM brief.

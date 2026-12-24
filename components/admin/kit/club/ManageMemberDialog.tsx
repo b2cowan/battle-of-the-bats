@@ -864,7 +864,7 @@ export default function ManageMemberDialog({
                             <label className={styles.foldRow}>
                               <span>
                                 {CLUB_PHOTO_WORDS.memberRow}
-                                <span className={ck.hint}>{CLUB_PHOTO_WORDS.memberRowLine}</span>
+                                <span className={`${ck.hint} ${styles.foldNote}`}>{CLUB_PHOTO_WORDS.memberRowLine}</span>
                                 {capOn('news_photos') !== roleGives('news_photos') && <span className={styles.changedLine}>Changed for {who}</span>}
                               </span>
                               <OnOffSelect className={`${ck.select} ${styles.foldSelect}`} on={capOn('news_photos')} onChange={on => setCap('news_photos', on)} label={CLUB_PHOTO_WORDS.memberRow} />
@@ -876,7 +876,7 @@ export default function ManageMemberDialog({
                             <label className={styles.foldRow}>
                               <span>
                                 {PEOPLE_WORDS.member.filesRow}
-                                <span className={ck.hint}>{CS.filesLine}</span>
+                                <span className={`${ck.hint} ${styles.foldNote}`}>{CS.filesLine}</span>
                                 {capOn('people_files') !== roleGives('people_files') && <span className={styles.changedLine}>Changed for {who}</span>}
                               </span>
                               <OnOffSelect className={`${ck.select} ${styles.foldSelect}`} on={capOn('people_files')} onChange={on => setCap('people_files', on)} label={PEOPLE_WORDS.member.filesRow} />

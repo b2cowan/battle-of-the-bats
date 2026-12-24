@@ -39,7 +39,7 @@ Does the scope note on the Audit log screen (club and tournament-side), and the 
   replaced or stopped, each time a family’s file is opened, and each export that carries health answers. Other activity
   (schedule and score edits, payments and refunds, changes to family records, other exports, sign-ins) isn’t listed here."
   "Other exports" is deliberate: the plain Registrations and Families exports are NOT logged, so no sentence may say every
-  export is recorded (the Families help line is still the open item below). The record's file note "Each opening is recorded in
+  export is recorded (the Families help line was the open item; closed 2026-12-23, see Recommendation 2). The record's file note "Each opening is recorded in
   the audit log." is true by design; a failed log write is swallowed and reported to us (`lib/org-audit.ts`), the same caveat as
   the pay-link lines, owner call F2 in `BOARD_READY_STAGE4_PART3_BUILT_REVIEW.md`. Still stale for `/docs`: the Organization help
   (`lib/help-content/org.tsx:905`) and the Audit log export's catalog summary (`lib/export/catalog.ts:985`) name only pay-link
@@ -54,8 +54,7 @@ FieldLogicHQ staff screen reads the family rows.
 ## Recommendation
 1. Scope note and member-audit help: reworded to "lists … isn't listed here" (done 2026-11-12).
 2. Families help: replace "Every export is recorded in the club's audit log." with a sentence that is true today — e.g. "We keep a
-   record of every export (who made it and when). It isn't shown on the Audit log screen." — or delete the sentence. **Owner
-   decision pending; not edited.**
+   record of every export (who made it and when). It isn't shown on the Audit log screen." — or delete the sentence. **DONE 2026-12-23** (owner said yes): the Families help now reads "We keep a record of each export (who made it and when), but it isn’t shown on the Audit log page." (`lib/help-content/families.tsx`).
 3. If the owner later wants clubs to see family activity, that is a screen build (route to `/plan`), not wording.
 
 ## Sources

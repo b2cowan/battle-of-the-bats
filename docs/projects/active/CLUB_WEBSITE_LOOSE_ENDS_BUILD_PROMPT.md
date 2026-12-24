@@ -72,7 +72,7 @@ note that is still true.
 | 7 | **The freshness cue's look and words** (Session A). | A quiet line, "Updated 3:42 p.m.", always shown on a live page; after two failed checks in a row it adds "Showing the last scores we received. We keep trying." Drawn first. | Session A |
 
 **Ruled 2026-12-21 (owner): asks 3, 4, 5, 6 and 7, each as recommended** (recorded in the plan's §9 items and, for ask 7,
-the design decisions log). Asks 1 and 2 stay open. Session A apart from the freshness line is committed (`aa62f4433`); the
+the design decisions log). Asks 1 and 2 **ruled yes 2026-12-23** (plans: [CLUB_TIME_ZONE_PLAN.md](CLUB_TIME_ZONE_PLAN.md), [TOURNAMENT_GAMES_PRIVATE_READ_PLAN.md](TOURNAMENT_GAMES_PRIVATE_READ_PLAN.md)). Session A apart from the freshness line is committed (`aa62f4433`); the
 line and Walk A have their own prompt: [CLUB_WEBSITE_FRESHNESS_LINE_BUILD_PROMPT.md](CLUB_WEBSITE_FRESHNESS_LINE_BUILD_PROMPT.md).
 Session A's lead 4 (the Schedule's field) is NOT a defect: the owner's 2026-10-29 compact-Schedule ruling removed it.
 
