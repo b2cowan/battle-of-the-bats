@@ -247,6 +247,13 @@ describe('C3-A · Notification settings: one true sentence, one main button, 16p
     assert.match(src, /Alerts reach this device only once you turn them on here\./);
   });
 
+  it('one order for everyone: the devices, then every alert card; same-named devices say when each was added (owner 2026-12-24)', () => {
+    const page = readSource('app/(consumer)/account/notifications/AccountNotificationsClient.tsx');
+    assert.equal(page.split('{fanSection}').length - 1, 1, 'the followed teams card has one place on the page');
+    assert.ok(page.indexOf('<PushDeviceTester />') < page.indexOf('{fanSection}'), 'the devices come before the alert cards');
+    assert.match(readSource('components/notifications/PushDeviceTester.tsx'), /\{added && <span className=\{styles\.deviceMeta\}>\{added\}<\/span>\}/);
+  });
+
   it('the on/off switches are olive at every width; the main buttons stay lime (owner 2026-12-24)', () => {
     const table = readSource('components/notifications/PreferencesTable.module.css');
     assert.equal((table.match(/\.toggleOn \{\s*background: var\(--home-olive\);/g) ?? []).length, 2, 'the computer\'s rule and the phone\'s');

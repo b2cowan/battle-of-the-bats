@@ -401,26 +401,14 @@ export default function AccountNotificationsClient({
               turn the switch off. Failed-payment alerts and @mentions still come through.
             </p>
           )}
-          {/* S3: a fan-only account (zero org/coach cards) leads with what they came
-              for — their Followed teams — and the device-plumbing tester follows.
-              Accounts WITH workspace cards keep the tester first (device health is
-              the setup step those users are usually here to debug). */}
-          {/* With zero cards this branch was reached by a follow (fanSection is set) or by a free coach's
-              bell alone — no card to show then, only Pause above and the device tester below. */}
-          {cards.length === 0 && fanSection && (
-            <div
-              className={`${styles.cardsWrap} ${paused ? styles.cardsLocked : ''}`}
-              inert={paused ? true : undefined}
-            >
-              {fanSection}
-            </div>
-          )}
+          {/* One order for everyone (owner 2026-12-24): Pause, this person's devices, then the alert switches. A switch
+              reaches no phone until a device is on, so the button that turns one on comes first for a fan too. */}
           <PushDeviceTester />
           <div
             className={`${styles.cardsWrap} ${paused ? styles.cardsLocked : ''}`}
             inert={paused ? true : undefined}
           >
-            {cards.length > 0 && fanSection}
+            {fanSection}
             {cards.map(card => (
               <section
                 key={card.focusKey}

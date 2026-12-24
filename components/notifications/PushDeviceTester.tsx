@@ -23,6 +23,7 @@ import {
   pushFailureMessageFor,
   PushPermissionError,
 } from '@/lib/push-client';
+import { formatTime } from '@/lib/utils';
 import styles from './PushDeviceTester.module.css';
 
 interface Device {
@@ -48,6 +49,27 @@ function relativeTime(iso: string | null): string {
   if (hrs < 24) return `${hrs}h ago`;
   const days = Math.floor(hrs / 24);
   return `${days}d ago`;
+}
+
+/** The day a device was added ("Dec 21"), on this person's own clock; the year only when it isn't this one. */
+function addedDay(iso: string): string {
+  const d = new Date(iso);
+  const thisYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', ...(thisYear ? {} : { year: 'numeric' }) });
+}
+
+/**
+ * "Added Dec 21", only for a device that shares its name with another in the list (owner 2026-12-24): a reinstalled app is
+ * listed again under the same name, and the date says which is the old one. Two added the same day also say the time.
+ */
+function addedNote(device: Device, devices: Device[]): string | null {
+  if (!device.createdAt) return null;
+  const twins = devices.filter(d => d.id !== device.id && d.deviceLabel === device.deviceLabel);
+  if (twins.length === 0) return null;
+  const day = addedDay(device.createdAt);
+  if (!twins.some(t => t.createdAt && addedDay(t.createdAt) === day)) return `Added ${day}`;
+  const at = new Date(device.createdAt);
+  return `Added ${day}, ${formatTime(`${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}`)}`;
 }
 
 export default function PushDeviceTester() {
@@ -237,6 +259,7 @@ export default function PushDeviceTester() {
             const result    = results.get(device.id);
             const busy      = testingId === device.id;
             const removing  = removingId === device.id;
+            const added     = addedNote(device, devices);
             return (
               <li key={device.id} className={styles.device}>
                 <div className={styles.deviceTop}>
@@ -245,6 +268,7 @@ export default function PushDeviceTester() {
                       {device.deviceLabel || 'Unknown device'}
                       {isCurrent && <span className={styles.currentBadge}>This device</span>}
                     </span>
+                    {added && <span className={styles.deviceMeta}>{added}</span>}
                     <span className={styles.deviceMeta}>
                       {device.lastUsedAt ? `Last used ${relativeTime(device.lastUsedAt)}` : 'Never used'}
                     </span>
