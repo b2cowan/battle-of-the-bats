@@ -204,10 +204,12 @@ describe('C3-A · the nine targets reach 44px at phone width', () => {
     assert.match(css, /\.searchInput,\s*\.filterSelect \{ font-size: 1rem; min-height: var\(--tap-min, 44px\); \}/);
   });
 
-  it('the sweep\'s two finds (2026-12-23): "TODAY" fits its date column, and a group\'s "N types" pill is a 44px tap area', () => {
+  it('the sweep\'s two finds (2026-12-23): "TODAY" fits its date column, and the name that opens a row of notices is a 44px tap area', () => {
     assert.match(readSource('components/consumer/ScheduleClient.module.css'), /\.ground \[data-today\] \{ letter-spacing: 0; width: auto; min-width: 2\.5rem; \}/);
     const table = readSource('components/notifications/PreferencesTable.module.css');
-    assert.match(table, /\.groupCount \{\s*min-height: var\(--tap-min, 44px\);\s*margin: -12px 0;/);
+    // The "N types" pill went 2026-12-24 (owner): the row's name is the door, and so is each notice's name on a phone.
+    assert.match(table.slice(table.indexOf('One app C3, rulings 12 and 13')), /\.groupLabel \{ min-height: var\(--tap-min, 44px\); \}/);
+    assert.match(table, /\.typeDoor \{ display: flex; align-items: center; min-height: var\(--tap-min, 44px\); \}/);
     assert.doesNotMatch(table.slice(table.indexOf('One app C3, rulings 12 and 13')), /--home-lime\b/, 'no lime on the page\'s switches at phone width');
   });
 

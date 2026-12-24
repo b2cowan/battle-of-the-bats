@@ -44,6 +44,9 @@ export function useOrgPreferences({
 }) {
   const [prefs, setPrefs]     = useState<Map<NotificationEventType, NotificationPreference>>(new Map());
   const [loading, setLoading] = useState(true);
+  // The saved settings never arrived: the switches stay blank. Showing the starting values instead would let a press save
+  // them over what the person had chosen (2026-12-24).
+  const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError]     = useState<string | null>(null);
   const [saving, setSaving]   = useState<Set<NotificationEventType>>(new Set());
 
@@ -59,7 +62,11 @@ export function useOrgPreferences({
   const prefsRef = useRef(prefs);
   useEffect(() => { prefsRef.current = prefs; }, [prefs]);
 
-  const debounceRefs = useRef<Map<NotificationEventType, ReturnType<typeof setTimeout>>>(new Map());
+  /** Saves waiting out their 300ms, each with the save itself so leaving the page can run it at once. */
+  const debounceRefs = useRef<Map<string, { timer: ReturnType<typeof setTimeout>; save: () => void }>>(new Map());
+  /** What Push said before a press that is still waiting on "Allow notifications?". A save made meanwhile sends this, not
+   *  the switch's hopeful On: a refusal only puts the screen back, so an On already sent would stay saved. */
+  const pushAwaited = useRef<Map<NotificationEventType, boolean>>(new Map());
 
   const systemDefaultFor = useCallback(
     (et: NotificationEventType) => orgSystemDefault(et, role),
@@ -71,10 +78,19 @@ export function useOrgPreferences({
     setPushSupported(isAlertsSupported());
   }, []);
 
-  // ── Cancel any pending debounced saves on unmount (navigating away mid-debounce) ──
+  // ── Leaving the page mid-debounce saves at once: a switch pressed just before Back is not lost ──
   useEffect(() => {
-    const timers = debounceRefs.current;
-    return () => { for (const t of timers.values()) clearTimeout(t); };
+    const waiting = debounceRefs.current;
+    return () => {
+      for (const { timer, save } of waiting.values()) { clearTimeout(timer); save(); }
+      waiting.clear();
+    };
+  }, []);
+  const saveSoon = useCallback((key: string, save: () => void) => {
+    const waiting = debounceRefs.current;
+    const existing = waiting.get(key);
+    if (existing) clearTimeout(existing.timer);
+    waiting.set(key, { save, timer: setTimeout(() => { waiting.delete(key); save(); }, 300) });
   }, []);
 
   // ── Load preferences ────────────────────────────────────────────────────────
@@ -84,6 +100,7 @@ export function useOrgPreferences({
 
     async function load() {
       setLoading(true);
+      setLoadFailed(false);
       setError(null);
       try {
         const res = await fetch(`/api/admin/org/notification-preferences?orgSlug=${orgSlug}`);
@@ -95,8 +112,11 @@ export function useOrgPreferences({
         for (const et of eventTypes) map.set(et, orgSystemDefault(et, role));
         for (const p of preferences) map.set(p.eventType, p);
         setPrefs(map);
-      } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Unknown error.');
+      } catch {
+        if (!cancelled) {
+          setLoadFailed(true);
+          setError('Couldn’t load your notification settings. Refresh the page to try again.');
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -114,7 +134,10 @@ export function useOrgPreferences({
       const res = await fetch(`/api/admin/org/notification-preferences?orgSlug=${orgSlug}`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ preferences: list }),
+        body:    JSON.stringify({
+          preferences: list.map(p => ({ ...p, channelPush: pushAwaited.current.get(p.eventType) ?? p.channelPush })),
+        }),
+        keepalive: true, // a save made while leaving the page still arrives
       });
       if (!res.ok) throw new Error('Save failed.');
     } catch {
@@ -151,11 +174,13 @@ export function useOrgPreferences({
     // green but no device is subscribed and nothing is ever delivered.
     if (channel === 'channelPush' && value === true) {
       setError(null);
+      pushAwaited.current.set(eventType, false);
       applyOptimistic('channelPush', true); // optimistic ON
       setEnablingPush(true);
       enablePushOnThisDevice()
-        .then(saveLatest)
+        .then(() => { pushAwaited.current.delete(eventType); saveLatest(); })
         .catch((e: unknown) => {
+          pushAwaited.current.delete(eventType);
           applyOptimistic('channelPush', false); // revert
           setError(pushFailureMessageFor(e));
         })
@@ -166,11 +191,8 @@ export function useOrgPreferences({
     // All other channels + push toggle OFF — optimistic update, debounced save of the
     // latest committed row (read at fire time so batched toggles never persist a stale value).
     applyOptimistic(channel, value);
-    const existing = debounceRefs.current.get(eventType);
-    if (existing) clearTimeout(existing);
-    const t = setTimeout(saveLatest, 300);
-    debounceRefs.current.set(eventType, t);
-  }, [role, savePref]);
+    saveSoon(eventType, saveLatest);
+  }, [role, savePref, saveSoon]);
 
   // ── Group (rollup) toggle — set one channel across many events at once ───────
   // Bulk action from the Simple view's group switch (R2). Applies optimistically with a
@@ -203,16 +225,21 @@ export function useOrgPreferences({
     // Turning Push ON for the group registers THIS device once, then saves all rows.
     if (channel === 'channelPush' && value === true) {
       setError(null);
+      // What each notice said, for a refusal to go back to (and for any save made while the question is open).
+      const before = new Map(eventTypes.map(et => [et, (prefsRef.current.get(et) ?? orgSystemDefault(et, role)).channelPush]));
+      for (const [et, was] of before) pushAwaited.current.set(et, was);
+      const answered = () => { for (const et of eventTypes) pushAwaited.current.delete(et); };
       applyAll(); // optimistic ON for the whole group
       setEnablingPush(true);
       enablePushOnThisDevice()
-        .then(saveAll)
+        .then(() => { answered(); saveAll(); })
         .catch((e: unknown) => {
+          answered();
           setPrefs(prev => {
             const next = new Map(prev);
             for (const et of eventTypes) {
               const cur = next.get(et);
-              if (cur) next.set(et, { ...cur, channelPush: false });
+              if (cur) next.set(et, { ...cur, channelPush: before.get(et) ?? cur.channelPush });
             }
             return next;
           });
@@ -225,16 +252,15 @@ export function useOrgPreferences({
     applyAll();
     // Debounce a single group save keyed on the group; by fire time the optimistic commit has
     // synced prefsRef, so saveAll persists the up-to-date rows regardless of tap speed.
-    const key = eventTypes[0];
-    const existing = debounceRefs.current.get(key);
-    if (existing) clearTimeout(existing);
-    const t = setTimeout(saveAll, 300);
-    debounceRefs.current.set(key, t);
-  }, [role, savePrefsMany]);
+    // The key is the group's own, never a notice's: a row and its opened list sit together (2026-12-24), and a shared
+    // key let a quick press on the first notice cancel the whole group's save.
+    saveSoon(`group:${eventTypes[0]}`, saveAll);
+  }, [role, savePrefsMany, saveSoon]);
 
   return {
     prefs,
     loading,
+    loadFailed,
     error,
     saving,
     pushSupported,

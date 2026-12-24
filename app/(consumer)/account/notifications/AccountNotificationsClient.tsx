@@ -5,21 +5,20 @@
  *
  * The universal notification-settings page (Notification Settings Phase 1, locked D1):
  * one card per workspace the signed-in person belongs to, each rendering the shared
- * PreferencesTable scoped to that context, plus a single user-global device panel.
+ * PreferenceGroups rows scoped to that context, plus a single user-global device panel.
  *
  * Every bell in the product deep-links here with ?focus=<key> so the reader lands on
  * the card they came from (admin bell → org card; coaches bell → coach card).
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { BellOff, ChevronRight } from 'lucide-react';
+import { BellOff } from 'lucide-react';
 import { isStandalonePWA } from '@/lib/device';
 import PushDeviceTester from '@/components/notifications/PushDeviceTester';
-import PreferencesTable, { type PreferenceSection } from '@/components/notifications/PreferencesTable';
 import PreferenceGroups, { type PreferenceGroup } from '@/components/notifications/PreferenceGroups';
 import FanAlertsCard, { type FanCardData } from '@/components/notifications/FanAlertsCard';
 import { useOrgPreferences } from '@/components/notifications/useOrgPreferences';
-import { NOTIFICATION_SECTIONS, simpleGroupsFor } from '@/lib/notification-labels';
+import { NOTIFICATION_SECTIONS } from '@/lib/notification-labels';
 import { CHAT_PAUSED } from '@/lib/chat-pause';
 import type { NotificationEventType } from '@/lib/types';
 import PageNotice from '@/components/shared/PageNotice';
@@ -68,6 +67,36 @@ const CLUB_MONEY_EVENTS: NotificationEventType[] = [
  *  money people, so "Your club" lists them beside the five. */
 const CLUB_HAND_BACK_EVENTS: NotificationEventType[] = ['club_hand_back_answered', 'club_hand_back_lapsed', 'club_hand_back_unasked'];
 
+/** The rows under "Your club" (owner 2026-12-24: four subjects in place of one row for all of them). Together they hold
+ *  every club notice the card loads (`clubEvents`), each once: `notification-settings-rows.test.ts`. */
+const CLUB_ROWS: { label: string; blurb: string; eventTypes: NotificationEventType[]; money?: boolean }[] = [
+  {
+    label: 'Season and families',
+    blurb: 'Season changes, your listing and family details.',
+    eventTypes: ['club_season_changed', 'club_coach_listed', 'club_guardians_asked', 'club_payment_handed_off'],
+  },
+  {
+    label: 'Schedule and trades',
+    blurb: 'Your club’s schedule, and practice trades.',
+    eventTypes: [
+      'club_schedule_review', 'club_schedule_final', 'club_schedule_changes',
+      'club_schedule_trade_offered', 'club_schedule_trade_sent', 'club_schedule_trade_accepted', 'club_schedule_trade_declined',
+      'club_schedule_trade_withdrawn', 'club_schedule_trade_ended',
+    ],
+  },
+  {
+    label: 'Club events',
+    blurb: 'Invites, moves and cancellations.',
+    eventTypes: ['club_event_team_list', 'club_event_team_answer', 'club_event_team_moved', 'club_event_team_cancelled'],
+  },
+  {
+    label: 'Money and bills',
+    blurb: 'Bills, payments, requests and hand-backs.',
+    eventTypes: [...CLUB_BILL_EVENTS, ...CLUB_MONEY_EVENTS, ...CLUB_HAND_BACK_EVENTS],
+    money: true,
+  },
+];
+
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '—';
@@ -89,42 +118,16 @@ function CardHeader({ card }: { card: NotificationCard }) {
   );
 }
 
-/** Shared collapsible that holds the full per-event grid — the source of truth the
- *  Simple-view rollups summarize. Children stay mounted (native details), so the grid's
- *  save/push state survives collapsing. */
-function CustomizeGrid({ sections, p }: { sections: PreferenceSection[]; p: ReturnType<typeof useOrgPreferences> }) {
-  return (
-    <details className={styles.customize}>
-      <summary className={styles.customizeSummary}>
-        <ChevronRight size={15} className={styles.customizeChev} aria-hidden />
-        Customize individual notifications
-      </summary>
-      <div className={styles.customizeBody}>
-        <PreferencesTable
-          sections={sections}
-          prefs={p.prefs}
-          systemDefaultFor={p.systemDefaultFor}
-          onToggle={p.handleToggle}
-          loading={p.loading}
-          saving={p.saving}
-          pushSupported={p.pushSupported}
-          enablingPush={p.enablingPush}
-        />
-      </div>
-    </details>
-  );
-}
-
 function OrgCard({ card }: { card: NotificationCard }) {
-  const sections: PreferenceSection[] = useMemo(
+  // One row per part of the club this person can hear from; each opens to its notices (owner 2026-12-24).
+  const groups = useMemo<PreferenceGroup[]>(
     () =>
       NOTIFICATION_SECTIONS
         .filter(s => (s.module === null || card.modules.includes(s.module)) && (!s.roles || s.roles.includes(card.role)))
-        .map(s => ({ label: s.label, eventTypes: s.eventTypes })),
+        .map(s => ({ label: s.label, blurb: s.blurb, eventTypes: s.eventTypes })),
     [card.modules, card.role],
   );
-  const eventTypes = useMemo(() => sections.flatMap(s => s.eventTypes), [sections]);
-  const groups = useMemo<PreferenceGroup[]>(() => simpleGroupsFor(eventTypes), [eventTypes]);
+  const eventTypes = useMemo(() => groups.flatMap(g => g.eventTypes), [groups]);
   const hasChat = !CHAT_PAUSED && eventTypes.includes('chat_message');
 
   const p = useOrgPreferences({ orgSlug: card.orgSlug, role: card.role, eventTypes });
@@ -138,15 +141,14 @@ function OrgCard({ card }: { card: NotificationCard }) {
         )}
         <PreferenceGroups
           groups={groups} prefs={p.prefs} systemDefaultFor={p.systemDefaultFor}
-          onGroupToggle={p.handleGroupToggle} pushSupported={p.pushSupported} enablingPush={p.enablingPush}
-          loading={p.loading}
+          onGroupToggle={p.handleGroupToggle} onToggle={p.handleToggle} saving={p.saving}
+          pushSupported={p.pushSupported} enablingPush={p.enablingPush} loading={p.loading} loadFailed={p.loadFailed}
         />
         {hasChat && (
           <p className={styles.chatPointer}>
             Chat notifications are managed in the <strong>Chat</strong> tab — and @mentions always reach you.
           </p>
         )}
-        <CustomizeGrid sections={sections} p={p} />
         <p className={styles.footNote}>
           Bell is on for every event. Push is on for the time-sensitive alerts and off for the rest —
           it only reaches devices you&apos;ve turned on above. Email is off except{' '}
@@ -168,9 +170,8 @@ function CoachCard({ card }: { card: NotificationCard }) {
   // "Also email them", that email is the coach's own act and arrives whatever these switches say
   // (owner ruling J, 2026-09-17 — the dues-reminder ground); the row's blurb says so.
   //
-  // ⚖ A CLUB team's coach gets a third row (Club Tier Stage 2, specimen 4): the club closed, started
-  // or reopened the team's season. It ships with its event (the club's season doors send it) and
-  // appears only where it can arrive — a standalone portal's head coach holds those doors themselves.
+  // ⚖ A CLUB team's coach also gets the "Your club" rows (Club Tier Stage 2, specimen 4; four subjects since
+  // 2026-12-24). They appear only where they can arrive — a standalone portal's head coach holds those doors themselves.
   const clubTeam = card.clubTeam === true;
   const clubMoney = clubTeam && card.clubMoney === true;
   const clubEvents = useMemo<NotificationEventType[]>(
@@ -204,15 +205,11 @@ function CoachCard({ card }: { card: NotificationCard }) {
         blurb: 'When a family says Out, or changes an answer in the 48 hours before an event.',
         eventTypes: ['family_availability_response'] as NotificationEventType[],
       }] : []),
-      ...(clubTeam ? [{
-        label: 'Your club',
-        blurb: clubMoney
-          ? 'When your club closes, starts or reopens your team’s season, sends your team its schedule or a bill for its time, and when it receives, undoes, approves, declines or reverses your team’s money, or answers a hand-back that asks for money back.'
-          : 'When your club closes, starts or reopens your team’s season, or sends your team its schedule — the portal’s screens change when it does.',
-        eventTypes: clubEvents,
-      }] : []),
+      ...(clubTeam ? CLUB_ROWS.filter(r => clubMoney || !r.money).map(r => ({
+        heading: 'Your club', label: r.label, blurb: r.blurb, eventTypes: r.eventTypes,
+      })) : []),
     ],
-    [clubTeam, clubMoney, clubEvents, familyAnswers],
+    [clubTeam, clubMoney, familyAnswers],
   );
 
   const p = useOrgPreferences({ orgSlug: card.orgSlug, role: card.role, eventTypes });
@@ -226,8 +223,8 @@ function CoachCard({ card }: { card: NotificationCard }) {
         )}
         <PreferenceGroups
           groups={groups} prefs={p.prefs} systemDefaultFor={p.systemDefaultFor}
-          onGroupToggle={p.handleGroupToggle} pushSupported={p.pushSupported} enablingPush={p.enablingPush}
-          loading={p.loading}
+          onGroupToggle={p.handleGroupToggle} onToggle={p.handleToggle} saving={p.saving}
+          pushSupported={p.pushSupported} enablingPush={p.enablingPush} loading={p.loading} loadFailed={p.loadFailed}
         />
         {/* Not while chat is paused (2026-10-18): there is no Chat tab to point at. */}
         {!CHAT_PAUSED && (

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notification settings drawings</title>
+<meta name="claude:search" content="A drawing sheet for the notification settings page of a sports club product: the coach card and the club admin card, today beside proposed, at phone and computer width. Rows open to a list where each kind of notice has its own Bell, Push and Email switch. The switches work, and the last tab holds three questions with a copy button.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --doc:light-dark(#e3e6ea,#15181c);--doc2:light-dark(#ffffff,#1f2328);--dink:light-dark(#14181d,#e8eaed);--dsoft:light-dark(#4a525c,#a9b0b8);
+  --dline:light-dark(#c9ced5,#343a42);--acc:light-dark(#0a5bd3,#7fb0ff);--accink:light-dark(#ffffff,#0b1220);
+  /* the product's own Warm tokens (globals.css): the specimens are always Warm */
+  --paper:#F8F4ED;--card:#FFFFFF;--ink:#241E15;--inks:#4A4235;--dim:#615A54;--line:rgba(70,55,30,.12);--line2:rgba(70,55,30,.20);
+  --olive:#57651E;--olives:rgba(87,101,30,.10);--blue:#134FD3;--r:14px;--rs:9px;
+  --sh:0 1px 2px rgba(70,55,30,.05),0 6px 18px rgba(70,55,30,.07);
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--disp:'Barlow Condensed','Arial Narrow',sans-serif;--mono:'IBM Plex Mono',monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--doc);color:var(--dink);font:16px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+header.top{padding:20px 16px 8px;max-width:1500px;margin:0 auto}
+header.top h1{font:650 26px/1.15 system-ui,sans-serif;margin:0 0 6px}
+header.top p{margin:0;color:var(--dsoft);max-width:78ch;font-size:15px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--doc);border-bottom:1px solid var(--dline)}
+nav.tabs .in{display:flex;gap:4px;overflow-x:auto;max-width:1500px;margin:0 auto;padding:8px 16px}
+nav.tabs button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--dline);border-radius:8px;background:var(--doc2);font:600 14px/1 system-ui,sans-serif;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:var(--dink);color:var(--doc2);border-color:var(--dink)}
+.viewrow{max-width:1500px;margin:0 auto;padding:10px 16px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--dsoft)}
+.track{display:inline-flex;background:#fff;border:1px solid var(--line2);border-radius:10px;padding:3px}
+.track button{min-height:38px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:#241E15;font:600 14px/1 var(--sans);cursor:pointer}
+.track button[aria-pressed=true]{background:#E8EBDD;color:#57651E}
+main{max-width:1500px;margin:0 auto;padding:12px 16px 56px}
+.lede{max-width:78ch;margin:4px 0 16px}
+.pair{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.spec{display:flex;flex-direction:column;gap:8px;max-width:100%}
+.cap{font:600 14px/1.35 system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;max-width:700px}
+.cap span{font-weight:400;color:var(--dsoft)}
+.scroll{overflow-x:auto;max-width:100%;padding-bottom:6px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* ---------- frames ---------- */
+.frame{flex:none;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);border:1px solid var(--dline);overflow:hidden}
+.ph.frame{width:392px;border-radius:14px}
+@media(max-width:600px){.spec .scroll{margin-inline:-16px;max-width:none}.ph.frame{width:390px;border-width:1px 0;border-radius:0}}
+.pc.frame{width:762px;border-radius:10px}
+.pc.frame.whole{width:1100px}
+.chrome{font:600 12px/1 system-ui,sans-serif;color:#615A54;background:#ECE8E0;padding:8px 12px;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;height:48px;background:var(--card);border-bottom:1px solid var(--line);font-weight:700;font-size:16px}
+.bar i{width:50px;height:28px;display:grid;place-items:center;border-right:1px solid var(--line);margin-right:8px}
+.foot{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:8px 0 10px;text-align:center;font:600 10px/1.3 var(--sans);color:var(--inks)}
+.foot span{display:grid;justify-items:center;gap:4px}.foot .on{color:var(--olive)}
+.pg{display:flex;flex-direction:column;gap:18px;padding:16px}
+.ncard{border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--sh);overflow:hidden}
+.pause{display:flex;align-items:center;gap:11px;padding:13.6px}
+.pause .ic{width:40px;height:40px;border-radius:50%;background:var(--olives);color:var(--olive);display:grid;place-items:center;flex:none}
+.pause b{display:block;font-size:16px;line-height:1.4}.pause small{display:block;font-size:12px;line-height:1.45;color:var(--dim)}
+.pause .big{margin-left:auto;flex:none;width:46px;height:26px;border-radius:99px;background:rgba(70,55,30,.12);border:1px solid var(--line2);position:relative}
+.pause .big::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--dim)}
+.dev{padding:13.6px;display:flex;gap:10px;color:var(--olive)}
+.dev b{display:block;font-size:14.4px;color:var(--ink)}.dev small{display:block;font-size:12.5px;line-height:1.45;color:var(--dim)}
+
+/* ---------- the workspace card (AccountNotifications.module.css) ---------- */
+.ch{display:flex;align-items:center;gap:12.8px;padding:16px 17.6px;border-bottom:1px solid var(--line)}
+.bdg{width:34px;height:34px;border-radius:var(--rs);flex:none;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.bdg.c{background:var(--olives);color:var(--olive);border:1px solid rgba(87,101,30,.3)}
+.bdg.o{background:rgba(19,79,211,.1);color:var(--blue);border:1px solid rgba(19,79,211,.35)}
+.ch b{display:block;font-size:16px;line-height:1.15}.ch small{display:block;font-size:12px;color:var(--dim);margin-top:2px;line-height:1.5}
+.role{margin-left:auto;flex:none;font:700 10px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:3px 7px}
+.cb{padding:14.4px 17.6px 17.6px;display:flex;flex-direction:column;gap:13.6px}
+.ph .ch{padding-inline:13.6px}.ph .cb{padding-inline:9.6px}.ph .role{font-size:12px;letter-spacing:.02em}
+.fn{font-size:12.5px;color:var(--dim);line-height:1.55;margin:0}.fn strong{color:var(--inks)}
+
+/* ---------- the rows (PreferencesTable.module.css) ---------- */
+.wrap{border:1px solid var(--line);border-radius:var(--rs);overflow:hidden}
+.g{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px 54px;padding-inline:16px}
+.ph .g{grid-template-columns:minmax(0,1fr) 46px 46px 46px;padding-inline:11.2px}
+.hd{padding-block:9.6px 6.4px;background:var(--paper);border-bottom:1px solid var(--line)}
+.hd,.band{font:700 12px/1.5 var(--disp);letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.hd span+span{text-align:center}
+.band{padding:8px 16px;background:var(--paper);border-top:1px solid var(--line);display:flex;align-items:center}
+.ph .band{padding-inline:11.2px}
+.row{align-items:start;padding-block:13.6px;border-top:1px solid var(--line)}
+.hd+.row,.wrap>.row:first-child{border-top:0}
+.lead{background:var(--olives)}
+.nm{display:flex;align-items:center;flex-wrap:wrap;gap:5.6px 8px;font-size:14.7px;font-weight:600;line-height:1.5}
+.sm{font-size:12.3px;color:var(--dim);line-height:1.4;margin-top:2.4px}
+.sm b{color:var(--olive);font-weight:600}
+.cnt{display:inline-flex;align-items:center;gap:3px;font:600 12px/1.5 var(--sans);color:var(--dim);background:none;border:1px solid var(--line2);border-radius:20px;padding:1px 7px}
+button.cnt{cursor:pointer}
+.capt{grid-column:1/-1;margin-top:8.8px;font-size:12px;color:var(--olive);display:flex;align-items:center;gap:6.4px;line-height:1.4}
+.capt::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--olive);flex:none}
+.sw{display:flex;justify-content:center}
+.t{display:block;position:relative;width:36px;height:20px;border-radius:20px;background:rgba(70,55,30,.10);border:1px solid var(--line2);padding:0;cursor:pointer;flex:none}
+.t::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--dim)}
+.t.on{background:var(--olive);border-color:var(--olive)}.t.on::after{background:var(--card);transform:translateX(16px)}
+.t.mix{background:var(--olives);border-color:rgba(87,101,30,.45)}.t.mix::after{background:var(--ink);transform:translateX(8px)}
+.ph .t{width:44px;height:44px;border:0 solid transparent;border-width:12px 4px;border-radius:14px/22px;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line2)}
+.ph .t::after{top:3px;left:3px}
+.ph .t.on{box-shadow:inset 0 0 0 1px var(--olive)}.ph .t.mix{box-shadow:inset 0 0 0 1px rgba(87,101,30,.45)}
+.today .ph-off{display:none}
+/* today, phone: the switch's tap area hangs above and below the row's first line */
+.ph.today .row .sw{margin-top:-10px;margin-bottom:-14px}
+
+/* proposed rows: name and switches share one 44px line, the sentence runs under all four columns */
+.prop .row{align-items:center;padding-block:3px 11px}
+.prop.pc .row{padding-block:10px 12px}
+.door{display:flex;align-items:center;gap:6px;min-height:44px;width:100%;padding:0;border:0;background:none;text-align:start;font:600 14.7px/1.3 var(--sans);color:var(--ink);cursor:pointer}
+.pc .door{min-height:28px}
+.door svg,.ty svg{flex:none;color:var(--dim)}.door[aria-expanded=true] svg{transform:rotate(180deg)}
+.door:hover{color:var(--olive)}
+.ty .w svg{display:inline-block;vertical-align:-2px;margin-left:3px}
+.door svg{display:inline-block;vertical-align:-3px;margin-left:3px}
+.plain{display:flex;align-items:center;min-height:44px;font:600 14.7px/1.3 var(--sans)}.pc .plain{min-height:28px}
+.prop .sm{grid-column:1/-1;margin-top:0}
+.prop.pc .sm{padding-right:170px}
+.prop.ph .sm{margin-top:-6px}
+.prop .capt{margin-top:5px}
+.open{background:var(--paper);border-top:1px solid var(--line)}
+.open .sub{padding-block:8px 4px;font:600 12px/1.5 var(--sans);color:var(--dim)}
+.open .sub span+span{text-align:center}
+.ty{align-items:center;border-top:1px solid var(--line);padding-block:2px}
+.pc .ty{padding-block:9px}
+.ty .w{display:flex;align-items:center;gap:6px;min-height:44px;width:100%;padding:0;border:0;background:none;text-align:start;font:500 14px/1.3 var(--sans);color:var(--ink);cursor:pointer}
+.pc .ty .w{min-height:0;cursor:default}
+.ty .ds{grid-column:1/-1;font-size:12.3px;line-height:1.45;color:var(--dim);padding:0 0 10px}
+.pc .ty .ds{grid-column:1;padding:2px 24px 0 0}
+.open .band{border-top:1px solid var(--line);background:none}
+
+/* today's Customize fold */
+.cust{border:1px solid var(--line);border-radius:var(--rs);overflow:hidden}
+.cust>button{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:11px 13.6px;font:600 13px/1.5 var(--sans);color:var(--inks);cursor:pointer;text-align:start}
+.cust>button svg{transform:rotate(-90deg);color:var(--dim)}.cust>button[aria-expanded=true] svg{transform:none}
+.cust .in{padding:0 13.6px 13.6px}.ph .cust{border-inline:0;border-radius:0}.ph .cust .in{padding-inline:0}
+.old{align-items:center;border-top:1px solid var(--line);padding-block:10px}
+.old b{font-size:14px;font-weight:600;line-height:1.4;display:block}.old small{font-size:12.2px;color:var(--dim);line-height:1.45;display:block;margin-top:2px}
+
+/* desktop account frame */
+.acct{padding:22px 32px 36px}
+.acct h2{margin:0 0 18px;font:700 25.6px/1.2 var(--sans)}
+.cols{display:grid;grid-template-columns:248px minmax(0,1fr);gap:32px}
+.rail{display:flex;flex-direction:column;gap:4px;font:600 14.7px/1.5 var(--sans);color:var(--inks)}
+.rail span{padding:9.6px 12px;border:1px solid transparent;border-radius:var(--rs)}
+.rail .on{background:var(--card);border-color:var(--line);box-shadow:var(--sh);color:var(--ink);font-weight:700}
+.pane{display:flex;flex-direction:column;gap:18px}
+.pane h3{margin:0;font:700 16.8px/1.3 var(--sans)}
+
+/* ---------- compare and markers ---------- */
+body.diff .same{opacity:.28;filter:grayscale(1)}
+.mk{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:#0a5bd3;color:#fff;font:700 12px/1 system-ui,sans-serif;border:2px solid #fff;cursor:pointer;flex:none;position:relative;padding:0 4px;letter-spacing:0}
+.mk::before{content:'';position:absolute;inset:-6px}
+.line{display:flex;align-items:center;gap:4px}
+.line .door,.line .plain,.line .w{width:auto}
+dialog{border:1px solid var(--dline);border-radius:12px;background:var(--doc2);color:var(--dink);padding:18px 20px;max-width:min(520px,calc(100vw - 32px));font-size:15px}
+dialog::backdrop{background:rgba(10,14,20,.45)}
+dialog h3{margin:0 0 8px;font:650 18px/1.3 system-ui,sans-serif}
+dialog p{margin:0 0 10px}dialog p b{display:block;font-size:13px;color:var(--dsoft)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--dline);background:var(--doc2);font:650 15px/1 system-ui,sans-serif;cursor:pointer}
+.btn.main{background:var(--dink);color:var(--doc2);border-color:var(--dink)}
+.tag{display:inline-block;font:700 12px/1 system-ui,sans-serif;padding:5px 7px;border-radius:4px;margin-bottom:8px;background:#0a7d3b;color:#fff}
+.tag.r{background:#8A5300}.tag.u{background:#5b636d}
+
+.ask{background:var(--doc2);border:1px solid var(--dline);border-radius:10px;padding:14px 16px;margin:0 0 12px;max-width:820px}
+.ask.flash{outline:3px solid var(--acc)}
+.ask h3{margin:0 0 4px;font:650 17px/1.3 system-ui,sans-serif}
+.ask p{margin:4px 0 8px;color:var(--dsoft);font-size:15px}
+.ask label{display:flex;gap:10px;padding:10px;border:1px solid var(--dline);border-radius:8px;margin-top:6px;cursor:pointer;min-height:44px}
+.ask label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ask input{margin-top:3px;width:18px;height:18px;flex:none}
+.ask label small{display:block;color:var(--dsoft);font-size:14px}
+textarea{width:100%;max-width:820px;min-height:80px;font:16px/1.4 system-ui,sans-serif;padding:10px;border-radius:8px;border:1px solid var(--dline);background:var(--doc2);color:var(--dink);display:block;margin:4px 0 12px}
+#copied{color:var(--dsoft);font-size:14px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Notification settings: rows you can act on</h1>
+  <p>The coach card and the club admin card, today beside proposed, at true size. The switches and rows work, so try them. Blue numbers explain a change when you press one. Club and team names are samples; the settings shown are what a new person starts with.</p>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="in" role="tablist">
+  <button role="tab" id="t1" aria-controls="s1" aria-selected="true">1 · Coach, phone</button>
+  <button role="tab" id="t2" aria-controls="s2" aria-selected="false">2 · Coach, computer</button>
+  <button role="tab" id="t3" aria-controls="s3" aria-selected="false">3 · Club admin, phone</button>
+  <button role="tab" id="t4" aria-controls="s4" aria-selected="false">4 · Club admin, computer</button>
+  <button role="tab" id="t5" aria-controls="s5" aria-selected="false">5 · Asks</button>
+</div></nav>
+<div class="viewrow" id="viewrow">View
+  <span class="track" role="group" aria-label="View">
+    <button type="button" id="vAll" aria-pressed="true">Everything</button>
+    <button type="button" id="vDiff" aria-pressed="false">Show only what differs</button>
+  </span>
+</div>
+<main>
+  <section class="tab" id="s1" role="tabpanel" aria-labelledby="t1">
+    <p class="lede">Today a club coach has one set of switches for all 26 club notices, and no way to change just one. Proposed: four rows by subject, and each opens to its own switches. Drawn for a head coach with money access; a coach without it doesn’t see Money and bills.</p>
+    <div class="pair" id="p1"></div>
+  </section>
+  <section class="tab" id="s2" role="tabpanel" aria-labelledby="t2" hidden>
+    <p class="lede">The same rows on a computer. Today the 26 names always run together in one paragraph here.</p>
+    <div class="pair" id="p2"></div>
+  </section>
+  <section class="tab" id="s3" role="tabpanel" aria-labelledby="t3" hidden>
+    <p class="lede">An admin can already change one notice, but in a second list under “Customize”. Proposed: one list. A and B are two ways to group it. Drawn for an owner whose club uses every part of the product.</p>
+    <div class="pair" id="p3"></div>
+  </section>
+  <section class="tab" id="s4" role="tabpanel" aria-labelledby="t4" hidden>
+    <p class="lede">Today beside the recommended grouping (A). Grouping B is drawn at phone width in tab 3 and works the same way here.</p>
+    <div class="pair" id="p4"></div>
+  </section>
+  <section class="tab" id="s5" role="tabpanel" aria-labelledby="t5" hidden>
+    <p class="lede">Three questions. The recommended answer is picked already; change any, then copy and paste into the chat.</p>
+    <div id="asks"></div>
+    <label for="other">Anything else</label>
+    <textarea id="other"></textarea>
+    <button type="button" class="btn main" id="copy">Copy summary</button>
+    <p id="copied" role="status"></p>
+  </section>
+</main>
+<dialog id="dlg" aria-labelledby="dh"><span class="tag" id="dt"></span><h3 id="dh"></h3><p><b>Today</b><span id="d1"></span></p><p><b>Proposed</b><span id="d2"></span></p>
+  <div class="btns"><button type="button" class="btn main" id="dclose">Close</button><button type="button" class="btn" id="dask">Go to the question</button></div></dialog>
+<script>
+{
+/* ---------- the real notices: key, today's name, short name, description, push on at first, needs a decision ---------- */
+const T = {};
+const add = (k, full, short, desc, push = 1, act = 0) => { T[k] = {full, short: short || full, desc, push, act}; };
+add('digest','Weekly team insights','','');
+add('plan','Practice plan sent','','');
+add('answers','Family answers','','');
+add('season','Season changed by your club','Season closed, started or reopened','Your club closed, started or reopened your team’s season.');
+add('listed','Your club lists you as a coach','You’re listed as a coach','Your club chose to list you under Coaches on a team’s public page.');
+add('guard','The club needs guardian emails','Guardian emails needed','Your club asked you to add guardian emails for some of your players, on your Roster.');
+add('fampay','The club received a family’s payment','A family’s payment received','Your club received a family’s dues payment for one of your players. Record it in the team’s book when the money reaches you.');
+add('review','The club sent its schedule for review','Schedule to review','Your club sent its schedule for review: your team’s slots and its bill. Answer Looks good or Ask for a change.');
+add('final','The club’s schedule is on your team’s','Schedule final','Your club finalized a schedule: its practices are on your team’s schedule.');
+add('slots','The club changed your team’s slots','Slots changed','Your club sent changes to your team’s slots on one of its schedules.');
+add('toff','Another team offers a trade or a practice','Another team makes an offer','Another team on your club’s schedule offers to trade practices with yours, or offers yours one of its practices. Answer it on your practice or the offer.');
+add('tsent','Your team offered a trade or a practice','Your team makes an offer','Another coach on your team offered a trade, or one of your practices, to a team on the club’s schedule.');
+add('tacc','A trade or practice offer was accepted','Offer accepted','A trade or a practice offer between your team and another was accepted: the practices moved, and any difference in cost moved between the two bills.');
+add('tdec','A trade or practice offer was declined','Offer declined','The team you sent an offer to declined it. Your practices stay as they are.');
+add('twd','A trade or practice offer was withdrawn','Offer withdrawn','The team that sent yours an offer withdrew it. Nothing changes.');
+add('tend','A trade or practice offer ended','Offer ended','An offer ended before it was accepted: it wasn’t answered in time, a practice in it changed or its price did, or the club turned that kind of offer off.');
+add('einv','The club invited your team to an event','Your team is invited','Your club offered your team a club event: send who from the team is coming, from your schedule.');
+add('eans','Club answered your list change','Your list change is answered','The club said yes or no to taking people off your team’s list for a club event, or took someone off it.');
+add('emov','The club moved an event your team is going to','Event moved','Your club moved a club event your team sent a list to: the new day, and until then you can take people off.');
+add('ecan','The club cancelled an event your team was going to','Event cancelled','Your club cancelled a club event your team sent a list to: your bill, its credit note, and what comes back.');
+add('bill','The club billed your team','Bill for your team','Your club billed your team for the time it got, with its payments on Money › Club.');
+add('mrec','The club received a payment','Payment received','Your club recorded a payment from your team, or confirmed one you sent.');
+add('mund','The club undid a payment','Payment undone','Your club undid a payment it had recorded, with its reason.');
+add('rapp','The club approved a request','Request approved','Your club approved one of your team’s payment requests.');
+add('rdec','The club declined a request','Request declined','Your club declined one of your team’s payment requests, with its reason.');
+add('rrev','The club reversed an approval','Approval reversed','Your club reversed an approval it had made, with its reason.');
+add('hans','The club answered your hand-back','Hand-back answered','Your club accepted or declined your hand-back: what it did to what your team owes, or why it said no.');
+add('hlap','A hand-back ask closed','Hand-back ask closed','Your hand-back ask closed before the club answered: none of its practices was still to come (most often they had started). Nothing changed.');
+add('huna','Practices handed back without asking for money','Handed back, no money asked for','A coach on your team without money access handed back time the club billed: you can ask the club for the money from the practice.');
+/* club admin */
+add('reg','New registration','','A team completes and submits a registration for a tournament.');
+add('regs','Registration status changed','','A registration is approved, waitlisted, or declined.',0);
+add('score','Score submitted','','A game result is entered, or a forfeit is marked.');
+add('noshow','Team marked no-show','','A team is marked as a no-show during gate check-in.',1,1);
+add('brk','Playoff bracket set','','A published division’s playoff teams are all known, so its bracket is filled in.');
+add('champ','Champions crowned','','A tournament’s playoffs are complete — the champion(s) are crowned and the final results are in.');
+add('ann','Tournament announcement','','An organizer posts a day-of announcement (like a rain delay or schedule shift) with the notify option on.');
+add('prec','Payment received','','A payment is recorded by hand, or a team or family pays online.');
+add('pfail','Payment failed','','A scheduled or automatic payment fails.',1,1);
+add('hreg','House league registration','New registration','A player submits a house league season registration.',0);
+add('hwd','House league withdrawal request','Withdrawal request','A family asks to withdraw a child from a house league season.',0,1);
+add('hchg','The club changed house league’s practices','Practices moved or cancelled','The club sent changes to its schedule that moved or cancelled house-league practices.',0);
+add('hgiv','The club gave house league time','Time given or taken back','The club sends a schedule that gives house league time, or takes some back.',0);
+add('hask','House league asks for time','Time asked for','A league admin asks the club for house league time.',0);
+add('aask','Someone asks for access','','A member of the club asks for access to a page you can give them.',0,1);
+add('agiv','You were given access to a page','You’re given access','The club gives you access to a page you asked for.',0);
+add('tsnt','A team says it sent a payment','Payment sent by a team','A team’s coach says they sent the club a payment. Confirm it when it arrives.',1,1);
+add('treq','A team filed a payment request','Payment request filed','A team’s coach filed a payment request for the club to answer.',1,1);
+add('thold','A request is holding up a team’s payout','Request holding up a payout','A team can’t pay families their end-of-season share until you answer its request.',1,1);
+add('hbask','A team asks for money back for time it hands back','Money back asked for','A team asks to hand back club practices with money back. The practices stay the team’s until someone who holds the club’s Accounting answers.',1,1);
+add('hbwd','A team withdrew a hand-back','Hand-back withdrawn','A team withdrew a hand-back ask nobody had answered: its practices stay the team’s.');
+add('owed','The club owes a team for practice time it gave or traded','The club owes a team','A team gave away, or traded down, practices it had already paid for, so the club owes it the difference. Record paying it from the request.',1,1);
+add('never','A coach says a payment never arrived','','A head coach says a family’s payment you sent them never reached the team.');
+add('srep','A team replied to a schedule','Team replied to a schedule','A team answered a schedule you sent for review.');
+add('shb','A team handed back club time','Time handed back','A team handed back a practice from a schedule you built: the time is open for another team.');
+add('stb','A team took back club time','Time taken back','A team took back practices it had handed back on a schedule you built: the time is the team’s again.');
+add('strd','A team traded or gave practices','Practices traded or given','Two teams’ coaches traded practices, or one gave the other a practice, on one of the club’s schedules. Where the club billed the time and the practices weren’t alike, both bills changed.');
+
+const S = s => s.split(' ');
+const FAMILY = S('season listed guard fampay'), SCHED = S('review final slots toff tsent tacc tdec twd tend'), EVENTS = S('einv eans emov ecan'), MONEY = S('bill mrec mund rapp rdec rrev hans hlap huna');
+const CLUB_TODAY = [...S('season listed review final slots guard fampay'), ...SCHED.slice(3), ...EVENTS, ...MONEY];
+const DIGEST = {n:'Weekly summary', s:'Your Sunday “week in review.” Turn Push off to stop the weekly phone alert.', k:['digest'], lead:1};
+const PLAN = {n:'Practice plans', s:'When a coach sends you the practice plan, with the stations you’re running. An email the coach chooses to send arrives whatever you set here.', k:['plan']};
+const ANSW = {n:'Family answers', s:'When a family says Out, or changes an answer in the 48 hours before an event.', k:['answers']};
+const SUBJ = [
+  {n:'Tournaments', s:'Sign-ups, scores, no-shows and playoffs.', k:S('reg regs score noshow brk champ ann')},
+  {n:'Payments', s:'Payments that arrive, and payments that fail.', k:S('prec pfail')},
+  {n:'House league', s:'Sign-ups, withdrawals and practice time.', k:S('hreg hwd hchg hgiv hask')},
+  {n:'Access', s:'Who asks for a page, and when you’re given one.', k:S('aask agiv')},
+  {n:'Accounting', s:'Money between the club and its teams.', k:S('tsnt treq thold hbask hbwd owed')},
+  {n:'Families', s:'When a coach says a family’s payment you sent them never arrived.', k:['never']},
+  {n:'Schedules', s:'Teams’ replies, hand-backs and trades.', k:S('srep shb stb strd')}
+];
+const ALLORG = SUBJ.flatMap(x => x.k);
+const ZONES = [
+  {n:'Needs your attention', s:'The things that want a decision from you.', k:ALLORG.filter(k => T[k].act), bands:1},
+  {n:'What’s happening', s:'Activity updates as they happen.', k:ALLORG.filter(k => !T[k].act), bands:1}
+];
+
+/* ---------- specimens ---------- */
+const coachProp = (m) => [{...DIGEST, m:m&&1}, {...PLAN, m:m&&2}, {...ANSW, m:m&&3}, {band:'Your club', m:m&&4},
+  {n:'Season and families', s:'Season changes, your listing and family details.', k:FAMILY},
+  {n:'Schedule and trades', s:'Your club’s schedule, and practice trades.', k:SCHED},
+  {n:'Club events', s:'Invites, moves and cancellations.', k:EVENTS, m:m&&5},
+  {n:'Money and bills', s:'Bills, payments, requests and hand-backs.', k:MONEY}];
+const coachNow = [{...DIGEST}, {...PLAN}, {...ANSW}, {n:'Your club', k:CLUB_TODAY}];
+const mark = (rows, name, m) => rows.map(r => r.n === name ? {...r, m} : r);
+const specs = [
+  {id:'a', at:'p1', w:'ph', now:1, card:'coach', rows:coachNow, open:['Your club'], whole:1, cap:'Today'},
+  {id:'b', at:'p1', w:'ph', card:'coach', rows:coachProp(1), open:['Club events'], whole:1, cap:'Proposed'},
+  {id:'c', at:'p2', w:'pc', now:1, card:'coach', rows:coachNow, open:[], cap:'Today'},
+  {id:'d', at:'p2', w:'pc', card:'coach', rows:coachProp(1), open:['Club events'], whole:1, cap:'Proposed, the whole screen'},
+  {id:'e', at:'p3', w:'ph', now:1, card:'org', rows:ZONES, open:[], cust:1, cap:'Today'},
+  {id:'f', at:'p3', w:'ph', card:'org', rows:mark(mark(SUBJ,'Tournaments',6),'Payments',7), open:['Payments'], cap:'A · By subject (recommended)'},
+  {id:'g', at:'p3', w:'ph', card:'org', rows:mark(ZONES,'Needs your attention',8), open:['Needs your attention'], cap:'B · By “needs a decision”'},
+  {id:'h', at:'p4', w:'pc', now:1, card:'org', rows:ZONES, open:[], cust:1, cap:'Today'},
+  {id:'i', at:'p4', w:'pc', card:'org', rows:mark(mark(SUBJ,'Tournaments',6),'Payments',7), open:['Payments'], cap:'Proposed (A)'}
+];
+const CH = ['Bell','Push','Email'];
+const st = {};
+for (const s of specs) {
+  st[s.id] = {on:{}, open:new Set(s.open), desc:new Set(), cust:false};
+  for (const r of s.rows) for (const k of r.k || []) st[s.id].on[k] = [1, T[k].push, k === 'pfail' ? 1 : 0];
+}
+const chev = (n = 14) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+const info = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>`;
+const ico = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const BELLOFF = ico('<path d="M10.3 21a2 2 0 0 0 3.4 0M17 17H3s3-2 3-9M8.7 3.7A6 6 0 0 1 18 8c0 2.2.3 4 .8 5.300M2 2l20 20"/>');
+const PHONE = ico('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/>');
+const mk = m => m ? `<button type="button" class="mk" data-m="${m}" aria-label="What changed, note ${m}">${m}</button>` : '';
+const roll = (s, ks, c) => { const n = ks.filter(k => st[s].on[k][c]).length; return n === 0 ? '' : n === ks.length ? 'on' : 'mix'; };
+const sws = (s, ks, name) => CH.map((c, i) => { const r = roll(s, ks, i); return `<div class="sw"><button type="button" role="switch" aria-checked="${r === 'on'}" aria-label="${c} for ${name}${r === 'mix' ? ', some on' : ''}" class="t ${r}" data-s="${s}" data-k="${ks.join(' ')}" data-c="${i}"></button></div>`; }).join('');
+const capt = (s, ks) => { const m = CH.filter((c, i) => roll(s, ks, i) === 'mix'); return m.length ? `<div class="capt">${m.join(' and ')} ${m.length === 1 ? 'covers' : 'cover'} some of these — tap to turn all ${ks.length} on.</div>` : ''; };
+const headRow = `<div class="g hd same"><span></span><span>Bell</span><span>Push</span><span>Email</span></div>`;
+
+const typeLine = (s, k) => {
+  const ph = s.w === 'ph', shown = !ph || st[s.id].desc.has(k);
+  const name = ph ? `<button type="button" class="w" data-s="${s.id}" data-d="${k}" aria-expanded="${shown}"><span>${T[k].short}&nbsp;${info}</span></button>` : `<span class="w">${T[k].short}</span>`;
+  const d = shown ? `<div class="ds">${T[k].desc}</div>` : '';
+  return ph ? `<div class="g ty">${name}${sws(s.id, [k], T[k].short)}${d}</div>`
+            : `<div class="g ty"><div>${name}${d}</div>${sws(s.id, [k], T[k].short)}</div>`;
+};
+const propRow = (s, r) => {
+  if (r.band) return `<div class="band line">${r.band}${mk(r.m)}</div>`;
+  const many = r.k.length > 1, open = st[s.id].open.has(r.n);
+  const name = many ? `<button type="button" class="door" data-s="${s.id}" data-o="${r.n}" aria-expanded="${open}"><span>${r.n}&nbsp;${chev()}</span></button>` : `<span class="plain">${r.n}</span>`;
+  const body = !open ? '' : `<div class="open"><div class="g sub"><span>One at a time</span><span>Bell</span><span>Push</span><span>Email</span></div>` +
+    (r.bands ? SUBJ.map(x => { const ks = r.k.filter(k => x.k.includes(k)); return ks.length ? `<div class="band">${x.n}</div>` + ks.map(k => typeLine(s, k)).join('') : ''; }).join('')
+             : r.k.map(k => typeLine(s, k)).join('')) + `</div>`;
+  return `<div class="g row ${r.lead ? 'lead same' : ''}"><div class="line">${name}${mk(r.m)}</div>${sws(s.id, r.k, r.n)}<div class="sm">${r.s}</div>${capt(s.id, r.k)}</div>${body}`;
+};
+const nowRow = (s, r) => {
+  const n = r.k.length, open = st[s.id].open.has(r.n), ph = s.w === 'ph', names = r.k.map(k => T[k].full);
+  const pill = r.lead ? '' : ph ? `<button type="button" class="cnt" data-s="${s.id}" data-o="${r.n}" aria-expanded="${open}">${n} ${n === 1 ? 'type' : 'types'} ${chev(12)}</button>` : `<span class="cnt">${n} ${n === 1 ? 'type' : 'types'}</span>`;
+  const text = r.lead ? r.s : (!ph || open) ? names.join(', ') : names[0] + (n > 1 ? ` <b>+${n - 1} more</b>` : '');
+  return `<div class="g row ${r.lead ? 'lead same' : ''}"><div><div class="nm">${r.n}${pill}</div><div class="sm">${text}</div></div>${sws(s.id, r.k, r.n)}${capt(s.id, r.k)}</div>`;
+};
+const custom = s => { const o = st[s.id].cust; return `<div class="cust"><button type="button" data-s="${s.id}" data-cu="1" aria-expanded="${o}">${chev(15)} Customize individual notifications</button>${o ? `<div class="in"><div class="wrap">${headRow}${SUBJ.map(x => `<div class="band">${x.n}</div>` + x.k.map(k => `<div class="g old"><div><b>${T[k].full}</b><small>${s.w === 'ph' ? 'ⓘ What’s this?' : T[k].desc}</small></div>${sws(s.id, [k], T[k].full)}</div>`).join('')).join('')}</div></div>` : ''}</div>`; };
+const card = s => {
+  const c = s.card === 'coach';
+  return `<div class="ncard" data-card><div class="ch same"><div class="bdg ${c ? 'c' : 'o'}">${c ? 'UH' : 'MS'}</div><div><b>${c ? 'U13 Hawks' : 'Maple Softball'}</b><small>${c ? 'Coaches Portal' : 'Organization access'}</small></div><span class="role">${c ? 'Head coach' : 'Owner'}</span></div>
+  <div class="cb"><div class="wrap">${headRow}${s.rows.map(r => (s.now ? nowRow : propRow)(s, r)).join('')}</div>${s.cust ? custom(s) : ''}${c ? '' : `<p class="fn same">Bell is on for every event. Push is on for the time-sensitive alerts and off for the rest — it only reaches devices you’ve turned on above. Email is off except <strong>Payment failed</strong> (owners and admins).</p>`}</div></div>`;
+};
+const above = `<div class="ncard same"><div class="pause"><span class="ic">${BELLOFF}</span><span><b>Pause notifications</b><small>Failed payments and @mentions still reach you.</small></span><span class="big"></span></div></div>
+<div class="ncard same"><div class="dev">${PHONE}<span><b>Your notification devices</b><small>Send a test to confirm push is reaching a device.</small></span></div></div>`;
+const frame = s => {
+  const cls = `frame ${s.w} ${s.now ? 'today' : 'prop'}`;
+  if (s.whole && s.w === 'ph') return `<div class="${cls}"><div class="bar same"><i>←</i>Notification settings</div><div class="pg">${above}${card(s)}</div><div class="foot same">${[['Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>'],['Schedule','<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/>'],['Inbox','<path d="M22 12h-6l-2 3h-4l-2-3H2M5 5h14l3 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>'],['Account','<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>']].map(([n, d], i) => `<span class="${i === 3 ? 'on' : ''}">${ico(d)}${n}</span>`).join('')}</div></div>`;
+  if (s.whole) return `<div class="${cls} whole"><div class="chrome">Account · computer</div><div class="acct"><h2 class="same">Account</h2><div class="cols"><div class="rail same">${['Profile','Sign-in & security','Notifications','Appearance','Get the app','Help'].map(x => `<span class="${x === 'Notifications' ? 'on' : ''}">${x}</span>`).join('')}</div><div class="pane"><h3 class="same">Notification settings</h3>${above}${card(s)}</div></div></div></div>`;
+  return `<div class="${cls}"><div class="chrome">The card only · ${s.w === 'ph' ? 'phone' : 'computer'}</div><div class="pg">${card(s)}</div></div>`;
+};
+for (const s of specs) {
+  const el = document.createElement('div'); el.className = 'spec'; el.id = 'sp-' + s.id;
+  document.getElementById(s.at).append(el);
+}
+const measure = () => { for (const s of specs) { const c = document.querySelector(`#sp-${s.id} [data-card]`), o = document.querySelector(`#sp-${s.id} [data-h]`); if (c && o && c.offsetHeight) o.textContent = `Card is ${c.offsetHeight} px tall as shown`; } };
+const draw = s => {
+  document.getElementById('sp-' + s.id).innerHTML = `<div class="cap">${s.cap}<span data-h></span></div><div class="scroll">${frame(s)}</div>`;
+  measure();
+};
+specs.forEach(draw);
+
+/* ---------- notes behind the numbers ---------- */
+const NOTES = {
+  1:{t:'Weekly summary stays as it is', k:'UNCHANGED', a:'One notice, one set of switches, its own sentence, tinted so it is never missed.', b:'The same. Only the sentence now runs the full width of the row.'},
+  2:{t:'The sentence is shown', k:'RESTYLED', a:'The row shows “Practice plan sent”. A fuller sentence was written for it, but the screen never shows it.', b:'The written sentence appears, so a coach knows that an email another coach chooses to send arrives whatever is set here.'},
+  3:{t:'No button when there is nothing to open', k:'RESTYLED', a:'A “1 type” button opens to the one name already showing.', b:'A row that covers one notice has no arrow. Its switches are that notice’s own.'},
+  4:{t:'“Your club” becomes a heading over four rows', k:'NEW', a:'One row and one set of switches for all 26 club notices.', b:'Four rows by subject. Together they hold the same 26 notices, and nobody’s saved choices change.', q:1},
+  5:{t:'A row opens to its own switches', k:'NEW', a:'Opening the row shows a paragraph of names. A coach cannot change one of them anywhere.', b:'Each notice gets a line with three switches. Bell, Push and Email are repeated at the top of the list, so the columns still have names after you scroll. On a phone, press a name to read what it means; a computer shows that under each name.', q:3},
+  6:{t:'The admin card is grouped by subject', k:'NEW', a:'Two rows, “Needs your attention” (9) and “What’s happening” (18). Both start with a half-on Push switch, because each mixes notices that begin on and off.', b:'Seven rows by subject, the same way the coach card works. Five of the seven start with no half-on switch. An admin sees only the subjects their club and role have.', q:2},
+  7:{t:'“Customize” goes away', k:'NEW', a:'Single notices are changed in a second list under “Customize individual notifications”, which repeats all 27.', b:'Each row opens to the same switches, so there is one list and one way to change it.', q:2},
+  8:{t:'The two rows of today, opened', k:'RESTYLED', a:'The same two rows, with their names run together.', b:'Keeps the shortcut “phone me only when something needs a decision”. The cost: 9 and 18 lines when opened, and both rows still start half on.', q:2}
+};
+const dlg = document.getElementById('dlg'), $ = i => document.getElementById(i);
+let dq = 0;
+const note = m => { const n = NOTES[m]; $('dt').textContent = n.k; $('dt').className = 'tag ' + ({RESTYLED:'r', UNCHANGED:'u'}[n.k] || ''); $('dh').textContent = n.t; $('d1').textContent = n.a; $('d2').textContent = n.b; dq = n.q || 0; $('dask').hidden = !dq; dlg.showModal(); };
+$('dclose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('dask').addEventListener('click', () => { dlg.close(); show('t5'); const a = $('ask' + dq); a.scrollIntoView({block:'center'}); a.classList.add('flash'); setTimeout(() => a.classList.remove('flash'), 1600); });
+
+/* ---------- working rows and switches ---------- */
+const flip = (set, v) => set.has(v) ? set.delete(v) : set.add(v);
+document.querySelector('main').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.m) return note(b.dataset.m);
+  const s = specs.find(x => x.id === b.dataset.s); if (!s) return;
+  const all = [...document.querySelectorAll(`#sp-${s.id} button`)], at = all.indexOf(b), x = st[s.id];
+  const sc = document.querySelector(`#sp-${s.id} .scroll`).scrollLeft;
+  if (b.dataset.c) { const ks = b.dataset.k.split(' '), c = +b.dataset.c, v = roll(s.id, ks, c) === 'on' ? 0 : 1; ks.forEach(k => { x.on[k][c] = v; }); }
+  else if (b.dataset.o) flip(x.open, b.dataset.o);
+  else if (b.dataset.d) flip(x.desc, b.dataset.d);
+  else if (b.dataset.cu) x.cust = !x.cust;
+  draw(s);
+  document.querySelector(`#sp-${s.id} .scroll`).scrollLeft = sc;
+  document.querySelectorAll(`#sp-${s.id} button`)[at]?.focus({preventScroll:true});
+});
+
+/* ---------- asks ---------- */
+const ASKS = [
+  {n:1, t:'How the coach’s 26 club notices are split', p:'Tabs 1 and 2. With every row closed, the card on a phone goes from 500 to 743 px tall; on a computer from 610 to 677.', o:[
+    ['A','Four rows: Season and families, Schedule and trades, Club events, Money and bills (recommended)','A coach can quiet trades and still hear about bills with one press.'],
+    ['B','One “Your club” row that opens to all 26','The card stays shorter, but the row still switches everything together and opens to a long list.']]},
+  {n:2, t:'How the club admin’s 27 notices are grouped', p:'Tab 3 shows both. With every row closed on a phone, today’s card is 570 px tall, A is 785 and B is 433. Either way “Customize” goes and each row opens to its own switches.', o:[
+    ['A','By subject, seven rows (recommended)','Matches the coach card, short lists when opened, and most rows start plainly on or off.'],
+    ['B','Keep “Needs your attention” and “What’s happening”','Keeps the one-press choice to be alerted only for decisions; the lists are 9 and 18 long.']]},
+  {n:3, t:'The names inside an opened row', p:'The row already says the subject, so the names can be shorter. These words are drafts.', o:[
+    ['A','Short names, as drawn: “Event moved” (recommended)','Nearly all fit on one or two lines on a phone. The full explanation is one press away.'],
+    ['B','Today’s full names: “The club moved an event your team is going to”','The same words as in the bell, but three or four lines each on a phone.']]}
+];
+$('asks').innerHTML = ASKS.map(a => `<div class="ask" id="ask${a.n}"><h3>Ask ${a.n} · ${a.t}</h3><p>${a.p}</p>${a.o.map((o, i) => `<label><input type="radio" name="a${a.n}" id="a${a.n}${o[0]}" value="${o[0]}"${i ? '' : ' checked'}><span>${o[0]} · ${o[1]}<small>${o[2]}</small></span></label>`).join('')}</div>`).join('');
+$('copy').addEventListener('click', async () => {
+  const lines = ['Notification settings drawings, my answers:'];
+  for (const a of ASKS) { const v = document.querySelector(`input[name=a${a.n}]:checked`).value, o = a.o.find(x => x[0] === v); lines.push(`Ask ${a.n} (${a.t}): ${v} · ${o[1]}`); }
+  const other = $('other').value.trim(); if (other) lines.push('Also: ' + other);
+  const text = lines.join('\n');
+  try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied. Paste it into the chat.'; }
+  catch { $('copied').textContent = 'Copy was blocked. Select and copy this:\n' + text; }
+});
+
+/* ---------- tabs and view ---------- */
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function show(id) {
+  tabs.forEach(t => t.setAttribute('aria-selected', String(t.id === id)));
+  document.querySelectorAll('section.tab').forEach(s => { s.hidden = s.id !== 's' + id.slice(1); });
+  $('viewrow').hidden = id === 't5';
+  measure();
+}
+tabs.forEach(t => t.addEventListener('click', () => { show(t.id); scrollTo(0, 0); }));
+const view = d => { document.body.classList.toggle('diff', d); $('vAll').setAttribute('aria-pressed', String(!d)); $('vDiff').setAttribute('aria-pressed', String(d)); };
+$('vAll').addEventListener('click', () => view(false));
+$('vDiff').addEventListener('click', () => view(true));
+document.fonts?.ready.then(measure);
+}
+</script>
+</body>
+</html>

@@ -18,6 +18,9 @@
   /* The page body must never scroll sideways on mobile — clip any stray horizontal
      overflow while the grids/header below are also sized to fit. */
   overflow-x: hidden;
+  /* The shared notice's words take this token, which the app's own pages leave at the dark ramp's white: a card's error
+     was white on pale red (2026-12-24). */
+  --text-secondary: var(--home-ink-soft);
 }
 
 .header { margin-bottom: 0.25rem; }
@@ -175,37 +178,6 @@
 }
 .chatPointer strong { color: var(--home-ink); }
 
-/* ── "Customize individual notifications" expander (the full per-event grid) ──── */
-
-.customize {
-  border: 1px solid var(--home-line);
-  border-radius: var(--home-radius-sm);
-  overflow: hidden;
-}
-
-.customizeSummary {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.7rem 0.85rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--home-ink-soft);
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-.customizeSummary::-webkit-details-marker { display: none; }
-
-.customizeChev {
-  color: var(--home-dim);
-  transition: transform 0.15s ease;
-  flex-shrink: 0;
-}
-.customize[open] .customizeChev { transform: rotate(90deg); }
-
-.customizeBody { padding: 0 0.85rem 0.85rem; }
-
 /* ── Empty state ─────────────────────────────────────────────────────────────── */
 
 .emptyState {
@@ -356,9 +328,7 @@
 }
 .signedOutNote strong { color: var(--home-ink-soft); font-weight: 700; }
 
-/* ── Phones: trim the nested padding so the itemized grid isn't squeezed out of room
-      (its Email column was being clipped), and run the "Customize" grid flush to the
-      card's inner edges (Option B). The page keeps a small gutter so cards never touch
+/* ── Phones: trim the nested padding so the switch rows aren't squeezed out of room. The page keeps a small gutter so cards never touch
       the screen edge. Desktop keeps its roomier padding. ──────────────────────────────── */
 @media (max-width: 640px) {
   /* The page keeps the 16px side margin every page has (One app C3, ruling 13; it was 11px here). */
@@ -367,10 +337,6 @@
      only a card holding the three-column grid needs the narrower body. */
   .cardHeader,
   .cardBodyRows { padding-left: 0.85rem; padding-right: 0.85rem; }
-  /* Customize grid → edge-to-edge within the card body: drop its own side padding and
-     left/right frame so the notification table gets the full width. */
-  .customize { border-left: 0; border-right: 0; border-radius: 0; }
-  .customizeBody { padding-left: 0; padding-right: 0; }
 }
 
 /* ── Phone width (One app C3, rulings 12 and 13, owner 2026-12-23) ─────────────────────────────

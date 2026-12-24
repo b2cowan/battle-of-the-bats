@@ -1,177 +1,8 @@
-/* Shared notification-preferences grid (Notification Settings Phase 1).
-   Warm-light consumer skin (Unified Home R1-4): consumer-only component, so it warms
-   directly on the --home-* tokens inherited from the enclosing `.warm` shell. Off
-   switches read as quiet warm-grey, ON as the sanctioned ink-on-lime fill (pillOn/E3),
-   and the tri-state "mixed" as a distinct olive-tinted indeterminate control. Section
-   kickers + column heads carry the mono data face; event names stay sans (content). */
-
-.tableWrap {
-  border-radius: var(--home-radius-sm);
-  border: 1px solid var(--home-line);
-  /* Scroll rather than clip: on the rare too-narrow width the last column (Email) stays
-     reachable by a small horizontal scroll instead of being cut off the edge. When it
-     fits (the normal case) no scrollbar shows. */
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-/* The heading row sits on paper by its own choice. (Until 2026-09-06 globals.css also painted
-   every `thead tr` navy and this rule existed to occlude it; the global ground is gone with the
-   table standard — a heading sits on its card — and this stays for the row's own identity.) */
-.table thead tr { background: var(--home-paper); }
-
-/* Column heading: the global th recipe. Colour stays --home-dim, not --text-secondary — the
-   consumer .warm shell does not remap --text-secondary (only the coach warm marker does), so
-   it would resolve to the dark ramp's white-70 on cream. */
-.table th {
-  padding: 0.6rem 1rem;
-  font-family: var(--font-display, sans-serif); /* type-ok: column heading */
-  font-size: var(--type-support);
-  font-weight: 700;
-  letter-spacing: 0.05em; /* type-ok: column heading */
-  text-transform: uppercase; /* type-ok: column heading */
-  color: var(--home-dim);
-  border-bottom: 1px solid var(--home-line);
-  text-align: left;
-}
-
-.thEvent {
-  width: 100%;
-}
-
-.thChannel {
-  min-width: 62px;
-  text-align: center !important;
-}
-
-.channelLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-/* Shown in Push column header when the browser doesn't support Web Push. A body sentence
-   sitting inside a heading cell: it says so in the body face and resets what the th hands down. */
-.unsupportedNote {
-  font-family: var(--font-sans, sans-serif);
-  font-size: var(--type-support);
-  font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
-  color: var(--home-dim);
-  margin-left: 0.2rem;
-}
-
-/* ── Section headers ─────────────────────────────────────────────────────────── */
-
-.sectionHeaderRow {
-  background: var(--home-paper);
-}
-
-.sectionHeaderRowBorder {
-  border-top: 1px solid var(--home-line);
-}
-
-.sectionHeaderCell {
-  padding: 0.5rem 1rem;
-  font-family: var(--font-display, sans-serif); /* type-ok: band heading */
-  font-size: var(--type-support);
-  font-weight: 700;
-  letter-spacing: 0.05em; /* type-ok: band heading */
-  text-transform: uppercase; /* type-ok: band heading */
-  color: var(--home-dim);
-}
-
-/* The lead section (rule R1) — a default-ON control (the digest) that must read as
-   prominent, never buried. Olive accent on warm ground (raw lime fails as text — E3). */
-.sectionHeaderLead {
-  color: var(--home-olive) !important;
-}
-
-.leadRow {
-  background: var(--home-olive-soft);
-}
-
-/* ── Rows ────────────────────────────────────────────────────────────────────── */
-
-.row {
-  border-bottom: 1px solid var(--home-line);
-  transition: background 0.15s ease;
-}
-
-.row:last-child {
-  border-bottom: none;
-}
-
-.row:hover {
-  background: rgba(var(--home-line-rgb), 0.03);
-}
-
-.rowSaving {
-  opacity: 0.7;
-}
-
-.tdEvent {
-  padding: 0.8rem 1rem;
-  vertical-align: middle;
-}
-
-.eventLabel {
-  display: block;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--home-ink);
-  margin-bottom: 0.2rem;
-}
-
-/* Also the tap-to-reveal control on mobile (Option B) — reset native button chrome so it
-   reads identically to the old inline description on desktop. */
-.eventDesc {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 0.3rem;
-  color: var(--home-dim);
-  font-size: 0.76rem;
-  cursor: default;
-  position: relative;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  text-align: left;
-  font-family: inherit;
-}
-
-.eventDesc svg {
-  flex-shrink: 0;
-  margin-top: 0.1rem;
-}
-
-.descText {
-  display: block;
-  line-height: 1.45;
-}
-
-/* Mobile-only affordance shown in place of the description until tapped (desktop hides it). */
-.descHint {
-  display: none;
-  color: var(--home-dim);
-}
-
-.tdChannel {
-  padding: 0.8rem 1rem;
-  text-align: center;
-  vertical-align: middle;
-}
-
-/* An unavailable channel cell (a channel not offered for this row) reads as a quiet dash. */
-.cellNa {
-  color: var(--home-dim);
-  font-size: 0.9rem;
-}
+/* The rows of a notification card (PreferenceGroups.tsx), and the on/off switch the Followed teams card shares.
+   Warm-light consumer skin (Unified Home R1-4): consumer-only, so it warms directly on the --home-* tokens inherited
+   from the enclosing `.warm` shell. Off switches read as quiet warm-grey, ON as olive, and the tri-state "mixed" as a
+   distinct olive-tinted indeterminate control. (The file keeps its name from the per-event table it was written for;
+   the table went 2026-12-24, when each row began to open to its own notices.) */
 
 /* ── Toggle ─────────────────────────────────────────────────────────────────── */
 
@@ -235,7 +66,7 @@
   transform: translateX(8px);
 }
 
-/* ── Simple-view group rollups (Phase 2) ─────────────────────────────────────── */
+/* ── Rows ────────────────────────────────────────────────────────────────────── */
 
 .groupsWrap {
   border-radius: var(--home-radius-sm);
@@ -243,12 +74,26 @@
   overflow: hidden;
 }
 
-.groupsHead {
+/* One set of columns for the heading, a row, and a notice inside an opened row, so the switches line up all the way down. */
+.groupsHead,
+.group,
+.typesHead,
+.typeRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 54px 54px 54px;
-  padding: 0.6rem 1rem 0.4rem;
+  align-items: center;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.groupsHead {
+  padding-top: 0.6rem;
+  padding-bottom: 0.4rem;
   background: var(--home-paper);
-  border-bottom: 1px solid var(--home-line);
+}
+
+.groupsHead,
+.groupBand {
   font-family: var(--font-display, sans-serif); /* type-ok: band heading */
   font-size: var(--type-support);
   font-weight: 700;
@@ -256,75 +101,80 @@
   text-transform: uppercase; /* type-ok: band heading */
   color: var(--home-dim);
 }
-.groupsHead span:not(:first-child) { text-align: center; }
+.groupsHead > span:not(:first-child),
+.typesHead > span:not(:first-child) { text-align: center; }
 
-.group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 54px 54px 54px;
-  /* Top-align so the switches sit beside the label's FIRST line, not floating to the
-     vertical middle of a tall (wrapped label + preview + caption) column. */
-  align-items: start;
-  padding: 0.85rem 1rem;
-  border-top: 1px solid var(--home-line);
+/* Beside Push when the browser can't take alerts: it says so in the body face. */
+.unsupportedNote {
+  display: block;
+  font-family: var(--font-sans, sans-serif);
+  font-size: var(--type-support);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
 }
-.group:first-of-type { border-top: none; }
+
+.groupBlock { border-top: 1px solid var(--home-line); }
+
+/* "Your club", over the rows that come from it. */
+.groupBand {
+  padding: 0.5rem 1rem;
+  background: var(--home-paper);
+  border-bottom: 1px solid var(--home-line);
+}
+
+.group { padding-top: 0.65rem; padding-bottom: 0.75rem; }
 
 /* Lead group (rule R1) — the always-visible default-ON control (the coach digest). */
 .groupLead { background: var(--home-olive-soft); }
 
-.groupLabelWrap { min-width: 0; }
-
 .groupLabel {
   display: flex;
   align-items: center;
-  /* wrap so a tight column drops the "N types" chip onto its own line instead of
-     squeezing the label into one-word-per-line (the mobile squish). */
-  flex-wrap: wrap;
-  gap: 0.35rem 0.5rem;
+  min-height: 28px;
   font-size: 0.92rem;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--home-ink);
 }
 
-.groupCount {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  font-size: var(--type-support);
-  font-weight: 600;
-  color: var(--home-dim);
-  background: transparent;
-  border: 1px solid var(--home-line-strong);
-  border-radius: 20px;
-  padding: 0.05rem 0.4rem;
-  cursor: default;
+/* A name that opens something: native button chrome reset, so it reads as the name it is. */
+.groupDoor,
+.typeDoor {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-.groupCountChev { display: none; transition: transform 0.15s ease; }
-.group[data-expanded="true"] .groupCountChev { transform: rotate(180deg); }
+.groupDoor:hover { color: var(--home-olive); }
+.groupDoor:focus-visible,
+.typeDoor:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; border-radius: 4px; }
 
-/* Mobile-only condensed list (Option B): first event name + “+N more”. The full list in
-   .groupBlurb shows on desktop and when the chip expands the group on mobile. */
-.groupPreview {
-  display: none;
-  font-size: 0.77rem;
+.groupChev,
+.typeInfo {
+  display: inline-block;
+  vertical-align: -0.15em;
+  margin-left: 0.15rem;
   color: var(--home-dim);
-  margin-top: 0.15rem;
-  line-height: 1.4;
 }
-.groupPreviewMore { color: var(--home-olive); font-weight: 600; }
+.groupChev { transition: transform 0.15s ease; }
+.groupDoor[aria-expanded="true"] .groupChev { transform: rotate(180deg); }
 
 .groupBlurb {
+  grid-column: 1;
   font-size: 0.77rem;
   color: var(--home-dim);
-  margin-top: 0.15rem;
   line-height: 1.4;
 }
 
-.triCell { display: flex; justify-content: center; padding-top: 0.1rem; }
+.triCell { display: flex; justify-content: center; }
 
 .groupCaption {
   grid-column: 1 / -1;
-  margin-top: 0.55rem;
+  margin-top: 0.3rem;
   font-size: 0.73rem;
   color: var(--home-olive);
   display: flex;
@@ -340,41 +190,73 @@
   flex-shrink: 0;
 }
 
-/* ── Phones: tighten toggle columns + padding so the label keeps as much room as
-      possible (was ≤480; raised to ≤640 to match the density breakpoint below). ───── */
-/* ── Phones: tighten the grid + run Option B (condense the simple-view list, hide per-event
-      descriptions behind a tap). Desktop keeps everything visible. ─────────────────────── */
+/* ── An opened row: one line per notice, on the paper ground ─────────────────── */
+
+.typeList {
+  background: var(--home-paper);
+  border-top: 1px solid var(--home-line);
+}
+
+.typesHead {
+  padding-top: 0.5rem;
+  padding-bottom: 0.25rem;
+  font-size: var(--type-support);
+  font-weight: 600;
+  color: var(--home-dim);
+}
+
+.typeRow {
+  border-top: 1px solid var(--home-line);
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+.rowSaving { opacity: 0.7; }
+
+.typeName,
+.typeDoor {
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--home-ink);
+}
+.typeDoor { display: none; }
+
+/* A computer shows what a notice means under its name; the switches sit beside both lines. */
+.typeRow .triCell { grid-row: 1 / span 2; }
+/* Placed by hand: a cell with a fixed row and no column would be laid in before the name, in the name's column. */
+.typeName,
+.typeDoor { grid-column: 1; grid-row: 1; }
+.typeRow .triCell:nth-child(3) { grid-column: 2; }
+.typeRow .triCell:nth-child(4) { grid-column: 3; }
+.typeRow .triCell:nth-child(5) { grid-column: 4; }
+.typeDesc {
+  grid-column: 1;
+  padding-right: 1.5rem;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: var(--home-dim);
+}
+
+/* ── Phones: tighter columns, the sentence under all four of them, and a notice's explanation behind a press on its
+      name (owner 2026-12-24). ───────────────────────────────────────────────────── */
 @media (max-width: 640px) {
-  /* Tighter columns/padding so all three channel columns (incl. Email) fit the flush grid. */
   .groupsHead,
-  .group { grid-template-columns: minmax(0, 1fr) 46px 46px 46px; }
-  .group { padding: 0.85rem 0.7rem; }
-  .groupsHead { padding: 0.6rem 0.7rem 0.4rem; }
-  .thChannel { min-width: 44px; }
-  .table th,
-  .tdEvent,
-  .tdChannel { padding-left: 0.5rem; padding-right: 0.5rem; }
-  /* Slim the channel headers so the Event column keeps its width — otherwise the "EMAIL"
-     header holds the channel columns wide and squeezes the label + "What's this?" hint. */
-  .channelLabel { font-size: 0.6rem; gap: 0.2rem; }
-  .channelLabel svg { width: 11px; height: 11px; }
+  .group,
+  .typesHead,
+  .typeRow {
+    grid-template-columns: minmax(0, 1fr) 46px 46px 46px;
+    padding-left: 0.7rem;
+    padding-right: 0.7rem;
+  }
+  .groupBand { padding-left: 0.7rem; padding-right: 0.7rem; }
+  .groupBlurb { grid-column: 1 / -1; }
 
-  /* Simple-view list → chip + preview; the chip expands the full list. */
-  .group:not(.groupLead) .groupBlurb { display: none; }
-  .groupPreview { display: block; }
-  .groupCount { cursor: pointer; }
-  .groupCount:hover { border-color: var(--home-olive); color: var(--home-olive); }
-  .groupCountChev { display: inline-block; }
-  /* Expanded overrides come after the hide rules so they win the equal-specificity tie. */
-  .group[data-expanded="true"] .groupBlurb { display: block; }
-  .group[data-expanded="true"] .groupPreview { display: none; }
-
-  /* Per-event description → tap-to-reveal (keep "What's this?" on one line). */
-  .eventDesc { cursor: pointer; }
-  .descHint { display: inline; white-space: nowrap; }
-  .descText { display: none; }
-  .eventDesc[aria-expanded="true"] .descHint { display: none; }
-  .eventDesc[aria-expanded="true"] .descText { display: block; }
+  .typeName { display: none; }
+  .typeDoor { display: flex; align-items: center; min-height: var(--tap-min, 44px); }
+  .typeRow .triCell { grid-row: 1; }
+  .typeDesc { display: none; }
+  .typeDesc[data-shown] { display: block; grid-column: 1 / -1; padding: 0 0 0.6rem; }
 }
 
 /* ── Phone width (One app C3, rulings 12 and 13, owner 2026-12-23) ─────────────────────────────
@@ -399,48 +281,18 @@
   /* Some on, some off: the computer's pale olive. */
   .toggleMixed { background: var(--home-olive-soft); background-clip: padding-box; border-color: transparent; box-shadow: inset 0 0 0 1px rgba(var(--home-olive-rgb), 0.45); }
   .groupCaption { font-size: var(--type-support); }
-  .channelLabel { font-size: var(--type-support); letter-spacing: 0; }
-  .channelLabel svg { display: none; }
-  /* A group's "N types" pill opens its list: a 44px tap area the same way, the pill drawn inside it (the sweep,
-     2026-12-23: it measured 19px). The negative margin keeps the label row's height as it was. */
-  .groupCount {
-    min-height: var(--tap-min, 44px);
-    margin: -12px 0;
-    border: 0 solid transparent;
-    border-width: 12px 0;
-    border-radius: 10px / 22px; /* less the 12px border = a true 10px end, not a pinched one */
-    background-clip: padding-box;
-    box-shadow: inset 0 0 0 1px var(--home-line-strong);
-  }
-  .groupCount:hover { border-color: transparent; color: var(--home-ink); box-shadow: inset 0 0 0 1px var(--home-ink); }
+  /* A row's name and its switches share one 44px line, so its sentence sits a little closer under it. */
+  .groupLabel { min-height: var(--tap-min, 44px); }
+  .group { padding-top: 0.2rem; padding-bottom: 0.7rem; }
+  .groupBlurb { margin-top: -0.4rem; }
+  .typeRow { padding-top: 0.1rem; padding-bottom: 0.1rem; }
 }
 
-/* ── Skeleton ────────────────────────────────────────────────────────────────── */
-
-.skeletonRow td {
-  padding: 0.8rem 1rem;
-}
-
-.skeletonLabel {
-  height: 14px;
-  border-radius: 2px;
-  background: rgba(var(--home-line-rgb), 0.09);
-  width: 55%;
-  animation: shimmer 1.4s ease-in-out infinite;
-}
-
-/* A group row's switch before its setting is known: the same box, no knob. */
+/* A switch before its setting is known: the same box, no knob. */
 .toggleLoading { cursor: default; animation: shimmer 1.4s ease-in-out infinite; }
-.toggleLoading::after { display: none; }
-
-.skeletonToggle {
-  height: 20px;
-  width: 36px;
-  border-radius: 20px;
-  background: rgba(var(--home-line-rgb), 0.09);
-  margin: 0 auto;
-  animation: shimmer 1.4s ease-in-out infinite;
-}
+.toggleBlank { cursor: default; opacity: 0.5; }
+.toggleLoading::after,
+.toggleBlank::after { display: none; }
 
 @keyframes shimmer {
   0%, 100% { opacity: 0.5; }

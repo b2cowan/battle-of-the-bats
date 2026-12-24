@@ -255,6 +255,8 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
 
 export interface NotificationSection {
   label: string;
+  /** The one plain sentence under the row's name on /account/notifications. A section of one notice says when it comes. */
+  blurb: string;
   /** null = always shown; string = module capability key required (e.g. 'module_rep_teams') */
   module: string | null;
   /** Only these roles can receive the section's notices (absent: every role the module reaches). */
@@ -265,6 +267,7 @@ export interface NotificationSection {
 export const NOTIFICATION_SECTIONS: NotificationSection[] = [
   {
     label: 'Tournaments',
+    blurb: 'Sign-ups, scores, no-shows and playoffs.',
     module: null,
     eventTypes: [
       'registration_new',
@@ -278,11 +281,13 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
   },
   {
     label: 'Payments',
+    blurb: 'Payments that arrive, and payments that fail.',
     module: null,
     eventTypes: ['payment_received', 'payment_failed'],
   },
   {
     label: 'House league',
+    blurb: 'Sign-ups, withdrawals and practice time.',
     module: 'module_house_league',
     eventTypes: ['house_league_registration_new', 'house_league_withdraw_request', 'club_schedule_league_changes', 'house_league_time_given', 'house_league_time_asked'],
   },
@@ -290,6 +295,7 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
   // given that), and the asker hears once it is given — so the row is offered to every club member.
   {
     label: 'Access',
+    blurb: 'Who asks for a page, and when you’re given one.',
     module: null,
     eventTypes: ['access_asked', 'access_given'],
   },
@@ -297,6 +303,7 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
   // The stored preference is kept for the return.
   ...(CHAT_PAUSED ? [] : [{
     label: 'Messaging',
+    blurb: 'New messages in a tournament chat you’re part of.',
     module: null,
     eventTypes: ['chat_message'] as NotificationEventType[],
   }]),
@@ -304,6 +311,7 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
   // on the org card of an organization whose plan carries Accounting, to a member who can open it.
   {
     label: 'Accounting',
+    blurb: 'Money between the club and its teams.',
     module: 'module_accounting',
     // Stage 11d: a hand-back's ask is a payment request the money movers answer (the builders hear it too).
     // Club schedules Stage 5, Session 5D: a coach's give or uneven trade left the club owing a team (`club_schedule_trade_owed`).
@@ -313,6 +321,7 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
   // someone who could open Families (it is sent to the sender alone).
   {
     label: 'Families',
+    blurb: 'When a coach says a family’s payment you sent them never arrived.',
     module: 'module_families',
     eventTypes: ['club_payment_not_received'],
   },
@@ -320,6 +329,7 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
   // owner and admins only (`resolveScheduler`), so the row shows only where its notices can arrive.
   {
     label: 'Schedules',
+    blurb: 'Teams’ replies, hand-backs and trades.',
     module: 'module_rep_teams',
     roles: ['owner', 'admin'],
     eventTypes: ['club_schedule_reply', 'club_schedule_handed_back', 'club_schedule_taken_back', 'club_schedule_traded'],
@@ -681,37 +691,63 @@ export function isTeamCoachEvent(eventType: string | null | undefined): boolean 
    Mark all read now marks everything read: a Needs-attention row leaves its zone on Done (`cleared_at`),
    never on read, so the skip protected nothing. The zone itself reads `notificationCategory(...) === 'act'`. */
 
-// ── Simple-view groups (Notification Settings Phase 2) ─────────────────────────
-
-export interface SimpleGroup {
-  label: string;
-  blurb: string;
-  category: NotificationCategory;
-  eventTypes: NotificationEventType[];
-}
+// ── Short names inside an opened row (owner 2026-12-24) ─────────────────────────
 
 /**
- * The plain-language groups the Simple (default) view rolls events into, in order.
- * 'talk' (chat) is deliberately absent — chat keeps its own surface (constraint 3),
- * so a card shows a pointer, never a chat rollup.
+ * What a notice is called on its own line in an opened row of /account/notifications. The row already says the subject,
+ * so "The club moved an event your team is going to" is "Event moved" there, and fits a phone. The bell keeps the full
+ * name (NOTIFICATION_EVENT_LABELS); a notice with no entry here uses it in both places.
  */
-const SIMPLE_GROUP_META: { category: NotificationCategory; label: string; blurb: string }[] = [
-  { category: 'act',  label: 'Needs your attention', blurb: 'The things that want a decision from you.' },
-  { category: 'know', label: 'What’s happening',      blurb: 'Activity updates as they happen.' },
-];
+const SHORT_LABELS: Partial<Record<NotificationEventType, string>> = {
+  // Season and families
+  club_season_changed:           'Season closed, started or reopened',
+  club_coach_listed:             'You’re listed as a coach',
+  club_guardians_asked:          'Guardian emails needed',
+  club_payment_handed_off:       'A family’s payment received',
+  // Schedule and trades
+  club_schedule_review:          'Schedule to review',
+  club_schedule_final:           'Schedule final',
+  club_schedule_changes:         'Slots changed',
+  club_schedule_trade_offered:   'Another team makes an offer',
+  club_schedule_trade_sent:      'Your team makes an offer',
+  club_schedule_trade_accepted:  'Offer accepted',
+  club_schedule_trade_declined:  'Offer declined',
+  club_schedule_trade_withdrawn: 'Offer withdrawn',
+  club_schedule_trade_ended:     'Offer ended',
+  // Club events
+  club_event_team_list:          'Your team is invited',
+  club_event_team_answer:        'Your list change is answered',
+  club_event_team_moved:         'Event moved',
+  club_event_team_cancelled:     'Event cancelled',
+  // Money and bills
+  club_bill_arrived:             'Bill for your team',
+  club_money_received:           'Payment received',
+  club_money_undone:             'Payment undone',
+  club_request_approved:         'Request approved',
+  club_request_declined:         'Request declined',
+  club_request_reversed:         'Approval reversed',
+  club_hand_back_answered:       'Hand-back answered',
+  club_hand_back_lapsed:         'Hand-back ask closed',
+  club_hand_back_unasked:        'Handed back, no money asked for',
+  // The club admin's rows
+  house_league_withdraw_request: 'Withdrawal request',
+  club_schedule_league_changes:  'Practices moved or cancelled',
+  house_league_time_given:       'Time given or taken back',
+  house_league_time_asked:       'Time asked for',
+  access_given:                  'You’re given access',
+  team_money_sent:               'Payment sent by a team',
+  team_request_filed:            'Payment request filed',
+  team_request_holding_payout:   'Request holding up a payout',
+  club_hand_back_asked:          'Money back asked for',
+  club_hand_back_withdrawn:      'Hand-back withdrawn',
+  club_schedule_trade_owed:      'The club owes a team',
+  club_schedule_reply:           'Team replied to a schedule',
+  club_schedule_handed_back:     'Time handed back',
+  club_schedule_taken_back:      'Time taken back',
+  club_schedule_traded:          'Practices traded or given',
+};
 
-/**
- * Group a card's event types into the two Simple-view groups (act / know), preserving
- * order and dropping empty groups. Chat ('talk') and any lead events the caller pulls
- * out first (e.g. the coach digest — rule R1) are simply not passed in.
- */
-export function simpleGroupsFor(eventTypes: NotificationEventType[]): SimpleGroup[] {
-  return SIMPLE_GROUP_META
-    .map(meta => ({
-      label:      meta.label,
-      blurb:      meta.blurb,
-      category:   meta.category,
-      eventTypes: eventTypes.filter(et => notificationCategory(et) === meta.category),
-    }))
-    .filter(g => g.eventTypes.length > 0);
+/** A notice's name inside an opened row: the short one, else the bell's. */
+export function notificationShortLabel(eventType: NotificationEventType): string {
+  return SHORT_LABELS[eventType] ?? NOTIFICATION_EVENT_LABELS[eventType];
 }
