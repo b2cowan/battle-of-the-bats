@@ -1,0 +1,420 @@
+# Staff on a phone — plan
+
+**Status:** on the board (`docs/agents/strategy/OWNER_BRIEF_PROJECTS.json`, "Staff on a phone"). This file holds the
+project's steps, rulings and evidence, never its status.
+
+**PM brief:** [STAFF_ON_A_PHONE_PM_BRIEF.md](STAFF_ON_A_PHONE_PM_BRIEF.md) · **Kickoff prompt:**
+[STAFF_ON_A_PHONE_KICKOFF_PROMPT.md](STAFF_ON_A_PHONE_KICKOFF_PROMPT.md) · **The standard this project writes:**
+[PHONE_STANDARD.md](../../agents/design/PHONE_STANDARD.md)
+
+---
+
+## 1. What this project is
+
+Written 2026-12-24 on the owner's request: *"walk through every screen in stages for the backend users of each portal
+from a mobile perspective and recommend changes we can make to make it a true mobile experience along the way. As we
+identify themes that we want consistent across our app, log them in our design rules so each subsequent review will
+keep them into consideration."*
+
+Every screen that a person who **works** in the product uses (coaches, club staff, tournament staff, game-day
+volunteers, camp instructors) is walked at phone width, stage by stage. Each stage ends with drawn proposals the owner
+rules, then builds. Every theme the owner wants consistent becomes a numbered rule in one phone standard that every
+later design and UX review reads first.
+
+**End state.** A staff member can do every job they do from a phone without pinching, hunting or hitting a desk page.
+Every job they should not do on a phone says so plainly and stays reachable. The rules that make that true are written
+down, held by the layout sweep where they can be measured, and loaded by `/design` and `/ux` on every later review.
+
+**Out of scope.** Platform admin and the support console; marketing pages; fan, follower and public pages (One app
+Track C, C3 and C4); families (One app R2 and the family accounts project); scoring and the gate with no signal (One
+app C7).
+
+**Every screen gets a verdict, not necessarily a redraw.** One of F1's three columns (owner, 2026-12-19): **Phone job**
+(redrawn to the Coaches Portal's best), **Fine on a phone** (fixed to the standard, not redrawn), **Desk job** ("Best on
+a computer", reachable, not redrawn). Moving a screen between columns is an ask, with a reason.
+
+---
+
+## 2. Session 0 (2026-12-24): what it produced
+
+| Piece | Where |
+|---|---|
+| The owner page: what moved, the census, the walk of getting around, the standard, the ladder, Stage 1 drawn, 10 asks with a Copy summary | https://claude.ai/artifact/C1i1g1cbAN9WGhbaiFRFzF (artifact `592dccaf-95fe-423c-a442-04ccf066eb70`) |
+| A saved copy of the page as served, with its sort rules | [staff-on-a-phone-s0/index.html](staff-on-a-phone-s0/index.html) (its stylesheets, script and 36 pictures beside it; `sort.mjs` is the sort of every screen) |
+| The phone standard, seeded PH1 to PH20 | [PHONE_STANDARD.md](../../agents/design/PHONE_STANDARD.md) |
+| The capture and its numbers | Local, not in git: `.probe/one-app-eval/out-1224*` (the 12-19 instrument, reused) and `.probe/staff-phone-s0/` (the page's parts and build) |
+
+**Nothing was built. Nothing on the page is a ruling until the owner answers it.**
+
+### 2.1 The asks (open until the owner answers; recommendations are this session's, not rulings)
+
+| Ask | Question | Recommended |
+|---|---|---|
+| **Ask 1** | This project takes over **C5** (staff phone jobs) and **C8** (one navigation for everyone) from One app Track C. One app keeps C1 to C4, C6 and C7 | Yes |
+| **F1** | The sort of all 353 staff screens into the three columns (§5, appendix A) | Accept as the working sort; each stage re-asks its own |
+| **T1** | The smallest words on staff screens | The admin's split everywhere: read text never under 12px, a label over a figure 11px, 10px for badges and the bars' own labels |
+| **L1** | The order of the stages after getting around and the floor | House league, then coaches, then the rest of the club |
+| **L2** | What "the floor" carries | Everything ruled and not built that needs no new screen drawing: the 7 screens with a small field, the 38 with a small target, "Best on a computer" on the 33 desk screens the owner named (after one small drawing of the line), Stage 1's fixes |
+| **P1** | Arriving from Today, does a staff tool's bar show the arrow back (left open by the 2026-12-22 ruling, "that question goes to the dive") | The arrow on all three (scorekeeper, gate, My sessions), the same as every workspace. The reason on record against it ("a gloved volunteer is never one mis-tap from the consumer app", `lib/from-today.ts`) was tested: the Gate tab sits nearer the thumb and leaves the score list at the same cost |
+| **P2** | What the staff tools' Account sheet holds | Today, Send feedback, Sign out |
+| **P3** | Staff tools between 641 and 900px wide wear the phone's bar and sheet, as every other workspace does (one switch for the whole product: 900). Today's tablet header was ruled as drawn on 2026-10-07 (V4 of the tournament admin redesign) and kept by A3 on 2026-12-19; the 2026-12-22 ruling came after both | Reshape |
+| **P4** | The three coach pages with no top bar (Premium Notifications and Plan & billing, free Notifications) get the bar. Asked once before: walk §522 (2026-11-13), open question Q2·5 "keep or draw a bar", ticked through as built; A1 (2026-12-19, one recipe everywhere) points the other way | Reshape |
+| **P5** | The free coach's More sheet takes the one You order (Account, What's new, Today, then Scores). Its order today was ruled on 2026-10-15; the free portal was left out of the one-navigation project on 2026-11-09 (E13, "a later look") | Reshape |
+
+**Until Ask 1 is ruled, One app's plan and its board line are not edited.** Once it is: in the same commit, C5 and C8
+in `ONE_APP_PLAN.md` each become one line pointing here, and the One app board line's "remains" drops them.
+
+### 2.2 Where the kickoff prompt was wrong (argued from the code and the capture)
+
+1. **"S1b · The floor" was mostly done.** H1 (16px fields) was built 2026-12-21. The gap is 7 Premium coach screens and
+   the 44px debt. L2 gives the stage a better job.
+2. **"Club admin is the largest and weakest" no longer holds on the numbers** (§3). The Premium coach portal carries
+   the most measured debt. L1 asks the order.
+3. **The 12px floor (C3 ask 12) cannot be extended to the portals as written:** 259 of 353 staff screens show a word
+   under 12px outside the bars, nearly all 11px label capitals and 10px badges sized on purpose. T1 proposes the split
+   the admin already has (B3, 2026-10-19).
+4. **P6 and the Events sign-ups ruling meet in Stage 2.** P6 (2026-12-19): house-league sign-ups on a phone are
+   approved one at a time, ticking several stays on a computer. 2026-12-21: Events sign-ups got phone tick boxes with a
+   docked bar (PH18). House-league sign-ups have phone tick boxes today. Stage 2 asks which wins.
+5. **The staff tools' 640px switch is a written exception** (the top-nav audit's §3; V4 of the tournament admin
+   redesign, ruled as drawn 2026-10-07; kept by A3), older than the 2026-12-22 ruling. It is ask P3, not a defect.
+
+### 2.3 What the two reviews changed before hand-off (`/design` and `/ux`, 2026-12-24)
+
+`/design` checked the five drawings against the decisions log, the ledger and the shipped components; `/ux` walked the
+flows the drawings change. What they changed on the page:
+
+1. **An ask was dropped: W1** (should the club's Overview keep the club's name as its bar title). It is ruled:
+   2026-11-07, Admin header bar option 4 ("Overview is effectively the home screen, which is why the club's name heads
+   it"), A3, A4 (phones leave the club off every other bar) and D2 of 2026-11-08. A club place carries its section and
+   status on the small line (A2). The page states it as a note in station A. **Ten asks, not eleven.**
+2. **P1's recommendation moved** from "no arrow" to "the arrow on all three". The 2026-12-22 ruling starts every staff
+   tool from the coach and admin pattern and asks each difference for a stated reason; the reason on record does not
+   separate the arrow from the Gate tab already in the bar. The costs are on the page: each of the three is a single
+   screen, so the arrow stays while the person works there; a mis-tap is a page load each way and a half-typed score is
+   typed again.
+3. **The instructor tab's icon differs from the 2026-12-22 drawing**, and the page says so: that drawing showed a
+   calendar with a tick; picture 1 draws the clipboard with a tick that the My sessions card on Today wears
+   (`components/consumer/HomePersonalization.tsx`).
+4. **P3, P4 and P5 now carry their history** (the table above), so no ask reads as if nothing had been ruled.
+5. **G-8 was confirmed as one action with two names:** "Download app" (`MoreSheetFoot`) and "Install this app" (the
+   staff tools' Account sheet) raise the same install prompt.
+6. **`/ux` costs added:** under P3 Reshape a phone on its side gives the two bars 125px of about 400 (as the coach
+   portal and the club already do); a computer has no Account sheet under either P3 answer, so where its Today link
+   goes is a detail for Stage 1's build brief; P5 moves Today from the first place to the third; Ask 1 "No" sends
+   Stage 1's drawings and answers to One app's C8.
+7. **Checked and left alone:** Send feedback is open to a volunteer (the feedback route takes any signed-in person);
+   a coach who is not the owner has no Plan & billing row in the More sheet (the wall in the capture is reached by
+   address only); the gear on coach Notifications stays in the page (N12: a page's own buttons stay in the page), where
+   the app's own Inbox has its gear in the bar, a difference between the app and the workspaces that Stage 1 does not
+   touch.
+
+---
+
+## 3. What was measured, and what moved since 2026-12-19
+
+**How.** The 12-19 instrument (`.probe/one-app-eval/capture.mjs`), reused. Staging (`dev.fieldlogichq.ca`, which shares
+the dev database), 412×880, the app's user-agent marker, signed in fresh by password as each fixture person. Every staff
+entry of `scripts/layout-screens.mjs` (353), plus 43 seat-by-seat screens and 19 of the app's own pages as staff see
+them. Spot checks of 59 screens each at 360, at 768, and in a phone browser without the app marker: no sideways scroll,
+no field under 16px, the same bars. Staging has camps switched off and lacks the 2026-12-23 ask-for-access wall, so 9
+screens (the camp instructor, camp sign-ups, that wall, the fields seat) were captured on the local dev server.
+
+**Added to the instrument for this project** (switches and measures, not a second tool): `--vw=` and `--ua=browser`;
+words under 12px and 11px **outside the bars**; tab rows (count, whether they run off the edge); rows of controls above
+the first content; seat-by-seat screens (`seat-*`). `compare-1224.mjs` joins a run to the 12-19 run.
+
+| Surface | Screens | Target under 44px (screens) | Typing field under 16px (screens / with fields) | Tables wider than the screen | Notes |
+|---|---|---|---|---|---|
+| Coach portal (paid) | 125 | 25 → 24 | 61 → 11 / 62 | 12 → 12 | 7 real (skills, development, commitment, the club's bill); 4 are a colour picker |
+| Coach portal (free) | 12 | 1 → 0 | 1 → 0 / 2 | 0 | Top bar 89px → 53px (E1's header built; its rows are not) |
+| Club admin | 149 → 169 | 16 → 7 | 55 → 1 / 63 | 12 → 7 | The 1 is a colour picker |
+| Tournament admin | 42 | 4 → 4 | 13 → 1 / 13 | 2 → 1 | The 1 is a colour picker |
+| Game-day volunteers | 5 | 3 → 3 | 3 → 0 / 3 | 0 | A3 built: shared top bar and bar style. The date field is 29px tall |
+
+**Measured for the first time** (so there is no 12-19 figure):
+
+| Measure | Coach (paid) | Club | Tournament | Free | Volunteers |
+|---|---|---|---|---|---|
+| A word under 12px outside the bars (screens) | 90 | 126 | 29 | 9 | 5 |
+| A word under 11px outside the bars | 30 | 86 | 19 | 5 | 5 |
+| The tab row runs off the edge | 40 | 55 | 3 | 0 | 0 |
+| More than five tabs in a row | 38 | 50 | 0 | 0 | 0 |
+| Three or more rows of controls before the first content | 49 | 41 | 15 | 1 | 0 |
+| Forms that fill the screen / small cards | 31 / 1 | 49 / 4 | 10 / 0 | | 0 / 1 |
+
+⚠ "Rows of controls" is a guide, not a ruler: it over-counts where a row of content is a row of narrow buttons (coach
+Dues). Cite a screen only after looking at it. Checked by eye: the house-league Schedule (six or seven rows and three
+lime buttons before the first game, unchanged since 12-19), the tournament Schedule (four), club Families (five), the
+coach Ledger (six). Club Accounting now has ten tabs.
+
+**Ruled 2026-12-19 to 12-22 and not built** (read in the code): D1 (coach budget rows), D2 (the "jump to" sheet), D3
+(the roster's List view), P6 (house-league sign-ups), F1's line "Best on a computer" (the string is nowhere in the
+product), A3's amendment (the camp instructor's bar, the Today row).
+
+**Grades** (A = reads as a native app, C = a web page that fits, D = a desk page on a phone; moved only where a measure
+or a rebuilt frame moved, the rest carried from 12-19). Coach: A schedule, practice and run mode; B roster; C+ money
+tables and Insights; D Documents; Help D → **B**. Free coach C+ → **B**. Club: A- Accounting and Calendar; B+ Families;
+B rep teams; C+ house league; Help C → **B**; C Setup and the public site's look. Tournament: A- Dashboard; B schedule
+tools; settings C → **C+**; D bracket editor. Volunteers: A- gate, B+ scorekeeper. New: camp instructor **C**; getting
+around, every seat, **B**.
+
+---
+
+## 4. The seats (decided from what each can open)
+
+| Seat | Phone bar (captured 2026-12-24) | Fixture |
+|---|---|---|
+| Club owner, club admin | Overview · Calendar · Rep teams · Accounting · More | uat-rep-club owner, admin |
+| Treasurer | Overview · Accounting · More | yes |
+| Registrar, league admin | Overview · Calendar · House league · More | yes |
+| Head of rep teams, head of a level | Overview · Calendar · Rep teams · More | yes |
+| Fields and permits | Overview · Calendar · More | yes |
+| Website and announcements | Overview · Public site · More | yes |
+| Member manager | Overview · Calendar · Tournaments · More | yes |
+| Tournament organizer | Dashboard · Teams · Schedule · Messages · More (open); Dashboard · Results · Schedule · Messages · More (game day) | uat-plus-org |
+| Head coach, assistant coach (Premium) | Overview · Schedule · Practices · Roster · More | uat-rep-club 15U AAA |
+| Coach (free) | Overview · Tournaments · More | yes |
+| Game-day volunteer | Score · Gate · Account (640px and under) | uat-plus-scorekeeper |
+| Camp instructor | none | uat-rep-club, dev only (camps are off on staging) |
+
+**No fixture yet** (each stage adds what it needs): a plain club Staff member; tournament-only Staff; a team's manager,
+treasurer or helper; a volunteer who holds only the gate.
+
+**Staff screens `scripts/layout-screens.mjs` lacks** (so the sweep does not check them): any camp-instructor screen;
+any screen as the league admin, head of rep teams, head of a level, fields seat or website seat sees it; any screen as
+an assistant coach; the house-league coach's team page; the tryout scorer's link. Stage 1's build adds the first three.
+
+---
+
+## 5. The sort (F1's three columns)
+
+| Where | Screens | Phone job | Fine on a phone | Desk job | Sorted by the owner's 12-19 answer |
+|---|---|---|---|---|---|
+| Club admin | 169 | 43 | 100 | 26 | 96 |
+| Tournament admin | 42 | 13 | 21 | 8 | 5 |
+| Game-day volunteers | 5 | 5 | 0 | 0 | 0 |
+| Coach portal (paid) | 125 | 78 | 41 | 6 | 6 |
+| Coach portal (free) | 12 | 8 | 4 | 0 | 0 |
+| **All** | **353** | **147** | **166** | **40** | **107** |
+
+Place by place in appendix A. The rules that sort a screen id into a place are `staff-on-a-phone-s0/sort.mjs` (first
+match wins; the id is the sweep's own). Seven desk screens are proposed here and were not named on 12-19: the club's
+bank balance check, its rules for document types (three screens), a tournament's bracket editor and its two imports.
+
+---
+
+## 6. Stage 1 · Getting around: findings
+
+Finding numbers are fixed: `PHONE_STANDARD.md` cites G-1, G-3 and G-9.
+
+| # | Finding | Answered by |
+|---|---|---|
+| G-1 | One top bar, built three times (the Premium coach's, the admin's, the shared one). The free coach's "?" sits in the page. Three pages have no top bar: Premium Notifications and Plan & billing, free Notifications | A fix (one build; A1 ruled one recipe). P4 for the three pages |
+| G-2 | The camp instructor has no bar and no Account (a "Sign out" link in the header) | Ruled 2026-12-22 (PH19). Picture 1 |
+| G-3 | Staff tools change frame at 640px; every other workspace at 900px. A tablet, or a phone on its side, gets a header with the doors in it, no bar and no Account sheet | P3 |
+| G-4 | The staff tools' Account sheet has no Today row and no feedback row | Today: ruled 2026-12-22. The rest: P2 |
+| G-5 | No way back to Today from a staff tool except the phone's Back | Picture 2. The arrow: P1 |
+| G-6 | The free coach's You is Today, Scores, Account, What's new; the other three sheets are Account, What's new, Today | P5 |
+| G-7 | Account from the coach's sheet carries the way back (`?back=`); from the club's and the tournament's it does not | A fix: the coach portal's pattern |
+| G-8 | "Download app" in every More sheet, "Install this app" in the staff tools' sheet | A fix: N7's word |
+| G-9 | A cancelled club: N10 says its bar is More alone; the code draws none. No cancelled fixture | One look before the build |
+| G-10 | An assistant coach's More sheet shows one tile (Lineups). N8: none, or three. The Premium sheet filters its tiles by what the seat can open and does not apply the rule | A fix |
+| G-11 | "What's new" wraps onto two lines beside its "New" pill in every sheet (the label is a few pixels short of fitting) | A fix. Picture 5 |
+
+**Routed to Club seats, not this project:** the Fields-and-permits seat (Tournaments off) opens the scorekeeper and
+gate, and on a tournaments address meets a red "Forbidden" card that blames the connection; the member manager's bar
+gives Tournaments a tab. The newer seats appear to keep a plain staff member's tournament controls. Captures:
+`fields-forbidden.jpg`, `fields-scorekeeper.jpg`, `seat-membership.jpg` in the saved copy.
+
+---
+
+## 7. The standard, and how a theme becomes a rule
+
+`docs/agents/design/PHONE_STANDARD.md` was seeded on 2026-12-24 with PH1 to PH20: the One app plan's ten standing
+rules with their brackets, and ten rules ruled earlier that had no standard to live in. Nothing was ruled by seeding
+it. It never restates `NAV_STANDARD.md` or `TABLE_AND_LIST_STANDARD.md`; it points at them.
+
+Every stage:
+1. The walk opens with **the standard check**: its screens against every Ruled row. Breaking one is a finding to fix.
+2. A new pattern that should hold everywhere is its own ask (*"Make this a rule everywhere?"*), with a count of the
+   screens it would change in the other portals.
+3. Ruled: it goes into the standard in the same commit as the ruling's record, with one dated line in
+   `memory/design_decisions.md` pointing at its PH number. Where it can be measured, the stage's build adds it to the
+   layout sweep and the row's **Held by** names the check.
+4. A later stage may propose changing a Ruled row only as an ask.
+
+**Load lists.** The standard is added to `memory/agents/design-review-agent.md`, `memory/agents/ux-flow-agent.md`,
+`.claude/commands/design.md` and `.claude/commands/ux.md` as binding for anything at phone width, in its own commit
+whose message says it changes what every later review reads.
+
+---
+
+## 8. The ladder
+
+The owner sets the order (L1). Stages are sized for drawing; each drawing produces its own build brief with sessions
+sized for one chat. The next stage's drawing may start once the one before is ruled, not built.
+
+| Stage | Covers | Screens (phone · fine · desk) | Measured debt |
+|---|---|---|---|
+| **S0** | Census, standard, ladder, Stage 1 drawn | | Done 2026-12-24 |
+| **S1 · Getting around** (was C8) | Every seat's bar, More sheet, back arrow, way back to Today; the staff tools' frame | 12 on the list, plus the instructor and each seat's view | Findings G-1 to G-11. Camps must not open on production with the instructor stuck on My sessions |
+| **The floor** (was S1b) | What is ruled and not built across every portal (L2) | | 7 small fields, 38 small targets, 40 desk screens with no line. No walk; one small drawing of "Best on a computer" |
+| **S2 · House league** (C5's first piece, L2 of 12-19) | Sign-ups (P6), the schedule toolbar, the season's tab row (D2), approve from an alert | 17 (6 · 9 · 2) | 2 wide tables; six or seven rows of controls; P6 against PH18 |
+| **S3 · Families and people** | Look up a family and message them, People, members, documents | 29 (14 · 7 · 8) | The family record's Previous and Next foot replaces the bar |
+| **S4 · The club's day** | Calendar, close a place, Permits & venues, Events and camps, Communications, the public site's notices, sponsors | 52 (12 · 30 · 10) | One form opens as a small card |
+| **S5 · Club money** | Who paid, payment requests, payouts, the treasurer's seat | 27 (4 · 17 · 6) | 3 wide tables; ten tabs |
+| **S6 · Rep teams for the club** | Head of rep teams, head of a level: teams, rosters, coaches, tryouts | 24 (0 · 24 · 0) | 4 small targets, 2 wide tables |
+| **S7 · Tournament staff** | Game-day Dashboard, check-in, staff kit, results, schedule changes, messages, settings | 42 (13 · 21 · 8) | 3 small targets, 1 wide table |
+| **S8 · Game-day volunteers** | Scorekeeper, gate, camp instructor: their own screens | 5 and the instructor's | 3 small targets (the date field) |
+| **S9 · Coaches** | Premium: D1, D3, Documents, Insights, forms, the assistant's seat. Free: E1's rows | 129 (81 · 42 · 6) | 23 small targets, 12 wide tables, 11 small fields |
+| **S10 · Help, Setup, first run** | P5 across every portal | 16 (0 · 16 · 0) | |
+| **S11 · Close-out** | The whole sweep against every Ruled row; the standard tidied; help guides checked | | |
+
+### Every stage's cycle
+
+1. **One owner page** (a Claude Artifact, HTML; search by title first and update, never a twin): the measured walk, the
+   standard check, the end state drawn at true phone size from the shipped components, the asks with one checkbox per
+   option, a Copy summary. `/design` and `/ux` before hand-off; tabs checked in a browser; the page opened for the owner.
+2. The owner pastes the summary back. The rulings are recorded as ruled, here. Ruled themes go into the standard. An
+   agreement is not a go to build: ask build-now or later.
+3. Build brief, then builds in fresh chats. Each ends with `/simplify` where it adds an abstraction, `/review`,
+   `/docs`, `npm run check:layout -- --changed`, and a checkable walk with its ledger section.
+
+---
+
+## 9. Do not
+
+- Re-measure as if 12-19 never happened, or write a second capture tool.
+- Touch One app's plan or board line before Ask 1 is ruled.
+- Merge workspace bars, or reopen the parked navigation-frame unification (2026-11-05) or A1's "bars keep their
+  destinations", except as an ask with a reason.
+- Redraw an F1 desk job for a phone.
+- Restate a `NAV_STANDARD.md` or `TABLE_AND_LIST_STANDARD.md` rule in the phone standard.
+- Put a rule in the standard as Ruled unless the owner ruled it, or drop a 12-19 rule's bracket of what carries it.
+
+---
+
+## 10. To revise the Session 0 page
+
+The parts are local: `.probe/staff-phone-s0/page/parts/`. `gen.mjs` writes the census tables and the icon shapes from
+the capture and `sort.mjs`; `compose.mjs` gathers and patches the pictures; `build.mjs` joins the parts; `check.mjs` is
+the browser check (tabs, stations, drawings at true size, every marker, the summary). Rebuild, check, republish to the
+same artifact, and copy `page/` over `docs/projects/active/staff-on-a-phone-s0/`. If the local parts are gone, edit the
+saved `index.html` and republish that.
+
+---
+
+## Appendix A · Every place, its column and its stage
+
+### Club admin (169 screens, 48 places)
+
+| Place | Screens | Column | Sorted by | Stage | Small target | Small field | Wide table |
+|---|---|---|---|---|---|---|---|
+| Notifications | 1 | Phone job | Proposed, Session 0 | S1 |  |  |  |
+| Overview | 4 | Phone job | Proposed, Session 0 | S1 |  |  |  |
+| The bar and the More sheet | 1 | Phone job | Proposed, Session 0 | S1 |  |  |  |
+| House league: sign-ups | 2 | Phone job | Owner, F1 2026-12-19 ("approve a sign-up") | S2 |  |  |  |
+| House league: the schedule | 4 | Phone job | Proposed, Session 0 | S2 |  |  |  |
+| House league: field time | 3 | Fine on a phone | Proposed, Session 0 | S2 |  |  |  |
+| House league: seasons, a season, standings | 5 | Fine on a phone | Proposed, Session 0 | S2 |  |  | 2 |
+| House league: the season's money | 1 | Fine on a phone | Proposed, Session 0 | S2 |  |  |  |
+| House league: generate the schedule | 1 | Desk job | Owner, F1 2026-12-19 ("generating a schedule") | S2 |  |  |  |
+| House league: teams and the draft | 1 | Desk job | Owner, F1 2026-12-19 ("the draft") | S2 |  |  |  |
+| Families: look up a family | 4 | Phone job | Owner, F1 2026-12-19 ("look up a family and message them") | S3 |  |  |  |
+| Organization: The board (members) | 8 | Phone job | Owner, F1 2026-12-19 ("members") | S3 |  |  |  |
+| People and their documents | 2 | Phone job | Proposed, Session 0 | S3 |  |  |  |
+| Organization: Settings | 6 | Fine on a phone | Proposed, Session 0 | S3 |  |  |  |
+| Plan and billing | 1 | Fine on a phone | Proposed, Session 0 | S3 |  |  |  |
+| Families: duplicates | 3 | Desk job | Owner, F1 2026-12-19 ("merging duplicates") | S3 |  |  |  |
+| Organization: Audit log | 1 | Desk job | Owner, F1 2026-12-19 ("the audit log") | S3 |  |  |  |
+| Organization: PDF settings | 1 | Desk job | Owner, F1 2026-12-19 ("document templates") | S3 | 1 | 1 |  |
+| People: document types and rules | 3 | Desk job | Proposed, Session 0 | S3 |  |  |  |
+| Calendar | 5 | Phone job | Owner, F1 2026-12-19 ("the calendar") | S4 |  |  |  |
+| Calendar: close a place and tell everyone | 2 | Phone job | Owner, F1 2026-12-19 ("close a place and tell everyone") | S4 |  |  |  |
+| Communications: send | 2 | Phone job | Owner, F1 2026-12-19 ("look up a family and message them") | S4 |  |  |  |
+| Events and camps: sign-ups and who is coming | 3 | Phone job | Proposed, Session 0 | S4 |  |  |  |
+| Events and camps: set up | 5 | Fine on a phone | Proposed, Session 0 | S4 |  |  |  |
+| Public site: a notice, a photo, the trophy case | 8 | Fine on a phone | Owner, F1 2026-12-19 ("a notice or a photo on the public site") | S4 |  |  |  |
+| Schedules: read, change a time, send | 7 | Fine on a phone | Proposed, Session 0 | S4 |  |  |  |
+| Sponsorships | 6 | Fine on a phone | Owner, F1 2026-12-19 ("sponsors") | S4 | 1 |  |  |
+| Venues | 4 | Fine on a phone | Proposed, Session 0 | S4 |  |  |  |
+| Permits | 5 | Desk job | Owner, F1 2026-12-19 ("permits") | S4 |  |  |  |
+| Public site: the look | 3 | Desk job | Owner, F1 2026-12-19 ("the public site's look") | S4 |  |  |  |
+| Schedules: build a schedule | 2 | Desk job | Owner, F1 2026-12-19 ("generating a schedule") | S4 |  |  |  |
+| Accounting: Coming due | 1 | Phone job | Owner, F1 2026-12-19 ("who has paid and what is waiting") | S5 |  |  |  |
+| Accounting: Overview | 2 | Phone job | Owner, F1 2026-12-19 ("who has paid and what is waiting") | S5 |  |  |  |
+| Accounting: Payment requests | 1 | Phone job | Owner, F1 2026-12-19 ("payment requests") | S5 |  |  |  |
+| Accounting: Setup | 6 | Fine on a phone | Proposed, Session 0 | S5 |  |  |  |
+| Accounting: teams, allocations, payouts | 11 | Fine on a phone | Owner, F1 2026-12-19 ("teams and payouts in Accounting") | S5 | 1 |  | 1 |
+| Accounting: Bank (the balance check) | 1 | Desk job | Proposed, Session 0 | S5 |  |  |  |
+| Accounting: Budget | 1 | Desk job | Owner, F1 2026-12-19 ("building a budget") | S5 |  |  | 1 |
+| Accounting: Budget vs. Actual | 1 | Desk job | Owner, F1 2026-12-19 ("Budget vs. Actual by line") | S5 |  |  | 1 |
+| Accounting: Ledger and payees | 3 | Desk job | Owner, F1 2026-12-19 ("the ledger") | S5 |  |  |  |
+| Organization: Coach links | 1 | Fine on a phone | Proposed, Session 0 | S6 |  |  |  |
+| Rep teams: documents and the shared library | 3 | Fine on a phone | Proposed, Session 0 | S6 | 1 |  | 2 |
+| Rep teams: teams, roster, schedule, coaches | 17 | Fine on a phone | Owner, F1 2026-12-19 ("rep team roster, schedule and coaches") | S6 | 3 |  |  |
+| Rep teams: tryouts | 3 | Fine on a phone | Owner, F1 2026-12-19 ("tryouts") | S6 |  |  |  |
+| Tournament in a club: Dashboard | 1 | Phone job | Proposed, Session 0 | S7 |  |  |  |
+| Tournaments list (and its wall) | 2 | Fine on a phone | Owner, F1 2026-12-19 ("the Tournaments list") | S7 |  |  |  |
+| Help | 10 | Fine on a phone | Proposed, Session 0 | S10 |  |  |  |
+| Setup and first run | 1 | Fine on a phone | Proposed, Session 0 | S10 |  |  |  |
+
+### Tournament admin (42 screens, 17 places)
+
+| Place | Screens | Column | Sorted by | Stage | Small target | Small field | Wide table |
+|---|---|---|---|---|---|---|---|
+| The bar and the More sheet | 1 | Phone job | Proposed, Session 0 | S1 |  |  |  |
+| Check-in and the staff kit | 2 | Phone job | Proposed, Session 0 | S7 |  |  |  |
+| Dashboard | 1 | Phone job | Proposed, Session 0 | S7 |  |  |  |
+| Messages | 1 | Phone job | Proposed, Session 0 | S7 |  |  |  |
+| Results and scores | 1 | Phone job | Proposed, Session 0 | S7 |  |  |  |
+| Schedule: read, move a game, rain delay | 5 | Phone job | Proposed, Session 0 | S7 |  |  |  |
+| Teams and registrations | 2 | Phone job | Proposed, Session 0 | S7 |  |  |  |
+| Schedule: health, timeline, bracket | 4 | Fine on a phone | Proposed, Session 0 | S7 |  |  | 1 |
+| Set up: divisions, rules, venues, sponsors, settings, summary | 15 | Fine on a phone | Proposed, Session 0 | S7 | 2 |  |  |
+| Imports | 2 | Desk job | Proposed, Session 0 | S7 |  |  |  |
+| Schedule: generate | 2 | Desk job | Owner, F1 2026-12-19 ("generating a schedule") | S7 |  |  |  |
+| Schedule: the bracket editor | 1 | Desk job | Proposed, Session 0 | S7 |  |  |  |
+| Settings: Audit log | 1 | Desk job | Owner, F1 2026-12-19 ("the audit log") | S7 |  |  |  |
+| Settings: PDF settings | 1 | Desk job | Owner, F1 2026-12-19 ("document templates") | S7 | 1 | 1 |  |
+| The site: its look | 1 | Desk job | Owner, F1 2026-12-19 ("the public site's look") | S7 |  |  |  |
+| Help | 1 | Fine on a phone | Proposed, Session 0 | S10 | 1 |  |  |
+| Setup and first run | 1 | Fine on a phone | Proposed, Session 0 | S10 |  |  |  |
+
+### Game-day volunteers (5 screens, 2 places)
+
+| Place | Screens | Column | Sorted by | Stage | Small target | Small field | Wide table |
+|---|---|---|---|---|---|---|---|
+| Gate | 2 | Phone job | Proposed, Session 0 | S8 |  |  |  |
+| Scorekeeper | 3 | Phone job | Proposed, Session 0 | S8 | 3 |  |  |
+
+### Coach portal (paid) (125 screens, 17 places)
+
+| Place | Screens | Column | Sorted by | Stage | Small target | Small field | Wide table |
+|---|---|---|---|---|---|---|---|
+| Overview, the bar, notifications | 5 | Phone job | Proposed, Session 0 | S1 |  |  |  |
+| Email families | 1 | Phone job | Proposed, Session 0 | S9 |  |  |  |
+| Lineups | 9 | Phone job | Proposed, Session 0 | S9 |  |  |  |
+| Money: dues | 4 | Phone job | Proposed, Session 0 | S9 |  |  |  |
+| Practice plans and run mode | 17 | Phone job | Proposed, Session 0 | S9 | 6 |  | 1 |
+| Roster and the player page | 16 | Phone job | Proposed, Session 0 | S9 | 8 | 3 |  |
+| Schedule, attendance, the game console | 11 | Phone job | Proposed, Session 0 | S9 | 2 |  |  |
+| Skills and goals | 13 | Phone job | Proposed, Session 0 | S9 | 1 | 2 |  |
+| Tryouts | 2 | Phone job | Proposed, Session 0 | S9 | 2 |  |  |
+| A closed season | 5 | Fine on a phone | Proposed, Session 0 | S9 |  |  | 4 |
+| Documents | 1 | Fine on a phone | Proposed, Session 0 | S9 |  |  | 1 |
+| Insights | 14 | Fine on a phone | Proposed, Session 0 | S9 | 1 |  | 2 |
+| Money: record, payables, fundraising, the club | 14 | Fine on a phone | Proposed, Session 0 | S9 | 2 | 3 |  |
+| Staff, settings, plan | 5 | Fine on a phone | Proposed, Session 0 | S9 |  | 3 |  |
+| Money: Budget and Budget vs. Actual | 5 | Desk job | Owner, F1 2026-12-19 ("building a budget; Budget vs. Actual by line (D1 rules rows for reading them)") | S9 | 1 |  | 4 |
+| Money: Ledger and Bank | 1 | Desk job | Owner, F1 2026-12-19 ("the ledger") | S9 |  |  |  |
+| Help | 2 | Fine on a phone | Proposed, Session 0 | S10 | 1 |  |  |
+
+### Coach portal (free) (12 screens, 3 places)
+
+| Place | Screens | Column | Sorted by | Stage | Small target | Small field | Wide table |
+|---|---|---|---|---|---|---|---|
+| Overview, roster, schedule, tournaments | 8 | Phone job | Proposed, Session 0 | S9 |  |  |  |
+| Fees, announcements, explore | 3 | Fine on a phone | Proposed, Session 0 | S9 |  |  |  |
+| Help | 1 | Fine on a phone | Proposed, Session 0 | S10 |  |  |  |

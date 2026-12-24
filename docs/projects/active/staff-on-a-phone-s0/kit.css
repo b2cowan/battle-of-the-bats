@@ -1,0 +1,76 @@
+/* The product's own look for the phone frames on tab 5.
+   Values are the Warm theme's, read from the shipped styles on 19 December 2026:
+   paper #F8F4ED, ink #241E15, olive #57651E, hairline rgba(70,55,30,.12); Inter, Barlow Condensed, IBM Plex Mono. */
+.ph{
+  --paper:#F8F4ED; --card:#fff; --pink:#241E15; --psoft:#4A4235; --pdim:#615A54;
+  --hair:rgba(70,55,30,.12); --strong:rgba(70,55,30,.20); --olive:#57651E; --olive-soft:rgba(87,101,30,.10);
+  width:412px; height:880px; position:relative; overflow:hidden; flex:none; border-radius:14px;
+  outline:1px solid rgba(20,23,28,.35); background:var(--paper); color:var(--pink);
+  font:14px/1.4 Inter,system-ui,sans-serif; text-align:left;
+}
+.ph img.full{display:block;width:412px;height:880px}
+.ph .sl{position:absolute;left:0;width:412px;background-repeat:no-repeat;background-size:412px auto}
+.ph svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ph svg.ic.s18{width:18px;height:18px}
+.ph svg.ic.s16{width:16px;height:16px;color:var(--pdim)}
+
+/* Title bar: the coach portal's recipe */
+.ph .tb{position:absolute;top:0;left:0;right:0;height:53px;background:#fff;border-bottom:1px solid var(--hair);display:flex;align-items:center;padding:0 16px}
+.ph .tb .back{width:44px;height:44px;margin-left:-12px;display:flex;align-items:center;justify-content:center;color:var(--psoft)}
+.ph .tb .rule{width:1px;align-self:stretch;margin:10px 12px 10px 0;background:var(--strong)}
+.ph .tb .tt{flex:1;min-width:0}
+.ph .tb .tt b{display:block;font:700 16px/1.2 Inter,system-ui,sans-serif}
+.ph .tb .tt span{display:block;font:400 11px/1.3 "IBM Plex Mono",ui-monospace,monospace;color:var(--pdim);margin-top:2px}
+.ph .tb .act{width:44px;height:44px;margin-right:-12px;display:flex;align-items:center;justify-content:center;color:var(--pink)}
+.ph .body{position:absolute;left:0;right:0;overflow:hidden}
+
+/* The app's own card (Appearance) */
+.ph .ccard{background:#fff;border:1px solid var(--hair);border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(36,30,21,.05)}
+.ph .ccard .tiles{width:343px;height:92px;background-repeat:no-repeat;background-size:412px auto;background-position:-35px -181px}
+.ph .ccard p{margin:14px 0 0;font-size:14px;line-height:1.5;color:var(--psoft)}
+
+/* Tournament pages (the public ground and cards) */
+.ph .body.pub{background:#F6F5F2;padding:16px;display:flex;flex-direction:column;gap:12px;color:#1F1B16}
+.ph .pcard{background:#fff;border:1px solid #E4E0D8;border-radius:8px;overflow:hidden}
+.ph .pcard .prow{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 4px}
+.ph .pcap{font-size:13px;color:#6B645A}
+.ph .fchip{font-size:12px;font-weight:600;color:#4E473D;border:1px solid #E4E0D8;background:#F6F5F2;border-radius:999px;padding:3px 10px}
+.ph .sc{display:flex;justify-content:space-between;align-items:center;padding:4px 16px;min-height:44px;font-size:17px;color:#4E473D}
+.ph .sc b{font:700 30px/1 "Barlow Condensed",Inter,sans-serif;color:#6B645A}
+.ph .sc.win{font-weight:700;color:#1F1B16;padding-bottom:12px}
+.ph .sc.win b{color:#1F1B16}
+.ph .lv,.ph .ar{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:56px;border-top:1px solid #E4E0D8}
+.ph .pcard>.lv:first-child,.ph .pcard>.ar:first-child{border-top:0}
+.ph .lv .l{width:52px;font-size:12px;color:#6B645A;flex:none}
+.ph .lv .v{flex:1;font-size:15px;font-weight:600}
+.ph .lv .v small,.ph .ar small{display:block;font-size:12.5px;font-weight:400;color:#6B645A}
+.ph .lv .v small.go{color:#7A6420;font-weight:600}
+.ph .ar{min-height:52px}
+.ph .ar .gl{color:#7A6420}
+.ph .ar .w{flex:1;font-size:15px;font-weight:600}
+
+/* Admin: grid ground, one frame of rows */
+.ph .body.grid{background-color:#F8F4ED;background-image:linear-gradient(rgba(87,101,30,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(87,101,30,.07) 1px,transparent 1px);background-size:40px 40px;padding:6px 16px 0}
+.ph .frame{background:#fff;border:1px solid var(--hair);border-radius:8px;overflow:hidden}
+.ph .rr{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;min-height:64px;border-top:1px solid var(--hair)}
+.ph .frame>.rr:first-child{border-top:0}
+.ph .rr .tx{flex:1;min-width:0}
+.ph .rr .tx b{display:block;font:700 14px/1.3 Inter,system-ui,sans-serif}
+.ph .rr .tx span{display:block;font-size:12.5px;color:var(--psoft);margin-top:2px}
+.ph .obtn{height:44px;padding:0 14px;display:inline-flex;align-items:center;background:#fff;border:1px solid rgba(87,101,30,.38);border-radius:8px;color:var(--olive);font:700 14px/1 Inter,system-ui,sans-serif;flex:none}
+.ph .fnote{font-size:12.5px;color:var(--psoft);margin:10px 4px 0;line-height:1.45}
+
+/* Show only what differs: parts that are the same as today fade back */
+body[data-view="diff"] .ph [data-same]{opacity:.22}
+body[data-view="diff"] .col.before{display:none}
+.ref44{display:inline-block;width:44px;height:44px;border:1px dashed #c2410c;border-radius:6px;vertical-align:middle;margin-right:8px}
+
+/* P1: the logo mark in the bar, three placements (owner question 2026-12-19) */
+.ph .tb .flm{width:22px;height:22px;flex:none;fill:#57651E}
+.ph .tb .flm.lm{margin-right:12px}
+.ph .tb .flm.rm{margin-left:2px}
+.ph[data-opt="left"] .tb .rm,.ph[data-opt="right"] .tb .lm,.ph[data-opt="none"] .tb .flm{display:none}
+.ph[data-opt="right"] .tb .act{margin-right:0}
+.ph[data-opt="right"] .mk.m2{left:292px!important}
+.ph[data-opt="right"] .mk.m5{left:380px!important}
+.ph[data-opt="none"] .mk.m5{display:none}

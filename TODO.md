@@ -41,6 +41,7 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **Alerts and emails that never leave (hosting drops un-awaited sends)** — status on the board · plan [HOSTING_DROPPED_SENDS_FIX_PLAN.md](docs/projects/active/HOSTING_DROPPED_SENDS_FIX_PLAN.md)
 - [ ] **One app: families, fans and staff, in the app stores** — status on the board · plan [ONE_APP_PLAN.md](docs/projects/active/ONE_APP_PLAN.md)
 - [ ] **Club seats and navigation** — status on the board · plan [CLUB_SEATS_AND_NAVIGATION_PLAN.md](docs/projects/active/CLUB_SEATS_AND_NAVIGATION_PLAN.md)
+- [ ] **Staff on a phone** — status on the board · plan [STAFF_ON_A_PHONE_PLAN.md](docs/projects/active/STAFF_ON_A_PHONE_PLAN.md)
 - [ ] **Coach awards and goals leftovers (project closed 2026-12-09)** — the owner's browser look at "Who is it for?" on a test or skill · plan [COACH_AWARDS_GOALS_PLAN.md](docs/projects/archive/COACH_AWARDS_GOALS_PLAN.md)
 
 ## Chores
