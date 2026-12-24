@@ -94,11 +94,14 @@ export function campPaidState(m: Pick<CampRowMoney, 'priceCents' | 'owedCents' |
   return m.clearingCents > 0 ? 'clearing' : 'paid';
 }
 
+/** Still in the session: what goes back is only what they paid over its price. */
+export const campStillIn = (state: CampChildState): boolean => state === 'accepted' || state === 'offered';
 /** Money the club still holds for a child no longer in that session (or more than its price): the list says so. A child taken
- *  off with an answer (`closed`: the club kept what the policy lets it keep) is settled. */
+ *  off with an answer (`closed`: the club kept what the policy lets it keep) is settled. The clean-up and the Finished camps card
+ *  ask the database's copy of this rule (mig 678 `club_camp_give_back`): change both. */
 export function campToGiveBack(state: CampChildState, m: Pick<CampRowMoney, 'priceCents' | 'heldCents' | 'openingCents'>, closed: boolean): number {
   if (closed) return 0;
-  if (state === 'accepted' || state === 'offered') return Math.max(0, m.heldCents - m.priceCents);
+  if (campStillIn(state)) return Math.max(0, m.heldCents - m.priceCents);
   return m.heldCents;
 }
 
@@ -135,18 +138,22 @@ export function campOwingFamilies(rows: readonly { state: CampChildState; signup
 }
 
 /** What finished camps still wait on the club for: refunds to send itself, requests to withdraw to answer, and the camp when it is one. */
-export type FinishedCampsToSettle = { refunds: number; asks: number; eventId: string | null };
-export const NOTHING_TO_SETTLE: FinishedCampsToSettle = { refunds: 0, asks: 0, eventId: null };
+/** `giveBacks`: sign-ups with money to give back and no refund started (owner 2026-12-24). */
+export type FinishedCampsToSettle = { refunds: number; asks: number; giveBacks: number; eventId: string | null };
+export const NOTHING_TO_SETTLE: FinishedCampsToSettle = { refunds: 0, asks: 0, giveBacks: 0, eventId: null };
+/** The card's number, and whether it shows. */
+export const finishedCampsCount = (s: FinishedCampsToSettle): number => s.refunds + s.asks + s.giveBacks;
 
 /** The camp a waiting refund or request is on, as stored. */
 export type FinishedCampRow = { id: string; ends_on: string; cancelled_at: string | null };
 
 /** /legal O-1: counted on camps that are over only (the last day has passed, or cancelled). Before that, Sign-ups says it. */
 export function finishedCampsToSettle(refundCamps: readonly (FinishedCampRow | null | undefined)[], askCamps: readonly (FinishedCampRow | null | undefined)[],
-  today: string): FinishedCampsToSettle {
+  giveBackCamps: readonly (FinishedCampRow & { signups: number })[], today: string): FinishedCampsToSettle {
   const over = (camps: typeof refundCamps) => camps.flatMap(c => (c && (c.cancelled_at || eventDayPassed(c.ends_on, today)) ? [c.id] : []));
-  const refunds = over(refundCamps), asks = over(askCamps), waiting = new Set([...refunds, ...asks]);
-  return { refunds: refunds.length, asks: asks.length, eventId: waiting.size === 1 ? [...waiting][0] : null };
+  const refunds = over(refundCamps), asks = over(askCamps), back = over(giveBackCamps), waiting = new Set([...refunds, ...asks, ...back]);
+  const giveBacks = giveBackCamps.filter(c => back.includes(c.id)).reduce((n, c) => n + c.signups, 0);
+  return { refunds: refunds.length, asks: asks.length, giveBacks, eventId: waiting.size === 1 ? [...waiting][0] : null };
 }
 
 /** A refund amount as the window reads it: null = not one. */

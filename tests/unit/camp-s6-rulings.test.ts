@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-const { finishedCampsToSettle } = await import('../../lib/club-camp-money.ts');
+const { finishedCampsCount, finishedCampsToSettle } = await import('../../lib/club-camp-money.ts');
 const { MORNING_REGISTRATION_DOORS } = await import('../../lib/club-morning-doors.ts');
 const read = (p: string) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 
@@ -15,16 +15,22 @@ describe('/legal O-1: Finished camps', () => {
   const over = { id: 'over', ends_on: '2027-07-09', cancelled_at: null }, on = { id: 'on', ends_on: '2027-07-10', cancelled_at: null };
   const off = { id: 'off', ends_on: '2027-08-20', cancelled_at: '2027-06-01T12:00:00Z' };
   it('counts only camps that are over: the last day has passed, or the camp was cancelled', () => {
-    assert.deepEqual(finishedCampsToSettle([over, over, on, null], [on, off], '2027-07-10'), { refunds: 2, asks: 1, eventId: null });
+    assert.deepEqual(finishedCampsToSettle([over, over, on, null], [on, off], [], '2027-07-10'), { refunds: 2, asks: 1, giveBacks: 0, eventId: null });
   });
   it('names the camp when it is one, and nothing when nothing waits', () => {
-    assert.deepEqual(finishedCampsToSettle([over], [over, on], '2027-07-10'), { refunds: 1, asks: 1, eventId: 'over' });
-    assert.deepEqual(finishedCampsToSettle([on, undefined], [], '2027-07-10'), { refunds: 0, asks: 0, eventId: null });
+    assert.deepEqual(finishedCampsToSettle([over], [over, on], [], '2027-07-10'), { refunds: 1, asks: 1, giveBacks: 0, eventId: 'over' });
+    assert.deepEqual(finishedCampsToSettle([on, undefined], [], [], '2027-07-10'), { refunds: 0, asks: 0, giveBacks: 0, eventId: null });
+  });
+  it('counts the sign-ups with money to give back and no refund started, on camps that are over (owner 2026-12-24)', () => {
+    const s = finishedCampsToSettle([], [], [{ ...over, signups: 2 }, { ...on, signups: 5 }], '2027-07-10');
+    assert.deepEqual(s, { refunds: 0, asks: 0, giveBacks: 2, eventId: 'over' });
+    assert.equal(finishedCampsCount(s), 2);
+    assert.equal(finishedCampsToSettle([], [], [{ ...over, signups: 1 }, { ...off, signups: 1 }], '2027-07-10').eventId, null);
   });
   it('the words and the door', () => {
     const d = MORNING_REGISTRATION_DOORS.finishedCamps;
-    assert.equal(d.sub({ refunds: 1, asks: 0 }), '1 refund to send');
-    assert.equal(d.sub({ refunds: 2, asks: 1 }), '2 refunds to send, 1 request to withdraw to answer');
+    assert.equal(d.sub({ refunds: 1, asks: 0, giveBacks: 0 }), '1 refund to send');
+    assert.equal(d.sub({ refunds: 2, asks: 1, giveBacks: 1 }), '2 refunds to send, 1 sign-up with money to give back, 1 request to withdraw to answer');
     assert.equal(d.href('/c/admin', 'x'), '/c/admin/events/sign-ups?camp=x');
     assert.equal(d.href('/c/admin', null), '/c/admin/events/sign-ups');
     assert.match(read('components/admin/kit/club/events/CampSignupsScreen.tsx'), /campParam = search\.get\('camp'\)/);
@@ -33,6 +39,43 @@ describe('/legal O-1: Finished camps', () => {
     const src = read('lib/club-camp-money-club-server.ts');
     const fn = src.slice(src.indexOf('export async function countFinishedCampsToSettle'));
     assert.match(fn.slice(0, fn.indexOf('\n}\n')), /\.eq\('status', 'by_hand'\)/);
+  });
+});
+
+describe('mig 678: money to give back (owner 2026-12-24)', () => {
+  const mig = read('supabase/migrations/678_money_to_give_back_keeps_a_camp_sign_up.sql');
+  it('is the app\'s own rule: over the price for a child still in, everything for one who left, nothing on a closed line', () => {
+    assert.match(mig, /case when m\.state in \('accepted', 'offered'\) then m\.held_cents - m\.price_cents else m\.held_cents end/);
+    assert.match(mig, /l\.closed_at is null and b\.cents > 0/);
+    assert.match(read('lib/club-camp-money.ts'), /campStillIn = \(state: CampChildState\): boolean => state === 'accepted' \|\| state === 'offered'/);
+  });
+  it('keeps the sign-up from the clean-up, beside what already did', () => {
+    const fn = mig.slice(mig.indexOf('function public.club_camp_owes_back('));
+    assert.match(fn, /'pending', 'waiting', 'by_hand'/);
+    assert.match(fn, /w\.state = 'open'/);
+    assert.match(fn, /lateral club_camp_give_back\(s\.event_id, s\.id\)/);
+  });
+  it('Sign-ups points to it, a free session included, and Refund starts on the difference for a child still in', () => {
+    assert.match(read('components/admin/kit/club/events/CampSignupsScreen.tsx'), /key: 'back', head: MW\.list\.giveBackHead/);
+    assert.match(read('lib/club-camp-money-club-server.ts'), /m\.priceCents <= 0 && m\.heldCents <= 0 && !asks && !toSend/);
+    assert.match(read('components/admin/kit/club/events/CampMoneyWindows.tsx'), /howPicked \?\? \(over > 0 \? 'over' : 'all'\)/);
+  });
+});
+
+describe('Nothing back, for money still held for a child who left (owner 2026-12-24)', () => {
+  const win = read('components/admin/kit/club/events/CampMoneyWindows.tsx'), server = read('lib/club-camp-refund-server.ts');
+  it('is offered only when every child chosen has left and there is money to give back', () => {
+    assert.match(win, /mayKeep = !answer && chosen\.length > 0 && chosen\.every\(l => isCampEnded\(l\.state\) && l\.giveBackCents > 0\)/);
+    assert.match(win, /\(off \|\| mayKeep\) && <Choice name="camp-refund" checked=\{kind === 'none'\}/);
+  });
+  it('the server asks the same, before it closes the lines, and never beside an amount, a take-off or a request', () => {
+    assert.match(server, /\(keep && \(off \|\| cents !== 0 \|\| !!body\.request\)\)/);
+    const check = server.indexOf('!isCampEnded(s) || campToGiveBack(s, m, closed.has(m.line!)) <= 0');
+    assert.ok(check > 0 && check < server.indexOf("rpc('club_camp_refund_open'"));
+    assert.match(server, /p_off: off \|\| keep/);
+  });
+  it('the family is told, in words that don\'t say a child was just taken off', () => {
+    assert.match(server, /heading: E\.keptHeading, body: E\.keptFor\(org\.name, held\)/);
   });
 });
 

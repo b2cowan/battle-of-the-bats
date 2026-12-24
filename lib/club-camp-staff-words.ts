@@ -250,6 +250,7 @@ export const STAFF_WORDS = {
       undone: 'Undid a payment marked received on a camp sign-up',
       withdrawYes: (amount: string | null) => (amount ? `Said yes to a request to withdraw from a camp, ${amount} back` : 'Said yes to a request to withdraw from a camp'),
       refund: (amount: string | null) => (amount ? `Refunded ${amount} on a camp sign-up` : 'Refunded a camp sign-up'),
+      kept: (amount: string | null) => (amount ? `Kept ${amount} on a camp sign-up: nothing refunded` : 'Nothing refunded on a camp sign-up'),
       withdrawNo: 'Said no to a request to withdraw from a camp',
       refundMarked: 'Marked a camp refund sent',
     },

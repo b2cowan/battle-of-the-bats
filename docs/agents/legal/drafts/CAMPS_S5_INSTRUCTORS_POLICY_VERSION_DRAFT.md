@@ -7,7 +7,7 @@
 | **Effective date** | none yet. Goes out with the Session 6 version, dated the promote day (see "Where it goes" below). |
 | **Last reviewed** | 2026-12-24 |
 | **Starts from** | `privacy/2026-12-21.md`, `data-terms/2026-12-21.md` (frozen; never edit them) |
-| **Change log** | 0.1 (2026-12-21): P-I1 to P-I5 and D-I1, D-I2 written from the built Session 5 code. 0.2 (2026-12-23, Session 5 second half, `BOARD_READY_STAGE7_CAMPS_S5B_REVIEW.md`): P-I4 reworded (the openings list and Here ticks now go on the usual day even when a sign-up owed money back is kept); P-I6 (a sign-up owed money back is kept until settled) and P-I7 (a new receipts link stops the one before it) added, both amending S4 review defect 1’s sentences; D-I1 names who may add an instructor (owner ruling 2026-12-23); publishing condition 3 updated now that S3 A5 is built. 0.3 (2026-12-24, Session 6 step 1, mig 677, `BOARD_READY_STAGE7_CAMPS_S6A_REVIEW.md`): P-I6 now says the guardian’s phone is not kept on a sign-up owed money back, and that a declined child’s name, year of birth and session stay until it is settled; condition 3 names migration 677. |
+| **Change log** | 0.1 (2026-12-21): P-I1 to P-I5 and D-I1, D-I2 written from the built Session 5 code. 0.2 (2026-12-23, Session 5 second half, `BOARD_READY_STAGE7_CAMPS_S5B_REVIEW.md`): P-I4 reworded (the openings list and Here ticks now go on the usual day even when a sign-up owed money back is kept); P-I6 (a sign-up owed money back is kept until settled) and P-I7 (a new receipts link stops the one before it) added, both amending S4 review defect 1’s sentences; D-I1 names who may add an instructor (owner ruling 2026-12-23); publishing condition 3 updated now that S3 A5 is built. 0.3 (2026-12-24, Session 6 step 1, mig 677, `BOARD_READY_STAGE7_CAMPS_S6A_REVIEW.md`): P-I6 now says the guardian’s phone is not kept on a sign-up owed money back, and that a declined child’s name, year of birth and session stay until it is settled; condition 3 names migration 677. 0.4 (2026-12-24, mig 678, owner ruling the same day): P-I6 also names money the club still has to refund. |
 
 > NOTE — Do not publish, freeze or re-hash anything from this file. One dated Privacy Policy and Data Terms version carries
 > the whole camps release (Sessions 2 to 5, plus the "Under 18" sentences in `PEOPLE_UNDER_18_REVIEW.md` §2, which no frozen
@@ -67,8 +67,8 @@ The sign-up form tells a family when an instructor may read an answer.
 
 **P-I6 — §9, the camp bullet the Session 6 version writes (S4 review defect 1): after "The rest of the sign-up is deleted 90 days after the camp’s last day." add:**
 
-A sign-up still owed money back (a refund the club has to send, a refund on its way, or a request to withdraw the club hasn’t
-answered) is kept until it is settled, and then deleted. What is kept is the guardian’s name and email address, and each
+A sign-up still owed money back (a refund the club has to send, a refund on its way, money the club still has to refund, or a
+request to withdraw the club hasn’t answered) is kept until it is settled, and then deleted. What is kept is the guardian’s name and email address, and each
 child’s name, year of birth and sessions, including a child the club declined. The guardian’s phone number, the answers, files
 and ticks are still deleted on the usual day (for a declined child, the answers, files and ticks 30 days after the decline, and the phone number too when every child on the sign-up was declined).
 
@@ -116,7 +116,7 @@ of the flip, not a cleanup.** While `CAMPS_OPEN = false` nothing here contradict
 ## Before this can be published
 1. The camp sentences of Sessions 2 to 4 (S3 review list B, S4 review defects 1 and 2) and the "Under 18" sentences are in the same version.
 2. The two code MUSTs in `BOARD_READY_STAGE7_CAMPS_S5_REVIEW.md` (the family is told about a non-health question an instructor may read; "An instructor may see this answer" cannot be turned on once families have answered) are built. Without them D-I1's last sentence ("The sign-up form tells a family…") is untrue.
-3. One clean production run of the camp clean-up before P-I4 and P-I6 are stated as fact. S3 A5 is built (Session 5 second half): the clean-up runs while camps are held, so the run can come before the flip; check the nightly job’s result on production first. P-I6 as worded is true only with migration 677 on production.
+3. One clean production run of the camp clean-up before P-I4 and P-I6 are stated as fact. S3 A5 is built (Session 5 second half): the clean-up runs while camps are held, so the run can come before the flip; check the nightly job’s result on production first. P-I6 as worded is true only with migrations 677 and 678 on production.
 4. Words through `/marketing`.
 
 ## For a lawyer's eye

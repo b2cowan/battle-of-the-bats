@@ -160,6 +160,8 @@ export const CAMP_MONEY_WORDS = {
     askBody: 'Open the sign-up to answer.', // (not drawn)
     byHandHead: (n: number) => (n === 1 ? '1 refund to send yourself' : `${n} refunds to send yourself`), // (not drawn)
     byHandBody: 'Send the money, then mark it refunded on the sign-up.', // (not drawn)
+    giveBackHead: (n: number) => (n === 1 ? '1 sign-up has money to give back' : `${n} sign-ups have money to give back`), // (not drawn)
+    giveBackBody: 'Open the sign-up to refund it.', // (not drawn)
     open: 'Open', // (not drawn)
     collected: 'Collected',
     stillOwed: (cents: number) => `${money(cents)} still owed`,
@@ -185,7 +187,8 @@ export const CAMP_MONEY_WORDS = {
     askHead: (rows: string[], d: string) => `Asked ${day(d)} to withdraw ${joinWithAnd(rows)}`,
     askBody: 'You decide under your refund policy. Your answer is emailed to them.',
     answer: 'Answer the request',
-    giveBack: (rows: string[], cents: number) => `${money(cents)} was received for ${joinWithAnd(rows)}, no longer in the camp. Refund it.`,
+    giveBack: (rows: string[], cents: number) => `${money(cents)} was received for ${joinWithAnd(rows)}, no longer in the camp. Refund it, or choose Nothing back.`,
+    giveBackOver: (rows: string[], cents: number) => `${money(cents)} more than the price was received for ${joinWithAnd(rows)}. Refund it.`,
     payments: 'Payments',
     refunds: 'Refunds',
     fees: 'Camp fees',
@@ -250,6 +253,7 @@ export const CAMP_MONEY_WORDS = {
     row: (child: string, session: string) => `${child}, ${session}`,
     held: (cents: number) => `${money(cents)} received`,
     all: (cents: number) => `Everything received, ${money(cents)}`,
+    over: (cents: number) => `What’s over the price, ${money(cents)}`,
     part: 'Another amount',
     partHint: (max: number) => `Up to ${money(max)}`,
     none: 'Nothing back',
@@ -265,6 +269,8 @@ export const CAMP_MONEY_WORDS = {
     go: (cents: number) => `Refund ${money(cents)}`,
     goBlank: 'Refund',
     goOff: (cents: number) => (cents > 0 ? `Withdraw and refund ${money(cents)}` : 'Withdraw, nothing back'),
+    goKeep: 'Keep it, nothing back',
+    kept: 'Nothing goes back. The family is emailed.',
     goTakeOff: (cents: number) => (cents > 0 ? `Take off and refund ${money(cents)}` : 'Take off, nothing back'),
     sayNo: 'Say no',
     noTitle: 'Say no to this request?',
@@ -359,6 +365,9 @@ export const CAMP_MONEY_WORDS = {
       noteFollows: (camp: string) => `Your refund for ${camp} is complete. This is its credit note.`,
       offSubject: (camp: string) => `About your sign-up for ${camp}`,
       offHeading: 'A change to your sign-up',
+      /** The club keeps what it holds for a child who already left (owner 2026-12-24). */
+      keptHeading: 'About your payment',
+      keptFor: (club: string, cents: number) => `${club} holds ${money(cents)} for a child on your sign-up who is no longer in that session.`,
       no: (club: string) => `${club} said no to your request to withdraw. Your sign-up stays as it is.`,
       noNote: (club: string, note: string) => `${club} wrote: “${note}”`,
       failedSubject: (camp: string) => `About your refund for ${camp}`,

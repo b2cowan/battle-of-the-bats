@@ -32,6 +32,7 @@ import { readAttentionSummary } from '@/lib/attention-summary';
 import { MORNING_BRIEF_DOORS, MORNING_REGISTRATION_DOORS, type MorningBriefKey } from '@/lib/club-morning-doors';
 import { canOpenModule } from '@/lib/member-access';
 import { tournamentWorklistCounts } from '@/lib/tournament-worklist';
+import { finishedCampsCount } from '@/lib/club-camp-money';
 import { isToScore, toGameStatus } from '@/lib/scorekeeper-buckets';
 import { runsInviteOnlyEvents } from '@/lib/invite-only-event';
 import { getRepTeamLineupReadinessByEvent } from '@/lib/db';
@@ -143,8 +144,8 @@ async function clubNeeds(orgSlug: string, roleGate: RoleGate): Promise<TodayNeed
       place: ctx.org.name, href: door.href(base, attention.campRestOwing.eventId),
     });
   }
-  // Session 6 (/legal O-1): camps that are over with a refund to send or a request to withdraw to answer.
-  if (attention.finishedCamps.refunds + attention.finishedCamps.asks > 0) {
+  // Session 6 (/legal O-1): camps that are over with a refund to send, money to give back or a request to withdraw to answer.
+  if (finishedCampsCount(attention.finishedCamps) > 0) {
     const door = MORNING_REGISTRATION_DOORS.finishedCamps;
     rows.push({
       key: `club:${ctx.org.id}:finishedCamps`, title: `${door.label}: ${door.sub(attention.finishedCamps)}`,

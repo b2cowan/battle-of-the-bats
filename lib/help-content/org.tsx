@@ -4554,8 +4554,9 @@ const orgHelp: HelpPageContent = {
           title: 'When money is still owed back',
           content: (
             <>
-              <p>A sign-up is removed 90 days after the camp (30 days after a cancelled one), unless it is still owed money back: a refund you have to send, a refund on its way, or a request to withdraw you haven&rsquo;t answered. It stays, with its names and email, so you can still finish the refund. Its answers, its files and the guardian&rsquo;s phone are still removed on schedule.</p>
-              <p>Once the camp is over, a <strong>Finished camps</strong> card on <strong>This morning</strong> (and a line on Today) counts the refunds you still have to send and the requests to withdraw you haven&rsquo;t answered. It opens <strong>Sign-ups</strong>, and stays until they are done.</p>
+              <p>A sign-up is removed 90 days after the camp (30 days after a cancelled one), unless it is still owed money back: a refund you have to send, a refund on its way, money to give back that you haven&rsquo;t refunded yet, or a request to withdraw you haven&rsquo;t answered. It stays, with its names and email, so you can still finish the refund. Its answers, its files and the guardian&rsquo;s phone are still removed on schedule.</p>
+              <p>Once the camp is over, a <strong>Finished camps</strong> card on <strong>This morning</strong> (and a line on Today) counts the refunds you still have to send, the sign-ups with money to give back and the requests to withdraw you haven&rsquo;t answered. It opens <strong>Sign-ups</strong>, and stays until they are done.</p>
+              <p><strong>Money to give back</strong> is what you hold for a child who left, or what was paid over the price when you moved a child to a cheaper or free session. Press <strong>Refund</strong> on the sign-up. For a child still in the camp, it starts on the difference only. For a child who left, you can also choose <strong>Nothing back</strong> when your refund policy lets you keep it: the family is emailed, and the sign-up is settled.</p>
               <p>Once it is settled, the sign-up goes the next time the clean-up runs. A paid sign-up&rsquo;s money record and receipts stay, as your books need.</p>
             </>
           ),

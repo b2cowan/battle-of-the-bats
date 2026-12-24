@@ -87,8 +87,9 @@ export const MORNING_REGISTRATION_DOORS = {
   // withdraw nobody answered. Opens Sign-ups, on the camp when it is one: its callouts lead to each.
   finishedCamps: {
     label: 'Finished camps',
-    sub: ({ refunds, asks }: { refunds: number; asks: number }) => [
+    sub: ({ refunds, asks, giveBacks }: { refunds: number; asks: number; giveBacks: number }) => [
       refunds > 0 && pluralize(refunds, 'refund to send', 'refunds to send'),
+      giveBacks > 0 && pluralize(giveBacks, 'sign-up with money to give back', 'sign-ups with money to give back'),
       asks > 0 && pluralize(asks, 'request to withdraw to answer', 'requests to withdraw to answer'),
     ].filter(Boolean).join(', '),
     href: (base: string, eventId: string | null) => `${base}/events/sign-ups${eventId ? `?camp=${eventId}` : ''}`,

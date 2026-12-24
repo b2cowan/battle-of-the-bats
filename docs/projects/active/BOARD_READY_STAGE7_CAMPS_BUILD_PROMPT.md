@@ -574,8 +574,9 @@ the release-history memory.
 1. **The owner rulings above (ruled 2026-12-23)**, built before anything opens, unless the owner had them built earlier: the This
    morning nudge (1), the phone cleared with the answers (2) and the reminder lock (5), items 2 and 5 in one new migration that
    joins the production list after 672. **Built on dev 2026-12-24 (migration 677; walk §727).** /review also had it keep a waiting child's
-   row while a refund is unsent, and close a request to withdraw that a take-off or cancel refund settles. Two gaps left, both older:
-   money to give back with no refund started is neither counted nor kept from the clean-up (**ruled 2026-12-24: count it and keep the sign-up**, the next change), and a refund that
+   row while a refund is unsent, and close a request to withdraw that a take-off or cancel refund settles. **Built after it, same day
+   (migration 678, owner ruling 2026-12-24):** money to give back with no refund started counts on the card and keeps the sign-up; Sign-ups
+   points to it (a free session included), and Refund starts on the difference for a child still in; for a child who left, Refund also offers Nothing back (owner ruling 2026-12-24). One gap left, older: a refund that
    fails at the bank after the sign-up was cleaned up has no screen to mark it on (rare).
 2. **One policy version, dated the promote day** (O-5-3, recommended): Privacy, Data Terms and Payments Terms carry camps (S4's
    list), the instructors draft v0.2 and S3's list B; connected clubs agree again. /legal drafts, the owner rules the words, the
@@ -584,7 +585,7 @@ the release-history memory.
    pass on every camp section against the product as it then is.
 4. **The plan-facts rider:** what camps are on which plan, in `docs/agents/strategy/PLAN_PRICING_FACTS.md` and `lib/plan-config.ts`
    together; /strategy's drift check.
-5. **The release list for /release:** production steps in order 660, 663, 666, 667, 668, 669, 670, 671, 672, 677 (each with its
+5. **The release list for /release:** production steps in order 660, 663, 666, 667, 668, 669, 670, 671, 672, 677, 678 (each with its
    read-back in `MANUAL_PROD_STEPS.json`; 671 needs 668 to 670 first), then the code, then the switch. /accounting's review
    runs before hand-off (it touches what the product charges and records).
 6. **The hold comes off:** `campsOpen()` on in production. The census test (`tests/unit/camps-switch-guard.test.ts`) stays as the
@@ -593,7 +594,7 @@ the release-history memory.
 
 ### Done when
 - Every open owner question answered; the policy version frozen; the camp help unheld; plan facts and `plan-config.ts` agree.
-- Production holds 660 to 672 and 677 with read-backs; camps open; the board line says Board Ready's product part is done.
+- Production holds 660 to 672, 677 and 678 with read-backs; camps open; the board line says Board Ready's product part is done.
 
 ---
 

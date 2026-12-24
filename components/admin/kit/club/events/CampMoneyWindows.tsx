@@ -19,7 +19,7 @@ import { CAMP_MONEY_WORDS as MW, campHow } from '@/lib/club-camp-money-words';
 import { PAY_METHODS, type PayMethod } from '@/lib/club-event-paid-words';
 import { money, moneyField, parseMoney } from '@/lib/club-event-price';
 import { campReceiveChoices, campRefundSplit, refundCents, sumCents, type CampClubLine, type CampClubMoney } from '@/lib/club-camp-money';
-import { CAMP_LIVE } from '@/lib/club-camp-signup';
+import { CAMP_LIVE, isCampEnded } from '@/lib/club-camp-signup';
 import { methodWord } from '@/lib/club-event-refund-words';
 import { joinWithAnd } from '@/lib/utils';
 import { tournamentToday } from '@/lib/timezone';
@@ -165,7 +165,7 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
   const asked = answer ? m.request!.lines : [];
   const own = m.lines.filter(l => l.id && (answer ? asked.includes(l.id) : l.heldCents > 0));
   const [picked, setPicked] = useState<Set<string>>(() => new Set(answer ? own.map(l => l.id) : own.filter(l => l.row === row).map(l => l.id)));
-  const [how, setHow] = useState<'all' | 'part' | 'none'>('all');
+  const [howPicked, setHow] = useState<'over' | 'all' | 'part' | 'none' | null>(null);
   const [typed, setTyped] = useState('');
   const [offTick, setOffTick] = useState(false);
   const [saying, setSaying] = useState(false);
@@ -177,10 +177,16 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
   // A child who already left has nothing to come off.
   const mayOff = !answer && chosen.length > 0 && chosen.every(l => CAMP_LIVE.includes(l.state));
   const off = answer || (mayOff && offTick);
-  const kind = held === 0 ? 'none' : how === 'none' && !off ? 'all' : how;
-  const cents = kind === 'all' ? held : kind === 'none' ? 0 : refundCents(parseMoney(typed), held, false);
+  // Money still held for a child who left: the club may answer that nothing goes back, as it may when it takes one off.
+  const mayKeep = !answer && chosen.length > 0 && chosen.every(l => isCampEnded(l.state) && l.giveBackCents > 0);
+  // One child still in, who paid more than their session costs now: what goes back is the difference, so that is picked first.
+  const over = !off && chosen.length === 1 && chosen[0].giveBackCents < held ? chosen[0].giveBackCents : 0;
+  const how = howPicked ?? (over > 0 ? 'over' : 'all');
+  const kind = held === 0 ? 'none' : (how === 'none' && !off && !mayKeep) || (how === 'over' && over === 0) ? 'all' : how;
+  const cents = kind === 'over' ? over : kind === 'all' ? held : kind === 'none' ? 0 : refundCents(parseMoney(typed), held, false);
+  const keep = mayKeep && kind === 'none';
   const split = campRefundSplit(m.payments, chosen.map(l => l.id), cents ?? 0);
-  const goWords = cents == null ? F.goBlank : answer ? F.goOff(cents) : off ? F.goTakeOff(cents) : F.go(cents);
+  const goWords = cents == null ? F.goBlank : answer ? F.goOff(cents) : off ? F.goTakeOff(cents) : keep ? F.goKeep : F.go(cents);
 
   async function post(body: Record<string, unknown>, said: string) {
     if (busy) return;
@@ -191,9 +197,9 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
   }
   function go() {
     if (!chosen.length) { setError(MW.check.pick); return; }
-    if (cents == null || (cents === 0 && !off)) { setError(MW.check.amount); return; }
-    void post({ act: 'refund', lines: chosen.map(l => l.id), cents, heldCents: held, off, ...(answer ? { request: m.request!.id } : {}) },
-      answer ? F.answered : cents > 0 ? F.done : F.doneNone);
+    if (cents == null || (cents === 0 && !off && !keep)) { setError(MW.check.amount); return; }
+    void post({ act: 'refund', lines: chosen.map(l => l.id), cents, heldCents: held, off, ...(keep ? { keep } : {}), ...(answer ? { request: m.request!.id } : {}) },
+      answer ? F.answered : cents > 0 ? F.done : keep ? F.kept : F.doneNone);
   }
 
   if (saying) {
@@ -245,9 +251,10 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
       {chosen.length > 0 && held > 0 && (
         <fieldset className={`${css.ticks} ${css.choices} ${css.spaced}`}>
           <legend className={ck.label}>{F.amount}</legend>
+          {over > 0 && <Choice name="camp-refund" checked={kind === 'over'} onPick={() => setHow('over')} label={F.over(over)} />}
           <Choice name="camp-refund" checked={kind === 'all'} onPick={() => setHow('all')} label={F.all(held)} />
           <Choice name="camp-refund" checked={kind === 'part'} onPick={() => setHow('part')} label={F.part} />
-          {off && <Choice name="camp-refund" checked={kind === 'none'} onPick={() => setHow('none')} label={F.none} sub={F.noneHint} />}
+          {(off || mayKeep) && <Choice name="camp-refund" checked={kind === 'none'} onPick={() => setHow('none')} label={F.none} sub={F.noneHint} />}
         </fieldset>
       )}
       {kind === 'part' && held > 0 && <AmountBox id="camp-refund-amount" label={F.amount} value={typed} onChange={setTyped} max={held} />}

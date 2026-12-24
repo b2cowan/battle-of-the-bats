@@ -74,9 +74,13 @@ it. Since a club sees the warning when it picks Taxable, this is acceptable.
 payments, receipts, credit notes and book entries are untouched (mig 677 clears a phone, keeps rows longer, and closes a settled request).
 The "Finished camps" count is right for a club's books: `by_hand` is money the club still owes a family, a refund that failed online
 is in it, and one on its way or waiting on a debit or a dispute is rightly left out.
-- **RULED 2026-12-24, yes (MEDIUM, older gap):** money "to give back" with no refund started (a paid child moved to a cheaper session, or a
+- **RULED 2026-12-24, yes, and BUILT the same day (MEDIUM, older gap; mig 678):** money "to give back" with no refund started (a paid child moved to a cheaper session, or a
   payment that landed after the child left) is neither counted on the card nor protected from the clean-up. Recommended: count it, and
-  keep the sign-up until it is refunded, before the first live camp payment.
+  keep the sign-up until it is refunded, before the first live camp payment. As built: the figure is the list's own rule (over the
+  price for a child still in, everything held for one who left, nothing once the club closed the line); a refund started leaves this count and
+  joins "refunds to send", so nothing is counted twice. Refund now starts on the difference for a child still in, not on the whole fee.
+  **"Nothing back" (owner ruling 2026-12-24)** for money held for a child who left closes the line as a take-off with nothing back does: no refund, credit note
+  or book entry, the fee stays income as recorded; the Audit log says the amount kept.
 - **Known gap (rare):** a refund that fails at the bank after the clean-up took the sign-up turns into one to send by hand with no screen to
   mark it on; the card counts it (the money is owed) but Sign-ups can't show it. Needs a Mark refunded from the money record.
 

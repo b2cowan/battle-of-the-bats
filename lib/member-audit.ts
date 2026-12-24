@@ -488,7 +488,7 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
     case 'camp_payment_received': return CS.received(centsOf(p.cents));
     case 'camp_payment_undone': return CS.undone;
     case 'camp_withdraw_yes': return CS.withdrawYes(centsOf(p.cents));
-    case 'camp_refund': return CS.refund(centsOf(p.cents));
+    case 'camp_refund': return p.keptCents ? CS.kept(centsOf(p.keptCents)) : CS.refund(centsOf(p.cents));
     case 'camp_withdraw_no': return CS.withdrawNo;
     case 'camp_refund_marked': return CS.refundMarked;
     case 'camp_rest_reminder_sent': return CS.restReminder(Number(p.families) || 0);

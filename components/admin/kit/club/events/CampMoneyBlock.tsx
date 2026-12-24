@@ -10,7 +10,7 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { CAMP_MONEY_WORDS as MW, campHow } from '@/lib/club-camp-money-words';
 import { refundFailureWords } from '@/lib/club-event-refund-words';
 import { money } from '@/lib/club-event-price';
-import type { CampClubMoney, CampClubPayment, CampClubRefundPart } from '@/lib/club-camp-money';
+import { campStillIn, type CampClubMoney, type CampClubPayment, type CampClubRefundPart } from '@/lib/club-camp-money';
 import DisputeBlock, { disputeShows } from '../DisputeBlock';
 import ck from '../ClubKit.module.css';
 import { Callout, LoadFailed, PageLoading, RowAction, repKit } from '../RepKit';
@@ -50,6 +50,11 @@ export default function CampMoneyBlock({ slug, eventId, read, failed, onRetry, o
   if (!m) return null;
   const words = (id: string) => { const l = m.lines.find(x => x.id === id); return l ? `${l.child} from ${l.session}` : ''; };
   const toGiveBack = m.lines.filter(l => l.giveBackCents > 0);
+  // A child who left, and a child still in whose session now costs less than was paid: the two read differently.
+  const giveBacks = [
+    { key: 'left', words: R.giveBack, lines: toGiveBack.filter(l => !campStillIn(l.state)) },
+    { key: 'over', words: R.giveBackOver, lines: toGiveBack.filter(l => campStillIn(l.state)) },
+  ].filter(g => g.lines.length > 0);
   const shown = m.payments.filter(p => p.state !== 'open');
   const parts = m.refunds.flatMap(f => f.parts.map((t, i) => ({ t, note: i === 0 ? f.note : null })));
   return (
@@ -61,11 +66,11 @@ export default function CampMoneyBlock({ slug, eventId, read, failed, onRetry, o
           <span className={repKit.calloutSub}>{R.askBody}</span>
         </Callout></div>
       )}
-      {toGiveBack.length > 0 && (
-        <div className={css.notice}><Callout tone="warn" role="status" icon={<AlertTriangle size={16} aria-hidden />}>
-          {R.giveBack([...new Set(toGiveBack.map(l => l.child))], toGiveBack.reduce((n, l) => n + l.giveBackCents, 0))}
+      {giveBacks.map(g => (
+        <div key={g.key} className={css.notice}><Callout tone="warn" role="status" icon={<AlertTriangle size={16} aria-hidden />}>
+          {g.words([...new Set(g.lines.map(l => l.child))], g.lines.reduce((n, l) => n + l.giveBackCents, 0))}
         </Callout></div>
-      )}
+      ))}
       <h3 className={css.formSection}>{R.title}</h3>
       <dl className={css.facts}>
         <dt>{R.fees}</dt><dd>{money(m.feesCents)}</dd>

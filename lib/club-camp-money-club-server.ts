@@ -26,18 +26,20 @@ type Share = { line_id: string; amount_cents: number };
 
 /**
  * Every row's money across these camps, by row id. A camp whose sign-ups never cost anything reads nothing (no record exists), and
- * neither does a free session of a priced one.
+ * neither does a free session of a priced one, unless its child was moved there after paying.
  */
 export async function readCampListMoney(orgId: string, camps: readonly { id: string; restDueOn: string | null }[],
   rows: readonly { id: string; event_id: string; state: CampChildState; price_cents: number | null }[], today: string): Promise<Map<string, CampAdminMoney>> {
   const out = new Map<string, CampAdminMoney>();
-  const priced = camps.filter(c => rows.some(r => r.event_id === c.id && (r.price_cents ?? 0) > 0));
+  const signedUp = camps.filter(c => rows.some(r => r.event_id === c.id));
+  if (!signedUp.length) return out;
+  // A record is made with a priced sign-up and stays when its child moves to a free session: a camp with one is read either way.
+  const records = await fetchAllIn<{ id: string; event_id: string }>(signedUp.map(c => c.id), (chunk, a, b) => supabaseAdmin.from('club_camp_records')
+    .select('id, event_id').eq('org_id', orgId).in('event_id', chunk).order('id').range(a, b));
+  const recorded = new Set(records.map(r => r.event_id));
+  const priced = signedUp.filter(c => recorded.has(c.id) || rows.some(r => r.event_id === c.id && (r.price_cents ?? 0) > 0));
   if (!priced.length) return out;
-  const ids = priced.map(c => c.id);
-  const [records, ...money] = await Promise.all([
-    fetchAllIn<{ id: string }>(ids, (chunk, a, b) => supabaseAdmin.from('club_camp_records').select('id').eq('org_id', orgId).in('event_id', chunk).order('id').range(a, b)),
-    ...priced.map(c => readCampMoney(c.id, null)),
-  ]);
+  const money = await Promise.all(priced.map(c => readCampMoney(c.id, null)));
   const recordIds = records.map(r => r.id);
   const [lines, asks, parts] = recordIds.length ? await Promise.all([
     fetchAllIn<{ id: string; record_id: string; closed_at: string | null }>(recordIds, (chunk, a, b) => supabaseAdmin.from('club_camp_record_lines')
@@ -55,13 +57,15 @@ export async function readCampListMoney(orgId: string, camps: readonly { id: str
   const byRow = new Map(money.flatMap(m => [...m]));
   for (const r of rows) {
     const m = byRow.get(r.id);
-    if (!m || m.priceCents <= 0) continue;
+    if (!m) continue;
     const line = m.line ? lineOf.get(m.line) : undefined;
+    const asks = !!m.line && asked.has(m.line), toSend = line ? sends.get(line.record_id) ?? 0 : 0;
+    if (m.priceCents <= 0 && m.heldCents <= 0 && !asks && !toSend) continue; // a free session, unless the child came to it with money paid
     const due = dueOf.get(r.event_id) ?? null;
     out.set(r.id, {
       priceCents: m.priceCents, heldCents: m.heldCents, owedCents: r.state === 'accepted' ? m.owedCents : 0, clearingCents: m.clearingCents, paying: m.openingCents > 0,
       giveBackCents: campToGiveBack(r.state, m, !!line?.closed_at), lateSince: campRestLate(r.state, m.owedCents, due, today) ? due : null,
-      asks: !!m.line && asked.has(m.line), toSend: line ? sends.get(line.record_id) ?? 0 : 0,
+      asks, toSend,
     });
   }
   return out;
@@ -70,18 +74,21 @@ export async function readCampListMoney(orgId: string, camps: readonly { id: str
 /**
  * This morning's "Finished camps" (/legal O-1, owner 2026-12-23: a nudge, no time limit): on camps that are over (the last day has
  * passed, or the camp was cancelled), the refunds the club still has to send itself and the requests to withdraw nobody has
- * answered. A refund on its way online is not counted: there is nothing for the club to do. `eventId`: the one camp, when it is one.
+ * answered, and the sign-ups with money to give back and no refund started (owner 2026-12-24, mig 678). A refund on its way online is
+ * not counted: there is nothing for the club to do. `eventId`: the one camp, when it is one.
  */
 export async function countFinishedCampsToSettle(orgId: string, today = tournamentToday()): Promise<FinishedCampsToSettle> {
   if (!campsOpen()) return NOTHING_TO_SETTLE;
   type Rec = { camp: FinishedCampRow | null } | null;
-  const [parts, asks] = await Promise.all([
+  const [parts, asks, back] = await Promise.all([
     fetchAll<{ id: string; refund: { record: Rec } | null }>((a, b) => supabaseAdmin.from('club_camp_refund_parts')
       .select('id, refund:club_camp_refunds(record:club_camp_records(camp:club_events(id, ends_on, cancelled_at)))').eq('org_id', orgId).eq('status', 'by_hand').order('id').range(a, b)),
     fetchAll<{ id: string; record: Rec }>((a, b) => supabaseAdmin.from('club_camp_withdraw_requests')
       .select('id, record:club_camp_records(camp:club_events(id, ends_on, cancelled_at))').eq('org_id', orgId).eq('state', 'open').order('id').range(a, b)),
+    supabaseAdmin.rpc('club_camp_give_back_by_camp', { p_org: orgId }), // one line a camp
   ]);
-  return finishedCampsToSettle(parts.map(p => p.refund?.record?.camp), asks.map(a => a.record?.camp), today);
+  if (back.error) throw new Error(back.error.message);
+  return finishedCampsToSettle(parts.map(p => p.refund?.record?.camp), asks.map(a => a.record?.camp), (back.data ?? []) as (FinishedCampRow & { signups: number })[], today);
 }
 
 /** One sign-up's money, whole. Null: the camp was free when it was made, or it isn't this camp's. */
@@ -125,7 +132,7 @@ export async function readCampClubMoney(orgId: string, event: ClubEvent, signupI
   const session = new Map((event.camp?.sessions ?? []).map((s, i) => [s.id, { name: s.name, at: i, first: [...s.days].sort()[0] ?? '' }]));
   const own = rows.flatMap(r => {
     const m = money.get(r.id), l = lineOfRow.get(r.id), d = dueOf.get(r.id);
-    if (!m || m.priceCents <= 0 || !r.child) return [];
+    if (!m || (m.priceCents <= 0 && m.heldCents <= 0) || !r.child) return [];
     return [{
       place: r.child.position, first: session.get(r.session_id)?.first ?? '', line: {
         id: l?.id ?? '', row: r.id, child: r.child.first_name, childKey: l?.child_key ?? r.child.id, session: session.get(r.session_id)?.name ?? '', state: r.state,

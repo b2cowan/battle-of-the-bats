@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Camps Session 6 walk, step 1</title>
-<meta name="claude:search" content="A checkable walk-through for camps and clinics, Session 6 step 1: a Finished camps card counts refunds still to send and requests to withdraw nobody answered, the club settles each one and the card goes away, a kept sign-up no longer holds the guardian's phone, and a reminder goes once even when two people press. Tick each step, note what didn't pass, and copy a summary. A QA checklist.">
+<meta name="claude:search" content="A checkable walk-through for camps and clinics, Session 6 step 1: a Finished camps card counts refunds still to send, money to give back and requests to withdraw nobody answered, the club settles each one and the card goes away, a kept sign-up no longer holds the guardian's phone, and a reminder goes once even when two people press. Tick each step, note what didn't pass, and copy a summary. A QA checklist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -62,7 +62,7 @@ textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;borde
 <body>
 <header><div class="wrap">
   <h1>Camps and clinics, Session 6 (step 1)</h1>
-  <p>Your three rulings of Dec 23. A card tells the club what a finished camp still needs: refunds to send and requests to answer. A sign-up kept for a refund no longer holds the guardian’s phone. A reminder goes once a day, even when two people press together.</p>
+  <p>Your three rulings of Dec 23, and yours of Dec 24. A card tells the club what a finished camp still needs: refunds to send, money to give back and requests to answer. A sign-up kept for a refund no longer holds the guardian’s phone. A reminder goes once a day, even when two people press together.</p>
   <p>On dev (your own computer, the dev server), in <b>UAT Rep Club</b>. Camps stay switched off on production. Session 5 passed 41 of 41 and 25 of 25.</p>
   <div class="login">
     <div><b>UAT Rep Club owner:</b> <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
@@ -76,7 +76,7 @@ textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;borde
 <main><div class="wrap">
   <div class="note proven"><b>Already proven, no need to walk:</b>
     <ul>
-      <li>The nightly clean-up, on test data that was undone afterwards: a sign-up still owed a refund stays and can still be marked refunded, its answers and phone go on time, and it leaves once settled.</li>
+      <li>The nightly clean-up, on test data that was undone afterwards: a sign-up still owed a refund stays and can still be marked refunded, its answers and phone go on time, and it leaves once settled. The same when there is money to give back and no refund was started.</li>
       <li>Three presses of <q>Send a reminder</q> at the same moment sent one email and wrote one Audit log line.</li>
       <li>Someone who can’t open Events never gets the card or its count (code review and tests).</li>
     </ul>
@@ -85,12 +85,16 @@ textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;borde
     <ul>
       <li><q>Session 6 walk finished camp</q>, ended Sep 18. Gina Moss’s child Owen was taken off, and $250 is still to send. Hal Reid asked to withdraw Ivy, and nobody answered. The clean-up has already run on both.</li>
       <li><q>Session 6 walk cancelled camp</q>, cancelled today. Jo Park paid $180.</li>
+      <li><q>Session 6 walk moved camp</q>, ended Dec 14. Nia Cole paid $250 for Sam, who was then moved to a $200 session. Nobody refunded the $50.</li>
+      <li><q>Session 6 walk kept camp</q>, still to come. Finn Voss left it, and the club still holds the $120 Rae Voss paid. It isn’t over, so it isn’t on the card.</li>
       <li><q>Session 6 walk reminder camp</q>. Lou Tran still owes $200, due Dec 27.</li>
     </ul>
     Each step works once. To walk again, ask for the data to be made again. On dev, no email is delivered. The cards on the club home take a few seconds to fill in.
     <div class="links">
       <div>Club home: <code>http://localhost:3000/uat-rep-club/admin</code></div>
       <div>Finished camp’s sign-ups: <code>http://localhost:3000/uat-rep-club/admin/events/sign-ups?camp=c042805f-1fc9-4c7a-bfec-58b454859e76</code></div>
+      <div>Cancelled camp’s sign-ups: <code>http://localhost:3000/uat-rep-club/admin/events/sign-ups?camp=cfe03c29-6b83-49e1-be6b-a8e1667d9a31</code></div>
+      <div>Kept camp’s sign-ups: <code>http://localhost:3000/uat-rep-club/admin/events/sign-ups?camp=e76498e7-5737-471f-9ea2-976f2f4b5090</code></div>
       <div>Reminder camp’s page: <code>http://localhost:3000/uat-rep-club/admin/events/a0afafb9-0e49-4a77-884c-cb3ee9c50ba2</code></div>
       <div>Today: <code>http://localhost:3000/today</code></div>
     </div>
@@ -101,16 +105,16 @@ textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;borde
 {
 const S = [
  { h: 'A · The card and the line', lede: 'Signed in as the UAT Rep Club owner.', steps: [
-  ['Open the club home.', 'Under <q>This morning</q>, a card <q>Finished camps</q> with <b>3</b> and <q>2 refunds to send, 1 request to withdraw to answer</q>.'],
-  ['Open Today.', 'A line <q>Finished camps: 2 refunds to send, 1 request to withdraw to answer</q>, with <q>UAT Rep Club</q>.'],
-  ['Go back to the club home and press the <q>Finished camps</q> card.', 'Events, <q>Sign-ups</q>, on <q>All camps</q>, because two camps are waiting. Lines at the top say how many families ask to withdraw and how many refunds to send. Those lines count camps still to come too, so their numbers can be higher than the card’s.'],
+  ['Open the club home.', 'Under <q>This morning</q>, a card <q>Finished camps</q> with <b>4</b> and <q>2 refunds to send, 1 sign-up with money to give back, 1 request to withdraw to answer</q>.'],
+  ['Open Today.', 'A line <q>Finished camps: 2 refunds to send, 1 sign-up with money to give back, 1 request to withdraw to answer</q>, with <q>UAT Rep Club</q>.'],
+  ['Go back to the club home and press the <q>Finished camps</q> card.', 'Events, <q>Sign-ups</q>, on <q>All camps</q>, because three camps are waiting. Lines at the top say how many families ask to withdraw, how many refunds to send and how many sign-ups have money to give back. Those lines count camps still to come too, so their numbers can be higher than the card’s.'],
  ]},
  { h: 'B · Send a refund', lede: '', steps: [
   ['Open the finished camp’s sign-ups (link above).', '<q>1 family asks to withdraw</q> and <q>1 refund to send yourself</q>, each with <q>Open</q>.'],
   ['Press <q>Open</q> beside <q>1 refund to send yourself</q>.', 'Owen Moss’s window. <q>Phone</q> reads <q>No longer kept</q>. Gina Moss’s name and email are still there. At the bottom: <q>Their answers are removed.</q>'],
   ['Under <q>Refunds</q>, press <q>Mark refunded</q>.', 'A window <q>Mark $250.00 refunded</q>, with today already in <q>Sent on</q>.'],
   ['Choose <q>E-transfer</q> and press <q>Mark refunded</q>.', '<q>Marked refunded.</q> The line <q>1 refund to send yourself</q> is gone from the list.'],
-  ['Open the club home.', 'The card says <b>2</b>: <q>1 refund to send, 1 request to withdraw to answer</q>.'],
+  ['Open the club home.', 'The card says <b>3</b>: <q>1 refund to send, 1 sign-up with money to give back, 1 request to withdraw to answer</q>.'],
  ]},
  { h: 'C · Answer a request', lede: '', steps: [
   ['On the finished camp’s sign-ups, press <q>Open</q> beside <q>1 family asks to withdraw</q>.', 'Ivy Reid’s window: <q>Asked Thu, Dec 24 to withdraw Ivy from Week 1</q>, with <q>Answer the request</q>.'],
@@ -118,22 +122,37 @@ const S = [
   ['Press <q>Withdraw and refund $250.00</q>.', '<q>Answered. The family is emailed.</q> The request’s line is gone, and <q>1 refund to send yourself</q> takes its place, because Hal paid by e-transfer.'],
   ['Open that refund, press <q>Mark refunded</q>, choose <q>E-transfer</q> and press <q>Mark refunded</q>.', '<q>Marked refunded.</q> No lines are left at the top.'],
  ]},
- { h: 'D · The last camp, then the card goes', lede: '', steps: [
-  ['Open the club home.', 'The card says <b>1</b>: <q>1 refund to send</q>.'],
-  ['Press the card.', 'Sign-ups opens on <q>Session 6 walk cancelled camp</q>, because it is the only one left. <q>1 refund to send yourself</q>.'],
+ { h: 'D · The cancelled camp', lede: '', steps: [
+  ['Open the club home.', 'The card says <b>2</b>: <q>1 refund to send, 1 sign-up with money to give back</q>.'],
+  ['Open the cancelled camp’s sign-ups (link above).', '<q>1 refund to send yourself</q>, with <q>Open</q>.'],
   ['Press <q>Open</q>.', 'Kai Park’s window. The phone still shows: this camp was only cancelled today. It goes 30 days after a cancel.'],
   ['Press <q>Mark refunded</q>, choose <q>E-transfer</q> and press <q>Mark refunded</q>.', '<q>Marked refunded.</q>'],
+ ]},
+ { h: 'E · Money to give back, then the card goes', lede: '', steps: [
+  ['Open the club home.', 'The card says <b>1</b>: <q>1 sign-up with money to give back</q>.'],
+  ['Press the card.', 'Sign-ups opens on <q>Session 6 walk moved camp</q>, because it is the only one left. <q>1 sign-up has money to give back</q>, with <q>Open</q>.'],
+  ['Press <q>Open</q>.', 'Sam Cole’s window: <q>$50.00 more than the price was received for Sam. Refund it.</q>'],
+  ['Press <q>Refund</q> at the bottom.', 'A window <q>Refund · Nia Cole</q>. <q>What’s over the price, $50.00</q> is already picked, above <q>Everything received, $250.00</q>.'],
+  ['Press <q>Refund $50.00</q>.', '<q>Refund started.</q> The line at the top is now <q>1 refund to send yourself</q>, because Nia paid by e-transfer.'],
+  ['Open the club home.', 'The card still says <b>1</b>, now <q>1 refund to send</q>.'],
+  ['Go back to that camp, press <q>Open</q>, then <q>Mark refunded</q>, choose <q>E-transfer</q> and press <q>Mark refunded</q>.', '<q>Marked refunded.</q> No line is left at the top.'],
   ['Open the club home and wait for the cards to fill in.', 'No <q>Finished camps</q> card.'],
   ['Open Today.', 'No <q>Finished camps</q> line.'],
  ]},
- { h: 'E · One reminder, two people', lede: 'Two browser tabs stand in for two people.', steps: [
+ { h: 'F · One reminder, two people', lede: 'Two browser tabs stand in for two people.', steps: [
   ['Open the reminder camp’s page in two tabs, and in each press <q>Send a reminder</q>.', 'Each tab shows the window <q>Send a reminder?</q>. Don’t press further yet.'],
   ['In the first tab’s window, press <q>Send a reminder</q>.', '<q>A reminder went to 1 family.</q>'],
   ['In the second tab’s window, press <q>Send a reminder</q>.', 'It is refused: <q>A reminder already went today. You can send another tomorrow.</q>'],
   ['Open Organization, then <q>Audit log</q>.', 'One line only for this camp’s reminder: <q>Sent 1 family a reminder about the rest of a camp fee</q>.'],
  ]},
- { h: 'F · The help says so', lede: '', steps: [
-  ['Open Help, then <q>Organization</q>, and find <q>When money is still owed back</q> in <q>Camp money, refunds and receipts</q>.', 'It says the sign-up stays with its names and email, that its answers, its files and the guardian’s phone are still removed on schedule, and what the <q>Finished camps</q> card counts.'],
+ { h: 'G · The help says so', lede: '', steps: [
+  ['Open Help, then <q>Organization</q>, and find <q>When money is still owed back</q> in <q>Camp money, refunds and receipts</q>.', 'It says the sign-up stays with its names and email, that its answers, its files and the guardian’s phone are still removed on schedule, what the <q>Finished camps</q> card counts, and what <q>money to give back</q> is.'],
+ ]},
+ { h: 'H · Nothing back', lede: 'Your ruling of Dec 24: a club may keep the money when its refund policy lets it.', steps: [
+  ['Open the kept camp’s sign-ups (link above) and press <q>Open</q>.', 'Finn Voss’s window: <q>$120.00 was received for Finn, no longer in the camp. Refund it, or choose Nothing back.</q>'],
+  ['Press <q>Refund</q> at the bottom.', 'Three choices: <q>Everything received, $120.00</q>, <q>Another amount</q> and <q>Nothing back</q>.'],
+  ['Pick <q>Nothing back</q>.', 'The button now reads <q>Keep it, nothing back</q>.'],
+  ['Press <q>Keep it, nothing back</q>.', '<q>Nothing goes back. The family is emailed.</q> The line at the top is gone.'],
  ]},
 ];
 const KEY = 'camps-s6a-walk-c042805f';

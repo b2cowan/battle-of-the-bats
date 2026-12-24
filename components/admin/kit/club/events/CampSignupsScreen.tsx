@@ -182,12 +182,14 @@ export default function CampSignupsScreen() {
   }
 
   // The free spots the club offers by hand (switch off): one callout a session, in the camp and session picked.
-  // Requests to answer and refunds to send, over the list in every view: they are the club's, whichever view is open.
+  // Requests to answer, refunds to send and money to give back, over the list in every view: they are the club's, whichever view is open.
   const asking = new Set(scoped.filter(r => r.money?.asks).map(r => r.signup.id)), sending = new Map(scoped.flatMap(r => (r.money?.toSend ? [[r.signup.id, r.money.toSend] as const] : [])));
+  const giving = new Set(scoped.filter(r => (r.money?.giveBackCents ?? 0) > 0).map(r => r.signup.id));
   const firstOf = (test: (r: CampAdminRow) => boolean) => scoped.find(test);
   const moneyCallouts = [
     ...(asking.size ? [{ key: 'asks', head: MW.list.askHead(asking.size), body: MW.list.askBody, row: firstOf(r => !!r.money?.asks)! }] : []),
     ...(sending.size ? [{ key: 'sends', head: MW.list.byHandHead([...sending.values()].reduce((a, b) => a + b, 0)), body: MW.list.byHandBody, row: firstOf(r => !!r.money?.toSend)! }] : []),
+    ...(giving.size ? [{ key: 'back', head: MW.list.giveBackHead(giving.size), body: MW.list.giveBackBody, row: firstOf(r => (r.money?.giveBackCents ?? 0) > 0)! }] : []),
   ];
 
   const freeSessions = camps.filter(c => !c.cancelled && (!campId || c.id === campId)).flatMap(c => c.sessions
