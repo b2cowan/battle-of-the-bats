@@ -614,7 +614,7 @@ ruled here: Today contradicted Schedule and Scores about a game whose time had p
 | 1 | Home and Discover | **Reshape as drawn.** Search, one control row (Upcoming &amp; live chip opening a sheet, Filters, the count), tournaments as rows; the whole row opens |
 | 2 | The grid and list switch on a phone | **Rows only on a phone.** The switch stays on a computer |
 | 3 | Today for a signed-in fan who follows nothing | **A.** One sentence and "Find a team to follow"; the Scores row stays below with no heading |
-| 4 | Empty sections on Today for a fan | **Reshape as drawn.** Needs you is not shown to a person with no team, club or workspace; Next up is one quiet line |
+| 4 | Empty sections on Today for a fan | **Reshape as drawn.** Needs you is not shown to a person with no team, club or workspace; Next up is one quiet line. **Amended 2026-12-24, below the table** |
 | 5 | A followed game whose time has passed with no score | **"Score not in yet"** on Today, Discover, Scores and Following |
 | 6 | Scores for a follower | **Reshape as drawn.** One 44px switch, Your events as rows, the Schedule's row under Today and Earlier |
 | 7 | One wording for the next step | **"Find a team to follow", everywhere.** One ink button; Scores drops its second button |
@@ -626,6 +626,12 @@ ruled here: Today contradicted Schedule and Scores about a game whose time had p
 | 13 | Notification settings | **Reshape as drawn.** Rows that are switches, one true sentence, one ink button and no lime, 16px margin |
 | 14 | Get the app, reached by a link inside the app | **Send it to Account** (a browser keeps the page) |
 | 15 | Two-step set-up inside the app | **The key first** (copy it, open the authenticator app); the code below |
+
+**Question 4 amended (owner, 2026-12-24, looking at a follower's quiet-day Today).** No empty section on Today for anyone:
+staff and families too, not only fans. Needs you is shown only when something needs the person. With nothing this week,
+Next up shows the next event beyond it, with its date. With nothing ahead at all, one line, "Nothing coming up", with the
+Schedule link beside it. "Nothing needs you today." and "No more games this week." both go. Built in C3-C; the table and
+the build notes are in [ONE_APP_C3_BUILD_PROMPT.md](ONE_APP_C3_BUILD_PROMPT.md).
 
 **Open: the five store questions, none answered** (the recommended answer in brackets). S1 Google's "Contains ads" [No,
 with `/legal` confirming]; S2 iPhone only or iPad too [iPhone only]; S3 when to open the Apple account [now]; S4 a "you

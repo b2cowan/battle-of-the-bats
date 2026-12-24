@@ -83,6 +83,9 @@ plan's §9.
   stages: one frame; behaves like an app; the app's own pages; fan pages; staff phone jobs (in pieces, house league
   first); the small things only an app can do; and scoring and the gate with no signal. **An eighth was added on 2026-12-22: one navigation for everyone**, a deep dive so that a fan, a family, a coach, an admin, a volunteer and a camp instructor all get around the app, and back to Today, the same way. A difference stays only if there is a stated reason for it. The first stage is drawn at true
   size. Bars are **not** merged: each workspace keeps its own, as the plan already says.
+- **A quiet day on Today (ruled 2026-12-24, not built; the app's-own-pages stage).** Nobody sees an empty section. "Needs
+  you" appears only when something does. A week with nothing on shows the next event and its date, and only when nothing
+  is ahead at all does Today say "Nothing coming up". What a person follows moves up into the space.
 - **Why it matters.** It is what a tester and an Apple reviewer judge the app on, and nearly all of it reaches phones
   through the live site with no store upload.
 - **Success criteria.** Every screen in the app names where you are and offers a way back; no screen shows a website

@@ -3,7 +3,7 @@
 Four pieces. Each is its own go and its own fresh chat. Paste one line:
 
 1. "Execute Session C3-A of docs/projects/active/ONE_APP_C3_BUILD_PROMPT.md" (words, the 12px floor and 44px targets; Notification settings; the sign-in headings; Get the app and two-step set-up inside the app)
-2. "Execute Session C3-C of docs/projects/active/ONE_APP_C3_BUILD_PROMPT.md" (Today and Following tell the truth: a new fan's Today, the past game with no score, the Score alerts row)
+2. "Execute Session C3-C of docs/projects/active/ONE_APP_C3_BUILD_PROMPT.md" (Today and Following tell the truth: a new fan's Today, no empty sections for anyone, the past game with no score, the Score alerts row)
 3. "Execute Session C3-B of docs/projects/active/ONE_APP_C3_BUILD_PROMPT.md" (Home, Discover and Scores as rows you tap)
 4. "Execute Session C3-D of docs/projects/active/ONE_APP_C3_BUILD_PROMPT.md" (Inbox rows)
 
@@ -27,7 +27,7 @@ decision: `memory/design_decisions.md`, 2026-12-23 "THE APP'S OWN PAGES (C3)". D
 | 1 | Home and Discover: search, ONE control row (an "Upcoming & live" chip opening a sheet with Completed and All, a Filters chip, the count), tournaments as rows; the whole row opens; "View tournament" and "Browse tournaments" go | C3-B |
 | 2 | Rows only on a phone; the grid and list switch stays on a computer | C3-B |
 | 3 | A signed-in fan who follows nothing: one sentence and "Find a team to follow"; the Scores row stays below with no heading | C3-C |
-| 4 | Needs you is not shown to a person with no team, club or workspace; Next up is one quiet line ("No more games this week.") | C3-C |
+| 4 | **Amended 2026-12-24 (owner), for everyone, not only fans:** Needs you is shown only when something needs the person; with nothing this week, Next up shows the next event beyond it, with its date; with nothing ahead at all, one line, "Nothing coming up", with the Schedule link beside it (see C3-C). Replaces "not shown to a person with no team, club or workspace" and "No more games this week." | C3-C |
 | 5 | A followed game whose time has passed with no score reads "Score not in yet" on Today, Discover, Scores and Following (see C3-C's first ask) | C3-C |
 | 6 | Scores: one 44px All or Live switch; "Your events" as rows with the whole name; games in the Schedule's dated row (no chevron) under "Today" and "Earlier"; the subtitle goes | C3-B |
 | 7 | The next step is "Find a team to follow" everywhere: one ink button with the search icon, opening Discover; signed-out Scores drops its Sign in button | C3-A |
@@ -237,18 +237,28 @@ for C4 and the chat's return, listed as owner calls in the walk.
 ## Session C3-C — Today and Following tell the truth
 
 **What a person sees.** A new fan's Today says one sentence and offers "Find a team to follow", with the Scores row under
-it and no empty headings. A fan with no team, club or workspace never sees an empty "Needs you"; Next up, when nothing is
-left this week, is one quiet line. A followed game whose time has passed with no score shows with its time and the words
+it and no empty headings. **Nobody sees an empty section on Today** (owner 2026-12-24, amending question 4): a fan, a
+parent, a coach and a club admin all get the table below. A followed game whose time has passed with no score shows with its time and the words
 for "no score yet" on Today, Discover, Scores and Following, the same on all four. All following gets a "Score alerts" row
 that says what is on and opens Notification settings.
+
+| Situation | What Today shows |
+|---|---|
+| Something needs the person (an invitation counts) | Needs you at the top, as now |
+| Nothing needs them | No Needs you section: no heading, no "Nothing needs you today." |
+| Something this week | Next up, as now |
+| Nothing this week, something later | Next up shows that one event, with its date ("Saturday, January 9") |
+| Nothing ahead at all | One line, "Nothing coming up", with the Schedule link beside it; what follows moves up under it |
+
+The saved drawing shows the older version of this screen (a fan only, "No more games this week."); this table wins.
 
 **Ask before building**
 1. **"Score not in yet" or the existing "No score yet"?** The product already says "No score yet" for this state on a
    tournament's public game rows, the live card, the team dock, a club's home and a team's public page. The ruling's words
    were chosen without knowing that. Recommended: **"No score yet" everywhere** (one spelling, already live in four
    places, shorter on a phone row). The other choice is "Score not in yet" everywhere, which changes those public pages too.
-2. **Who counts as "could need you"?** Recommended: anyone with a team (as a family or coach), a club or event role, or
-   a workspace. Only a pure fan loses the Needs you section.
+2. **Settled 2026-12-24, don't ask:** "who counts as could need you?" no longer matters, because Needs you hides for
+   everyone when it is empty.
 
 **Build**
 - **One status for a past unscored game,** from one function in `lib/game-status.ts`, used by Today's Next
@@ -257,8 +267,22 @@ that says what is on and opens Notification settings.
   screens' words for that game. Staff wording ("Needs a score") is not touched.
 - **Today for a new fan:** one sentence and the button (from C3-A), the Scores row below with no heading; the empty
   Following heading goes. Update `one-app-today` and `first-look-stage3` deliberately.
-- **Needs you hidden for a pure fan;** Next up's empty line becomes "No more games this week." (and the drawing's quiet
-  style). A guard for the empty-state rule (one sentence, one door) on Today, Schedule, Scores, Following and Inbox.
+- **No empty section on Today, for anyone** (the table above; `TodayClient.tsx`, `lib/today.ts`).
+  - *Needs you* draws only with a need or an invitation. Its read falls back to an empty list when one club or team fails
+    (`quietly`), so a failed read would now look the same as nothing to do: say so on the screen rather than hide it.
+    The same goes for "Nothing coming up", which must never be said when part of the schedule didn't load.
+  - *Next up* keeps its week (`NEXT_DAYS`). Only when nothing in it is still to come, read further ahead in steps and stop at
+    the first step holding an event (`SCHEDULE_PAGE_SPANS`: four weeks, four months, a year). `readSchedulePage` reads on
+    until it has twenty rows, so it is not the read to call as it stands. Show that one event only.
+  - A past game kept for its missing score (first Build line) is not "still to come": it doesn't stop the look ahead, and
+    it doesn't take the lead card from the next event.
+  - A date past this week carries its weekday ("Saturday, January 9"); `whenWords` gives "Jan 9" today.
+  - "Nothing coming up", not "No more games": the section also holds practices and club events. With no visible heading,
+    the section keeps an accessible name.
+  - **Measure the further look** with a person in several clubs and with a fan whose events are all over (the worst case:
+    every step is read, on every return to Today). If Today is noticeably slower, bring the owner a shorter reach.
+  - Test each row of the table for a fan, a parent, a coach and a club admin.
+- **A guard for the empty-state rule** (one sentence, one door) on Today, Schedule, Scores, Following and Inbox.
 - **The Score alerts row** on All following, replacing the footnote (`FollowingList.tsx:289-292`): what is on in a
   plain line, opening Notification settings with `?back=` to All following.
 
