@@ -135,8 +135,9 @@ describe('C1-C — 4. a trip from Today: the landing screen carries the arrow, a
     assert.match(src, /if \(\(event\.button \?\? 0\) !== 0 \|\| event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey\) return;/);
     assert.match(src, /navigation\?\.currentEntry\?\.key/, 'the slot is the Navigation API entry key where the browser has it');
   });
-  it('a stale tap is never claimed', () => {
-    assert.deepEqual(claimTrip({ at: T0 }, '/acme/admin', 'key:a', T0 + 60_000), { show: false, next: null });
+  it('a page slow to open still gets the arrow, up to a minute (owner 2026-12-24); a staler tap is never claimed', () => {
+    assert.equal(claimTrip({ at: T0 }, '/acme/admin', 'key:a', T0 + 59_000).show, true);
+    assert.deepEqual(claimTrip({ at: T0 }, '/acme/admin', 'key:a', T0 + 61_000), { show: false, next: null });
   });
   it('Today marks and clears it; the coach bars, the admin bar and the staff tools\' bar draw the arrow, and a page\'s own way up wins', () => {
     const today = readCode('components/consumer/TodayClient.tsx');

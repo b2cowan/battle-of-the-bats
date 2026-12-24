@@ -31287,4 +31287,6 @@ Built 2026-12-24; no migration. Brief `STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md` 
 **/review (high-risk; correctness and blast-radius lenses, 2026-12-24):** no Critical. Fixed: a tick replaced by a newer one could leave the question armed for good; a send that hangs now counts as unsent after 4 seconds; the sheet stayed open on a tap of My sessions; Sign out with a key held down skipped the question; a machine with no saved instructor sign-in would have stopped the whole layout sweep, staging included. Not fixed, older than this work: feedback is filed under the sender's own club, not the club of the page; signing out with no signal opens the sign-in page though the sign-in may not have ended. **/legal (as built):** covered by the served privacy policy (2026-12-21, "What you send us"); no new version.
 
 **Owner calls (in the walk):** the signed-out line now says to tick again instead of promising the ticks go; the question's two buttons are the product's shared ones; the feedback window is always light in these tools; 4 seconds before "Not sent yet"; the scorekeeper's line reads "Scorekeeper · Gate", as the gate's does.
+
+**From the walk (2026-12-24):** step 7 opened with no arrow. Reproduced: a page that takes longer than 15 seconds to open lost the trip from Today. Owner ruled 60 seconds, for every page that shows the arrow.
 <!-- /§726 -->

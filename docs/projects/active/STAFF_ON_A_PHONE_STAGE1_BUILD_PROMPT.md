@@ -80,7 +80,7 @@ Read by two helpers the same day; the lines each ruling turns on were opened. Bu
    both alone (`tests/unit/toolbar-rules-guard.test.ts:203-217` pins the pair).
 6. **The arrow is a stored trip, not an address.** Today's one click handler marks a trip when the tapped link passes
    `opensWorkspaceFromToday` (`lib/from-today.ts:59-61`), and the first bar to call `useArrowToToday` claims it within
-   15 seconds. The three staff addresses are simply not on that list. ⚠ `tests/unit/camp-staff.test.ts:114-118` forbids
+   60 seconds (owner 2026-12-24; it was 15). The three staff addresses are simply not on that list. ⚠ `tests/unit/camp-staff.test.ts:114-118` forbids
    session or local storage in `InstructorPhone.tsx`: the hook goes in the bar, not in the page.
 7. **A half-typed score is lost on any move away, today.** No stash, no confirm; the bars are covered while the score
    sheet is open (`scorekeeper/page.tsx:577-588`, `:990-1002`). The only stash is the one a lapsed sign-in makes. The

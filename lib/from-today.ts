@@ -14,7 +14,7 @@
  *   - A forward (a replace: the same history slot) moves the claim to the page it lands on — where the phone's own Back
  *     would also go to Today.
  *   - Any other move (a new slot) ends the trip — that is ask 4.
- *   - A trip not claimed within a few seconds of the tap is stale and never claimed (a door with no bar, like the wall a
+ *   - A trip not claimed within a minute of the tap is stale and never claimed (a door with no bar, like the wall a
  *     volunteer meets on the other job's screen).
  *   - Today clears it whenever it shows.
  * Per tab, in session storage; nothing leaves the device.
@@ -22,8 +22,9 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 const KEY = 'flhq:trip-from-today';
-/** How long a tap's trip waits for a bar to claim it: a door and its forwards land well inside this. */
-const CLAIM_WINDOW_MS = 15_000;
+/** How long a tap's trip waits for a bar to claim it: long enough for a page opening on a weak signal (owner 2026-12-24;
+ *  it was 15 seconds, and a page that took 28 opened with no arrow). */
+const CLAIM_WINDOW_MS = 60_000;
 
 type Trip = { at: number; landed?: string; slot?: string };
 
