@@ -79,7 +79,7 @@ export const CAMP_MONEY_WORDS = {
     bankHow: 'You approve the debit by signing in to your bank. It clears in up to 5 business days, and we email you when it does.', // the event's words
     opening: 'Opening the payment page…',
     cad: 'All amounts are in Canadian dollars.',
-    seller: (club: string, address: string | null) => `Sold by ${club}${address ? `, ${address.replace(/\s*\n\s*/g, ', ')}` : ''}. FieldLogicHQ provides this page and is not part of the sale.`,
+    seller: (club: string, address: string | null) => `Sold by ${club}${address ? `, ${address.replace(/\s*\n\s*/g, ', ')}` : ''}.`,
     /** No online payments (drawn: "How to pay" and "Payable to", as paid events). */
     howTitle: 'How to pay',
     payable: (club: string) => `Payable to ${club}`,
@@ -521,7 +521,7 @@ export function buildCampReceipt(v: CampReceiptVersion, before: Pick<CampReceipt
       ...(b.tax && b.tax.cents !== taxInside(b.total, b.tax.bp) ? [R.taxShare(b.tax.name)] : []),
       ...(closes ? [R.sharedCharge] : []),
       `${b.tax ? '' : 'No GST/HST was charged on these fees. '}This is a receipt for camp fees, not a donation receipt. Whether it supports a claim on your tax return is up to you and the CRA.`,
-      `Sold by ${b.seller}. FieldLogicHQ provides this receipt and is not part of the sale.`,
+      `Sold by ${b.seller}.`,
     ],
   };
 }

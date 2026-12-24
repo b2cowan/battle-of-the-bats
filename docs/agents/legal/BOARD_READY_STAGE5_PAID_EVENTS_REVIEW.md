@@ -26,7 +26,7 @@ The owner wants any event to carry a price per person (for example $40 an adult,
 8. **Receipt.** Heading "Receipt". Payer name as typed, the counts and price lines ("2 adults × $40.00, 2 children × $15.00"), no guests' names (a banquet needs no child-care claim, so the camp reason for a child's full name does not apply). The club's name, address and GST/HST number only as `/accounting` words it. No eligibility sentence. Link life as camps (18A): 30 days after the event; "Email me my link" issues a fresh one; the confirmation email is the permanent copy, so the link ending costs nothing. No name in the URL.
 
 ## The minimum family-facing words (verbatim; braces are fills)
-- Above Pay: "Sold by {Club}. FieldLogicHQ provides this page and is not part of the sale."
+- Above Pay: "Sold by {Club}." (2026-12-24: the second sentence, "FieldLogicHQ provides this page and is not part of the sale.", was removed by the owner; see `SELLER_LINE_NOT_PART_OF_THE_SALE_REMOVAL_REVIEW.md`.)
 - Lines: "{n} adults × $40.00 · {n} children × $15.00 · Processing fee $X.XX · Total $XXX.XX (Canadian dollars)"
 - Refund policy heading with the club's own text open beneath, then: "If {Club} cancels this event, it refunds what you paid."
 - Review: "Check your sign-up. You can change anything here before you pay."
