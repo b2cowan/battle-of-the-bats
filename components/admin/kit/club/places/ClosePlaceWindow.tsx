@@ -737,12 +737,13 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
                   ))}
                 </>)}
                 {others.events.length > 0 && (<>
-                  <div className={s.otherGroup}>{W.eventsGroup} · {W.eventsSub}</div>
+                  <div className={s.otherGroup}>{W.eventsGroup}<br />{W.eventsSub}</div>
                   {others.events.map(ev => (
                     <div key={ev.id} className={s.otherRow}>
                       <div>
                         <strong>{ev.name}</strong>
-                        <span className={s.sub}>{ev.when}</span>
+                        <span className={s.sub}>{ev.day}</span>
+                        <span className={s.sub}>{ev.sub}</span>
                       </div>
                       {/* A new tab, so the closure being written here is never lost on the way (build call, said in the walk). */}
                       <a className={s.otherDoorLink} href={`/${orgSlug}/admin/events/${ev.id}`} target="_blank" rel="noopener">{W.eventsDoor}</a>

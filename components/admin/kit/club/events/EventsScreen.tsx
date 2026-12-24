@@ -15,7 +15,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronRight, Plus } from 'lucide-react';
 import { ClubRow, ClubRowBand, ClubRowList, ClubSection, EmptyCard, PageLoading, RepChip } from '../RepKit';
 import PageNotice, { useNotice } from '../PageNotice';
-import { groupEvents, eventRowWhen, type ClubEvent, type EventMonth } from '@/lib/club-events';
+import { groupEvents, eventMatches, eventRowLead, type ClubEvent, type EventMonth } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { useClubEvents, withVenue } from './api';
 import { useOrg } from '@/lib/org-context';
@@ -25,6 +25,8 @@ import PaidShutCard from './PaidShutCard';
 import { PAID_SHUT_WORDS } from '@/lib/club-event-shut';
 import EventWindow from './EventWindow';
 import css from './Events.module.css';
+import SearchField from '@/components/shared/SearchField';
+import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 // House league's Past seasons shelf, worn as is (ask 13: past events fold into House league's shipped shelf).
 import hl from '../HouseLeagueHome.module.css';
 
@@ -34,6 +36,7 @@ export default function EventsScreen() {
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [pastOpen, setPastOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const [notice, setNotice] = useNotice();
   // "Event deleted." arrives with the address (`?said=deleted`), said once and then dropped from it, so a reload doesn't say
   // it again (the deal page's way: the browser's replaceState, never a router navigation that could remount the page).
@@ -49,11 +52,19 @@ export default function EventsScreen() {
 
   if (!data && !error) return <PageLoading label={W.loading} />;
   const today = data?.today ?? '';
-  const { coming, past, pastCount } = groupEvents(data?.events ?? [], today);
-  const comingCount = coming.reduce((n, m) => n + m.events.length, 0);
+  // The search looks through every event, coming and past (the Past shelf opens by itself to show what it found).
+  const searching = query.trim().length > 0;
+  const all = data?.events ?? [];
+  const shown = searching ? all.filter(e => eventMatches(e, query)) : all;
+  const { coming, past, pastCount } = groupEvents(shown, today);
+  const comingCount = groupEvents(all, today).coming.reduce((n, m) => n + m.events.length, 0);
   const href = (e: ClubEvent) => `/${slug}/admin/events/${e.id}`;
+  const lead = (e: ClubEvent) => {
+    const l = eventRowLead(e);
+    return <><span className={css.leadDay}>{l.day}</span><span className={css.leadSub}>{l.sub}</span></>;
+  };
   const row = (e: ClubEvent) => (
-    <ClubRow key={e.id} as="link" href={href(e)} lead={eventRowWhen(e)} leadWide leadOwnLine caption={e.location}
+    <ClubRow key={e.id} as="link" href={href(e)} lead={lead(e)} leadWide leadOwnLine caption={e.location}
       // Part 2 ruling 11: a cancelled event keeps its row, dimmed with its name struck (the called-off row, standard §11 C9),
       // and the grey "Cancelled" chip in the trail before the Club staff chip.
       muted={!!e.cancelledAt} title={e.cancelledAt ? <span className={css.struck}>{e.name}</span> : e.name}
@@ -98,20 +109,23 @@ export default function EventsScreen() {
           <div className={css.toolbar}>
             {comingCount > 0 && <span className={css.count}>{W.comingCount(comingCount)}</span>}
             <span className={css.grow} />
+            {all.length > 1 && <div className={tb.deskFilters}><SearchField value={query} onChange={setQuery} label={W.list.search} /></div>}
             {addButton}
           </div>
+          {all.length > 1 && <div className={tb.phoneSearchRow}><SearchField value={query} onChange={setQuery} label={W.list.search} layout="fill" /></div>}
+          {searching && <p className={css.searching} role="status">{W.list.searchLine(shown.length, all.length, query.trim())}</p>}
           {coming.length > 0
             ? <ClubSection list>{months(coming, W.place)}</ClubSection>
-            : <p className={css.noneComing}>{W.list.noneComing}</p>}
+            : !searching && <p className={css.noneComing}>{W.list.noneComing}</p>}
           {pastCount > 0 && (
             <section className={hl.shelf} aria-labelledby="ev-past-heading">
-              <button type="button" className={hl.shelfToggle} aria-expanded={pastOpen} aria-controls="ev-past-list"
+              <button type="button" className={hl.shelfToggle} aria-expanded={pastOpen || searching} aria-controls="ev-past-list"
                 onClick={() => setPastOpen(o => !o)}>
                 <h2 id="ev-past-heading" className={hl.shelfTitle}>{W.list.past}</h2>
                 <span className={hl.shelfCount}>{pastCount}</span>
-                <ChevronRight size={16} aria-hidden className={`${hl.shelfChevron}${pastOpen ? ` ${hl.shelfChevronOpen}` : ''}`} />
+                <ChevronRight size={16} aria-hidden className={`${hl.shelfChevron}${pastOpen || searching ? ` ${hl.shelfChevronOpen}` : ''}`} />
               </button>
-              {pastOpen && <div id="ev-past-list">{months(past, W.list.past)}</div>}
+              {(pastOpen || searching) && <div id="ev-past-list">{months(past, W.list.past)}</div>}
             </section>
           )}
         </>

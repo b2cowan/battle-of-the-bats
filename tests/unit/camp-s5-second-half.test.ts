@@ -141,7 +141,7 @@ describe('/legal S3 A3: the sign-up window shows each child\'s document ticks', 
   it('read through house league\'s one reader, never for a withdrawn child', () => {
     assert.match(read('lib/club-camp-admin-server.ts'), /readSubjectDocuments\(formId, 'club_camp_children', children\.filter\(c => !c\.answers_cleared_at\)\.map\(c => c\.id\)\)/);
     assert.match(read('lib/club-form-staff.ts'), /readSubjectDocuments\(formId, 'league_registrations', \[input\.reg\.id\]\)/);
-    assert.match(read('components/admin/kit/club/events/CampRecordWindow.tsx'), /\{FW\.tickLine\(d\)\}/);
+    assert.match(read('components/admin/kit/club/events/CampRecordWindow.tsx'), /FW\.tickLines\(d\)\.map/);
   });
 });
 

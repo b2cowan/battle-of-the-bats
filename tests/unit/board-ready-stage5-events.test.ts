@@ -16,7 +16,7 @@ import { PLAN_CONFIG } from '../../lib/plan-config.ts';
 import { shortOrganizationShutdownAreas } from '../../lib/billing-cancellation-policy.ts';
 import { clubPlaceAt, clubSheetGroups, eventsEventId, litClubPlace } from '../../lib/admin-kit-nav.ts';
 import {
-  checkEventDraft, eventDayLine, eventHeadLine, eventRowWhen, eventTimeLine, groupEvents, isPastEvent, NO_SIGNUP, OFFERED_EVENT_KINDS,
+  checkEventDraft, eventMatches, eventDayLine, eventHeadLine, eventRowLead, eventTimeLine, groupEvents, isPastEvent, NO_SIGNUP, OFFERED_EVENT_KINDS,
   type ClubEvent, type ClubEventDraft,
 } from '../../lib/club-events.ts';
 import { FREE_EVENT } from '../../lib/club-event-price.ts';
@@ -164,11 +164,20 @@ describe('the list over time (Part 1 ask 13) and how it says an event (asks 1, 2
     assert.equal(g.pastCount, 3);
   });
   it('the row’s lead, as drawn', () => {
-    assert.equal(eventRowWhen(event({ startsOn: '2027-04-21', endsOn: '2027-04-21', startTime: '19:00', endTime: '20:30' })), 'Wed, Apr 21 · 7:00–8:30 p.m.');
-    assert.equal(eventRowWhen(event({ startsOn: '2027-05-01', endsOn: '2027-05-01', startTime: '10:00', endTime: '13:00' })), 'Sat, May 1 · 10:00 a.m.–1:00 p.m.');
-    assert.equal(eventRowWhen(event({ startsOn: '2027-06-12', endsOn: '2027-06-13', startTime: '09:00', endTime: '16:00' })), 'Jun 12–13 · 9:00 a.m.–4:00 p.m.');
-    assert.equal(eventRowWhen(event({ startsOn: '2027-09-21', endsOn: '2027-09-21', startTime: '19:00', endTime: null })), 'Tue, Sep 21 · 7:00 p.m.');
-    assert.equal(eventRowWhen(event({ startsOn: '2027-03-20', endsOn: '2027-03-20', allDay: true, startTime: null, endTime: null })), 'Sat, Mar 20 · All day');
+    assert.deepEqual(eventRowLead(event({ startsOn: '2027-04-21', endsOn: '2027-04-21', startTime: '19:00', endTime: '20:30' })), { day: 'Wed, Apr 21', sub: '7:00–8:30 p.m.' });
+    assert.deepEqual(eventRowLead(event({ startsOn: '2027-05-01', endsOn: '2027-05-01', startTime: '10:00', endTime: '13:00' })), { day: 'Sat, May 1', sub: '10:00 a.m.–1:00 p.m.' });
+    assert.deepEqual(eventRowLead(event({ startsOn: '2027-06-12', endsOn: '2027-06-13', startTime: '09:00', endTime: '16:00' })), { day: 'Jun 12–13', sub: '9:00 a.m.–4:00 p.m.' });
+    assert.deepEqual(eventRowLead(event({ startsOn: '2027-09-21', endsOn: '2027-09-21', startTime: '19:00', endTime: null })), { day: 'Tue, Sep 21', sub: '7:00 p.m.' });
+    assert.deepEqual(eventRowLead(event({ startsOn: '2027-03-20', endsOn: '2027-03-20', allDay: true, startTime: null, endTime: null })), { day: 'Sat, Mar 20', sub: 'All day' });
+  });
+  it('the list’s search: name, venue and kind in words, any case, accents ignored', () => {
+    const banquet = event({ name: 'Year-end banquet', location: 'Café Lakeshore Hall', kind: 'banquet' });
+    assert.ok(eventMatches(banquet, 'BANQUET'));
+    assert.ok(eventMatches(banquet, 'cafe lakeshore'));
+    assert.ok(eventMatches(banquet, '  year-end  '.trim()));
+    assert.ok(eventMatches(event({ name: 'Spring meeting', kind: 'agm' }), 'agm'));
+    assert.ok(eventMatches(banquet, ''));
+    assert.ok(!eventMatches(banquet, 'camp'));
   });
   it('the page’s When and the bar’s line, as drawn', () => {
     const banquet = event();

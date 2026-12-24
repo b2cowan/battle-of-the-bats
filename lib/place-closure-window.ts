@@ -112,8 +112,8 @@ export interface CloseTournament {
 /** Whom the rep email reaches for a team: its head coach, its other coaches (no head coach on file), or nobody. */
 export type RepReach = 'head' | 'others' | 'none';
 
-/** A club event a closure meets (E7): its name and "Sat, Apr 24 · 9:00 a.m.–5:00 p.m.". */
-export interface CloseEvent { id: string; name: string; when: string }
+/** A club event a closure meets (E7): its name, then its day and its time (or a camp's session count) as two lines, never joined by a dot. */
+export interface CloseEvent { id: string; name: string; day: string; sub: string }
 
 export interface CloseSource {
   today: string;
@@ -834,7 +834,8 @@ export const CLOSE_WORDS = {
   /** The Overview's line (build words; the drawing names it, it does not word it). Counted by park (Session 2D: two
    *  diamonds at one park are one place closed), each named as `groupWord`: "2 diamonds at Lions Park". */
   overviewLabel: 'Places closed',
-  overviewSub: (names: readonly string[]) => `${joinWithAnd(names)} · reopen from Venues`,
+  /** Two lines, never joined by a dot: the places, then where to reopen them. */
+  overviewSub: (names: readonly string[]): [string, string] => [joinWithAnd(names), 'Reopen from Venues'],
 
   // Reopen several (owner 2026-11-27, "build it as sketched"): the box's day headings and ticks, its button, the venue
   // table's tomorrow tag, and the one window for two rows or more.

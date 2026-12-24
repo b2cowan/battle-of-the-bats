@@ -279,7 +279,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
 
   // ── This morning ─────────────────────────────────────────────────────────────────────────────
   const briefCards = brief ? BRIEF_CARDS.filter(c => brief.counts[c.key] !== undefined) : [];
-  const extraCards: { key: string; label: string; n: number; sub: string; href: string | null }[] = [];
+  const extraCards: { key: string; label: string; n: number; sub: ReactNode; href: string | null }[] = [];
   if (attention && canOpen('module_house_league') && attention.pendingLeagueCount > 0) {
     const door = MORNING_REGISTRATION_DOORS.league;
     extraCards.push({
@@ -341,7 +341,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
     const parks = closedParks(closures);
     extraCards.push({
       key: 'places-closed', label: CW.overviewLabel, n: parks.length,
-      sub: CW.overviewSub(parks), href: `${base}/permits/venues`,
+      sub: <>{CW.overviewSub(parks)[0]}<br />{CW.overviewSub(parks)[1]}</>, href: `${base}/permits/venues`,
     });
   }
   const anythingWaits = briefCards.some(c => (brief?.counts[c.key] ?? 0) > 0) || extraCards.length > 0;
@@ -539,15 +539,17 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
           <span className={ck.quietItem}>
             {/* ⚖ A5 (Club Tier Stage 13a, F-R1-4): "Start a season" only to someone who can start one (the house-league gate's
                 runners); anyone else is told who does, by name. */}
-            <CalendarDays size={14} aria-hidden />House league: not running ·{' '}
-            {canRunLeague ? <Link href={leagueHref} className={ck.link}>Start a season</Link> : board ? seasonStarterShort(board) : null}
+            <CalendarDays size={14} aria-hidden />
+            <span>House league: not running<br />
+              {canRunLeague ? <Link href={leagueHref} className={ck.link}>Start a season</Link> : board ? seasonStarterShort(board) : null}</span>
           </span>
         )}
         {quietTournaments && (
           <span className={ck.quietItem}>
             {/* The same rule (A5): "Run a tournament" only to someone who may create one (`create_tournaments`). */}
-            <Trophy size={14} aria-hidden />Tournaments: none yet ·{' '}
-            {canCreateTournaments ? <Link href={quietTournaments.href} className={ck.link}>Run a tournament</Link> : NOT_YOURS_WORDS.tournamentStarterShort}
+            <Trophy size={14} aria-hidden />
+            <span>Tournaments: none yet<br />
+              {canCreateTournaments ? <Link href={quietTournaments.href} className={ck.link}>Run a tournament</Link> : NOT_YOURS_WORDS.tournamentStarterShort}</span>
           </span>
         )}
         {isOwner && (

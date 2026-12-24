@@ -7,6 +7,8 @@
 .toolbar { display: flex; align-items: center; gap: 0.75rem; }
 .grow { flex: 1; min-width: 0; }
 .count { font-size: var(--type-support); color: var(--text-secondary); }
+/* What the search found, over all events, under the toolbar. */
+.searching { margin: 0 0 0.6rem; font-size: var(--type-support); color: var(--text-secondary); }
 .addButton { display: inline-flex; align-items: center; gap: 0.35rem; }
 .noneComing { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
 .loadFailed { margin: 0; font-size: var(--type-support); color: var(--danger-ink, var(--danger)); }
@@ -118,6 +120,15 @@
 .receiptAction { display: block; margin-top: 1rem; }
 /* The list's cancelled row: its name struck (the row's dimming is the kit's `muted`). */
 .struck { text-decoration: line-through; }
+/* The list's date column: the day over its time (or session count), two lines, never joined by a dot. A phone reads them
+   side by side on the one lead line, a space apart. The row's own phone layout (RepKit) starts at 640px, so this does. */
+.leadDay, .leadSub { display: block; white-space: normal; }
+.leadSub { font-size: var(--type-support); }
+@media (max-width: 640px) {
+  .leadDay, .leadSub { display: inline; }
+  .leadDay { margin-right: 0.5rem; }
+  .leadSub { font-size: inherit; }
+}
 /* Part 2 Session 3 (drawing tab 5, ruling 13): Also on these schedules — one column of tick rows, each a tick and a name with
    the shipped multi-pick beside it; the footer's lines stacked, never joined. */
 .listingBlock { grid-template-columns: minmax(0, 1fr); }

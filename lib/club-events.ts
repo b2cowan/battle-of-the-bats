@@ -395,11 +395,19 @@ function eventShortDay(e: Pick<ClubEvent, 'startsOn' | 'endsOn'>): string {
     : (formatEventDateRange(e.startsOn, e.endsOn, false) ?? e.startsOn);
 }
 
-/** The row's lead (ask 1): "Wed, Apr 21 · 7:00–8:30 p.m." · "Jun 12–13 · 9:00 a.m.–4:00 p.m." (several days: no weekday). */
-export function eventRowWhen(e: ClubEvent): string {
-  // Stage 7: a camp's sessions each keep their own days and time, so its row counts them ("Jul 5–16 · 2 sessions").
-  // dot-join-ok: the row's date column, a day and its time (two items, drawn and ruled, Part 1 ask 1).
-  return `${eventShortDay(e)} · ${e.camp ? CW.sessionCount(e.camp.sessions.length) : eventTime(e)}`;
+/** Search (the list's box): the event's name, its venue and its kind in words ("Banquet"), any case, accents ignored. */
+export function eventMatches(e: Pick<ClubEvent, 'name' | 'location' | 'kind'>, query: string): boolean {
+  const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = fold(query.trim());
+  if (!q) return true;
+  return fold([e.name, e.location, W.kinds[e.kind as ClubEventKind] ?? ''].join(' ')).includes(q);
+}
+
+/** An event's day and time as two lines, never joined by a dot (owner 2026-12-24, on the camp row that ran into its title):
+ *  "Wed, Apr 21" over "7:00–8:30 p.m." · "Jun 12–13" over "9:00 a.m.–4:00 p.m." · a camp's "Jul 5–16" over "2 sessions" (Stage 7:
+ *  its sessions each keep their own days and time). The Events list's date column and the Close a place window's events. */
+export function eventRowLead(e: ClubEvent): { day: string; sub: string } {
+  return { day: eventShortDay(e), sub: e.camp ? CW.sessionCount(e.camp.sessions.length) : eventTime(e) };
 }
 
 /** A Coming up row's caption on the club's News (Club Website Stage 4, drawing tabs 3–4): "Sun, Dec 13, 6:00 p.m., Harbourview

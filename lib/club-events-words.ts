@@ -41,6 +41,11 @@ export const EVENTS_WORDS = {
     emptyTitle: 'No events yet',
     emptyBody: 'Add your banquet, your AGM or a coaches’ meeting. An event for everyone shows on your public site and your calendar.',
     noneComing: 'No upcoming events.',
+    /** The list's search box (its hint reads this and "…"); the line under it says what it found, over all events. */
+    search: 'Search events',
+    searchLine: (n: number, total: number, q: string) => (n
+      ? `${n} of ${total} events match “${q}”`
+      : `No event matches “${q}”`),
     past: 'Past events',
     loadFailed: 'Events didn’t load. Reload the page to try again.',
   },

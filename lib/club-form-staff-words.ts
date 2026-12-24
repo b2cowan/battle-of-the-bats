@@ -124,19 +124,23 @@ export const STAFF_FORM_WORDS = {
   archivedLine: (at: string, child: string) => `Archived ${formatStoredDate(at)}. Kept because ${possessive(child)} family answered it.`,
 
   // Documents: a tick is never editable. The hand-over is a link opened, never "read" or "viewed" (/legal Part 2 (b)).
-  tickLine(d: RecordDocument): string {
+  // One fact per line (owner 2026-11-26: no dotted lines in a cell). The caller stacks them.
+  tickLines(d: RecordDocument): string[] {
     const t = d.tick;
-    if (!t) return `Not ticked yet · version ${d.currentNo} is current`;
+    if (!t) return ['Not ticked yet', `Version ${d.currentNo} is current`];
     if (t.moved) {
-      const held = t.movedOn ? `; text as the club held it on ${formatStoredDate(t.movedOn)}` : '';
-      return `Ticked ${formatStoredDate(t.at)} · recorded before documents had versions${held}`;
+      return [
+        `Ticked ${formatStoredDate(t.at)}`,
+        'Recorded before documents had versions',
+        ...(t.movedOn ? [`Text as the club held it on ${formatStoredDate(t.movedOn)}`] : []),
+      ];
     }
-    const opened = t.handedOverAt ? ` · link opened ${stampWords(t.handedOverAt)}` : '';
+    const opened = t.handedOverAt ? [`Link opened ${stampWords(t.handedOverAt)}`] : [];
     // A version is named only when the tick names one (never assumed: this is a consent record).
     const which = t.versionNo != null ? `version ${t.versionNo} ` : '';
-    if (d.state === 'current') return t.versionNo != null ? `Version ${t.versionNo} · ticked ${stampWords(t.at)}${opened}` : `Ticked ${stampWords(t.at)}${opened}`;
-    if (d.state === 'stands') return `Ticked ${which}on ${stampWords(t.at)} · the tick stands for version ${d.currentNo}`;
-    return `Ticked ${which}on ${stampWords(t.at)} · version ${d.currentNo} is current`;
+    if (d.state === 'current') return t.versionNo != null ? [`Version ${t.versionNo}`, `Ticked ${stampWords(t.at)}`, ...opened] : [`Ticked ${stampWords(t.at)}`, ...opened];
+    if (d.state === 'stands') return [`Ticked ${which}on ${stampWords(t.at)}`, `The tick stands for version ${d.currentNo}`];
+    return [`Ticked ${which}on ${stampWords(t.at)}`, `Version ${d.currentNo} is current`];
   },
 
   // The export (drawing tab 6 · C, ruling 13)

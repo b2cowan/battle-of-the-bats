@@ -138,7 +138,7 @@ export default function RecordFormSections({ seasonId, regId, orgQuery, childNam
                 </div>
                 <div className={css.answerA}>
                   {d.state !== 'again' && d.state !== 'none' && <span className={`${css.answerText} ${css.answerSentence}`}>{`“${d.sentence}”`}</span>}
-                  <span className={css.answerSub}>{W.tickLine(d)}</span>
+                  {W.tickLines(d).map(line => <span key={line} className={css.answerSub}>{line}</span>)}
                 </div>
               </div>
             ))}

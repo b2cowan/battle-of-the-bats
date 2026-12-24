@@ -122,7 +122,7 @@ describe('B1 · House league for a person whose only program it is', () => {
     assert.match(hub, /const leagueNotRunning = !!brief && !brief\.shape\.runsHouseLeague && canOpen\('module_house_league'\);/);
     assert.match(hub, /const leagueStartRow = alsoOnPlan\.some\(p => p\.key === 'house-league'\)\s*\|\| \(leagueNotRunning && programs\.some\(p => p\.key === 'house-league'\)\);/);
     assert.match(hub, /\{leagueStartRow && \(/);
-    assert.match(hub, /House league: not running ·\{' '\}\s*\{canRunLeague \? <Link href=\{leagueHref\} className=\{ck\.link\}>Start a season<\/Link> : board \? seasonStarterShort\(board\) : null\}/);
+    assert.match(hub, /House league: not running<br \/>\s*\{canRunLeague \? <Link href=\{leagueHref\} className=\{ck\.link\}>Start a season<\/Link> : board \? seasonStarterShort\(board\) : null\}/);
   });
 
   it('the board is read for the person who sees that line (one fetch, Session A’s hook, no second read)', () => {

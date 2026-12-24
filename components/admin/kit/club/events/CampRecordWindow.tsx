@@ -13,7 +13,7 @@
  * Session 4: the sign-up's money sits under the guardian (CampMoneyBlock), read by itself. Undo and Mark refunded open in this
  * window's place; Mark received, Refund and the answer to a request are the row's presses, in the foot.
  */
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Mail } from 'lucide-react';
 import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
 import KitDialog from '../KitDialog';
@@ -138,7 +138,7 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
                     {c.documents.map(d => (
                       <div key={d.documentId} className={css.factPair}>
                         <dt>{d.name}</dt>
-                        <dd className={css.answerA}>{d.state === 'again' || d.state === 'none' ? <><b>{FW.needsNewTick}</b><br /></> : null}{FW.tickLine(d)}</dd>
+                        <dd className={css.answerA}>{d.state === 'again' || d.state === 'none' ? <><b>{FW.needsNewTick}</b><br /></> : null}{FW.tickLines(d).map((line, i) => <Fragment key={line}>{i > 0 && <br />}{line}</Fragment>)}</dd>
                       </div>
                     ))}
                   </dl>
