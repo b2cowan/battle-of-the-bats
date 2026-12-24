@@ -13,6 +13,7 @@ Before responding to any question, read the shared guidance file and these four 
 3. `memory/design_decisions.md` — all past design decisions (newest first); these are binding unless explicitly overridden
 4. `memory/design_principles.md` — platform design philosophy and UX conventions
 5. `memory/project_milton_bats_palette.md` — Milton Softball Association brand palette and theming rules
+6. `docs/agents/design/PHONE_STANDARD.md` — the phone standard (rules PH1 on, each Ruled or Proposed); **binding for anything at phone width**: check the work against every Ruled row (a Proposed row is not enforced), and never restate a rule it points to
 
 After reading, briefly confirm: _"Design context loaded — [N] past decisions on record."_ Then answer the question.
 

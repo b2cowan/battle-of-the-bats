@@ -15,7 +15,8 @@ Before reviewing, load the available design context:
 3. `memory/design_principles.md` - product design philosophy and UX conventions.
 4. `memory/project_milton_bats_palette.md` - Milton Softball Association brand palette and theming rules, when reviewing Milton-branded work.
 5. `docs/agents/brand/VISUAL_IDENTITY.md` - the written visual identity of the public face (marketing, signed-out screens, system screens, emails): type rules P1–P10, colour, email palette, the wordmark. Read it when reviewing any of those surfaces.
-6. Relevant active plans in `docs/projects/active/`, especially tournament or mobile review trackers.
+6. `docs/agents/design/PHONE_STANDARD.md` - the phone standard (rules PH1 on, each Ruled or Proposed). Binding for anything at phone width: check the work against every Ruled row; a Proposed row is not enforced. It points at the navigation and table standards and never restates them.
+7. Relevant active plans in `docs/projects/active/`, especially tournament or mobile review trackers.
 
 If one of these files is missing, say so briefly in the review context and continue from the available sources. Do not invent tokens or historical decisions.
 

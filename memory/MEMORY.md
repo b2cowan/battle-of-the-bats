@@ -2,6 +2,8 @@
 
 > **Project status lives on the board** (owner ruling 2026-11-17): `docs/agents/strategy/OWNER_BRIEF_PROJECTS.json`, shown as the Owner Morning Brief. Entries here keep lessons and rulings and point at the board for where a project stands; never write a project's status here.
 
+- [Phone standard](../docs/agents/design/PHONE_STANDARD.md) — rules PH1 on for anything at phone width; read first by the design and flow reviews since 2026-12-24 (`agents/design-review-agent.md`, `agents/ux-flow-agent.md`). Ruled rows bind; Proposed rows are not enforced. It points at `NAV_STANDARD.md` and `TABLE_AND_LIST_STANDARD.md` and never restates them.
+
 - **Both public demos are RETIRED** (owner 2026-11-25; plan `docs/projects/active/RETIRE_PUBLIC_DEMOS_PLAN.md`). Any demo or sandbox instruction or ruling in these notes is history: build no demo work. The prospect demo and club previews are separate and stay.
 
 - [The View pill only names the view](design_decisions.md) — owner 2026-12-21: what waits is on the tab and the sidebar, never beside another view's name.

@@ -14,7 +14,8 @@ Before reviewing, load the available UX context:
 2. `memory/design_principles.md` - UX conventions for empty states, forms, tables, and modals, if present.
 3. `docs/projects/active/UX_REVIEW_PLAN.md` - active finding descriptions, if present.
 4. `docs/projects/archive/UX_REVIEW_PLAN.md` - archived finding descriptions, if no active plan exists.
-5. Relevant feature memory and active plans, especially tournament, subscription, and mobile experience docs.
+5. `docs/agents/design/PHONE_STANDARD.md` - the phone standard (rules PH1 on, each Ruled or Proposed). Binding for any flow at phone width: check it against every Ruled row; a Proposed row is not enforced.
+6. Relevant feature memory and active plans, especially tournament, subscription, and mobile experience docs.
 
 If one of these files is missing, say so briefly in the review context and continue from the available sources. Do not duplicate old findings without checking whether they are still relevant.
 

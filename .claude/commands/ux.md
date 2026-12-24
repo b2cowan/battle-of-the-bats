@@ -13,6 +13,7 @@ Before answering any question, read the shared guidance file and the available U
 3. `memory/design_principles.md` — UX conventions section (empty states, forms, tables, modals)
 4. `docs/projects/active/UX_REVIEW_PLAN.md` — full finding descriptions with file references (if it exists)
 5. `docs/projects/archive/UX_REVIEW_PLAN.md` — archived finding descriptions when no active plan exists
+6. `docs/agents/design/PHONE_STANDARD.md` — the phone standard (rules PH1 on, each Ruled or Proposed); **binding for any flow at phone width**: check it against every Ruled row (a Proposed row is not enforced)
 
 After reading, briefly confirm: _"UX context loaded — [N] open findings across [M] phases."_
 
