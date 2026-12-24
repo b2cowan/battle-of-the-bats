@@ -7,7 +7,8 @@
  * POST   { token, installationId?, deviceLabel?, appVersion?, platform? }  register or refresh THIS phone for the
  *        signed-in person. Upserts by token (unique): a phone that was registered by someone else MOVES to this person, it
  *        never stays on both. A phone has one Firebase installation, so a refreshed token replaces the old row for that
- *        installation (the old token is dead the moment Firebase issues a new one).
+ *        installation (the old token is dead the moment Firebase issues a new one). A reinstalled app is a new installation:
+ *        this person's other phones of the same name are checked with Firebase, and the dead ones go.
  * DELETE { token }  remove THIS person's row for that token (sign-out). Own row only.
  *
  * Signed in only (the same hardening as ./subscribe). The route is not an entitlement decision: anyone can claim to be
@@ -18,7 +19,7 @@ import { NextResponse }         from 'next/server';
 import { getAuthenticatedUser } from '@/lib/api-auth';
 import { supabaseAdmin }        from '@/lib/supabase-admin';
 import { withObservability }    from '@/lib/observability';
-import { removeOwnPhone, trimPhones } from '@/lib/native-push-send';
+import { removeDeadTwins, removeOwnPhone, trimPhones } from '@/lib/native-push-send';
 
 /** Firebase registration tokens are a couple of hundred characters; the cap only refuses nonsense. */
 const MAX_TOKEN = 4096;
@@ -78,6 +79,7 @@ export const POST = withObservability(async (req: Request) => {
     if (staleErr) console.error('[push/native] Stale-token clean-up failed (ignored):', staleErr.message);
   }
 
+  await removeDeadTwins(user.id, token); // an old install of the app on this phone, once Firebase says it is gone
   await trimPhones(user.id);
 
   return NextResponse.json({ success: true });

@@ -40,10 +40,13 @@ export interface NativePushPayload {
 /** A thrown send error. `statusCode` 410 = Firebase says this token is no longer valid (delete the row). */
 export class NativePushError extends Error {
   statusCode?: number;
-  constructor(message: string, statusCode?: number) {
+  /** Firebase itself named the token as dead. Google can answer a bare 410 for its own reasons; that never sets this. */
+  tokenDead: boolean;
+  constructor(message: string, statusCode?: number, tokenDead = false) {
     super(message);
     this.name = 'NativePushError';
     this.statusCode = statusCode;
+    this.tokenDead = tokenDead;
   }
 }
 
@@ -137,7 +140,7 @@ function tokenIsDead(status: number, body: unknown): boolean {
  * Send one alert to one phone. Resolves when Firebase accepted it. Resolves quietly (no send) when no key is configured.
  * Throws NativePushError: `statusCode` 410 when the token is dead (delete its row), the HTTP status otherwise.
  */
-export async function sendNativePush(token: string, payload: NativePushPayload): Promise<void> {
+export async function sendNativePush(token: string, payload: NativePushPayload, opts: { checkOnly?: boolean } = {}): Promise<void> {
   const sa = serviceAccount();
   if (!sa) return;
   const access = await googleAccessToken();
@@ -147,6 +150,8 @@ export async function sendNativePush(token: string, payload: NativePushPayload):
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${access}` },
     body: JSON.stringify({
+      // Firebase judges the message and the address and answers as a real send would, but delivers nothing.
+      ...(opts.checkOnly ? { validate_only: true } : {}),
       message: {
         token,
         // A display message: Android draws it itself with the app closed (the shell's code is not running then), and the
@@ -166,9 +171,29 @@ export async function sendNativePush(token: string, payload: NativePushPayload):
   if (res.ok) return;
   if (res.status === 401) cached = null; // Google revoked it early: mint a fresh one next time instead of failing until expiry
   const body = await res.json().catch(() => null);
-  if (tokenIsDead(res.status, body)) throw new NativePushError('token is no longer valid', 410);
+  if (tokenIsDead(res.status, body)) throw new NativePushError('token is no longer valid', 410, true);
   throw new NativePushError(`Firebase refused the alert (${res.status})`, res.status);
 }
+
+/**
+ * Does Firebase say this address will never work again? Asked without sending anything (the phone shows nothing). Only
+ * Firebase's own "no longer valid" answer is a yes: no key, a refusal, a timeout or an outage all read as "not known dead",
+ * so a working phone is never dropped on a doubt. Never throws, and gives up after CHECK_WAIT_MS (Google sign-in included):
+ * a person turning alerts on is waiting for it.
+ */
+export async function isNativeTokenDead(token: string): Promise<boolean> {
+  const answer = sendNativePush(token, { title: 'FieldLogicHQ', channel: 'team_club' }, { checkOnly: true })
+    .then(() => false, (err: unknown) => err instanceof NativePushError && err.tokenDead);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const gaveUp = new Promise<boolean>(resolve => { timer = setTimeout(() => resolve(false), CHECK_WAIT_MS); });
+  try {
+    return await Promise.race([answer, gaveUp]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+/** How long the check above may hold up a registration. An unanswered check is simply asked again at the next one. */
+const CHECK_WAIT_MS = 2_000;
 
 /**
  * Ask Firebase to delete one installation (Close my account, plan §9.3): Firebase then clears it from live and backup

@@ -13,7 +13,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { captureError } from './observability';
 import { inBatches } from './in-batches';
 import { FAN_PUSH_CONCURRENCY } from './fan-push-dispatch';
-import { deleteFirebaseInstallation, isNativePushConfigured, sendNativePush, type NativePushPayload } from './native-push';
+import { deleteFirebaseInstallation, isNativePushConfigured, isNativeTokenDead, sendNativePush, type NativePushPayload } from './native-push';
 
 export interface NativeDeviceRow {
   id: string;
@@ -134,6 +134,59 @@ export async function deleteInstallationBestEffort(installationId: string, userI
       user: { id: userId },
       requestContext: { installationId },
     }).catch(() => {});
+  }
+}
+
+/**
+ * A reinstalled app (or one whose data was cleared) is a new phone to Firebase, so the old install stayed in the person's
+ * list, under the same name, until an alert to it failed. When a phone registers, ask Firebase about this person's OTHER
+ * phones of the same name and drop the ones it says are gone (owner 2026-12-24). Two working phones of one model both stay.
+ * It runs at every registration (each sign-in and app launch), so an install Firebase still vouches for today is asked about
+ * again next time. Own rows only, best-effort: registering must not fail over it.
+ */
+export async function removeDeadTwins(userId: string, token: string): Promise<void> {
+  if (!isNativePushConfigured()) return;
+  try {
+    const { data: rows, error } = await supabaseAdmin
+      .from('native_push_devices')
+      .select('id, registration_token, installation_id, device_label')
+      .eq('user_id', userId)
+      .order('last_used_at', { ascending: true, nullsFirst: true });
+    if (error) throw new Error(error.message);
+    const current = rows?.find(r => r.registration_token === token);
+    const label = current?.device_label;
+    if (!label) return;
+    // The longest unused first, and never more than a person may keep (the cap runs after this).
+    const twins = (rows ?? [])
+      .filter(r => r.registration_token !== token && r.device_label === label)
+      .slice(0, MAX_PHONES_PER_PERSON);
+    await inBatches(twins, FAN_PUSH_CONCURRENCY, async twin => {
+      if (!(await isNativeTokenDead(twin.registration_token))) return;
+      const { data: removed, error: delError } = await supabaseAdmin
+        .from('native_push_devices')
+        .delete()
+        .eq('id', twin.id)
+        .eq('user_id', userId)
+        .select('id');
+      if (delError) {
+        console.error('[native-push] Old install removal failed (ignored):', delError.message);
+        return;
+      }
+      // A dead token is not a dead installation: Firebase can give the same one a new token. So Firebase is asked to delete
+      // it only when it is certainly not a phone in use: this request removed the row, the phone registering now said
+      // which installation it is and it is another one, and no row of anyone still holds it.
+      if (!removed?.length || !twin.installation_id) return;
+      if (!current.installation_id || current.installation_id === twin.installation_id) return;
+      const { data: holders, error: holdersError } = await supabaseAdmin
+        .from('native_push_devices')
+        .select('id')
+        .eq('installation_id', twin.installation_id)
+        .limit(1);
+      if (holdersError || holders.length > 0) return;
+      await deleteInstallationBestEffort(twin.installation_id, userId, 'lib/native-push-send (Firebase installation delete)', 'the old install clean-up');
+    });
+  } catch (err) {
+    console.error('[native-push] Old install check failed (ignored):', err instanceof Error ? err.message : err);
   }
 }
 

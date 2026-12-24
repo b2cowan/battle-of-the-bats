@@ -51,6 +51,17 @@ describe('the phone routes are the signed-in person\'s own', () => {
     assert.match(route, /onConflict: 'registration_token'/);
     assert.match(route, /\.neq\('registration_token', token\)/);
   });
+  it('registering drops an old install only when it is this person\'s, shares the name, and Firebase says it is gone', () => {
+    assert.match(route, /await removeDeadTwins\(user\.id, token\)/);
+    const src = readCode('lib/native-push-send.ts');
+    const fn = src.slice(src.indexOf('async function removeDeadTwins'), src.indexOf('export const MAX_PHONES_PER_PERSON'));
+    assert.match(fn, /if \(!isNativePushConfigured\(\)\) return;/);
+    assert.match(fn, /r\.registration_token !== token && r\.device_label === label/);
+    assert.match(fn, /if \(!\(await isNativeTokenDead\(twin\.registration_token\)\)\) return;[\s\S]*\.delete\(\)\s*\.eq\('id', twin\.id\)\s*\.eq\('user_id', userId\)/);
+    // The phone registering now is never the installation deleted, even when it could not say which installation it is.
+    assert.match(fn, /if \(!removed\?\.length \|\| !twin\.installation_id\) return;/);
+    assert.match(fn, /if \(!current\.installation_id \|\| current\.installation_id === twin\.installation_id\) return;[\s\S]*if \(holdersError \|\| holders\.length > 0\) return;[\s\S]*deleteInstallationBestEffort\(/);
+  });
   it('the unsubscribe route removes a phone by its token, the person\'s own', () => {
     const un = readCode('app/api/notifications/push/unsubscribe/route.ts');
     assert.match(un, /await removeOwnPhone\(user\.id, endpoint\)/);

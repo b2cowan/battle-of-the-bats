@@ -15,20 +15,23 @@ process.env.FCM_SERVICE_ACCOUNT_JSON = Buffer.from(JSON.stringify({ project_id: 
 
 const real = globalThis.fetch;
 let calls: Array<{ url: string; init?: RequestInit }> = [];
+let googleStatus = 200;
+let fcmHangs = false;
 let fcmAnswer: { status: number; body: unknown } = { status: 200, body: { name: 'projects/test-proj/messages/1' } };
 
 before(() => {
   globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
     const u = String(url);
     calls.push({ url: u, init });
-    if (u.includes('oauth2.googleapis.com')) return new Response(JSON.stringify({ access_token: 'tok', expires_in: 3600 }), { status: 200 });
+    if (u.includes('oauth2.googleapis.com')) return new Response(JSON.stringify({ access_token: 'tok', expires_in: 3600 }), { status: googleStatus });
+    if (fcmHangs) return new Promise<Response>(() => {});
     if (init?.method === 'DELETE') return new Response('{}', { status: fcmAnswer.status });
     return new Response(JSON.stringify(fcmAnswer.body), { status: fcmAnswer.status });
   }) as typeof fetch;
 });
 after(() => { globalThis.fetch = real; });
 
-const { sendNativePush, isNativePushConfigured, deleteFirebaseInstallation } = await import('../../lib/native-push.ts');
+const { sendNativePush, isNativeTokenDead, isNativePushConfigured, deleteFirebaseInstallation } = await import('../../lib/native-push.ts');
 
 describe('sendNativePush', () => {
   it('is configured from the environment value (base64 or raw JSON)', () => {
@@ -77,6 +80,38 @@ describe('sendNativePush', () => {
   it('no token, no error text carries the key or the token', async () => {
     fcmAnswer = { status: 500, body: {} };
     await assert.rejects(sendNativePush('SECRET-DEVICE-TOKEN', { title: 'x', channel: 'scores' }), (e: Error) => !e.message.includes('SECRET-DEVICE-TOKEN') && !e.message.includes('PRIVATE KEY'));
+  });
+});
+
+describe('isNativeTokenDead (the old install clean-up asks without sending)', () => {
+  it('asks in check-only mode, so the phone shows nothing; a real send never carries the flag', async () => {
+    calls = [];
+    fcmAnswer = { status: 200, body: {} };
+    assert.equal(await isNativeTokenDead('t'), false);
+    assert.equal(JSON.parse(String(calls.at(-1)!.init!.body)).validate_only, true);
+    await sendNativePush('t', { title: 'x', channel: 'scores' });
+    assert.equal('validate_only' in JSON.parse(String(calls.at(-1)!.init!.body)), false);
+  });
+
+  it('only Firebase\'s own "no longer valid" answer is a yes; an outage, a refused key or a bare 404 keeps the phone', async () => {
+    fcmAnswer = { status: 404, body: { error: { status: 'NOT_FOUND', details: [{ errorCode: 'UNREGISTERED' }] } } };
+    assert.equal(await isNativeTokenDead('t'), true);
+    for (const status of [400, 403, 404, 410, 429, 500, 503, 401]) {
+      fcmAnswer = { status, body: { error: { status: 'X' } } };
+      assert.equal(await isNativeTokenDead('t'), false, String(status));
+    }
+    // The 401 above dropped the kept sign-in, so this check signs in again and Google refuses with a 410 of its own.
+    googleStatus = 410;
+    assert.equal(await isNativeTokenDead('t'), false, 'a refused Google sign-in says nothing about the phone');
+    googleStatus = 200;
+  });
+
+  it('a silent Firebase holds a registration up for two seconds at most, and the phone stays', async () => {
+    fcmHangs = true;
+    const started = Date.now();
+    assert.equal(await isNativeTokenDead('t'), false);
+    fcmHangs = false;
+    assert.ok(Date.now() - started < 3_500);
   });
 });
 

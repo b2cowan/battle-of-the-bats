@@ -14941,7 +14941,7 @@ FieldLogicHQ's three notification **delivery channels** and the preference/opt-o
 **Gotchas (read first):**
 1. **`registration_token` is globally UNIQUE and the upsert key**, as `push_subscriptions.endpoint` is: the same phone signing in as someone else **moves** its one row to the second person (`user_id` is overwritten); it never stays on both. Sign-out deletes this phone's row first (and the shell deletes the Firebase token).
 2. **A person with both a browser row and a phone row is sent BOTH** (no attempt to guess they are the same phone); the help line tells them to turn the browser copy's alerts off.
-3. **Dead tokens are deleted by the sender's own answer** (Firebase's "not registered" / "invalid token"), as the web path deletes on 410 and 404.
+3. **Dead tokens are deleted by the sender's own answer** (Firebase's "not registered" / "invalid token"), as the web path deletes on 410 and 404. A reinstalled app is a new row; since 2026-12-24 each registration also asks Firebase (check-only, nothing sent) about the person's other rows with the same `device_label` and deletes the dead ones (`removeDeadTwins`).
 4. **At "Close my account" every row goes and Firebase is asked to delete the installation** (`installation_id`); Firebase then clears it from live and backup systems within 180 days (its own page). The table is named in `ACCOUNT_ALERT_ADDRESS_TABLES`.
 
 **Fields** (boilerplate `id` + `created_at` omitted):
