@@ -22,6 +22,8 @@ type Props = {
   onStale: () => void;
   onClose: () => void;
   onSaved: () => void;
+  /** The club's zone, for the game's day and clock in the window's heading. */
+  timeZone: string;
 };
 
 /** One press; its refusal said in the window, which stays where it was. */
@@ -38,7 +40,7 @@ async function press(endpoint: string, body: Record<string, unknown>, onStale: (
   }
 }
 
-export function EnterScoreWindow({ row, standings, endpoint, opener, onStale, onClose, onSaved }: Props & { standings: boolean }) {
+export function EnterScoreWindow({ row, standings, endpoint, opener, onStale, onClose, onSaved, timeZone }: Props & { standings: boolean }) {
   const had = row.homeScore != null && row.awayScore != null;
   const seed = { home: had ? String(row.homeScore) : '', away: had ? String(row.awayScore) : '' };
   const [home, setHome] = useState(seed.home);
@@ -63,7 +65,7 @@ export function EnterScoreWindow({ row, standings, endpoint, opener, onStale, on
   }
 
   return (
-    <KitDialog kind="form" eyebrow={W.winSub(row.homeName, row.awayName, row.startsAt)} title={had ? W.change : W.enter}
+    <KitDialog kind="form" eyebrow={W.winSub(row.homeName, row.awayName, row.startsAt, timeZone)} title={had ? W.change : W.enter}
       onClose={onClose} busy={saving} dirty={dirty} opener={opener} ownType
       footerStart={row.enteredAs ? <span>{W.winBy(row.enteredAs)}</span> : undefined}
       footer={<>
@@ -93,7 +95,7 @@ export function EnterScoreWindow({ row, standings, endpoint, opener, onStale, on
   );
 }
 
-export function ReportScoreWindow({ row, endpoint, opener, onStale, onClose, onSaved }: Props) {
+export function ReportScoreWindow({ row, endpoint, opener, onStale, onClose, onSaved, timeZone }: Props) {
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -110,7 +112,7 @@ export function ReportScoreWindow({ row, endpoint, opener, onStale, onClose, onS
   }
 
   return (
-    <KitDialog kind="form" eyebrow={W.repSub(row.homeName, row.homeScore ?? 0, row.awayName, row.awayScore ?? 0, row.startsAt)} title={W.report}
+    <KitDialog kind="form" eyebrow={W.repSub(row.homeName, row.homeScore ?? 0, row.awayName, row.awayScore ?? 0, row.startsAt, timeZone)} title={W.report}
       onClose={onClose} busy={saving} dirty={!!note.trim()} opener={opener} ownType
       footerStart={<span>{W.repFoot}</span>}
       footer={<>

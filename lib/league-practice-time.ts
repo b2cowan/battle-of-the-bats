@@ -445,6 +445,8 @@ function sameTimeStep(p: {
   rules: readonly PracticeRule[];
   partners: readonly PartnerPractice[];
   settings: PracticeSettings;
+  /** The club's zone for the partners' days and clocks; Toronto's when none is given (the planner's admin caller). */
+  timeZone?: string;
 }): PracticeRuleKept[] {
   const inside = new Set(p.teams.map(t => t.id));
   const active = p.rules.map((rule, index) => ({ rule, index })).filter(({ rule }) => rule.teamIds.some(id => inside.has(id)));
@@ -455,7 +457,7 @@ function sameTimeStep(p: {
   const outside = new Map<string, Map<string, Held[]>>();
   for (const x of p.partners) {
     if (inside.has(x.teamId) || !named.has(x.teamId)) continue;
-    const day = utcToZonedInputs(x.scheduledAt).date;
+    const day = utcToZonedInputs(x.scheduledAt, p.timeZone).date;
     const monday = mondayOfDay(day);
     const week = outside.get(monday) ?? outside.set(monday, new Map()).get(monday)!;
     (week.get(x.teamId) ?? week.set(x.teamId, []).get(x.teamId)!)
@@ -659,7 +661,7 @@ function sameTimeStep(p: {
       if (!day.length) return { kind: 'noTime', teamId: id, weekday: weekdayOf(theirs.day) };
       const there = theirs.venue === null ? [] : day.filter(q => q.venue === theirs.venue);
       if (!there.length) return { kind: 'elsewhere', teamId: id, place: theirs.place ?? '' };
-      const clock = utcToZonedInputs(new Date(theirs.startMs).toISOString()).time;
+      const clock = utcToZonedInputs(new Date(theirs.startMs).toISOString(), p.timeZone).time;
       if (theirs.startMs < Math.min(...there.map(q => q.startMs))) return { kind: 'before', teamId: id, clock };
       // After the time ENDS, not after its last start: a practice inside the time that isn't a start is "between".
       const ends = Math.max(...there.map(q => {
@@ -731,9 +733,9 @@ const WEEKDAY = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Sa
  * team's practices from the same schedule on the same weekday and facility (a hand-out keeps a team's part, its clock
  * taking turns); a hand-booked one's is its series. Null when it stands alone.
  */
-export function repeatsWords(practice: LeaguePractice, teamPractices: readonly LeaguePractice[]): string | null {
+export function repeatsWords(practice: LeaguePractice, teamPractices: readonly LeaguePractice[], timeZone?: string): string | null {
   if (!practice.scheduledAt) return null;
-  const day = (p: LeaguePractice) => (p.scheduledAt ? utcToZonedInputs(p.scheduledAt).date : '');
+  const day = (p: LeaguePractice) => (p.scheduledAt ? utcToZonedInputs(p.scheduledAt, timeZone).date : '');
   const weekday = weekdayOf(day(practice));
   const run = teamPractices.filter(p => p.status !== 'cancelled' && p.scheduledAt && (practice.clubScheduleSlotId
     ? p.clubScheduleSlotId && (p.fromSchedule ?? null) === (practice.fromSchedule ?? null)
@@ -745,7 +747,7 @@ export function repeatsWords(practice: LeaguePractice, teamPractices: readonly L
   const days = [...new Set(run.map(day))].sort();
   if (days.some((d, i) => i > 0 && addCalendarDays(days[i - 1], 7) !== d)) return null;
   const last = days.at(-1)!;
-  return `Every ${WEEKDAY[weekday]} to ${formatStoredDate(last, { withYear: false })}`;
+  return `Every ${WEEKDAY[weekday]} to ${formatStoredDate(last, { withYear: false, timeZone })}`;
 }
 
 /** h2's words. The source line and the hint are the rep coach's own (one spelling: SCHEDULE_WORDS); [marketing] the rest. */

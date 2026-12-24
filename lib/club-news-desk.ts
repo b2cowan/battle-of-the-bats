@@ -1,6 +1,6 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
-import { orgDayKey } from './timezone';
+import { orgDayKey, orgTimeZone } from './timezone';
 import { isUuid } from './utils';
 import {
   forgetClubNews, readNewsCore, readNewsSettings, saveNewsSettings, winPictureFacts,
@@ -232,7 +232,7 @@ export async function readDeskPost(org: Organization, today: string, postId: str
       : row.state === 'on_site' && holds.toldPosts.has(row.id) ? { state: 'told', deadline: holds.toldPosts.get(row.id)! } : null,
     canReopen: row.kind === 'club' && row.state === 'taken_down' && row.taken_down_reason === 'club',
     canDelete: row.kind === 'club' && row.state !== 'on_site',
-    pictureRead: row.kind !== 'win' ? null : held ? { refused: 'held' } : pictureOf(winPictureFacts(core, row.source_event_id, row.id)),
+    pictureRead: row.kind !== 'win' ? null : held ? { refused: 'held' } : pictureOf(winPictureFacts(core, row.source_event_id, row.id, orgTimeZone(org))),
   };
 }
 
@@ -243,7 +243,7 @@ const pictureOf = (facts: ReturnType<typeof winPictureFacts>): WinPictureRead =>
 export async function readReadyWin(org: Organization, today: string, eventId: string) {
   const core = await readNewsCore(org, today);
   const ready = core.ready.find(w => w.eventId === eventId);
-  return ready ? { ...ready, pictureRead: pictureOf(winPictureFacts(core, ready.eventId, null)) } : null;
+  return ready ? { ...ready, pictureRead: pictureOf(winPictureFacts(core, ready.eventId, null, orgTimeZone(org))) } : null;
 }
 
 /** The photo window's "In a News post" (w16): Post this win when the photo came from a game waiting in Ready to post, else

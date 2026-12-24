@@ -63,7 +63,7 @@ export default async function YourSignupPage({
   // It never throws (it never breaks the page).
   const signupFormP = link.ok ? familyFormForPage(season, link) : Promise.resolve(null);
   // Club Website Stage 3 (3C): the photo answers, read alongside (never throws; null leaves the block out).
-  const photosP = link.ok ? yourSignupPhotos(org.id, season.name, link.rows) : Promise.resolve(null);
+  const photosP = link.ok ? yourSignupPhotos(org.id, season.name, link.rows, orgTimeZone(org)) : Promise.resolve(null);
   const [found, pay] = link.ok
     ? await Promise.all([buildSignupStatus(season, org.name, link.rows, friendMaxFor(org.planId, season.friendRequestsMax), orgTimeZone(org)), buildLeaguePayView(link.registrationId, contactEmail)])
     : [null, null];

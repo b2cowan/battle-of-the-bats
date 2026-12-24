@@ -107,7 +107,7 @@ describe('Stage 9D: only what the site says now', () => {
     const desk = read('lib/club-news-desk.ts');
     assert.match(between(desk, 'export async function readDeskPost', 'export async function readReadyWin'),
       /pictureRead: row\.kind !== 'win' \? null : held \? \{ refused: 'held' \}/);
-    assert.match(between(desk, 'export async function readReadyWin', '\n}\n'), /winPictureFacts\(core, ready\.eventId, null\)/);
+    assert.match(between(desk, 'export async function readReadyWin', '\n}\n'), /winPictureFacts\(core, ready\.eventId, null, orgTimeZone\(org\)\)/);
   });
 });
 

@@ -1008,6 +1008,8 @@ export type ClubUploadResult = { ok: true; photoId: string } | { ok: false; reas
 export async function uploadClubPhoto(input: {
   orgId: string; userId: string; bytes: ArrayBuffer; clientKey: string;
   file: { kind: 'none' } | { kind: 'team'; teamId: string; from: string };
+  /** The club's zone: the day a team photo is filed under ("From") reads on its clock. Toronto's when none is given. */
+  timeZone?: string;
 }): Promise<ClubUploadResult> {
   if (!isUuid(input.clientKey)) return { ok: false, reason: 'failed' };
   const { data: already, error: alreadyError } = await supabaseAdmin.from('photos').select('org_id').eq('id', input.clientKey).maybeSingle();
@@ -1019,7 +1021,7 @@ export async function uploadClubPhoto(input: {
   if (input.file.kind === 'team') {
     const team = (await clubPhotoTeams({ id: input.orgId }, { order: false })).find(t => t.id === (input.file as { teamId: string }).teamId);
     if (!team) return { ok: false, reason: 'bad_team' };
-    const from = await resolveFrom(input.orgId, team.id, { id: team.programYearId, createdAt: team.programYearCreatedAt }, input.file.from);
+    const from = await resolveFrom(input.orgId, team.id, { id: team.programYearId, createdAt: team.programYearCreatedAt }, input.file.from, input.timeZone);
     if (!from) return { ok: false, reason: 'bad_from' };
     filed = { teamId: team.id, programYearId: team.programYearId, ...from };
   }
@@ -1034,7 +1036,7 @@ export async function uploadClubPhoto(input: {
       sender_tick_at: now, sender_tick_version: PHOTO_SENDER_TICK_VERSION, state: 'waiting',
     }
     : {
-      event_on: tournamentToday(), no_one_recognizable_at: now, no_one_recognizable_by: input.userId,
+      event_on: tournamentToday(undefined, input.timeZone), no_one_recognizable_at: now, no_one_recognizable_by: input.userId,
       no_one_recognizable_version: PHOTO_NO_ONE_RECOGNIZABLE_VERSION, state: 'kept', decided_by: input.userId, decided_at: now,
     };
   const { error } = await supabaseAdmin.from('photos').insert({

@@ -4,6 +4,7 @@ import { resolveLiveCoachTeamContext } from '@/lib/coach-route-context';
 import { canSendPhotos, denyUnless } from '@/lib/coach-capabilities';
 import { coachPhotoShelf, photoFromOptions } from '@/lib/club-photos-coach';
 import { COACH_PHOTO_WORDS as W } from '@/lib/club-photo-words';
+import { orgTimeZone } from '@/lib/timezone';
 
 /**
  * GET — the send window's "From" choices (Club Website Stage 3, Session 3D; tab 5): this season's games up to today, the
@@ -23,5 +24,5 @@ export const GET = withObservability(async (req: Request, { params }: { params: 
   const url = new URL(req.url);
   const game = url.searchParams.get('game') ?? undefined;
   const trip = url.searchParams.get('trip') ?? undefined;
-  return NextResponse.json(await photoFromOptions(ctx.org.id, teamId, programYear, { game, trip }));
+  return NextResponse.json(await photoFromOptions(ctx.org.id, teamId, programYear, { game, trip }, orgTimeZone(ctx.org)));
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/photos/from' });

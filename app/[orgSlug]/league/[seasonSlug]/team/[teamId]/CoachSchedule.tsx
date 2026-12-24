@@ -23,7 +23,7 @@ import { CLUB_EVENT_ROW_WORDS as CW, clubEventDayRows, clubEventTime, type ClubE
  * own row style — "Year-end banquet · 6:00–10:00 p.m." over "Riverdale Legion Hall · From Riverdale Minor Ball" — one a day,
  * struck with the page's neutral Cancelled chip when cancelled, as its practices are. It reads; it opens nothing.
  */
-export default function CoachSchedule({ practices, clubEvents = [], games, gamesPublished, divisionName, toldLine }: {
+export default function CoachSchedule({ practices, clubEvents = [], games, gamesPublished, divisionName, toldLine, timeZone }: {
   practices: CoachPractice[];
   /** E12: the club's events listed on the team's division, from today on. */
   clubEvents?: TeamClubEvent[];
@@ -32,27 +32,29 @@ export default function CoachSchedule({ practices, clubEvents = [], games, games
   divisionName: string;
   /** 9d-3 (frame b2): whether the families know these practice times — one quiet line under the heading. */
   toldLine: CoachToldLine | null;
+  /** The club's zone (Club time zone, 2C-2): every day and clock on the page reads in it. */
+  timeZone: string;
 }) {
-  const today = orgDayKey(new Date().toISOString());
+  const today = orgDayKey(new Date().toISOString(), timeZone);
   const dated = games.filter(g => g.state !== 'postponed' && g.startsAt);
   const waiting = games.filter(g => g.state === 'postponed' || !g.startsAt);
   // A game and a practice at one minute: the game first (the season calendar's order).
   const rows: { ms: number; order: number; node: ReactNode }[] = [
-    ...dated.map(g => ({ ms: Date.parse(g.startsAt!), order: 0, node: <GameRow key={g.id} game={g} today={today} /> })),
-    ...practices.map(p => ({ ms: Date.parse(p.startsAt), order: 1, node: <PracticeRow key={p.id} practice={p} today={today} /> })),
-    ...clubEvents.flatMap(e => clubEventDayRows(e)).filter(d => d.day >= today).map(d => ({
-      ms: Date.parse(d.startsAt), order: 2, node: <ClubEventRow key={`ce-${d.event.id}-${d.day}`} row={d} today={today} />,
+    ...dated.map(g => ({ ms: Date.parse(g.startsAt!), order: 0, node: <GameRow key={g.id} game={g} today={today} timeZone={timeZone} /> })),
+    ...practices.map(p => ({ ms: Date.parse(p.startsAt), order: 1, node: <PracticeRow key={p.id} practice={p} today={today} timeZone={timeZone} /> })),
+    ...clubEvents.flatMap(e => clubEventDayRows(e, timeZone)).filter(d => d.day >= today).map(d => ({
+      ms: Date.parse(d.startsAt), order: 2, node: <ClubEventRow key={`ce-${d.event.id}-${d.day}`} row={d} today={today} timeZone={timeZone} />,
     })),
   ].sort((a, b) => a.ms - b.ms || a.order - b.order);
 
   return (
     <>
-      {toldLine && <p className={`${kit.sub} ${s.told}`}>{coachToldWords(toldLine)}</p>}
+      {toldLine && <p className={`${kit.sub} ${s.told}`}>{coachToldWords(toldLine, timeZone)}</p>}
       {rows.length > 0 && <ul className={`${kit.list} ${s.list}`}>{rows.map(r => r.node)}</ul>}
       {waiting.length > 0 && (
         <>
           <h3 className={s.heading}>{SEASON_SCHEDULE_WORDS.needsDate}</h3>
-          <ul className={`${kit.list} ${s.list}`}>{waiting.map(g => <GameRow key={g.id} game={g} today={today} />)}</ul>
+          <ul className={`${kit.list} ${s.list}`}>{waiting.map(g => <GameRow key={g.id} game={g} today={today} timeZone={timeZone} />)}</ul>
         </>
       )}
       <div className={s.notes}>
@@ -67,29 +69,30 @@ export default function CoachSchedule({ practices, clubEvents = [], games, games
 }
 
 /** The day cell: "Today" or "Wed" over "Jun 23" (g3); a postponed game's "Was Sat" over the day it had. The Scores section's too. */
-export function When({ iso, today, was }: { iso: string; today: string; was?: boolean }) {
-  const weekday = formatInOrgZone(iso, { weekday: 'short' });
-  const top = was ? SEASON_PUBLIC_WORDS.was(weekday) : orgDayKey(iso) === today ? TODAY_WORD : weekday;
+export function When({ iso, today, was, timeZone }: { iso: string; today: string; was?: boolean; timeZone?: string }) {
+  const weekday = formatInOrgZone(iso, { weekday: 'short' }, undefined, timeZone);
+  const top = was ? SEASON_PUBLIC_WORDS.was(weekday) : orgDayKey(iso, timeZone) === today ? TODAY_WORD : weekday;
   return (
     <time className={column.when} dateTime={iso}>
-      {top}<span>{formatInOrgZone(iso, { month: 'short', day: 'numeric' })}</span>
+      {top}<span>{formatInOrgZone(iso, { month: 'short', day: 'numeric' }, undefined, timeZone)}</span>
     </time>
   );
 }
 
-export const clockAt = (iso: string) => formatTime(utcToZonedInputs(iso).time);
+/** A game's clock ("6:00 p.m.") in the club's zone; Toronto's when none is given. */
+export const clockAt = (iso: string, timeZone?: string) => formatTime(utcToZonedInputs(iso, timeZone).time);
 
-function GameRow({ game: g, today }: { game: CoachGame; today: string }) {
+function GameRow({ game: g, today, timeZone }: { game: CoachGame; today: string; timeZone: string }) {
   const cancelled = g.state === 'cancelled', postponed = g.state === 'postponed';
   // Moved (9d2·10): re-dated since families first heard, once sent — the public schedule's rule.
   const movedFrom = g.movedFrom && !postponed && !cancelled && !g.result ? g.movedFrom : null;
   return (
     <li className={`${column.game}${cancelled ? ` ${column.struck}` : ''}`}>
-      {g.startsAt ? <When iso={g.startsAt} today={today} was={postponed} /> : <span className={column.when}>{SEASON_PUBLIC_WORDS.dateToCome}</span>}
+      {g.startsAt ? <When iso={g.startsAt} today={today} was={postponed} timeZone={timeZone} /> : <span className={column.when}>{SEASON_PUBLIC_WORDS.dateToCome}</span>}
       <span className={column.match}>
-        <span className={column.matchName}>{g.startsAt && !postponed ? `${g.title} · ${clockAt(g.startsAt)}` : g.title}</span>
+        <span className={column.matchName}>{g.startsAt && !postponed ? `${g.title} · ${clockAt(g.startsAt, timeZone)}` : g.title}</span>
         {g.place && <span className={column.place}>{g.place}</span>}
-        {movedFrom && <span className={column.place}>{P.movedWas(dayWords(orgDayKey(movedFrom)), clockAt(movedFrom))}</span>}
+        {movedFrom && <span className={column.place}>{P.movedWas(dayWords(orgDayKey(movedFrom, timeZone)), clockAt(movedFrom, timeZone))}</span>}
       </span>
       {postponed ? <span className={column.state}><span className={`${kit.chip} ${kit.chipWarn}`}>{STATE_WORDS.postponed}</span></span>
         : cancelled ? <span className={column.state}><span className={`${kit.chip} ${kit.chipNeutral}`}>{STATE_WORDS.cancelled}</span></span>
@@ -100,7 +103,7 @@ function GameRow({ game: g, today }: { game: CoachGame; today: string }) {
   );
 }
 
-function ClubEventRow({ row: d, today }: { row: ClubEventDay; today: string }) {
+function ClubEventRow({ row: d, today, timeZone }: { row: ClubEventDay; today: string; timeZone: string }) {
   const e = d.event;
   // dot-join-ok: the row's place line, as the practice row's (drawn, F3: "Riverdale Legion Hall · From Riverdale Minor Ball").
   const place = [e.location, CW.from(e.clubName)].filter(Boolean).join(' · ');
@@ -108,7 +111,7 @@ function ClubEventRow({ row: d, today }: { row: ClubEventDay; today: string }) {
   const sub = e.movedFrom ? `${CW.movedFrom(formatShortWeekdayDate(e.movedFrom))} ${place}` : place;
   return (
     <li className={`${column.game}${e.cancelled ? ` ${column.struck}` : ''}`}>
-      <When iso={d.startsAt} today={today} />
+      <When iso={d.startsAt} today={today} timeZone={timeZone} />
       <span className={column.match}>
         {/* dot-join-ok: the name and its time, the page's own row (drawn, F3: "Year-end banquet · 6:00–10:00 p.m."). */}
         <span className={column.matchName}>{e.name} · {clubEventTime(e)}</span>
@@ -119,12 +122,12 @@ function ClubEventRow({ row: d, today }: { row: ClubEventDay; today: string }) {
   );
 }
 
-function PracticeRow({ practice: p, today }: { practice: CoachPractice; today: string }) {
-  const start = utcToZonedInputs(p.startsAt), end = p.endsAt ? utcToZonedInputs(p.endsAt) : null;
+function PracticeRow({ practice: p, today, timeZone }: { practice: CoachPractice; today: string; timeZone: string }) {
+  const start = utcToZonedInputs(p.startsAt, timeZone), end = p.endsAt ? utcToZonedInputs(p.endsAt, timeZone) : null;
   const sub = [p.location, p.fromClub ? W.from(p.fromSchedule) : null].filter(Boolean).join(' · ');
   return (
     <li className={`${column.game}${p.cancelled ? ` ${column.struck}` : ''}`}>
-      <When iso={p.startsAt} today={today} />
+      <When iso={p.startsAt} today={today} timeZone={timeZone} />
       <span className={column.match}>
         <span className={column.matchName}>{W.practice} · {formatTimeRange(start.time, end?.time ?? null)}</span>
         {sub && <span className={column.place}>{sub}</span>}

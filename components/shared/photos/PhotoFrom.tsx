@@ -19,6 +19,7 @@ import { Check } from 'lucide-react';
 import LoadingState from '@/components/shared/LoadingState';
 import SearchField from '@/components/shared/SearchField';
 import { claimEscape } from '@/components/coaches/escapeOwnership';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import { useLatestRef } from '@/components/coaches/useLatestRef';
 import {
   PHOTO_FROM_SEARCH_OVER, PHOTO_FROM_WORDS as W, PHOTO_NO_GAME_OPTION, fromDay, fromLine, fromTitle, type PhotoFromOption,
@@ -119,6 +120,7 @@ export function PhotoFromRow({
   disabled?: boolean;
 }) {
   const row = useRef<HTMLButtonElement>(null);
+  const timeZone = useOrgTimeZone();
   const { takeReturn } = from;
   useEffect(() => {
     // After the window has put the new level at its top and taken the keyboard in.
@@ -129,7 +131,7 @@ export function PhotoFromRow({
   const words = (
     <span className={css.words}>
       <span className={css.title}>{fromTitle(from.option)}</span>
-      <span className={css.line}>{fromLine(from.option)}</span>
+      <span className={css.line}>{fromLine(from.option, timeZone)}</span>
     </span>
   );
   const canChange = from.status === 'ready' && from.options.length > 1;
@@ -174,6 +176,7 @@ export function PhotoFromList({ from, kit: { List, Row, Band }, room }: {
   room: 'coach' | 'admin';
 }) {
   const [query, setQuery] = useState('');
+  const timeZone = useOrgTimeZone();
   const box = useRef<HTMLDivElement>(null);
   const events = from.options.filter(o => o.kind !== 'none');
   const searches = events.length > PHOTO_FROM_SEARCH_OVER;
@@ -220,7 +223,7 @@ export function PhotoFromList({ from, kit: { List, Row, Band }, room }: {
       key={o.value}
       as="button"
       title={fromTitle(o)}
-      caption={fromLine(o)}
+      caption={fromLine(o, timeZone)}
       trail={o.value === from.option.value
         ? <span className={css.check} data-picked=""><Check size={15} role="img" aria-label={W.picked} /></span>
         : undefined}

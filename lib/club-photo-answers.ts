@@ -126,7 +126,7 @@ type SignupPhotoAnswer = { answer: PhotoAnswer; by: 'family' | 'club'; on: strin
  * Absent from the map = no answer yet (counts as No). Throws on a failed read: the page then shows no Photos block rather
  * than a wrong one.
  */
-async function signupPhotoAnswers(orgId: string, leagueRegistrationIds: string[]): Promise<Map<string, SignupPhotoAnswer>> {
+async function signupPhotoAnswers(orgId: string, leagueRegistrationIds: string[], timeZone?: string): Promise<Map<string, SignupPhotoAnswer>> {
   const out = new Map<string, SignupPhotoAnswer>();
   if (leagueRegistrationIds.length === 0) return out;
   const { data, error } = await supabaseAdmin
@@ -139,7 +139,7 @@ async function signupPhotoAnswers(orgId: string, leagueRegistrationIds: string[]
   for (const r of data ?? []) {
     const id = r.league_registration_id as string;
     if (out.has(id) || (r.answer !== 'yes' && r.answer !== 'no')) continue; // the first row per sign-up is its latest
-    out.set(id, { answer: r.answer, by: r.recorded_by_kind === 'club' ? 'club' : 'family', on: orgDayKey(r.created_at as string) });
+    out.set(id, { answer: r.answer, by: r.recorded_by_kind === 'club' ? 'club' : 'family', on: orgDayKey(r.created_at as string, timeZone) });
   }
   return out;
 }
@@ -155,18 +155,19 @@ export type YourSignupPhotos = {
 /**
  * What Your sign-up shows of the photo answers, for a link already opened (both pages). Null when the club doesn't ask the
  * question, when no child is still on the sign-up, and on any failure: the page around it never breaks for it, and the
- * block is left out rather than shown wrong.
+ * block is left out rather than shown wrong. `timeZone` is the club's (the answer's day reads on its clock); Toronto's when none is given.
  */
 export async function yourSignupPhotos(
   orgId: string,
   seasonName: string,
   rows: readonly Pick<FamilyRow, 'id' | 'status' | 'player_first_name'>[],
+  timeZone?: string,
 ): Promise<YourSignupPhotos | null> {
   if (!clubPhotosOn()) return null; // the switch off: no question, so no read
   try {
     const live = rows.filter(liveRow);
     if (live.length === 0) return null;
-    const [email, answers] = await Promise.all([photoQuestionContact(orgId), signupPhotoAnswers(orgId, live.map(r => r.id))]);
+    const [email, answers] = await Promise.all([photoQuestionContact(orgId), signupPhotoAnswers(orgId, live.map(r => r.id), timeZone)]);
     if (email === null) return null;
     return {
       email, season: seasonName,
@@ -275,7 +276,7 @@ export async function noAnswerCounts(
  * the same team and season counts, P3/R1) — the same two sources `photo_effective_answer` reads, so the list and the rule
  * cannot disagree. Also which places came from such a tryout (the "No answer from the tryout" line, A4).
  */
-async function answersForPlaces(orgId: string, places: readonly { id: string }[]): Promise<{
+async function answersForPlaces(orgId: string, places: readonly { id: string }[], timeZone?: string): Promise<{
   rows: Map<string, AnswerRow[]>; fromTryout: Map<string, { tryoutId: string; on: string }>;
 }> {
   const rows = new Map<string, AnswerRow[]>(places.map(p => [p.id, []]));
@@ -297,7 +298,7 @@ async function answersForPlaces(orgId: string, places: readonly { id: string }[]
   for (const p of placeRows ?? []) {
     const t = p.tryout_registration_id ? tryoutOf.get(p.tryout_registration_id as string) : undefined;
     if (t && t.team_id === p.team_id && t.program_year_id === p.program_year_id) {
-      fromTryout.set(p.id as string, { tryoutId: t.id, on: orgDayKey(t.submitted_at) });
+      fromTryout.set(p.id as string, { tryoutId: t.id, on: orgDayKey(t.submitted_at, timeZone) });
       placeOfTryout.set(t.id, p.id as string);
     }
   }
@@ -319,7 +320,7 @@ async function answersForPlaces(orgId: string, places: readonly { id: string }[]
 }
 
 /** The day an answer was given: a written answer's own date, else the day it was made (the club's day). */
-const answerDay = (r: AnswerRow): string => (r.recorded_by_kind === 'club' && r.written_on ? r.written_on : orgDayKey(r.created_at));
+const answerDay = (r: AnswerRow, timeZone?: string): string => (r.recorded_by_kind === 'club' && r.written_on ? r.written_on : orgDayKey(r.created_at, timeZone));
 
 /** How a row came (A1): the tryout form, or the club recording a first answer or a change. */
 function howOf(r: AnswerRow, hadEarlier: boolean, names: Record<string, string>): ClubAnswerHow {
@@ -348,20 +349,20 @@ async function recorderNames(orgId: string, rows: Iterable<AnswerRow[]>): Promis
 }
 
 /** The current answer of each roster place, with how it came. Throws on a failed read (the page shows its load error). */
-export async function rosterPhotoAnswers(orgId: string, places: readonly PhotoRosterPlace[]): Promise<RosterPhotoAnswer[]> {
-  const { rows, fromTryout } = await answersForPlaces(orgId, places);
+export async function rosterPhotoAnswers(orgId: string, places: readonly PhotoRosterPlace[], timeZone?: string): Promise<RosterPhotoAnswer[]> {
+  const { rows, fromTryout } = await answersForPlaces(orgId, places, timeZone);
   const names = await recorderNames(orgId, rows.values());
   return places.map(p => {
     const list = rows.get(p.id) ?? [];
     const latest = list[0];
     if (!latest) return { ...p, answer: null, on: null, how: blankHow(p, fromTryout.has(p.id)) };
-    return { ...p, answer: latest.answer, on: answerDay(latest), how: howOf(latest, list.length > 1, names) };
+    return { ...p, answer: latest.answer, on: answerDay(latest, timeZone), how: howOf(latest, list.length > 1, names) };
   });
 }
 
 /** One team's Answers list for a season (A1–A4). */
-export async function teamPhotoAnswers(orgId: string, teamId: string, programYearId: string): Promise<RosterPhotoAnswer[]> {
-  return rosterPhotoAnswers(orgId, await photoRoster(orgId, teamId, programYearId));
+export async function teamPhotoAnswers(orgId: string, teamId: string, programYearId: string, timeZone?: string): Promise<RosterPhotoAnswer[]> {
+  return rosterPhotoAnswers(orgId, await photoRoster(orgId, teamId, programYearId), timeZone);
 }
 
 /** One entry of a player's history, oldest last. `from` (the guardian's name and email) only for owners and admins. */
@@ -378,18 +379,18 @@ export interface PhotoAnswerHistoryEntry {
  * no family contact details). Null when the place is not this club's team's roster that season.
  */
 export async function playerPhotoAnswerHistory(
-  orgId: string, teamId: string, programYearId: string, rosterPlayerId: string, withContact: boolean,
+  orgId: string, teamId: string, programYearId: string, rosterPlayerId: string, withContact: boolean, timeZone?: string,
 ): Promise<{ place: PhotoRosterPlace; history: PhotoAnswerHistoryEntry[] } | null> {
   if (!isUuid(rosterPlayerId)) return null;
   const place = (await photoRoster(orgId, teamId, programYearId)).find(p => p.id === rosterPlayerId);
   if (!place) return null;
-  const { rows, fromTryout } = await answersForPlaces(orgId, [place]);
+  const { rows, fromTryout } = await answersForPlaces(orgId, [place], timeZone);
   const list = rows.get(place.id) ?? [];
   const names = await recorderNames(orgId, [list]);
   const oldestFirst = [...list].reverse();
   const history: PhotoAnswerHistoryEntry[] = oldestFirst.map((r, i) => {
     return {
-      answer: r.answer, on: answerDay(r), how: howOf(r, i > 0, names),
+      answer: r.answer, on: answerDay(r, timeZone), how: howOf(r, i > 0, names),
       from: withContact && r.recorded_by_kind === 'club' && r.written_guardian_name
         ? { name: r.written_guardian_name, email: r.guardian_email } : null,
     };
@@ -693,12 +694,14 @@ export async function writtenNoPlaces(orgId: string, childId: string): Promise<{
  */
 export async function recordWrittenNo(input: {
   orgId: string; childId: string; userId: string; guardianName: string; guardianEmail: string | null; writtenOn: string;
+  /** The club's zone: "not in the future" is the club's today. Toronto's when none is given. */
+  timeZone?: string;
 }): Promise<{ ok: true; first: string; tookOff: number } | { ok: false; reason: 'not_found' | 'bad_email' | 'bad_date' | 'bad_name' | 'failed' }> {
   const name = clip(input.guardianName, 200);
   if (!name) return { ok: false, reason: 'bad_name' };
   const email = input.guardianEmail?.trim() || null;
   if (email && (!isValidEmail(email) || email.length > 320)) return { ok: false, reason: 'bad_email' };
-  if (!isCalendarDate(input.writtenOn) || input.writtenOn > tournamentToday()) return { ok: false, reason: 'bad_date' };
+  if (!isCalendarDate(input.writtenOn) || input.writtenOn > tournamentToday(undefined, input.timeZone)) return { ok: false, reason: 'bad_date' };
   const rows = await childPlaceRows(input.orgId, input.childId);
   let first: string;
   if (rows.length > 0) {
@@ -735,12 +738,14 @@ export async function recordClubPhotoAnswer(input: {
   orgId: string; club: string; teamId: string; programYearId: string; team: string; year: number;
   rosterPlayerId: string; answer: PhotoAnswer; userId: string;
   guardianName: string; guardianEmail: string | null; writtenOn: string;
+  /** The club's zone: "not in the future" is the club's today. Toronto's when none is given. */
+  timeZone?: string;
 }): Promise<{ ok: true; tookOff: number } | { ok: false; reason: 'not_found' | 'bad_email' | 'bad_date' | 'bad_name' | 'failed' }> {
   const name = input.guardianName.trim();
   if (!name) return { ok: false, reason: 'bad_name' };
   const email = input.guardianEmail?.trim() || null;
   if (email && !isValidEmail(email)) return { ok: false, reason: 'bad_email' };
-  if (!isCalendarDate(input.writtenOn) || input.writtenOn > tournamentToday()) return { ok: false, reason: 'bad_date' };
+  if (!isCalendarDate(input.writtenOn) || input.writtenOn > tournamentToday(undefined, input.timeZone)) return { ok: false, reason: 'bad_date' };
   const place = (await photoRoster(input.orgId, input.teamId, input.programYearId)).find(p => p.id === input.rosterPlayerId);
   if (!place) return { ok: false, reason: 'not_found' };
   const saved = await appendPhotoAnswer({
@@ -764,7 +769,7 @@ export async function recordClubPhotoAnswer(input: {
  * "Ava Chen's answer changed to No on Nov 27"). The player's name and the No's day, by answer id. The club already holds the
  * answer, so naming the player there tells it nothing new (d2); never for a coach.
  */
-export async function answersNaming(orgId: string, answerIds: readonly string[]): Promise<Map<string, { name: string; first: string; on: string }>> {
+export async function answersNaming(orgId: string, answerIds: readonly string[], timeZone?: string): Promise<Map<string, { name: string; first: string; on: string }>> {
   const out = new Map<string, { name: string; first: string; on: string }>();
   const ids = [...new Set(answerIds)].filter(isUuid);
   if (ids.length === 0) return out;
@@ -796,7 +801,7 @@ export async function answersNaming(orgId: string, answerIds: readonly string[])
   for (const [id, c] of byChild) players.set(`c:${id}`, { name: childNameOf(c), first: cleanNamePart(c.first_name) });
   for (const r of rows) {
     const who = players.get(r.roster_player_id ? `p:${r.roster_player_id}` : r.child_id ? `c:${r.child_id}` : `t:${r.tryout_registration_id}`);
-    if (who) out.set(r.id, { ...who, on: r.recorded_by_kind === 'club' && r.written_on ? r.written_on : orgDayKey(r.created_at) });
+    if (who) out.set(r.id, { ...who, on: r.recorded_by_kind === 'club' && r.written_on ? r.written_on : orgDayKey(r.created_at, timeZone) });
   }
   return out;
 }

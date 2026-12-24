@@ -10,6 +10,7 @@ import {
   tryoutContactUnsetLine,
 } from '@/lib/tryout-contact-rules';
 import SaveStatusPill from '@/components/coaches/SaveStatusPill';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import type { SetupItemStatus } from './TryoutSetupChecklist';
 import styles from './TryoutQuestionsCard.module.css';
@@ -49,6 +50,7 @@ export default function TryoutQuestionsCard({ apiBase, onStatus }: {
   // What the last failed save tried — Retry repeats THAT (a failed Remove is retried as a Remove).
   const lastTry = useRef<{ method: 'PUT' | 'DELETE'; email?: string } | null>(null);
 
+  const timeZone = useOrgTimeZone();
   const onStatusRef = useRef(onStatus);
   useEffect(() => { onStatusRef.current = onStatus; }, [onStatus]);
 
@@ -57,8 +59,8 @@ export default function TryoutQuestionsCard({ apiBase, onStatus }: {
     setDraft(v.email ?? '');
     onStatusRef.current?.(v.email
       ? { done: true, summary: tryoutContactSetLine(v.email, v.setByYou, v.setByName) }
-      : { done: false, summary: tryoutContactUnsetLine(v.clubAddress, v.resetAt, undefined, v.canChange) });
-  }, []);
+      : { done: false, summary: tryoutContactUnsetLine(v.clubAddress, v.resetAt, undefined, v.canChange, timeZone) });
+  }, [timeZone]);
 
   useEffect(() => {
     let live = true;

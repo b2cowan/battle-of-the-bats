@@ -8,7 +8,7 @@ import {
   coachPageOpenUntil, houseLeagueCoachAccess, type HouseLeagueCoachLink, type HouseLeagueCoachView,
 } from './house-league-access';
 import { clubPublicContact } from './club-email-context';
-import { orgDayKey, zonedWallClockToUtc } from './timezone';
+import { orgDayKey, orgTimeZone, zonedWallClockToUtc } from './timezone';
 import { publicState } from './league-game-changes';
 import { heldChangesOf } from './league-game-changes-server';
 import { asLastSent, type GameFaceFields } from './league-game-changes';
@@ -52,6 +52,8 @@ export interface CoachTeamCard {
   orgId: string;
   orgSlug: string;
   orgName: string;
+  /** The club's own clock (Club time zone, 2C-2): every day and time on the coach's page reads in it. */
+  timeZone: string;
 }
 
 export interface CoachPlayer {
@@ -131,6 +133,8 @@ interface LinkRow {
   removed_at: string | null;
 }
 
+type OrgRef = { slug: string; name: string; time_zone: string | null };
+
 /** The team's division as the coach read joins it: its name, and whether families see its schedule and its table. */
 interface TeamDivision { name: string; schedule_published_at: string | null; show_standings: boolean | null }
 
@@ -142,14 +146,14 @@ interface TeamRow {
   league_divisions: TeamDivision | TeamDivision[] | null;
   league_seasons: {
     name: string; slug: string; status: string; finished_at: string | null; org_id: string; sport: string | null;
-    organizations: { slug: string; name: string } | { slug: string; name: string }[] | null;
+    organizations: OrgRef | OrgRef[] | null;
   } | null;
 }
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
 const TEAM_SELECT =
-  'id, name, season_id, division_id, league_divisions(name, schedule_published_at, show_standings), league_seasons(name, slug, status, finished_at, org_id, sport, organizations(slug, name))';
+  'id, name, season_id, division_id, league_divisions(name, schedule_published_at, show_standings), league_seasons(name, slug, status, finished_at, org_id, sport, organizations(slug, name, time_zone))';
 
 function toCard(t: TeamRow): CoachTeamCard | null {
   const season = t.league_seasons;
@@ -158,6 +162,7 @@ function toCard(t: TeamRow): CoachTeamCard | null {
   return {
     teamId: t.id, teamName: t.name, divisionName: one(t.league_divisions)?.name ?? '',
     seasonName: season.name, seasonSlug: season.slug, orgId: season.org_id, orgSlug: org.slug, orgName: org.name,
+    timeZone: orgTimeZone({ timeZone: org.time_zone }),
   };
 }
 
@@ -232,15 +237,15 @@ export async function readCoachTeamPage(
     view === 'open' || view === 'finished' ? readTeamPlayers(teamId) : Promise.resolve([] as CoachPlayer[]),
     getCoachTeamCards(userId, now),
     clubPublicContact(card.orgId),
-    view === 'open' ? readTeamPractices(card.orgId, teamId, now) : Promise.resolve([] as CoachPractice[]),
+    view === 'open' ? readTeamPractices(card.orgId, teamId, now, card.timeZone) : Promise.resolve([] as CoachPractice[]),
     view === 'open' && team.division_id && division?.schedule_published_at
-      ? readTeamGames(card.orgId, team.season_id, team.division_id, teamId, now)
+      ? readTeamGames(card.orgId, team.season_id, team.division_id, teamId, now, card.timeZone)
       : Promise.resolve({ published: false, games: [] as CoachGame[] }),
     view === 'open' ? readTellOf(card.orgId, teamId) : Promise.resolve(null),
     ranks ? computeStandings(team.division_id!, season.sport) : Promise.resolve(null),
-    scored ? readTeamScores(card.orgId, team.division_id!, teamId, userId, now, view === 'open') : Promise.resolve([] as CoachScoreRow[]),
+    scored ? readTeamScores(card.orgId, team.division_id!, teamId, userId, now, view === 'open', card.timeZone) : Promise.resolve([] as CoachScoreRow[]),
     view === 'open'
-      ? readListedEvents(card.orgId, { kind: 'league', seasonId: team.season_id, divisionId: team.division_id }, 'staff', { fromDay: orgDayKey(now.toISOString()) })
+      ? readListedEvents(card.orgId, { kind: 'league', seasonId: team.season_id, divisionId: team.division_id }, 'staff', { fromDay: orgDayKey(now.toISOString(), card.timeZone) })
       : Promise.resolve([] as TeamClubEvent[]),
   ]);
   const practiceTold = tell && coachToldLine({
@@ -272,7 +277,7 @@ export async function readCoachTeamPage(
  * side: they coach the home team (a coach of both teams is the home coach). `live` false (a finished season): no doors.
  * ⚠ A failed read THROWS.
  */
-async function readTeamScores(orgId: string, divisionId: string, teamId: string, userId: string, now: Date, live: boolean): Promise<CoachScoreRow[]> {
+async function readTeamScores(orgId: string, divisionId: string, teamId: string, userId: string, now: Date, live: boolean, timeZone: string): Promise<CoachScoreRow[]> {
   const [gameRes, teamRes, seatRes, places] = await Promise.all([
     supabaseAdmin.from('league_games')
       .select('id, home_team_id, away_team_id, scheduled_at, location, org_venue_id, org_venue_facility_id, section_mask, status, home_score, away_score, updated_at')
@@ -298,7 +303,7 @@ async function readTeamScores(orgId: string, divisionId: string, teamId: string,
     const game = { status: r.status, scheduledAt: r.scheduled_at, homeScore: r.home_score, awayScore: r.away_score };
     const names = { home: teamName.get(r.home_team_id) ?? 'A team', away: teamName.get(r.away_team_id) ?? 'A team' };
     const home = seatName.has(r.home_team_id);
-    const view = coachScoreView(game, records.get(r.id) ?? null, { userId, home }, names, nowMs);
+    const view = coachScoreView(game, records.get(r.id) ?? null, { userId, home }, names, nowMs, timeZone);
     return {
       gameId: r.id, startsAt: r.scheduled_at, homeName: names.home, awayName: names.away,
       place: placeOf({ orgVenueId: r.org_venue_id, orgVenueFacilityId: r.org_venue_facility_id, location: r.location, ...maskProp(r.section_mask) }),
@@ -340,9 +345,9 @@ async function everHadPractice(orgId: string, teamId: string): Promise<boolean> 
  * game waiting for a new date, whatever its old day — each as last SENT (a held change shows only once the league admin sends it; a game added since isn't shown).
  * ⚠ A failed read THROWS: "No games from today on" must never stand in for a read that failed.
  */
-async function readTeamGames(orgId: string, seasonId: string, divisionId: string, teamId: string, now: Date): Promise<{ published: boolean; games: CoachGame[] }> {
+async function readTeamGames(orgId: string, seasonId: string, divisionId: string, teamId: string, now: Date, timeZone: string): Promise<{ published: boolean; games: CoachGame[] }> {
   const { games, name, placeOf } = await readGamesAsSent(orgId, seasonId, divisionId, teamId);
-  const from = Date.parse(zonedWallClockToUtc(orgDayKey(now.toISOString()), '00:00') ?? now.toISOString());
+  const from = Date.parse(zonedWallClockToUtc(orgDayKey(now.toISOString(), timeZone), '00:00', timeZone) ?? now.toISOString());
   return {
     published: true,
     games: games
@@ -445,9 +450,9 @@ export async function readCoachFeedTeam(teamId: string): Promise<{
  * The team's practices from the start of today, in the club's zone (11b·C): club ones and hand-booked ones, a cancelled
  * one marked. Practices are a coach's and the club's, never a family-facing page's (the public schedule shows games).
  */
-async function readTeamPractices(orgId: string, teamId: string, now: Date): Promise<CoachPractice[]> {
-  const today = orgDayKey(now.toISOString());
-  const from = zonedWallClockToUtc(today, '00:00') ?? now.toISOString();
+async function readTeamPractices(orgId: string, teamId: string, now: Date, timeZone: string): Promise<CoachPractice[]> {
+  const today = orgDayKey(now.toISOString(), timeZone);
+  const from = zonedWallClockToUtc(today, '00:00', timeZone) ?? now.toISOString();
   const { data, error } = await supabaseAdmin.from('league_practices')
     .select('id, scheduled_at, ends_at, location, status, club_schedule_slot_id')
     .eq('org_id', orgId).eq('team_id', teamId).gte('scheduled_at', from).order('scheduled_at').limit(200);

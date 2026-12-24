@@ -43,12 +43,12 @@ export const isInstant = (v: unknown): v is string => typeof v === 'string' && !
 /** A note is 280 characters at most (COPY §14.3 left it open; the counter reads like the rainout's "{n} left"). */
 export const REPORT_NOTE_MAX = 280;
 
-/** "8:12 p.m." on the day it happened; "Jun 17 at 8:12 p.m." on any other (COPY §5.1). */
-function atWords(iso: string, nowMs: number): { today: boolean; time: string; date: string } {
+/** "8:12 p.m." on the day it happened; "Jun 17 at 8:12 p.m." on any other (COPY §5.1). In the club's zone; Toronto's when none is given. */
+function atWords(iso: string, nowMs: number, timeZone?: string): { today: boolean; time: string; date: string } {
   return {
-    today: orgDayKey(iso) === orgDayKey(new Date(nowMs).toISOString()),
-    time: formatTime(utcToZonedInputs(iso).time),
-    date: formatInOrgZone(iso, { month: 'short', day: 'numeric' }),
+    today: orgDayKey(iso, timeZone) === orgDayKey(new Date(nowMs).toISOString(), timeZone),
+    time: formatTime(utcToZonedInputs(iso, timeZone).time),
+    date: formatInOrgZone(iso, { month: 'short', day: 'numeric' }, undefined, timeZone),
   };
 }
 
@@ -56,8 +56,8 @@ function atWords(iso: string, nowMs: number): { today: boolean; time: string; da
 const stop = (s: string) => (s.endsWith('.') ? s : `${s}.`);
 
 /** "Jun 17 at 8:12 p.m." — the club side always carries the date (COPY §13.9: a date is always true). */
-const whenWords = (iso: string) => {
-  const w = atWords(iso, 0);
+const whenWords = (iso: string, timeZone?: string) => {
+  const w = atWords(iso, 0, timeZone);
   return `${w.date} at ${w.time}`;
 };
 
@@ -76,12 +76,12 @@ export const SCORE_WORDS = {
     : 'Scores show on the schedule as soon as they are entered. The league admin can correct them. Families aren’t emailed.',
   // §5.1 · who entered it, as a coach reads it
   /** One short line: the "change it until…" rule lives in the Change window (`winHint`), said once, where it is acted on. */
-  byMe: (iso: string, nowMs: number) => {
-    const w = atWords(iso, nowMs);
+  byMe: (iso: string, nowMs: number, timeZone?: string) => {
+    const w = atWords(iso, nowMs, timeZone);
     return w.today ? `Entered by you at ${w.time}` : `Entered by you, ${w.date} at ${w.time}`;
   },
-  byOther: (home: string, iso: string, nowMs: number) => {
-    const w = atWords(iso, nowMs);
+  byOther: (home: string, iso: string, nowMs: number, timeZone?: string) => {
+    const w = atWords(iso, nowMs, timeZone);
     return w.today ? `Entered by ${possessive(home)} coach at ${w.time}` : `Entered by ${possessive(home)} coach, ${w.date} at ${w.time}`;
   },
   byClubCorrected: 'The league admin corrected this score.',
@@ -92,8 +92,8 @@ export const SCORE_WORDS = {
   reportedMe: 'You told the league admin this isn’t right. The score stands until they look.',
   reportedThem: (away: string) => `${possessive(away)} coach says this isn’t right. The league admin is checking it.`,
   // §6 · entering the score
-  winSub: (home: string, away: string, iso: string) =>
-    `${home} vs ${away} · ${scheduleDayLabel(iso)} · ${formatTime(utcToZonedInputs(iso).time)}`,
+  winSub: (home: string, away: string, iso: string, timeZone?: string) =>
+    `${home} vs ${away} · ${scheduleDayLabel(iso, timeZone)} · ${formatTime(utcToZonedInputs(iso, timeZone).time)}`,
   winHome: (home: string) => `${home} · Home · you`,
   winAway: (away: string) => `${away} · Away`,
   box: (team: string) => `${team} score`,
@@ -109,8 +109,8 @@ export const SCORE_WORDS = {
   saved: (standings: boolean) => (standings ? 'Score saved. It counts in the standings now.' : 'Score saved.'),
   // §7 · the other coach: Report this score
   report: 'Report this score',
-  repSub: (home: string, homeScore: number, away: string, awayScore: number, iso: string) =>
-    `${home} ${homeScore}, ${away} ${awayScore} · ${scheduleDayLabel(iso)}`,
+  repSub: (home: string, homeScore: number, away: string, awayScore: number, iso: string, timeZone?: string) =>
+    `${home} ${homeScore}, ${away} ${awayScore} · ${scheduleDayLabel(iso, timeZone)}`,
   repLabel: 'What should it be?',
   repPlaceholder: 'For example: we had it 6–4.',
   repHint: 'You can leave this empty. The score stays as entered until the league admin looks. Families aren’t emailed.',
@@ -223,6 +223,7 @@ export const scoreListed = (g: ScoreGame, nowMs: number) =>
 
 export function coachScoreView(
   g: ScoreGame, record: GameScoreRecord | null, viewer: CoachScoreViewer, names: { home: string; away: string }, nowMs: number,
+  timeZone?: string,
 ): CoachScoreView {
   if (g.status === 'cancelled' || g.status === 'postponed') return { state: 'calledOff', door: null, line: null };
   if (!scoreListed(g, nowMs)) return { state: 'notStarted', door: null, line: null };
@@ -242,10 +243,10 @@ export function coachScoreView(
   }
   if (viewer.home) {
     return record.enteredBy === viewer.userId
-      ? { state: 'enteredMine', door: 'change', line: W.byMe(record.enteredAt, nowMs) }
-      : { state: 'enteredHome', door: 'change', line: W.byOther(names.home, record.enteredAt, nowMs) };
+      ? { state: 'enteredMine', door: 'change', line: W.byMe(record.enteredAt, nowMs, timeZone) }
+      : { state: 'enteredHome', door: 'change', line: W.byOther(names.home, record.enteredAt, nowMs, timeZone) };
   }
-  return { state: 'enteredTheirs', door: 'report', line: W.byOther(names.home, record.enteredAt, nowMs) };
+  return { state: 'enteredTheirs', door: 'report', line: W.byOther(names.home, record.enteredAt, nowMs, timeZone) };
 }
 
 // ── The club's side ─────────────────────────────────────────────────────────────────────────────────────────────────

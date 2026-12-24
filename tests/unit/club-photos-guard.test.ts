@@ -576,7 +576,7 @@ describe('3F-2: a written No for a player who has left or a past season, and the
     const record = functionBody(readCode(ANSWERS), 'recordWrittenNo');
     assert.match(record, /rpc\('photo_record_written_no'/);
     assert.match(record, /p_words_version: PHOTO_WRITTEN_NO_VERSION, p_words_shown: photoWrittenNoTick\(child\.first\)/);
-    assert.match(record, /input\.writtenOn > tournamentToday\(\)\) return \{ ok: false, reason: 'bad_date' \}/);
+    assert.match(record, /input\.writtenOn > tournamentToday\(undefined, input\.timeZone\)\) return \{ ok: false, reason: 'bad_date' \}/);
     // The Answers list still reads the working roster only (T1): the one other reader of left and past places is this door.
     assert.match(read('tests/sql/club-photos-fixture.sql'), /18\. a written No for a child reaches every team and season/);
   });

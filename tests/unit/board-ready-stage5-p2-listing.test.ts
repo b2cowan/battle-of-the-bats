@@ -160,7 +160,7 @@ describe('Rulings 4, 5, 11 — the row, the sheet, the feeds', () => {
   });
   it('a house league coach\'s team page: the row on its Schedule, a live season only, from today on (F3)', () => {
     const hl = code('lib/house-league-coach.ts');
-    assert.match(hl, /view === 'open'\s*\? readListedEvents\(card\.orgId, \{ kind: 'league', seasonId: team\.season_id, divisionId: team\.division_id \}, 'staff', \{ fromDay: orgDayKey\(now\.toISOString\(\)\) \}\)/);
+    assert.match(hl, /view === 'open'\s*\? readListedEvents\(card\.orgId, \{ kind: 'league', seasonId: team\.season_id, divisionId: team\.division_id \}, 'staff', \{ fromDay: orgDayKey\(now\.toISOString\(\), card\.timeZone\) \}\)/);
     const row = code('app/[orgSlug]/league/[seasonSlug]/team/[teamId]/CoachSchedule.tsx');
     assert.match(row, /function ClubEventRow/);
     assert.doesNotMatch(row.slice(row.indexOf('function ClubEventRow'), row.indexOf('function PracticeRow')), /<button|<a |href=/, 'it reads; it opens nothing');

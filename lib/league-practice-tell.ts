@@ -131,10 +131,11 @@ export function handOutAgainCounts(p: {
 /** Where a practice is, as a key the rows group by: the venue and facility ids, or the typed place. */
 const placeKeyOf = (p: ToldPractice) => (p.v ? idsKey(p) : `l:${p.l ?? ''}`);
 
-/** A practice's face on the club's clock, from its instants and its place key ("venue|field", "|mask" for a part). */
-export function faceOfTold(startMs: number, endMs: number, key: string): PracticeFace {
-  const start = utcToZonedInputs(new Date(startMs).toISOString());
-  const end = Number.isFinite(endMs) ? utcToZonedInputs(new Date(endMs).toISOString()) : { time: '' };
+/** A practice's face on the club's clock, from its instants and its place key ("venue|field", "|mask" for a part). The zone
+ *  is optional and Toronto's when none is given (the admin and email callers; the club-zone Stage 4 moves them). */
+export function faceOfTold(startMs: number, endMs: number, key: string, timeZone?: string): PracticeFace {
+  const start = utcToZonedInputs(new Date(startMs).toISOString(), timeZone);
+  const end = Number.isFinite(endMs) ? utcToZonedInputs(new Date(endMs).toISOString(), timeZone) : { time: '' };
   const typed = key.startsWith('l:');
   const [v, f, m] = typed ? [key, '', ''] : key.split('|');
   return {
@@ -165,7 +166,8 @@ const endMsOf = (p: ToldPractice) => (p.e ? ms(p.e) : NaN);
 const faceOf = (p: ToldPractice) => faceOfTold(ms(p.s), endMsOf(p), placeKeyOf(p));
 
 /** What changed for one team between what families were told and what is there now (upcoming only). */
-export function teamChange(teamId: string, told: readonly ToldPractice[], now: readonly ToldPractice[], nowMs: number): TeamChange {
+export function teamChange(teamId: string, told: readonly ToldPractice[], now: readonly ToldPractice[], nowMs: number, timeZone?: string): TeamChange {
+  const faceIn = (p: ToldPractice) => faceOfTold(ms(p.s), endMsOf(p), placeKeyOf(p), timeZone);
   const t = upcoming(told, nowMs), n = upcoming(now, nowMs);
   const nowKeys = new Map<string, number>();
   for (const p of n) nowKeys.set(toldKey(p), (nowKeys.get(toldKey(p)) ?? 0) + 1);
@@ -182,7 +184,7 @@ export function teamChange(teamId: string, told: readonly ToldPractice[], now: r
   }
 
   // Paired within each week, nearest start first.
-  const week = (p: ToldPractice) => mondayOfDay(utcToZonedInputs(p.s).date);
+  const week = (p: ToldPractice) => mondayOfDay(utcToZonedInputs(p.s, timeZone).date);
   const changes: LeagueChange[] = [];
   const added: ToldPractice[] = [];
   const weeks = new Set([...gone.map(week), ...fresh.map(week)]);
@@ -205,10 +207,10 @@ export function teamChange(teamId: string, told: readonly ToldPractice[], now: r
     b.forEach((y, j) => { if (!usedB.has(j)) added.push(y); });
   }
 
-  const rows = leagueRows(changes, faceOfTold, stays.map(p => ({ teamId, face: faceOf(p) })));
+  const rows = leagueRows(changes, (a, b, c) => faceOfTold(a, b, c, timeZone), stays.map(p => ({ teamId, face: faceIn(p) })));
   const addedGroups = new Map<string, { days: string[]; face: PracticeFace }>();
   for (const p of added) {
-    const face = faceOf(p);
+    const face = faceIn(p);
     const sig = `${face.weekday}|${face.startClock}|${face.endClock}|${face.venueId}|${face.facilityId ?? ''}${maskSuffix(face.sectionMask)}`;
     (addedGroups.get(sig) ?? addedGroups.set(sig, { days: [], face }).get(sig)!).days.push(face.day);
   }
@@ -498,20 +500,20 @@ export function coachToldLine(p: { state: TeamTellState; toldAt: string | null; 
   }
 }
 
-/** Copy section E: the coach page's lines. The day is the club's day of the send. */
+/** Copy section E: the coach page's lines. The day is the club's day of the send, in the club's zone (Toronto's when none is given). */
 export const COACH_TOLD_WORDS = {
-  told: (atIso: string) => `Families were told these practice times on ${formatShortWeekdayDate(orgDayKey(atIso))}.`,
+  told: (atIso: string, timeZone?: string) => `Families were told these practice times on ${formatShortWeekdayDate(orgDayKey(atIso, timeZone))}.`,
   untold: 'Families haven’t been told these practice times yet. A club admin or league admin sends them.',
   /** 4d (/legal 2026-12-12: "yet" states a fact, not a promise). */
-  changed: (atIso: string) => `Families were told different times on ${formatShortWeekdayDate(orgDayKey(atIso))}. The change hasn’t been sent to them yet.`,
-  changedEmptied: (atIso: string) => `Families were told practice times on ${formatShortWeekdayDate(orgDayKey(atIso))}. Those practices have since been taken away, and families haven’t been told.`,
+  changed: (atIso: string, timeZone?: string) => `Families were told different times on ${formatShortWeekdayDate(orgDayKey(atIso, timeZone))}. The change hasn’t been sent to them yet.`,
+  changedEmptied: (atIso: string, timeZone?: string) => `Families were told practice times on ${formatShortWeekdayDate(orgDayKey(atIso, timeZone))}. Those practices have since been taken away, and families haven’t been told.`,
   never: 'No practices yet. Nobody has handed any out.',
 } as const;
 
-export function coachToldWords(line: CoachToldLine): string {
+export function coachToldWords(line: CoachToldLine, timeZone?: string): string {
   switch (line.kind) {
-    case 'told': return COACH_TOLD_WORDS.told(line.at);
-    case 'changed': return line.emptied ? COACH_TOLD_WORDS.changedEmptied(line.at) : COACH_TOLD_WORDS.changed(line.at);
+    case 'told': return COACH_TOLD_WORDS.told(line.at, timeZone);
+    case 'changed': return line.emptied ? COACH_TOLD_WORDS.changedEmptied(line.at, timeZone) : COACH_TOLD_WORDS.changed(line.at, timeZone);
     case 'untold': return COACH_TOLD_WORDS.untold;
     case 'never': return COACH_TOLD_WORDS.never;
   }

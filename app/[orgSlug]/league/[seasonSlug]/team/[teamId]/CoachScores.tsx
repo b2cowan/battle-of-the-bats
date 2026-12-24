@@ -21,7 +21,7 @@ const ReportScoreWindow = dynamic(() => import('./CoachScoreWindows').then(m => 
  * flag mark alone). The rows and their lines are decided on the server (`coachScoreView`): this island only opens the
  * windows, says the toast, and reads the page again so the standing line moves with the score. Nobody is emailed.
  */
-export default function CoachScores({ rows, standings, live, orgSlug, seasonSlug, teamId }: {
+export default function CoachScores({ rows, standings, live, orgSlug, seasonSlug, teamId, timeZone }: {
   rows: CoachScoreRow[];
   /** The division's "Show standings": where a score counts. */
   standings: boolean;
@@ -30,12 +30,14 @@ export default function CoachScores({ rows, standings, live, orgSlug, seasonSlug
   orgSlug: string;
   seasonSlug: string;
   teamId: string;
+  /** The club's zone: the same one the schedule above reads (the server page passes it to both). */
+  timeZone: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState<CoachScoreRow | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
-  const today = orgDayKey(new Date().toISOString());
+  const today = orgDayKey(new Date().toISOString(), timeZone);
   const base = `/api/league/${encodeURIComponent(orgSlug)}/${encodeURIComponent(seasonSlug)}/team/${teamId}/games`;
 
   useEffect(() => {
@@ -45,7 +47,7 @@ export default function CoachScores({ rows, standings, live, orgSlug, seasonSlug
   }, [toast]);
 
   const done = (said: string) => { setOpen(null); setToast(said); router.refresh(); };
-  const windowProps = { onStale: () => router.refresh(), onClose: () => setOpen(null) };
+  const windowProps = { onStale: () => router.refresh(), onClose: () => setOpen(null), timeZone };
 
   return (
     <>
@@ -59,8 +61,8 @@ export default function CoachScores({ rows, standings, live, orgSlug, seasonSlug
               <li key={r.gameId} className={`${s.row} ${door === 'enter' ? s.rowEnter : ''}`}>
                 {/* The day, the match, the place: the public schedule's own words, one short block. */}
                 <div className={s.text}>
-                  <When iso={r.startsAt} today={today} />
-                  <span className={column.matchName}>{r.homeName} vs {r.awayName} · {clockAt(r.startsAt)}</span>
+                  <When iso={r.startsAt} today={today} timeZone={timeZone} />
+                  <span className={column.matchName}>{r.homeName} vs {r.awayName} · {clockAt(r.startsAt, timeZone)}</span>
                   {(r.place || r.home) && (
                     <span className={column.place}>
                       {r.place}

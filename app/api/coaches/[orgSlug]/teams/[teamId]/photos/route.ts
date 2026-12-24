@@ -4,6 +4,7 @@ import { resolveLiveCoachTeamContext } from '@/lib/coach-route-context';
 import { canSendPhotos, denyUnless } from '@/lib/coach-capabilities';
 import { coachPhotoShelf, sendTeamPhoto, teamPhotoList, teamPhotosOnSite } from '@/lib/club-photos-coach';
 import { COACH_PHOTO_WORDS as W, PHOTO_SEND_MAX_BYTES } from '@/lib/club-photo-words';
+import { orgTimeZone } from '@/lib/timezone';
 
 /**
  * The team's photos (Club Website Stage 3, Session 3D; drawing tab 5).
@@ -71,7 +72,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   const result = await sendTeamPhoto({
     orgId: ctx.org.id, teamId, programYearId: programYear.id, programYearCreatedAt: programYear.createdAt, userId: ctx.user.id,
     from, bytes: await file.arrayBuffer(), stillToGo: Number.isFinite(remaining) ? remaining : 1,
-    clientKey: String(form.get('key') ?? ''),
+    clientKey: String(form.get('key') ?? ''), timeZone: orgTimeZone(ctx.org),
   });
   if (result.ok) return NextResponse.json({ ok: true, id: result.photoId });
   switch (result.reason) {

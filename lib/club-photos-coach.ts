@@ -260,9 +260,13 @@ const reachesSeason = (t: { start_date: string | null; end_date: string | null }
 export async function photoFromOptions(
   orgId: string, teamId: string, season: PhotoSeason,
   opened?: { game?: string; trip?: string },
+  /** The club's zone (Club time zone, 2C-2): today, each game's day and the cut-off all read on its clock. Toronto's when none is given. */
+  timeZone?: string,
 ): Promise<{ options: PhotoFromOption[]; picked: string }> {
-  const today = tournamentToday();
-  const endOfToday = `${addCalendarDays(today, 1)}T12:00:00Z`; // a game later today still counts (UTC is ahead of Toronto)
+  const today = tournamentToday(undefined, timeZone);
+  // A game later today still counts: noon UTC the next day is past the club's midnight in every Canadian zone (UTC is ahead
+  // of them all), and each row is filtered on its own day below, so this only has to be wide enough.
+  const endOfToday = `${addCalendarDays(today, 1)}T12:00:00Z`;
   const [{ data: games, error: gameError }, { data: trips, error: tripError }, floor] = await Promise.all([
     supabaseAdmin
       .from('rep_team_events')
@@ -287,7 +291,7 @@ export async function photoFromOptions(
   for (const g of (games ?? []) as Array<{ id: string; opponent: string | null; starts_at: string; status: string | null }>) {
     const fromDoor = g.id === opened?.game;
     if (g.status === 'cancelled' && !fromDoor) continue;
-    const on = orgDayKey(g.starts_at);
+    const on = orgDayKey(g.starts_at, timeZone);
     if (on > today) continue; // a send under a later day is refused (resolveFrom), whichever door asked
     options.push({
       value: `game:${g.id}`, kind: 'game', label: gameLabel(g.opponent), opponent: g.opponent?.trim() || null, on, endOn: null,
@@ -326,9 +330,9 @@ export async function photoFromOptions(
 
 /** Resolve a "From" value to what is stored on the photo; null when it is not this team's this season. */
 export async function resolveFrom(
-  orgId: string, teamId: string, season: PhotoSeason, from: string,
+  orgId: string, teamId: string, season: PhotoSeason, from: string, timeZone?: string,
 ): Promise<{ repTeamEventId: string | null; registrationId: string | null; label: string; on: string } | null> {
-  const today = tournamentToday();
+  const today = tournamentToday(undefined, timeZone);
   if (from === 'none') return { repTeamEventId: null, registrationId: null, label: PHOTO_NO_GAME, on: today };
   const [kind, id] = from.split(':');
   if (!isUuid(id ?? '')) return null;
@@ -338,8 +342,8 @@ export async function resolveFrom(
       .select('id, opponent, starts_at, event_type')
       .eq('id', id).eq('org_id', orgId).eq('team_id', teamId).eq('program_year_id', season.id)
       .maybeSingle<{ id: string; opponent: string | null; starts_at: string; event_type: string }>();
-    if (!data || !COACH_GAME_EVENT_TYPES.includes(data.event_type) || orgDayKey(data.starts_at) > today) return null;
-    return { repTeamEventId: data.id, registrationId: null, label: gameLabel(data.opponent), on: orgDayKey(data.starts_at) };
+    if (!data || !COACH_GAME_EVENT_TYPES.includes(data.event_type) || orgDayKey(data.starts_at, timeZone) > today) return null;
+    return { repTeamEventId: data.id, registrationId: null, label: gameLabel(data.opponent), on: orgDayKey(data.starts_at, timeZone) };
   }
   if (kind === 'trip') {
     const [{ data }, floor] = await Promise.all([
@@ -397,13 +401,15 @@ export async function sendTeamPhoto(input: {
   /** The window's own id for this photo (a uuid), kept across Try again: a photo that arrived but whose answer was lost
    *  is answered "sent" again, never stored twice. It becomes the photo's id, so the stored name is still ours. */
   clientKey: string;
+  /** The club's zone: the day the photo is filed under ("From") reads on its clock. Toronto's when none is given. */
+  timeZone?: string;
 }): Promise<SendPhotoResult> {
   if (!isUuid(input.clientKey)) return { ok: false, reason: 'failed' };
   // Independent reads side by side; the expensive re-save waits until they pass (a full shelf skips it).
   const [already, count, filed, staff] = await Promise.all([
     supabaseAdmin.from('photos').select('org_id, team_id').eq('id', input.clientKey).maybeSingle<{ org_id: string; team_id: string | null }>(),
     countKeptPhotos(input.orgId).catch(() => null),
-    resolveFrom(input.orgId, input.teamId, { id: input.programYearId, createdAt: input.programYearCreatedAt }, input.from),
+    resolveFrom(input.orgId, input.teamId, { id: input.programYearId, createdAt: input.programYearCreatedAt }, input.from, input.timeZone),
     // The sender's staff place, through the one membership module (kept on the photo; SET NULL when they leave).
     getActiveTeamMembership(input.orgId, input.teamId, input.userId).catch(() => null),
   ]);

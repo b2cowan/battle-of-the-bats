@@ -4,6 +4,7 @@ import { clubPhotoRoute } from '@/lib/club-photos-route';
 import { clubPhotoTeams, uploadClubPhoto } from '@/lib/club-photos-club';
 import { photoFromOptions } from '@/lib/club-photos-coach';
 import { COACH_PHOTO_WORDS, PHOTO_SEND_MAX_BYTES } from '@/lib/club-photo-words';
+import { orgTimeZone } from '@/lib/timezone';
 
 /**
  * The club's own photos (Session 3E; the Stage 3 drawing's tab 6, k6, tab 10).
@@ -20,7 +21,7 @@ export const GET = withObservability(async (req: Request) => {
   if (door.error) return door.error;
   const team = (await clubPhotoTeams(door.ctx.org, { order: false })).find(t => t.id === new URL(req.url).searchParams.get('teamId'));
   if (!team) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  return NextResponse.json(await photoFromOptions(door.ctx.org.id, team.id, { id: team.programYearId, createdAt: team.programYearCreatedAt }));
+  return NextResponse.json(await photoFromOptions(door.ctx.org.id, team.id, { id: team.programYearId, createdAt: team.programYearCreatedAt }, undefined, orgTimeZone(door.ctx.org)));
 }, { route: '/api/admin/photos/upload' });
 
 export const POST = withObservability(async (req: Request) => {
@@ -45,6 +46,7 @@ export const POST = withObservability(async (req: Request) => {
   const result = await uploadClubPhoto({
     orgId: ctx.org.id, userId: ctx.user.id, bytes: await file.arrayBuffer(), clientKey: String(form.get('key') ?? ''),
     file: team === 'none' ? { kind: 'none' } : { kind: 'team', teamId: team, from: String(form.get('from') ?? 'none') },
+    timeZone: orgTimeZone(ctx.org),
   });
   if (result.ok) return NextResponse.json({ ok: true, id: result.photoId });
   switch (result.reason) {

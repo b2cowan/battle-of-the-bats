@@ -25,10 +25,12 @@ export function tryoutContactUnsetLine(
   resetAt: string | null,
   nowIso = new Date().toISOString(),
   canChange = true,
+  /** The club's zone: the reset day and the "this year" rule read on its clock. Toronto's when none is given. */
+  timeZone?: string,
 ): string {
   if (resetAt) {
-    const sameYear = orgDayKey(resetAt).slice(0, 4) === orgDayKey(nowIso).slice(0, 4);
-    const when = formatStoredDate(resetAt, { withYear: !sameYear });
+    const sameYear = orgDayKey(resetAt, timeZone).slice(0, 4) === orgDayKey(nowIso, timeZone).slice(0, 4);
+    const when = formatStoredDate(resetAt, { withYear: !sameYear, timeZone });
     const where = clubAddress ? ` Questions go to ${clubAddress}.` : '';
     return `The club put its own address back on ${when}.${where}${canChange ? ' You can set your own again.' : ''}`;
   }

@@ -87,7 +87,7 @@ export default async function CoachTeamPage({ params }: { params: Promise<{ orgS
       <h1 className={kit.title}>{team.teamName}</h1>
       {page.coaches.length > 0 && <p className={kit.sub}>{coachesLine(page.coaches)}</p>}
       {view === 'finished' && page.openUntil && (
-        <p className={styles.notice}>{team.seasonName} has finished. This page stays until {formatStoredDate(page.openUntil, { withYear: false })}.</p>
+        <p className={styles.notice}>{team.seasonName} has finished. This page stays until {formatStoredDate(page.openUntil, { withYear: false, timeZone: team.timeZone })}.</p>
       )}
       {repDoor && (
         <p className={kit.sub} id="coach-rep-portal-door">{REP_PORTAL_DOOR.line} <Link href={repDoor} className={styles.link}>{REP_PORTAL_DOOR.door}</Link></p>
@@ -106,7 +106,7 @@ export default async function CoachTeamPage({ params }: { params: Promise<{ orgS
         </div>
         {/* g3 (9d2·7): the team's published games and its practices, from today on — a live season only. */}
         {view === 'open' && (
-          <CoachSchedule practices={page.practices} clubEvents={page.clubEvents} games={page.games} gamesPublished={page.gamesPublished} divisionName={team.divisionName} toldLine={page.practiceTold} />
+          <CoachSchedule practices={page.practices} clubEvents={page.clubEvents} games={page.games} gamesPublished={page.gamesPublished} divisionName={team.divisionName} toldLine={page.practiceTold} timeZone={team.timeZone} />
         )}
         <p className={`${kit.sub} ${styles.seeAll}`}><Link href={scheduleHref} className={styles.link}>{SCHEDULE_PUBLIC_WORDS.coachSeeSeason}</Link></p>
       </section>
@@ -127,7 +127,7 @@ export default async function CoachTeamPage({ params }: { params: Promise<{ orgS
         {/* 9e-3: the team's started games — the home coach enters the score, the away coach can report it. */}
         {(page.gamesPublished || page.scores.length > 0) && (
           <CoachScores rows={page.scores} standings={page.scoresStandings} live={view === 'open'}
-            orgSlug={orgSlug} seasonSlug={seasonSlug} teamId={team.teamId} />
+            orgSlug={orgSlug} seasonSlug={seasonSlug} teamId={team.teamId} timeZone={team.timeZone} />
         )}
       </section>
 
