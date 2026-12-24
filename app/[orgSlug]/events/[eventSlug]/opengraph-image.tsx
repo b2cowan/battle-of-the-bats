@@ -2,7 +2,6 @@ import { clubHomeCard } from '@/lib/club-page-meta';
 import { readClubEventPage } from '@/lib/club-event-public-server';
 import { publicEventState } from '@/lib/club-event-public';
 import { eventCard } from '@/lib/club-share';
-import { tournamentToday } from '@/lib/timezone';
 import { clubShareCard, neutralShareCard, SHARE_CARD_SIZE, SHARE_CARD_TYPE } from '@/lib/club-share-card-image';
 
 /**
@@ -22,6 +21,6 @@ export default async function Image({ params }: { params: Promise<{ orgSlug: str
   const found = await readClubEventPage(orgSlug, eventSlug).catch(() => null);
   // A preview club (Track P) shares no card of its own: a pasted link must not show the club's name and logo as theirs.
   if (!found || found.org.isPreview) return neutralShareCard();
-  const { org, event: e } = found;
-  return clubShareCard(org, publicEventState(e, tournamentToday()) === 'ended' ? await clubHomeCard(org) : eventCard(org.name, e));
+  const { org, event: e, today } = found;
+  return clubShareCard(org, publicEventState(e, today) === 'ended' ? await clubHomeCard(org) : eventCard(org.name, e));
 }

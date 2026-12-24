@@ -22,18 +22,24 @@ import { openCampSignup, readCampBox, readCampSignupForm, type CampBox, type MyC
 import type { SignupFormView } from './club-form-signup';
 import type { TeamClubEvent } from './club-event-team-row';
 import type { Organization } from './types';
+import { orgTimeZone, tournamentToday } from './timezone';
+
+/** An event at its public address, with its club and the club's own today (Club time zone 2D): one clock read, in the club's
+ *  zone, for the page, its title and its card, so none of them can disagree about whether the event has ended. */
+export type EventAt = { org: Organization; event: ClubEvent; today: string };
 
 /**
  * The event at a public address, with its club — or null for every address that shows nothing (no club, a closed site, no
  * Events or the hold, a Club staff event, a deleted or unknown one). Once per request: the page, its title and its card ask
- * it, on the club read the layout already made (`getClubBySlug`, cached).
+ * it, on the club read the layout already made (`getClubBySlug`, cached). `today` is the club's day at this read (2D): "has
+ * it ended" is the page's own rule. The family's link (30 days after) is NOT read on it: the camp and event emails choose which
+ * link to send on Toronto's day until Stage 3, so the link's doors keep Toronto's too (else an email could carry a dead link).
  */
-export const readClubEventPage = cache(async (orgSlug: string, eventSlug: string):
-  Promise<{ org: Organization; event: ClubEvent } | null> => {
+export const readClubEventPage = cache(async (orgSlug: string, eventSlug: string): Promise<EventAt | null> => {
   const org = await getClubBySlug(orgSlug);
   if (!org || publicClubRefusal(org, 'events')) return null;
   const event = await readPublicEvent(org, eventSlug);
-  return event ? { org, event } : null;
+  return event ? { org, event, today: tournamentToday(undefined, orgTimeZone(org)) } : null;
 });
 
 /** The event page's sign-up box (Session 3B; drawing tabs 2 and 3), counted at this request (ruling 5): for the event this
@@ -113,7 +119,7 @@ export async function readSeasonEventRows(org: Organization, seasonId: string, d
  * nothing here too), then the box counted now and the club's questions as a family meets them.
  */
 export async function readEventSignupPage(orgSlug: string, eventSlug: string):
-  Promise<{ org: Organization; event: ClubEvent; box: SignupBox; form: SignupFormView } | null> {
+  Promise<EventAt & { box: SignupBox; form: SignupFormView } | null> {
   const found = await readClubEventPage(orgSlug, eventSlug);
   if (!found) return null;
   const [box, form] = await Promise.all([readSignupBox(found.event, found.org.id), readEventSignupForm(found.event.id)]);
@@ -125,7 +131,7 @@ export async function readEventSignupPage(orgSlug: string, eventSlug: string):
  * nothing — and an address that shows nothing — read the same: "This link no longer works."
  */
 export async function readEventSignupMine(orgSlug: string, eventSlug: string, token: string):
-  Promise<{ org: Organization; event: ClubEvent; mine: OpenedSignup; box: SignupBox; form: SignupFormView } | null> {
+  Promise<EventAt & { mine: OpenedSignup; box: SignupBox; form: SignupFormView } | null> {
   const found = await readClubEventPage(orgSlug, eventSlug);
   if (!found) return null;
   const mine = await openEventSignup(token, { orgId: found.org.id, event: found.event });
@@ -138,7 +144,7 @@ export async function readEventSignupMine(orgSlug: string, eventSlug: string, to
 /** A camp's sign-up page (Stage 7 Session 3): the event page's own read, then the camp's box and its questions. Null for
  *  every address that shows nothing, and for an event that isn't a camp. */
 export async function readCampSignupPage(orgSlug: string, eventSlug: string):
-  Promise<{ org: Organization; event: ClubEvent; box: CampBox; form: SignupFormView } | null> {
+  Promise<EventAt & { box: CampBox; form: SignupFormView } | null> {
   const found = await readClubEventPage(orgSlug, eventSlug);
   if (!found || !isCampKind(found.event.kind)) return null;
   const [box, form] = await Promise.all([readCampBox(found.org.id, found.event), readCampSignupForm(found.event.id)]);
@@ -147,7 +153,7 @@ export async function readCampSignupPage(orgSlug: string, eventSlug: string):
 
 /** A family's camp Your sign-up (C16): the camp's public read, then the link through the camp's one door. */
 export async function readCampSignupMine(orgSlug: string, eventSlug: string, token: string):
-  Promise<{ org: Organization; event: ClubEvent; mine: { ok: true; signup: MyCampSignup } | { ok: false }; box: CampBox } | null> {
+  Promise<EventAt & { mine: { ok: true; signup: MyCampSignup } | { ok: false }; box: CampBox } | null> {
   const found = await readClubEventPage(orgSlug, eventSlug);
   if (!found || !isCampKind(found.event.kind)) return null;
   const [mine, box] = await Promise.all([openCampSignup(token, { orgId: found.org.id, event: found.event }), readCampBox(found.org.id, found.event)]);

@@ -113,8 +113,10 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   if (await unrecordedCardPayment(org.id, deal.id)) {
     return NextResponse.json({ error: DEAL_WORDS.card.errReceived, code: 'received', view: await fresh() }, { status: 409 });
   }
-  // The invoice, issued now (ask 4; owner call (a)): its year, due day and figures, fixed here.
-  const issuedOn = tournamentToday();
+  // The invoice, issued now (ask 4; owner call (a)): its year, due day and figures, fixed here. Toronto's day for now: the
+  // club's own Send invoice and the card landing (club_sponsor_card_*) write the same issue day, year and number on it, so
+  // they move together (Club time zone plan, 2D), never one door first.
+  const issuedOn = tournamentToday(); // tz-default: the invoice's issue day, shared with the club's Send invoice (Stage 4) and club_sponsor_card_* (Stage 3b)
   const fig = dealFigures({ amount: deal.amount, chargeTax: deal.chargeTax, registered: settings.registered, province: business.value.province, on: issuedOn });
   const byCard = body.payMethod === 'card';
   const card = byCard ? await sponsorCardFacts(org) : null;

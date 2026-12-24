@@ -42,7 +42,7 @@ import { CAMP_SIGNUP_WORDS as CS, joinsWaitlist, type CampBox } from '@/lib/club
  * 31, then $225.00" while the early bird runs). The sign-up box says who accepts, the last day, what is owed and when, and "Tax included." when it is; never an
  * instructor, a helper or a child.
  */
-export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, campBox = null, signUpHref, linkApiUrl = null, sponsors = [], orgSlug, today }: {
+export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, campBox = null, signUpHref, linkApiUrl = null, sponsors = [], orgSlug, priceDay }: {
   event: ClubEvent;
   state: Exclude<PublicEventState, 'ended'>;
   clubName: string;
@@ -59,8 +59,9 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
   sponsors?: readonly PublicSponsor[];
   /** The club's address name, for counting the line (the organizer's preview passes none and so counts nothing). */
   orgSlug?: string;
-  /** The club's day (a camp's early-bird price reads it). */
-  today: string;
+  /** The day a camp's early-bird price is read on: the day the database charges it on (Toronto's until Stage 3b), which can
+   *  differ from the page's own "today" for a club in another zone. */
+  priceDay: string;
 }) {
   const camp = e.camp ?? null;
   const owedLine = camp ? campOwedLine(camp) : null;
@@ -88,7 +89,7 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
                 <span className={styles.sessionName}>{x.name}</span>
                 <span className={styles.sessionLine}>{sessionDaysLine(x)}</span>
                 <span className={styles.sessionLine}>{sessionTimeLine(x)}</span>
-                <span className={styles.sessionPrice}>{sessionPricePublic(x, camp.settings, today, camp.sessions)}</span>
+                <span className={styles.sessionPrice}>{sessionPricePublic(x, camp.settings, priceDay, camp.sessions)}</span>
                 {/* Session 3 (C16; /legal: counted now, never the line's length): "17 spots left" or "Full · waitlist open". */}
                 {(() => {
                   const b = sessionBox(x.id);

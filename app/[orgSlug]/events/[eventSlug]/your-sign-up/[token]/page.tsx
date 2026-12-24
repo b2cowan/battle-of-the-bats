@@ -188,7 +188,8 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
     // its link sent again from here (the same answer whether or not the address has a sign-up).
     const linkAgain = paidEventsOpen() && !!found;
     // /legal 4B S1: once the links have stopped (30 days after the event) there is nothing to send, so no form: who to ask instead.
-    if (linkAgain && found && !signupLinkWorks(found.event, tournamentToday())) {
+    // Toronto's day, as the link's door and the emails that carry the link read it (Club time zone plan, 2D review).
+    if (linkAgain && found && !signupLinkWorks(found.event, tournamentToday())) { // tz-default: the link's 30 days, which the camp and event emails (Stage 3) and the club's Send the link again (Stage 4) also judge
       const site = await getClubSiteContent(found.org.id);
       return (
         <PublicPage frame="club" width="form">

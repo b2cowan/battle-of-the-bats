@@ -459,7 +459,7 @@ function Thanks({ view }: { view: Open }) {
           {view.refundedAway && !view.feeRefunded && !!inv.cardFee && <p className={css.invoiceMeta}>{ONLINE_EMAIL_WORDS.refundFeeKept(money(Math.round((inv.cardFee + (inv.cardFeeTax ?? 0)) * 100) / 100))}</p>}
           <p className={css.invoiceTo}>{P.paidLine(inv.total, view.club.name)}</p>
           {view.paidCard?.at
-            ? <p className={css.invoiceMeta}>{C.paidWith(view.paidCard.label, `${formatStoredDate(orgDayKey(view.paidCard.at))}, ${clockOf(view.paidCard.at)}`, inv.number)}</p>
+            ? <p className={css.invoiceMeta}>{C.paidWith(view.paidCard.label, `${formatStoredDate(orgDayKey(view.paidCard.at))}, ${clockOf(view.paidCard.at)}`, inv.number) /* tz-default: 2D2, the card payment's day and clock, which the invoice (club_sponsor_card_land) and its email also state */}</p>
             : view.paidOn && <p className={css.invoiceMeta}>{P.paidOnLine(view.paidOn, inv.number)}</p>}
           <dl className={css.receiptLines}>
             <div><dt>{view.deal.packageName}{view.deal.placeName ? `, ${view.deal.placeName}` : ''}</dt><dd>{money(inv.total - inv.tax - (inv.cardFee ?? 0))}</dd></div>

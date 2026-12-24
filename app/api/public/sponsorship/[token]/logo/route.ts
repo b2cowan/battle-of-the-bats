@@ -35,7 +35,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   if (deal.state === 'paid') {
     const { data: sent, error } = await supabaseAdmin.from('club_sponsor_deals').select('logo_sent_at').eq('org_id', org.id).eq('id', deal.id).maybeSingle();
     if (error) throw error;
-    if (!linkTakesLogo(deal, !!(sent as { logo_sent_at: string | null } | null)?.logo_sent_at, tournamentToday())) {
+    if (!linkTakesLogo(deal, !!(sent as { logo_sent_at: string | null } | null)?.logo_sent_at, tournamentToday())) { // tz-default: "while the deal runs", which the deal's sponsor places also judge on Toronto's day (club-sponsorships-server)
       return NextResponse.json({ error: P.errClosed, code: 'closed' }, { status: 409 });
     }
   }

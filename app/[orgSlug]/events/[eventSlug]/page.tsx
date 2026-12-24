@@ -27,7 +27,7 @@ type Params = { params: Promise<{ orgSlug: string; eventSlug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { orgSlug, eventSlug } = await params;
   const found = await readClubEventPage(orgSlug, eventSlug).catch(() => null);
-  const state = found ? publicEventState(found.event, tournamentToday()) : null;
+  const state = found ? publicEventState(found.event, found.today) : null;
   const meta = await clubPageMetadata(orgSlug, () => {
     if (!found || !state) return { name: null, card: { path: shareCardPath.event(orgSlug, eventSlug, null), alt: '' } };
     if (state === 'ended') return PUBLIC_EVENT_WORDS.endedTitle;
@@ -54,9 +54,12 @@ export default async function ClubEventPage({ params }: Params) {
   await requirePublicClubPage(orgSlug, 'events');
   const found = await readClubEventPage(orgSlug, eventSlug);
   if (!found) notFound();
-  const { org, event } = found;
-  const today = tournamentToday();
+  // "Has it ended" on the club's own day (Club time zone 2D), as the sitemap and the club's lists already decide it.
+  const { org, event, today } = found;
   const state = publicEventState(event, today);
+  // The database charges the early-bird price on Toronto's day, so the price this page names is read on that same day: a
+  // family is never shown a price it isn't charged (listed for Stage 3b in the Club time zone plan).
+  const priceDay = tournamentToday(); // tz-default: enforced by club_camp_signup_place (mig 666) until Stage 3b
   const href = await orgLinks(orgSlug);
   const linkPath = `/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/email-my-link`;
   if (state === 'ended') {
@@ -78,6 +81,6 @@ export default async function ClubEventPage({ params }: Params) {
   const linkApiUrl = (event.camp ? campsOpen() : paidEventsOpen()) ? linkPath : null;
   return (
     <ClubEventPageView event={event} state={state} clubName={org.name} contactEmail={site?.contactEmail ?? null}
-      box={box} campBox={campBox} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} linkApiUrl={linkApiUrl} sponsors={sponsors} orgSlug={org.slug} today={today} />
+      box={box} campBox={campBox} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} linkApiUrl={linkApiUrl} sponsors={sponsors} orgSlug={org.slug} priceDay={priceDay} />
   );
 }

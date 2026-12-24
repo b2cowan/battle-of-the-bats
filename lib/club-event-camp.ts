@@ -226,7 +226,7 @@ export function sessionDaysLine(s: Pick<CampSession, 'mode' | 'days'>): string {
   const parts: string[] = [];
   let month = '';
   for (const d of days) {
-    const words = formatStoredDate(d, { withYear: false }); // "May 4"
+    const words = formatStoredDate(d, { withYear: false }); // "May 4" (tz-default: a stored day (date-only), never re-zoned)
     const [m, n] = words.split(' ');
     parts.push(m === month ? n : words);
     month = m;
@@ -243,7 +243,8 @@ export const sessionTimeLine = (s: Pick<CampSession, 'startTime' | 'endTime'>): 
 export const sessionWhenLine = (s: Pick<CampSession, 'mode' | 'days' | 'startTime' | 'endTime'>): string =>
   `${sessionDaysLine(s)} · ${sessionTimeLine(s)}`; // dot-join-ok: drawn (tab 2, the Sessions rows)
 
-/** Does the early bird apply today (the club's day)? */
+/** Does the early bird apply on `today`? Callers pass the day the database charges it on (`club_camp_signup_place` reads
+ *  Toronto's until Club time zone Stage 3b), so the price a family reads is the price it pays. */
 const earlyBirdRunning = (settings: Pick<CampSettings, 'earlyBirdUntil'>, today: string): boolean =>
   !!settings.earlyBirdUntil && today <= settings.earlyBirdUntil;
 
@@ -258,7 +259,7 @@ const rowDeposit = (s: Priced, all: readonly Priced[]): string | null => {
 export function sessionPriceAdmin(s: Priced, settings: Pick<CampSettings, 'earlyBirdUntil'>, all: readonly Priced[] = []): string {
   if (!s.priceCents) return C.page.free;
   const price = s.earlyPriceCents != null && settings.earlyBirdUntil
-    ? C.page.priceWithEarly(money(s.priceCents), money(s.earlyPriceCents), formatStoredDate(settings.earlyBirdUntil, { withYear: false }))
+    ? C.page.priceWithEarly(money(s.priceCents), money(s.earlyPriceCents), formatStoredDate(settings.earlyBirdUntil, { withYear: false })) // tz-default: a stored day (date-only), never re-zoned
     : money(s.priceCents);
   const deposit = rowDeposit(s, all);
   return deposit ? C.page.withDeposit(price, deposit) : price;
@@ -268,7 +269,7 @@ export function sessionPriceAdmin(s: Priced, settings: Pick<CampSettings, 'early
 export function sessionPricePublic(s: Priced, settings: Pick<CampSettings, 'earlyBirdUntil'>, today: string, all: readonly Priced[] = []): string {
   if (!s.priceCents) return C.page.free;
   const price = s.earlyPriceCents != null && earlyBirdRunning(settings, today)
-    ? C.public.earlyBird(money(s.earlyPriceCents), formatStoredDate(settings.earlyBirdUntil!, { withYear: false }), money(s.priceCents))
+    ? C.public.earlyBird(money(s.earlyPriceCents), formatStoredDate(settings.earlyBirdUntil!, { withYear: false }), money(s.priceCents)) // tz-default: a stored day (date-only), never re-zoned
     : money(s.priceCents);
   const deposit = rowDeposit(s, all);
   return deposit ? C.page.withDeposit(price, deposit) : price;

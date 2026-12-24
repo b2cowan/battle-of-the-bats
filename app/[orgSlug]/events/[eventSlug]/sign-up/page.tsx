@@ -113,7 +113,9 @@ async function CampSignupPage({ orgSlug, eventSlug, org, event, box, form }: {
       </PublicPage>
     );
   }
-  const today = tournamentToday();
+  // The database charges the early-bird price on Toronto's day, so the price this page names is read on that same day: a
+  // family is never shown a price it isn't charged (listed for Stage 3b in the Club time zone plan).
+  const priceDay = tournamentToday(); // tz-default: enforced by club_camp_signup_place (mig 666) until Stage 3b
   const [site, photoContact, terms] = await Promise.all([
     getClubSiteContent(org.id), photoQuestionContact(org.id).catch(() => null), readCampTerms(org, event),
   ]);
@@ -127,7 +129,7 @@ async function CampSignupPage({ orgSlug, eventSlug, org, event, box, form }: {
         offerDays={camp.settings.offerDays} autoAccept={camp.settings.autoAccept} priced={campIsPriced(camp.sessions)} policy={policy}
         sessions={sortSessions(camp.sessions).flatMap(s => {
           const b = box.sessions[s.id];
-          return b ? [{ id: s.id, name: s.name, days: sessionDaysLine(s), time: sessionTimeLine(s), price: sessionPricePublic(s, camp.settings, today, camp.sessions), box: b }] : [];
+          return b ? [{ id: s.id, name: s.name, days: sessionDaysLine(s), time: sessionTimeLine(s), price: sessionPricePublic(s, camp.settings, priceDay, camp.sessions), box: b }] : [];
         })}
         questions={form.questions} documents={form.documents} stamp={form.stamp}
         contactEmail={site?.contactEmail ?? null} photoContact={photoContact}

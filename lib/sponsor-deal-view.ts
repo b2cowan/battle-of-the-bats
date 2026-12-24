@@ -235,7 +235,9 @@ export async function buildSponsorPageView(orgSlug: string, token: string, opts:
   return {
     state: open ? 'form' : 'done',
     token,
-    today: tournamentToday(),
+    // The day the figures are read on: the route issues the invoice on this same day and refuses a total that differs, and the
+    // club's own Send invoice and the card landing (club_sponsor_card_*) issue on Toronto's: they move together (plan, 2D).
+    today: tournamentToday(), // tz-default: the invoice's issue day, shared with the club's Send invoice (Stage 4) and club_sponsor_card_* (Stage 3b)
     club,
     deal: {
       packageName: deal.packageName, placeName, offeredTo: business.name || deal.businessName,
@@ -251,7 +253,7 @@ export async function buildSponsorPageView(orgSlug: string, token: string, opts:
     howToPay: { etransferTo: settings.etransferTo, chequesPayableTo: settings.chequesPayableTo ?? org.name, mailingAddress: settings.mailingAddress },
     // club.contactEmail is the sender's reply-to (settings' contact, else the club's public one: offerContactOf).
     clubCanEmail: clubCanEmailInvoice(settings.mailingAddress, club.contactEmail),
-    takesLogo: linkTakesLogo(deal, !!b.logo_sent_at, tournamentToday()),
+    takesLogo: linkTakesLogo(deal, !!b.logo_sent_at, tournamentToday()), // tz-default: "while the deal runs", which the deal's sponsor places also judge on Toronto's day (club-sponsorships-server)
     received,
     paid: deal.state === 'paid' || (ended && refundedAway(deal)),
     refundedAway: ended && refundedAway(deal),

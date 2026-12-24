@@ -12,7 +12,9 @@
  *     count people and are checked again on the press (the database, mig 569 `club_event_signup_place`).
  *   · ruling 5 — the link stops 30 days after the event. ruling 6 — the sign-up is removed 90 days after the event's last
  *     day, 30 after a cancel (mig 569 `club_event_signup_sweep`; these dates only SAY it).
- * The database's moments (`club_event_starts_at`, `club_event_signups_close_at`) are the same rule in the club's zone.
+ * The database's moments (`club_event_starts_at`, `club_event_family_until`, `club_event_signups_close_at`, the sweep) are the same
+ * rule, and the database reads them on Toronto's clock until Club time zone Stage 3b; so these do too (each `tz-default`
+ * below), or a page would say "open" to a family the database refuses. They move with 3b, together.
  */
 import { addCalendarDays, formatShortWeekdayDate, orgDayKey, zonedWallClockToUtc } from './timezone';
 import type { ClubEvent } from './club-events';
@@ -29,13 +31,13 @@ export const SIGNUP_CONTACT_MAX = 100;
 
 /** When the event starts: its first day at its start time, or the first day's start when All day. */
 export function eventStartsAt(e: Pick<ClubEvent, 'startsOn' | 'allDay' | 'startTime'>): string {
-  return zonedWallClockToUtc(e.startsOn, e.allDay ? '00:00' : (e.startTime ?? '00:00')) ?? `${e.startsOn}T00:00:00.000Z`;
+  return zonedWallClockToUtc(e.startsOn, e.allDay ? '00:00' : (e.startTime ?? '00:00')) ?? `${e.startsOn}T00:00:00.000Z`; // tz-default: enforced by club_event_starts_at (mig 569) until Stage 3b
 }
 
 /** The family's last moment: when the event starts, or the end of an ALL-DAY event's first day (3B question 2, and the
  *  close's ruling 2026-11-30). Sign-ups close no later, and "Can't come anymore" ends then. */
 export function familyActsUntil(e: Pick<ClubEvent, 'startsOn' | 'allDay' | 'startTime'>): string {
-  return e.allDay ? (zonedWallClockToUtc(addCalendarDays(e.startsOn, 1), '00:00') ?? eventStartsAt(e)) : eventStartsAt(e);
+  return e.allDay ? (zonedWallClockToUtc(addCalendarDays(e.startsOn, 1), '00:00') ?? eventStartsAt(e)) : eventStartsAt(e); // tz-default: enforced by club_event_family_until (mig 569) until Stage 3b
 }
 
 /** May a family still say Can't come anymore? (Mig 569 `club_event_signup_end` refuses at the same moment.) */
@@ -47,7 +49,7 @@ export const familyCanEnd = (e: Pick<ClubEvent, 'startsOn' | 'allDay' | 'startTi
 export function signupClosesAt(e: SignupEvent): string {
   const latest = familyActsUntil(e);
   if (!e.signup.closesOn) return latest;
-  const endOfDay = zonedWallClockToUtc(addCalendarDays(e.signup.closesOn, 1), '00:00') ?? latest;
+  const endOfDay = zonedWallClockToUtc(addCalendarDays(e.signup.closesOn, 1), '00:00') ?? latest; // tz-default: enforced by club_event_signups_close_at (mig 569) until Stage 3b
   return endOfDay < latest ? endOfDay : latest;
 }
 
@@ -82,7 +84,7 @@ export const signupSpotsLeft = (spots: number | null, coming: number): number | 
 export function signupsRemovedOn(e: Pick<ClubEvent, 'endsOn' | 'cancelledAt'>): string {
   const after = addCalendarDays(e.endsOn, 90);
   if (!e.cancelledAt) return after;
-  const cancel = addCalendarDays(orgDayKey(e.cancelledAt), 30);
+  const cancel = addCalendarDays(orgDayKey(e.cancelledAt), 30); // tz-default: enforced by club_event_signup_sweep (mig 644) until Stage 3b
   return cancel < after ? cancel : after;
 }
 

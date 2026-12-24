@@ -122,12 +122,12 @@ export default function YourEventSignup(p: {
   const movedAt = m.money?.movedAt ?? m.money?.movePromisedAt ?? null;
   const promised = !!m.money?.movePromisedAt;
   const saidNo = request?.state === 'declined' && request.answeredAt && !(movedAt && request.answeredAt < movedAt)
-    ? WD.mine.saidNo(p.clubName, formatShortWeekdayDate(orgDayKey(request.answeredAt)), p.contactEmail) : null;
+    ? WD.mine.saidNo(p.clubName, formatShortWeekdayDate(orgDayKey(request.answeredAt)), p.contactEmail) : null; /* tz-default: Stage 4, the club's request card shows this same day */
   // After the event starts the door is gone, and the money card says whom to write to (/legal S2).
   const afterStart = p.withdrawOpen && paidCardShown && !takenBack && !p.canEnd && !p.cancelled;
   const partCard = lines.map((l, i) => (
     <p key={i} className={css.small}>{l.kind === 'refunded'
-      ? WD.mine.refunded(l.amountCents, formatRecordDay(l.day), l.standsCents)
+      ? WD.mine.refunded(l.amountCents, formatRecordDay(l.day), l.standsCents) /* tz-default: 2D2, a money day the receipt and emails also state (moves with Stage 3) */
       : l.kind === 'pending' ? WD.mine.refundOnItsWay(l.amountCents) : WD.mine.refundByHand(l.amountCents, p.clubName)}</p>
   ));
 
@@ -188,7 +188,7 @@ export default function YourEventSignup(p: {
       {p.cancelled && <p className={`${kit.list} ${kit.edge} ${css.state}`} role="status">{PUBLIC_EVENT_WORDS.cancelled(p.clubName)}</p>}
       {m.state === 'released'
         ? <p className={`${kit.list} ${css.state}`} role="status">{online === 'bank_debit'
-          ? PW.online.mine.failed(p.clubName, formatRecordDay(m.money?.releasedAt ?? m.money?.heldUntil ?? new Date().toISOString()))
+          ? PW.online.mine.failed(p.clubName, formatRecordDay(m.money?.releasedAt ?? m.money?.heldUntil ?? new Date().toISOString()) /* tz-default: 2D2, a money day the receipt and emails also state (moves with Stage 3) */)
           : PW.mine.released(p.clubName, heldDay)}</p>
         : !coming && m.state !== 'ended' && <p className={`${kit.list} ${css.state}`} role="status">{SW.mine.ended(p.clubName)}</p>}
       {coming && m.money?.state === 'held' && !online && (
@@ -200,7 +200,7 @@ export default function YourEventSignup(p: {
       {coming && m.money?.state === 'clearing' && (
         <div className={`${kit.card} ${css.person}`}>
           <p className={css.personName}>{PW.online.mine.clearingHeld}</p>
-          <p className={css.small}>{PW.online.mine.clearing(m.money.chargeCents, formatRecordDay(m.money.startedAt))}</p>
+          <p className={css.small}>{PW.online.mine.clearing(m.money.chargeCents, formatRecordDay(m.money.startedAt) /* tz-default: 2D2, a money day the receipt and emails also state (moves with Stage 3) */)}</p>
         </div>
       )}
       {refund && m.money && (
@@ -217,10 +217,10 @@ export default function YourEventSignup(p: {
         <div className={`${kit.card} ${css.person}`}>
           <p className={css.personName}>{takenBack ? RW.mine.takenBackTitle(online ?? 'card') : PW.mine.paid}</p>
           {takenBack && online
-            ? <p className={css.small}>{RW.mine.takenBack(m.money.chargeCents, formatRecordDay(m.money.reversedAt!), p.clubName, online)}</p>
+            ? <p className={css.small}>{RW.mine.takenBack(m.money.chargeCents, formatRecordDay(m.money.reversedAt!) /* tz-default: 2D2, a money day the receipt and emails also state (moves with Stage 3) */, p.clubName, online)}</p>
             : m.money.paidOn && <p className={css.small}>{paidOnline
-              ? PW.online.mine.paid(m.money.chargeCents, online!, formatRecordDay(m.money.paidOn))
-              : PW.mine.paidOn(m.money.totalCents, formatRecordDay(m.money.paidOn))}</p>}
+              ? PW.online.mine.paid(m.money.chargeCents, online!, formatRecordDay(m.money.paidOn) /* tz-default: 2D2, a money day the receipt and emails also state (moves with Stage 3) */)
+              : PW.mine.paidOn(m.money.totalCents, formatRecordDay(m.money.paidOn) /* tz-default: 2D2, a money day the receipt and emails also state (moves with Stage 3) */)}</p>}
           {partCard}
           {saidNo && <p className={css.small}>{saidNo}</p>}
           {afterStart && !saidNo && p.contactEmail && <p className={css.small}>{questionsOnPage(p.contactEmail)}</p>}
@@ -231,7 +231,7 @@ export default function YourEventSignup(p: {
       {requestOpen && request && (
         <div className={`${kit.card} ${css.person} ${css.asked}`} role="status">
           <p className={css.personName}>{WD.mine.askedTitle(askedNames(m.people, request.people), request.everyone)}</p>
-          <p className={css.small}>{(request.kind === 'moved' && promised ? WD.mine.askedMoved : WD.mine.asked)(formatShortWeekdayDate(orgDayKey(request.askedAt)), p.clubName)}</p>
+          <p className={css.small}>{(request.kind === 'moved' && promised ? WD.mine.askedMoved : WD.mine.asked)(formatShortWeekdayDate(orgDayKey(request.askedAt)) /* tz-default: Stage 4, the club's request card shows this same day */, p.clubName)}</p>
         </div>
       )}
       <p className={css.small}>{SW.mine.reference(m.ref)}</p>

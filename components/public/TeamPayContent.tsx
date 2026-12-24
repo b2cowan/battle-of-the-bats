@@ -37,7 +37,7 @@ import {
 } from './PayBlock';
 import styles from './TeamPay.module.css';
 
-const day = (d: string | null) => (d ? formatStoredDate(d, { withYear: false }) : null);
+const day = (d: string | null) => (d ? formatStoredDate(d, { withYear: false }) : null); // tz-default: a stored day (date-only), never re-zoned
 
 export default function TeamPayContent({ token, view, returnedSession, left, contactEmail }: {
   token: string; view: PayPageView; returnedSession: string | null; left: boolean;

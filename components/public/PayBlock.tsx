@@ -24,8 +24,9 @@ import styles from './PayBlock.module.css';
 
 const SLOW_AFTER_MS = 20_000;
 export const payDollars = (cents: number) => money(cents / 100);
-/** "Oct 26" — a record day on the pay page, in the club's zone; the year only when it is not this year (W3, `formatRecordDay`). */
-const clubDay = (iso: string | null) => (iso ? formatRecordDay(iso) : '');
+/** "Oct 26" — a record day on the pay page; the year only when it is not this year (W3, `formatRecordDay`). Toronto's day until
+ *  2D2: every day here is a payment's, which the receipt, the emails and the database's landing (Stage 3, 3b) also state. */
+const clubDay = (iso: string | null) => (iso ? formatRecordDay(iso) : ''); // tz-default: 2D2, a money day the receipt and emails also state (moves with Stage 3)
 
 /** The block's colour frame: the tournament's theme by default, the club's inside a club page. */
 export function PayFrame({ inClub = false, centered = false, children }: { inClub?: boolean; centered?: boolean; children: ReactNode }) {
