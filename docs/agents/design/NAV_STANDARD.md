@@ -77,6 +77,21 @@ Lucide names as imported. "Changed" is what the ruling moves; everything else al
 | 28 | Inbox (every notice, from every club) | `Inbox` (a tray) | the home bar's third tab — One app R1, 2026-12-17, as drawn. ⚠ **Open, not ruled:** #19 gives the tray to the support console's Today, so one glyph now names two things in two products. Built as the drawing has it; an owner call in the Session 1 walk |
 | 27 | Help | `HelpCircle` | — (listed 2026-11-12) |
 
+## Ruled, not built yet (Staff on a phone, Stage 1; owner 2026-12-24)
+
+The rows above describe the product as built. These rulings change them when Stage 1 is built, and the rows are
+rewritten in that build. The record in words: `docs/projects/active/STAFF_ON_A_PHONE_PLAN.md` §2.4.
+
+- **N12 (ask P4):** the coach's Notifications and Plan & billing and the free coach's Notifications get the phone top
+  bar. The bar names the page, the "?" is its last control, the page's own title row goes, and the page's own buttons
+  stay in the page. This replaces N12's "keep their own on a phone, where they have no bar". "Join a club", the third off-team page,
+  was not captured: Stage 1's build brief checks it and treats it the same.
+- **N7 (ask P5):** the free coach's More sheet takes the one You order: Account, What's new, Today, then Scores. Its
+  tiles and its bar stay as ruled on 2026-10-15; the rest of the free portal stays out of the navigation project (E13).
+- **The staff tools (asks P1 to P3):** the scorekeeper, the gate and the camp instructor wear the phone's frame at 900
+  and under; all three show the arrow back to Today when the person arrived from Today; their Account sheet holds who
+  is signed in, then Today, Send feedback, Sign out. Held in `PHONE_STANDARD.md` PH19 until built, then an N-rule here.
+
 ## Exceptions (different on purpose)
 
 - **The club sidebar groups places; the coach sidebar groups pages.** A club runs several programs, each a place whose

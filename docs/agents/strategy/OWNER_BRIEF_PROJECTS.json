@@ -519,7 +519,7 @@
       "goals": ["product"], "lane": "now", "order": 1, "phase": "Building",
       "stage": "Now: Android app built and walked (behaves like an app, alerts, paying, files, offline). It is still a test build: test name, icon and ID → Next: your store steps, then the store-ready session",
       "next": "C3-A (words, 12px floor, 44px targets, Notification settings) built 23 Dec: walk it (phone browser and Android app). Then C3-C, C3-B, C3-D. Five store questions open.",
-      "remains": "Store-ready: real name, icon, ID and signing; live address; test switches off; live alerts; listing, Google forms, reviewer logins; privacy and Data Terms words (30-day notice if live has real organizations). Then the 14-day Google test, the iPhone half and later releases. Track C: C1-A to C2-C walked (§719); C3 ruled 23 Dec: C3-A built, C3-C, C3-B and C3-D to go; Schedule layout look (§699); C8 (one navigation for everyone) added.",
+      "remains": "Store-ready: real name, icon, ID and signing; live address; test switches off; live alerts; listing, Google forms, reviewer logins; privacy and Data Terms words (30-day notice if live has real organizations). Then the 14-day Google test, the iPhone half and later releases. Track C: C1-A to C2-C walked (§719); C3 ruled 23 Dec: C3-A built, C3-C, C3-B and C3-D to go; Schedule layout look (§699). Staff screens are in Staff on a phone.",
       "waitsOn": [], "finishesAfter": ["family-accounts"],
       "youOwe": ["Open the Google Play developer account (US$25 and an identity check)","Create the store version of the alert service in Google Firebase and accept its terms","Pick 12 testers with Android phones for the 14-day test","Rule the app’s permanent ID, store name, icon and the new privacy and Data Terms sentences","Answer the five store questions on the evaluation page (ads label, iPad, Apple account, update switch, crash reports)"] },
     { "id": "close-my-account", "name": "Close my account: a person closes their own account, in the app and on the web", "track": "product", "state": "closed", "checked": true,
@@ -540,11 +540,11 @@
       "youOwe": [] },
     { "id": "staff-on-a-phone", "name": "Staff on a phone", "track": "product", "state": "open", "checked": true,
       "files": ["STAFF_ON_A_PHONE_PLAN.md","STAFF_ON_A_PHONE_PM_BRIEF.md","STAFF_ON_A_PHONE_KICKOFF_PROMPT.md"], "ledger": [],
-      "goals": ["product"], "lane": "later", "order": 71, "phase": "Asks to rule",
-      "stage": "Now: Session 0 done 24 Dec: all 353 staff screens captured on a phone and sorted, the phone standard written, getting around drawn; ten questions are with you → Next: your answers, then Stage 1's build brief",
-      "next": "Answer the ten questions on the Staff on a phone page and paste its summary back into the chat.",
-      "remains": "Getting around and the floor first; then house league, coaches, families, the rest of the club, tournaments, volunteers and Help. Each stage is walked on a phone, drawn and ruled before it is built. The order after the first two is one of the ten questions.",
+      "goals": ["product"], "lane": "later", "order": 71, "phase": "Planning",
+      "stage": "Now: Session 0 done and its ten questions ruled 24 Dec, all as recommended; getting around is drawn and ruled; it took over One app's staff pieces → Next: Stage 1's build brief, on your word",
+      "next": "Say when to write Stage 1's build brief (getting around). The camp instructor's bar and way back to Today should be its first session, before camps open on production.",
+      "remains": "Build getting around, then the floor; then house league, coaches, families and people, the club's day, club money, rep teams, tournament staff, volunteers and Help, each walked on a phone, drawn and ruled before it is built. Three sequencing notes with One app wait on your call: camps, Notifications, scoring with no signal.",
       "waitsOn": [], "finishesAfter": [],
-      "youOwe": [{ "text": "Answer the ten questions on the Staff on a phone page", "url": "https://claude.ai/artifact/C1i1g1cbAN9WGhbaiFRFzF" }] }
+      "youOwe": ["Say when to write Stage 1's build brief, and rule the three sequencing notes with One app (camps, Notifications, scoring with no signal)"] }
   ]
 }

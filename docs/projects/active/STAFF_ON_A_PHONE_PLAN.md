@@ -46,9 +46,9 @@ a computer", reachable, not redrawn). Moving a screen between columns is an ask,
 
 **Nothing was built. Nothing on the page is a ruling until the owner answers it.**
 
-### 2.1 The asks (open until the owner answers; recommendations are this session's, not rulings)
+### 2.1 The asks: RULED 2026-12-24, all ten as recommended (the owner's paste-back, 10 of 10 answered; in words in §2.4)
 
-| Ask | Question | Recommended |
+| Ask | Question | Ruled 2026-12-24, as recommended |
 |---|---|---|
 | **Ask 1** | This project takes over **C5** (staff phone jobs) and **C8** (one navigation for everyone) from One app Track C. One app keeps C1 to C4, C6 and C7 | Yes |
 | **F1** | The sort of all 353 staff screens into the three columns (§5, appendix A) | Accept as the working sort; each stage re-asks its own |
@@ -61,8 +61,8 @@ a computer", reachable, not redrawn). Moving a screen between columns is an ask,
 | **P4** | The three coach pages with no top bar (Premium Notifications and Plan & billing, free Notifications) get the bar. Asked once before: walk §522 (2026-11-13), open question Q2·5 "keep or draw a bar", ticked through as built; A1 (2026-12-19, one recipe everywhere) points the other way | Reshape |
 | **P5** | The free coach's More sheet takes the one You order (Account, What's new, Today, then Scores). Its order today was ruled on 2026-10-15; the free portal was left out of the one-navigation project on 2026-11-09 (E13, "a later look") | Reshape |
 
-**Until Ask 1 is ruled, One app's plan and its board line are not edited.** Once it is: in the same commit, C5 and C8
-in `ONE_APP_PLAN.md` each become one line pointing here, and the One app board line's "remains" drops them.
+**Ask 1 is ruled yes.** C5 and C8 in `ONE_APP_PLAN.md` are each one line pointing here, and the One app board line's
+"remains" no longer lists them (§2.5 holds the split).
 
 ### 2.2 Where the kickoff prompt was wrong (argued from the code and the capture)
 
@@ -108,6 +108,97 @@ flows the drawings change. What they changed on the page:
    address only); the gear on coach Notifications stays in the page (N12: a page's own buttons stay in the page), where
    the app's own Inbox has its gear in the bar, a difference between the app and the workspaces that Stage 1 does not
    touch.
+
+### 2.4 The rulings in words (owner, 2026-12-24; the written record, readable without the page)
+
+1. **Ask 1 · Yes.** This project owns the staff side of the phone: what One app's Track C called C5 (staff phone jobs)
+   and C8 (one navigation for everyone, added 2026-12-22). One app keeps the app itself: its own pages, the fan pages,
+   scoring and the gate with no signal, the stores. Each of the two pieces is one line in `ONE_APP_PLAN.md` that points
+   here.
+2. **F1 · The sort is the working sort.** 353 staff screens: 147 phone jobs, 166 fine on a phone, 40 desk jobs
+   (appendix A). Each stage opens with its own screens' columns and asks the owner about any it wants to move.
+3. **T1 · The smallest words, on every staff screen.** Words someone reads are never under 12px. A label over a figure
+   may be 11px capitals. 10px is for badges and the bars' own labels. Each stage fixes the read text it finds under 12px
+   (PH20).
+4. **L1 · The order.** Getting around; the floor; house league (ruled first on 2026-12-19); coaches; then families and
+   people, the club's day, club money, rep teams for the club, tournament staff, game-day volunteers, Help and first
+   run; close-out.
+5. **L2 · The floor carries everything ruled that needs no new drawing of a screen:** the 7 screens with a small typing
+   field, the 38 with a small target, "Best on a computer" on the 33 desk screens the owner named on 2026-12-19 (after
+   one small drawing of the line, for the owner to rule), and Stage 1's fixes.
+6. **P1 · The arrow back to Today on all three staff tools** (scorekeeper, gate, My sessions), when the person arrived
+   from Today, as every workspace shows it. The Today row in Account stays as the second way. This answers the question
+   the 2026-12-22 ruling left open.
+7. **P2 · The staff tools' Account sheet holds** who is signed in and what they hold, then Today, Send feedback, Sign
+   out. In a browser the install row sits above Sign out and reads "Download app". Help joins when a help topic is
+   written for volunteers and instructors (Stage 10).
+8. **P3 · One width where the phone's frame starts, for the whole product: 900px.** Between 641 and 900 the scorekeeper,
+   the gate and My sessions wear the phone's top bar, bottom bar and Account sheet, as the coach portals, the club and
+   the tournament do. This retires the staff tools' own switch at 640 (the tablet header ruled as drawn on 2026-10-07).
+   A computer keeps its header; where its Today link goes is a detail of Stage 1's build brief.
+9. **P4 · The three coach pages with no top bar get it:** the coach's Notifications and Plan & billing, and the free
+   coach's Notifications. The bar names the page, the "?" is its last control, the page's own title row goes, and
+   Notification settings stays in the page beside "mark all read". No arrow, except the arrow back to Today when the
+   person arrived from Today. This replaces the 2026-11-13 call that kept them as built (walk §522, Q2·5).
+   "Join a club", the paid portal's third page outside a team, was not in the capture (the screen list lacks it): Stage
+   1's build brief checks it and gives it the same bar if it has none.
+10. **P5 · One You, in one order, in every More sheet:** the free coach's sheet reads Account, What's new, Today, then
+    Scores. Its bar and its tiles stay as ruled on 2026-10-15.
+
+**Not a go to build.** The fixes that need no ruling (§6) ride with Stage 1's build. Stage 1's build brief is written
+when the owner says so.
+
+**Re-pointed in the same change:** `ONE_APP_PLAN.md` (the C5 and C8 rows, the order paragraph, R5),
+`ONE_APP_PM_BRIEF.md`, the One app board line, `NAV_STANDARD.md` (a "ruled, not built yet" section; its rows change
+when Stage 1 is built), `PHONE_STANDARD.md` (PH1, PH19, PH20, the widths, F1) and the decisions log (2026-12-24).
+
+### 2.5 The seam with One app and its neighbours (written 2026-12-24 on the owner's question)
+
+The split is ruled (Ask 1). The sequencing notes are this session's recommendations and are open until the owner rules
+them.
+
+**Who owns what.**
+
+| One app | Staff on a phone | The seam |
+|---|---|---|
+| Today, Inbox and alerts, Discover, Scores, Following, sign-in, Account (C3) | Every screen inside a workspace: the coach portals, the club, the tournament | A door on Today is One app's; the screen it lands on and its frame are this project's. The arrow back to Today was built by One app (C1-C); Stage 1 extends it to the staff tools |
+| Fan pages (C4); what only an app can do (C6); the app shell, the stores, the iPhone half | The staff tools (scorekeeper, gate, camp instructor) and their frame | The shell's safe areas (the iPhone half) reach every bar, the staff bars included |
+| Scoring and the gate with no signal (C7) | The same two screens' frame (S1) and their own layout (S8) | Note 3 |
+| R5 "The club on a phone": the admin's Today, acting from an alert | R5's "phone audit", and every club screen an alert opens (S2 to S5) | An alert's action is One app's; the screen behind it is this project's |
+
+**What each project has to sequence around.**
+
+1. **Camps.** Camps must not open on production with the instructor stuck on My sessions (it was in C8's row). The
+   camps release session (`BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 6, "the hold comes off") lists seven steps
+   and none of them carries this; Session 5's second half is built and Session 6 runs at the owner's word. Either Stage
+   1's instructor piece (the bar, the Account sheet with Today, the arrow) lands first, or Session 6 carries it.
+   Recommended: build the instructor piece as Stage 1's first session, and add it to Session 6's "Done when".
+2. **Notifications.** One app's C3-D changes the rows of the shared notification list, which the coach, the club staff
+   and the family all read (`ONE_APP_C3_BUILD_PROMPT.md`, Session C3-D). P4 gives the coach's Notifications page its top
+   bar and moves its "?". Same page, two projects. Recommended: C3-D first (written and ruled), then Stage 1 builds the
+   bar on top; never both in flight.
+3. **Scoring with no signal (C7).** Its design session has not run. It starts from Stage 1's frame for the staff tools:
+   the arrow and the Today row both leave a screen that will work with no signal for one that will not, and C7 has to
+   say what a held score does then. Recommended: C7's design reads P1 to P3 first; S8 (the volunteers' own screens)
+   runs after C7's design, or with it.
+4. **The iPhone half.** Its safe-area work touches every bar. Stage 1 turns three builds of the top bar into one (G-1).
+   Recommended: Stage 1's one build before the iPhone half, so the safe areas are fitted once.
+5. **The layout check.** One app's 12px floor (`app-floor`) is scoped to the app's own pages, and once leaked into the
+   coach and admin notification pages (C3-A's as-built note). T1's floor for staff screens is a different rule (labels
+   and badges stay), and gets its own name and scope when a stage adds it.
+6. **Club seats.** That project owns what each seat's bar and More sheet list (the sheet follows the sidebar's groups).
+   Stage 1 changes how the sheet behaves and looks (Account's arrow back, "What's new" on one line), never what a seat
+   is given. Its Session 4B is next; Stage 1's club-sheet fixes go after it.
+7. **The store test.** Nothing here needs a store upload: staff screens reach phones through the live site, and One
+   app's plan sets no freeze on navigation during the 14-day test.
+8. **The shared working copy.** Two projects now edit the same frame files. One session in the bars, the sheets and
+   the arrow at a time; the board's "next" line of whichever project is in them says so.
+9. **The "everyone" in C8.** C8 was written for every kind of user, fans and families included. This project covers
+   staff; the fans' and families' navigation is the app's own pages (C1, C3). After the split nobody is asked to hold the
+   two side by side. One difference is already known: the app's Inbox keeps its gear in the top bar, and a workspace
+   keeps a page's buttons in the page. Recommended: this project's last stage ends with one comparison of the app's own
+   pages against the workspaces; a difference on a workspace is fixed here, and one on the app's own pages goes to One
+   app as an item. Open until the owner rules it.
 
 ---
 
@@ -252,7 +343,8 @@ whose message says it changes what every later review reads.
 
 ## 8. The ladder
 
-The owner sets the order (L1). Stages are sized for drawing; each drawing produces its own build brief with sessions
+**Order ruled 2026-12-24 (L1):** S1 getting around, the floor, S2 house league, S9 coaches, then S3, S4, S5, S6, S7, S8,
+S10 and S11. Stages are sized for drawing; each drawing produces its own build brief with sessions
 sized for one chat. The next stage's drawing may start once the one before is ruled, not built.
 
 | Stage | Covers | Screens (phone · fine · desk) | Measured debt |
@@ -286,7 +378,7 @@ sized for one chat. The next stage's drawing may start once the one before is ru
 ## 9. Do not
 
 - Re-measure as if 12-19 never happened, or write a second capture tool.
-- Touch One app's plan or board line before Ask 1 is ruled.
+- Plan a staff screen in One app, or one of the app's own pages here. The split is §2.5 (Ask 1, ruled 2026-12-24).
 - Merge workspace bars, or reopen the parked navigation-frame unification (2026-11-05) or A1's "bars keep their
   destinations", except as an ask with a reason.
 - Redraw an F1 desk job for a phone.

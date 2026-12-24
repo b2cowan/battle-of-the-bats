@@ -22,7 +22,7 @@ N-number; a table or list rule lives in `TABLE_AND_LIST_STANDARD.md` and is name
 is how the repo came to have four homes for phone rules.
 
 **The widths, as the rulings and the code hold them today** (named here so a row can say which it means; this page does
-not merge them, and "one meaning of phone width" is an open ask of Session 0):
+not merge them):
 
 | Name | Width | What changes there | Source |
 |---|---|---|---|
@@ -34,7 +34,11 @@ not merge them, and "one meaning of phone width" is an open ask of Session 0):
 (`components/volunteer/DayOfShell.module.css`). That is a written exception from before 2026-12-22 (the top-nav audit's
 §3, "the doors in the tab bar on a phone and in the header above 640", kept by A3 on 2026-12-19). PH19, ruled three days
 later, asks every difference from the coach and admin navigation for a stated reason, and a tablet or a phone on its side
-loses the Account sheet that PH19's Today row lives on: finding G-3 of Session 0 and an ask of Stage 1.
+loses the Account sheet that PH19's Today row lives on: finding G-3 of Session 0.
+
+**⚖ Ruled 2026-12-24 (owner, Session 0 ask P3): one width where the phone's frame starts, for the whole product: 900.**
+The staff tools take the phone's top bar, bottom bar and Account sheet at 900 and under, as every workspace does. The
+640 switch above is retired by that ruling and still built; Stage 1 changes it.
 
 ---
 
@@ -87,8 +91,8 @@ questions that carry it are in the Status column, in the plan's own words.
 | **PH16 · A secondary action is its symbol** | At 640 and under a secondary action with a familiar symbol is the symbol alone: no border, no fill, no word, still a 44px target with a spoken name. The page's main action keeps its words. An ambiguous symbol, or an action a word should confirm, stays labelled and says why. | **Ruled, standing** (owner 2026-10-20) | `phone-secondary-actions-guard` |
 | **PH17 · The bottom of the screen is one budget** | Anything pinned to the bottom clears the bar by **both** the bar's height and the phone's inset, and every pinned bar declares its height. On a phone a record's status ends its body; the pinned foot keeps only the door (2026-10-13). | **Ruled** (owner 2026-07-31; 2026-10-13 for club sheets) | `hidden-behind-chrome` (sweep), `sheet-frame-guard` |
 | **PH18 · Ticked rows get one docked bar** | Where a phone list has tick boxes, the actions for the ticked rows sit in one bar docked at the foot. | **Ruled, for** Events sign-ups (owner 2026-12-21). ⚠ P6 rules the opposite for house-league sign-ups ("approve one at a time on a phone; ticking several stays on a computer"): the two meet in Stage S2, as an ask | Not yet held |
-| **PH19 · Staff tools get the coach and admin navigation** | A staff tool in the app (scorekeeper, gate, camp instructor, any later one) has the same navigation as the coach and admin experience unless a stated reason justifies the difference. "It is one screen" is not a reason. Carried in, ruled: the camp instructor gets the bottom bar (My sessions and Account), and the shared Account sheet gets a Today row. | **Ruled** (owner 2026-12-22; amends A3). **Not built.** Stage 1 builds it; the rule then moves to `NAV_STANDARD.md` as an N-rule and this row becomes a pointer | Not yet held |
-| **PH20 · The smallest words** | On the app's own pages no word is under 12px; the shared bar's 11px line and the bottom bar's 10px labels are kept. In the admin, text someone reads is never under 12px; a label over a figure is 11px; 10px is for badges only (2026-10-19, B3, "on the screens Stage 2 touches"). | **Ruled, for** the app's own pages (C3 ask 12, 2026-12-23) **and** the admin screens the type sweep's Stage 2 touched. Every staff screen: **Proposed**, asked on Session 0's page | `app-floor` (inside the app's own pages, 900 and under), `one-app-c3a-floor`; `field-floor` on the three stand-up screens (game console, practice run mode, attendance). Nothing holds a floor across the portals |
+| **PH19 · Staff tools get the coach and admin navigation** | A staff tool in the app (scorekeeper, gate, camp instructor, any later one) has the same navigation as the coach and admin experience unless a stated reason justifies the difference. "It is one screen" is not a reason. Carried in, ruled: the camp instructor gets the bottom bar (My sessions and Account), and the shared Account sheet gets a Today row. **Ruled 2026-12-24 (Session 0, P1 to P3):** all three staff tools show the arrow back to Today when the person arrived from Today, with the Today row kept as the second way (P1); the Account sheet holds who is signed in, then Today, Send feedback, Sign out, with "Download app" above Sign out in a browser and Help once a help topic exists for volunteers (P2); the phone's frame starts at 900 for the staff tools too (P3). | **Ruled** (owner 2026-12-22; amends A3; P1 to P3, owner 2026-12-24). **Not built.** Stage 1 builds it; the rule then moves to `NAV_STANDARD.md` as an N-rule and this row becomes a pointer | Not yet held |
+| **PH20 · The smallest words** | On the app's own pages no word is under 12px; the shared bar's 11px line and the bottom bar's 10px labels are kept. In the admin, text someone reads is never under 12px; a label over a figure is 11px; 10px is for badges only (2026-10-19, B3, "on the screens Stage 2 touches"). | **Ruled, for** the app's own pages (C3 ask 12, 2026-12-23) **and for every staff screen** (T1, owner 2026-12-24): words someone reads are never under 12px; a label over a figure may be 11px capitals; 10px is for badges and the bars' own labels. Each stage fixes the read text it finds under 12px | `app-floor` (inside the app's own pages, 900 and under), `one-app-c3a-floor`; `field-floor` on the three stand-up screens (game console, practice run mode, attendance). Nothing holds a floor across the portals |
 
 ---
 
@@ -117,7 +121,9 @@ questions that carry it are in the Status column, in the plan's own words.
 ## F1's three columns (the sort of staff jobs, owner 2026-12-19)
 
 Every staff screen lands in one column. Moving a job between columns is an ask, with a reason. Session 0 sorted every
-screen of the layout sweep's list into them; the sort is on its page and in the plan.
+screen of the layout sweep's list into them (147 phone jobs, 166 fine on a phone, 40 desk jobs); the owner accepted it as
+the working sort on 2026-12-24 (F1), and each stage opens with its own screens' columns. The sort is in the plan's
+appendix A.
 
 - **Phone job** (redrawn to the Coaches Portal's best): approve a sign-up; close a place and tell everyone; look up a
   family and message them; the calendar; who has paid and what is waiting; payment requests; members.
@@ -141,3 +147,8 @@ screen of the layout sweep's list into them; the sort is on its page and in the 
 ## Changes
 
 - **2026-12-24** Seeded (Session 0). No rule added or changed by this page.
+- **2026-12-24** The owner ruled Session 0's ten asks, all as recommended. Changed here: PH19 gains P1 to P3 (the arrow
+  on staff tools, the Account sheet's rows, the frame at 900); PH20 is ruled for every staff screen (T1); the widths
+  note records one switch at 900 (P3); F1's sort is the working sort. P4 (the three coach pages get the top bar) and P5
+  (the free coach's You takes the one order) are navigation rules: they sit in `NAV_STANDARD.md` under "Ruled, not built
+  yet". The record in words: `docs/projects/active/STAFF_ON_A_PHONE_PLAN.md` §2.4.

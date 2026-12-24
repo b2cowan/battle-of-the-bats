@@ -95,7 +95,7 @@ plan's §9.
     down. On the app's own home pages the logo mark sits at the left, before the name.
   - Tournament and club pages lose the website footer inside the app, and club pages get the app's bar for everyone.
   - The frame and the behaviour stages come **before the first public release**.
-  - House league is the first staff phone job to be redrawn.
+  - House league is the first staff phone job to be redrawn. **Since 2026-12-24 the staff side is its own project** (owner): staff phone jobs and one navigation for everyone are planned in [STAFF_ON_A_PHONE_PLAN.md](STAFF_ON_A_PHONE_PLAN.md). One app keeps the app itself: its own pages, the fan pages, scoring with no signal and the stores.
   - Desk jobs stay reachable on a phone, say "Best on a computer", and are not redrawn.
   - Form fields are 16px on a phone in every portal.
   - **Against the recommendation:** scoring and the gate keep working with no signal now, not later. It is the largest
