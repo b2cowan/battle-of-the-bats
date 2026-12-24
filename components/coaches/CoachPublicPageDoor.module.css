@@ -54,8 +54,8 @@
   background: var(--text-secondary);
   transition: transform 0.16s ease, background 0.16s;
 }
-/* On: the drawn olive track (--logic-lime IS olive in the warm portal, lime in dark) with a card-coloured knob. */
-.switchOn .track { background: var(--logic-lime); border-color: var(--logic-lime); }
+/* On: the drawn olive track with a card-coloured knob, as every switch is (owner 2026-12-24). */
+.switchOn .track { background: var(--home-olive, var(--logic-lime)); border-color: var(--home-olive, var(--logic-lime)); }
 .switchOn .knob { transform: translateX(18px); background: var(--card-bg, var(--text-primary)); }
 
 

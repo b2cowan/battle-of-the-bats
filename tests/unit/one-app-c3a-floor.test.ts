@@ -208,7 +208,7 @@ describe('C3-A · the nine targets reach 44px at phone width', () => {
     assert.match(readSource('components/consumer/ScheduleClient.module.css'), /\.ground \[data-today\] \{ letter-spacing: 0; width: auto; min-width: 2\.5rem; \}/);
     const table = readSource('components/notifications/PreferencesTable.module.css');
     assert.match(table, /\.groupCount \{\s*min-height: var\(--tap-min, 44px\);\s*margin: -12px 0;/);
-    assert.doesNotMatch(table.slice(table.indexOf('One app C3, rulings 12 and 13')), /--home-olive\);/, 'no lime on the page at phone width');
+    assert.doesNotMatch(table.slice(table.indexOf('One app C3, rulings 12 and 13')), /--home-lime\b/, 'no lime on the page\'s switches at phone width');
   });
 
   it('Scores: the All and Live pills', () => {
@@ -247,11 +247,12 @@ describe('C3-A · Notification settings: one true sentence, one main button, 16p
     assert.match(src, /Alerts reach this device only once you turn them on here\./);
   });
 
-  it('at phone width the on/off switches are ink; the main buttons stay lime (owner 2026-12-24, A1)', () => {
+  it('the on/off switches are olive at every width; the main buttons stay lime (owner 2026-12-24)', () => {
     const table = readSource('components/notifications/PreferencesTable.module.css');
-    assert.match(table, /\.toggleOn \{ background: var\(--home-ink\);/);
+    assert.equal((table.match(/\.toggleOn \{\s*background: var\(--home-olive\);/g) ?? []).length, 2, 'the computer\'s rule and the phone\'s');
     const page = readSource('app/(consumer)/account/notifications/AccountNotifications.module.css');
-    assert.match(page, /\.pauseMain\[aria-checked="true"\] \.pauseToggle \{ background: var\(--home-ink\);/);
+    assert.match(page, /\.pauseMain\[aria-checked="true"\] \.pauseToggle \{ background: var\(--home-olive\);/);
+    assert.doesNotMatch(page, /pauseToggle \{ background: var\(--home-(ink|lime)\)/);
     assert.doesNotMatch(page, /signInInk/);
     const tester = readSource('components/notifications/PushDeviceTester.module.css');
     assert.doesNotMatch(tester, /background: var\(--home-ink\)/);

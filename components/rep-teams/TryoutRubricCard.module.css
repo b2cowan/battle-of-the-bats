@@ -99,8 +99,9 @@
   background: rgba(255,255,255,0.45);
   transition: transform 150ms ease, background 150ms ease;
 }
-.trackOn { background: var(--logic-lime); border-color: var(--logic-lime); }
-.trackOn::after { transform: translateX(17px); background: var(--pitch-black); }
+/* On: olive with a card-coloured knob, as every switch is (owner 2026-12-24). */
+.trackOn { background: var(--home-olive, var(--logic-lime)); border-color: var(--home-olive, var(--logic-lime)); }
+.trackOn::after { transform: translateX(17px); background: var(--home-card, var(--pitch-black)); }
 .toggleText { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
 .toggleLabel { font-size: var(--type-body); font-weight: 700; color: var(--white-90); }
 .toggleHint { font-size: var(--type-support); color: rgba(255,255,255,0.45); line-height: 1.45; }
@@ -386,12 +387,9 @@
   background: var(--home-olive-soft);
 }
 
-/* Lime AS FILL keeps true lime + dark ink (the ratified ink-on-lime CTA); the share bar and
-   its track darken to olive so they read on paper. */
+/* The switch's "on", the share bar and its track are olive, so they read on paper. */
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .trackOn {
-  background: var(--home-lime);
-  border-color: var(--home-lime);
-  color: var(--home-lime-ink);
+  border-color: var(--home-olive);
 }
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segOn,
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .segOn:hover {
@@ -403,7 +401,7 @@
   background: var(--home-dim);
 }
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .trackOn::after {
-  background: var(--home-lime-ink);
+  background: var(--home-card);
 }
 :global(html[data-user-theme="warm"] [data-coach-warm-enabled]) .bar {
   background: var(--home-olive-soft);

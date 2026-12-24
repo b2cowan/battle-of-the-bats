@@ -19,7 +19,7 @@ his yes.
 
 > **⚖ Amended by the owner 2026-12-24 (button and colour standard, A1 and A2).** Wherever this brief says "ink button", build the
 > **lime** main button (`--home-lime` / `--home-lime-ink`); "no lime" on Notification settings no longer covers its main
-> buttons (the on/off switches stay ink on a phone). A chosen switch or pill, the Scores All or Live switch included, is
+> buttons, and its on/off switches are **olive** at every width (owner, the same day). A chosen switch or pill, the Scores All or Live switch included, is
 > **pale olive with olive words**, never dark ink. `docs/agents/design/BUTTON_AND_COLOUR_STANDARD.md`.
 
 The table, in the words he ticked: [ONE_APP_PLAN.md](ONE_APP_PLAN.md) §9, "C3's asks, ruled 2026-12-23". The full

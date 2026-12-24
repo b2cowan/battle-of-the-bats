@@ -68,6 +68,24 @@ describe('what is chosen is pale olive (A2)', () => {
   }
 });
 
+describe('an on/off switch that is on is olive (owner 2026-12-24)', () => {
+  const SWITCHES: [string, string][] = [
+    ['components/admin/kit/club/ClubKit.module.css', ".switch[aria-checked='true']::before"],
+    ['components/admin/tournament/SwitchRows.module.css', ".row[aria-checked='true'] .switch::before"],
+    ['components/notifications/PreferencesTable.module.css', '.toggleOn'],
+    ['app/(consumer)/account/notifications/AccountNotifications.module.css', '.pauseMain[aria-checked="true"] .pauseToggle'],
+    ['components/rep-teams/TryoutRubricCard.module.css', '.trackOn'],
+    ['components/coaches/CoachPublicPageDoor.module.css', '.switchOn .track'],
+  ];
+  for (const [file, selector] of SWITCHES) {
+    it(`${file} ${selector}`, () => {
+      const css = blocks(read(file), selector).join('\n');
+      assert.match(css, /background: var\(--home-olive[,)]/);
+      assert.doesNotMatch(css, /background: var\(--(home-ink|home-lime|logic-lime)[,)]/);
+    });
+  }
+});
+
 describe('a public page\'s button can always be read', () => {
   it('the follow prompt and the shared lime button take the club\'s fill and the ink made for it', () => {
     const follow = blocks(read('components/public/FollowDeepLinkPrompt.module.css'), '.confirm').join('\n');

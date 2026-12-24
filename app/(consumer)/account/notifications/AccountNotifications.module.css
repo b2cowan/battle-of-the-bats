@@ -287,7 +287,7 @@
   .protectedChips { padding: 0 0.85rem 0.8rem; }
 }
 
-/* Big master toggle (ON = ink-on-lime, per the pillOn/E3 rule). */
+/* Big master toggle. ON is olive with a card-coloured knob, as every switch is (owner 2026-12-24). */
 .pauseToggle {
   flex-shrink: 0;
   position: relative;
@@ -309,8 +309,8 @@
   background: var(--home-dim);
   transition: transform 0.18s ease, background 0.18s ease;
 }
-.pauseMain[aria-checked="true"] .pauseToggle { background: var(--home-lime); border-color: var(--home-lime); }
-.pauseMain[aria-checked="true"] .pauseToggle::after { background: var(--home-lime-ink); transform: translateX(20px); }
+.pauseMain[aria-checked="true"] .pauseToggle { background: var(--home-olive); border-color: var(--home-olive); }
+.pauseMain[aria-checked="true"] .pauseToggle::after { background: var(--home-card); transform: translateX(20px); }
 
 /* Protected-floor chips — what still gets through, always shown. */
 .protectedChips {
@@ -374,8 +374,7 @@
 }
 
 /* ── Phone width (One app C3, rulings 12 and 13, owner 2026-12-23) ─────────────────────────────
-      No lime anywhere on this page: Pause's "on" and the signed-out Sign in are ink (ink = the main
-      action, 2026-07-30). Pause's two "still on" chips become one sentence, "Signed in as" goes
+      Pause's two "still on" chips become one sentence, "Signed in as" goes
       (Account shows it), and nothing reads under 12px. A computer keeps every rule above. */
 @media (max-width: 900px) {
   /* Both lines of the signed-in heading fold here, so the empty block goes too (it left a 24px band). */
@@ -384,8 +383,6 @@
   .pauseSubWide,
   .protectedChips { display: none; }
   .pauseSubPhone { display: block; }
-  .pauseMain[aria-checked="true"] .pauseToggle { background: var(--home-ink); border-color: var(--home-ink); }
-  .pauseMain[aria-checked="true"] .pauseToggle::after { background: var(--home-paper); }
   .pauseCard.on { border-color: var(--home-line-strong); box-shadow: var(--home-shadow-sm); }
   .pauseSub,
   .pausedNote,

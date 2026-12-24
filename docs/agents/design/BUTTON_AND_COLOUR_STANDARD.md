@@ -34,7 +34,7 @@ work against both. A row marked **Open** is not enforced. Token values live in
 | A tab, the bottom bar | Olive, with an olive line or a pale olive ground | **Settled** |
 | A view or filter pill in the admin | Pale olive ground, olive words | **Settled** |
 | A pick-one switch or pill in the coaches portal and the consumer app | The same pale olive ground, olive words | **Ruled** (A2) |
-| An on/off switch | Varies: lime, dark ink on a phone, olive | **Open**, not asked |
+| An on/off switch that is on | Solid olive track, a card-coloured knob, at every width | **Ruled** (owner 2026-12-24) |
 | Any of these on a club's public page | The club's colour | **Settled** |
 
 ## 3. What a colour means
@@ -75,3 +75,6 @@ A1 and A2 replace the ink button and the ink pill of 2026-07-30 and 2026-12-23. 
 ## Changes
 
 - **2026-12-24** Drafted, ruled and built.
+- **2026-12-24** On/off switches: olive everywhere (owner: "make the on/off switches olive everywhere"). Built the same day.
+  Under Dark the olive token is the light accent, so an "on" switch there is pale with a dark knob, as in the admin.
+  A switch that covers a group with only some on: pale olive, knob halfway, no dash (owner, the same day).
