@@ -13,6 +13,7 @@ import { SCOREKEEPER_WORDS, VOLUNTEER_DUTY, VOLUNTEER_HOP, VOLUNTEER_WALL } from
 import DayOfPageBar, { DayOfEventProvider } from '@/components/volunteer/DayOfPageBar';
 import VolunteerWall from '@/components/volunteer/VolunteerWall';
 import { suspendedOrgWall } from '@/components/billing/SubscriptionEndedWall';
+import FeedbackRequestIdProvider from '@/components/feedback/FeedbackRequestIdProvider';
 import InstallAppPrompt from '@/components/InstallAppPrompt';
 import DayOfTabBar from '@/components/volunteer/DayOfBottomBars';
 import { getUserDisplayName } from '@/lib/user-display';
@@ -98,7 +99,8 @@ export default async function ScorekeeperLayout({
 
   // Plain-language duty names for the Account sheet — what this person is allowed to do here,
   // which is the question a borrowed phone at a field raises.
-  const duties = [canGate ? VOLUNTEER_DUTY.gate : null, VOLUNTEER_DUTY.scoring].filter(Boolean) as string[];
+  // In the gate twin's order: one sheet, one line.
+  const duties = [VOLUNTEER_DUTY.scoring, canGate ? VOLUNTEER_DUTY.gate : null].filter(Boolean) as string[];
 
   return (
     <GuestKitRoot>
@@ -109,20 +111,18 @@ export default async function ScorekeeperLayout({
         tournaments) to the header pill — see components/volunteer/ScorekeeperFlip.tsx. */}
     <ScorekeeperFlipProvider>
     <DayOfEventProvider>
-    {/* Day-of volunteer shell — a RULED EXCEPTION to the nav grammar (top-nav audit §3):
-        the wordmark here is deliberately INERT text, not a door. A gloved volunteer mid-game
-        should not be one mis-tap from the consumer app. Do not "unify" this header into a platform strip.
-        ⚖ One app C1-C, owner ruling A3 (2026-12-19) replaced the STACKED mark-over-organization header AT PHONE WIDTH
-        with the shared bar (page name, the event under it — `DayOfPageBar`), at the common 53px. It changed the LOOK only:
-        the mark is still never a link (and is not drawn on the phone bar at all), there is still no account door, no
-        workspace pill, no back arrow and no door to Today — so a gloved volunteer is still never one mis-tap from the
-        consumer app. Above 640px the header below is today's, exactly.
+    {/* A staff tool's shell. ⚖ It has the coach and admin navigation unless a stated reason says otherwise (owner 2026-12-22),
+        which retired the top-nav audit's "never one mis-tap from the consumer app" (§3): at phone width the shared bar
+        (`DayOfPageBar`, One app C1-C, A3) carries the arrow back to Today when the person came from Today, and the Account sheet
+        holds Today and Send feedback (owner 2026-12-24, Staff on a phone P1 and P2).
+        What stays from the exception: the wordmark is INERT text, never a door, and the flip pill stays in the bar at every
+        width. Above 640px the header below is today's, exactly.
         `shell` declares the bottom-furniture budget every consumer below composes from — see
         DayOfShell.module.css before adding anything that reaches the bottom of this screen. */}
     <div className={shell.shell} style={{ minHeight: '100vh' }}>
       <header className={shell.header} data-tap-top="">
         <div className={shell.identity}>
-          {/* The one name, inert (top-nav audit §3: a gloved volunteer is never one mis-tap from the consumer app). */}
+          {/* The one name, inert: text, never a door. */}
           <BrandLockup href={null} tone="warm" size={16} className={shell.wordmark} />
           <div className={shell.orgName}>{authCtx.org.name}</div>
         </div>
@@ -148,10 +148,8 @@ export default async function ScorekeeperLayout({
               <span>{VOLUNTEER_HOP.toGate}</span>
             </Link>
           )}
-          {/* No "Send feedback" here (owner call 2026-08-07). Everywhere else in the product it is
-              a quiet footer link in the admin sidebar; these two volunteer headers were the only
-              surface promoting it to top-level chrome — on the most space-starved row in the app,
-              in front of the audience least likely to file product feedback mid-shift. */}
+          {/* No "Send feedback" in this row (owner call 2026-08-07: the most space-starved row in the app).
+              On a phone it is in the Account sheet (owner 2026-12-24, P2). */}
           <span className={shell.deskOnly}>
             <ShellSignOutButton />{/* J8-001: was a dead <Link href="/auth/logout"> (404) */}
           </span>
@@ -164,8 +162,8 @@ export default async function ScorekeeperLayout({
       <main style={{ padding: '1.25rem', paddingBottom: 'calc(1.25rem + var(--dayof-bottom-h))' }}>
         {children}
       </main>
-      {/* The feedback request-id recorder went with the launcher — it exists only to attach the
-          last request id to a feedback report, and there is no way to file one from here now. */}
+      {/* Attaches the last request's id to a report sent from the Account sheet's Send feedback. */}
+      <FeedbackRequestIdProvider />
       <InstallAppPrompt
         appName="FieldLogicHQ"
         subtitle="Your teams, schedules and scores — one tap away."
@@ -173,8 +171,7 @@ export default async function ScorekeeperLayout({
       <DayOfTabBar
         orgSlug={orgSlug}
         current="score"
-        canScore
-        canGate={canGate}
+        tabs={canGate ? ['score', 'gate'] : ['score']}
         displayName={getUserDisplayName(authCtx.user)}
         email={authCtx.user.email ?? ''}
         duties={duties}

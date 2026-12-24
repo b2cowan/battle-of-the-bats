@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import KitDialog from '@/components/shared/KitDialog';
+import UnsavedChangesGuard from '@/components/shared/UnsavedChangesGuard';
 import LoadingState from '@/components/shared/LoadingState';
 import { useDeferredLoad } from '@/components/admin/kit/club/RepKit';
 import { STAFF_WORDS } from '@/lib/club-camp-staff-words';
@@ -23,6 +24,8 @@ import css from './InstructorPhone.module.css';
 const P = STAFF_WORDS.phone;
 
 type Health = { child: RosterChild; state: 'opening' | 'failed' } | { child: RosterChild; state: 'open'; answers: { label: string; text: string }[]; until: string };
+/** A send still unanswered after this long is a tick that hasn't gone (a weak signal can hold one for minutes). */
+const SLOW_SEND_MS = 4_000;
 // The session goes with the tick, so a tick left waiting while the instructor looks at another session is sent for its own.
 type Tick = { sessionId: string; rowId: string; day: string; here: boolean };
 
@@ -137,7 +140,9 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
   const children = session.children ?? [];
   const isHere = (c: RosterChild) => waiting.get(c.rowId)?.here ?? c.here;
   const hereCount = children.filter(isHere).length;
-  const waitingHere = [...waiting.values()].filter(t => t.sessionId === sessionId && unsent.has(t)).length;
+  // Counted from the ticks still WAITING: a tick since changed or taken can be marked by its own late failure, and is nobody's loss.
+  const notGone = [...waiting.values()].filter(t => unsent.has(t));
+  const waitingHere = notGone.filter(t => t.sessionId === sessionId).length;
 
   async function tick(c: RosterChild) {
     const t: Tick = { sessionId, rowId: c.rowId, day: today, here: !isHere(c) };
@@ -145,6 +150,7 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
     const before = waiting.get(c.rowId);
     if (before) setUnsent(prev => { if (!prev.has(before)) return prev; const next = new Set(prev); next.delete(before); return next; });
     setWaiting(prev => new Map(prev).set(c.rowId, t));
+    const slow = window.setTimeout(() => markUnsent(t), SLOW_SEND_MS);
     try {
       const res = await post({ act: 'here', sessionId, rowId: t.rowId, day: t.day, here: t.here });
       if (res.status === 401) { markUnsent(t); setSignedOut(true); return; }
@@ -153,7 +159,7 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
       settle(t);
       // A newer tick on the same box is what the list shows; this answer, arriving late, must not undo it.
       if (res.ok) { if (latest) applyHere(t); } else void load();
-    } catch { markUnsent(t); /* no signal: it waits */ }
+    } catch { markUnsent(t); /* no signal: it waits */ } finally { window.clearTimeout(slow); }
   }
 
   async function openHealth(c: RosterChild) {
@@ -181,6 +187,9 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
 
   return (
     <div className={css.page}>
+      {/* A tick waits only on this page (nothing is kept on the phone), so leaving while one hasn't gone asks first (owner 2026-12-24).
+          Every session's, not only the one showing. Mounted only while one waits, so a question left open goes when the ticks do. */}
+      {notGone.length > 0 && <UnsavedChangesGuard active message={P.leaving(notGone.length)} />}
       <div className={css.head}>
         <h1 className={css.title}>{session.campName}</h1>
         <p className={css.caption}>{caption}</p>

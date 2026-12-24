@@ -18,6 +18,9 @@ import { holdUnsavedForm } from '@/lib/unsaved-forms';
  * ONE OPT-OUT: a link carrying `data-saves-first` is let through. The contract is the link's — it guarantees the save before it
  * navigates, or keeps the coach on the page (the player switcher's rows, navigation Phase 5b). A link that sets it and does not
  * save defeats the guard, so set it only where the click handler saves first.
+ *
+ * ONE OPT-IN: a BUTTON that leaves the page (the staff tools' Sign out) carries `data-leaves-page` and is asked about as a link is;
+ * "Leave" replays its press. Every other button is the page's own business.
  */
 export default function UnsavedChangesGuard({
   active,
@@ -44,7 +47,7 @@ export default function UnsavedChangesGuard({
 }) {
   const router = useRouter();
   /** The link the coach clicked, held while the guard asks — the element itself, so "Leave" can REPLAY that click. */
-  const [pending, setPending] = useState<{ href: string; anchor: HTMLAnchorElement } | null>(null);
+  const [pending, setPending] = useState<{ href: string | null; anchor: HTMLElement } | null>(null);
   /** Lets the replayed click through this guard's own interceptor. */
   const replaying = useRef(false);
   /** Until when the browser's own "Leave site?" stays quiet: a replayed PLAIN link (not a Next <Link>) unloads the
@@ -72,6 +75,13 @@ export default function UnsavedChangesGuard({
     if (!interceptClicks) return;
     function onClick(e: MouseEvent) {
       if (replaying.current) return;
+      const button = (e.target as HTMLElement | null)?.closest?.<HTMLElement>('button[data-leaves-page]');
+      if (button && e.button === 0 && !e.defaultPrevented) {
+        e.preventDefault();
+        e.stopPropagation();
+        setPending({ href: null, anchor: button });
+        return;
+      }
       // Let modified clicks (new tab, etc.) and non-primary buttons through
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const anchor = (e.target as HTMLElement | null)?.closest?.('a');
@@ -127,7 +137,7 @@ export default function UnsavedChangesGuard({
                 try { held.anchor.click(); onLeave?.(); } finally { replaying.current = false; }
                 return;
               }
-              router.push(held.href);
+              if (held.href) router.push(held.href);
             }}
           >
             Leave without saving

@@ -75,6 +75,7 @@ const SESSION_FILES = {
   repClubRegistrar: 'rep-club-registrar.json',
   repClubCoach: 'rep-club-coach.json',
   plusOfficial: 'plus-official.json',
+  campInstructor: 'camp-instructor.json',
 };
 
 /**

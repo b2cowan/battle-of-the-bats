@@ -86,3 +86,10 @@ export function isInstallEligibleBrowser(): boolean {
   if (isStandalonePWA()) return false;
   return isHandheldDevice();
 }
+
+const noSubscribe = () => () => {};
+
+/** That answer for a "Download app" row: read after hydration, since the server cannot know. */
+export function useInstallEligible(): boolean {
+  return useSyncExternalStore(noSubscribe, isInstallEligibleBrowser, () => false);
+}

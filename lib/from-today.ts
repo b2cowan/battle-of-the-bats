@@ -14,8 +14,8 @@
  *   - A forward (a replace: the same history slot) moves the claim to the page it lands on — where the phone's own Back
  *     would also go to Today.
  *   - Any other move (a new slot) ends the trip — that is ask 4.
- *   - A trip not claimed within a few seconds of the tap is stale and never claimed (a door with no bar, like the volunteer
- *     screens, which keep no arrow — a gloved volunteer is never one mis-tap from the consumer app).
+ *   - A trip not claimed within a few seconds of the tap is stale and never claimed (a door with no bar, like the wall a
+ *     volunteer meets on the other job's screen).
  *   - Today clears it whenever it shows.
  * Per tab, in session storage; nothing leaves the device.
  */
@@ -54,10 +54,12 @@ function write(trip: Trip | null): boolean {
 
 /**
  * A door on Today that opens a workspace with a bar to carry the arrow: the coach portal (paid `/{org}/coaches…`, free
- * `/coaches…`) or an admin area (`/{org}/admin…`). The volunteer screens are left out on purpose (above).
+ * `/coaches…`), an admin area (`/{org}/admin…`), or a staff tool: the scorekeeper, the gate (`/{org}/check-in`) and the camp
+ * instructor. The volunteer screens were left out until owner rulings 2026-12-22 (a staff tool has the coach and admin
+ * navigation unless a stated reason says otherwise) and 2026-12-24 (Staff on a phone, P1: the arrow on all three).
  */
 export function opensWorkspaceFromToday(pathname: string): boolean {
-  return /^\/coaches(\/|$)/.test(pathname) || /^\/[^/]+\/(coaches|admin)(\/|$)/.test(pathname);
+  return /^\/coaches(\/|$)/.test(pathname) || /^\/[^/]+\/(coaches|admin|scorekeeper|check-in|instructor)(\/|$)/.test(pathname);
 }
 
 /** Today's one click handler: a tap on a workspace door marks the trip. Mounted once on the screen (capture phase). */

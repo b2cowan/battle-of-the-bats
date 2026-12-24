@@ -1,9 +1,10 @@
 'use client';
 
 /**
- * The day-of volunteer shells' bottom furniture — the filter sub-bar and the tab bar.
+ * The staff tools' bottom furniture — the filter sub-bar (the scorekeeper and the gate) and the tab bar with its Account sheet
+ * (those two and the camp instructor's My sessions, Staff on a phone S1-A, 2026-12-24).
  *
- * Both shells mount the same two components so the twins cannot drift, and both bars are
+ * The shells mount the same components so they cannot drift, and both bars are
  * phone-only: above 640px the filter bar is a plain block sitting where it always sat, and the
  * tab bar is not rendered at all (the header keeps the doors there — see DayOfShell.module.css).
  *
@@ -13,17 +14,21 @@
  * bucket bar; it was 120px at 62 + 58); it was chosen with that cost stated.
  */
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ClipboardList, Download, LogOut, UserCheck, UserRound } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Download, LogOut, MessageSquarePlus, UserCheck, UserRound, type LucideIcon } from 'lucide-react';
 import { signOut } from '@/lib/auth';
 import SheetFrame from '@/components/coaches/SheetFrame';
+import FeedbackWidget from '@/components/feedback/FeedbackWidget';
+import TodaySheetRow from '@/components/shared/TodaySheetRow';
 import kit from '@/components/admin/kit/AdminKitFrame.module.css';
 import { TapCover, TapSignal } from '@/components/shared/TapAnswer';
 import { useTap } from '@/lib/tap-answer';
 import { VOLUNTEER_LOADING } from '@/lib/bar-loading-words';
-import { GATE_WORDS, SCOREKEEPER_WORDS } from '@/lib/volunteer-words';
+import { useInstallEligible } from '@/lib/device';
+import { subscribeUnsavedForms, unsavedForms } from '@/lib/unsaved-forms';
+import { GATE_WORDS, INSTRUCTOR_WORDS, SCOREKEEPER_WORDS } from '@/lib/volunteer-words';
 import styles from './DayOfShell.module.css';
 
 /**
@@ -83,51 +88,60 @@ export function DayOfFilterButton({
   );
 }
 
+/** The tabs a staff tool can hold. My sessions wears the clipboard with a tick, the icon of its card on Today. */
+const TABS = {
+  score: { page: 'scorekeeper', label: 'Score', Icon: ClipboardList, title: SCOREKEEPER_WORDS.title },
+  gate: { page: 'check-in', label: 'Gate', Icon: UserCheck, title: GATE_WORDS.title },
+  sessions: { page: 'instructor', label: INSTRUCTOR_WORDS.title, Icon: ClipboardCheck, title: INSTRUCTOR_WORDS.title },
+} as const satisfies Record<string, { page: string; label: string; Icon: LucideIcon; title: string }>;
+export type DayOfTab = keyof typeof TABS;
+
 export interface DayOfTabBarProps {
   orgSlug: string;
   /** Which shell is mounting this — decides the current tab. */
-  current: 'score' | 'gate';
-  /** Duties this volunteer actually holds. A door they cannot open is ABSENT, never disabled. */
-  canScore: boolean;
-  canGate: boolean;
+  current: DayOfTab;
+  /** The tabs this person holds here, in order; Account always follows. A door they cannot open is ABSENT, never disabled. */
+  tabs: readonly DayOfTab[];
   /** Who is signed in — the first question the Account sheet exists to answer. */
   displayName: string;
   email: string;
-  /** Plain-language duty names, for the same reason. */
+  /** What they hold here, in plain words, for the same reason. */
   duties: string[];
   orgName: string;
 }
 
 /**
- * The tab bar, plus the Account sheet behind its third tab.
+ * The tab bar, plus the Account sheet behind its last tab.
  *
- * ⚠ A volunteer holding ONE duty sees two tabs (their surface + Account), not three. A permanently
- * disabled tab teaches nothing and invites a tap that does nothing; absence is the honest form.
- * This is the design's weakest case and is flagged for owner QA — if it reads as hollow, the
- * fallback is the filter bar alone for those volunteers, with Sign out back in the header. (Stage 6
- * drew it unchanged, V4: nothing measured argued against it. Since A26 a one-job volunteer is real.)
+ * ⚠ A person holding ONE job sees two tabs (their screen + Account), not three. A permanently disabled tab teaches nothing and
+ * invites a tap that does nothing; absence is the honest form. Someone who scores and also instructs has each tool with its own
+ * bar, and Today lists both places (owner 2026-12-24).
  *
  * The Account sheet is the Sheet Frame's MENU (Stage 6 V4, A30): it acts and closes, so it sits ON TOP
- * of the tab bar and leaves the bar live — a second tap on Account, or Score or Gate, closes it (today's
+ * of the tab bar and leaves the bar live — a second tap on Account, or another tab, closes it (today's
  * dim covered the very tabs it was opened from). Its small-capitals label is its head; no ×. The frame
  * answers Escape and the phone's Back and hands focus back to the tab — this component answers neither.
+ *
+ * ⚖ Its rows (owner 2026-12-24, Staff on a phone P2): who is signed in and what they hold, then Today, Send feedback, Download app
+ * (a browser that can install only) and Sign out, last. Help joins when a help topic exists for volunteers and instructors.
  */
 export default function DayOfTabBar({
-  orgSlug, current, canScore, canGate, displayName, email, duties, orgName,
+  orgSlug, current, tabs, displayName, email, duties, orgName,
 }: DayOfTabBarProps) {
   const [open, setOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
+  const canInstall = useInstallEligible();
+  // Something on the page isn't sent: its leave question opens OVER this sheet, which must stand until it is answered, because
+  // "Leave" replays the press on the sheet's own row (UnsavedChangesGuard).
+  const unsent = useSyncExternalStore(subscribeUnsavedForms, unsavedForms, () => 0) > 0;
 
   const close = () => setOpen(false);
 
   // A tapped tab lights before its screen arrives (One app C2-A; lib/tap-answer.ts).
   const tap = useTap();
-  const scorePath = `/${orgSlug}/scorekeeper`;
-  const gatePath = `/${orgSlug}/check-in`;
-  const onScore = tap ? tap.path === scorePath : current === 'score';
-  const onGate = tap ? tap.path === gatePath : current === 'gate';
 
   async function handleSignOut() {
     if (signingOut) return;
@@ -140,35 +154,22 @@ export default function DayOfTabBar({
   return (
     <>
       <TapCover />
-      <nav className={styles.tabBar} aria-label="Volunteer sections">
-        {canScore && (
-          <Link
-            href={scorePath}
-            className={styles.tab}
-            aria-current={onScore ? 'page' : undefined}
-          >
-            <span className={styles.iconWrap}>
-              <ClipboardList size={22} strokeWidth={onScore ? 2.5 : 1.8} aria-hidden />
-              {onScore && <span className={styles.activeDot} />}
-            </span>
-            <span>Score</span>
-            <TapSignal path={scorePath} words={VOLUNTEER_LOADING.score} title={SCOREKEEPER_WORDS.title} />
-          </Link>
-        )}
-        {canGate && (
-          <Link
-            href={gatePath}
-            className={styles.tab}
-            aria-current={onGate ? 'page' : undefined}
-          >
-            <span className={styles.iconWrap}>
-              <UserCheck size={22} strokeWidth={onGate ? 2.5 : 1.8} aria-hidden />
-              {onGate && <span className={styles.activeDot} />}
-            </span>
-            <span>Gate</span>
-            <TapSignal path={gatePath} words={VOLUNTEER_LOADING.gate} title={GATE_WORDS.title} />
-          </Link>
-        )}
+      <nav className={styles.tabBar} aria-label="Staff sections">
+        {tabs.map(key => {
+          const { page, label, Icon, title } = TABS[key];
+          const path = `/${orgSlug}/${page}`;
+          const on = tap ? tap.path === path : current === key;
+          return (
+            <Link key={key} href={path} className={styles.tab} aria-current={on ? 'page' : undefined} onClick={close}>
+              <span className={styles.iconWrap}>
+                <Icon size={22} strokeWidth={on ? 2.5 : 1.8} aria-hidden />
+                {on && <span className={styles.activeDot} />}
+              </span>
+              <span>{label}</span>
+              <TapSignal path={path} words={VOLUNTEER_LOADING[key]} title={title} />
+            </Link>
+          );
+        })}
         <button
           type="button"
           ref={triggerRef}
@@ -185,7 +186,7 @@ export default function DayOfTabBar({
       </nav>
 
       {open && (
-        <SheetFrame label="Account" role="dialog" aria-label="Account" onClose={close} opener={triggerRef}>
+        <SheetFrame label="Account" role="dialog" aria-label="Account" onClose={close} opener={triggerRef} windowOver={unsent}>
           <div className={styles.account}>
             {/* Identity first. At a gate the phone is often borrowed or shared, and "who am I
                 signed in as, and what am I allowed to do?" is the question that matters most. */}
@@ -197,33 +198,40 @@ export default function DayOfTabBar({
               </span>
             </div>
 
-            {/* The install prompt is already mounted by both shells and listens for this event —
-                no second copy of the platform detection lives here. */}
-            <button
-              type="button"
-              className={styles.menuRow}
-              // Inside the store app there is nothing to install (lib/app-shell.ts).
-              data-store-hidden=""
-              onClick={() => {
-                close();
-                window.dispatchEvent(new CustomEvent('flhq:show-install'));
-              }}
-            >
-              <Download size={19} aria-hidden />
-              Install this app
+            <TodaySheetRow className={styles.menuRow} iconSize={19} onClose={close} />
+
+            <button type="button" className={styles.menuRow} onClick={() => { close(); setFeedbackOpen(true); }}>
+              <MessageSquarePlus size={19} aria-hidden />
+              Send feedback
             </button>
 
-            {/* ⚠ NO "open the public site" row here, deliberately (owner call 2026-08-07).
-                It was added to give the gate shell a public door, then removed on the plainer
-                argument: the club's public HOME is a marketing surface, and a volunteer scoring
-                games or working a gate has no errand there. The door a volunteer might genuinely
-                want is a specific EVENT's public schedule ("which field is U13 on?") — which is
-                what the scorekeeper's ⇄ pill already resolves to, and is a different thing.
-                It also dead-ended at a private club, where that page 404s by design. */}
+            {/* The install prompt is mounted by every shell and listens for this event —
+                no second copy of the platform detection lives here. */}
+            {canInstall && (
+              <button
+                type="button"
+                className={styles.menuRow}
+                // Inside the store app there is nothing to install (lib/app-shell.ts).
+                data-store-hidden=""
+                onClick={() => {
+                  close();
+                  window.dispatchEvent(new CustomEvent('flhq:show-install'));
+                }}
+              >
+                <Download size={19} aria-hidden />
+                Download app
+              </button>
+            )}
+
+            {/* ⚠ NO "open the public site" row here, deliberately (owner call 2026-08-07): the club's
+                public HOME is a marketing surface, and a person working a shift has no errand there. The
+                door a volunteer might want is a specific EVENT's public schedule, which the scorekeeper's
+                ⇄ pill already resolves to. It also dead-ended at a private club (404 by design). */}
 
             <button
               type="button"
               className={styles.menuRow}
+              data-leaves-page=""
               onClick={handleSignOut}
               disabled={signingOut}
             >
@@ -233,6 +241,8 @@ export default function DayOfTabBar({
           </div>
         </SheetFrame>
       )}
+      {/* Outside the sheet: the sheet unmounts as it closes, and the window outlives it. */}
+      {feedbackOpen && <FeedbackWidget open onClose={() => setFeedbackOpen(false)} />}
     </>
   );
 }

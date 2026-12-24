@@ -5,8 +5,9 @@
  * What must stay true, and why each is a source check:
  *   1. BOTH layouts draw the shared bar (`DayOfPageBar` → `components/shared/PageBar`), never a hand copy; the page's name is
  *      the page's own word (`SCOREKEEPER_WORDS.title` / `GATE_WORDS.title`), so there is one spelling.
- *   2. The old exception's substance still binds: NO back arrow on these bars (and no `back=`), no lead mark, no door to Today —
- *      "a gloved volunteer is never one mis-tap from the consumer app" — and the inert lockup stays in both layouts for a computer.
+ *   2. MOVED by owner rulings 2026-12-22 (a staff tool has the coach and admin navigation) and 2026-12-24 (Staff on a phone P1, P2):
+ *      the bar carries the arrow back to Today when the person came from Today, and the Account sheet has a Today row. Still no lead
+ *      mark, and the inert lockup stays in every layout for a computer, never a link.
  *   3. The bar's measures: the 53px floor through `--dayof-bar-h` at ≤640 (the token the header reads), the tab bar's 72px through
  *      `--dayof-tabbar-h` (so `--bottom-nav-height` and `--dayof-bottom-h` compose from it), the common active look — the icon's
  *      46 × 30 pill with a dot — and Score · Gate · Account unchanged.
@@ -19,6 +20,7 @@ import { readCode, readSource, cssRule } from './_source-code.ts';
 
 const SCORE_LAYOUT = 'app/[orgSlug]/scorekeeper/layout.tsx';
 const GATE_LAYOUT = 'app/[orgSlug]/check-in/layout.tsx';
+const CAMP_LAYOUT = 'app/[orgSlug]/instructor/layout.tsx';
 const SCORE_PAGE = 'app/[orgSlug]/scorekeeper/page.tsx';
 const GATE_PAGE = 'app/[orgSlug]/check-in/page.tsx';
 const BAR = 'components/volunteer/DayOfPageBar.tsx';
@@ -52,7 +54,8 @@ describe('One app C1-C (ruling A3, 2026-12-19) — both volunteer layouts draw t
     const code = readCode(BAR);
     assert.match(code, /import PageBar from '@\/components\/shared\/PageBar'/);
     // Moved for One app C2-A (owner ruling 1, 2026-12-21): Score or Gate just tapped names the bar while its screen is on its way.
-    assert.match(code, /<PageBar name=\{tapped \?\? name\} line=\{eventName \?\? orgName\}/);
+    // Moved again for Staff on a phone S1-A (owner 2026-12-24): the instructor's bar is a span, and the arrow.
+    assert.match(code, /<PageBar name=\{tapped \?\? name\} nameAs=\{nameAs\} line=\{eventName \?\? orgName\}/);
   });
 
   it('the page words are the one spelling: the pages and the bar read the same word files', () => {
@@ -63,17 +66,21 @@ describe('One app C1-C (ruling A3, 2026-12-19) — both volunteer layouts draw t
     assert.match(readCode(GATE_PAGE), /GATE_WORDS\.title/);
   });
 
-  it('no back arrow, no lead mark and no door to Today on these bars (the old exception\'s substance)', () => {
-    for (const f of [SCORE_LAYOUT, GATE_LAYOUT, BAR]) {
+  // Until 2026-12-24 this pinned "no arrow, no door to Today" (the top-nav audit's exception). Owner rulings 2026-12-22 and
+  // 2026-12-24 (Staff on a phone P1) replaced it: the arrow, only when the person came from Today, from the one mechanism.
+  it('the bar carries the arrow back to Today when the person came from Today, and no lead mark (P1, 2026-12-24)', () => {
+    const bar = readCode(BAR);
+    assert.match(bar, /const toToday = useArrowToToday\(usePublicPathname\(\)\);/);
+    assert.match(bar, /back=\{toToday \? TODAY_BACK : null\}/);
+    for (const f of [SCORE_LAYOUT, GATE_LAYOUT, CAMP_LAYOUT, BAR]) {
       const code = readCode(f);
-      assert.doesNotMatch(code, /\bback=/, `${f}: a volunteer screen is one screen — no arrow`);
       assert.doesNotMatch(code, /\blead=/, `${f}: no lead mark at phone width`);
-      assert.doesNotMatch(code, /ArrowLeft|\/today|BrandLockup[^>]*\bbare\b/, `${f}: no door to the consumer app`);
+      assert.doesNotMatch(code, /ArrowLeft|\/today|BrandLockup[^>]*\bbare\b/, `${f}: no arrow or door of its own`);
     }
   });
 
   it('the inert lockup stays in both layouts for a computer, never a link', () => {
-    for (const f of [SCORE_LAYOUT, GATE_LAYOUT]) {
+    for (const f of [SCORE_LAYOUT, GATE_LAYOUT, CAMP_LAYOUT]) {
       assert.match(readCode(f), /<BrandLockup href=\{null\}/, `${f} keeps today's header above 640px`);
     }
   });
@@ -121,9 +128,12 @@ describe('One app C1-C — the measures', () => {
 
   it('Score, Gate and Account stay, each in the pill', () => {
     const code = readCode(TABS);
-    for (const word of ['Score', 'Gate', 'Account']) assert.match(code, new RegExp(`<span>${word}</span>`), `${word} tab`);
-    assert.equal((code.match(/className=\{styles\.iconWrap\}/g) ?? []).length, 3);
-    assert.equal((code.match(/styles\.activeDot/g) ?? []).length, 2, 'the two page tabs carry the dot');
+    // The page tabs are one table since the camp instructor's joined them (Staff on a phone S1-A, 2026-12-24).
+    assert.match(code, /score: \{ page: 'scorekeeper', label: 'Score', Icon: ClipboardList/);
+    assert.match(code, /gate: \{ page: 'check-in', label: 'Gate', Icon: UserCheck/);
+    assert.match(code, /<span>Account<\/span>/);
+    assert.equal((code.match(/className=\{styles\.iconWrap\}/g) ?? []).length, 2, 'the page tabs, and Account');
+    assert.equal((code.match(/styles\.activeDot/g) ?? []).length, 1, 'a page tab carries the dot; Account opens a sheet');
   });
 });
 

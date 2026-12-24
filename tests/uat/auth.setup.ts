@@ -135,6 +135,17 @@ setup('authenticate: plus-official', async ({ page }) => {
   console.log(`  ✓ plus-official session saved → ${savePath}`);
 });
 
+// ── A camp's INSTRUCTOR (Staff on a phone S1-A) — My sessions in the layout sweep, dev only (camps are held off production builds).
+// Skipped until the camp walk's seed has made the account; it wears the Club fixture's one password.
+setup('authenticate: camp-instructor', async ({ page }) => {
+  const email = 'uat-camp-instructor@uat-rep-club.local';
+  const club = env().repClub;
+  setup.skip(!club || !(await findAuthUserByEmail(email)), 'No camp instructor on this database — optional for the UAT suite, but the layout sweep needs it');
+  const savePath = path.join(__dirname, '.auth/camp-instructor.json');
+  await loginOrgUser(page, email, club!.coach.password, savePath);
+  console.log(`  ✓ camp-instructor session saved → ${savePath}`);
+});
+
 // ── The FREE coach (no organization, one free team) — the free portal's screens in the layout sweep (Free
 // coach header parity B4). Skipped when its env pair is absent. Build it first: node scripts/seed-free-coach-fixture.mjs
 setup('authenticate: free-coach', async ({ page }) => {

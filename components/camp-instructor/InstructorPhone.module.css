@@ -59,6 +59,5 @@
 .answers dt { font-weight: 700; color: var(--home-ink); }
 .answers dd { margin: 0.15rem 0 0; color: var(--home-ink); overflow-wrap: anywhere; white-space: pre-wrap; }
 
-/* The shell around the page: the scorekeeper's header strip, no bottom bars. */
-.shell { min-height: 100vh; background: var(--home-paper); }
-.main { padding: 1.25rem; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
+/* The page inside the staff tools' shell; the bottom clearance is the shell's own budget (DayOfShell.module.css). */
+.main { padding: 1.25rem; padding-bottom: calc(1.25rem + var(--dayof-bottom-h)); }

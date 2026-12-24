@@ -38,17 +38,51 @@ free coaches, scorekeepers, gate volunteers, camp instructors. Families and fans
 
 Session 0 is done: all 353 staff screens were captured on a phone and measured against the 19 December evaluation,
 each was sorted into phone job, fine on a phone or desk job, the phone standard was written with twenty rules already
-ruled or proposed, and the first stage (getting around) is drawn. Ten questions are with the owner.
+ruled or proposed, and the first stage (getting around) is drawn. The owner answered all ten questions the same day,
+as recommended, and asked for the first stage's build brief. Its first session (the camp instructor, and one Account
+sheet) was built the same day; whether it has been walked is on the board.
 
 Since 19 December, typing fields under 16px fell from 133 screens to 13, and the scorekeeper, the gate and the Help
 centres took on the shared frame. What has not moved is what was ruled for staff and not yet built: wide money tables,
 long tab rows, the house-league toolbar, and "Best on a computer".
 
+## Stage 1 in five build sessions
+
+Each is started by the owner, one at a time ([the build brief](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md)).
+
+1. **The camp instructor, and one Account sheet.** The instructor gets a bottom bar (My sessions, Account). The
+   scorekeeper, the gate and the instructor share one Account sheet: who you are, Today, Send feedback, Sign out. All
+   three show the arrow back to Today when you came from Today.
+2. **A tablet at the field.** On a tablet, or a phone on its side, the three tools wear the phone's bars and sheet,
+   as every other workspace does. A computer gets one way back to Today.
+3. **The coach pages with no top bar.** Notifications, Plan & billing, Join a club and the free coach's Notifications
+   get the same top bar as every other coach screen.
+4. **The More sheets.** The free coach's You takes the common order; "What's new" fits on one line; Account opened
+   from the club's sheet carries the way back; a seat with fewer than three tiles shows none.
+5. **One build of the top bar.** Nothing visible changes. The bar is drawn by one part in every workspace, so the next
+   change to it is made once.
+
+## How it fits with One app
+
+One app keeps the app itself: Today, the Inbox and alerts, the fan pages, scoring with no signal, the stores and the
+iPhone half. This project has every screen inside a workspace and the three staff tools. Where they meet, the order is
+ruled (owner, 24 December 2026):
+
+- **Camps do not open on production** until session 1 is built and walked. The camps release checklist checks it.
+- **One app's Inbox rows come before session 3,** because both change the coach's Notifications page.
+- **One app designs scoring with no signal starting from this stage's rulings;** the volunteers' own screens here
+  follow that design.
+- **Session 5 comes before One app's iPhone half,** so the iPhone's spacing is fitted to one bar.
+- **This project's last stage compares the app's own pages with the workspaces,** so fans, families and staff get
+  around the same way.
+- Club seats decides what each person's More sheet lists; this project decides how the sheet looks and behaves.
+
 ## Priority
 
 The first stage, getting around, comes first because every later drawing sits inside it, and because camps must not
-open on production while a camp instructor has no bar and no way back to Today. The order after that is the owner's
-call (house league first is already ruled).
+open on production while a camp instructor has no bar and no way back to Today. The order after that is ruled: the
+floor (sizes and "Best on a computer"), house league, coaches, then families and people, the club's day, club money,
+rep teams for the club, tournament staff, the volunteers' own screens, Help, and a close-out.
 
 ## Success looks like
 

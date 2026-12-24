@@ -5,24 +5,22 @@
  * the free coach's, so the order — and the rules below — are written once rather than copied into three bars that had
  * already begun to differ.
  *
- *   · Download app shows only where a phone or tablet browser can install the app (`isInstallEligibleBrowser`, the ONE
+ *   · Download app shows only where a phone or tablet browser can install the app (`useInstallEligible`, the ONE
  *     definition of install eligibility) — read after hydration, since the server cannot know. It asks the page's InstallAppPrompt to show itself; every shell that renders
  *     a sheet mounts one.
  *   · The feedback window is the BAR's, outside the sheet (`onFeedback`): the sheet unmounts as it closes, and the
  *     window must outlive it.
  * `children` follow Sign out: the admin's live-site door, where its nav has no Public site program (N4).
  */
-import { useSyncExternalStore, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { useRouter } from 'next/navigation';
 import { HelpCircle, MessageSquarePlus, Download, LogOut } from 'lucide-react';
 import { signOut } from '@/lib/auth';
-import { isInstallEligibleBrowser } from '@/lib/device';
+import { useInstallEligible } from '@/lib/device';
 import { helpHrefWithBack } from '@/lib/help-door';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import styles from './CoachesBottomNav.module.css';
-
-const noSubscribe = () => () => {};
 
 export default function MoreSheetFoot({ idPrefix, helpHref, onClose, onFeedback, children }: {
   /** The bar's id family ('admin-mob', 'coaches-mob', 'free-mob') — tours and tests anchor on the rows' ids. */
@@ -36,7 +34,7 @@ export default function MoreSheetFoot({ idPrefix, helpHref, onClose, onFeedback,
   children?: ReactNode;
 }) {
   const router = useRouter();
-  const canInstall = useSyncExternalStore(noSubscribe, isInstallEligibleBrowser, () => false);
+  const canInstall = useInstallEligible();
   const phoneHelpHref = helpHrefWithBack(helpHref, usePublicPathname());
 
   async function handleSignOut() {

@@ -1,15 +1,15 @@
 /**
- * The day-of volunteer shells (/{org}/scorekeeper + /{org}/check-in) — header, bottom bars, the Account
+ * The staff tools' shells (/{org}/scorekeeper, /{org}/check-in, /{org}/instructor) — header, bottom bars, the Account
  * sheet's contents, the wrong-job wall, and the one geometry budget they all compose from.
  *
- * These two shells are a ruled exception to the platform nav grammar (top-nav audit §3): single-purpose
- * gloved-hands tools, an inert wordmark, the doors in the tab bar on a phone and in the header above 640.
- * ⚖ ONE APP C1-C, OWNER RULING A3 (2026-12-19) changed only the LOOK of that exception at phone width: the stacked
+ * ⚖ A staff tool has the coach and admin navigation unless a stated reason says otherwise (owner 2026-12-22): the arrow back to Today
+ * when the person came from Today, and Today and Send feedback in the Account sheet (owner 2026-12-24, Staff on a phone P1, P2).
+ * That retired the top-nav audit's exception ("a gloved volunteer is never one mis-tap from the consumer app", §3). What stays of
+ * it: the wordmark is inert text, never a link. The doors are in the tab bar on a phone and in the header above 640.
+ * ⚖ ONE APP C1-C, OWNER RULING A3 (2026-12-19) gave them the shared bar at phone width: the stacked
  * mark-over-organization header is replaced there by the shared bar recipe (`components/shared/PageBar`, drawn by
  * DayOfPageBar — the page's name, the event under it), at the common 53px, and the tab bar takes the common bar's 72px and
- * highlight. What of the exception STILL BINDS: the mark is never a link, there is no account door and no workspace pill, no
- * back arrow and no door to Today ("a gloved volunteer is never one mis-tap from the consumer app"), Score · Gate · Account
- * stay, and a computer (above 640px) keeps today's header exactly.
+ * highlight. A computer (above 640px) keeps today's header exactly.
  * This module is SHARED so the twins cannot drift. They already drifted once on colour (§D9): a volunteer
  * who does both jobs watched the whole screen change shade crossing between them.
  *
@@ -67,6 +67,8 @@
        keeps `globals.css`'s 52px. The header is the only reader of this token. */
     --dayof-bar-h: 53px;
   }
+  /* A tool with no status buckets (the camp instructor's My sessions) clears the tab bar alone. */
+  .shell.noBuckets { --dayof-filterbar-h: 0px; }
 }
 
 /* ── Header ──────────────────────────────────────────────────────────────────────────────── */
@@ -93,8 +95,7 @@
   overflow: hidden;
 }
 
-/* The INERT wordmark — text, never a door (top-nav audit §3: a gloved volunteer mid-game is never one
-   mis-tap from the consumer app). The one name (BrandLockup, warm) draws itself; the strip keeps it whole. */
+/* The INERT wordmark — text, never a door. The one name (BrandLockup, warm) draws itself; the strip keeps it whole. */
 .wordmark { flex: none; }
 
 /* The club's name under the wordmark — a proper name, so it is set as typed: the body face, no capitals, no
@@ -385,8 +386,8 @@
 /* ── The Account sheet's contents (the Sheet Frame's MENU — Stage 6 V4, A30) ──────────────────
    The frame draws the sheet, its grab line, its dim and its small-capitals label; this is what it holds:
    the person as the menu's head (on a borrowed gate phone "who am I signed in as, and what may I do?"
-   is the first question), then two menu rows in ONE treatment — ink words, a soft icon, 48px. Neither is
-   a door and Sign out deletes nothing, so neither is coloured. */
+   is the first question), then the menu rows in ONE treatment — ink words, a soft icon, 48px. Sign out
+   deletes nothing, so no row is coloured. */
 .account {
   padding: 0.25rem 0.5rem 0;
 }
@@ -427,6 +428,7 @@
   font-size: var(--type-heading);
   font-weight: 600;
   text-align: left;
+  text-decoration: none; /* Today is a link */
   cursor: pointer;
 }
 .menuRow svg { flex-shrink: 0; color: var(--text-secondary); }

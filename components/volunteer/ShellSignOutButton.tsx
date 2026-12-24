@@ -12,6 +12,7 @@ import styles from './DayOfShell.module.css';
  * to end their session (a privacy hole, not just a dead link). This signs out via the same
  * `signOut()` client call every other shell uses, then sends them to login.
  *
+ * `data-leaves-page`: with something unsent on the page (an instructor's ticks) the leave guard asks first.
  * Shown above 640px only (the Account sheet carries Sign out on a phone), at 44px — a tablet at the
  * scoring table is a touch screen (Stage 6, A27; it was 15px tall). Its look is the shell's `.signOut`.
  */
@@ -28,7 +29,7 @@ export default function ShellSignOutButton() {
   }
 
   return (
-    <button type="button" className={styles.signOut} onClick={handleSignOut} disabled={loading}>
+    <button type="button" className={styles.signOut} data-leaves-page="" onClick={handleSignOut} disabled={loading}>
       {/* "Sign out" — the Account sheet's spelling. */}
       {loading ? 'Signing out…' : 'Sign out'}
     </button>

@@ -11,7 +11,9 @@ const phone = readFileSync('components/camp-instructor/InstructorPhone.tsx', 'ut
 
 describe('the instructor phone says "not sent" only after a send failed', () => {
   it('the bar counts failed ticks, not every waiting one', () => {
-    assert.match(phone, /const waitingHere = \[\.\.\.waiting\.values\(\)\]\.filter\(t => t\.sessionId === sessionId && unsent\.has\(t\)\)/);
+    // Two steps since Staff on a phone S1-A (2026-12-24): the leave question counts every session's failed ticks, the bar this one's.
+    assert.match(phone, /const notGone = \[\.\.\.waiting\.values\(\)\]\.filter\(t => unsent\.has\(t\)\);/);
+    assert.match(phone, /const waitingHere = notGone\.filter\(t => t\.sessionId === sessionId\)\.length;/);
   });
   it('a row says "Not sent yet" only for a failed tick', () => {
     assert.match(phone, /const notSent = !!w && unsent\.has\(w\);/);

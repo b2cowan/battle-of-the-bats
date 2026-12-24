@@ -106,6 +106,9 @@ export const GATE_WORDS = {
   noEvents: 'No tournaments to check in for right now.',
 } as const;
 
+/** A camp instructor's one screen: the bar's name, the tab and the page's own title. */
+export const INSTRUCTOR_WORDS = { title: 'My sessions' } as const;
+
 /** The organizer's Staff kit and the page it prints for the volunteer table (Stage 6 V7). */
 export const STAFF_KIT_WORDS = {
   title: 'Staff kit',

@@ -4390,10 +4390,11 @@ const orgHelp: HelpPageContent = {
               <p><strong>My sessions</strong> lists each of their sessions from the day before it starts to the day after it ends. Before then the page says when the list opens, and after it says the session has ended.</p>
               <HelpDefs>
                 <HelpDef term="The children">Only accepted children, each with their name and age.</HelpDef>
-                <HelpDef term="Here">A box for each child, to tick on each session day. With no signal a tick waits, shows <strong>Not sent yet</strong>, and goes when there is signal. <strong>Send now</strong> tries again.</HelpDef>
+                <HelpDef term="Here">A box for each child, to tick on each session day. With no signal a tick waits, shows <strong>Not sent yet</strong>, and goes when there is signal. <strong>Send now</strong> tries again. It waits only while the page is open, so leaving asks first.</HelpDef>
                 <HelpDef term="Health">A button on a child whose health answer says something. It shows only the answers you let their instructor see.</HelpDef>
                 <HelpDef term="The guardian&rsquo;s phone">Behind a tap on the child&rsquo;s name, with a <strong>Call</strong> button.</HelpDef>
               </HelpDefs>
+              <p>On a phone, the bar at the bottom has <strong>My sessions</strong> and <strong>Account</strong>. Account shows who is signed in, then <strong>Today</strong>, <strong>Send feedback</strong> and <strong>Sign out</strong>.</p>
               <p>An instructor never sees money, email addresses, a home address, or a download or print of the list.</p>
               <HelpNote variant="info">Opening a health answer, and tapping a guardian&rsquo;s phone, are recorded first. If a health answer&rsquo;s opening can&rsquo;t be recorded, nothing is shown. Each shows as a line on your club&rsquo;s <strong>Audit log</strong> without the child&rsquo;s name.</HelpNote>
             </>

@@ -184,6 +184,9 @@ const SESSION_FILES = {
   repClubRegistrar: path.join(AUTH, 'rep-club-registrar.json'),
   repClubCoach: path.join(AUTH, 'rep-club-coach.json'),
   plusOfficial: path.join(AUTH, 'plus-official.json'),
+  // A camp's instructor at the Club fixture (Staff on a phone S1-A). Camps are held off every production build, so only a sweep of
+  // the dev server needs it; `authenticate: camp-instructor` signs in, once the camp walk's seed has made the account.
+  campInstructor: path.join(AUTH, 'camp-instructor.json'),
   // The FREE coach (Free coach header parity B4, 2026-10-19): no organization, one free team — the free portal's
   // own shell and phone bar. `node scripts/seed-free-coach-fixture.mjs` builds it; `authenticate: free-coach` signs in.
   freeCoach: path.join(AUTH, 'free-coach.json'),
@@ -1443,10 +1446,6 @@ const baseUrl = ctx?.baseUrl ?? process.env.UAT_BASE_URL ?? 'http://localhost:30
 const base = new URL(baseUrl);
 
 let neededSessions = [...new Set(screens.map((s) => s.session))];
-for (const s of neededSessions) {
-  const f = SESSION_FILES[s];
-  if (f && !existsSync(f)) preRun.push({ what: `Missing session for "${s}": ${path.relative(ROOT, f)}`, repair: AUTH_REPAIR });
-}
 
 /**
  * A SAVED SESSION, CARRIED TO THE SERVER BEING SWEPT (2026-10-13 — the release sweep runs on staging).
@@ -1529,6 +1528,13 @@ if (targetWhy) {
       if (!fc.expect.test(html)) preRun.push({ what: `Fixture expired or missing: ${fc.what} (${fc.path}; needed by ${fc.screens.filter((id) => selected.has(id)).join(', ')})`, repair: fc.repair });
     }),
   ]);
+}
+
+// Asked AFTER the screens this server does not serve are out: a session only those screens use (the camp instructor's, on
+// staging) is not needed there, and its absence must not stop the sweep.
+for (const s of neededSessions) {
+  const f = SESSION_FILES[s];
+  if (f && !existsSync(f)) preRun.push({ what: `Missing session for "${s}": ${path.relative(ROOT, f)}`, repair: AUTH_REPAIR });
 }
 
 function stopForPreRun(heading) {

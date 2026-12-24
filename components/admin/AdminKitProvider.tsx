@@ -36,6 +36,11 @@ export function useAdminKit(): boolean {
   return useContext(AdminKitContext);
 }
 
+/** Is this component drawing inside a staff tool's shell (`GuestKitRoot`), which is Warm whatever the person's setting? */
+export function useGuestKit(): boolean {
+  return useContext(KitMarkerContext) === guestKitAttr;
+}
+
 const NO_ATTR: Readonly<Record<string, string>> = {};
 
 /** The marker the layout puts on the shell, or nothing where the context is off — so nothing inside a

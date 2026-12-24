@@ -166,7 +166,9 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
   it('ONE foot for every sheet: Help, Send feedback, Download app, Sign out — in that order', () => {
     order(readCode(FOOT), ['`${idPrefix}-help`', '`${idPrefix}-feedback`', '`${idPrefix}-download-app`', '`${idPrefix}-logout`'], FOOT);
     // Download app only where a phone browser can install the app — the one definition of install eligibility.
-    assert.match(readCode(FOOT), /useSyncExternalStore\(noSubscribe, isInstallEligibleBrowser, \(\) => false\)/);
+    // (A hook since Staff on a phone S1-A, 2026-12-24: the staff tools' Account sheet asks the same one.)
+    assert.match(readCode(FOOT), /const canInstall = useInstallEligible\(\);/);
+    assert.match(readCode('lib/device.ts'), /useSyncExternalStore\(noSubscribe, isInstallEligibleBrowser, \(\) => false\)/);
     for (const f of [ADMIN_SHEET, COACH_SHEET, FREE_SHEET]) {
       assert.match(readCode(f), /<MoreSheetFoot idPrefix="(admin|coaches|free)-mob"/, `${f} wears the one foot`);
       assert.doesNotMatch(readCode(f), /-mob-logout"|-mob-feedback"|flhq:show-install/, `${f}: no foot row of its own`);

@@ -106,9 +106,11 @@ describe('C1-C — 3. every focused page it covers wears the bar and the bottom 
 
 describe('C1-C — 4. a trip from Today: the landing screen carries the arrow, and nothing after it', () => {
   const T0 = 1_000_000;
-  it('opens a coach portal or an admin area, never a volunteer screen (no arrow under a gloved thumb)', () => {
-    for (const p of ['/coaches', '/coaches/team/t1', '/acme/coaches', '/acme/admin', '/acme/admin/tournaments/dashboard']) assert.ok(opensWorkspaceFromToday(p), p);
-    for (const p of ['/acme/scorekeeper', '/acme/check-in', '/acme', '/today', '/acme/tourney']) assert.ok(!opensWorkspaceFromToday(p), p);
+  // The staff tools joined on owner rulings 2026-12-22 and 2026-12-24 (Staff on a phone P1); they were left out until then.
+  it('opens a coach portal, an admin area or a staff tool', () => {
+    for (const p of ['/coaches', '/coaches/team/t1', '/acme/coaches', '/acme/admin', '/acme/admin/tournaments/dashboard',
+      '/acme/scorekeeper', '/acme/check-in', '/acme/instructor']) assert.ok(opensWorkspaceFromToday(p), p);
+    for (const p of ['/acme', '/today', '/acme/tourney', '/acme/instructors', '/scorekeeper', '/acme/events/check-in']) assert.ok(!opensWorkspaceFromToday(p), p);
   });
   it('the first bar claims it; a forward moves the claim; a move inside the workspace ends it', () => {
     const tapped = { at: T0 };
@@ -136,7 +138,7 @@ describe('C1-C — 4. a trip from Today: the landing screen carries the arrow, a
   it('a stale tap is never claimed', () => {
     assert.deepEqual(claimTrip({ at: T0 }, '/acme/admin', 'key:a', T0 + 60_000), { show: false, next: null });
   });
-  it('Today marks and clears it; the paid coach bar and the admin bar draw the arrow, and a page\'s own way up wins', () => {
+  it('Today marks and clears it; the coach bars, the admin bar and the staff tools\' bar draw the arrow, and a page\'s own way up wins', () => {
     const today = readCode('components/consumer/TodayClient.tsx');
     assert.match(today, /useEffect\(\(\) => \{ clearTripFromToday\(\); \}, \[\]\);/);
     assert.match(today, /onClickCapture=\{markTripFromTodayOnClick\}/);
@@ -144,6 +146,7 @@ describe('C1-C — 4. a trip from Today: the landing screen carries the arrow, a
     assert.match(coach, /const toToday = useArrowToToday\(pathname\);/);
     assert.match(coach, /const arrow = back \?\? \(toToday \? TODAY_BACK : null\);/);
     assert.match(readCode('components/coaches/CoachPortalShell.tsx'), /back=\{phoneBarAt\?\.back \?\? \(toToday \? TODAY_BACK : null\)\}/);
+    assert.match(readCode('components/volunteer/DayOfPageBar.tsx'), /back=\{toToday \? TODAY_BACK : null\}/);
     const admin = readCode('components/admin/AdminEventHeader.tsx');
     assert.match(admin, /const arrow = place\?\.back \?\? \(toToday && !suspended \? TODAY_BACK : null\);/);
   });

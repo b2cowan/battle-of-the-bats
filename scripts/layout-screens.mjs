@@ -295,11 +295,12 @@ async function openScoreSheet(page) {
  * lesson of 4c, where the proof pictured only a screen's opening view. Each opens by the product's own
  * names, writes nothing, and waits on the surface itself rather than a guessed delay.
  *
- * The volunteer shells' ACCOUNT sheet, behind the phone tab bar's third tab. The bar is drawn only at
- * ≤640, so above that this is a no-op and the entry measures the page. Sign out is never pressed.
+ * The staff tools' ACCOUNT sheet (scorekeeper, gate, camp instructor), behind the phone tab bar's last tab. The bar is drawn only at
+ * ≤640, so above that this is a no-op and the entry measures the page. Sign out is never pressed. (The bar was named
+ * "Volunteer sections" until 2026-12-24; both names are asked for, so a sweep of a server built before then still opens the sheet.)
  */
 async function openVolunteerAccount(page) {
-  const tab = page.locator('nav[aria-label="Volunteer sections"] button[aria-haspopup="dialog"]').first();
+  const tab = page.locator('nav:is([aria-label="Staff sections"], [aria-label="Volunteer sections"]) button[aria-haspopup="dialog"]').first();
   if (await tab.count() === 0 || !(await tab.isVisible())) return;
   await tab.click();
   await page.locator('[role="dialog"][aria-label="Account"]').waitFor({ state: 'attached', timeout: 15_000 });
@@ -2245,6 +2246,18 @@ export const SCREENS = [
   { id: 'guest-scorekeeper-account', area: 'volunteer', session: 'plusOfficial', ready: 'h1',
     clock: (c) => `${c.tournamentGameDay}T12:00:00-04:00`,
     path: (c) => `/${c.tournOrgSlug}/scorekeeper`, interact: openVolunteerAccount, scope: '[role="dialog"][aria-label="Account"]' },
+  { id: 'guest-check-in-account', area: 'volunteer', session: 'plusOfficial', ready: 'h1',
+    clock: (c) => `${c.tournamentGameDay}T12:00:00-04:00`,
+    path: (c) => `/${c.tournOrgSlug}/check-in`, interact: openVolunteerAccount, scope: '[role="dialog"][aria-label="Account"]' },
+  // The camp instructor's My sessions and its Account sheet (Staff on a phone S1-A, 2026-12-24). ⚠ Camps are HELD
+  // (lib/camps-open.ts): only `next dev` on the dev database serves the page; staging and production answer "not found", so a sweep
+  // there takes both out by name (`onlyWhereServed`) and never asks for the instructor's session.
+  { id: 'guest-instructor', area: 'volunteer', session: 'campInstructor', ready: 'h1',
+    path: (c) => `/${c.clubSlug}/instructor`,
+    onlyWhereServed: 'Camps are held on every production build (lib/camps-open.ts); there My sessions is "not found" by design' },
+  { id: 'guest-instructor-account', area: 'volunteer', session: 'campInstructor', ready: 'h1',
+    path: (c) => `/${c.clubSlug}/instructor`, interact: openVolunteerAccount, scope: '[role="dialog"][aria-label="Account"]',
+    onlyWhereServed: 'Camps are held on every production build (lib/camps-open.ts); there My sessions is "not found" by design' },
   { id: 'guest-check-in-sheet', area: 'volunteer', session: 'plusOfficial', ready: 'h1',
     clock: (c) => `${c.tournamentGameDay}T12:00:00-04:00`,
     path: (c) => `/${c.tournOrgSlug}/check-in`, interact: openGateTeamSheet, scope: '[role="dialog"][aria-modal="true"]' },

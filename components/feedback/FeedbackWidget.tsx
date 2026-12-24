@@ -7,7 +7,7 @@ import { CheckCircle } from 'lucide-react';
 import { getLastRequestId } from '@/lib/observability/client-request-id';
 import { categoryFromRoute, type FeedbackType } from '@/lib/feedback-shared';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
-import { PortalKitRoot } from '@/components/admin/AdminKitProvider';
+import { PortalKitRoot, useGuestKit } from '@/components/admin/AdminKitProvider';
 import KitDialog, { DialogCancel, DialogReason } from '@/components/shared/KitDialog';
 import ChoicePair from '@/components/shared/ChoicePair';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
@@ -33,6 +33,8 @@ const MAX_BODY = 4000;
  * follows the person's Warm / Dark setting), so the window carries the marker itself: `PortalKitRoot` adds the admin's
  * pair inside the admin, and the coach marker covers everywhere else (the coaches portal, the family app, the public
  * pages). Fields wear tokens, never white-on-dark, or the warm card would show white text on white.
+ * Inside a staff tool (the scorekeeper, the gate, a camp instructor's sessions) the shell is Warm in every setting, so the coach
+ * marker, which lets the setting choose, is left off and `PortalKitRoot`'s fixed-warm pair decides alone (2026-12-24).
  *
  * Auto-captures route, app_version, and the last requestId into context (role + org are resolved server-side from the
  * session — never trusted from the client).
@@ -47,6 +49,7 @@ export default function FeedbackWidget({
   helpSection?: string;
 }) {
   const pathname = usePublicPathname();
+  const fixedWarm = useGuestKit();
   const typeLabelId = useId();
   const [type, setType] = useState<FeedbackType>('bug');
   const [title, setTitle] = useState('');
@@ -115,7 +118,7 @@ export default function FeedbackWidget({
 
   return createPortal(
     <PortalKitRoot>
-      <div style={{ display: 'contents' }} {...coachWarmAttr}>
+      <div style={{ display: 'contents' }} {...(fixedWarm ? undefined : coachWarmAttr)}>
         <KitDialog
           kind="form"
           title={done ? 'Thank you' : 'Send feedback'}

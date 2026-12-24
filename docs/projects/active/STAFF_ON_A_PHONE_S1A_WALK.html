@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff on a phone S1-A walk</title>
+<meta name="claude:search" content="A checkable walk-through for Staff on a phone, Session S1-A: the camp instructor's bottom bar, one Account sheet for the scorekeeper, the gate and the instructor, the arrow back to Today, and the question before leaving with an unsent tick. Tick each step, note what didn't pass, and copy a summary. A QA checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#12201c,#e8f1ec);--soft:light-dark(#55635e,#a7b8b0);--line:light-dark(#dde5e1,#25352f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f5f8f6,#14211c);--ok:light-dark(#0b7a4b,#6fdca5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px}
+header p{margin:4px 0;color:var(--lime);max-width:70ch}
+.login{margin-top:16px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.login b{color:#fff}.login code{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.meter{flex:1 1 200px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{margin-top:28px}
+h2{font:700 22px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+li.done{border-color:var(--ok)}
+li.fail{border-color:var(--coral)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.n{font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;width:2.2em}
+.do{font-weight:600;overflow-wrap:anywhere}
+.see{color:var(--soft);margin-top:2px}
+q{quotes:"“" "”"}q{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button{min-height:36px;font-size:14px;padding:0 12px}
+.fail .tools .no{border-color:var(--coral);color:var(--coral)}
+textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+.fail textarea,.noted textarea{display:block}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:12px 14px;border-radius:6px;margin-top:12px}
+.proven{border-left-color:var(--ok)}
+.links{display:grid;gap:4px;margin-top:6px}.links code{overflow-wrap:anywhere;font-size:14px}
+#copied{color:var(--ok);font-weight:600}
+.note ul{margin:6px 0 0;padding-left:20px}.note li{border:0;padding:2px 0;background:none;border-radius:0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Staff on a phone, Session S1-A</h1>
+  <p>The camp instructor gets a bottom bar. The scorekeeper, the gate and the instructor share one Account sheet. All three show the arrow back to Today when you came from Today.</p>
+  <p>Parts 1 to 3 are on your own computer, the dev server. Part 4 is the Android test app, after I say staging has this work.</p>
+  <div class="login">
+    <div><b>Priya Nair, camp instructor (UAT Rep Club):</b> <code>uat-camp-instructor@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Scorekeeper and gate (UAT Plus Org):</b> <code>uat-plus-scorekeeper@uat-plus-org.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Sign in at:</b> <code>http://localhost:3000/auth/login</code></div>
+  </div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="count">0 of 0</span><span class="meter"><i id="fill"></i></span>
+  <button class="main" id="copy" type="button">Copy summary</button><span id="copied" aria-live="polite"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="note"><b>Before you start</b>
+    <ul>
+      <li>Use Chrome at phone width: press F12, press the phone icon, and pick a Pixel (the <q>Download app</q> row shows only on a phone).</li>
+      <li>Open each page below once before you walk it. The first opening is slow on this computer, and the arrow is only remembered for 15 seconds while a page opens.</li>
+      <li>The camp’s data runs to about Jan 5. After that, ask for it to be made again.</li>
+    </ul>
+    <div class="links">
+      <div>My sessions: <code>http://localhost:3000/uat-rep-club/instructor</code></div>
+      <div>Scorekeeper: <code>http://localhost:3000/uat-plus-org/scorekeeper</code></div>
+      <div>Gate: <code>http://localhost:3000/uat-plus-org/check-in</code></div>
+      <div>Today: <code>http://localhost:3000/today</code></div>
+    </div>
+  </div>
+  <div class="note proven"><b>Already proven, no need to walk:</b>
+    <ul>
+      <li>The bars’ heights, and a 44px arrow, on all three.</li>
+      <li><q>Leave without saving</q> goes to Today, and signs out when you came from <q>Sign out</q>.</li>
+      <li>A send that hangs for 4 seconds says <q>Not sent yet</q>, and a tick that did go never brings up the question.</li>
+      <li>The phone’s own Back can’t be asked first. That is a known limit.</li>
+    </ul>
+  </div>
+  <div id="list"></div>
+</div></main>
+<script>
+{
+const S = [
+ {
+  "h": "Part 1 · The camp instructor",
+  "lede": "Phone width, signed in as Priya Nair.",
+  "steps": [
+   [
+    "Open My sessions from its address.",
+    "The top bar reads <q>My sessions</q> with <q>UAT Rep Club</q> under it. No arrow, and no <q>Sign out</q>."
+   ],
+   [
+    "Look at the bottom of the screen.",
+    "A bar with <q>My sessions</q> (a clipboard with a tick) and <q>Account</q>."
+   ],
+   [
+    "Press <q>Account</q>.",
+    "A sheet: <q>Priya Nair</q>, the email, <q>Instructor — UAT Rep Club</q>, then <q>Today</q>, <q>Send feedback</q>, <q>Download app</q>, <q>Sign out</q>."
+   ],
+   [
+    "Press <q>Send feedback</q>.",
+    "The sheet closes and the <q>Send feedback</q> window opens."
+   ],
+   [
+    "Press <q>Cancel</q>.",
+    "You are back on My sessions."
+   ],
+   [
+    "Press <q>Account</q>, then <q>Today</q>.",
+    "Today opens."
+   ],
+   [
+    "Press the <q>UAT Rep Club</q> card marked <q>Instructor</q>.",
+    "My sessions opens, now with an arrow at the top left."
+   ],
+   [
+    "Press the arrow.",
+    "Today opens."
+   ]
+  ]
+ },
+ {
+  "h": "Part 2 · A tick that hasn’t gone",
+  "lede": "Still Priya. To lose the signal: in the F12 panel open Network and change <q>No throttling</q> to <q>Offline</q>.",
+  "steps": [
+   [
+    "On Today, press the <q>UAT Rep Club</q> card again.",
+    "My sessions, with the arrow."
+   ],
+   [
+    "Set the network to <q>Offline</q>, then press the box beside <q>Ella Brooks</q>.",
+    "<q>Not sent yet</q> under Ella’s name, and a band <q>1 tick isn’t sent yet. It goes when you have signal.</q> with <q>Send now</q>."
+   ],
+   [
+    "Press the arrow.",
+    "A window <q>Unsaved changes</q>: <q>1 tick isn’t sent yet. If you leave now, it’s lost.</q> with <q>Stay on this page</q> and <q>Leave without saving</q>."
+   ],
+   [
+    "Press <q>Stay on this page</q>.",
+    "Still on My sessions. Ella still says <q>Not sent yet</q>."
+   ],
+   [
+    "Press <q>Account</q>, then <q>Sign out</q>.",
+    "The same question."
+   ],
+   [
+    "Press <q>Stay on this page</q>.",
+    "You are still signed in, on My sessions."
+   ],
+   [
+    "Close the sheet if it is open. Set the network back to <q>No throttling</q>. If the band is still there, press <q>Send now</q>.",
+    "The band and <q>Not sent yet</q> go."
+   ],
+   [
+    "Press the arrow.",
+    "Today opens with no question."
+   ],
+   [
+    "Open My sessions again, press <q>Account</q>, then <q>Sign out</q>.",
+    "The sign-in page."
+   ],
+   [
+    "Turn phone width off (the phone icon), sign in as Priya again and open My sessions.",
+    "A computer is as it was: <q>Sign out</q> in the header, no bottom bar, no arrow."
+   ]
+  ]
+ },
+ {
+  "h": "Part 3 · The scorekeeper and the gate",
+  "lede": "Phone width again, signed in as the scorekeeper.",
+  "steps": [
+   [
+    "Open the scorekeeper from its address.",
+    "No arrow. The bottom bar is <q>Score</q>, <q>Gate</q>, <q>Account</q>."
+   ],
+   [
+    "Press <q>Account</q>.",
+    "<q>UAT Plus Scorekeeper</q>, the email, <q>Scorekeeper · Gate — UAT Plus Org</q>, then the same four rows as the instructor."
+   ],
+   [
+    "Press <q>Send feedback</q>.",
+    "The feedback window opens."
+   ],
+   [
+    "Press <q>Cancel</q>, then <q>Account</q>, then <q>Today</q>.",
+    "Today opens."
+   ],
+   [
+    "Press the <q>UAT Plus Org</q> card.",
+    "The scorekeeper, with the arrow."
+   ],
+   [
+    "Press <q>Gate</q>.",
+    "The gate, with no arrow: moving to the other tab ends the trip from Today."
+   ],
+   [
+    "Press <q>Account</q>.",
+    "The same sheet as on the scorekeeper."
+   ],
+   [
+    "Press <q>Today</q>, then the <q>UAT Plus Org</q> card, then the arrow.",
+    "You are back on Today."
+   ]
+  ]
+ },
+ {
+  "h": "Part 4 · In the Android test app",
+  "lede": "Only after I say staging has this work. The FLHQ Dev · WebView app, signed in as the scorekeeper. My sessions isn’t here: camps are held off on staging.",
+  "steps": [
+   [
+    "On Today, press the <q>UAT Plus Org</q> card.",
+    "The scorekeeper, with the arrow."
+   ],
+   [
+    "Press <q>Account</q>.",
+    "<q>Today</q>, <q>Send feedback</q>, <q>Sign out</q>. No <q>Download app</q>: you are in the app."
+   ],
+   [
+    "Press the phone’s own Back.",
+    "The sheet closes and the scorekeeper is still there."
+   ],
+   [
+    "Press the arrow.",
+    "Today opens."
+   ]
+  ]
+ },
+ {
+  "h": "Part 5 · Your calls",
+  "lede": "Tick to keep it as built. Otherwise press Didn’t pass and say what you want.",
+  "steps": [
+   [
+    "The question before leaving uses the product’s shared window: <q>Unsaved changes</q>, <q>Leave without saving</q>.",
+    "Recommended: keep it, so it is the same question everywhere."
+   ],
+   [
+    "An instructor who is signed out while ticks wait now reads: <q>You’re signed out, so your ticks can’t be sent. Sign in, then tick them again.</q>",
+    "Recommended: keep it. The ticks don’t outlast signing in, so the line can’t promise they will go."
+   ],
+   [
+    "The feedback window is always light in these three tools, even for someone who set their app to dark.",
+    "Recommended: keep it. These tools are light only."
+   ],
+   [
+    "A tick says <q>Not sent yet</q> after 4 seconds without an answer.",
+    "Recommended: keep it. Sooner would flash on a slow signal."
+   ],
+   [
+    "The scorekeeper’s sheet now reads <q>Scorekeeper · Gate</q>, in the same order as the gate’s.",
+    "Recommended: keep it. One person, one line."
+   ]
+  ]
+ }
+];
+const KEY = 'staff-phone-s1a-walk-v1';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+let n = 0;
+const all = [];
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
+  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h });
+  return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button><button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
+}).join('')}</ol></section>`).join('');
+const paint = () => {
+  let done = 0;
+  for (const s of all) {
+    const v = st[s.id] || {}; const li = document.getElementById(s.id);
+    document.getElementById(s.id + 'c').checked = !!v.ok;
+    const t = document.getElementById(s.id + 't'); if (document.activeElement !== t) t.value = v.note || '';
+    li.classList.toggle('done', !!v.ok); li.classList.toggle('fail', !!v.fail); li.classList.toggle('noted', !!v.open || !!v.note);
+    if (v.ok) done++;
+  }
+  document.getElementById('count').textContent = `${done} of ${all.length}`;
+  document.getElementById('fill').style.width = (100 * done / all.length) + '%';
+};
+document.addEventListener('change', e => { const id = e.target.id; if (id.endsWith('c')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), ok: e.target.checked, fail: e.target.checked ? false : (st[k] || {}).fail }; save(); paint(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id.endsWith('t')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), note: e.target.value }; save(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return; const k = b.dataset.id; const v = st[k] || {};
+  if (b.classList.contains('no')) st[k] = { ...v, fail: !v.fail, ok: false }; else st[k] = { ...v, open: !v.open };
+  save(); paint(); if (st[k].fail || st[k].open) document.getElementById(k + 't').focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const pass = all.filter(s => (st[s.id] || {}).ok).length;
+  const fails = all.filter(s => (st[s.id] || {}).fail);
+  const notes = all.filter(s => (st[s.id] || {}).note && !(st[s.id] || {}).fail);
+  const open = all.filter(s => !(st[s.id] || {}).ok && !(st[s.id] || {}).fail);
+  const line = s => `  ${s.n}. ${plain(s.d).slice(0, 90)}${(st[s.id] || {}).note ? `\n     Note: ${(st[s.id] || {}).note}` : ''}`;
+  const text = [`Staff on a phone S1-A walk: ${pass} of ${all.length} passed.`,
+    fails.length ? `Didn't pass (${fails.length}):\n${fails.map(line).join('\n')}` : 'Didn\'t pass: none.',
+    notes.length ? `Notes on passed steps:\n${notes.map(line).join('\n')}` : '',
+    open.length ? `Not walked: ${open.map(s => s.n).join(', ')}` : 'Every step walked.'].filter(Boolean).join('\n\n');
+  const say = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; } catch (e) { say.textContent = 'Copy was blocked. Select the steps by hand.'; }
+  setTimeout(() => { say.textContent = ''; }, 3000);
+});
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(s => ({ Step: s.n, Section: s.sec, Do: plain(s.d), Passed: (st[s.id] || {}).ok ? 'yes' : (st[s.id] || {}).fail ? 'no' : '', Note: (st[s.id] || {}).note || '' }))));
+paint();
+}
+</script>
+</body>
+</html>

@@ -53,10 +53,11 @@ export const ADMIN_LOADING = {
   chat: 'Loading chat…',
 } as const satisfies Record<string, LoadingWords>;
 
-/** The volunteers' bar (DayOfTabBar). */
+/** The staff tools' bar (DayOfTabBar). */
 export const VOLUNTEER_LOADING = {
   score: 'Loading games…',
   gate: 'Loading check-in…',
+  sessions: 'Loading your sessions…',
 } as const satisfies Record<string, LoadingWords>;
 
 /** A tab's sentence, or the plain word for a door with none of its own (a program added later). */

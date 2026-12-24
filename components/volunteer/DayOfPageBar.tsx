@@ -1,17 +1,20 @@
 'use client';
 
 /**
- * The day-of volunteer shells' top bar at PHONE width — the one bar recipe (`components/shared/PageBar`) in the scorekeeper and
- * gate shells (One app C1-C, owner ruling A3, 2026-12-19: "same top bar recipe — the page name, the event under it — and the same
+ * The staff tools' top bar at PHONE width — the one bar recipe (`components/shared/PageBar`) in the scorekeeper, gate and camp
+ * instructor shells (One app C1-C, owner ruling A3, 2026-12-19: "same top bar recipe — the page name, the event under it — and the same
  * bar style. Score, Gate and Account stay.").
  *
- *   - The NAME is the screen's word (`SCOREKEEPER_WORDS.title` / `GATE_WORDS.title`, passed by the layout — one spelling).
+ *   - The NAME is the screen's word (`SCOREKEEPER_WORDS.title` / `GATE_WORDS.title` / `INSTRUCTOR_WORDS.title`, passed by the
+ *     layout — one spelling). It is the page's <h1> unless the page keeps its own (the instructor's: the camp's name).
  *   - The small LINE is the event's name when the day has exactly one event, otherwise the organization's name, so the line
  *     always says where you are. The event's name is known only inside each page, so the page publishes it through
  *     `usePublishDayOfEvent` and this bar reads it — the same page → header bridge as `ScorekeeperFlipProvider`, which carries the
  *     public-site tournaments for the flip pill and has no business on the gate (it mounts no flip), so the event name rides here.
- *   - NO back arrow, NO lead mark, NO door to Today (owner call: the volunteer's screen is one screen; an arrow would sit under the
- *     thumb all shift, and "a gloved volunteer is never one mis-tap from the consumer app" still binds — see DayOfShell.module.css).
+ *   - THE ARROW BACK TO TODAY shows when the person came from Today, as in every workspace (owner 2026-12-22, a staff tool has the
+ *     coach and admin navigation; 2026-12-24, Staff on a phone P1, all three tools; `lib/from-today.ts`). It replaced "no arrow, a
+ *     gloved volunteer is never one mis-tap from the consumer app". No lead mark. Any other arrival: no arrow, and the Account
+ *     sheet's Today row is the way.
  *   - The flip pill (scorekeeper) stays where it was, in the header's doors, which sit at this bar's right end at every width.
  *
  * Above 640px the bar is not drawn and the header keeps today's face (the inert lockup over the organization's name, the doors) —
@@ -19,7 +22,9 @@
  */
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { usePublicPathname } from '@/lib/use-public-pathname';
 import PageBar from '@/components/shared/PageBar';
+import { TODAY_BACK, useArrowToToday } from '@/lib/from-today';
 import { useTap } from '@/lib/tap-answer';
 import styles from './DayOfShell.module.css';
 
@@ -46,9 +51,10 @@ export function usePublishDayOfEvent(name: string | null): void {
 }
 
 /** Header side: the bar. `name` is the page's own word; `orgName` is the fallback line. */
-export default function DayOfPageBar({ name, orgName }: { name: string; orgName: string }) {
+export default function DayOfPageBar({ name, orgName, nameAs }: { name: string; orgName: string; nameAs?: 'span' }) {
   const eventName = useContext(DayOfEventContext)?.eventName ?? null;
   // Score or Gate just tapped: the bar names it while its screen is on its way (One app C2-A).
   const tapped = useTap()?.title;
-  return <PageBar name={tapped ?? name} line={eventName ?? orgName} className={styles.phoneBar} marker="data-dayof-page-bar" />;
+  const toToday = useArrowToToday(usePublicPathname());
+  return <PageBar name={tapped ?? name} nameAs={nameAs} line={eventName ?? orgName} back={toToday ? TODAY_BACK : null} className={styles.phoneBar} marker="data-dayof-page-bar" />;
 }

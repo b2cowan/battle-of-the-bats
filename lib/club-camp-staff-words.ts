@@ -5,7 +5,9 @@
  * shipped email (owner 2026-12-21, ruling 3 of the session), checked by /legal and /marketing.
  */
 
+import { VOLUNTEER_LOADING } from './bar-loading-words';
 import { possessive } from './utils';
+import { INSTRUCTOR_WORDS } from './volunteer-words';
 
 /** "Week 1", "Week 1 and Week 2", "Week 1, Week 2 and Week 3". */
 export function sessionsList(names: readonly string[]): string {
@@ -180,8 +182,8 @@ export const STAFF_WORDS = {
 
   // ── The instructor's phone (drawn) ──────────────────────────────────────────────────────────
   phone: {
-    title: 'My sessions',
-    loading: 'Loading your sessions…',
+    title: INSTRUCTOR_WORDS.title,
+    loading: VOLUNTEER_LOADING.sessions,
     none: 'You have no camp sessions here.',
     removed: (camp: string) => `You’re no longer an instructor for ${camp}.`,
     before: (session: string, starts: string, opens: string) => `${session} starts ${starts}. Your list opens ${opens}.`,
@@ -200,7 +202,10 @@ export const STAFF_WORDS = {
     notSent: 'Not sent yet',
     waitingLine: (n: number) => (n === 1 ? '1 tick isn’t sent yet. It goes when you have signal.' : `${n} ticks aren’t sent yet. They go when you have signal.`),
     sendNow: 'Send now',
-    signedOut: 'You’re signed out, so your ticks can’t be sent. Sign in to send them.',
+    // The ticks wait only on the open page, so signing in again starts without them: it never promises to send them.
+    signedOut: 'You’re signed out, so your ticks can’t be sent. Sign in, then tick them again.',
+    // Leaving by the arrow, Today, Sign out or Sign in while ticks haven't gone (owner 2026-12-24).
+    leaving: (n: number) => (n === 1 ? '1 tick isn’t sent yet. If you leave now, it’s lost.' : `${n} ticks aren’t sent yet. If you leave now, they’re lost.`),
     signIn: 'Sign in',
     noTicksToday: 'You can tick who is here on the session’s days.',
     sheetFoot: (club: string, until: string) => `Opening this is recorded for ${club}. You can see it until ${until}.`,

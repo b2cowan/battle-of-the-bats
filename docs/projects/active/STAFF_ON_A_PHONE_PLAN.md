@@ -5,7 +5,8 @@ project's steps, rulings and evidence, never its status.
 
 **PM brief:** [STAFF_ON_A_PHONE_PM_BRIEF.md](STAFF_ON_A_PHONE_PM_BRIEF.md) · **Kickoff prompt:**
 [STAFF_ON_A_PHONE_KICKOFF_PROMPT.md](STAFF_ON_A_PHONE_KICKOFF_PROMPT.md) · **The standard this project writes:**
-[PHONE_STANDARD.md](../../agents/design/PHONE_STANDARD.md)
+[PHONE_STANDARD.md](../../agents/design/PHONE_STANDARD.md) · **Stage 1's build brief:**
+[STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md)
 
 ---
 
@@ -145,17 +146,38 @@ flows the drawings change. What they changed on the page:
 10. **P5 · One You, in one order, in every More sheet:** the free coach's sheet reads Account, What's new, Today, then
     Scores. Its bar and its tiles stay as ruled on 2026-10-15.
 
-**Not a go to build.** The fixes that need no ruling (§6) ride with Stage 1's build. Stage 1's build brief is written
-when the owner says so.
+**Not a go to build.** The owner asked for Stage 1's build brief the same day:
+[STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md), five sessions (S1-A the camp
+instructor, the one Account sheet and the arrow; S1-B the frame at 900; S1-C the coach pages with no top bar; S1-D the
+More sheets; S1-E one build of the top bar). Each session is its own go: the owner pastes its line. **S1-A was built
+2026-12-24** (findings G-4, G-5 and G-8 closed; walk: ledger §726).
+
+**Where Stage 1's fixes sit.** L2 as ruled puts "Stage 1's fixes" (the §6 findings that needed no ruling: G-1, G-7,
+G-9, G-10, G-11) in the floor. An earlier line here said they ride with Stage 1's build; the ruling is the record. They
+are written into Stage 1's brief all the same, as S1-D's fixes and S1-E, because they touch the same bars and sheets
+as the ruled pieces; the floor's own brief (small fields, small targets, "Best on a computer") does not repeat them.
+The owner was told on 2026-12-24.
+
+**Two checks the rulings left to the brief, done 2026-12-24:** "Join a club" has no phone top bar, so P4 covers four
+pages (S1-C). A cancelled club draws no bottom bar on purpose (the top strip stays, with the account menu and
+Workspaces as the exits), so G-9 is a correction to `NAV_STANDARD.md` N10 and the removal of code that cannot run
+(S1-D), listed in that walk as an owner call.
 
 **Re-pointed in the same change:** `ONE_APP_PLAN.md` (the C5 and C8 rows, the order paragraph, R5),
 `ONE_APP_PM_BRIEF.md`, the One app board line, `NAV_STANDARD.md` (a "ruled, not built yet" section; its rows change
 when Stage 1 is built), `PHONE_STANDARD.md` (PH1, PH19, PH20, the widths, F1) and the decisions log (2026-12-24).
 
-### 2.5 The seam with One app and its neighbours (written 2026-12-24 on the owner's question)
+### 2.5 The seam with One app and its neighbours (written 2026-12-24 on the owner's question; RULED the same day)
 
-The split is ruled (Ask 1). The sequencing notes are this session's recommendations and are open until the owner rules
-them.
+The split is ruled (Ask 1). **The sequencing is ruled too (owner, 2026-12-24, "I accept"):** the four notes that needed
+his call (1 camps, 2 Notifications, 3 scoring with no signal, 9 fans and families) are accepted as recommended; notes 4
+to 8 were shown to him as working rules and stand. Each note's "Recommended" below is therefore the rule.
+
+**Where each rule is held, so a session meets it without reading this section:** note 1 in the camps release checklist
+(`BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 6) and as Session S1-A of Stage 1's build brief; note 2 in One
+app's `ONE_APP_C3_BUILD_PROMPT.md` (Session C3-D) and in Session S1-C here; note 3 in `ONE_APP_PLAN.md`'s C7 row and
+in S8's row of the ladder (§8); note 9 in S11's row of the ladder; notes 4, 6 and 8 in Stage 1's build brief ("What
+every session keeps to"); the board carries the order between the two projects.
 
 **Who owns what.**
 
@@ -198,7 +220,7 @@ them.
    two side by side. One difference is already known: the app's Inbox keeps its gear in the top bar, and a workspace
    keeps a page's buttons in the page. Recommended: this project's last stage ends with one comparison of the app's own
    pages against the workspaces; a difference on a workspace is fixed here, and one on the app's own pages goes to One
-   app as an item. Open until the owner rules it.
+   app as an item.
 
 ---
 
@@ -307,9 +329,9 @@ Finding numbers are fixed: `PHONE_STANDARD.md` cites G-1, G-3 and G-9.
 | G-4 | The staff tools' Account sheet has no Today row and no feedback row | Today: ruled 2026-12-22. The rest: P2 |
 | G-5 | No way back to Today from a staff tool except the phone's Back | Picture 2. The arrow: P1 |
 | G-6 | The free coach's You is Today, Scores, Account, What's new; the other three sheets are Account, What's new, Today | P5 |
-| G-7 | Account from the coach's sheet carries the way back (`?back=`); from the club's and the tournament's it does not | A fix: the coach portal's pattern |
+| G-7 | Account from the coach's sheet carries the way back (`?back=`), Premium and free; from the club's and the tournament's (one sheet component) it does not | A fix: the coach portal's pattern (S1-D) |
 | G-8 | "Download app" in every More sheet, "Install this app" in the staff tools' sheet | A fix: N7's word |
-| G-9 | A cancelled club: N10 says its bar is More alone; the code draws none. No cancelled fixture | One look before the build |
+| G-9 | A cancelled club: N10 says its bar is More alone; the code draws none. No cancelled fixture | Looked 2026-12-24: the code draws none on purpose. N10 is corrected in S1-D |
 | G-10 | An assistant coach's More sheet shows one tile (Lineups). N8: none, or three. The Premium sheet filters its tiles by what the seat can open and does not apply the rule | A fix |
 | G-11 | "What's new" wraps onto two lines beside its "New" pill in every sheet (the label is a few pixels short of fitting) | A fix. Picture 5 |
 
@@ -350,7 +372,7 @@ sized for one chat. The next stage's drawing may start once the one before is ru
 | Stage | Covers | Screens (phone · fine · desk) | Measured debt |
 |---|---|---|---|
 | **S0** | Census, standard, ladder, Stage 1 drawn | | Done 2026-12-24 |
-| **S1 · Getting around** (was C8) | Every seat's bar, More sheet, back arrow, way back to Today; the staff tools' frame | 12 on the list, plus the instructor and each seat's view | Findings G-1 to G-11. Camps must not open on production with the instructor stuck on My sessions |
+| **S1 · Getting around** (was C8) | Every seat's bar, More sheet, back arrow, way back to Today; the staff tools' frame. **Ruled 2026-12-24; build brief [STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md)** | 12 on the list, plus the instructor and each seat's view | Findings G-1 to G-11. Camps must not open on production with the instructor stuck on My sessions (Session S1-A, first) |
 | **The floor** (was S1b) | What is ruled and not built across every portal (L2) | | 7 small fields, 38 small targets, 40 desk screens with no line. No walk; one small drawing of "Best on a computer" |
 | **S2 · House league** (C5's first piece, L2 of 12-19) | Sign-ups (P6), the schedule toolbar, the season's tab row (D2), approve from an alert | 17 (6 · 9 · 2) | 2 wide tables; six or seven rows of controls; P6 against PH18 |
 | **S3 · Families and people** | Look up a family and message them, People, members, documents | 29 (14 · 7 · 8) | The family record's Previous and Next foot replaces the bar |
@@ -358,10 +380,10 @@ sized for one chat. The next stage's drawing may start once the one before is ru
 | **S5 · Club money** | Who paid, payment requests, payouts, the treasurer's seat | 27 (4 · 17 · 6) | 3 wide tables; ten tabs |
 | **S6 · Rep teams for the club** | Head of rep teams, head of a level: teams, rosters, coaches, tryouts | 24 (0 · 24 · 0) | 4 small targets, 2 wide tables |
 | **S7 · Tournament staff** | Game-day Dashboard, check-in, staff kit, results, schedule changes, messages, settings | 42 (13 · 21 · 8) | 3 small targets, 1 wide table |
-| **S8 · Game-day volunteers** | Scorekeeper, gate, camp instructor: their own screens | 5 and the instructor's | 3 small targets (the date field) |
+| **S8 · Game-day volunteers** | Scorekeeper, gate, camp instructor: their own screens. **Runs after One app's design session for scoring with no signal (C7), or with it** (§2.5 note 3, ruled 2026-12-24) | 5 and the instructor's | 3 small targets (the date field) |
 | **S9 · Coaches** | Premium: D1, D3, Documents, Insights, forms, the assistant's seat. Free: E1's rows | 129 (81 · 42 · 6) | 23 small targets, 12 wide tables, 11 small fields |
 | **S10 · Help, Setup, first run** | P5 across every portal | 16 (0 · 16 · 0) | |
-| **S11 · Close-out** | The whole sweep against every Ruled row; the standard tidied; help guides checked | | |
+| **S11 · Close-out** | The whole sweep against every Ruled row; the standard tidied; help guides checked. **Ends with one comparison of the app's own pages against the workspaces** (§2.5 note 9, ruled 2026-12-24): a difference on a workspace is fixed here, one on the app's own pages goes to One app as an item | | |
 
 ### Every stage's cycle
 

@@ -2156,7 +2156,8 @@ const tournamentsHelp: HelpPageContent = {
           title: 'Account, installing the app, and the wrong code',
           content: (
             <>
-              <p>On a phone, the <strong>Account</strong> tab opens a sheet showing who is signed in, their jobs and your club, with <strong>Install this app</strong> and <strong>Sign out</strong>. Tapping Account again closes it. On a shared or borrowed phone, it&rsquo;s the quickest way to check whose sign-in it is.</p>
+              <p>On a phone, the <strong>Account</strong> tab opens a sheet showing who is signed in, their jobs and your club, then <strong>Today</strong>, <strong>Send feedback</strong> and <strong>Sign out</strong>. In a phone&rsquo;s browser it also has <strong>Download app</strong>. Tapping Account again closes it. On a shared or borrowed phone, it&rsquo;s the quickest way to check whose sign-in it is.</p>
+              <p>A volunteer who opened the screen from <strong>Today</strong> also has an arrow back to it at the top left.</p>
               <p>Installing puts FieldLogicHQ on the phone&rsquo;s home screen. On an iPhone, a banner shows how: tap Share, then Add to Home Screen.</p>
               <p>A volunteer who opens the other job&rsquo;s link — a gate volunteer scanning the Scorekeeper code, say — sees <strong>No access</strong>, a line saying it isn&rsquo;t one of their jobs, and a button to the job they do hold. If they should have it, change their job in <strong>Members › Manage</strong>.</p>
             </>

@@ -27,6 +27,8 @@ export function categoryFromRoute(path: string | null | undefined): FeedbackCate
   if (p.includes('/accounting') || p.includes('/budget') || p.includes('/ledger') || p.includes('/dues')) return 'Accounting';
   if (p.includes('/billing') || p.includes('/checkout') || p.includes('/plan') || p.includes('/subscription')) return 'Billing';
   if (p.includes('/registration') || p.includes('/register')) return 'Registrations';
+  // A camp instructor's page (Staff on a phone S1-A, 2026-12-24): a camp's children are its sign-ups.
+  if (/^\/[^/]+\/instructor(?:[/?#]|$)/.test(p)) return 'Registrations';
   if (p.includes('/coaches') || p.includes('/coach')) return 'Coaches';
   // The app's own Schedule (One app R1, Session 3) is a person's list across every hat, not a tournament's.
   if (/^\/schedule(?:[/?#]|$)/.test(p)) return 'Other';

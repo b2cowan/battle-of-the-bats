@@ -12,6 +12,7 @@ import { GATE_WORDS, VOLUNTEER_DUTY, VOLUNTEER_HOP, VOLUNTEER_WALL } from '@/lib
 import DayOfPageBar, { DayOfEventProvider } from '@/components/volunteer/DayOfPageBar';
 import VolunteerWall from '@/components/volunteer/VolunteerWall';
 import { suspendedOrgWall } from '@/components/billing/SubscriptionEndedWall';
+import FeedbackRequestIdProvider from '@/components/feedback/FeedbackRequestIdProvider';
 import InstallAppPrompt from '@/components/InstallAppPrompt';
 import DayOfTabBar from '@/components/volunteer/DayOfBottomBars';
 import { getUserDisplayName } from '@/lib/user-display';
@@ -98,27 +99,23 @@ export default async function CheckInVolunteerLayout({
         Terms — Warm, as this portal is in every theme. The walls above are dead ends with a way out, and stay as they are. */}
     <TermsAcceptGate user={authCtx.user} fixedWarm>
     <DayOfEventProvider>
-    {/* Day-of volunteer shell — a RULED EXCEPTION to the nav grammar (top-nav audit §3):
-       the wordmark is deliberately INERT text, not a door. Do not "unify" this header into a
-       platform strip.
-       ⚖ One app C1-C, owner ruling A3 (2026-12-19) replaced the STACKED mark-over-organization header AT PHONE WIDTH with
-       the shared bar (page name, the event under it — `DayOfPageBar`) at the common 53px: the LOOK only. The mark is still
-       never a link, there is still no account door, workspace pill, back arrow or door to Today. Above 640px this header is
-       today's, exactly.
+    {/* A staff tool's shell — the scorekeeper twin says what its navigation is and why (owner 2026-12-22 and 2026-12-24, Staff on a
+       phone P1 and P2: the arrow back to Today, and Today and Send feedback in the Account sheet). The wordmark is INERT text,
+       never a door. Above 640px this header is today's, exactly.
 
        ⚠ The ⇄ FLIP DOOR: this shell carries none, and the note that used to sit here claimed that
        was "considered and declined, 2026-08-01". It was not. The top-nav audit (D9, same day)
        recorded it as "never considered, not ruled" and routed it to /design; no design-log entry
        exists. Its stated reason — "a check-in board has no public twin" — also does not hold: the
        scorekeeper's flip resolves to the public side of the EVENT, not to a mirror of the scoring
-       board, and a gate volunteer stands at the same event. Settled 2026-08-07 (owner): the public
-       door lives in the Account sheet on BOTH shells, and no ⇄ pill is added to this row. */}
+       board, and a gate volunteer stands at the same event. Settled 2026-08-07 (owner): no ⇄ pill is
+       added to this row, and the Account sheet has no public-site row either. */}
     <div className={shell.shell} style={{ minHeight: '100vh' }}>
       <header className={shell.header} data-tap-top="">
         {/* `identity` clips — see the scorekeeper twin: the wordmark is `nowrap` and the actions
             beside it cannot shrink, so a narrow row made the mark paint across them. */}
         <div className={shell.identity}>
-          {/* The one name, inert (top-nav audit §3: a gloved volunteer is never one mis-tap from the consumer app). */}
+          {/* The one name, inert: text, never a door. */}
           <BrandLockup href={null} tone="warm" size={16} className={shell.wordmark} />
           <div className={shell.orgName}>{authCtx.org.name}</div>
         </div>
@@ -139,7 +136,7 @@ export default async function CheckInVolunteerLayout({
               <span>{VOLUNTEER_HOP.toScoring}</span>
             </Link>
           )}
-          {/* No "Send feedback" here — see the scorekeeper twin (owner call 2026-08-07). */}
+          {/* No "Send feedback" in this row — see the scorekeeper twin. */}
           <span className={shell.deskOnly}>
             <ShellSignOutButton />{/* J8-001: was a dead <Link href="/auth/logout"> (404) */}
           </span>
@@ -155,7 +152,7 @@ export default async function CheckInVolunteerLayout({
       }}>
         {children}
       </main>
-      {/* The feedback request-id recorder went with the launcher — see the scorekeeper twin. */}
+      <FeedbackRequestIdProvider />
       <InstallAppPrompt
         appName="FieldLogicHQ"
         subtitle="Check teams in at the gate — one tap away."
@@ -163,8 +160,7 @@ export default async function CheckInVolunteerLayout({
       <DayOfTabBar
         orgSlug={orgSlug}
         current="gate"
-        canScore={canScore}
-        canGate
+        tabs={canScore ? ['score', 'gate'] : ['gate']}
         displayName={getUserDisplayName(authCtx.user)}
         email={authCtx.user.email ?? ''}
         duties={duties}
