@@ -246,7 +246,7 @@ Read by two helpers the same day; the lines each ruling turns on were opened. Bu
 - The walk is published (the instructor's part on dev at phone width; the scorekeeper's and the gate's in a browser and
   in the Android app), and the hand-off tells the owner that the camps checklist's gate can now be met.
 
-**Built 2026-12-24 (status: the board; walk: ledger §726).** What a later session needs to know:
+**Built and walked 2026-12-24, 35 of 35 (status: the board; walk: ledger §726).** What a later session needs to know:
 - **Owner, 2026-12-24:** each tool keeps its own bar (ask 1). **Leaving My sessions while a tick has not gone asks first** (a gap this
   brief missed: a tick waits only on the open page, so the new arrow and Today row would drop it). It is the shared leave guard; a
   button that leaves carries `data-leaves-page`, and both Sign outs do. It cannot catch the phone's own Back.

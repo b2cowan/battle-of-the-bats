@@ -541,10 +541,10 @@
     { "id": "staff-on-a-phone", "name": "Staff on a phone", "track": "product", "state": "open", "checked": true,
       "files": ["STAFF_ON_A_PHONE_PLAN.md","STAFF_ON_A_PHONE_PM_BRIEF.md","STAFF_ON_A_PHONE_KICKOFF_PROMPT.md","STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md","STAFF_ON_A_PHONE_S1A_WALK.html"], "ledger": ["Staff on a phone"],
       "goals": ["product"], "lane": "next", "order": 3, "phase": "Building",
-      "stage": "Now: Session S1-A built 24 Dec (the camp instructor's bar, one Account sheet, the arrow back to Today); walk ready → Next: walk it, then Session S1-B (a tablet at the field)",
-      "next": "Walk Session S1-A (ledger §726). Camps can't open on production until it is walked. Then paste Session S1-B's line.",
+      "stage": "Now: Session S1-A (the camp instructor's bar, one Account sheet, the arrow back to Today) built, walked and passed 24 Dec (§726) → Next: Session S1-B (a tablet at the field)",
+      "next": "Paste Session S1-B's line when you want it built (one ask first: a computer's way to Today). S1-A goes to production before or with camps.",
       "remains": "Stage 1's other sessions, in order with One app: the tablet frame; the coach pages' top bar, after One app's Inbox rows (C3-D); the More sheets, after Club seats 4B; one top bar, before One app's iPhone half. Then the floor, house league, coaches and seven more stages, each drawn and ruled first. The volunteers' own screens follow One app's no-signal design.",
       "waitsOn": [], "finishesAfter": [],
-      "youOwe": ["Walk Staff on a phone S1-A (the camp instructor, the scorekeeper and the gate on a phone)"] }
+      "youOwe": [] }
   ]
 }

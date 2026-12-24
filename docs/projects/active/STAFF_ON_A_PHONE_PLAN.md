@@ -150,7 +150,7 @@ flows the drawings change. What they changed on the page:
 [STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md), five sessions (S1-A the camp
 instructor, the one Account sheet and the arrow; S1-B the frame at 900; S1-C the coach pages with no top bar; S1-D the
 More sheets; S1-E one build of the top bar). Each session is its own go: the owner pastes its line. **S1-A was built
-2026-12-24** (findings G-4, G-5 and G-8 closed; walk: ledger §726).
+2026-12-24** (findings G-4, G-5 and G-8 closed) and walked the same day, 35 of 35, its five calls kept as built (ledger §726).
 
 **Where Stage 1's fixes sit.** L2 as ruled puts "Stage 1's fixes" (the §6 findings that needed no ruling: G-1, G-7,
 G-9, G-10, G-11) in the floor. An earlier line here said they ride with Stage 1's build; the ruling is the record. They
