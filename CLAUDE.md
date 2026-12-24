@@ -89,13 +89,15 @@ from ~17% of tokens to ~8% while Opus did the reading itself.
   open the cited lines yourself — "argue from what the code does" applies to helpers too.
 - Don't run the same search yourself while a delegated one is in flight.
 
-# Every new artifact comes with 5 cleanup candidates (owner 2026-11-30)
+# Every new artifact comes with ONE cleanup candidate: one in, one out (owner 2026-12-24; was 5, 2026-11-30)
 
-The account holds at most 1,000 artifacts, and walks and drawings create new ones constantly. **Whenever you create a
-NEW artifact** (a republish of an existing one does not count), the same reply that hands it over also lists the
-**first 5 entries under "Queue"** in `docs/agents/ops/ARTIFACT_CLEANUP_QUEUE.md` (oldest first), each with its link,
-a **delete** or **keep** recommendation and a one-line reason. A helper that creates one says so, and the main session
-makes the offer — once per reply, covering 5, however many artifacts that reply created.
+The account holds at most 1,000 artifacts, and walks and drawings create new ones constantly. With the backlog cleared
+down, the rule now holds the count flat: **whenever you create a NEW artifact** (a republish of an existing one does
+not count), the same reply that hands it over also offers **the oldest entry under "Queue" recommended for delete** in
+`docs/agents/ops/ARTIFACT_CLEANUP_QUEUE.md`, with its link and a one-line reason. One offer per new artifact the reply
+created (two new artifacts, two offers). A helper that creates one says so, and the main session makes the offer.
+Any **keep**-recommended entry sitting ahead of it is named in one line with its reason, so the owner can confirm it
+moves to "Kept". Build prompts written before 2026-12-24 that say "the first 5" are overridden by this rule.
 
 - **Check before recommending delete:** the work is finished, and no live document, plan, ledger or memory note needs
   it. Search the repo and memory for both the short id and the long uuid form (the short id is its base58). Say
@@ -108,8 +110,8 @@ makes the offer — once per reply, covering 5, however many artifacts that repl
 - **Never delete without the owner's yes** to the named items. Each delete still asks the owner to confirm.
 - **Record the answer in the queue file:** remove a deleted entry; move a kept one to "Kept" with the reason, so it is
   not offered again. No answer = it stays in the queue and is offered next time.
-- **Don't re-list the whole account for this.** When fewer than 5 entries remain in the queue, have a helper refill it
-  with the next oldest, leaving out everything under "Kept".
+- **Don't re-list the whole account for this.** When the queue holds no delete-recommended entry, have a helper refill
+  it with the next 5 oldest (checked in one go, so the refill is rare), leaving out everything under "Kept".
 
 # Post-edit review
 
