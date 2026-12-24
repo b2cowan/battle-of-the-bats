@@ -227,7 +227,8 @@ describe('the walls the rulings put round Events (asks 4, 9, 10, 14; /legal)', (
     const readers = ['app', 'lib', 'components'].flatMap(d => walk(d))
       .filter(f => /\.(ts|tsx)$/.test(f) && /from\('club_events'\)/.test(read(f)));
     // Board Ready Stage 7 Session 4: a camp's money reads its own camp's name, days and rest-due day by id, off a sign-up already on it.
-    assert.deepEqual(readers.sort(), ['lib/club-camp-mail.ts', 'lib/club-camp-money-server.ts', 'lib/club-camp-refund-server.ts', 'lib/club-events-server.ts', 'lib/venue-library-server.ts']);
+    // Session 6 (mig 677): the reminder claims its own camp's day (rest_reminded_on) by id, for the club only.
+    assert.deepEqual(readers.sort(), ['lib/club-camp-mail.ts', 'lib/club-camp-money-server.ts', 'lib/club-camp-refund-server.ts', 'lib/club-camp-reminder-server.ts', 'lib/club-events-server.ts', 'lib/venue-library-server.ts']);
   });
   it('a venue an event uses is kept (Archive, never Delete), and a rename reaches an upcoming event', () => {
     const lib = code('lib/venue-library-server.ts');

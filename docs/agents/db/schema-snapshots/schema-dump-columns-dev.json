@@ -4941,6 +4941,15 @@
     "ordinal_position": 16
   },
   {
+    "table_name": "club_camp_signups",
+    "column_name": "guardian_phone_cleared_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 17
+  },
+  {
     "table_name": "club_camp_staff",
     "column_name": "id",
     "data_type": "uuid",
@@ -8872,6 +8881,15 @@
     "is_nullable": "NO",
     "column_default": "3",
     "ordinal_position": 46
+  },
+  {
+    "table_name": "club_events",
+    "column_name": "rest_reminded_on",
+    "data_type": "date",
+    "udt_name": "date",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 47
   },
   {
     "table_name": "club_form_answer_clears",

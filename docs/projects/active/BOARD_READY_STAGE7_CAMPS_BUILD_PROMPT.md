@@ -573,7 +573,10 @@ the release-history memory.
 
 1. **The owner rulings above (ruled 2026-12-23)**, built before anything opens, unless the owner had them built earlier: the This
    morning nudge (1), the phone cleared with the answers (2) and the reminder lock (5), items 2 and 5 in one new migration that
-   joins the production list after 672.
+   joins the production list after 672. **Built on dev 2026-12-24 (migration 677; walk §727).** /review also had it keep a waiting child's
+   row while a refund is unsent, and close a request to withdraw that a take-off or cancel refund settles. Two gaps left, both older:
+   money to give back with no refund started is neither counted nor kept from the clean-up (**ruled 2026-12-24: count it and keep the sign-up**, the next change), and a refund that
+   fails at the bank after the sign-up was cleaned up has no screen to mark it on (rare).
 2. **One policy version, dated the promote day** (O-5-3, recommended): Privacy, Data Terms and Payments Terms carry camps (S4's
    list), the instructors draft v0.2 and S3's list B; connected clubs agree again. /legal drafts, the owner rules the words, the
    version is frozen before the promote. It must be in force before the first instructor signs in.
@@ -581,7 +584,7 @@ the release-history memory.
    pass on every camp section against the product as it then is.
 4. **The plan-facts rider:** what camps are on which plan, in `docs/agents/strategy/PLAN_PRICING_FACTS.md` and `lib/plan-config.ts`
    together; /strategy's drift check.
-5. **The release list for /release:** production steps in order 660, 663, 666, 667, 668, 669, 670, 671, 672 (each with its
+5. **The release list for /release:** production steps in order 660, 663, 666, 667, 668, 669, 670, 671, 672, 677 (each with its
    read-back in `MANUAL_PROD_STEPS.json`; 671 needs 668 to 670 first), then the code, then the switch. /accounting's review
    runs before hand-off (it touches what the product charges and records).
 6. **The hold comes off:** `campsOpen()` on in production. The census test (`tests/unit/camps-switch-guard.test.ts`) stays as the
@@ -590,7 +593,7 @@ the release-history memory.
 
 ### Done when
 - Every open owner question answered; the policy version frozen; the camp help unheld; plan facts and `plan-config.ts` agree.
-- Production holds 660 to 672 with read-backs; camps open; the board line says Board Ready's product part is done.
+- Production holds 660 to 672 and 677 with read-backs; camps open; the board line says Board Ready's product part is done.
 
 ---
 
@@ -600,7 +603,7 @@ the release-history memory.
 |---|---|---|
 | 3 | **Built on dev 2026-12-19; walk §703 passed 2026-12-21.** The family's sign-up: year of birth and its check, sessions per child, guardian phone, the camp form (guardian line, photo, files, documents), Sign-ups and Approve, "Accept sign-ups while there are spots", the waitlist and the offer, Your sign-up, withdraw before paying, move / cancel a session, the clean-up clock | Drafted |
 | 4 | **Built on dev 2026-12-21; walk §708 passed 47 of 47, 2026-12-21.** Money: owed on acceptance, deposit or all, card and bank debit as the camp flow, Mark received with an amount, the Camps and clinics heading, the tax lock, Ask to withdraw and refunds, credit notes, receipts per child, the receipts-only page | Drafted |
-| 5 | **Written 2026-12-21, above; first half built on dev 2026-12-22 (walk §717 passed 41 of 41), second half built on dev 2026-12-23 (walk §723 owed).** The instructor and helpers: invite and sign-in, sessions given, helpers on a session, the phone roster, Here, the guardian tap, the recorded health window, the question switch, the documents warning. **Own release** | Its own version, in force before the first instructor signs in |
+| 5 | **Written 2026-12-21, above; first half built on dev 2026-12-22 (walk §717 passed 41 of 41), second half built on dev 2026-12-23 (walk §723 passed 25 of 25, 2026-12-24).** The instructor and helpers: invite and sign-in, sessions given, helpers on a session, the phone roster, Here, the guardian tap, the recorded health window, the question switch, the documents warning. **Own release** | Its own version, in force before the first instructor signs in |
 | 6 | **Written 2026-12-23, above.** Help, the plan-facts rider, the release list for `/release`, the `/legal` close; the hold comes off and production opens 2 to 5 | One version dated the promote day |
 
 The policy sections owed are in `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md`; the money and receipt rules in

@@ -13,7 +13,10 @@ import {
 } from './club-camp-money-server';
 import { CAMP_PART_COLUMNS, CAMP_REFUND_COLUMNS, readCampRequests, type CampRefund, type CampRefundPart } from './club-camp-refund-server';
 import { readCampReceiptRows } from './club-camp-receipt-server';
-import { campRestLate, campToGiveBack, sumCents, type CampAdminMoney, type CampClubMoney, type CampClubPayment } from './club-camp-money';
+import {
+  NOTHING_TO_SETTLE, campRestLate, campToGiveBack, finishedCampsToSettle, sumCents,
+  type CampAdminMoney, type CampClubMoney, type CampClubPayment, type FinishedCampRow, type FinishedCampsToSettle,
+} from './club-camp-money';
 import { disputedPayments } from './refund-guard';
 import { orgDayKey, tournamentToday } from './timezone';
 import type { CampChildState } from './club-camp-signup';
@@ -62,6 +65,23 @@ export async function readCampListMoney(orgId: string, camps: readonly { id: str
     });
   }
   return out;
+}
+
+/**
+ * This morning's "Finished camps" (/legal O-1, owner 2026-12-23: a nudge, no time limit): on camps that are over (the last day has
+ * passed, or the camp was cancelled), the refunds the club still has to send itself and the requests to withdraw nobody has
+ * answered. A refund on its way online is not counted: there is nothing for the club to do. `eventId`: the one camp, when it is one.
+ */
+export async function countFinishedCampsToSettle(orgId: string, today = tournamentToday()): Promise<FinishedCampsToSettle> {
+  if (!campsOpen()) return NOTHING_TO_SETTLE;
+  type Rec = { camp: FinishedCampRow | null } | null;
+  const [parts, asks] = await Promise.all([
+    fetchAll<{ id: string; refund: { record: Rec } | null }>((a, b) => supabaseAdmin.from('club_camp_refund_parts')
+      .select('id, refund:club_camp_refunds(record:club_camp_records(camp:club_events(id, ends_on, cancelled_at)))').eq('org_id', orgId).eq('status', 'by_hand').order('id').range(a, b)),
+    fetchAll<{ id: string; record: Rec }>((a, b) => supabaseAdmin.from('club_camp_withdraw_requests')
+      .select('id, record:club_camp_records(camp:club_events(id, ends_on, cancelled_at))').eq('org_id', orgId).eq('state', 'open').order('id').range(a, b)),
+  ]);
+  return finishedCampsToSettle(parts.map(p => p.refund?.record?.camp), asks.map(a => a.record?.camp), today);
 }
 
 /** One sign-up's money, whole. Null: the camp was free when it was made, or it isn't this camp's. */

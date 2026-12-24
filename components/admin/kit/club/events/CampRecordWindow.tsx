@@ -90,7 +90,7 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
   );
   const r = read?.record;
   // The link's one-hour life and the audit log are said once, and only when there is a file to open.
-  const hasFile = !!r && [...r.once, ...r.children.filter(c => !c.withdrawn).flatMap(c => c.answers)].some(a => a.file);
+  const hasFile = !!r && [...r.once, ...r.children.filter(c => !c.cleared).flatMap(c => c.answers)].some(a => a.file);
   const shown = [...BESIDE.filter(a => acts.menu.includes(a)), ...(acts.primary ? [acts.primary] : [])];
   const rest = acts.menu.filter(a => !shown.includes(a));
   const press = (a: CampRowAct, lime = false) => (
@@ -119,7 +119,7 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
           <dl className={css.facts}>
             <dt>{R.guardian}</dt><dd>{r.name}</dd>
             <dt>{R.email}</dt><dd>{r.email}</dd>
-            <dt>{R.phone}</dt><dd>{displayPhone(r.phone) ?? R.noPhone}</dd>
+            <dt>{R.phone}</dt><dd>{displayPhone(r.phone) ?? (r.phoneCleared ? R.phoneCleared : R.noPhone)}</dd>
             <dt>{R.reference}</dt><dd>{r.ref}</dd>
             <dt>{R.guardianLine}</dt><dd>{r.guardianAt ? R.guardianTicked(formatStoredDate(r.guardianAt)) : R.byHand}</dd>
           </dl>
@@ -129,9 +129,9 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
             <div key={c.id}>
               <h3 className={`${css.formSection} ${css.childSection}`}>{`${c.firstName} ${c.lastName}`}</h3>
               <p className={ck.hint}>{c.byHand ? W.list.byHand(c.age) : c.age}</p>
-              {c.withdrawn ? <p className={ck.hint}>{R.withdrawn}</p> : answers(c.answers)}
+              {c.cleared ? <p className={ck.hint}>{R.answersCleared}</p> : answers(c.answers)}
               {/* /legal S3 A3 (Session 5 second half): each document's tick, in house league's record words; a tick is never editable. */}
-              {!c.withdrawn && c.documents.length > 0 && (
+              {!c.cleared && c.documents.length > 0 && (
                 <>
                   <p className={css.docsHead}>{FW.documentsHead}</p>
                   <dl className={`${css.facts} ${css.answerFacts}`}>

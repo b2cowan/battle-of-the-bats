@@ -31290,3 +31290,16 @@ Built 2026-12-24; no migration. Brief `STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md` 
 
 **From the walk (2026-12-24):** step 7 opened with no arrow. Reproduced: a page that takes longer than 15 seconds to open lost the trip from Today. Owner ruled 60 seconds, for every page that shows the arrow.
 <!-- /§726 -->
+
+## §727 · Board Ready · Stage 7 · Camps Session 6 (step 1) · What a finished camp still needs, the phone, one reminder a day — **Once a camp is over (its last day has passed, or it was cancelled), a "Finished camps" card on This morning and a line on Today count the refunds the club still has to send itself and the requests to withdraw nobody answered. It opens Sign-ups, on the camp when it is one, and goes when they are done; there is no time limit. A sign-up kept for money owed back no longer holds the guardian's phone after the clean-up. Send a reminder goes once a day even when two people press at once. Camps stay switched off on production.**
+<!-- §727 -->
+**Walk:** [BOARD_READY_STAGE7_CAMPS_S6A_WALK.html](BOARD_READY_STAGE7_CAMPS_S6A_WALK.html), artifact https://claude.ai/artifact/GRaPZTKFyMcu5sjJRz3tMW (the camps walk artifact, now Session 6 step 1; 23 steps, A to F). Dev, UAT Rep Club, owner `uat-club-owner@uat-rep-club.local`, password `UATPassword2026!`. Data from `.probe/camp-s6-walk-seed.mjs` (dev only, re-runnable; facts in `.probe/camp-s6-walk.json`; the walk page is rebuilt from them by `.probe/camp-s6-walk-page.cjs`). Each step works once per seeding.
+
+Built on dev 2026-12-24 from the owner rulings of 2026-12-23 (/legal O-1, O-2, the reminder lock). Migration 677 is on dev (`MANUAL_PROD_STEPS.json`: production after 666, 668, 669 and 671, before the code). Reviews: /legal `BOARD_READY_STAGE7_CAMPS_S6A_REVIEW.md` (no code MUST; the instructors policy draft is at 0.3), /accounting (pass; a section in `BOARD_READY_STAGE7_CAMPS_S5B_REVIEW.md`), /simplify, /review high-risk (correctness, data, security): no Critical or High. Fixed from them: a child put back in line after an unsent refund lost the only row Mark refunded is reached from; a declined child's Here ticks, health openings and phone outlived the 30 days; a declined child read "withdrawn" to the club and the family; a request settled by an ordinary refund or by a cancel stayed open, leaving only "Say no"; the phone line's words were wrong for a cancelled camp.
+
+**Proven by machine:** the clean-up and refund rules on rolled-back dev data; three presses at the same moment = one email, two refusals, one Audit log line; the walk pressed through in a browser on an earlier copy of the data (sections A to E; not the Audit log step or the help); `check:layout` on the club home and both Sign-ups screens, nothing new.
+
+**Left, older than this session:** a refund that fails at the bank after its sign-up was cleaned up is counted but has no screen to mark it on (rare); a refund or request whose child was moved to a free session is counted, but Sign-ups doesn't point to it (rare).
+
+**Owner ruling (2026-12-24): yes, count it and keep the sign-up until it is refunded.** As asked: money the club still holds "to give back" with no refund started (a paid child moved to a cheaper session, or a payment that landed after the child left) was neither on the card nor kept from the clean-up.
+<!-- /§727 -->

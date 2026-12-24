@@ -14,6 +14,8 @@ import { leagueRegistrationsWaitingLine } from '@/lib/league-registrations-waiti
 import { opensEvents } from '@/lib/club-events-place';
 import { countCampToReview } from '@/lib/club-camp-signup-server';
 import { countCampRestOwing, NO_CAMP_REST } from '@/lib/club-camp-reminder-server';
+import { countFinishedCampsToSettle } from '@/lib/club-camp-money-club-server';
+import { NOTHING_TO_SETTLE, type FinishedCampsToSettle } from '@/lib/club-camp-money';
 import type { AuthContextWithRole } from '@/lib/api-auth';
 
 const NO_LEAGUE_LINE = { count: 0, oldestSeasonId: null };
@@ -27,6 +29,8 @@ export interface AttentionSummary {
   pendingCampCount: number;
   /** Session 5 second half (C21): families still owing on camps inside their reminder window, and the camp to open. */
   campRestOwing: { families: number; eventId: string | null };
+  /** Session 6 (/legal O-1): refunds to send and requests to withdraw to answer on camps that are over. */
+  finishedCamps: FinishedCampsToSettle;
 }
 
 /** `leagueOnly`: Today reads just the league and camp lines, so the tournament and tryout counts are not asked for (they answer 0). */
@@ -50,6 +54,7 @@ export async function readAttentionSummary(ctx: AuthContextWithRole, { leagueOnl
     pendingTryoutCount,
     pendingCampCount,
     campRestOwing,
+    finishedCamps,
   ] = await Promise.all([
     // Pending tournament team registrations
     (async () => {
@@ -112,6 +117,10 @@ export async function readAttentionSummary(ctx: AuthContextWithRole, { leagueOnl
     canSeeCamps
       ? countCampRestOwing(orgId).catch(e => { console.error('[attention-summary] camp balance read failed:', e); return NO_CAMP_REST; })
       : Promise.resolve(NO_CAMP_REST),
+    // /legal O-1: what finished camps still wait on the club for. A failed read leaves the card off.
+    canSeeCamps
+      ? countFinishedCampsToSettle(orgId).catch(e => { console.error('[attention-summary] finished camps read failed:', e); return NOTHING_TO_SETTLE; })
+      : Promise.resolve(NOTHING_TO_SETTLE),
   ]);
 
   return {
@@ -121,5 +130,6 @@ export async function readAttentionSummary(ctx: AuthContextWithRole, { leagueOnl
     pendingTryoutCount,
     pendingCampCount,
     campRestOwing,
+    finishedCamps,
   };
 }

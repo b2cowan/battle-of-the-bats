@@ -1,0 +1,68 @@
+/**
+ * CAMPS SESSION 6, STEP 1 (Board Ready Stage 7): the owner rulings of 2026-12-23. This morning's "Finished camps" (/legal O-1), the
+ * guardian's phone cleared with the answers of a sign-up kept for money owed back (/legal O-2, mig 677), and one reminder a camp a
+ * day even when two people press together (mig 677).
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
+
+const { finishedCampsToSettle } = await import('../../lib/club-camp-money.ts');
+const { MORNING_REGISTRATION_DOORS } = await import('../../lib/club-morning-doors.ts');
+const read = (p: string) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+
+describe('/legal O-1: Finished camps', () => {
+  const over = { id: 'over', ends_on: '2027-07-09', cancelled_at: null }, on = { id: 'on', ends_on: '2027-07-10', cancelled_at: null };
+  const off = { id: 'off', ends_on: '2027-08-20', cancelled_at: '2027-06-01T12:00:00Z' };
+  it('counts only camps that are over: the last day has passed, or the camp was cancelled', () => {
+    assert.deepEqual(finishedCampsToSettle([over, over, on, null], [on, off], '2027-07-10'), { refunds: 2, asks: 1, eventId: null });
+  });
+  it('names the camp when it is one, and nothing when nothing waits', () => {
+    assert.deepEqual(finishedCampsToSettle([over], [over, on], '2027-07-10'), { refunds: 1, asks: 1, eventId: 'over' });
+    assert.deepEqual(finishedCampsToSettle([on, undefined], [], '2027-07-10'), { refunds: 0, asks: 0, eventId: null });
+  });
+  it('the words and the door', () => {
+    const d = MORNING_REGISTRATION_DOORS.finishedCamps;
+    assert.equal(d.sub({ refunds: 1, asks: 0 }), '1 refund to send');
+    assert.equal(d.sub({ refunds: 2, asks: 1 }), '2 refunds to send, 1 request to withdraw to answer');
+    assert.equal(d.href('/c/admin', 'x'), '/c/admin/events/sign-ups?camp=x');
+    assert.equal(d.href('/c/admin', null), '/c/admin/events/sign-ups');
+    assert.match(read('components/admin/kit/club/events/CampSignupsScreen.tsx'), /campParam = search\.get\('camp'\)/);
+  });
+  it('a refund on its way online is not the club\'s to do', () => {
+    const src = read('lib/club-camp-money-club-server.ts');
+    const fn = src.slice(src.indexOf('export async function countFinishedCampsToSettle'));
+    assert.match(fn.slice(0, fn.indexOf('\n}\n')), /\.eq\('status', 'by_hand'\)/);
+  });
+});
+
+describe('mig 677', () => {
+  const mig = read('supabase/migrations/677_a_kept_camp_sign_up_loses_its_phone_and_a_reminder_goes_once.sql');
+  it('/legal O-2: the phone goes with the answers, and the table lets it', () => {
+    assert.match(mig, /set guardian_phone = null, guardian_phone_cleared_at = now\(\)/);
+    assert.match(mig, /check \(added_by_club or guardian_phone is not null or guardian_phone_cleared_at is not null\)/);
+  });
+  it('a declined child\'s line stays while the sign-up is owed money back, so Mark refunded can be reached', () => {
+    assert.match(mig, /state = 'declined' and \(ended_at at time zone 'America\/Toronto'\)::date \+ 30 <= v_today\n\s+and not club_camp_owes_back\(signup_id\);/);
+    assert.match(mig, /perform club_camp_child_clear_if_out\(k\.child_id\);/);
+  });
+  it('a child put back in line after an unsent refund keeps its line too, and what went with a declined line still goes (/review)', () => {
+    assert.match(mig, /state in \('waitlist', 'lapsed'\) and not club_camp_owes_back\(signup_id\);/);
+    assert.match(mig, /delete from club_camp_here h using club_camp_child_sessions x/);
+    assert.match(mig, /delete from club_camp_health_openings h/);
+  });
+  it('a take-off or cancel refund closes the request to withdraw it settles', () => {
+    assert.match(mig, /elsif p_off or p_reason = 'cancel' then[\s\S]{0,420}line_ids <@ p_lines;/);
+  });
+  it('a declined child whose answers were cleared is not called withdrawn, to the club or the family', () => {
+    assert.match(read('lib/club-camp-signup-server.ts'), /withdrawn: !!c\.answers_cleared_at && !rows\.some\(r => r\.child_id === c\.id && r\.state === 'declined'\)/);
+    assert.match(read('lib/club-camp-signup.ts'), /answersCleared: 'Their answers are removed\.'/);
+  });
+  it('the reminder claims the day before it sends, and gives it back when it reached nobody', () => {
+    const src = read('lib/club-camp-reminder-server.ts');
+    const send = src.slice(src.indexOf('export async function sendCampRestReminder'));
+    assert.ok(send.indexOf('claimReminderDay(') > 0 && send.indexOf('claimReminderDay(') < send.indexOf('sendCampBatch('));
+    assert.match(send, /if \(sent === 0\) await releaseReminderDay/);
+    assert.match(src, /rest_reminded_on\.is\.null,rest_reminded_on\.lt\.\$\{today\}/);
+  });
+});

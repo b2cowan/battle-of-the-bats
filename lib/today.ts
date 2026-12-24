@@ -143,6 +143,14 @@ async function clubNeeds(orgSlug: string, roleGate: RoleGate): Promise<TodayNeed
       place: ctx.org.name, href: door.href(base, attention.campRestOwing.eventId),
     });
   }
+  // Session 6 (/legal O-1): camps that are over with a refund to send or a request to withdraw to answer.
+  if (attention.finishedCamps.refunds + attention.finishedCamps.asks > 0) {
+    const door = MORNING_REGISTRATION_DOORS.finishedCamps;
+    rows.push({
+      key: `club:${ctx.org.id}:finishedCamps`, title: `${door.label}: ${door.sub(attention.finishedCamps)}`,
+      place: ctx.org.name, href: door.href(base, attention.finishedCamps.eventId),
+    });
+  }
   // The tournament registration count is NOT taken from here: the organizer's rows below count it per event, as the admin
   // nav does, and opening the event they belong to.
   return rows;

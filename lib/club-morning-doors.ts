@@ -7,6 +7,8 @@
  * Overview's own. Pure and client-safe.
  */
 
+import { pluralize } from './utils';
+
 export type MorningBriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches';
 
 /** The parts of the brief the doors read. */
@@ -80,5 +82,15 @@ export const MORNING_REGISTRATION_DOORS = {
     label: 'Camp fees',
     sub: (n: number) => (n === 1 ? 'family still owes the rest' : 'families still owe the rest'),
     href: (base: string, eventId: string | null) => (eventId ? `${base}/events/${eventId}` : `${base}/events`),
+  },
+  // Session 6 (/legal O-1, owner 2026-12-23): camps that are over with a refund the club still has to send, or a request to
+  // withdraw nobody answered. Opens Sign-ups, on the camp when it is one: its callouts lead to each.
+  finishedCamps: {
+    label: 'Finished camps',
+    sub: ({ refunds, asks }: { refunds: number; asks: number }) => [
+      refunds > 0 && pluralize(refunds, 'refund to send', 'refunds to send'),
+      asks > 0 && pluralize(asks, 'request to withdraw to answer', 'requests to withdraw to answer'),
+    ].filter(Boolean).join(', '),
+    href: (base: string, eventId: string | null) => `${base}/events/sign-ups${eventId ? `?camp=${eventId}` : ''}`,
   },
 } as const;

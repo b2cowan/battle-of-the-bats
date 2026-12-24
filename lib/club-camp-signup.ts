@@ -210,8 +210,8 @@ export type CampSignupsRead = { camps: CampAdminCamp[]; rows: CampAdminRow[]; to
 
 export type CampRecordAnswer = { label: string; text: string; health: boolean; file?: { id: string; name: string; size: number } };
 export type CampRecord = {
-  id: string; ref: string; name: string; email: string; phone: string | null; byHand: boolean; guardianAt: string | null;
-  children: { id: string; position: number; firstName: string; lastName: string; age: string; byHand: boolean; withdrawn: boolean; answers: CampRecordAnswer[];
+  id: string; ref: string; name: string; email: string; phone: string | null; phoneCleared: boolean; byHand: boolean; guardianAt: string | null;
+  children: { id: string; position: number; firstName: string; lastName: string; age: string; byHand: boolean; cleared: boolean; answers: CampRecordAnswer[];
     /** /legal S3 A3 (Session 5 second half): each document of the camp form, with this child's newest tick (house league's lines). */
     documents: RecordDocument[] }[];
   once: CampRecordAnswer[];
@@ -620,12 +620,13 @@ export const CAMP_SIGNUP_WORDS = {
     guardian: 'Parent or guardian', // (not drawn)
     email: 'Email', phone: 'Phone', reference: 'Reference', // (not drawn)
     noPhone: 'None given', // (not drawn)
+    phoneCleared: 'No longer kept', // (not drawn) mig 677: the clean-up kept the sign-up, not its phone
     guardianLine: 'Guardian line', // (not drawn)
     guardianTicked: (d: string) => `Ticked ${d}`, // (not drawn)
     byHand: 'Added by hand: not ticked by the family', // (not drawn) /legal S3 (2) SHOULD
     once: 'For the whole sign-up', // (not drawn)
     noAnswers: 'No answers.', // (not drawn)
-    withdrawn: 'Withdrawn from the camp. Their answers are removed.', // (not drawn)
+    answersCleared: 'Their answers are removed.', // (not drawn) withdrawn, declined, or a kept sign-up after the clean-up (mig 677)
     healthHidden: 'Health answers aren’t shown: only staff who run sign-ups can read them.', // (not drawn)
     loadFailed: 'This sign-up didn’t load. Try again.', // (not drawn)
     loading: 'Loading the sign-up…' as const, // (not drawn)

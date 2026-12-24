@@ -69,6 +69,17 @@ it. Since a club sees the warning when it picks Taxable, this is acceptable.
 - **Q1: keep** the province-specific warning as built. No revert.
 - **Q2: keep collecting QST and SK PST out of scope**, as recommended. The product collects GST/HST only.
 
+## Session 6 step 1 (2026-12-24, code and mig 677 read, report only)
+**Pass, no must-fix.** Nothing FieldLogicHQ charges, collects, invoices, records or reports changes; the club's camp record, lines,
+payments, receipts, credit notes and book entries are untouched (mig 677 clears a phone, keeps rows longer, and closes a settled request).
+The "Finished camps" count is right for a club's books: `by_hand` is money the club still owes a family, a refund that failed online
+is in it, and one on its way or waiting on a debit or a dispute is rightly left out.
+- **RULED 2026-12-24, yes (MEDIUM, older gap):** money "to give back" with no refund started (a paid child moved to a cheaper session, or a
+  payment that landed after the child left) is neither counted on the card nor protected from the clean-up. Recommended: count it, and
+  keep the sign-up until it is refunded, before the first live camp payment.
+- **Known gap (rare):** a refund that fails at the bank after the clean-up took the sign-up turns into one to send by hand with no screen to
+  mark it on; the card counts it (the money is owed) but Sign-ups can't show it. Needs a Mark refunded from the money record.
+
 ## Sources
 - [Revenu Québec — Recreational programs (public service bodies, GST/HST and QST)](https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/special-cases-gsthst-and-qst/public-service-bodies-gsthst-and-qst/special-cases-regarding-public-service-bodies/recreational-programs/) — accessed 2026-12-23
 - [Revenu Québec — Products and services for children (GST and QST)](https://www.revenuquebec.ca/en/citizens/consumption-taxes/taxable-zero-rated-or-tax-exempt-goods-and-services/gst-and-qst/other-situations/products-and-services-for-children/) — accessed 2026-12-23

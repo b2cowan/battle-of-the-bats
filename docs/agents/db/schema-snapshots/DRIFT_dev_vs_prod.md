@@ -1,13 +1,13 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-23 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-24 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 455 divergence(s)** across dev/prod.
+**⚠️ 458 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 15 | 0 | — |
-| Columns | 196 | 0 | 1 |
+| Columns | 198 | 0 | 1 |
 | Indexes | 70 | 0 | 2 |
 | Constraints | 83 | 0 | — |
 | RLS / CHECK | 74 | 1 | 0 (RLS state) |
@@ -35,7 +35,7 @@
 _none_
 
 ## Columns
-### Only in DEV (196)
+### Only in DEV (198)
 - `club_camp_child_sessions.deposit_cents`
 - `club_camp_health_openings.child_id`
 - `club_camp_health_openings.event_id`
@@ -183,6 +183,7 @@ _none_
 - `club_camp_refunds.record_id`
 - `club_camp_refunds.request_id`
 - `club_camp_refunds.settled_at`
+- `club_camp_signups.guardian_phone_cleared_at`
 - `club_camp_staff.accepted_at`
 - `club_camp_staff.added_by`
 - `club_camp_staff.club_age_at`
@@ -221,6 +222,7 @@ _none_
 - `club_camp_withdraw_requests.record_id`
 - `club_camp_withdraw_requests.state`
 - `club_event_sessions.deposit_cents`
+- `club_events.rest_reminded_on`
 - `club_form_questions.instructor_sees`
 - `club_helpers.parent_email`
 - `club_helpers.under_18`

@@ -1,0 +1,33 @@
+# Board Ready Stage 7, camps Session 6 step 1 — legal read of the build
+**Last verified:** 2026-12-24 (code read on `dev`, working tree, held off production by `CAMPS_OPEN`; report only; no test or database run)
+**Re-verify by:** the Session 6 version (the flip); any edit to `club_camp_sweep`, `club_camp_signup_clear_answers`, `club_camp_child_clear_if_out` or `club_camp_owes_back`; first Québec club; Bill C-36
+**Depends on facts:** `BOARD_READY_STAGE7_CAMPS_S5B_REVIEW.md` (O-1, S2); `BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md` (a decline waits 30 days); `drafts/CAMPS_S5_INSTRUCTORS_POLICY_VERSION_DRAFT.md`. Not legal advice; no lawyer gate (owner rulings 2026-10-31, 2026-11-04).
+
+## Question(s) this answers
+The as-built read of: migration 677 (a kept sign-up loses its guardian phone; a declined child's session row stays while the sign-up is owed money back), the "Finished camps" card, one reminder a day, and the held help section.
+
+## Finding
+- **No code MUST, for the walk or for the flip.** The served 2026-12-21 policies name no camp, so none is made false while camps are held.
+- **The phone (S2) is built as ruled.** `club_camp_signup_clear_answers` nulls it and stamps `guardian_phone_cleared_at`; the sweep now asks every kept sign-up; the window says "No longer kept". The policy sentence must no longer say or imply the phone is kept.
+- **The declined child's row is now kept while money is owed back.** Name, year of birth and session stay past day 30; answers, files, ticks and photo answer still go that day (`club_camp_child_clear_if_out`). Keeping what is needed to pay a person back is within purpose (PIPEDA 4.5). The test is the whole sign-up (`club_camp_owes_back`), so a declined child also stays while the money owed is for a sibling: the policy sentence is written to cover that.
+- **The S1 sentence "a decline is deleted 30 days after" needs the exception.** Written into draft 0.3 as P-I6.
+- **Finished camps (O-1): met.** Counts and a label only, no name or amount, shown to people who open Events. No outer limit, as ruled.
+- **Reminder once a day:** `rest_reminded_on` is a date on the event, nothing about a person. CASL position (S5B finding 3) unchanged.
+- **Help `club-events-camp-money-t-cleanup` is true**, with one omission: "removed 90 days after the camp" leaves out the cancelled camp's 30 days (SHOULD 2). "It stays, with its names and email" covers the declined child.
+
+## What the product does today
+`supabase/migrations/677_a_kept_camp_sign_up_loses_its_phone_and_a_reminder_goes_once.sql`; `666_a_family_signs_up_for_a_camp.sql:474-495`; `671:222-230`; `lib/club-camp-money-club-server.ts` (`countFinishedCampsToSettle`); `lib/club-camp-reminder-server.ts`; `lib/club-camp-admin-server.ts` (`readCampRecord`); `lib/help-content/org.tsx:4466, 4553-4561`; `lib/help-content/held.ts:28`.
+
+## Recommendation
+- **Before the flip (release, not a new build):** draft 0.3's P-I6 goes in the Session 6 version; migration 677 is on production before the camps code; one clean production clean-up run first (draft condition 3).
+- **Built the same day (SHOULD 1, SHOULD 2 and the `/review` question below):** the club's window says "Their answers are removed."; the family's page says a child is withdrawn only when no session of theirs was declined; the help names the 30 days after a cancelled camp; the 30-day step keeps a waiting child's row too while money is owed back, ended as a decline, and on a kept declined child it now also deletes the Here ticks and health openings, and the phone when every child was declined.
+- **SHOULD 1:** the sign-up window shows "Withdrawn from the camp. Their answers are removed." for any child whose answers were cleared (`withdrawn: !!c.answers_cleared_at`, `lib/club-camp-admin-server.ts`; words `lib/club-camp-signup.ts`, `record.withdrawn`). After this build that includes a declined child, and every child on a kept sign-up after the clean-up, who did not withdraw. An inaccurate record about a child (PIPEDA 4.6). Say "Their answers are removed." when the session state is not withdrawn.
+- **SHOULD 2:** help cleanup section: "A sign-up is removed 90 days after the camp (30 days after a cancelled camp), unless …".
+- **For `/review`, not verified:** the sweep's 30-day delete of `waitlist` and `lapsed` rows does not wait for `club_camp_owes_back`. If such a row can ever carry a refund still to send, it has the gap the declined fix closed.
+
+## Sources
+- Code and migrations as listed (read 2026-12-24).
+- PIPEDA Schedule 1 principles 4.5, 4.6, via `PRIVACY_POLICY_REQUIREMENTS_PIPEDA.md` (not re-fetched).
+
+## Lawyer's eye needed?
+No.

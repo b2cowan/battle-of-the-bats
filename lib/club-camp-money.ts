@@ -12,6 +12,7 @@
  */
 import { eventCharge, type EventCharge, type PayRail } from './club-event-card';
 import { taxInside } from './club-event-price';
+import { eventDayPassed } from './club-event-refund';
 import { gstHstRateOn } from './gst-hst-rates';
 import { addCalendarDays } from './timezone';
 import type { OnlineFeePayer } from './online-payment-fee';
@@ -131,6 +132,21 @@ export function campRemindOpen(c: { restDueOn: string | null; firstDay: string |
 /** C21: the sign-ups (families) with an accepted child still owing. */
 export function campOwingFamilies(rows: readonly { state: CampChildState; signupId: string; owedCents: number }[]): Set<string> {
   return new Set(rows.filter(r => r.state === 'accepted' && r.owedCents > 0).map(r => r.signupId));
+}
+
+/** What finished camps still wait on the club for: refunds to send itself, requests to withdraw to answer, and the camp when it is one. */
+export type FinishedCampsToSettle = { refunds: number; asks: number; eventId: string | null };
+export const NOTHING_TO_SETTLE: FinishedCampsToSettle = { refunds: 0, asks: 0, eventId: null };
+
+/** The camp a waiting refund or request is on, as stored. */
+export type FinishedCampRow = { id: string; ends_on: string; cancelled_at: string | null };
+
+/** /legal O-1: counted on camps that are over only (the last day has passed, or cancelled). Before that, Sign-ups says it. */
+export function finishedCampsToSettle(refundCamps: readonly (FinishedCampRow | null | undefined)[], askCamps: readonly (FinishedCampRow | null | undefined)[],
+  today: string): FinishedCampsToSettle {
+  const over = (camps: typeof refundCamps) => camps.flatMap(c => (c && (c.cancelled_at || eventDayPassed(c.ends_on, today)) ? [c.id] : []));
+  const refunds = over(refundCamps), asks = over(askCamps), waiting = new Set([...refunds, ...asks]);
+  return { refunds: refunds.length, asks: asks.length, eventId: waiting.size === 1 ? [...waiting][0] : null };
 }
 
 /** A refund amount as the window reads it: null = not one. */

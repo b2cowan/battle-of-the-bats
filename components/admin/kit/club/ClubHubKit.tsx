@@ -74,6 +74,7 @@ import { NEW_SCHEDULE_ON_A_COMPUTER, TIME_HANDOFF_WORDS, timeAskHref } from '@/l
 import { ACCESS_ASK_WORDS, accessAskHref } from '@/lib/access-asks';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import LevelOrientation from './LevelOrientation';
+import type { FinishedCampsToSettle } from '@/lib/club-camp-money';
 import { MORNING_BRIEF_DOORS, MORNING_REGISTRATION_DOORS, type MorningBriefDoor } from '@/lib/club-morning-doors';
 
 /** The org's own word for itself on its hub: a Club is a club; a League Plus org, a league. */
@@ -136,6 +137,7 @@ const BRIEF_CARDS: BriefCardSpec[] = [
 type Attention = {
   pendingTournamentCount: number; pendingLeagueCount: number; openLeagueSeasonId: string | null; pendingCampCount?: number;
   campRestOwing?: { families: number; eventId: string | null };
+  finishedCamps?: FinishedCampsToSettle;
 };
 type Checklist = StillToDoChecklist;
 
@@ -294,6 +296,11 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   if (attention && canOpen('module_events') && (attention.campRestOwing?.families ?? 0) > 0) {
     const door = MORNING_REGISTRATION_DOORS.campRest;
     extraCards.push({ key: 'campRest', label: door.label, n: attention.campRestOwing!.families, sub: door.sub(attention.campRestOwing!.families), href: door.href(base, attention.campRestOwing!.eventId) });
+  }
+  const settle = attention?.finishedCamps;
+  if (settle && canOpen('module_events') && settle.refunds + settle.asks > 0) {
+    const door = MORNING_REGISTRATION_DOORS.finishedCamps;
+    extraCards.push({ key: 'finishedCamps', label: door.label, n: settle.refunds + settle.asks, sub: door.sub(settle), href: door.href(base, settle.eventId) });
   }
   if (attention && canOpen('module_tournaments') && attention.pendingTournamentCount > 0) {
     const door = MORNING_REGISTRATION_DOORS.tournament;

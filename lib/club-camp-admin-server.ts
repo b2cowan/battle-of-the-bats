@@ -120,11 +120,11 @@ export async function readCampSignups(orgId: string, eventId?: string, today = t
 export async function readCampRecord(orgId: string, eventId: string, signupId: string, health: boolean, today = tournamentToday()): Promise<CampRecord | null> {
   if (!campsOpen()) return null;
   const { data, error } = await supabaseAdmin.from('club_camp_signups')
-    .select('id, event_id, ref, contact_name, contact_email, guardian_phone, added_by_club, guardian_at, submission_id')
+    .select('id, event_id, ref, contact_name, contact_email, guardian_phone, guardian_phone_cleared_at, added_by_club, guardian_at, submission_id')
     .eq('id', signupId).eq('org_id', orgId).maybeSingle();
   if (error) throw error;
   const s = data as { id: string; event_id: string; ref: string; contact_name: string; contact_email: string; guardian_phone: string | null;
-    added_by_club: boolean; guardian_at: string | null; submission_id: string | null } | null;
+    guardian_phone_cleared_at: string | null; added_by_club: boolean; guardian_at: string | null; submission_id: string | null } | null;
   if (!s || s.event_id !== eventId) return null;
   const [children, formId] = await Promise.all([
     fetchAll<{ id: string; position: number; first_name: string; last_name: string; birth_year: number; added_by_club: boolean; answers_cleared_at: string | null }>((a, b) => supabaseAdmin
@@ -174,10 +174,10 @@ export async function readCampRecord(orgId: string, eventId: string, signupId: s
     });
   const year = thisYear(today);
   return {
-    id: s.id, ref: s.ref, name: s.contact_name, email: s.contact_email, phone: s.guardian_phone, byHand: s.added_by_club, guardianAt: s.guardian_at,
+    id: s.id, ref: s.ref, name: s.contact_name, email: s.contact_email, phone: s.guardian_phone, phoneCleared: !!s.guardian_phone_cleared_at, byHand: s.added_by_club, guardianAt: s.guardian_at,
     children: children.map(c => ({
       id: c.id, position: c.position, firstName: c.first_name, lastName: c.last_name, age: yearsThisYear(c.birth_year, year),
-      byHand: c.added_by_club, withdrawn: !!c.answers_cleared_at, answers: answersFor(c.id), documents: docsOf.get(c.id) ?? [],
+      byHand: c.added_by_club, cleared: !!c.answers_cleared_at, answers: answersFor(c.id), documents: docsOf.get(c.id) ?? [],
     })),
     once: answersFor(null),
   };

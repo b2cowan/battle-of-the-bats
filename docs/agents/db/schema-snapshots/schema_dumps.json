@@ -4943,6 +4943,15 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_camp_signups",
+        "pos": 17,
+        "column_name": "guardian_phone_cleared_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "club_camp_staff",
         "pos": 1,
         "column_name": "id",
@@ -8874,6 +8883,15 @@
         "udt_name": "int2",
         "is_nullable": "NO",
         "column_default": "3"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 47,
+        "column_name": "rest_reminded_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "club_form_answer_clears",
@@ -65505,7 +65523,7 @@
         "kind": "CHECK",
         "table_name": "club_camp_signups",
         "detail": "club_camp_signups_phone_online",
-        "check_clause": "(added_by_club OR (guardian_phone IS NOT NULL))"
+        "check_clause": "(added_by_club OR (guardian_phone IS NOT NULL) OR (guardian_phone_cleared_at IS NOT NULL))"
       },
       {
         "kind": "CHECK",

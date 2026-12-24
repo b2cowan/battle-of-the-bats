@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camps Session 6 walk, step 1</title>
+<meta name="claude:search" content="A checkable walk-through for camps and clinics, Session 6 step 1: a Finished camps card counts refunds still to send and requests to withdraw nobody answered, the club settles each one and the card goes away, a kept sign-up no longer holds the guardian's phone, and a reminder goes once even when two people press. Tick each step, note what didn't pass, and copy a summary. A QA checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#12201c,#e8f1ec);--soft:light-dark(#55635e,#a7b8b0);--line:light-dark(#dde5e1,#25352f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f5f8f6,#14211c);--ok:light-dark(#0b7a4b,#6fdca5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px}
+header p{margin:4px 0;color:var(--lime);max-width:70ch}
+.login{margin-top:16px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.login b{color:#fff}.login code{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.meter{flex:1 1 200px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{margin-top:28px}
+h2{font:700 22px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+li.done{border-color:var(--ok)}
+li.fail{border-color:var(--coral)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.n{font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;width:2.2em}
+.do{font-weight:600;overflow-wrap:anywhere}
+.see{color:var(--soft);margin-top:2px}
+q{quotes:"“" "”"}q{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button{min-height:36px;font-size:14px;padding:0 12px}
+.fail .tools .no{border-color:var(--coral);color:var(--coral)}
+textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+.fail textarea,.noted textarea{display:block}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:12px 14px;border-radius:6px;margin-top:12px}
+.proven{border-left-color:var(--ok)}
+.links{display:grid;gap:4px;margin-top:6px}.links code{overflow-wrap:anywhere;font-size:14px}
+#copied{color:var(--ok);font-weight:600}
+.mail{margin-top:10px;background:#fbf8f2;border-radius:10px;padding:16px 10px}
+.mail .card{max-width:600px;margin:0 auto;background:#fff;border:1px solid #c9c1b2;border-radius:12px;padding:24px 22px;font-family:Arial,Helvetica,sans-serif;color:#211c15}
+.mail .mark{font-size:18px;font-weight:700;margin:0 0 18px}
+.mail h3{font-size:1.3rem;margin:0 0 .8rem;color:#211c15}
+.mail p{margin:0 0 12px;color:#211c15}
+.mail .btn{display:inline-block;background:#d9f99d;border:1px solid #55641c;border-radius:10px;padding:12px 22px;font-weight:700;color:#211c15;margin:4px 0 16px}
+.mail .foot{color:#665f57;font-size:.82rem}
+.mail .subj{font:600 14px Inter,sans-serif;color:#55635e;margin:0 auto 10px;max-width:600px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Camps and clinics, Session 6 (step 1)</h1>
+  <p>Your three rulings of Dec 23. A card tells the club what a finished camp still needs: refunds to send and requests to answer. A sign-up kept for a refund no longer holds the guardian’s phone. A reminder goes once a day, even when two people press together.</p>
+  <p>On dev (your own computer, the dev server), in <b>UAT Rep Club</b>. Camps stay switched off on production. Session 5 passed 41 of 41 and 25 of 25.</p>
+  <div class="login">
+    <div><b>UAT Rep Club owner:</b> <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Sign in at:</b> <code>http://localhost:3000/auth/login</code></div>
+  </div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="count">0 of 0</span><span class="meter"><i id="fill"></i></span>
+  <button class="main" id="copy" type="button">Copy summary</button><span id="copied" aria-live="polite"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="note proven"><b>Already proven, no need to walk:</b>
+    <ul>
+      <li>The nightly clean-up, on test data that was undone afterwards: a sign-up still owed a refund stays and can still be marked refunded, its answers and phone go on time, and it leaves once settled.</li>
+      <li>Three presses of <q>Send a reminder</q> at the same moment sent one email and wrote one Audit log line.</li>
+      <li>Someone who can’t open Events never gets the card or its count (code review and tests).</li>
+    </ul>
+  </div>
+  <div class="note"><b>Before you start:</b> the walk’s data, made Dec 24:
+    <ul>
+      <li><q>Session 6 walk finished camp</q>, ended Sep 18. Gina Moss’s child Owen was taken off, and $250 is still to send. Hal Reid asked to withdraw Ivy, and nobody answered. The clean-up has already run on both.</li>
+      <li><q>Session 6 walk cancelled camp</q>, cancelled today. Jo Park paid $180.</li>
+      <li><q>Session 6 walk reminder camp</q>. Lou Tran still owes $200, due Dec 27.</li>
+    </ul>
+    Each step works once. To walk again, ask for the data to be made again. On dev, no email is delivered. The cards on the club home take a few seconds to fill in.
+    <div class="links">
+      <div>Club home: <code>http://localhost:3000/uat-rep-club/admin</code></div>
+      <div>Finished camp’s sign-ups: <code>http://localhost:3000/uat-rep-club/admin/events/sign-ups?camp=c042805f-1fc9-4c7a-bfec-58b454859e76</code></div>
+      <div>Reminder camp’s page: <code>http://localhost:3000/uat-rep-club/admin/events/a0afafb9-0e49-4a77-884c-cb3ee9c50ba2</code></div>
+      <div>Today: <code>http://localhost:3000/today</code></div>
+    </div>
+  </div>
+  <div id="list"></div>
+</div></main>
+<script>
+{
+const S = [
+ { h: 'A · The card and the line', lede: 'Signed in as the UAT Rep Club owner.', steps: [
+  ['Open the club home.', 'Under <q>This morning</q>, a card <q>Finished camps</q> with <b>3</b> and <q>2 refunds to send, 1 request to withdraw to answer</q>.'],
+  ['Open Today.', 'A line <q>Finished camps: 2 refunds to send, 1 request to withdraw to answer</q>, with <q>UAT Rep Club</q>.'],
+  ['Go back to the club home and press the <q>Finished camps</q> card.', 'Events, <q>Sign-ups</q>, on <q>All camps</q>, because two camps are waiting. Lines at the top say how many families ask to withdraw and how many refunds to send. Those lines count camps still to come too, so their numbers can be higher than the card’s.'],
+ ]},
+ { h: 'B · Send a refund', lede: '', steps: [
+  ['Open the finished camp’s sign-ups (link above).', '<q>1 family asks to withdraw</q> and <q>1 refund to send yourself</q>, each with <q>Open</q>.'],
+  ['Press <q>Open</q> beside <q>1 refund to send yourself</q>.', 'Owen Moss’s window. <q>Phone</q> reads <q>No longer kept</q>. Gina Moss’s name and email are still there. At the bottom: <q>Their answers are removed.</q>'],
+  ['Under <q>Refunds</q>, press <q>Mark refunded</q>.', 'A window <q>Mark $250.00 refunded</q>, with today already in <q>Sent on</q>.'],
+  ['Choose <q>E-transfer</q> and press <q>Mark refunded</q>.', '<q>Marked refunded.</q> The line <q>1 refund to send yourself</q> is gone from the list.'],
+  ['Open the club home.', 'The card says <b>2</b>: <q>1 refund to send, 1 request to withdraw to answer</q>.'],
+ ]},
+ { h: 'C · Answer a request', lede: '', steps: [
+  ['On the finished camp’s sign-ups, press <q>Open</q> beside <q>1 family asks to withdraw</q>.', 'Ivy Reid’s window: <q>Asked Thu, Dec 24 to withdraw Ivy from Week 1</q>, with <q>Answer the request</q>.'],
+  ['Press <q>Answer the request</q>.', 'A window <q>Withdraw · Hal Reid</q> with <q>Everything received, $250.00</q>, <q>Another amount</q>, <q>Nothing back</q> and <q>Say no</q>.'],
+  ['Press <q>Withdraw and refund $250.00</q>.', '<q>Answered. The family is emailed.</q> The request’s line is gone, and <q>1 refund to send yourself</q> takes its place, because Hal paid by e-transfer.'],
+  ['Open that refund, press <q>Mark refunded</q>, choose <q>E-transfer</q> and press <q>Mark refunded</q>.', '<q>Marked refunded.</q> No lines are left at the top.'],
+ ]},
+ { h: 'D · The last camp, then the card goes', lede: '', steps: [
+  ['Open the club home.', 'The card says <b>1</b>: <q>1 refund to send</q>.'],
+  ['Press the card.', 'Sign-ups opens on <q>Session 6 walk cancelled camp</q>, because it is the only one left. <q>1 refund to send yourself</q>.'],
+  ['Press <q>Open</q>.', 'Kai Park’s window. The phone still shows: this camp was only cancelled today. It goes 30 days after a cancel.'],
+  ['Press <q>Mark refunded</q>, choose <q>E-transfer</q> and press <q>Mark refunded</q>.', '<q>Marked refunded.</q>'],
+  ['Open the club home and wait for the cards to fill in.', 'No <q>Finished camps</q> card.'],
+  ['Open Today.', 'No <q>Finished camps</q> line.'],
+ ]},
+ { h: 'E · One reminder, two people', lede: 'Two browser tabs stand in for two people.', steps: [
+  ['Open the reminder camp’s page in two tabs, and in each press <q>Send a reminder</q>.', 'Each tab shows the window <q>Send a reminder?</q>. Don’t press further yet.'],
+  ['In the first tab’s window, press <q>Send a reminder</q>.', '<q>A reminder went to 1 family.</q>'],
+  ['In the second tab’s window, press <q>Send a reminder</q>.', 'It is refused: <q>A reminder already went today. You can send another tomorrow.</q>'],
+  ['Open Organization, then <q>Audit log</q>.', 'One line only for this camp’s reminder: <q>Sent 1 family a reminder about the rest of a camp fee</q>.'],
+ ]},
+ { h: 'F · The help says so', lede: '', steps: [
+  ['Open Help, then <q>Organization</q>, and find <q>When money is still owed back</q> in <q>Camp money, refunds and receipts</q>.', 'It says the sign-up stays with its names and email, that its answers, its files and the guardian’s phone are still removed on schedule, and what the <q>Finished camps</q> card counts.'],
+ ]},
+];
+const KEY = 'camps-s6a-walk-c042805f';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+let n = 0;
+const all = [];
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
+  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h });
+  return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button><button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
+}).join('')}</ol></section>`).join('');
+const paint = () => {
+  let done = 0;
+  for (const s of all) {
+    const v = st[s.id] || {}; const li = document.getElementById(s.id);
+    document.getElementById(s.id + 'c').checked = !!v.ok;
+    const t = document.getElementById(s.id + 't'); if (document.activeElement !== t) t.value = v.note || '';
+    li.classList.toggle('done', !!v.ok); li.classList.toggle('fail', !!v.fail); li.classList.toggle('noted', !!v.open || !!v.note);
+    if (v.ok) done++;
+  }
+  document.getElementById('count').textContent = `${done} of ${all.length}`;
+  document.getElementById('fill').style.width = (100 * done / all.length) + '%';
+};
+document.addEventListener('change', e => { const id = e.target.id; if (id.endsWith('c')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), ok: e.target.checked, fail: e.target.checked ? false : (st[k] || {}).fail }; save(); paint(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id.endsWith('t')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), note: e.target.value }; save(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return; const k = b.dataset.id; const v = st[k] || {};
+  if (b.classList.contains('no')) st[k] = { ...v, fail: !v.fail, ok: false }; else st[k] = { ...v, open: !v.open };
+  save(); paint(); if (st[k].fail || st[k].open) document.getElementById(k + 't').focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const pass = all.filter(s => (st[s.id] || {}).ok).length;
+  const fails = all.filter(s => (st[s.id] || {}).fail);
+  const notes = all.filter(s => (st[s.id] || {}).note && !(st[s.id] || {}).fail);
+  const open = all.filter(s => !(st[s.id] || {}).ok && !(st[s.id] || {}).fail);
+  const line = s => `  ${s.n}. ${plain(s.d).slice(0, 90)}${(st[s.id] || {}).note ? `\n     Note: ${(st[s.id] || {}).note}` : ''}`;
+  const text = [`Camps Session 6 walk (step 1): ${pass} of ${all.length} passed.`,
+    fails.length ? `Didn't pass (${fails.length}):\n${fails.map(line).join('\n')}` : 'Didn\'t pass: none.',
+    notes.length ? `Notes on passed steps:\n${notes.map(line).join('\n')}` : '',
+    open.length ? `Not walked: ${open.map(s => s.n).join(', ')}` : 'Every step walked.'].filter(Boolean).join('\n\n');
+  const say = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; } catch (e) { say.textContent = 'Copy was blocked. Select the steps by hand.'; }
+  setTimeout(() => { say.textContent = ''; }, 3000);
+});
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(s => ({ Step: s.n, Section: s.sec, Do: plain(s.d), Passed: (st[s.id] || {}).ok ? 'yes' : (st[s.id] || {}).fail ? 'no' : '', Note: (st[s.id] || {}).note || '' }))));
+paint();
+}
+</script>
+</body>
+</html>

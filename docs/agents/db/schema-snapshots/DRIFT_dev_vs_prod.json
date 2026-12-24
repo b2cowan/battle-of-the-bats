@@ -1,15 +1,19 @@
 {
-  "generated": "2026-12-23",
-  "total": 455,
+  "generated": "2026-12-24",
+  "total": 458,
   "counts": {
     "tables": 15,
-    "columns": 197,
+    "columns": 199,
     "indexes": 72,
     "constraints": 83,
-    "rls": 79,
+    "rls": 80,
     "policies": 9
   },
   "items": [
+    {
+      "key": "check:changed:club_camp_signups.club_camp_signups_phone_online",
+      "sig": "(added_by_club OR (guardian_phone IS NOT NULL) OR (guardian_phone_cleared_at IS NOT NULL)) :: (added_by_club OR (guardian_phone IS NOT NULL))"
+    },
     {
       "key": "check:changed:club_helper_roles.club_helper_roles_source_check",
       "sig": "(source = ANY (ARRAY['member'::text, 'rep_seat'::text, 'rep_invite'::text, 'league_coach'::text, 'club'::text, 'camp'::text])) :: (source = ANY (ARRAY['member'::text, 'rep_seat'::text, 'rep_invite'::text, 'league_coach'::text, 'club'::text]))"
@@ -919,6 +923,10 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_camp_signups.guardian_phone_cleared_at",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_camp_staff_sessions.created_at",
       "sig": ""
     },
@@ -1068,6 +1076,10 @@
     },
     {
       "key": "column:only-dev:club_event_sessions.deposit_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.rest_reminded_on",
       "sig": ""
     },
     {

@@ -174,7 +174,9 @@ describe('every camp door asks the one question (source holds)', () => {
     for (const door of ['openCampPage', 'markCampReceived', 'undoCampReceived', 'refundCampSignup', 'declineCampWithdraw', 'markCampRefunded', 'askCampWithdraw',
       'dropCampWithdraw', 'readCampClubMoney', 'readCampReceiptsPage', 'campHasReceipts', 'sendCampLinks',
       // Session 5 second half (C21): the families still owing and Send a reminder.
-      'countCampRestOwing', 'readCampReminder', 'sendCampRestReminder']) {
+      'countCampRestOwing', 'readCampReminder', 'sendCampRestReminder',
+      // Session 6 (/legal O-1): what finished camps still wait on the club for.
+      'countFinishedCampsToSettle']) {
       assert.match(first(door), /campsOpen\(\)/, `${door} asks the hold first`);
     }
     // Stripe's answers are taken whatever the switch says: a paid page, a cleared or returned debit and a refund are never lost.

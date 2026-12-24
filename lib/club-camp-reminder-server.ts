@@ -22,7 +22,7 @@ import { CAMP_REMIND_DAYS, campOwingFamilies, campRemindOpen } from './club-camp
 import { CAMP_MONEY_WORDS as MW } from './club-camp-money-words';
 import { eventSlugOf, sendCampBatch, type CampMail } from './club-camp-mail';
 import { readClubEmailOrg, systemMailFace } from './club-email-context';
-import { addCalendarDays, orgDayKey, tournamentToday } from './timezone';
+import { addCalendarDays, tournamentToday } from './timezone';
 import type { ClubEvent } from './club-events';
 
 export const CAMP_REMINDER_ACTION = 'camp_rest_reminder_sent';
@@ -50,13 +50,27 @@ async function owingSignups(eventId: string): Promise<Set<string>> {
   return new Set([...owing].filter(s => !waiting.has(s)));
 }
 
-/** The day the camp's last reminder went (the club's day), or null. */
+/** The day the camp's last reminder went (the club's day), or null: `club_events.rest_reminded_on` (mig 677), the one answer to
+ *  "a reminder went today", for the page and for the press. The Audit log line is only the record of who sent it. */
 async function lastReminderOn(orgId: string, eventId: string): Promise<string | null> {
-  const { data, error } = await supabaseAdmin.from('org_audit_log').select('created_at')
-    .eq('org_id', orgId).eq('target_id', eventId).eq('action', CAMP_REMINDER_ACTION).order('created_at', { ascending: false }).limit(1);
+  const { data, error } = await supabaseAdmin.from('club_events').select('rest_reminded_on').eq('org_id', orgId).eq('id', eventId).maybeSingle();
   if (error) throw error;
-  const at = (data?.[0] as { created_at: string } | undefined)?.created_at;
-  return at ? orgDayKey(at) : null;
+  return (data as { rest_reminded_on: string | null } | null)?.rest_reminded_on ?? null;
+}
+
+/** Take the camp's reminder for today: one conditional write, so of two presses in the same moment only one gets it. */
+async function claimReminderDay(orgId: string, eventId: string, today: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin.from('club_events').update({ rest_reminded_on: today })
+    .eq('id', eventId).eq('org_id', orgId).or(`rest_reminded_on.is.null,rest_reminded_on.lt.${today}`).select('id');
+  if (error) throw error;
+  return (data ?? []).length > 0;
+}
+
+/** Give today back, to the day the last reminder really went: nothing reached a family. Never throws (the send's own answer is what the person needs to see). */
+async function releaseReminderDay(orgId: string, eventId: string, today: string, before: string | null): Promise<void> {
+  const { error } = await supabaseAdmin.from('club_events').update({ rest_reminded_on: before })
+    .eq('id', eventId).eq('org_id', orgId).eq('rest_reminded_on', today);
+  if (error) console.error('[camp-reminder] the day could not be given back:', error);
 }
 
 /**
@@ -103,11 +117,16 @@ export async function sendCampRestReminder(actorId: string, org: Org, event: Clu
     to: { id: s.id, ref: s.ref, contactEmail: s.contact_email, linkVersion: s.link_version },
     subject: E.subject(event.name), heading: E.heading, body: E.body(event.name, by, today),
   }));
-  const went = await sendCampBatch({ org, slug, face }, 'club_camp_rest_reminder', mails);
-  const sent = went.filter(Boolean).length;
-  const failed = went.length - sent;
-  // The line is the day's "a reminder went" (lastReminderOn), so a send that reached nobody writes none and can be pressed again
-  // (/review 2026-12-23). Two presses in the same moment can both send: no claim is taken first (a lock needs a migration).
+  // The day is claimed before anything sends, so two presses in the same moment send once (owner ruling 2026-12-23, mig 677).
+  if (!(await claimReminderDay(org.id, event.id, today))) return { ok: false, status: 409, error: MW.list.remindToday };
+  // A send that reached nobody gives the day back and writes no line, so it can be pressed again (/review 2026-12-23).
+  let sent = 0;
+  try {
+    sent = (await sendCampBatch({ org, slug, face }, 'club_camp_rest_reminder', mails)).filter(Boolean).length;
+  } finally {
+    if (sent === 0) await releaseReminderDay(org.id, event.id, today, lastOn);
+  }
+  const failed = mails.length - sent;
   if (sent > 0) await writeOrgAudit(org.id, actorId, event.id, CAMP_REMINDER_ACTION, { eventId: event.id, families: sent, failed });
   return { ok: true, value: { sent, failed } };
 }

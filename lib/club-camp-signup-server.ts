@@ -356,7 +356,9 @@ export async function openCampSignup(token: string, at: { orgId: string; event: 
     signup: {
       id: row.id, version: row.link_version, ref: row.ref,
       children: children.map(c => ({
-        id: c.id, position: c.position, firstName: c.first_name, withdrawn: !!c.answers_cleared_at,
+        id: c.id, position: c.position, firstName: c.first_name,
+        // A declined child's answers are cleared too, on a sign-up kept while money is owed back (mig 677): they read Declined, not withdrawn.
+        withdrawn: !!c.answers_cleared_at && !rows.some(r => r.child_id === c.id && r.state === 'declined'),
         sessions: rows.filter(r => r.child_id === c.id && sessionOf.has(r.session_id))
           .sort((a, b) => (order.get(a.session_id) ?? 0) - (order.get(b.session_id) ?? 0))
           .map(r => {

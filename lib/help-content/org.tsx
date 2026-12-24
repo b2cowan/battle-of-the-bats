@@ -4554,7 +4554,8 @@ const orgHelp: HelpPageContent = {
           title: 'When money is still owed back',
           content: (
             <>
-              <p>A sign-up is removed 90 days after the camp, unless it is still owed money back: a refund you have to send, a refund on its way, or a request to withdraw you haven&rsquo;t answered. It stays, with its names and contact, so you can still finish the refund. Its answers and files are still removed on schedule.</p>
+              <p>A sign-up is removed 90 days after the camp (30 days after a cancelled one), unless it is still owed money back: a refund you have to send, a refund on its way, or a request to withdraw you haven&rsquo;t answered. It stays, with its names and email, so you can still finish the refund. Its answers, its files and the guardian&rsquo;s phone are still removed on schedule.</p>
+              <p>Once the camp is over, a <strong>Finished camps</strong> card on <strong>This morning</strong> (and a line on Today) counts the refunds you still have to send and the requests to withdraw you haven&rsquo;t answered. It opens <strong>Sign-ups</strong>, and stays until they are done.</p>
               <p>Once it is settled, the sign-up goes the next time the clean-up runs. A paid sign-up&rsquo;s money record and receipts stay, as your books need.</p>
             </>
           ),
