@@ -2,8 +2,9 @@
 /**
  * A CAMP PAGE'S SIGN-UPS HALF (Board Ready Stage 7 Session 3, second half; drawing tab 2; C3, C8, C19). Where a banquet has Who's
  * coming, a camp has this: the band (Spots taken · To review · Waitlist), "4 sign-ups to review" with its Review door, the
- * Sessions card with each session's "24 of 24 · 3 on the waitlist" and its Sign-ups door, Cancel this session / Put it back, and
- * the facts line ("You approve each child · offers last 3 days · sign up by Fri, Jun 25"). The list itself is Events › Sign-ups.
+ * Sessions card with each session's "24 of 24 · 3 on the waitlist" and Cancel this session / Put it back, and ONE Sign-ups door in
+ * its head for the whole camp (owner 2026-12-24: one door, not one a session). How the camp takes sign-ups, and its Questions with
+ * their Edit door, are rows of the camp's facts card (EventPage), not a line here. The list itself is Events › Sign-ups.
  * Read by the page (`useCampSignups`), so the camp's Cancel question counts the same families.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -21,17 +22,14 @@ import { CAMP_MONEY_WORDS as MW } from '@/lib/club-camp-money-words';
 import { money } from '@/lib/club-event-price';
 import { sendCampReminder, sendSessionCancel, useCampReminder } from './campApi';
 import ev from './Events.module.css';
-import css from './CampSignups.module.css';
 
 /** The families a notice about these sessions would reach: each sign-up with a child still in one. */
 export function campFamilies(rows: readonly CampAdminRow[], sessionId?: string): number {
   return new Set(rows.filter(r => CAMP_LIVE.includes(r.state) && (!sessionId || r.sessionId === sessionId)).map(r => r.signup.id)).size;
 }
 
-export default function CampSignupsHalf({ slug, eventId, facts, read, questions, cancelled, onChanged, onSaid }: {
+export default function CampSignupsHalf({ slug, eventId, facts, read, cancelled, onChanged, onSaid }: {
   slug: string; eventId: string; facts: CampFacts; read: CampSignupsRead | null; cancelled: boolean;
-  /** The camp form's own questions (names only), for the Questions line and its Edit door. */
-  questions: readonly { label: string; health: boolean }[];
   onChanged: () => void; onSaid: (tone: 'good' | 'bad', text: string) => void;
 }) {
   const P = W.page;
@@ -143,7 +141,11 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
           </span>
         </Callout>
       )}
-      <ClubSection title={CW.sessions}>
+      {/* The whole camp's list, every session, and the card's only door to it (owner 2026-12-23; one door, not one a session,
+          2026-12-24): the list's session picker narrows it to a week. It lands where the work is: To review when anything waits,
+          else Accepted once anyone holds or waits for a spot. */}
+      <ClubSection title={CW.sessions}
+        door={<Link className="btn btn-outline" href={`${base}&view=${toReview > 0 || !(taken || waiting) ? 'review' : 'accepted'}`}>{P.signups}</Link>}>
         <ClubRowList inset label={CW.sessions}>
           {camp.sessions.map(s => {
             const f = factOf.get(s.id);
@@ -156,32 +158,16 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, questions,
                   </>
                 )}
                 trail={s.cancelled ? <RepChip tone="bad">{P.cancelledPill}</RepChip> : <RepChip>{P.sessionTaken(s.held, s.spots, s.waiting)}</RepChip>}
-                // The worded doors sit beside the row, and on a phone on a line of their own (the row kit's actions), so a
-                // session's line never spills at 361 (check:layout, 2026-12-19).
-                actions={(
-                  <>
-                    <Link className="btn btn-outline" href={`${base}&session=${s.id}&view=${s.held || s.waiting ? 'accepted' : 'review'}`}>{P.signups}</Link>
-                    {!cancelled && !s.started && (
-                      <RowAction quiet onClick={() => { setError(null); setAsking({ id: s.id, name: s.name, cancel: !s.cancelled }); }}>
-                        {s.cancelled ? P.putBack : P.cancelSession}
-                      </RowAction>
-                    )}
-                  </>
-                )} />
+                // The worded door sits beside the row, and on a phone on a line of its own (the row kit's actions), so a
+                // session's line never spills at 361 (check:layout, 2026-12-19). A session's sign-ups are the card's one door.
+                actions={!cancelled && !s.started ? (
+                  <RowAction quiet onClick={() => { setError(null); setAsking({ id: s.id, name: s.name, cancel: !s.cancelled }); }}>
+                    {s.cancelled ? P.putBack : P.cancelSession}
+                  </RowAction>
+                ) : undefined} />
             );
           })}
         </ClubRowList>
-        <p className={css.factLine}>
-          <b>{P.factSignups}</b>{' '}
-          {camp.signupsOn ? P.factLine(camp.autoAccept, camp.offerDays, camp.closesOn) : P.signupsOff}
-        </p>
-        {/* The door to the camp form's questions page (its questions, file questions and documents): a camp has no event
-            Sign-up card, so without this line the camp window's "You add your own questions on the camp’s page" led nowhere. */}
-        <p className={css.factLine}>
-          <b>{EW.signupCard.questions}</b>{' '}
-          {questions.length === 0 ? EW.signupCard.none : questions.map(q => (q.health ? `${q.label} (${EW.signupCard.health})` : q.label)).join(', ')}{' '}
-          <Link className={ev.factDoor} href={`/${slug}/admin/events/${eventId}/questions`} aria-label={EW.signupCard.editQuestions}>{EW.signupCard.edit}</Link>
-        </p>
       </ClubSection>
       {reminding && reminder.read && (
         <KitDialog kind="question" busy={busy} onClose={() => { setReminding(false); setError(null); }} title={MW.list.remindTitle}

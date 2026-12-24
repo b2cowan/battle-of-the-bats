@@ -217,6 +217,8 @@ describe('the club\'s Sign-ups list rules', () => {
     assert.equal(CW.list.nextInLine('Maya', 'Sun, Jun 6', 'Theo Grant'), 'If Maya’s family doesn’t take it by Sun, Jun 6, it goes to Theo Grant.');
     assert.equal(CW.confirm.approveMany.title(3), 'Approve 3 sign-ups?');
     assert.equal(CW.page.sessionTaken(24, 24, 3), '24 of 24 · 3 on the waitlist');
-    assert.equal(CW.page.factLine(false, 3, null), 'You approve each child · offers last 3 days');
+    assert.equal(CW.page.factHow(false), 'You approve each child');
+    assert.equal(CW.page.factOffersValue(3), '3 days');
+    assert.equal(CW.page.factOffersValue(1), '1 day');
   });
 });

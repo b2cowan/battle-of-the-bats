@@ -216,6 +216,8 @@ export default function EventPage({ eventId }: { eventId: string }) {
   // Board Ready Stage 7 (drawing tab 2): a camp or clinic's own facts and its Sessions card.
   const camp = e.camp ?? null;
   const campPaying = camp ? campPayingLine(camp) : null;
+  const CP = CAMP_SIGNUP_WORDS.page;
+  const questionsDoor = <Link className={css.factDoor} href={`/${slug}/admin/events/${eventId}/questions`} aria-label={W.signupCard.editQuestions}>{W.signupCard.edit}</Link>;
   const aboutFacts = (
     <>
       <dl className={css.facts}>
@@ -232,6 +234,19 @@ export default function EventPage({ eventId }: { eventId: string }) {
             {data?.campTax && (<><dt>{CW.page.gstHst}</dt><dd>{e.paid.taxClass === 'taxable'
               ? (data.campTax.rate ? CW.tax.taxable(data.campTax.rate.name, ratePct(data.campTax.rate.bp)) : CW.tax.taxableNoRate)
               : CW.tax.exempt}</dd></>)}
+            {/* How the camp takes sign-ups, a row a rule, and its Questions with their Edit door (owner 2026-12-24): they were
+                one dotted line and a Questions line under the Sessions card. The door goes to the camp form's questions page
+                (its questions, file questions and documents), which the camp window's "on the camp’s page" points at. */}
+            <dt>{CP.factSignups}</dt>
+            <dd>{e.signup.on ? CP.factHow(camp.settings.autoAccept) : CP.signupsOff}</dd>
+            {e.signup.on && (<><dt>{CP.factOffers}</dt><dd>{CP.factOffersValue(camp.settings.offerDays)}</dd></>)}
+            {e.signup.on && e.signup.closesOn && (<><dt>{CP.factBy}</dt><dd>{CP.factByValue(e.signup.closesOn)}</dd></>)}
+            <dt>{W.signupCard.questions}</dt>
+            <dd>
+              {questions.length === 0
+                ? <span className={css.factWithDoor}>{W.signupCard.none}{questionsDoor}</span>
+                : <>{questions.map((q, i) => <span key={`${i}|${q.label}`} className={css.factLine}>{q.health ? `${q.label} (${W.signupCard.health})` : q.label}</span>)}<span className={css.factLine}>{questionsDoor}</span></>}
+            </dd>
           </>
         )}
         {fieldTime.length > 0 && (
@@ -293,7 +308,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
           of each half, then the list. Both forms are rendered and the stylesheet picks one (the page renders on the server). An
           event with no list (Club staff, or no sign-ups ever) is the card alone, at every width. */}
       {camp && (
-        <CampSignupsHalf slug={slug} eventId={eventId} facts={camp} read={campRead.data} questions={questions} cancelled={!!e.cancelledAt}
+        <CampSignupsHalf slug={slug} eventId={eventId} facts={camp} read={campRead.data} cancelled={!!e.cancelledAt}
           onChanged={() => { void Promise.all([reload(), campRead.reload()]); }} onSaid={(tone, text) => setNotice({ tone, text })} />
       )}
       {/* Session 5: who instructs and helps. Drawn only when the camp's sign-ups read (so never while camps are held). */}

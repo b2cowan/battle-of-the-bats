@@ -180,12 +180,14 @@ describe('the family\'s page asks the club\'s files and documents', () => {
 });
 
 describe('the club reaches a camp form’s questions page', () => {
-  it('the camp page’s Sign-ups half carries the Questions line and its Edit door (a camp has no event Sign-up card)', () => {
-    const half = readCode('components/admin/kit/club/events/CampSignupsHalf.tsx');
-    assert.match(half, /href=\{`\/\$\{slug\}\/admin\/events\/\$\{eventId\}\/questions`\}/);
-    assert.match(half, /aria-label=\{EW\.signupCard\.editQuestions\}/);
+  // Owner 2026-12-24: the Questions row and its Edit door moved from under the Sessions card to the camp's facts card.
+  it('the camp’s facts card carries the Questions row and its Edit door (a camp has no event Sign-up card)', () => {
     const page = readCode('components/admin/kit/club/events/EventPage.tsx');
-    assert.match(page, /<CampSignupsHalf [^>]*questions=\{questions\}/);
+    assert.match(page, /const questionsDoor = <Link className=\{css\.factDoor\} href=\{`\/\$\{slug\}\/admin\/events\/\$\{eventId\}\/questions`\} aria-label=\{W\.signupCard\.editQuestions\}>/);
+    // Drawn in the camp's own rows of the facts card, beside how the camp takes sign-ups, with the door whether or not it has questions.
+    const campRows = page.slice(page.indexOf('<dt>{CP.factSignups}</dt>'), page.indexOf('{fieldTime.length > 0 && ('));
+    assert.match(campRows, /<dt>\{W\.signupCard\.questions\}<\/dt>/);
+    assert.equal(campRows.match(/\{questionsDoor\}/g)?.length, 2);
   });
 });
 

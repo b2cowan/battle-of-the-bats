@@ -55,9 +55,6 @@
   .file { min-height: var(--tap-min, 44px); }
 }
 
-/* The camp page's half: each session's line, the facts line. Its figures are the joined `MoneySummaryBand`. */
-.factLine { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--text-secondary); }
-
 @media (max-width: 640px) {
   .facts { grid-template-columns: minmax(0, 1fr); }
   .facts dt { margin-top: 0.35rem; }

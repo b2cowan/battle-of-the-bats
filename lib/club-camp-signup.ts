@@ -633,6 +633,7 @@ export const CAMP_SIGNUP_WORDS = {
   },
   /** The camp's own page (drawing tab 2). */
   page: {
+    /** The Sessions card's one door: the whole camp's list, every session (owner 2026-12-24: one door, not one a session). */
     signups: 'Sign-ups',
     sessionTaken: (taken: number, spots: number, waiting: number) =>
       `${count(taken)} of ${count(spots)}${waiting ? ` · ${count(waiting)} on the waitlist` : ''}`, // dot-join-ok: drawn ("24 of 24 · 3 on the waitlist")
@@ -644,10 +645,14 @@ export const CAMP_SIGNUP_WORDS = {
     reviewHead: (n: number) => `${count(n)} ${n === 1 ? 'sign-up' : 'sign-ups'} to review`,
     reviewBody: 'Approve or decline them on Sign-ups.',
     review: 'Review',
+    // How the camp takes sign-ups: rows of the camp's facts card, a label and its answer each (owner 2026-12-24; they were one
+    // dotted line under the Sessions card, three different rules in one slot).
     factSignups: 'Sign-ups',
-    factLine: (auto: boolean, days: number, closesOn: string | null) =>
-      [auto ? 'Accepted while there are spots' : 'You approve each child', `offers last ${days} ${days === 1 ? 'day' : 'days'}`,
-        ...(closesOn ? [`sign up by ${day(closesOn)}`] : [])].join(' · '), // dot-join-ok: drawn ("You approve each child · offers last 3 days · sign up by Fri, Jun 25")
+    factHow: (auto: boolean) => (auto ? 'Accepted while there are spots' : 'You approve each child'),
+    factOffers: 'Offers last',
+    factOffersValue: (days: number) => `${count(days)} ${days === 1 ? 'day' : 'days'}`,
+    factBy: 'Sign up by',
+    factByValue: (closesOn: string) => day(closesOn),
     signupsOff: 'Not taking sign-ups', // (not drawn)
     cancelSession: 'Cancel this session', // C3
     putBack: 'Put it back', // (not drawn)
