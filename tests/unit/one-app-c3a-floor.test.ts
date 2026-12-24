@@ -231,6 +231,12 @@ describe('C3-A · the nine targets reach 44px at phone width', () => {
   it('the workspace grids\' switches keep their drawn track inside a 44px tap area (three to a row, so not a whole row)', () => {
     const css = readSource('components/notifications/PreferencesTable.module.css');
     assert.match(css, /\.toggle \{\s*width: var\(--tap-min, 44px\);\s*height: var\(--tap-min, 44px\);[\s\S]*?border-width: 12px 4px;[\s\S]*?background-clip: padding-box;/);
+    // `background:` resets the clip, so a state that fills the track must repeat it, or the whole 44px box is painted
+    // (the black blocks the owner saw, 2026-12-24).
+    const phone = css.slice(css.indexOf('One app C3, rulings 12 and 13'));
+    for (const state of ['toggleOn', 'toggleMixed']) {
+      assert.match(phone, new RegExp(`\\.${state} \\{ background: [^;]+; background-clip: padding-box;`), state);
+    }
   });
 });
 

@@ -105,7 +105,7 @@ function CustomizeGrid({ sections, p }: { sections: PreferenceSection[]; p: Retu
           prefs={p.prefs}
           systemDefaultFor={p.systemDefaultFor}
           onToggle={p.handleToggle}
-          loading={false}
+          loading={p.loading}
           saving={p.saving}
           pushSupported={p.pushSupported}
           enablingPush={p.enablingPush}
@@ -136,31 +136,22 @@ function OrgCard({ card }: { card: NotificationCard }) {
         {p.error && (
           <PageNotice notice={{ tone: 'bad', text: p.error }} inline />
         )}
-        {p.loading ? (
-          <PreferencesTable
-            sections={sections} prefs={p.prefs} systemDefaultFor={p.systemDefaultFor}
-            onToggle={p.handleToggle} loading saving={p.saving}
-            pushSupported={p.pushSupported} enablingPush={p.enablingPush}
-          />
-        ) : (
-          <>
-            <PreferenceGroups
-              groups={groups} prefs={p.prefs} systemDefaultFor={p.systemDefaultFor}
-              onGroupToggle={p.handleGroupToggle} pushSupported={p.pushSupported} enablingPush={p.enablingPush}
-            />
-            {hasChat && (
-              <p className={styles.chatPointer}>
-                Chat notifications are managed in the <strong>Chat</strong> tab — and @mentions always reach you.
-              </p>
-            )}
-            <CustomizeGrid sections={sections} p={p} />
-            <p className={styles.footNote}>
-              Bell is on for every event. Push is on for the time-sensitive alerts and off for the rest —
-              it only reaches devices you&apos;ve turned on above. Email is off except{' '}
-              <strong>Payment failed</strong> (owners and admins).
-            </p>
-          </>
+        <PreferenceGroups
+          groups={groups} prefs={p.prefs} systemDefaultFor={p.systemDefaultFor}
+          onGroupToggle={p.handleGroupToggle} pushSupported={p.pushSupported} enablingPush={p.enablingPush}
+          loading={p.loading}
+        />
+        {hasChat && (
+          <p className={styles.chatPointer}>
+            Chat notifications are managed in the <strong>Chat</strong> tab — and @mentions always reach you.
+          </p>
         )}
+        <CustomizeGrid sections={sections} p={p} />
+        <p className={styles.footNote}>
+          Bell is on for every event. Push is on for the time-sensitive alerts and off for the rest —
+          it only reaches devices you&apos;ve turned on above. Email is off except{' '}
+          <strong>Payment failed</strong> (owners and admins).
+        </p>
       </div>
     </>
   );
@@ -233,26 +224,16 @@ function CoachCard({ card }: { card: NotificationCard }) {
         {p.error && (
           <PageNotice notice={{ tone: 'bad', text: p.error }} inline />
         )}
-        {p.loading ? (
-          <PreferencesTable
-            sections={[{ label: 'Weekly summary', eventTypes, lead: true }]}
-            prefs={p.prefs} systemDefaultFor={p.systemDefaultFor}
-            onToggle={p.handleToggle} loading saving={p.saving}
-            pushSupported={p.pushSupported} enablingPush={p.enablingPush}
-          />
-        ) : (
-          <>
-            <PreferenceGroups
-              groups={groups} prefs={p.prefs} systemDefaultFor={p.systemDefaultFor}
-              onGroupToggle={p.handleGroupToggle} pushSupported={p.pushSupported} enablingPush={p.enablingPush}
-            />
-            {/* Not while chat is paused (2026-10-18): there is no Chat tab to point at. */}
-            {!CHAT_PAUSED && (
-              <p className={styles.chatPointer}>
-                Chat notifications are managed in the <strong>Chat</strong> tab — and @mentions always reach you.
-              </p>
-            )}
-          </>
+        <PreferenceGroups
+          groups={groups} prefs={p.prefs} systemDefaultFor={p.systemDefaultFor}
+          onGroupToggle={p.handleGroupToggle} pushSupported={p.pushSupported} enablingPush={p.enablingPush}
+          loading={p.loading}
+        />
+        {/* Not while chat is paused (2026-10-18): there is no Chat tab to point at. */}
+        {!CHAT_PAUSED && (
+          <p className={styles.chatPointer}>
+            Chat notifications are managed in the <strong>Chat</strong> tab — and @mentions always reach you.
+          </p>
         )}
       </div>
     </>
@@ -386,7 +367,7 @@ export default function AccountNotificationsClient({
   // of the ground for the whole settings space; this component renders content only.
   return (
     <div className={styles.page}>
-      <div className={styles.header}>
+      <div className={`${styles.header} ${styles.headerSignedIn}`}>
         {/* h2, not h1: the desktop settings shell's "Account" h1 carries the screen; the
             sibling section panes (Appearance / Get the app / Help) are h2 as well. */}
         <h2 className={styles.title} data-bar-named="">Notification settings</h2>

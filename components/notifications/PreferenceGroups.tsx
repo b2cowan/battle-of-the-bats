@@ -38,6 +38,9 @@ interface Props {
   onGroupToggle: (eventTypes: NotificationEventType[], channel: Channel, value: boolean) => void;
   pushSupported: boolean | null;
   enablingPush: boolean;
+  /** The saved settings are still on their way: the real rows show at once, with a blank pill where each switch
+   *  goes, so the card never changes height when they land (2026-12-24). */
+  loading?: boolean;
 }
 
 const CHANNELS: { key: Channel; label: string }[] = [
@@ -92,12 +95,13 @@ export default function PreferenceGroups({
   onGroupToggle,
   pushSupported,
   enablingPush,
+  loading = false,
 }: Props) {
   // Mobile-only (Option B): which groups have their full covered-events list expanded.
   const [expanded, toggleExpanded] = useToggleSet<string>();
 
   return (
-    <div className={styles.groupsWrap}>
+    <div className={styles.groupsWrap} aria-busy={loading || undefined}>
       <div className={styles.groupsHead}>
         <span>&nbsp;</span>
         <span>Bell</span>
@@ -111,7 +115,7 @@ export default function PreferenceGroups({
           ...c,
           state: rollup(group.eventTypes, c.key, prefs, systemDefaultFor),
         }));
-        const mixed = states.filter(s => s.state === 'mixed');
+        const mixed = loading ? [] : states.filter(s => s.state === 'mixed');
         // Name the actual notifications the group covers (the lead digest keeps its own blurb).
         const labels = group.eventTypes.map(et => NOTIFICATION_EVENT_LABELS[et]);
         // Simple view spells out every covered event; on phones that wraps tall, so a preview
@@ -149,12 +153,16 @@ export default function PreferenceGroups({
             </div>
             {states.map(({ key, label, state }) => (
               <div key={key} className={styles.triCell}>
-                <TriToggle
-                  state={state}
-                  onTap={() => onGroupToggle(group.eventTypes, key, state !== 'on')}
-                  label={`${label} for ${group.label} (${typesLabel})`}
-                  disabled={key === 'channelPush' && (pushSupported === false || enablingPush)}
-                />
+                {loading ? (
+                  <span className={`${styles.toggle} ${styles.toggleLoading}`} aria-hidden />
+                ) : (
+                  <TriToggle
+                    state={state}
+                    onTap={() => onGroupToggle(group.eventTypes, key, state !== 'on')}
+                    label={`${label} for ${group.label} (${typesLabel})`}
+                    disabled={key === 'channelPush' && (pushSupported === false || enablingPush)}
+                  />
+                )}
               </div>
             ))}
             {mixed.length > 0 && (

@@ -114,4 +114,6 @@
   .gateNote,
   .deviceNote { font-size: var(--type-support); }
   .fanTag { display: none; }
+  /* The shared switch keeps 4px of clear tap room at each side; pull it back so its track ends on the card's inset. */
+  .track { margin-right: -4px; }
 }

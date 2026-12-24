@@ -363,6 +363,10 @@
 @media (max-width: 640px) {
   /* The page keeps the 16px side margin every page has (One app C3, ruling 13; it was 11px here). */
   .cardBody { padding-left: 0.6rem; padding-right: 0.6rem; }
+  /* A card of plain rows (Followed teams) and every card's heading share Pause's and the device panel's inset;
+     only a card holding the three-column grid needs the narrower body. */
+  .cardHeader,
+  .cardBodyRows { padding-left: 0.85rem; padding-right: 0.85rem; }
   /* Customize grid → edge-to-edge within the card body: drop its own side padding and
      left/right frame so the notification table gets the full width. */
   .customize { border-left: 0; border-right: 0; border-radius: 0; }
@@ -374,6 +378,8 @@
       action, 2026-07-30). Pause's two "still on" chips become one sentence, "Signed in as" goes
       (Account shows it), and nothing reads under 12px. A computer keeps every rule above. */
 @media (max-width: 900px) {
+  /* Both lines of the signed-in heading fold here, so the empty block goes too (it left a 24px band). */
+  .headerSignedIn,
   .signedInAs { display: none; }
   .pauseSubWide,
   .protectedChips { display: none; }

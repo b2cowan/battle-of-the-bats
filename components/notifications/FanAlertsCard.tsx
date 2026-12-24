@@ -88,7 +88,7 @@ export default function FanAlertsCard({ data }: { data: FanCardData }) {
         </div>
         <span className={`${cardStyles.roleTag} ${styles.fanTag}`}>Fan</span>
       </div>
-      <div className={cardStyles.cardBody}>
+      <div className={`${cardStyles.cardBody} ${cardStyles.cardBodyRows}`}>
         {error && <PageNotice notice={{ tone: 'bad', text: error }} inline />}
         {/* B2.2 — a coach reading a card headed "the teams you follow" has no way to know their
             OWN team is in that list, or why they never switched it on. Name the team, name the
@@ -134,7 +134,7 @@ export default function FanAlertsCard({ data }: { data: FanCardData }) {
             </span>
             <span
               aria-hidden
-              className={`${tableStyles.toggle} ${prefs[row.key] ? tableStyles.toggleOn : ''} ${saving ? tableStyles.toggleDisabled : ''}`}
+              className={`${tableStyles.toggle} ${styles.track} ${prefs[row.key] ? tableStyles.toggleOn : ''} ${saving ? tableStyles.toggleDisabled : ''}`}
             />
           </button>
         ))}
