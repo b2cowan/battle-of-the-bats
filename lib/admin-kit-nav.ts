@@ -1303,7 +1303,9 @@ export function clubPlaceAt(pathname: string, base: string, {
     return {
       key: `season:${seasonId}`,
       title: 'Season',
-      back: { href: league, label: 'Seasons' },
+      // Someone who reads only the season's Money (the treasurer, through Accounting) can't open Seasons: their way back is
+      // Accounting, never a wall (Club seats Stage 4, drawing tab "Who refunds").
+      back: !seasonAccess.read && seasonAccess.readMoney ? { href: `${base}/accounting`, label: 'Accounting' } : { href: league, label: 'Seasons' },
       facts: ['House league'],
       // The pages this person can open (`seasonPagesFor`, the one season gate). Before the member is known the whole
       // place is null (above), never a place with no tabs.
@@ -1318,6 +1320,8 @@ export function clubPlaceAt(pathname: string, base: string, {
     // The Accounting layout's gate (`canOpenModule`, capability AND plan): someone refused sees the refusal, not the tabs.
     // No fiscal year in the bar (A6): the Year pill in each tab's toolbar keeps it.
     if (!canUse(PROGRAM_CAPABILITY.accounting)) return null;
+    // Owed to the club (Club seats Stage 4, ruling 8): the list behind the tile of that name, one level down ("← Accounting").
+    if (pathname === `${base}/accounting/owed`) return namedScreen('accounting-owed', 'Owed to the club', { back: { href: `${base}/accounting`, label: 'Accounting' } });
     // An address that is no tab (no page, or the loop's addresses on a club with no rep teams) renders alone.
     const tabs = accountingTabs(base, { runsRepTeams, hasPayouts });
     return flatPlace('accounting', 'Accounting', tabs, placeTabFor(tabs, pathname));

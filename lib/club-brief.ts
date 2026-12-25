@@ -16,11 +16,13 @@ import { tournamentToday } from '@/lib/timezone';
 import { canHouseLeague } from '@/lib/house-league-access';
 import { countLeagueRegistrationsWaiting } from '@/lib/league-registrations-waiting';
 import type { OrgRole } from '@/lib/types';
-import { canOpenClubSchedules } from '@/lib/club-schedule-gate';
+import { canOpenClubSchedules, handsTeamsTime } from '@/lib/club-schedule-gate';
 import { readTimeAsksCard } from '@/lib/league-time-handoff-server';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
 import { answersAsks, readOpenAsks } from '@/lib/access-asks-server';
 import type { AccessAsksCard } from '@/lib/access-asks';
+import { readTeamTimeAsks } from '@/lib/team-time-asks-server';
+import type { TeamTimeAsksCard } from '@/lib/team-time-asks';
 import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { opensClubPhotos } from '@/lib/club-photos-access';
 import { clubPhotoInboxCount } from '@/lib/club-photos-club';
@@ -114,7 +116,7 @@ type ClubBriefDetail = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type ClubBriefRead = { brief: { hub?: true; asOf: string; counts: ClubBriefCounts; shape: Awaited<ReturnType<typeof readClubShape>>['shape']; sitePhotos?: boolean; camps?: boolean; teams?: { active: number; groups: number }; detail: ClubBriefDetail; timeAsks?: TimeAsksCard; accessAsks?: AccessAsksCard } } | { error: unknown };
+export type ClubBriefRead = { brief: { hub?: true; asOf: string; counts: ClubBriefCounts; shape: Awaited<ReturnType<typeof readClubShape>>['shape']; sitePhotos?: boolean; camps?: boolean; teams?: { active: number; groups: number }; detail: ClubBriefDetail; timeAsks?: TimeAsksCard; teamTimeAsks?: TeamTimeAsksCard; accessAsks?: AccessAsksCard } } | { error: unknown };
 
 /** The brief for the person in `ctx` (their role, capabilities and rep-group scope decide every count). Never throws for
  *  a failed count: it answers `{ error }`, because a count that failed is not a zero. */
@@ -296,6 +298,7 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
   }
 
   let timeAsks: TimeAsksCard | null = null;
+  let teamTimeAsks: TeamTimeAsksCard | null = null;
   if (!countsForToday) {
     // ── House league's waiting registrations (Stage 13a, B2): the desk's one number, read once per brief.
     if (canHouseLeague(ctx, org, 'register')) {
@@ -309,6 +312,13 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
     if (readHubParts && canOpenClubSchedules({ planId: org.planId, role: ctx.role, capabilities: ctx.capabilities })) {
       reads.push((async () => {
         try { timeAsks = await readTimeAsksCard(org.id); } catch (e) { console.error('[club-brief] the house league asks read failed:', e); }
+      })());
+      // ── Teams ask for field time (Club seats Stage 4, ruling 14): the same people, who hand rep teams time. Present only while one waits.
+      if (handsTeamsTime(ctx, org)) reads.push((async () => {
+        try {
+          const asks = await readTeamTimeAsks(org.id);
+          if (asks.length) teamTimeAsks = { teams: asks.map(a => ({ team: a.team, askedAt: a.askedAt })) };
+        } catch (e) { console.error('[club-brief] the teams’ asks for field time read failed:', e); }
       })());
     }
   }
@@ -342,6 +352,7 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
       : {}),
     detail,
     ...(timeAsks ? { timeAsks } : {}),
+    ...(teamTimeAsks ? { teamTimeAsks } : {}),
     ...(accessAsks ? { accessAsks } : {}),
   } };
 }

@@ -7,6 +7,15 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-25 — ASK FOR THIS TIME: WHO ASKS, AND ON WHICH LINES (owner, amending Club seats Stage 4 ruling 14 of 2026-12-23; both as recommended)
+**Decision (as ruled):**
+1. **Who can ask:** the team's own coaches too. Anyone who can add to that team's schedule and can't give field time, not only the club's level heads. Once per 7 days for the TEAM, whoever asks. The Schedules page's wall sentence for a level head says the same.
+2. **Where the button is:** on both booking lines, the amber one ("hasn't given this team") and the red one that refuses the booking.
+**As built, not drawn (told to the owner at hand-off):** the waiting asks are listed at the top of the club's Schedules page, where the Overview card and the notice open, each with Leave it. The team reads "Asked {date}", never who asked. Owed to the club carries no Year pill, because it reads the open years as its tile does.
+**Rationale:** the coach booking the practice is the person who meets the line, and the lean-flexible ruling (2026-12-07) asks for a reason to refuse them; the refused line is where asking matters most.
+**Decided by:** owner, in the build session, by the question window.
+**Applies to:** a team's schedule form (practice, scrimmage and the other booked events), the club's Schedules page and Overview card. Held by `tests/unit/club-seats-stage4b.test.ts`.
+
 ### 2026-12-25 — HOME, DISCOVER AND SCORES AS ROWS ON A PHONE: THE FOUR ASKS (owner, all as recommended, before One app C3-B was built)
 **Decision (as ruled):**
 1. **The picks live in the address:** the Show choice (Upcoming & live, Completed, All), the sport and the region, so Back from a tournament and a shared link open the same list. The choice opens the shared phone sheet.

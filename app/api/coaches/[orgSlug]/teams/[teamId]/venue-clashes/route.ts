@@ -11,6 +11,7 @@ import { clubTimeForReply, type ClubTime } from '@/lib/club-time';
 import { maskOf } from '@/lib/field-parts';
 import { repEventBooking, type ClubBooking, type ClashFinding } from '@/lib/venue-clash';
 import { readOwnTimes } from '@/lib/club-time-event-server';
+import { mayAskForTime, readTeamAsk } from '@/lib/team-time-asks-server';
 
 /** The most dates one check reads — a season of weekly practices, with room. */
 const MAX_OCCURRENCES = 60;
@@ -93,6 +94,14 @@ export const POST = withObservability(async (req: Request,
   // Sent whenever any date is on it: the form reads it only for a series (a series of one date included), and ignores it for one game.
   const ownSeries = ownAll?.some(Boolean) ? occurrences.map((_, i) => !!ownAll[ownIdx.indexOf(i)]) : null;
   const results = proposed.map(p => (p ? found.get(p.key) ?? [] : []));
+  // "Ask for this time" (Club seats Stage 4, ruling 14): only where the line says the club hasn't given the time on a date still to
+  // come (a past one can't be given), and only to someone who may ask. The date of the team's last ask, never who asked. A failed
+  // read offers nothing (the ask itself checks again).
+  const now = Date.now();
+  const ask = placed.some(p => p.startMs > now && clubTime.get(p.key)?.kind === 'not_given')
+    && mayAskForTime({ planId: ctx.org.planId, capabilities: assignment.capabilities, givesTime: seat.exempt })
+    ? await readTeamAsk(ctx.org.id, teamId).catch(e => { console.error('[venue-clashes] the team’s ask could not be read:', e); return null; })
+    : null;
   return NextResponse.json({
     results,
     // Cut to what the line says: no permit id for a seat that can't open Permits, no team it doesn't already name.
@@ -101,6 +110,7 @@ export const POST = withObservability(async (req: Request,
     })),
     readsPermits: seat.readsPermits,
     booker: team.name,
+    ...(ask ? { ask } : {}),
     ...(ownOne ? { ownTimeEventId: ownOne.eventId, ownTimeSharedWith: ownOne.sharedWith } : {}),
     ...(ownSeries ? { ownTimeDates: ownSeries } : {}),
   });

@@ -21,6 +21,7 @@ import { formatShortWeekdayDate } from '@/lib/timezone';
 import { PAID_SHUT_WORDS, paidShutHref } from '@/lib/club-event-shut';
 import { kit } from '@/components/coaches/kit';
 import { CLUB_BAND_WORDS as W, owedToTheClub, type ClubBand as Band, type ClubBandPart } from '@/lib/club-band-view';
+import { owedListHref } from '@/lib/club-owed-list';
 import { useOrg } from '@/lib/org-context';
 import ck from './ClubKit.module.css';
 import styles from './ClubBand.module.css';
@@ -88,18 +89,18 @@ export default function ClubBand({ slug, base, ready, action, refresh = 0 }: {
   // ── Owed to the club: the teams' Owed (Accounting's) and house league's Still owing, each its own existing figure ──
   let owed: React.ReactNode = failedTile('owed', W.owed.label);
   if (band.owed && !readFailed('owed')) {
-    const { teams } = band.owed;
     // The one sum and caption Accounting's Overview reads too (`owedToTheClub`, Stage 13d-5).
     const added = owedToTheClub(band.owed);
     const total = added.total;
     const overdue = added.overdue ? fmt(added.overdue) : null;
     const desk = added.caption;
     owed = (
-      <DoorTile key="owed" label={W.owed.label} href={`${base}${teams ? '/accounting/teams' : '/accounting'}`}
+      <DoorTile key="owed" label={W.owed.label} href={owedListHref(base)}
         figure={total > 0 ? fmt(total) : W.owed.nothing} words={total <= 0} tone={overdue ? 'warn' : undefined}>
         {total > 0 && (
           <span className={styles.caption}>
-            <span className={styles.capDesk}>{desk}{teams ? <> · {W.owed.door}</> : null}</span>
+            {/* dot-join-ok: the tile's quiet caption, two items: what makes up the figure, then its door */}
+            <span className={styles.capDesk}>{desk} · {W.owed.door}</span>
             <span className={styles.capPhone}>{overdue ? W.owed.overdueShort(overdue) : desk}</span>
           </span>
         )}

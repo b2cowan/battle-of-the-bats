@@ -28,6 +28,7 @@ export const NOTIFICATION_EVENT_LABELS: Record<InboxEventType, string> = {
   house_league_time_asked:           'House league asks for time',
   access_asked:                      'Someone asks for access',
   access_given:                      'You were given access to a page',
+  team_time_asked:                   'A team asks for field time',
   chat_message:                      'Chat message',
   // Intentionally NOT in NOTIFICATION_SECTIONS — an @mention is always delivered (not user-mutable here).
   chat_mention:                      'Chat @mention',
@@ -159,6 +160,7 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   house_league_time_asked:           'A league admin asks the club for house league time.',
   access_asked:                      'A member of the club asks for access to a page you can give them.',
   access_given:                      'The club gives you access to a page you asked for.',
+  team_time_asked:                   'A team’s coach asks the club for field time for a practice.',
   chat_message:                      'A new message is posted in a tournament chat you are part of.',
   chat_mention:                      'Someone @mentions you in a tournament chat (always delivered).',
   tryout_offer_response:             'A tryout family accepts or declines an offer via their link — you confirm the roster spot.',
@@ -329,10 +331,10 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
   // owner and admins only (`resolveScheduler`), so the row shows only where its notices can arrive.
   {
     label: 'Schedules',
-    blurb: 'Teams’ replies, hand-backs and trades.',
+    blurb: 'Teams’ asks for field time, replies, hand-backs and trades.',
     module: 'module_rep_teams',
     roles: ['owner', 'admin'],
-    eventTypes: ['club_schedule_reply', 'club_schedule_handed_back', 'club_schedule_taken_back', 'club_schedule_traded'],
+    eventTypes: ['team_time_asked', 'club_schedule_reply', 'club_schedule_handed_back', 'club_schedule_taken_back', 'club_schedule_traded'],
   },
   // Notification Settings Phase 1 (D3): the 5 DEAD event types — 'score_disputed',
   // 'registration_deadline_approaching', 'waitlist_opened', 'roster_change_requested',
@@ -542,6 +544,8 @@ export const NOTIFICATION_CATEGORY = {
   // Club seats Stage 4: an ask for access waits on the people who can give it; its notices go when it ends (lib/access-asks-server.ts).
   access_asked:                       'act',
   access_given:                       'know',
+  // Club seats Stage 4: a team's ask for field time waits on the people who give it (lib/team-time-asks-server.ts).
+  team_time_asked:                    'act',
   coach_insights_digest:              'know',
   // A coach sent the practice plan — a read, not a decision to make.
   practice_plan_sent:                 'know',
@@ -751,6 +755,7 @@ const SHORT_LABELS: Partial<Record<NotificationEventType, string>> = {
   house_league_time_given:       'Time given or taken back',
   house_league_time_asked:       'Time asked for',
   access_given:                  'You’re given access',
+  team_time_asked:               'Field time asked for',
   team_money_sent:               'Payment sent by a team',
   team_request_filed:            'Payment request filed',
   team_request_holding_payout:   'Request holding up a payout',

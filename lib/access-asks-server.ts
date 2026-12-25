@@ -4,8 +4,9 @@ import { hasCapability } from './roles';
 import { GROUP_UNSCOPED_ROLES, capabilitiesForLimited, isLimitedToLevels } from './member-access';
 import { notify } from './notify';
 import { orgOwnerUserIds } from './notify-recipients';
+import { atTodaysAskLimit } from './ask-cap-server';
 import {
-  ACCESS_ASK_WORDS as W, ASKS_PER_DAY, ASK_AGAIN_DAYS, DAY_MS, accessAskHref, accessLabel, askState, isAskableAccess,
+  ACCESS_ASK_WORDS as W, ASK_AGAIN_DAYS, DAY_MS, accessAskHref, accessLabel, askState, isAskableAccess,
   type AskState, type AskableAccess,
 } from './access-asks';
 import type { EntitlementOrg } from './module-entitlements';
@@ -125,7 +126,7 @@ export type AskResult =
   | { ok: false; status: number; code: 'not_askable' | 'held' | 'asked_recently' | 'too_many'; askedAt?: string | null; waiting?: boolean };
 
 /**
- * THE ASK (ruling 1; legal MUSTs 3 and 6). Refuses anything but an askable wall; 5 asks a day per person across all walls;
+ * THE ASK (ruling 1; legal MUSTs 3 and 6). Refuses anything but an askable wall; 5 asks a day per person across every kind of ask;
  * the 7-day rule per person and switch, as Ask for time's (insert, else update only where the last ask is 7 days old).
  * Tells the owners and member managers by bell; a failed bell never fails the ask.
  */
@@ -139,10 +140,7 @@ export async function askForAccess(org: EntitlementOrg & { id: string; slug: str
   const askedAt = new Date(now).toISOString();
   const cutoff = new Date(now - ASK_AGAIN_DAYS * DAY_MS).toISOString();
 
-  const { count, error: cErr } = await supabaseAdmin.from('org_access_asks').select('access', { count: 'exact', head: true })
-    .eq('asked_by', asker.userId).gt('asked_at', new Date(now - DAY_MS).toISOString());
-  if (cErr) throw cErr;
-  if ((count ?? 0) >= ASKS_PER_DAY) return { ok: false, status: 429, code: 'too_many' };
+  if (await atTodaysAskLimit(asker.userId, now)) return { ok: false, status: 429, code: 'too_many' };
 
   const { error: insErr } = await supabaseAdmin.from('org_access_asks')
     .insert({ org_id: org.id, asked_by: asker.userId, access, asked_at: askedAt });

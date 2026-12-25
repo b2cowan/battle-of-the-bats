@@ -10,7 +10,7 @@ import styles from '@/components/venue/WhereField.module.css';
  * puts a refusal FIRST and greys its save). Its doors, after the sentence:
  *   · `onUse` — the refusal's offer, "Use 9:30–11:00 a.m.": sets the form to the team's own time that day (A3).
  *   · `permitHref` — "See the permit", only for someone who can open Permits (ask 3); nobody else is handed it.
- *   · `doors` — a form's own (house league's "See U10's open times there", "Ask the club for this time").
+ *   · `doors` — a form's own (house league's "See U10's open times there", "Ask the club for this time"; a team's "Ask for this time").
  */
 export function ClubTimeLine({ line, permitHref, onUse, doors }: {
   line: Line | null;

@@ -17230,6 +17230,66 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "rep_team_time_asks",
+    "constraint_name": "rep_team_time_asks_asked_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "asked_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "rep_team_time_asks",
+    "constraint_name": "rep_team_time_asks_facility_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "facility_id",
+    "foreign_table": "org_venue_facilities",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "rep_team_time_asks",
+    "constraint_name": "rep_team_time_asks_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "rep_team_time_asks",
+    "constraint_name": "rep_team_time_asks_org_venue_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_venue_id",
+    "foreign_table": "org_venues",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "rep_team_time_asks",
+    "constraint_name": "rep_team_time_asks_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "team_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "rep_team_time_asks",
+    "constraint_name": "rep_team_time_asks_team_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_id",
+    "foreign_table": "rep_teams",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "rep_team_tournament_registrations",
     "constraint_name": "rep_team_tournament_registrations_linked_by_user_id_fkey",
     "constraint_type": "FOREIGN KEY",

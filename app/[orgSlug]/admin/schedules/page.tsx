@@ -40,6 +40,7 @@ import {
 } from '@/components/admin/kit/club/RepKit';
 import NewScheduleWindow, { type NewInputs } from '@/components/admin/kit/club/schedules/NewScheduleWindow';
 import { ScheduleStateChip } from '@/components/admin/kit/club/schedules/ScheduleParts';
+import TeamTimeAsks from '@/components/admin/kit/club/schedules/TeamTimeAsks';
 import sch from '@/components/admin/kit/club/schedules/Schedules.module.css';
 import { SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W } from '@/lib/club-schedule-words';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
@@ -47,9 +48,10 @@ import VenueName from '@/components/admin/kit/club/VenueName';
 import { scheduleDates, type ScheduleListRow } from '@/lib/club-schedule-view';
 import { OWN_TIME_WORDS } from '@/lib/league-own-time';
 import { NEW_SCHEDULE_ON_A_COMPUTER, timeAskDoor, type TimeAskDoor } from '@/lib/league-time-handoff';
+import type { TeamTimeAsk } from '@/lib/team-time-asks';
 
 /** `leaguePlan`: the plan carries house league. `repTeams`: this member opens Rep Teams (S1·5: what a schedule is, by what the club has). */
-interface ListRead { schedules: ScheduleListRow[]; nothingToSchedule: boolean; canMoney: boolean; leaguePlan?: boolean; repTeams?: boolean }
+interface ListRead { schedules: ScheduleListRow[]; nothingToSchedule: boolean; canMoney: boolean; leaguePlan?: boolean; repTeams?: boolean; /** Teams asking for field time (Club seats Stage 4). */ timeAsks?: TeamTimeAsk[] }
 
 const BANDS = ['in_use', 'coming_up', 'ended'] as const;
 
@@ -244,6 +246,8 @@ export default function SchedulesPage() {
       <CoachListToolbar actions={newButton}>
         <p className={kit.toolbarLede}>{read?.leaguePlan && !read.repTeams ? W.ledeLeagueOnly : W.lede}</p>
       </CoachListToolbar>
+
+      {!failed && <TeamTimeAsks asks={read!.timeAsks ?? []} q={q} onLeft={load} />}
 
       {failed ? (
         <LoadFailed title={failed.text} onRetry={() => void load()} />

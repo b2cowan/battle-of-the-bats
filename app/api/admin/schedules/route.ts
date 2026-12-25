@@ -16,6 +16,7 @@ import { inheritCoachTrades } from '@/lib/club-schedule-trade-coach';
 import { HOUSE_LEAGUE } from '@/lib/club-schedule-holders';
 import { PART_WORDS, SCHEDULE_REFUSALS as R } from '@/lib/club-schedule-words';
 import { readTeamPlacesByIds } from '@/lib/team-order-server';
+import { readTeamTimeAsks } from '@/lib/team-time-asks-server';
 
 // ---------------------------------------------------------------------------
 // The club's SCHEDULES (Club Tier Stage 11a, part A — plan CLUB_PERMITS_AND_SCHEDULER_PLAN.md §5.3–§5.4; hub
@@ -25,6 +26,7 @@ import { readTeamPlacesByIds } from '@/lib/team-order-server';
 //                           open, last sent; `nothingToSchedule` when the club has no rep team to hand time to (League Plus
 //                           until 11b — the screens hide the door); `leaguePlan` (the plan carries house league) and `repTeams`
 //                           (this member opens Rep Teams) say what the empty list explains and which sentence names the nothing.
+//                           `timeAsks`: the teams asking for field time (Club seats Stage 4), for whoever hands rep teams time.
 // GET  ?orgSlug=&new=1    — New schedule's inputs: the club's teams by group (each with its running season; teams with
 //                           none listed apart), its places, its permits' time (the Permit field), its schedules newest
 //                           first with the venues each holds (the window's opening screen, "Copy a schedule").
@@ -53,8 +55,12 @@ export const GET = withObservability(async (req: Request) => {
 
   if (new URL(req.url).searchParams.get('new') !== '1') {
     // A member who can't open Rep Teams sees house league's schedules only (11b review).
-    const schedules = (await scheduleList(orgId)).filter(s => r.repTeams || !s.repTeams);
-    return NextResponse.json({ schedules, nothingToSchedule, canMoney: r.canMoney, leaguePlan: r.leaguePlan, repTeams: r.repTeams });
+    const [list, timeAsks] = await Promise.all([
+      scheduleList(orgId),
+      r.repTeams ? readTeamTimeAsks(orgId).catch(e => { console.error('[schedules] the teams’ asks could not be read:', e); return []; }) : [],
+    ]);
+    const schedules = list.filter(s => r.repTeams || !s.repTeams);
+    return NextResponse.json({ timeAsks, schedules, nothingToSchedule, canMoney: r.canMoney, leaguePlan: r.leaguePlan, repTeams: r.repTeams });
   }
 
   const [places, venues, permits, schedules, groups, placed] = await Promise.all([

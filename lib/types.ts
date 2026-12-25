@@ -3527,6 +3527,9 @@ export type NotificationEventType =
   // and the asker's one notice once the access is given ('know'). Bell only. TS-union change only (no DB CHECK).
   | 'access_asked'
   | 'access_given'
+  // Club seats Stage 4 (ruling 14, re-ruled 2026-12-25): a team's coach pressed "Ask for this time" on a booking line — one bell to each
+  // owner and Fields and permits holder, never the asker ('act': deleted when the ask ends; lib/team-time-asks-server.ts). TS-union only.
+  | 'team_time_asked'
   // Coach Chat (Project 1 — Tournament Chat). These default push ON (the chat-app model).
   | 'chat_message'
   // A targeted @mention — a DISTINCT, higher-priority event so it still reaches a coach who has muted

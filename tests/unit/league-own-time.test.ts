@@ -172,6 +172,7 @@ describe('a season’s own time in the club’s Schedules is read there, changed
     const NEVER_MEETS_IT: Record<string, string> = {
       'app/api/admin/schedules/route.ts': 'New schedule: makes a new schedule, and never copies own time (pinned below)',
       'app/api/admin/schedules/free-time/route.ts': 'Find the time: reads free time, writes nothing',
+      'app/api/admin/schedules/time-asks/route.ts': 'Leave it: ends a team’s ask for field time, never a schedule (Club seats Stage 4)',
     };
     const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
       .flatMap(e => (e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name === 'route.ts' ? [`${dir}/${e.name}`] : []));

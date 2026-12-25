@@ -41564,6 +41564,105 @@
         "column_default": null
       },
       {
+        "table_name": "rep_team_time_asks",
+        "pos": 1,
+        "column_name": "team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "pos": 3,
+        "column_name": "asked_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "pos": 4,
+        "column_name": "asked_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "pos": 5,
+        "column_name": "left_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "pos": 6,
+        "column_name": "org_venue_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "pos": 7,
+        "column_name": "facility_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "pos": 8,
+        "column_name": "starts_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "pos": 9,
+        "column_name": "ends_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "pos": 10,
+        "column_name": "dates",
+        "data_type": "smallint",
+        "udt_name": "int2",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "pos": 11,
+        "column_name": "last_ends_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "rep_team_tournament_registrations",
         "pos": 1,
         "column_name": "id",
@@ -54646,6 +54745,41 @@
         "constraint_name": "rep_team_tags_user_id_fkey"
       },
       {
+        "table_name": "rep_team_time_asks",
+        "column_name": "asked_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "rep_team_time_asks_asked_by_fkey"
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "column_name": "facility_id",
+        "foreign_table": "org_venue_facilities",
+        "foreign_column": "id",
+        "constraint_name": "rep_team_time_asks_facility_id_fkey"
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "rep_team_time_asks_org_id_fkey"
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "column_name": "org_venue_id",
+        "foreign_table": "org_venues",
+        "foreign_column": "id",
+        "constraint_name": "rep_team_time_asks_org_venue_id_fkey"
+      },
+      {
+        "table_name": "rep_team_time_asks",
+        "column_name": "team_id",
+        "foreign_table": "rep_teams",
+        "foreign_column": "id",
+        "constraint_name": "rep_team_time_asks_team_id_fkey"
+      },
+      {
         "table_name": "rep_team_tournament_registrations",
         "column_name": "linked_by_user_id",
         "foreign_table": null,
@@ -59819,7 +59953,7 @@
       {
         "tablename": "notifications",
         "indexname": "notifications_org_needs_attention_idx",
-        "indexdef": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['access_asked'::text, 'assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+        "indexdef": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['access_asked'::text, 'assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text, 'team_time_asked'::text])))"
       },
       {
         "tablename": "notifications",
@@ -59829,7 +59963,7 @@
       {
         "tablename": "notifications",
         "indexname": "notifications_user_needs_attention_idx",
-        "indexdef": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['access_asked'::text, 'assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+        "indexdef": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['access_asked'::text, 'assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text, 'team_time_asked'::text])))"
       },
       {
         "tablename": "notifications",
@@ -63452,6 +63586,16 @@
         "indexdef": "CREATE UNIQUE INDEX rep_team_tags_team_user_uniq ON public.rep_team_tags USING btree (team_id, user_id) WHERE (user_id IS NOT NULL)"
       },
       {
+        "tablename": "rep_team_time_asks",
+        "indexname": "rep_team_time_asks_org_id_idx",
+        "indexdef": "CREATE INDEX rep_team_time_asks_org_id_idx ON public.rep_team_time_asks USING btree (org_id, asked_at)"
+      },
+      {
+        "tablename": "rep_team_time_asks",
+        "indexname": "rep_team_time_asks_pkey",
+        "indexdef": "CREATE UNIQUE INDEX rep_team_time_asks_pkey ON public.rep_team_time_asks USING btree (team_id)"
+      },
+      {
         "tablename": "rep_team_tournament_registrations",
         "indexname": "rep_team_tournament_registrations_org_idx",
         "indexdef": "CREATE INDEX rep_team_tournament_registrations_org_idx ON public.rep_team_tournament_registrations USING btree (org_id)"
@@ -66706,7 +66850,7 @@
         "kind": "CHECK",
         "table_name": "club_events",
         "detail": "club_events_signup_closes_by_start",
-        "check_clause": "((signup_closes_on IS NULL) OR (signup_closes_on <= starts_on))"
+        "check_clause": "((signup_closes_on IS NULL) OR (kind = ANY (ARRAY['camp'::text, 'clinic'::text])) OR (signup_closes_on <= starts_on))"
       },
       {
         "kind": "CHECK",
@@ -74673,6 +74817,18 @@
       {
         "kind": "RLS",
         "table_name": "rep_team_tags",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "rep_team_time_asks",
+        "detail": "rep_team_time_asks_waiting_or_bare",
+        "check_clause": "(((left_at IS NULL) AND (asked_by IS NOT NULL) AND (org_venue_id IS NOT NULL) AND (starts_at IS NOT NULL) AND (ends_at > starts_at) AND (dates IS NOT NULL) AND (dates >= 1) AND (last_ends_at IS NOT NULL) AND (last_ends_at >= ends_at)) OR ((left_at IS NOT NULL) AND (asked_by IS NULL) AND (org_venue_id IS NULL) AND (facility_id IS NULL) AND (starts_at IS NULL) AND (ends_at IS NULL) AND (dates IS NULL) AND (last_ends_at IS NULL)))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "rep_team_time_asks",
         "detail": "ENABLED",
         "check_clause": null
       },

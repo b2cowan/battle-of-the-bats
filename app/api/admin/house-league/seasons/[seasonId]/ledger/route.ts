@@ -7,6 +7,8 @@ import { seasonCharges } from '@/lib/league-price';
 import { feeState, isOwing, seasonMoney, stillOwingCents } from '@/lib/league-money';
 import { clearingCentsByReg } from '@/lib/league-debits';
 import { filesToClubStatement, loadSeasonMoneyLines } from '@/lib/league-money-read';
+import { canHouseLeague } from '@/lib/house-league-access';
+import { clubOwnerName } from '@/lib/not-yours-server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { fetchAll } from '@/lib/supabase-paging';
 import { loadCardRefunds, loadRegistrationDebits } from '@/lib/league-pay-facts';
@@ -169,6 +171,8 @@ export const GET = withObservability(async (_req: Request,
 
   return NextResponse.json({
     season: { id: season.id, name: season.name, status: season.status, owingAmberDays: season.owingAmberDays },
+    // Who refunds, for a reader who can't open Registrations (Club seats Stage 4, ruling 7): the owner by name, as every wall says it.
+    ...(canHouseLeague(ctx!, ctx!.org, 'read') ? {} : { refundsBy: { ownerName: await clubOwnerName(ctx!.org.id) } }),
     free: !seasonCharges(divisions, season),
     // Club plan: fees also file on the club's Budget vs. Actual; League Plus: this page is the book (Q15).
     filesToStatement: filesToClubStatement(ctx!.org),

@@ -106,7 +106,9 @@ describe('Club seats Stage 4A · the ask on the server', () => {
     assert.match(ask, /insErr\.code !== '23505'/);
     assert.match(ask, /\.lte\('asked_at', cutoff\)/);
     assert.match(ask, /ASK_AGAIN_DAYS \* DAY_MS/);
-    assert.match(ask, /\(count \?\? 0\) >= ASKS_PER_DAY\) return \{ ok: false, status: 429, code: 'too_many' \}/);
+    // One limit across every kind of ask since 4B (lib/ask-cap-server.ts).
+    assert.match(ask, /if \(await atTodaysAskLimit\([^)]*\)\) return \{ ok: false, status: 429, code: 'too_many' \}/);
+    assert.match(readCode('lib/ask-cap-server.ts'), />= ASKS_PER_DAY/);
   });
 
   it('tells the owners and the people who manage members, never the asker, and never an empty list', () => {

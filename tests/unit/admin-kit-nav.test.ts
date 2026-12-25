@@ -258,7 +258,7 @@ describe('the admin kit nav — where you are', () => {
     assert.equal(accountingTabFor(`${BASE}/accounting`, BASE, REP), 'overview');
     assert.equal(accountingTabFor(`${BASE}/accounting/budget-vs-actual`, BASE, REP), 'budget-vs-actual');
     assert.equal(accountingTabFor(`${BASE}/accounting/budget`, BASE, REP), 'budget', 'Budget must not light on Budget vs. Actual');
-    for (const down of ['allocations/a1', 'payees', 'payees/p1', 'allocations/new', 'ledger/l1', 'teams/t1/x']) {
+    for (const down of ['allocations/a1', 'payees', 'payees/p1', 'allocations/new', 'ledger/l1', 'teams/t1/x', 'owed']) {
       assert.equal(accountingTabFor(`${BASE}/accounting/${down}`, BASE, REP), null, `${down} is no tab`);
     }
     // ⚖ A team's account is a VIEW of the Teams tab (Club Accounting · Teams, Ask 2): Teams lights on the list AND on a

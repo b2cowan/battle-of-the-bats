@@ -109,7 +109,7 @@ describe('2 · the frame is wired', () => {
     assert.ok(!existsSync(join(process.cwd(), 'components/admin/kit/club/SeasonPhoneFrame.tsx')), 'the phone strip is back');
     const frame = readCode('components/admin/kit/club/SeasonFrame.tsx');
     assert.match(frame, /const place = useClubPlaceAt\(\);/, 'the tabs are the pages the gate opens');
-    assert.match(readCode('lib/admin-kit-nav.ts'), /back: \{ href: league, label: 'Seasons' \}/, '"← Seasons", named by where it goes');
+    assert.match(readCode('lib/admin-kit-nav.ts'), /back: !seasonAccess\.read && seasonAccess\.readMoney \? \{ href: `\$\{base\}\/accounting`, label: 'Accounting' \} : \{ href: league, label: 'Seasons' \}/, '"← Seasons", named by where it goes');
     assert.match(frame, /face="chevron"\s*label="Switch season"/, 'the switch is the title’s chevron, the shipped pick-one menu');
     assert.match(frame, /switcher: season && seasons\.length > 1 \? \(/, 'drawn only when there is another season');
     assert.match(frame, /seasonPageHref\(`\$\{league\}\/seasons\/\$\{id\}`, seasonSegment\(pathname\)\)/, 'a pick keeps the page you are on');

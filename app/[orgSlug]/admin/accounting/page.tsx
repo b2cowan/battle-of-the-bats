@@ -71,6 +71,7 @@ import {
   OWED_TO_THE_CLUB_WORDS, STILL_OPEN_WORDS, SUMMARY_WORDS, TEAMS_CARD_WORDS, YEAR_END_WORDS, fiscalYearSpanWords, netForYearWord, stillOpenFromWord,
 } from '@/lib/club-money-words';
 import { clubYearEndFile } from '@/lib/club-money-reports';
+import { owedListHref } from '@/lib/club-owed-list';
 import type { StillOpenRow } from '@/lib/club-fiscal-reads';
 import { joinWithAnd } from '@/lib/utils';
 import { boardTeamsExportColumns, boardTeamsExportRows, type BoardSummary } from '@/lib/club-budget-report';
@@ -309,8 +310,8 @@ export default function AccountingOverviewPage() {
             },
             {
               // The owner's band's "Owed to the club" (13d-5): the teams' Owed plus house league's Still owing, the same two
-              // reads summed — one figure, one name, both screens. Plain text: the season's door is the line under the books.
-              key: 'owed', label: CLUB_BAND_WORDS.owed.label, figure: money(owed.total), caption: owed.caption,
+              // reads summed — one figure, one name, both screens, and one door: the list behind it (Club seats Stage 4, ruling 9).
+              key: 'owed', label: CLUB_BAND_WORDS.owed.label, figure: money(owed.total), caption: owed.caption, href: owedListHref(`/${slug}/admin`),
             },
             {
               key: 'waiting', label: 'Waiting on you', figure: money(p.waitingOnYou.amount), tone: p.waitingOnYou.count > 0 ? 'warn' : 'plain',

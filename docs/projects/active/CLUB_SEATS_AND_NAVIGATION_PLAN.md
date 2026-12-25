@@ -624,15 +624,19 @@ cannot fix says who can" (2026-10-17). 13f, "actions that reach a family say so"
   none of the tournament controls, show the page wall with the ask, and the tournament sidebar collapses to the way back;
   (14) a level head gets **Ask for this time** on the practice booking line they already read ("The club hasn't given …
   at this time"), answered by the owners and the Fields and permits holders, once per 7 days per team; the practice still
-  saves. Build prompt: [CLUB_SEATS_STAGE4_BUILD_PROMPT.md](CLUB_SEATS_STAGE4_BUILD_PROMPT.md) (three sessions, 4A to 4C).
+  saves. **Re-ruled 2026-12-25, both as recommended:** a level head reads that line only where they also coach the team, so
+  the button goes to **the team's coaches too** (anyone who can add to that team's schedule and can't give field time); and
+  it shows on **both lines**, the told (amber) one and the refused (red) one, where the practice can't save until the club
+  gives the time. Build prompt: [CLUB_SEATS_STAGE4_BUILD_PROMPT.md](CLUB_SEATS_STAGE4_BUILD_PROMPT.md) (three sessions, 4A to 4C).
 - [x] `/legal` on the ask if it sends an email, and on the tell-families email (anti-spam rules for what the platform
   sends). **Full pass 2026-12-23 after the rulings:**
   [CLUB_SEATS_STAGE4_HANDOFFS_REVIEW.md](../../agents/legal/CLUB_SEATS_STAGE4_HANDOFFS_REVIEW.md): no gate, no new policy
   version; 14 MUSTs, now build rules in the build prompt. Every ask
   is an in-app notice (no email, no anti-spam question); the ask names a person and a page, never a family; "Write the
   email" opens the existing every-family window, composing nothing.
-- [x] **Session 4A built 2026-12-23** (migrations 675 and 676 applied to dev; walk [CLUB_SEATS_S4A_WALK.html](CLUB_SEATS_S4A_WALK.html), 36 steps, ledger §725; fixtures `scripts/seed-club-seats-stage4.mjs`). In words: a page wall that one switch would open shows **Ask for access** beside Back (asked, the seen line while it waits, Ask again after 7 days, at most 5 asks a day per person); the owners and everyone who manages members get one bell notice (Needs attention) and one Overview card, never the asker; the card and the notice open The board with that person's Manage window open and the row tinted; a change to the member that opens the page answers it (the notices are deleted for everyone and the asker gets "You can open {page} now", naming no one); **Leave it** deletes them and tells no one. Walls with no ask: Calendar and Organization (no single switch opens them), the owner's pages, role-decided pages, and every wall a member limited to some teams can never be given; those say what to do instead (Families, Accounting, Members, Sponsorships, Schedules). The grant sentence is the 12-19 wording; Schedules names the Fields and permits holders; "a staff member" restored. A tournament page, for a club member with neither Tournaments nor any tournament control, is the wall with its ask (decided on the server by a new tournaments layout; the event header, sidebar and tab name collapse too). **Found while building:** Families is never an admin default (an explicit grant), so on a new club every admin but the owner meets the Families wall and can now ask; Season money asks for House league; with several asks the card opens the oldest; an ask is removed with the member and at account close; the ask table follows the club, never a team.
-- [ ] The treasurer's home figure "Owed to the club" opens the list. Today it opens nothing.
+- [x] **Session 4A built 2026-12-23** (migrations 675 and 676 applied to dev; walk [CLUB_SEATS_S4A_WALK.html](CLUB_SEATS_S4A_WALK.html), 36 steps, ledger §725, **passed 36 of 36, 0 issues, 2026-12-25**; fixtures `scripts/seed-club-seats-stage4.mjs`). In words: a page wall that one switch would open shows **Ask for access** beside Back (asked, the seen line while it waits, Ask again after 7 days, at most 5 asks a day per person); the owners and everyone who manages members get one bell notice (Needs attention) and one Overview card, never the asker; the card and the notice open The board with that person's Manage window open and the row tinted; a change to the member that opens the page answers it (the notices are deleted for everyone and the asker gets "You can open {page} now", naming no one); **Leave it** deletes them and tells no one. Walls with no ask: Calendar and Organization (no single switch opens them), the owner's pages, role-decided pages, and every wall a member limited to some teams can never be given; those say what to do instead (Families, Accounting, Members, Sponsorships, Schedules). The grant sentence is the 12-19 wording; Schedules names the Fields and permits holders; "a staff member" restored. A tournament page, for a club member with neither Tournaments nor any tournament control, is the wall with its ask (decided on the server by a new tournaments layout; the event header, sidebar and tab name collapse too). **Found while building:** Families is never an admin default (an explicit grant), so on a new club every admin but the owner meets the Families wall and can now ask; Season money asks for House league; with several asks the card opens the oldest; an ask is removed with the member and at account close; the ask table follows the club, never a team.
+- [ ] **Session 4B built 2026-12-25** (migration 681 applied to dev; walk [CLUB_SEATS_S4B_WALK.html](CLUB_SEATS_S4B_WALK.html), ledger §730). In words: a season's Money page tells someone who can't open Registrations who refunds, the owner by name; its way back for a treasurer is Accounting. **Accounting › Owed to the club** is one list (a row per rep team and per live house league season that owes, largest first, totals only, no names), adds up to the tile to the cent, and both "Owed to the club" tiles open it. **Ask for this time** sits on the booking line, told or refused, for the team's coaches; the owners, admins and Fields and permits holders see "Teams ask for field time" on the Overview and at the top of Schedules, with Leave it; any time the club sends the team clears it, and so does the last asked date passing. **Differs from the drawing:** no Year pill on the list (the figure is today's in every year); the short list on Schedules is new (the card needed somewhere to show what was asked for).
+- [x] The treasurer's home figure "Owed to the club" opens the list (4B).
 - [ ] The tell-families step: one checklist at the moment registration opens. Today it is four separate trips, and the
   poster and social picture sit inside a house league season, which a website volunteer cannot open unless they are an
   Admin.
@@ -881,8 +885,8 @@ Counts: 72 rows; 20 work today; Stage 1 fixes 8, Stage 2 fixes 7, Stage 3 fixes 
     Members "You can see who is on the club’s board under Organization › The board." · Sponsorships "Sponsors belong to the
     whole club. If you have one in mind for your team, tell the owner or an admin."
   - *Schedules* (4A): "{owner}, the club’s admins and the people who hold Fields and permits open it."; a limited member
-    adds "To ask for field time, add the practice on your team’s page. If the club hasn’t given you that time, you can ask
-    for it there."
+    adds "A team’s coaches can ask for field time: they add the practice on the team’s page, and ask there if the club
+    hasn’t given the team that time." (4B, after the 2026-12-25 re-ruling)
   - *Tournament wall* (4A): title Tournaments; "It’s where the club runs its tournaments: teams, schedules, results and
     their payments." + the grant who-sentence + Ask for access.
   - *Overview card* (4A): "Asks for access"; the figure counts people; "{name} asked for {page} on {date}" · "{name} asked
@@ -896,12 +900,14 @@ Counts: 72 rows; 20 work today; Stage 1 fixes 8, Stage 2 fixes 7, Stage 3 fixes 
   - *To the asker once given* (4A): "You can open {page} now" / "{page} is now one of your pages." (never who gave it).
   - *Settings* (4A): "Someone asks for access" — "A member of the club asks for access to a page you can give them." ·
     "You were given access to a page" — "The club gives you access to a page you asked for." (4B) "A team asks for field
-    time" — "A staff member asks the club for field time for a team’s practice."
-  - *Ask for this time* (4B): button "Ask for this time", states as the wall's; after-sentence "The owners and the people who
-    hold Fields and permits see it on their Overview." (only while it waits). Bell "{name} asks for field time" / "{name}
-    asked for {place} on {day}, {time} for {team}. It waits on your Overview until someone gives it or leaves it." (/legal
-    2); phone "Someone asked for field time for a team."; card "Teams ask for field time", "{team} · asked {date}" / "{n}
-    teams · oldest asked {date}".
+    time" — "A team’s coach asks the club for field time for a practice."
+  - *Ask for this time* (4B): button "Ask for this time", states as the wall's; after-sentence "The owners, admins and the people
+    who hold Fields and permits see it on their Overview." (only while it waits). Bell "{name} asks for field time" / "{name}
+    asked for {place} on {day}, {time} for {team}. It waits on your Overview until the club sends the team time or someone
+    leaves it."; weekly "… asked for {place} at {time} on {n} dates from {day}, for {team}." (/legal 2026-12-25); phone
+    "Someone asked for field time for a team"; card "Teams ask for field time", "{team}, asked {date}" / "{n} teams, the
+    oldest asked {date}". List on Schedules: "{name} asked on {date} for {place} on {day}, {time}." + Leave it; "An ask
+    clears once the club sends the team time. Leave it clears it without telling the team."
   - *Refund footer* (4B, viewer can't open Registrations): "Refunds are made from the child’s registration by the
     registration desk: {owner}, the club’s admins, league admins and league registrars." (lowercase "the club’s owner"
     after the colon). Builder confirms those roles refund.

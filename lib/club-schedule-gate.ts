@@ -17,8 +17,9 @@
  */
 import { hasPlanFeature } from './plan-features';
 import { holdsFieldsByGrant, looksAfterFields } from './club-switches';
+import { canOpenModule } from './member-access';
 import { hasModuleEntitlement, type EntitlementOrg } from './module-entitlements';
-import type { OrgPlan } from './types';
+import type { OrgPlan, OrgRole } from './types';
 
 /** The plan carries the scheduler — the one test a coach's side asks (a coach is never a builder). */
 export const clubSchedulerOn = (planId: OrgPlan | null | undefined): boolean => !!planId && hasPlanFeature(planId, 'club_scheduler');
@@ -37,6 +38,14 @@ export const isScheduleBuilder = (m: ScheduleMember): boolean =>
 /** The plan and the member, together — what every door to the schedules asks. */
 export const canOpenClubSchedules = (p: { planId: OrgPlan | null | undefined } & ScheduleMember): boolean =>
   clubSchedulerOn(p.planId) && isScheduleBuilder(p);
+
+/**
+ * May this schedule builder hand time to REP TEAMS? The plan carries them, and the member opens Rep Teams or holds Fields and
+ * permits by grant (who opens every program the plan carries: ruling 13 below). Asked with `isScheduleBuilder`, never instead of
+ * it: the server's `resolveScheduler` and the Overview's "Teams ask for field time" card read this one answer.
+ */
+export const handsTeamsTime = (m: { role: OrgRole; capabilities: Record<string, boolean> | null }, org: EntitlementOrg): boolean =>
+  hasModuleEntitlement(org, 'module_rep_teams') && (canOpenModule(m, org, 'module_rep_teams') || holdsFieldsByGrant(m));
 
 /**
  * ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the Fields and permits holder BY GRANT opens every program the plan

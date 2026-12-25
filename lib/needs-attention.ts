@@ -18,6 +18,7 @@ import { PAYOUTS_ACCOUNT_COLUMNS, factsFromRow, payoutsState, type PayoutsAccoun
 import type { SettledNotice } from './types';
 import { isInquiry } from './online-payment-dispute';
 import { waitingAsks } from './access-asks-server';
+import { waitingTeamAsks } from './team-time-asks-server';
 
 /**
  * NEEDS ATTENTION CLEARS ITSELF (owner ruling 2026-10-16, Owner QA §322 "Found before W2"; plan
@@ -526,6 +527,17 @@ const accessAsked: Resolver = async rows => {
   if (!keys.length) return out;
   const waiting = await waitingAsks(keys);
   for (const k of keys) out.set(k.id, waiting.has(`${k.orgId}|${k.userId}|${k.access}|${k.askedAt}`) ? 'waiting' : said(W.accessAskDone, { link: null }));
+  return out;
+};
+
+/** A team's ask for field time (Club seats Stage 4) — waits while that same ask does (not answered, not left, its last date still to come). */
+const teamTimeAsked: Resolver = async rows => {
+  const out = new Map<string, Verdict>();
+  const keys = rows.map(r => ({ id: r.id, teamId: meta(r, 'teamId'), askedAt: meta(r, 'askedAt') }))
+    .filter((k): k is { id: string; teamId: string; askedAt: string } => !!k.teamId && !!k.askedAt);
+  if (!keys.length) return out;
+  const waiting = await waitingTeamAsks(keys);
+  for (const k of keys) out.set(k.id, waiting.has(`${k.teamId}|${k.askedAt}`) ? 'waiting' : said(W.accessAskDone, { link: null }));
   return out;
 };
 
@@ -1098,6 +1110,7 @@ export const NEEDS_ATTENTION_END: Record<NeedsAttentionKind, Resolver> = {
   card_disputed: cardDisputed,
   card_dispute_lost: cardDisputeLost,
   access_asked: accessAsked,
+  team_time_asked: teamTimeAsked,
 };
 
 const isNeedsAttention = (eventType: string): eventType is NeedsAttentionKind => (NEEDS_ATTENTION_KINDS as readonly string[]).includes(eventType);

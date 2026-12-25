@@ -177,7 +177,8 @@ describe('every door is decided on the SERVER, with the member (never the bare r
   it('every Schedules route is gated by resolveScheduler, which asks the member; a holder opens rep teams with the plan', () => {
     const gate = functionBody(readCode('lib/club-schedule-server.ts'), 'resolveScheduler');
     assert.match(gate, /if \(!isScheduleBuilder\(ctx\)\) return \{ error: refusal\(403, 'not_a_builder', R\.who\) \};/);
-    assert.match(gate, /canOpenModule\(ctx, ctx\.org, 'module_rep_teams'\) \|\| holdsFieldsByGrant\(ctx\)/);
+    assert.match(gate, /handsTeamsTime\(ctx, ctx\.org\)/);
+    assert.match(readCode('lib/club-schedule-gate.ts'), /canOpenModule\(m, org, 'module_rep_teams'\) \|\| holdsFieldsByGrant\(m\)/);
     assert.match(readCode('lib/club-schedule-gate.ts'), /export const isScheduleBuilder = \(m: ScheduleMember\)/);
   });
 

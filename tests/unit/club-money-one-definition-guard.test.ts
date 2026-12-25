@@ -27,6 +27,7 @@ const READS_THE_MODULE: Record<string, RegExp> = {
   'app/api/admin/accounting/allocations/[allocationId]/route.ts': /from '@\/lib\/club-money-reads'/,
   'app/api/admin/accounting/coming-due/route.ts': /from '@\/lib\/club-money-reads'/,
   'app/api/admin/accounting/teams/route.ts': /from '@\/lib\/club-money-reads'/,
+  'app/api/admin/accounting/owed/route.ts': /from '@\/lib\/club-money-reads'/,
   'app/api/admin/accounting/teams/[teamId]/account/route.ts': /from '@\/lib\/club-money-reads'/,
   'app/api/admin/accounting/payment-requests/route.ts': /from '@\/lib\/club-money-reads'/,
   // lifted to lib/club-brief.ts unchanged (One app R1, 2026-12-17)

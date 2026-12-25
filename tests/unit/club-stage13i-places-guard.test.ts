@@ -174,7 +174,7 @@ describe('3 · a page its tab row reaches has no title or back link of its own',
     // Both ways up are in the pinned bar since Admin header bar Phase 2: `clubPlaceAt` names them, the frames hand them over.
     assert.match(readCode('lib/admin-kit-nav.ts'), /back: \{ href: `\$\{base\}\/rep-teams`, label: 'Teams' \}/);
     assert.match(readCode('components/admin/kit/club/TeamFrame.tsx'), /<PlaceFrame place=\{\{\s*\.\.\.place,/);
-    assert.match(readCode('lib/admin-kit-nav.ts'), /back: \{ href: league, label: 'Seasons' \}/);
+    assert.match(readCode('lib/admin-kit-nav.ts'), /back: !seasonAccess\.read && seasonAccess\.readMoney \? \{ href: `\$\{base\}\/accounting`, label: 'Accounting' \} : \{ href: league, label: 'Seasons' \}/);
     assert.match(readCode('components/admin/kit/club/SeasonFrame.tsx'), /<PlaceFrame place=\{\{\s*\.\.\.place,/);
     assert.match(readCode(`${A}/rep-teams/teams/[teamId]/page.tsx`), /usePublishTeamHead\(teamId, read \? teamHeadOf\(read\.team, read\.programYears\) : null\)/,
       'the Team page tells the header what it changed');

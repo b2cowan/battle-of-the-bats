@@ -1955,6 +1955,9 @@ const FOLLOWER_SCORES = (() => {
   // The treasurer's own view — the role this area is for, and a frame the owner's does not draw.
   { id: 'admin-accounting-treasurer',  area: 'accounting', session: 'repClubTreasurer', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting` },
   { id: 'admin-accounting-budget',     area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget` },
+  // Club seats Stage 4: the list behind the "Owed to the club" tile, one level down, for both people who open the tile.
+  { id: 'admin-accounting-owed',       area: 'accounting', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/accounting/owed` },
+  { id: 'admin-accounting-owed-treasurer', area: 'accounting', session: 'repClubTreasurer', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/accounting/owed` },
   { id: 'admin-accounting-bva',        area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget-vs-actual` },
   { id: 'admin-accounting-allocate',   area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget?line=${c.clubBudgetLineId}` },
   // Club Tier Stage 3a: Accounting is one page with tabs. The Ledger tab IS the book (the Book pill

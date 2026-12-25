@@ -4,10 +4,9 @@ import { supabaseAdmin } from './supabase-admin';
 import { OWN_TIME_WORDS } from './league-own-time';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { getAuthContextWithRole, unauthorized, type AuthContextWithRole } from './api-auth';
-import { canMoveClubMoney, canOpenModule } from './member-access';
+import { canMoveClubMoney } from './member-access';
 import { hasModuleEntitlement } from './module-entitlements';
-import { clubSchedulerOn, isScheduleBuilder } from './club-schedule-gate';
-import { holdsFieldsByGrant } from './club-switches';
+import { clubSchedulerOn, handsTeamsTime, isScheduleBuilder } from './club-schedule-gate';
 import { resolvePersonNamer } from './db';
 import { liveSeasonOf } from './season-live';
 import { isUuid } from './utils';
@@ -169,8 +168,7 @@ export async function resolveScheduler(req: Request, opts: { write?: boolean } =
   if (!isScheduleBuilder(ctx)) return { error: refusal(403, 'not_a_builder', R.who) };
   // The holder BY GRANT opens every program the plan carries (as in the Calendar), so a schedule of rep teams is theirs without a
   // Rep teams key of their own — else their Schedules row would open onto `rep_teams_closed`.
-  const repTeams = hasModuleEntitlement(ctx.org, 'module_rep_teams')
-    && (canOpenModule(ctx, ctx.org, 'module_rep_teams') || holdsFieldsByGrant(ctx));
+  const repTeams = handsTeamsTime(ctx, ctx.org);
   const leaguePlan = hasModuleEntitlement(ctx.org, 'module_house_league');
   const houseLeague = leaguePlan && await houseLeagueRuns(ctx.org.id);
   const canSchedule = repTeams || houseLeague;

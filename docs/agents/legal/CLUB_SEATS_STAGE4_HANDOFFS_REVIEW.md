@@ -123,3 +123,38 @@ dies with the person's membership and with the wall, and Privacy :570 already sa
 ## Lawyer's eye needed?
 No gate. Optional: the consent basis for a club's "registration is open" email to its families (the club's exposure, not ours;
 MUST 11 keeps us from writing it for them).
+
+## Addendum 2026-12-25 — Ask for this time (4B), as re-ruled
+**Re-ruled (owner, 2026-12-25):** anyone who can add to a team's schedule and can't give field time gets the button, on both the
+"hasn't given" line and the blocked line; once in 7 days per TEAM. **Read:** the build plan as described to this review; no 4B code
+read. Published texts: `2026-12-21` (no sentence mentions field time).
+
+**Verdict: pass with the MUSTs below. No published sentence is made false; no new Privacy, Data Terms or Terms version.** No email
+by default, no offer: not a commercial electronic message.
+
+**MUST 1 is amended for this ask.** The row may also hold what was asked for: venue id, facility id, start, end, number of dates.
+They are values about a field, not about a family or a child, and the answerers can't act without them. Conditions: ids,
+timestamps and a whole number only (no typed text, no labels stored from the browser); the server checks that the place belongs to
+the club and that the time is not already the team's.
+
+**MUSTs for 4B (beside 1 to 7 and 14)**
+- A1. The server decides who may ask: can add to this team's schedule AND can't give field time. Hiding the button is not the guard.
+- A2. The Schedules list and the card are served only to owners, admins and Fields and permits holders (server gate; never to a
+  member limited to some teams). This list is the one exception to MUST 4's "no list of asks anywhere else". The team's coaches get
+  the date only: no name, no place.
+- A3. On Leave it, clear the asker and what was asked (keep org, team, asked_at, left_at); delete the notices. The row means nothing
+  after 7 days.
+- A4. A new clock: once the last asked date has passed, the ask and its notices are cleared. A past time can't be given, so a card
+  still asking for it would be untrue and the row would have no end.
+- A5. The words match the clearing rule. If ANY time sent to the team clears the ask, say "until the club sends the team time",
+  never "until someone gives it".
+- A6. The after-sentence names admins (they see the card). A sentence about who sees a name must not leave a group out.
+- A7. The Schedules wall's third sentence no longer says "your team's page" (false for a level head who coaches no team).
+- A8. `asked_by` is classified **delete** in `lib/account-close-plan.ts` and the table is in the dictionary.
+
+**SHOULD:** count these asks in the 5-a-day cap; confirm in the as-built read that the schedule notices coaches get when the club
+sends time reach the asker (that is why there is no "given" notice).
+
+**SHOULD 1 above, restated for the next dated Privacy version:** "When you ask your club for access to a page, or for field time
+for a team, we keep who asked, what was asked for and when, until it is answered or cleared. The people at your club who can answer
+it see your name. We may keep the date of the ask a little longer, so the same ask isn’t sent again right away." No notice email.

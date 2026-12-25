@@ -142,6 +142,10 @@ export const MONEY_PAGE_WORDS = {
   hintClub: 'Fees file on the club’s Budget vs. Actual under House league registration fees, in the fiscal year each one is received.',
   hintLeague: 'This page is the season’s book.',
   registrations: 'Fees are marked received, refunded and corrected on Registrations.',
+  /** For a reader who can't open Registrations (the treasurer; Club seats Stage 4, ruling 7): the owner by name, then the roles
+   *  whose desk refunds (`takeFees`), never another person's name. */
+  refundsBy: (ownerName: string | null) =>
+    `Refunds are made from the child’s registration by the registration desk: ${ownerName ? `${ownerName} (owner)` : 'the club’s owner'}, the club’s admins, league admins and league registrars.`,
 } as const;
 
 /** The season Overview's two money tiles (copy §11). */

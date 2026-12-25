@@ -64,7 +64,9 @@ describe('the scheduler rides League Plus and both Club bands, checked on the se
     assert.match(rule, /hasPlanFeature\(planId, 'club_scheduler'\)/);
     // Club seats Stage 3, ruling 13: owner and admin by role, and the Fields and permits holder — one rule, `looksAfterFields`.
     assert.match(rule, /looksAfterFields\(\{ role: m\.role, capabilities: m\.capabilities \?\? null, limited: m\.limited \}\)/);
-    assert.match(gate, /hasModuleEntitlement\(ctx\.org, 'module_rep_teams'\)/);
+    // Club seats Stage 4: the rep teams' half is the gate file's own `handsTeamsTime`, which the Overview's card asks too.
+    assert.match(gate, /const repTeams = handsTeamsTime\(ctx, ctx\.org\);/);
+    assert.match(rule, /hasModuleEntitlement\(org, 'module_rep_teams'\) && \(canOpenModule\(m, org, 'module_rep_teams'\) \|\| holdsFieldsByGrant\(m\)\)/);
     // ⚖ Changed 2026-10-27 (Stage 11b, 9d2·15): house league is a holder of the club's time, so a club with house league
     // has something to schedule — League Plus included. Still the owner or an admin only (the line above `isScheduleBuilder`).
     // A club that RUNS house league (a season not finished), as a rep team needs its running season (11b review).

@@ -19,6 +19,11 @@
  *   "UAT Rep Club Invitational 2026" is active, and any tournament page is the link they open (4A's tournament wall). Its access is put back to
  *   the role default (no override for module_tournaments or any control) so the wall shows.
  *   Any open asks for access in the club are cleared, so each walk starts with none.
+ *   Session 4B — "Stage 4 Walk Park", Diamond 1: a permit on Tuesdays and Thursdays, 6:00 to 9:00 p.m., Jan 12 to Mar 25, 2027,
+ *   and a DRAFT schedule "Stage 4 walk practices" that gives 15U AA the Thursdays at 6:00 p.m. (built again on every run, so
+ *   Finalize and send is always there to press). 15U AA has no time there until it is sent: Sam Whitford (uat-club-coach-15aa@)
+ *   reads "hasn't given" on a Tuesday. The club's "who can book the club's time" switch is put back ON (told, the default).
+ *   Any open asks for field time in the club are cleared.
  *
  * ⚠ DEV ONLY: refuses to run unless the Supabase URL is the DEV project (and always refuses the production one).
  */
@@ -107,6 +112,62 @@ head('A season with registration open and no field time');
   }
   const blocks = await one('time blocks', db.from('club_schedules').select('id').eq('org_id', orgId).eq('league_season_id', season.id));
   if (blocks?.length) console.warn(`  ⚠ ${blocks.length} schedule(s) already hand this season time; a walk made them. Delete them for a clean "no time" start.`);
+}
+
+// ── Field time a team can ask for (Session 4B) ──────────────────────────────────────────────────────────────────────
+head('Field time a team can ask for');
+{
+  const MARK = 'club-seats-stage4b';
+  const PARK = 'Stage 4 Walk Park';
+  const SCHEDULE = 'Stage 4 walk practices';
+  const FROM = '2027-01-12', TO = '2027-03-25';
+  die('the switch', (await db.from('organizations').update({ is_club_time_open: true }).eq('id', orgId)).error);
+
+  let park = await one('park', db.from('org_venues').select('id').eq('org_id', orgId).eq('name', PARK).maybeSingle());
+  if (!park) park = await one('add park', db.from('org_venues').insert({ org_id: orgId, name: PARK, address: '4 Walk Way', is_active: true }).select('id').single());
+  let field = await one('diamond', db.from('org_venue_facilities').select('id').eq('org_venue_id', park.id).eq('name', 'Diamond 1').maybeSingle());
+  if (!field) field = await one('add diamond', db.from('org_venue_facilities').insert({ org_id: orgId, org_venue_id: park.id, name: 'Diamond 1', facility_type: 'diamond' }).select('id').single());
+
+  // The earlier run's rows: what a sent schedule put on the team's calendar, then the schedule, then the permit.
+  die('clear practices', (await db.from('rep_team_events').delete().eq('org_id', orgId).eq('org_venue_id', park.id)).error);
+  for (const s of await one('earlier schedules', db.from('club_schedules').select('id').eq('org_id', orgId).eq('name', SCHEDULE))) {
+    die('clear blocks', (await db.from('org_time_blocks').delete().eq('org_id', orgId).eq('schedule_id', s.id)).error);
+    die('clear schedule', (await db.from('club_schedules').delete().eq('id', s.id)).error);
+  }
+  die('clear permit', (await db.from('org_permits').delete().eq('org_id', orgId).eq('notes', MARK)).error);
+
+  die('permit', (await db.rpc('org_permit_save', { p_org: orgId, p_permit: null, p_actor: null, p_data: {
+    notes: MARK, name: 'Stage 4 walk permit', issuerName: 'Town of Milton', heldFor: 'club', startsOn: FROM, endsOn: TO, cost: null, budgetLineId: null,
+    blocks: [{ venueId: park.id, facilityIds: [field.id], weekdays: [2, 4], startTime: '18:00', endTime: '21:00' }], datesOff: [],
+  } })).error);
+  const permit = await one('the permit', db.from('org_permits').select('id').eq('org_id', orgId).eq('notes', MARK).single());
+  const team = await one('15U AA', db.from('rep_teams').select('id').eq('org_id', orgId).eq('name', '15U AA').single());
+  const sched = await one('schedule', db.from('club_schedules').insert({
+    org_id: orgId, name: SCHEDULE, starts_on: FROM, ends_on: TO, state: 'draft', started_from_permit_id: permit.id,
+    settings: {
+      v: 2, slotMinutes: 90, changeoverMinutes: 0, teamsAtOnce: 1, teamIds: [team.id], split: { method: 'even', values: {} }, timeMode: 'same', prime: null,
+      rules: { windows: [], maxPerDay: null, maxPerWeek: null, avoidGameDays: true, avoidBookings: true, noBackToBack: false, daysOff: [], fieldsBy: [], sharing: [] },
+    },
+  }).select('id').single());
+  const block = await one('block', db.from('org_time_blocks').insert({
+    org_id: orgId, schedule_id: sched.id, org_venue_id: park.id, from_permit_id: permit.id, weekdays: [4], start_time: '18:00', end_time: '21:00', sort_order: 0,
+  }).select('id').single());
+  die('block diamond', (await db.from('org_time_block_facilities').insert({ org_id: orgId, block_id: block.id, facility_id: field.id })).error);
+  // Every Thursday, 6:00 and 7:30 p.m. (Toronto is UTC−5 until Mar 14, UTC−4 after).
+  const at = (day, clock) => new Date(`${day}T${clock}:00${day < '2027-03-14' ? '-05:00' : '-04:00'}`).toISOString();
+  const thursdays = [];
+  for (let d = new Date('2027-01-14T12:00:00Z'); d <= new Date(`${TO}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 7)) thursdays.push(d.toISOString().slice(0, 10));
+  const slots = await one('slots', db.from('club_schedule_slots').insert(thursdays.flatMap(day => [['18:00', '19:30'], ['19:30', '21:00']].map(([a, b]) => ({
+    org_id: orgId, schedule_id: sched.id, org_venue_id: park.id, facility_id: field.id, block_id: block.id, starts_at: at(day, a), ends_at: at(day, b),
+  })))).select('id, starts_at'));
+  const first = new Set(thursdays.map(d => Date.parse(at(d, '18:00'))));
+  die('slot teams', (await db.from('club_schedule_slot_teams').insert(slots.filter(s => first.has(Date.parse(s.starts_at))).map(s => ({ org_id: orgId, slot_id: s.id, team_id: team.id })))).error);
+  ok(`${PARK}, Diamond 1: the club holds Tuesdays and Thursdays, 6:00 to 9:00 p.m.; the draft "${SCHEDULE}" gives 15U AA ${thursdays.length} Thursdays`);
+
+  const asks = await one('time asks', db.from('rep_team_time_asks').select('team_id').eq('org_id', orgId));
+  if (asks.length) die('clear time asks', (await db.from('rep_team_time_asks').delete().eq('org_id', orgId)).error);
+  die('clear time notices', (await db.from('notifications').delete().eq('org_id', orgId).eq('event_type', 'team_time_asked')).error);
+  ok(`${asks.length} ask(s) for field time cleared, with their notices; the club's switch is on (told, not refused)`);
 }
 
 // ── No open asks: every walk starts with none ───────────────────────────────────────────────────────────────────────

@@ -72,6 +72,7 @@ import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 import { permitDoor } from '@/lib/permit-dates-off-view';
 import { NEW_SCHEDULE_ON_A_COMPUTER, TIME_HANDOFF_WORDS, timeAskHref } from '@/lib/league-time-handoff';
 import { ACCESS_ASK_WORDS, accessAskHref } from '@/lib/access-asks';
+import { TEAM_TIME_ASK_WORDS } from '@/lib/team-time-asks';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import LevelOrientation from './LevelOrientation';
 import { finishedCampsCount, type FinishedCampsToSettle } from '@/lib/club-camp-money';
@@ -339,6 +340,15 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
       // New schedule is absent on a phone (ruled): there the card says so and is no door, rather than open a list with no way forward.
       sub: isPhone ? `${TIME_HANDOFF_WORDS.card.sub(asks.seasons)} ${NEW_SCHEDULE_ON_A_COMPUTER}` : TIME_HANDOFF_WORDS.card.sub(asks.seasons),
       href: isPhone ? null : timeAskHref(base, asks.door),
+    });
+  }
+  // "Teams ask for field time" (Club seats Stage 4, ruling 14): beside it, only while a team asks. Its door is Schedules, which lists
+  // what each team asked for (and works on a phone: Leave it is there).
+  const teamAsks = brief?.teamTimeAsks;
+  if (teamAsks?.teams.length) {
+    extraCards.push({
+      key: 'team-time-asks', label: TEAM_TIME_ASK_WORDS.card.label, n: teamAsks.teams.length,
+      sub: TEAM_TIME_ASK_WORDS.card.sub(teamAsks.teams), href: `${base}/schedules`,
     });
   }
   // "Places closed" (Club Website Stage 2): only while a closure shows on the site; its door is the Venue library, where

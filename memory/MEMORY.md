@@ -6,6 +6,7 @@
 
 - **Both public demos are RETIRED** (owner 2026-11-25; plan `docs/projects/active/RETIRE_PUBLIC_DEMOS_PLAN.md`). Any demo or sandbox instruction or ruling in these notes is history: build no demo work. The prospect demo and club previews are separate and stay.
 
+- [Ask for this time: the team's coaches ask too](design_decisions.md) — owner 2026-12-25: once in 7 days per team, on the amber and the red booking line.
 - [The View pill only names the view](design_decisions.md) — owner 2026-12-21: what waits is on the tab and the sidebar, never beside another view's name.
 - [A dropdown's numbers are one column](design_decisions.md) — owner 2026-12-21: same box and size for every count in a View list; only the waiting one is amber.
 - [Ticked rows get a floating bar](design_decisions.md) — owner 2026-12-21: a card at the foot of the window, not a strip above the table; phone Sign-ups gets tick boxes. Built the same day.

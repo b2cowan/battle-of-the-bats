@@ -233,6 +233,24 @@ export const EXPORT_CATALOG: ExportCatalogEntry[] = [
       "Export the teams on screen for the fiscal year on the Year pill (narrowed by Level, when one is picked), in the order on screen: each team's level, its age group once your club has checked its age groups, allocated, collected, outstanding and overdue, its requests waiting, and its cash on hand held by the team, then the club's totals and the teams' cash on a row of its own.",
   },
   {
+    // Club seats Stage 4 (ruling 8): the list behind the "Owed to the club" tile.
+    id: 'accounting-owed',
+    label: 'Owed to the Club',
+    module: 'accounting',
+    page: 'Accounting › Owed to the club',
+    file: 'app/[orgSlug]/admin/accounting/owed/page.tsx',
+    formats: ['xlsx', 'csv'],
+    defaultFormat: 'xlsx',
+    minPlan: 'club',
+    moduleGate: 'club_exports',
+    audiences: ['org_admin', 'treasurer'],
+    includesSensitiveFields: false,
+    respectsCurrentFilters: false,
+    serverSide: false,
+    helpSummary:
+      'Export who owes the club today: each rep team that owes and each live house league season still owing, largest first, with what is overdue or how many players owe, then the total. No player or family is named.',
+  },
+  {
     id: 'accounting-ledger',
     label: 'Accounting Ledger',
     module: 'accounting',

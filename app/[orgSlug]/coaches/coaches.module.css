@@ -14323,9 +14323,10 @@ div.gdRow { cursor: default; }
   min-width: 0;
 }
 
-/* A tile that opens its lines (13e B1, `onOpen`): the same tile as a button — the label's chevron says it opens. */
+/* A tile that opens its lines (13e B1, `onOpen`), or a page (`href`): the same tile as a button or a link — the label's chevron says it opens. */
 .moneyBandTileDoor {
   border: 0;
+  text-decoration: none;
   font: inherit;
   text-align: left;
   color: inherit;

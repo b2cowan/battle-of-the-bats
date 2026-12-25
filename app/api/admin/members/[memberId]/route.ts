@@ -28,6 +28,7 @@ import { requireFreshCode } from '@/lib/two-step-fresh';
 import { requireEmailedCode } from '@/lib/step-code-server';
 import { roleChangeStartsGrace, startTwoStepGrace } from '@/lib/two-step-grace';
 import { answerAsksFor, deleteAsksOf } from '@/lib/access-asks-server';
+import { deleteTeamTimeAsksOf } from '@/lib/team-time-asks-server';
 
 const VALID_CAPABILITIES = new Set<string>(ALL_CAPABILITY_KEYS);
 
@@ -315,8 +316,9 @@ export const DELETE = withObservability(async (req: Request, { params }: Params)
 
   // Sole membership → hard-delete the account (ON DELETE CASCADE removes the member row and
   // org_member_tournament_assignments). Reached only after the other-membership check above.
-  // Their asks for access cascade with the account; the owners' notices naming them don't, so they go first (Club seats Stage 4).
+  // Their asks (for access, for field time) cascade with the account; the notices naming them don't, so they go first (Club seats Stage 4).
   await deleteAsksOf(org.id, target.user_id);
+  await deleteTeamTimeAsksOf(org.id, target.user_id);
   const { error: authError } = await supabaseAdmin.auth.admin.deleteUser(target.user_id);
   if (authError) {
     return NextResponse.json({ error: authError.message }, { status: 500 });

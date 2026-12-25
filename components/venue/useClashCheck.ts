@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClashFinding } from '@/lib/venue-clash';
 import { refusesSave, type ClubTime } from '@/lib/club-time';
+import type { MyTeamAsk } from '@/lib/team-time-asks';
 
 /**
  * The Venue field's live check (Club Tier Stage 6a, Ask 5): re-asked on any change of date, times, venue or facility,
@@ -113,9 +114,11 @@ export function countFindings(perDate: readonly (readonly ClashFinding[])[]): nu
  */
 /** `ownTimeEventId` (Session B, ruling 14): one game added inside the team's own club time — the practice it becomes, and the
  *  other teams given the same time (`ownTimeSharedWith`). `ownTimeDates`: for a series of games, which dates fall on it. */
-export interface CoachCheck { findings: ClashFinding[][]; clubTime: (ClubTime | null)[]; readsPermits: boolean; booker: string; ownTimeEventId: string | null; ownTimeSharedWith: string[]; ownTimeDates: boolean[] }
+export interface CoachCheck { findings: ClashFinding[][]; clubTime: (ClubTime | null)[]; readsPermits: boolean; booker: string; ownTimeEventId: string | null; ownTimeSharedWith: string[]; ownTimeDates: boolean[];
+  /** "Ask for this time" (Club seats Stage 4, ruling 14): the team's last ask, only for someone who may ask; null draws no button. */
+  ask: MyTeamAsk | null }
 export function readCoachCheck(json: unknown): CoachCheck {
-  const j = json as { clubTime?: unknown; readsPermits?: unknown; booker?: unknown; ownTimeEventId?: unknown; ownTimeSharedWith?: unknown; ownTimeDates?: unknown } | null;
+  const j = json as { clubTime?: unknown; readsPermits?: unknown; booker?: unknown; ownTimeEventId?: unknown; ownTimeSharedWith?: unknown; ownTimeDates?: unknown; ask?: MyTeamAsk } | null;
   return {
     findings: readFindingsPerDate(json),
     clubTime: Array.isArray(j?.clubTime) ? j!.clubTime as (ClubTime | null)[] : [],
@@ -124,6 +127,7 @@ export function readCoachCheck(json: unknown): CoachCheck {
     ownTimeEventId: typeof j?.ownTimeEventId === 'string' ? j.ownTimeEventId : null,
     ownTimeSharedWith: Array.isArray(j?.ownTimeSharedWith) ? (j!.ownTimeSharedWith as unknown[]).filter((x): x is string => typeof x === 'string') : [],
     ownTimeDates: Array.isArray(j?.ownTimeDates) ? (j!.ownTimeDates as unknown[]).map(x => x === true) : [],
+    ask: j?.ask ?? null,
   };
 }
 export const countCoachCheck = (c: CoachCheck) => countFindings(c.findings) + c.clubTime.filter(refusesSave).length;

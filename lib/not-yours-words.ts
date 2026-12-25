@@ -93,10 +93,11 @@ export const NOT_YOURS_PAGES: Record<NotYoursPage, PageWords> = {
   // Club seats Stage 4, ruling 5: the Fields and permits holders open it too (Stage 3). A staff member or a treasurer can be given
   // the switch (the ask); a league admin or registrar can't (the server says so: no button).
   schedules: { title: 'Schedules', what: SCHEDULES_WHAT, who: 'fields' },
-  // A member limited to some teams can't be given Fields and permits: their ask is on the practice booking line (4B).
+  // A member limited to some teams can't be given Fields and permits. Asking is the team's coaches' (they alone meet the booking line:
+  // owner 2026-12-25), so the sentence says who, not "you".
   schedulesLimited: {
     title: 'Schedules', what: SCHEDULES_WHAT, who: 'fields',
-    instead: () => 'To ask for field time, add the practice on your team’s page. If the club hasn’t given you that time, you can ask for it there.',
+    instead: () => 'A team’s coaches can ask for field time: they add the practice on the team’s page, and ask there if the club hasn’t given the team that time.',
   },
   calendar: { title: 'Calendar', what: 'It shows the games, practices and events of the programs you open.', who: 'grant' },
   organization: { title: 'Organization', what: 'It holds the club’s board, its venues and its settings.', who: 'grant' },

@@ -31,6 +31,7 @@ import own from './ClubSlot.module.css';
 import TellFamiliesTick from './TellFamiliesTick';
 import { realChange } from '@/lib/coach-event-real-change';
 import { ClubTimeLine } from '@/components/venue/ClubTimeLine';
+import AskForTeamTime from '@/components/coaches/AskForTeamTime';
 import type { SeriesScope } from '@/lib/coach-series-scope';
 import { sessionTitle } from '@/lib/development-session-view';
 import { isValidResourceUrl, MAX_EVENT_RESOURCES } from '@/lib/rep-event-resources';
@@ -649,7 +650,13 @@ export default function ScheduleEventForm({
   /** The side the form shows and names the game by: on the team's own time the save makes it the home game, whatever was picked before. */
   const sideShown = ownTimeEventId ? 'home' : form.homeAway;
   const timeLine = timeShown
-    ? <ClubTimeLine line={timeShown} permitHref={check?.readsPermits ? `/${orgSlug}/admin/permits` : null} onUse={useOwnTime} />
+    ? <ClubTimeLine line={timeShown} permitHref={check?.readsPermits ? `/${orgSlug}/admin/permits` : null} onUse={useOwnTime}
+        // "Ask for this time" (Club seats Stage 4, ruling 14): on the told line and the refused one; the server sends `ask` only to
+        // someone who may ask. It asks for the dates the list keeps.
+        doors={check?.ask && timeResults?.some(t => t?.kind === 'not_given') ? (
+          <AskForTeamTime mine={check.ask} path={`/api/coaches/${orgSlug}/teams/${teamId}/time-ask`}
+            what={{ orgVenueId: where.orgVenueId, orgVenueFacilityId: where.orgVenueFacilityId, eventType: form.eventType, occurrences: keptOnly(checkOccurrences) }} />
+        ) : undefined} />
     : null;
   const ownTimeLine = ownTime ? (
     <>

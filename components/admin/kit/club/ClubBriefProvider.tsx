@@ -26,6 +26,7 @@ import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { permitsSetupMayShow } from '@/lib/place-setup';
 import type { ClubTaken } from '@/lib/permit-dates-off-view';
 import type { AccessAsksCard } from '@/lib/access-asks';
+import type { TeamTimeAsksCard } from '@/lib/team-time-asks';
 import { EVENTS_SEGMENT, isAdminProgramKey, repTeamsTabs, type AdminProgramKey, type ClubShape } from '@/lib/admin-kit-nav';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
 
@@ -60,6 +61,8 @@ export type ClubBrief = {
   timeAsks?: TimeAsksCard;
   /** Club seats Stage 4 (rulings 2, 4): members' asks for access — owners and whoever manages members, only while one waits. */
   accessAsks?: AccessAsksCard;
+  /** Club seats Stage 4 (ruling 14): teams asking for field time — the people who hand rep teams time, only while one waits. */
+  teamTimeAsks?: TeamTimeAsksCard;
 };
 
 type State = { orgSlug: string | null; status: 'loading' | 'ready' | 'error'; brief: ClubBrief | null };

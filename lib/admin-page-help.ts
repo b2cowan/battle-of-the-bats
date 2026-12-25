@@ -84,6 +84,8 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'hl-seasons': hl(['season-home'], 'Seasons'),
   // ── Accounting (nine tabs; Payment requests and Allocations only with Rep teams, Payouts only with payouts) ──
   'accounting/overview': acc(['ledgers'], 'Overview'),
+  // Owed to the club (Club seats Stage 4): one level down from the Overview, whose section covers its figure.
+  'accounting-owed': acc(['ledgers'], 'Owed to the club'),
   'accounting/budget': acc(['budget'], 'Budget'),
   'accounting/teams': acc(['teams-tab'], 'Teams'),
   // A team's account: a record over Teams (its address lights Teams).

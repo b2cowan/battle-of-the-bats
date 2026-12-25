@@ -2,19 +2,19 @@
 
 **Generated:** 2026-12-25 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 463 divergence(s)** across dev/prod.
+**⚠️ 485 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 15 | 0 | — |
-| Columns | 198 | 0 | 1 |
-| Indexes | 75 | 0 | 2 |
-| Constraints | 83 | 0 | — |
-| RLS / CHECK | 74 | 1 | 0 (RLS state) |
+| Tables | 16 | 0 | — |
+| Columns | 209 | 0 | 1 |
+| Indexes | 77 | 0 | 2 |
+| Constraints | 89 | 0 | — |
+| RLS / CHECK | 75 | 1 | 0 (RLS state) |
 | Access rules | 1 | 8 | 0 |
 
 ## Tables
-### Only in DEV (15)
+### Only in DEV (16)
 - `club_camp_health_openings`
 - `club_camp_here`
 - `club_camp_money_words`
@@ -30,12 +30,13 @@
 - `club_camp_staff_sessions`
 - `club_camp_withdraw_requests`
 - `org_access_asks`
+- `rep_team_time_asks`
 
 ### Only in PROD (0)
 _none_
 
 ## Columns
-### Only in DEV (198)
+### Only in DEV (209)
 - `club_camp_child_sessions.deposit_cents`
 - `club_camp_health_openings.child_id`
 - `club_camp_health_openings.event_id`
@@ -234,6 +235,17 @@ _none_
 - `org_access_asks.org_id`
 - `org_venues.province`
 - `organizations.time_zone`
+- `rep_team_time_asks.asked_at`
+- `rep_team_time_asks.asked_by`
+- `rep_team_time_asks.dates`
+- `rep_team_time_asks.ends_at`
+- `rep_team_time_asks.facility_id`
+- `rep_team_time_asks.last_ends_at`
+- `rep_team_time_asks.left_at`
+- `rep_team_time_asks.org_id`
+- `rep_team_time_asks.org_venue_id`
+- `rep_team_time_asks.starts_at`
+- `rep_team_time_asks.team_id`
 
 ### Only in PROD (0)
 _none_
@@ -242,7 +254,7 @@ _none_
 - `club_helpers.email` — dev: `text|text|YES|` | prod: `text|text|NO|`
 
 ## Indexes
-### Only in DEV (75)
+### Only in DEV (77)
 - `club_camp_health_openings_by_idx`
 - `club_camp_health_openings_child_idx`
 - `club_camp_health_openings_event_idx`
@@ -318,20 +330,22 @@ _none_
 - `org_access_asks_pkey`
 - `platform_account_emails_org_id_idx`
 - `platform_charge_tax_looks_org_id_idx`
+- `rep_team_time_asks_org_id_idx`
+- `rep_team_time_asks_pkey`
 
 ### Only in PROD (0)
 _none_
 
 ### Definition changed (2)
 - `notifications_org_needs_attention_idx`
-  - dev: `CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['access_asked'::text, 'assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
+  - dev: `CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['access_asked'::text, 'assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text, 'team_time_asked'::text])))`
   - prod: `CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 - `notifications_user_needs_attention_idx`
-  - dev: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['access_asked'::text, 'assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
+  - dev: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['access_asked'::text, 'assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text, 'team_time_asked'::text])))`
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (83)
+### Only in DEV (89)
 - `club_camp_health_openings.club_camp_health_openings_child_id_fkey`
 - `club_camp_health_openings.club_camp_health_openings_event_id_fkey`
 - `club_camp_health_openings.club_camp_health_openings_opened_by_fkey`
@@ -415,6 +429,12 @@ _none_
 - `org_access_asks.org_access_asks_asked_by_fkey`
 - `org_access_asks.org_access_asks_org_id_fkey`
 - `org_access_asks.org_access_asks_pkey`
+- `rep_team_time_asks.rep_team_time_asks_asked_by_fkey`
+- `rep_team_time_asks.rep_team_time_asks_facility_id_fkey`
+- `rep_team_time_asks.rep_team_time_asks_org_id_fkey`
+- `rep_team_time_asks.rep_team_time_asks_org_venue_id_fkey`
+- `rep_team_time_asks.rep_team_time_asks_pkey`
+- `rep_team_time_asks.rep_team_time_asks_team_id_fkey`
 
 ### Only in PROD (0)
 _none_
@@ -423,7 +443,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (74)
+### CHECK only in DEV (75)
 - `club_camp_child_sessions.club_camp_child_sessions_deposit_cents_check`
 - `club_camp_health_openings.club_camp_health_openings_instructor`
 - `club_camp_health_openings.club_camp_health_openings_opened_as_check`
@@ -498,6 +518,7 @@ _none_
 - `org_access_asks.org_access_asks_access_check`
 - `org_venues.org_venues_province_code`
 - `organizations.organizations_time_zone_check`
+- `rep_team_time_asks.rep_team_time_asks_waiting_or_bare`
 
 ### CHECK only in PROD (1)
 - `club_events.club_events_rest_due_with_deposit`

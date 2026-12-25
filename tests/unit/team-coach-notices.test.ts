@@ -239,6 +239,9 @@ describe('two bells that never overlap (B1/B3)', () => {
       // their refund ids; it shows no bell, so the bell rule has nothing to apply to.
       'lib/online-payment-landing.ts',
       'lib/team-coach-notices.ts',
+      // Club seats Stage 4B: deletes ONE club-bell kind's rows (`team_time_asked`) for one team or one asker when the ask ends;
+      // it never lists a bell, so the bell rule has nothing to apply to.
+      'lib/team-time-asks-server.ts',
     ]);
     // The catch-up's entry covers one read, not its whole file: a second read there, or an app caller, fails here.
     const landing = readCode('lib/online-payment-landing.ts');

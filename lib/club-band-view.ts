@@ -63,7 +63,7 @@ export const CLUB_BAND_WORDS = {
     },
     league: (amt: string) => `house league ${amt}`,
     overdueShort: (overdue: string) => `${overdue} overdue`,
-    door: 'see each team’s standing',
+    door: 'see who owes',
   },
   week: {
     label: 'This week',

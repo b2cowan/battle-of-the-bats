@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-24 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-25 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-24
+# DB Schema Reference — 2026-12-25
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -471,6 +471,10 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, team_id (uuid) → rep_t
 id (uuid), org_id (uuid) → organizations.id NOT NULL, team_id (uuid) → rep_teams.id, kind NOT NULL, name NOT NULL, created_by (uuid), created_at, updated_at, user_id (uuid)
 - Indexes: rep_team_tags_name_uniq, rep_team_tags_org_idx, rep_team_tags_org_name_uniq, rep_team_tags_org_shared_idx, rep_team_tags_team_idx, rep_team_tags_team_user_uniq
 
+### rep_team_time_asks
+team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, asked_by (uuid), asked_at, left_at, org_venue_id (uuid) → org_venues.id, facility_id (uuid) → org_venue_facilities.id, starts_at, ends_at, dates, last_ends_at
+- Indexes: rep_team_time_asks_org_id_idx
+
 ### rep_team_tournament_registrations
 id (uuid), tournament_team_id (uuid) → teams.id NOT NULL, rep_team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, linked_by_user_id (uuid), link_source, created_at
 - Indexes: rep_team_tournament_registrations_org_idx, rep_team_tournament_registrations_rep_team_idx, rep_team_tournament_registrations_tournament_team_unique
@@ -649,7 +653,7 @@ id (bigint) NOT NULL, email_id (uuid) → platform_account_emails.id NOT NULL, e
 
 ### platform_account_emails
 id (uuid), kind NOT NULL, recipient_email NOT NULL, org_id (uuid) → organizations.id, asked_by_user_id (uuid), feedback_id (uuid) → feedback_submissions.id, resend_id, state, state_at, bounce_reason, created_at
-- Indexes: platform_account_emails_created_idx, platform_account_emails_feedback_idx, platform_account_emails_recipient_idx, platform_account_emails_state_idx
+- Indexes: platform_account_emails_created_idx, platform_account_emails_feedback_idx, platform_account_emails_org_id_idx, platform_account_emails_recipient_idx, platform_account_emails_state_idx
 
 ### platform_addon_catalog
 id (uuid), addon_key NOT NULL, label NOT NULL, description, module_key, status, default_included_plans, pricing_model, monthly_price (numeric), annual_price (numeric), effective_at, notes, created_at, updated_at
@@ -681,7 +685,7 @@ id (uuid), request_type NOT NULL, title NOT NULL, description, status, priority,
 
 ### platform_charge_tax_looks
 id (uuid), seq (bigint) NOT NULL, stripe_invoice_id NOT NULL, livemode (boolean) NOT NULL, org_id (uuid), looked_keys, put_back_of (uuid) → platform_charge_tax_looks.id, after_id (uuid) → platform_charge_tax_looks.id, looked_by NOT NULL, looked_at, why NOT NULL
-- Indexes: platform_charge_tax_looks_chain_idx, platform_charge_tax_looks_invoice_idx, platform_charge_tax_looks_put_back_once_idx
+- Indexes: platform_charge_tax_looks_chain_idx, platform_charge_tax_looks_invoice_idx, platform_charge_tax_looks_org_id_idx, platform_charge_tax_looks_put_back_once_idx
 
 ### platform_charge_tax_records
 id (uuid), stripe_invoice_id NOT NULL, livemode (boolean) NOT NULL, kind NOT NULL, org_id (uuid), user_id (uuid), buyer_kind NOT NULL, buyer_name, stripe_customer_id NOT NULL, stripe_subscription_id, stripe_payment_intent_id, invoice_number, issued_at NOT NULL, currency NOT NULL, amount_before_tax_cents (integer) NOT NULL, tax_total_cents (integer) NOT NULL, total_cents (integer) NOT NULL, tax_lines (jsonb), stripe_tax_status, gst_hst_position NOT NULL, gst_hst_position_why, taxed_country, taxed_region, taxed_postal_code, evidence_missing (boolean) NOT NULL, evidence_country, evidence_region, evidence_line1, evidence_line2, evidence_city, evidence_postal_code, evidence_confirmed_at, us_declaration_version, us_declaration_at, card_country, payout_country, review_reason, review_note, evidence_read_at NOT NULL, evidence_captured NOT NULL, fx_rate (numeric), fx_rate_date, fx_source, cad_amount_before_tax_cents (integer), cad_tax_total_cents (integer), cad_total_cents (integer), stripe_cad_total_cents (integer), status NOT NULL, paid_at, voided_at, uncollectible_at, refunded_cents (integer), created_at, updated_at, billing_reason, purchase_email_at
@@ -748,6 +752,7 @@ user_id (uuid) NOT NULL, tournament_id (uuid) → tournaments.id NOT NULL, event
 
 ### early_access_lead_dismissed_offers
 lead_id (uuid) → early_access_leads.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, dismissed_by NOT NULL, dismissed_at
+- Indexes: early_access_lead_dismissed_offers_org_id_idx
 
 ### early_access_lead_notes
 id (uuid), lead_id (uuid) → early_access_leads.id NOT NULL, body, author_email, from_old_box (boolean), created_at, removed_by, removed_at
@@ -1023,7 +1028,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, form_id (uuid) → club_
 
 ### club_form_storage_removals
 path NOT NULL, org_id (uuid) NOT NULL, created_at
-- Indexes: club_form_storage_removals_created_idx
+- Indexes: club_form_storage_removals_created_idx, club_form_storage_removals_org_id_idx
 
 ### club_form_submissions
 id (uuid), org_id (uuid) → organizations.id NOT NULL, form_id (uuid) → club_forms.id NOT NULL, ref NOT NULL, guardian_email NOT NULL, created_at
@@ -1341,7 +1346,7 @@ job_name NOT NULL, last_run_at, rows_folded (bigint), rows_purged (bigint), stat
 
 ### online_payment_clear_decisions
 id (uuid), org_id (uuid) → organizations.id NOT NULL, online_payment_id (uuid) → online_payments.id NOT NULL, online_payment_item_id (uuid) → online_payment_items.id, choice NOT NULL, fee_back (boolean), reason, decided_by (uuid), decided_at, outcome, outcome_at, refund_id (uuid) → online_payment_refunds.id
-- Indexes: online_payment_clear_decisions_key, online_payment_clear_decisions_open_idx
+- Indexes: online_payment_clear_decisions_key, online_payment_clear_decisions_open_idx, online_payment_clear_decisions_org_id_idx
 
 ### online_payment_disputes
 id (uuid), org_id (uuid) → organizations.id NOT NULL, online_payment_id (uuid) → online_payments.id NOT NULL, stripe_dispute_id NOT NULL, status NOT NULL, reason, amount (numeric) NOT NULL, held (numeric), due_by, answered (boolean), answered_at, stripe_fee (numeric), fee_paid_from, livemode (boolean), opened_at NOT NULL, closed_at, read_at, lost_booked_at, taken_back (jsonb), won_back_at, won_back (jsonb), opened_emailed_at, reminder_emailed_at, created_at, updated_at
@@ -1590,11 +1595,11 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **395 tables** across 10 modules.
+Total: **396 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
-- Rep Teams: 79 tables
+- Rep Teams: 80 tables
 - Standalone Team Workspace: 6 tables
 - Accounting: 9 tables
 - Stripe / Billing: 5 tables

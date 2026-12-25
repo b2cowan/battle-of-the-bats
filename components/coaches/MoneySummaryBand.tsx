@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { ChevronRight, Lock } from 'lucide-react';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
@@ -87,6 +88,11 @@ export interface MoneyTile {
    * the plain figure it always was.
    */
   onOpen?: () => void;
+  /**
+   * ⚠ A FIGURE THAT OPENS A PAGE (Club seats Stage 4, ruling 9: "Owed to the club" opens its list). The same tile as `onOpen`,
+   * as a real link: it can be opened in a new tab, and it is never announced as a dialog. Opt-in; not with `onOpen`.
+   */
+  href?: string;
 }
 
 /**
@@ -130,13 +136,12 @@ export default function MoneySummaryBand({
         aria-label={ariaLabel}
       >
         {shown.map(t => {
-          const Tile = t.onOpen ? 'button' : 'div';
-          return (
-          <Tile key={t.key} className={t.onOpen ? `${styles.moneyBandTile} ${styles.moneyBandTileDoor}` : styles.moneyBandTile}
-            {...(t.onOpen ? { type: 'button' as const, onClick: t.onOpen, 'aria-haspopup': 'dialog' as const } : {})}>
+          const opens = !!(t.onOpen || t.href);
+          const inside = (
+            <>
             <span className={styles.moneyBandLabel}>
               {t.held && <Lock size={11} aria-hidden className={styles.moneyBandHeldLock} />}{t.label}
-              {t.onOpen && <ChevronRight size={13} aria-hidden className={styles.moneyBandDoorChevron} />}
+              {opens && <ChevronRight size={13} aria-hidden className={styles.moneyBandDoorChevron} />}
             </span>
             <span className={styles.moneyBandFigure} data-tone={t.tone ?? 'plain'}>{t.figure}</span>
             {/* ⚠ RENDERED ONLY WHEN THERE IS ONE. An empty caption element still occupies a line
@@ -152,8 +157,12 @@ export default function MoneySummaryBand({
                 ) : t.caption}
               </span>
             )}
-          </Tile>
+            </>
           );
+          const cls = opens ? `${styles.moneyBandTile} ${styles.moneyBandTileDoor}` : styles.moneyBandTile;
+          if (t.href) return <Link key={t.key} href={t.href} className={cls}>{inside}</Link>;
+          if (t.onOpen) return <button key={t.key} type="button" className={cls} onClick={t.onOpen} aria-haspopup="dialog">{inside}</button>;
+          return <div key={t.key} className={cls}>{inside}</div>;
         })}
       </div>
       {note != null && <p className={styles.moneyBandNote}>{note}</p>}

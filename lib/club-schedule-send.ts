@@ -10,6 +10,7 @@ import { notify } from './notify';
 import { noticeReach, pausedAmong, type NoticeReach } from './notice-email-choice';
 import { houseLeagueRunnerUserIds } from './notify-recipients';
 import { clearSettled } from './needs-attention';
+import { answerTeamTimeAsks } from './team-time-asks-server';
 import { isScheduleBuilder } from './club-schedule-gate';
 import { fieldsHolderUserIds } from './club-fields-server';
 import { holdsFieldsByGrant } from './club-switches';
@@ -1255,6 +1256,10 @@ export async function sendSchedule(sctx: SchedulerCtx, loaded: LoadedSchedule, k
   }
   // Needs attention clears itself (owner 2026-10-16): a review still waiting on a team ends with Finalize.
   if (kind === 'final') await clearSettled({ orgIds: [orgId], kinds: ['club_schedule_review'] });
+  // A team this send gave time to is no longer asking for some (Club seats Stage 4): any time answers it, a practice moved to a new time
+  // or place included. Only what landed.
+  await answerTeamTimeAsks(orgId, landed.flatMap(l => (l.kind === 'final' ? (l.preview.finalRows ?? []).map(r => r.teamId)
+    : l.kind === 'changes' ? [...(l.preview.plan?.byTeam ?? [])].flatMap(([teamId, list]) => (list.some(c => c.kind === 'gains' || c.kind === 'moved') ? [teamId] : [])) : [])));
 
   // What it wrote, checked (6a): every writer of a booking's time or place answers with the one clash rule's findings.
   const names = preview.teams.map(t => ({ id: t.teamId, name: t.teamName }));

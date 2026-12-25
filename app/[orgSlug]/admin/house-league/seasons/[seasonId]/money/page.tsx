@@ -60,6 +60,8 @@ interface MoneyRead {
   byBank?: number;
   lines: BookLine[]; history: HistoryLine[]; owing: OwingRow[]; today: string;
   neverBooked?: NeverBooked[];
+  /** Only for a reader who can't open Registrations: who refunds (Club seats Stage 4, ruling 7). */
+  refundsBy?: { ownerName: string | null };
 }
 
 type Tab = 'all' | 'owing' | 'refunds';
@@ -352,7 +354,7 @@ export default function MoneyPage() {
         <NeverBookedLine items={read.neverBooked!} href={opensRegistrations ? childHref : null} money={money} day={day} />
       )}
 
-      <p className={s.hint}>{read.filesToStatement ? W.hintClub : W.hintLeague} {W.registrations}</p>
+      <p className={s.hint}>{read.filesToStatement ? W.hintClub : W.hintLeague} {opensRegistrations ? W.registrations : W.refundsBy(read.refundsBy?.ownerName ?? null)}</p>
 
       {emailing && emailsFamilies && (
         // The club's one email window, opened from this season exactly as Registrations' bulk bar opens it: Who is fixed
