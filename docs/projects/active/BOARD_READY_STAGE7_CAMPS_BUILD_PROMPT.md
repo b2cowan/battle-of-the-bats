@@ -573,7 +573,7 @@ the release-history memory.
 
 1. **The owner rulings above (ruled 2026-12-23)**, built before anything opens, unless the owner had them built earlier: the This
    morning nudge (1), the phone cleared with the answers (2) and the reminder lock (5), items 2 and 5 in one new migration that
-   joins the production list after 672. **Built on dev 2026-12-24 (migration 677; walk §727).** /review also had it keep a waiting child's
+   joins the production list after 672. **Built on dev 2026-12-24 (migration 677; walk §727, passed 34 of 34 on 2026-12-25).** /review also had it keep a waiting child's
    row while a refund is unsent, and close a request to withdraw that a take-off or cancel refund settles. **Built after it, same day
    (migration 678, owner ruling 2026-12-24):** money to give back with no refund started counts on the card and keeps the sign-up; Sign-ups
    points to it (a free session included), and Refund starts on the difference for a child still in; for a child who left, Refund also offers Nothing back (owner ruling 2026-12-24). One gap left, older: a refund that
