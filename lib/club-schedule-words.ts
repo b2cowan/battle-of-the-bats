@@ -1566,7 +1566,7 @@ export const SCHEDULE_SCREEN_WORDS = {
   billSendTitle: 'Send the bill',
   billSendGo: (n: number) => `Send the bill to ${pluralize(n, 'person', 'people')}`,
   // [marketing] Owner 2026-11-13: only the coaches who can open Money are emailed the bill.
-  billSendHint: 'Every team here is billed. Each team’s coaches who can open Money get one email with that team’s bill, and unticking a team only skips its email; a reply comes to you. The schedule stays final.',
+  billSendHint: 'Every team here is billed. Each team’s coaches who can open Money get one email with that team’s bill, and unticking a team only skips its email; a reply comes to you. A coach who turned these emails off is told in the app. The schedule stays final.',
   billSentNotice: (people: number, teams: number, failed: number) =>
     `Billed ${pluralize(teams, 'team')}. Emailed ${pluralize(people, 'person', 'people')}.${failed ? ` ${failed} couldn’t be delivered.` : ''}`,
   // Send (specimens 9, 10, 14 step 5)
@@ -1587,10 +1587,10 @@ export const SCHEDULE_SCREEN_WORDS = {
   staffNote: 'Head coach and staff with schedule access',
   teamSlots: (slots: number, days: number, oneWeekday: number | null) => slotCountWords(slots, days, oneWeekday),
   nobodyHead: (n: number) => `Nobody to send to · ${pluralize(n, 'team')}`,
-  emailHint: 'Each team’s coaches get one email listing that team’s slots; a reply comes to you.',
+  emailHint: 'Each team’s coaches get one email listing that team’s slots; a reply comes to you. A coach who turned these emails off is told in the app.',
   // [marketing] Owner 2026-11-13: the bill goes only to the coaches who can open Money.
-  reviewHint: 'Each team’s coaches get one email with their slots, and the bill too if they can open Money; a reply comes to you.',
-  changesHint: 'Each team’s coaches get one email listing what changed for that team; a reply comes to you. Each team’s connected families get one email listing what changed for their team, unless its schedule is closed to families.',
+  reviewHint: 'Each team’s coaches get one email with their slots, and the bill too if they can open Money; a reply comes to you. A coach who turned these emails off is told in the app.',
+  changesHint: 'Each team’s coaches get one email listing what changed for that team; a reply comes to you. A coach who turned these emails off is told in the app. Each team’s connected families get one email listing what changed for their team, unless its schedule is closed to families.',
   // Stage 11b Part 5 (h4, settled): the sentence changesHint gains when house league is in the send.
   changesHintLeague: `A house-league team’s families get one email too. ${GAME_CHANGES_HINT}`,
   /** 9d-2b Part 5: only a division's games in the send — its second sentence alone (no house-league family hears here). */

@@ -7,6 +7,7 @@ import { canViewMoney, canViewSchedule } from './coach-capabilities';
 import { emailForPerson, inSendAudience, teamBells, teamEmails, unreachableWhy } from './club-schedule-money-audience';
 import { loadHeadCoaches } from './club-team-board';
 import { notify } from './notify';
+import { noticeEmailChoices } from './notice-email-choice';
 import { houseLeagueRunnerUserIds } from './notify-recipients';
 import { clearSettled } from './needs-attention';
 import { isScheduleBuilder } from './club-schedule-gate';
@@ -1266,13 +1267,20 @@ export async function sendSchedule(sctx: SchedulerCtx, loaded: LoadedSchedule, k
 
   // The emails: one per team's person, colleague mail, reply-to the sender (never a recipient — the preview left them out).
   // ⚖ Each person gets the email for them: the money one only if they can open Money (owner 2026-11-13).
-  const sends = teams.flatMap(t => t.recipients.map(p => {
+  // ⚖ And only if they still want it (owner 2026-12-24): the email goes while the switch of any notice it carries is on, so
+  // the bill inside a schedule's email is never lost to the schedule's switch. Someone who turned it off is told by the bell.
+  const wants = await noticeEmailChoices(orgId, teams.flatMap(t => t.recipients.map(p => p.userId)));
+  const wantsIt = (t: typeof teams[number], p: typeof teams[number]['recipients'][number]) => wants(p.userId, ...teamBells({
+    kind, orgName: sctx.ctx.org.name, scheduleName: row.name, replyBy: preview.replyBy, team: t, staff: [p],
+  }).map(b => b.eventType));
+  const bellOnly = teams.flatMap(t => t.recipients.filter(p => !wantsIt(t, p)).map(() => t.teamId));
+  const sends = teams.flatMap(t => t.recipients.filter(p => wantsIt(t, p)).map(p => {
     const w = emailForPerson(kind, preview.replyBy, t, p);
     return { teamId: t.teamId, email: p.email, subject: w.subject, html: emailHtml(w) };
   }));
   const results = await inParallel(sends, 5, s => sendEmail(s.email, s.subject, s.html, { kind: 'club_schedule_coach', orgId: sctx.ctx.org.id, replyTo: sctx.ctx.user.email ?? null }));
   const sent = results.filter(r => r.status === 'sent').length;
-  const reached = [...new Set(sends.filter((s, i) => results[i].status === 'sent').map(s => s.teamId))];
+  const reached = [...new Set([...sends.filter((s, i) => results[i].status === 'sent').map(s => s.teamId), ...bellOnly])];
 
   // The bells ("Your club"): every staff member who sees the schedule, whether or not they have an email — and a bill
   // notice per bill (a part's bill of its own is its own notice, named as the coach's charge is).
@@ -1313,7 +1321,7 @@ export async function sendSchedule(sctx: SchedulerCtx, loaded: LoadedSchedule, k
     const mineFamilies = [...mineTeams].reduce((n, t) => ({ emailed: n.emailed + (families.byTeam.get(t)?.emailed ?? 0), failed: n.failed + (families.byTeam.get(t)?.failed ?? 0) }), { emailed: 0, failed: 0 });
     const { error: logError } = await supabaseAdmin.from('club_schedule_sends').update({
       team_ids: [...new Set([...reached, ...[...families.byTeam].filter(([, f]) => f.emailed > 0).map(([t]) => t)])].filter(t => mineTeams.has(t)),
-      people_count: mineSends.filter(x => x.ok).length + (leagueTold.get(l.sendId)?.people ?? 0) + mineFamilies.emailed,
+      people_count: mineSends.filter(x => x.ok).length + bellOnly.filter(t => mineTeams.has(t)).length + (leagueTold.get(l.sendId)?.people ?? 0) + mineFamilies.emailed,
       failed_count: mineSends.filter(x => !x.ok).length + (leagueTold.get(l.sendId)?.failed ?? 0) + mineFamilies.failed,
       reply_by: preview.replyBy, changes: changesLog,
       // Stage 13d (mig 486): house league's slots as this send left them — the next Send the changes' "given / taken back".
@@ -1324,8 +1332,9 @@ export async function sendSchedule(sctx: SchedulerCtx, loaded: LoadedSchedule, k
   }
 
   const own = landed.find(l => l.loaded.row.id === row.id) ?? null;
+  // `people` is who was told; a late bill's notice says "Emailed N", so there it is who was emailed.
   return {
-    ok: true, teams: reached.length + league.teams, people: sent + league.people + families.emailed, failed: results.length - sent + league.failed + families.failed,
+    ok: true, teams: reached.length + league.teams, people: sent + (kind === 'bill' ? 0 : bellOnly.length) + league.people + families.emailed, failed: results.length - sent + league.failed + families.failed,
     allocationId: own?.allocationId ?? null, version: own?.version ?? row.version, checks,
     ...(notAll ? { notAll } : {}),
   };

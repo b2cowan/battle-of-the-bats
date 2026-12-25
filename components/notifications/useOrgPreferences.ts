@@ -17,7 +17,7 @@
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { PUSH_DEFAULT_ON_EVENTS } from '@/lib/notification-labels';
+import { PUSH_DEFAULT_ON_EVENTS, emailStartsOn } from '@/lib/notification-labels';
 import { enablePushOnThisDevice, pushFailureMessageFor, isAlertsSupported } from '@/lib/push-client';
 import type { NotificationEventType, NotificationPreference } from '@/lib/types';
 
@@ -29,7 +29,7 @@ export function orgSystemDefault(eventType: NotificationEventType, role: string)
     eventType,
     channelBell:  true,
     channelPush:  PUSH_DEFAULT_ON_EVENTS.has(eventType),
-    channelEmail: eventType === 'payment_failed' && (role === 'owner' || role === 'admin'),
+    channelEmail: emailStartsOn(eventType, role),
   };
 }
 

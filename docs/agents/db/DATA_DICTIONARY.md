@@ -14852,7 +14852,7 @@ FieldLogicHQ's three notification **delivery channels** and the preference/opt-o
 
 **Gotchas (read first):**
 1. **Absence of a row is NOT all-off — it falls through to `systemDefaults()` which is bell-ON.** `notify()` uses the row if present, else `systemDefaults()` ([lib/notify.ts:187](../../../lib/notify.ts#L187)), which returns `{bell:true, push:PUSH_DEFAULT_ON_EVENTS.has(event), email:(payment_failed && owner|admin)}` ([:58](../../../lib/notify.ts#L58)). Push defaults **on** for the ~13 action-worthy events (registrations, payments, scores, no-show, coach/roster/tryout, chat — see `PUSH_DEFAULT_ON_EVENTS` in `lib/notification-labels.ts`) and off for the informational ones. A user who never touched preferences still gets every bell event — and push for those default-on events **if they have a `push_subscriptions` row**.
-2. **`channel_email` default-true is special-cased to `payment_failed` for owners/admins only** — the single channel-by-role default in the system ([:63](../../../lib/notify.ts#L63)); all other events default email-off.
+2. **`channel_email` starts on for `payment_failed` (owners/admins) and, since 2026-12-24, for the ten notices in `OWN_EMAIL_EVENTS`** (`emailStartsOn`, lib/notification-labels.ts); all others start off. For those ten the switch governs the email their SENDER writes (`noticeEmailChoices`, lib/notice-email-choice.ts); `notify()` never emails them.
 3. **The role for that email default is forced to `'member'` when an explicit `userIds` recipient list is supplied** ([:113](../../../lib/notify.ts#L113)), so explicit-recipient `payment_failed` emails are never auto-on.
 
 **Fields** (boilerplate `updated_at` omitted — code-maintained, NN default now(), and **never read**; no `id`/`created_at` columns):

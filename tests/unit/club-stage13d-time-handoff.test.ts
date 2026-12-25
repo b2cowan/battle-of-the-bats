@@ -16,7 +16,7 @@ import {
 import { seasonHoldsSlot } from '../../lib/league-time.ts';
 import { readNoticeFacts } from '../../lib/notification-facts.ts';
 import { houseLeagueAccess } from '../../lib/house-league-access.ts';
-import { NOTIFICATION_CATEGORY, NOTIFICATION_EVENT_LABELS, NOTIFICATION_SECTIONS, PUSH_DEFAULT_ON_EVENTS } from '../../lib/notification-labels.ts';
+import { emailStartsOn, NOTIFICATION_CATEGORY, NOTIFICATION_EVENT_LABELS, NOTIFICATION_SECTIONS, PUSH_DEFAULT_ON_EVENTS } from '../../lib/notification-labels.ts';
 import { notificationDestination } from '../../lib/notification-view.ts';
 import { readCode, functionBody } from './_source-code.ts';
 
@@ -97,9 +97,8 @@ describe('the time-given bell (A1, 13d-1 A)', () => {
     assert.ok(tell.indexOf("from('league_season_time_asks').delete()") > tell.indexOf('} catch (e) {'));
   });
   it('is a bell only: no email default, no push default, a "know" kind in house league’s settings', () => {
-    const notify = readCode('lib/notify.ts');
-    assert.match(notify, /email: eventType === 'payment_failed' && \(role === 'owner' \|\| role === 'admin'\)/, 'only payment_failed emails by default');
     for (const t of ['house_league_time_given', 'house_league_time_asked'] as const) {
+      for (const role of ['owner', 'admin', 'member']) assert.equal(emailStartsOn(t, role), false);
       assert.ok(NOTIFICATION_EVENT_LABELS[t]);
       assert.equal(PUSH_DEFAULT_ON_EVENTS.has(t), false);
       assert.equal(NOTIFICATION_CATEGORY[t], 'know');

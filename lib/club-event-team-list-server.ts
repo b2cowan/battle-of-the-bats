@@ -56,6 +56,7 @@ import { formatShortWeekdayDate, formatStoredDate, orgDayKey } from './timezone'
 import { escapeHtml, sendEmail, wrap, SITE_URL } from './email';
 import { warmEmailButton, warmEmailParagraph, warmEmailSmall } from './email-envelope-warm';
 import { notify } from './notify';
+import { noticeEmailChoices } from './notice-email-choice';
 import { TEAM_SIGNUP_WORDS as T, listSenderWords, listShutWords } from './club-event-team-words';
 import type { SignupQuestion } from './club-form-signup';
 import type { TeamListAnswer } from './club-event-team-row';
@@ -672,7 +673,7 @@ function noticeHtml(org: Org, event: ClubEvent, team: OfferedTeam, byDay: string
   return { subject: remind ? T.notice.remindSubject(event.name, team.name) : T.notice.subject(event.name, team.name), html };
 }
 
-/** Tell one team's head coaches: a bell and an email each. Best-effort (the club's save has landed). True when anyone was told. */
+/** Tell one team's head coaches: a bell, and an email to each who hasn't turned it off. Best-effort (the club's save has landed). True when anyone was told. */
 async function tellTeam(org: Org, event: ClubEvent, team: OfferedTeam, heads: { userId: string; email: string | null }[], actorUserId: string | null, remind: boolean, reply: ReplyPlan): Promise<boolean> {
   if (!heads.length) return false;
   const byDay = formatShortWeekdayDate(signupByDay(event));
@@ -690,8 +691,9 @@ async function tellTeam(org: Org, event: ClubEvent, team: OfferedTeam, heads: { 
     console.error('[club-event-team-list] the bell failed (the event saved):', e);
   }
   const { subject, html } = noticeHtml(org, event, team, byDay, remind, replyLine);
+  const wants = await noticeEmailChoices(org.id, heads.map(h => h.userId));
   for (const h of heads) {
-    if (!h.email) continue;
+    if (!h.email || !wants(h.userId, 'club_event_team_list')) continue;
     try {
       await sendEmail(h.email, subject, html, { kind: 'club_event_team_offered', orgId: org.id, replyTo: reply.replyTo });
     } catch (e) {
@@ -750,9 +752,19 @@ export async function remindTeam(org: Org, eventId: string, teamId: string, acto
   if (error) throw error;
   const last = (data as { reminded_at: string | null } | null)?.reminded_at ?? null;
   if (last && orgDayKey(last) === orgDayKey(now)) return { ok: false, status: 409, error: T.whos.remindedToday };
-  const { error: up } = await supabaseAdmin.from('club_event_team_notices')
-    .upsert({ event_id: eventId, rep_team_id: teamId, org_id: org.id, reminded_at: now, ...(data ? {} : { told_at: now }) }, { onConflict: 'event_id,rep_team_id' });
-  if (up) throw up;
+  // Claimed before anything sends: the write lands only on the reminder just read, so of two presses in the same moment one sends
+  // (the camp reminder's rule, mig 677). A team never told has no row yet; its key refuses the second insert.
+  if (data) {
+    const claim = supabaseAdmin.from('club_event_team_notices').update({ reminded_at: now }).eq('event_id', eventId).eq('rep_team_id', teamId);
+    const { data: mine, error: up } = await (last ? claim.eq('reminded_at', last) : claim.is('reminded_at', null)).select('rep_team_id');
+    if (up) throw up;
+    if (!mine?.length) return { ok: false, status: 409, error: T.whos.remindedToday };
+  } else {
+    const { error: up } = await supabaseAdmin.from('club_event_team_notices')
+      .insert({ event_id: eventId, rep_team_id: teamId, org_id: org.id, told_at: now, reminded_at: now });
+    if (up?.code === '23505') return { ok: false, status: 409, error: T.whos.remindedToday };
+    if (up) throw up;
+  }
   await tellTeam(org, event, team, heads, actorUserId, true, reply);
   return { ok: true };
 }
@@ -1178,9 +1190,10 @@ async function tellTeamAnswer(org: Org, event: ClubEvent, teamId: string, paymen
       link: moneySectionHref(`/${org.slug}/coaches/teams/${teamId}`, 'club'),
       metadata: { teamId, eventId: event.id, paymentId },
     }).catch(e => console.error('[club-event-team-list] the answer bell failed (the answer landed):', e));
+    const wants = await noticeEmailChoices(org.id, people.map(m => m.userId));
     await Promise.all(people.flatMap(m => {
       const email = who.get(m.userId)?.email;
-      return email ? [sendEmail(email, subject, html, { kind: 'club_event_team_answer', orgId: org.id, replyTo: reply.replyTo })
+      return email && wants(m.userId, 'club_event_team_answer') ? [sendEmail(email, subject, html, { kind: 'club_event_team_answer', orgId: org.id, replyTo: reply.replyTo })
         .catch(e => console.error('[club-event-team-list] an answer email failed (the answer landed):', e))] : [];
     }));
   } catch (e) {

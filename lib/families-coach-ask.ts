@@ -8,6 +8,7 @@ import { emailHtml } from './club-schedule-send';
 import type { EmailWords } from './club-schedule-words';
 import { sendEmail } from './email';
 import { notify } from './notify';
+import { noticeEmailChoices } from './notice-email-choice';
 import { repChildrenWithNoFamily } from './families-read';
 import { FAMILY_COACH_ASK_WORDS as W } from './families-words';
 import { orderTeams, placeOr } from './team-order';
@@ -130,7 +131,10 @@ export async function sendCoachAsk(ctx: AuthContextWithRole, teamIds: unknown): 
   }
   const askId = claimed.askId;
 
-  const sends = teams.flatMap(t => t.coaches.map(c => {
+  // A coach who turned this email off is told by the bell alone, and counts as told.
+  const wants = await noticeEmailChoices(ctx.org.id, teams.flatMap(t => t.coaches.map(c => c.userId)));
+  const bellOnly = teams.flatMap(t => t.coaches.filter(c => !wants(c.userId, 'club_guardians_asked')).map(c => ({ teamId: t.teamId, userId: c.userId })));
+  const sends = teams.flatMap(t => t.coaches.filter(c => wants(c.userId, 'club_guardians_asked')).map(c => {
     const words = teamEmail(ctx.org.name, ctx.org.slug, t, c.name, plan.sender);
     return { teamId: t.teamId, userId: c.userId, email: c.email, subject: words.subject, html: emailHtml(words) };
   }));
@@ -142,7 +146,8 @@ export async function sendCoachAsk(ctx: AuthContextWithRole, teamIds: unknown): 
     try { return await sendEmail(s.email, s.subject, s.html, { kind: 'club_guardian_email_ask', orgId: ctx.org.id, replyTo: ctx.user.email ?? null }); }
     catch (e) { console.error('[families-coach-ask] an email threw:', e); return { status: 'provider_error' as const }; }
   });
-  const went = sends.filter((_, i) => results[i].status === 'sent');
+  const emailed = sends.filter((_, i) => results[i].status === 'sent');
+  const went: { teamId: string; userId: string }[] = [...emailed, ...bellOnly];
   const reached = teams.filter(t => went.some(s => s.teamId === t.teamId));
   if (reached.length === 0) {
     // Nothing went, so nothing was sent: the claim comes off and a retry is not refused as "just sent".
@@ -151,7 +156,7 @@ export async function sendCoachAsk(ctx: AuthContextWithRole, teamIds: unknown): 
     return { ok: false, status: 502, body: { error: W.failed, code: 'send_failed' } };
   }
 
-  // The bells ("Your club"): each head coach the email reached, on their team's Roster. Best-effort — the send went.
+  // The bells ("Your club"): each head coach the email reached, or who turned it off, on their team's Roster. Best-effort — the send went.
   await inParallel(reached, 5, async t => {
     try {
       const userIds = [...new Set(went.filter(s => s.teamId === t.teamId).map(s => s.userId))];
@@ -165,7 +170,7 @@ export async function sendCoachAsk(ctx: AuthContextWithRole, teamIds: unknown): 
     }
   });
 
-  // The record: the teams reached, the players they named, the coaches emailed — counts, never names.
+  // The record: the teams reached, the players they named, the coaches told — counts, never names.
   const { error } = await supabaseAdmin.from('family_coach_asks').update({
     team_ids: reached.map(t => t.teamId),
     player_count: reached.reduce((n, t) => n + t.players.length, 0),
@@ -173,5 +178,5 @@ export async function sendCoachAsk(ctx: AuthContextWithRole, teamIds: unknown): 
   }).eq('id', askId);
   if (error) console.error('[families-coach-ask] the log could not be completed (the send went):', error);
 
-  return { ok: true, coaches: went.length, teams: reached.length, failed: results.length - went.length };
+  return { ok: true, coaches: went.length, teams: reached.length, failed: results.length - emailed.length };
 }

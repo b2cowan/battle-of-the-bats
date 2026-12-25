@@ -19,7 +19,7 @@ import { phoneAlertWords } from './phone-alert-words';
 import { captureError } from './observability';
 import { membersReachingTournament } from './tournament-limit-server';
 import { hasPlanFeature, type PlanFeature } from './plan-features';
-import { PUSH_DEFAULT_ON_EVENTS, NOTIFICATION_CATEGORY } from './notification-labels';
+import { PUSH_DEFAULT_ON_EVENTS, NOTIFICATION_CATEGORY, OWN_EMAIL_EVENTS, emailStartsOn } from './notification-labels';
 import { PAUSE_EXEMPT_EVENTS, filterUnpausedUsers } from './notification-pause';
 import { isPreviewOrgId } from './preview-org-server';
 import type { NotificationEventType, OrgRole } from './types';
@@ -90,8 +90,8 @@ function systemDefaults(eventType: NotificationEventType, role: string): Channel
     // Push ON by default for the time-sensitive, action-worthy events (see PUSH_DEFAULT_ON_EVENTS).
     // Only ever reaches a device that has explicitly opted in, so ON here never spams anyone.
     push:  PUSH_DEFAULT_ON_EVENTS.has(eventType),
-    // payment_failed defaults to email=true for owners and admins
-    email: eventType === 'payment_failed' && (role === 'owner' || role === 'admin'),
+    // payment_failed starts on for owners and admins; the club's own emails start on for everyone they reach
+    email: emailStartsOn(eventType, role),
   };
 }
 
@@ -391,8 +391,8 @@ export async function notify(opts: NotifyOptions): Promise<void> {
         });
       }
 
-      // 2e. Email
-      if (prefs.email) {
+      // 2e. Email. Never for a notice whose sender writes the email itself: it asks the same switch, and this would be a second copy.
+      if (prefs.email && !OWN_EMAIL_EVENTS.has(opts.eventType)) {
         try {
           const html = notificationEmailHtml(opts.title, opts.body, opts.link, appUrl);
           await sendEmail(recipient.email, opts.title, html, { kind: 'notification', orgId: opts.orgId });

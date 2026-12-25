@@ -230,3 +230,15 @@ Statute not re-fetched (finding 1's reading, verified 2026-11-13, unchanged). **
 
 ## Lawyer's eye needed?
 No for the email as built (the owner decides). One line a lawyer could confirm if the club tier goes on sale: whether a billing message to a team's volunteers is a CEM at all, since the answer rests on the s.1(2) purpose test rather than an exemption.
+
+## 2026-12-24 — a coach can turn the club's emails off (owner ruling; read in the code before the commit)
+Ten club-to-coach emails (`OWN_EMAIL_EVENTS`, `lib/notification-labels.ts`: schedule for review, final and changed, the late bill, the
+four club-event notices, guardian emails needed, a family's payment handed over) follow the coach's own Email switch, which starts on.
+- **CASL: no change.** The contents did not move, so finding 1 holds. An off switch is more choice than the Act asks of a service message.
+- **Notice of a bill or a credit note is not lost:** off leaves the bell, and the bill and its credit notes stay on the team's Money › Club
+  tab and in its downloadable bill. Nobody with Email off is counted as a failed send.
+- **Privacy: no new data kind** (a setting we already hold is read in more places). The served policy (2026-12-21) promises nothing about these emails.
+- **MUST, done in the same change:** the club's windows said each coach "gets one email"; they now say a coach who turned it off is told in the app.
+- **Open, for the owner:** Pause says it mutes everything except failed payments and @mentions, but these ten emails still go while an
+  account is paused (true before this change too). Either Pause holds them, or Pause names them.
+- **Lawyer's eye:** no.

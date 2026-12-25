@@ -453,7 +453,7 @@ export const TEAM_BILL_WORDS = {
    */
   moved: {
     // ── the club's Move window and its notice
-    teamsTold: (n: number) => `${n} ${n === 1 ? 'team' : 'teams'} sent ${n === 1 ? 'a list' : 'lists'}. ${n === 1 ? 'The team’s' : 'Each team’s'} head coach and money people get one email and a bell notice with the new day.`,
+    teamsTold: (n: number) => `${n} ${n === 1 ? 'team' : 'teams'} sent ${n === 1 ? 'a list' : 'lists'}. ${n === 1 ? 'The team’s' : 'Each team’s'} head coach and money people get a bell notice with the new day, and one email unless they’ve turned it off.`,
     notAnswered: (names: readonly string[]) => names.length === 1
       ? `${names[0]} hasn’t answered, so it sees the new day on its schedule.`
       : `${joinWithAnd([...names])} haven’t answered, so they see the new day on their schedules.`,
@@ -467,7 +467,7 @@ export const TEAM_BILL_WORDS = {
       : `${n} teams were promised a full refund at an earlier move, or sent their lists under a refund line that promised one. They keep that promise whichever you choose.`),
     doneAll: (n: number) => n === 1 ? 'The team was told.' : `All ${n} teams were told.`,
     doneSome: (sent: number, failed: readonly string[]) =>
-      `${sent} ${sent === 1 ? 'team was' : 'teams were'} emailed. ${failed.length === 1
+      `${sent} ${sent === 1 ? 'team was' : 'teams were'} told. ${failed.length === 1
         ? `${possessive(failed[0])} email couldn’t be sent. Tell them yourself.`
         : `The emails to ${joinWithAnd([...failed])} couldn’t be sent. Tell them yourself.`}`,
     // ── the club's answer window and its Teams view, after a move
@@ -557,8 +557,8 @@ export const TEAM_BILL_WORDS = {
     notesLine: (n: number, amount: string, unsent: string | null) =>
       `${n === 1 ? 'The team’s bill gets a credit note for what is still billed:' : `Each of the ${n} team bills gets a credit note for what is still billed:`} ${amount}${n === 1 ? '' : ' in all'}.${unsent ? ` ${unsent} ${n === 1 ? 'the team' : 'a team'} hadn’t sent is no longer owed.` : ''}`,
     notesExempt: (n: number) => (n === 1 ? 'The team’s bill is reissued at $0.00.' : `Each of the ${n} team bills is reissued at $0.00.`),
-    teamsEmail: 'Each team’s head coach and money people get one email and a bell notice with its credit note and what comes back.',
-    teamsEmailNoNote: 'Each team’s head coach and money people get one email and a bell notice saying what comes back.',
+    teamsEmail: 'Each team’s head coach and money people get a bell notice, and one email with its credit note and what comes back unless they’ve turned it off.',
+    teamsEmailNoNote: 'Each team’s head coach and money people get a bell notice saying what comes back, and one email unless they’ve turned it off.',
     doneTeams: (n: number, paidN: number, paid: string, sentN: number, sent: string) => [
       `${n} team ${n === 1 ? 'bill' : 'bills'} cancelled.`,
       paidN > 0 ? `${paid} from ${paidN} ${paidN === 1 ? 'team' : 'teams'} is on your Pending refunds list.` : '',

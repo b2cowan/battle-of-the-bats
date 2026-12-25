@@ -360,6 +360,22 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
 
 
 /**
+ * Notices whose own sender writes the email: the club's message in full, with a reply address. Their Email switch starts ON and
+ * governs that email (`noticeEmailChoices`, lib/notice-email-choice.ts); `notify()` rings and pushes them but never emails them
+ * (owner 2026-12-24). A new notice whose sender emails the same people belongs here, and its sender asks before it writes.
+ */
+export const OWN_EMAIL_EVENTS: ReadonlySet<NotificationEventType> = new Set([
+  'club_schedule_review', 'club_schedule_final', 'club_schedule_changes', 'club_bill_arrived',
+  'club_event_team_list', 'club_event_team_answer', 'club_event_team_moved', 'club_event_team_cancelled',
+  'club_guardians_asked', 'club_payment_handed_off',
+]);
+
+/** Does this notice's Email switch start on, for someone who has never pressed it? Read by lib/notify.ts and the settings screen. */
+export function emailStartsOn(eventType: NotificationEventType, role: string): boolean {
+  return OWN_EMAIL_EVENTS.has(eventType) || (eventType === 'payment_failed' && (role === 'owner' || role === 'admin'));
+}
+
+/**
  * Events whose Push channel is ON by default (when a user has no saved preference row).
  *
  * These are the time-sensitive, action-worthy moments an organizer/coach wants on their

@@ -9,6 +9,7 @@ import { moneyCents as cents } from './club-schedule-words';
 import { emailHtml } from './club-schedule-send';
 import { sendEmail } from './email';
 import { notify } from './notify';
+import { noticeEmailChoices } from './notice-email-choice';
 import { fetchAll, inParallel } from './supabase-paging';
 import { clearSettled } from './needs-attention';
 import { canMarkLeagueFeePaid, writeLeagueMoney } from './league-fee-paid';
@@ -314,7 +315,8 @@ async function deliverHandoff(
     title: CW.bellTitle(amount, h.line.childName), body: CW.bellBody(how, shortDay(h.receivedDate)),
       link: recordLink, metadata: { handoffId: h.id, teamId: h.line.teamId },
   }).catch(e => console.error('[families-payment] a hand-off bell failed (the hand-off stands):', e));
-  const emails = inParallel(coaches.filter(c => !!c.email), 5, async c => {
+  const wants = await noticeEmailChoices(ctx.org.id, coaches.map(c => c.userId));
+  const emails = inParallel(coaches.filter(c => !!c.email && wants(c.userId, 'club_payment_handed_off')), 5, async c => {
     try {
       const html = emailHtml({
         subject: CW.emailSubject(h.line.teamName, h.line.childName),

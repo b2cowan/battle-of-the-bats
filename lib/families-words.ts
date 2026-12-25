@@ -305,7 +305,7 @@ export const FAMILY_RECORD_WORDS = {
 export const FAMILY_COACH_ASK_WORDS = {
   eyebrow: 'Families',
   title: 'Ask the coaches',
-  statement: 'Emails each team’s head coach the names of their players with no guardian email the club can use, and where to add one. Replies come to you.',
+  statement: 'Emails each team’s head coach the names of their players with no guardian email the club can use, and where to add one. Replies come to you. A coach who turned these emails off is told in the app.',
   colTeam: 'Team',
   colCoach: 'Head coach',
   colPlayers: 'Players named',
