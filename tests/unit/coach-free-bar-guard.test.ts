@@ -201,6 +201,6 @@ describe('Pause for every free coach (owner P4, 2026-10-15 — the ad0267e4 dead
     const page = readCode('app/(consumer)/account/notifications/page.tsx');
     const client = readCode('app/(consumer)/account/notifications/AccountNotificationsClient.tsx');
     assert.ok(page.includes('teamCoachBell={hasTeamCoachBell(contexts)}'));
-    assert.ok(client.includes('{cards.length === 0 && !fanCard && !teamCoachBell ? ('), 'the empty state needs no free bell either');
+    assert.ok(client.includes('{cards.length === 0 && !fanCard && !teamCoachBell && !heldEmails ? ('), 'the empty state needs no free bell either');
   });
 });

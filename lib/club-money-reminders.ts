@@ -7,12 +7,13 @@ import { markAllocationReminderSent, resolvePersonNamer } from './db';
 import { allocationReminderHtml, sendEmail } from './email';
 import { tournamentToday } from './timezone';
 import { chunked, inParallel } from './supabase-paging';
+import { pausedAmong } from './notice-email-choice';
 import { loadClubLoop } from './club-money-reads';
 import { teamsMoneyPeople } from './club-money-notify';
 import { refused, type Moved } from './club-money-route';
 import { COMING_DUE_DAYS, clubInstallmentDaysLate, clubInstallmentDue, remindsAbout, sumMoney } from './club-money-figures';
 import {
-  UNREACHABLE_WORD, reminderEmailLines, reminderEmailSubject, type ReminderEmailLine, type UnreachableWhy,
+  REMINDERS_NOT_SENT, UNREACHABLE_WORD, reminderEmailLines, reminderEmailSubject, type ReminderEmailLine, type UnreachableWhy,
 } from './club-money-words';
 
 /**
@@ -155,6 +156,15 @@ export async function sendReminders(
     return refused(409, { error: 'Nothing on that list is owed any more, or nobody there can be reached.', code: 'nothing_to_send' });
   }
 
+  // ⚖ Someone who paused notifications isn't emailed (owner 2026-12-25): the club reads them with the ones it couldn't deliver to.
+  // Read before the claim, so a wave that would reach nobody records nothing. It answers exactly as a wave the mail service
+  // refused: an answer of its own would tell the club that these coaches paused.
+  const paused = await pausedAmong(teams.flatMap(t => t.recipients.map(p => p.userId)));
+  const held = teams.flatMap(t => t.recipients).filter(p => paused.has(p.userId)).length;
+  if (teams.every(t => t.recipients.every(p => paused.has(p.userId)))) {
+    return refused(502, { error: REMINDERS_NOT_SENT, code: 'send_failed' });
+  }
+
   /* ⚖ CLAIM THE WAVE BEFORE ANY EMAIL GOES (found by /review 2026-10-01). A double submit or two
      people at once used to both read "nothing sent in the last minute" and both email every coach.
      The claim is one database step under a per-club lock, so the second waits, sees the first wave
@@ -177,7 +187,7 @@ export async function sendReminders(
   const sends = teams.flatMap(t => {
     const html = allocationReminderHtml(reminderEmailLines({ orgName: ctx.org.name, teamName: t.teamName, senderName, lines: t.lines }));
     const subject = reminderEmailSubject({ orgName: ctx.org.name, teamName: t.teamName });
-    return t.recipients.map(p => ({ teamId: t.teamId, email: p.email, subject, html }));
+    return t.recipients.filter(p => !paused.has(p.userId)).map(p => ({ teamId: t.teamId, email: p.email, subject, html }));
   });
   // A few at a time: a club-wide wave is tens of emails, and one after another risked the time limit.
   const results = await inParallel(sends, 5, s => sendEmail(s.email, s.subject, s.html, { kind: 'club_money_reminder_coach', orgId: ctx.org.id, replyTo: ctx.user.email ?? null }));
@@ -188,7 +198,7 @@ export async function sendReminders(
     // Nothing went, so nothing was sent: the claim comes off and a retry is not refused as "just sent".
     const { error } = await supabaseAdmin.from('rep_allocation_reminder_waves').delete().eq('id', waveId);
     if (error) console.error('[club-money-reminders] could not release a wave that sent nothing:', error);
-    return refused(502, { error: 'The reminders couldn’t be sent. Try again in a few minutes.', code: 'send_failed' });
+    return refused(502, { error: REMINDERS_NOT_SENT, code: 'send_failed' });
   }
 
   // The wave records what actually went: the teams reached, the people emailed, what they owe.
@@ -200,5 +210,5 @@ export async function sendReminders(
   if (error) throw error;
   for (const ids of chunked(lines.map(l => l.installmentId))) await markAllocationReminderSent(ids);
 
-  return { ok: true, teams: reached.length, recipients: sent, failed: results.length - sent, installments: lines.length, amount };
+  return { ok: true, teams: reached.length, recipients: sent, failed: results.length - sent + held, installments: lines.length, amount };
 }

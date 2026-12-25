@@ -22,7 +22,7 @@ import {
 } from '@/lib/league-season-calendar';
 import { OPEN_TIMES_WORDS as OW, openTimeRows, openTimesEmpty, type OpenTimeRow } from '@/lib/league-open-times';
 import OpenTimesList, { type OpenTimePlace } from './OpenTimesList';
-import { CHANGES_TO_SEND_WORDS, SCHEDULE_PUBLIC_WORDS } from '@/lib/league-schedule-words';
+import { CHANGES_TO_SEND_WORDS, SCHEDULE_PUBLIC_WORDS, coachesMissedLine } from '@/lib/league-schedule-words';
 import { SCORE_WORDS as SW, clubScoreLines, scoreTagChip, type GameScoreRecord } from '@/lib/league-coach-scores';
 import type { ClubVenueOption, LeagueGame, LeagueTeam } from '@/lib/types';
 import VenueName from '../../VenueName';
@@ -127,7 +127,7 @@ export interface GameResume { mode: 'edit' | 'redate'; draft: Draft; seed: Draft
  *  first (mig 570), or a booking it would share a diamond with. */
 const PLACEMENT_REFUSALS: readonly string[] = ['outside_time', 'club_time', 'taken', 'clash'];
 
-type WriteReply = { warnings?: string[]; sent?: { families: number; reached: number; failed: number; others: number } | null; sendFailed?: string };
+type WriteReply = { warnings?: string[]; sent?: { families: number; reached: number; failed: number; others: number; coachesMissed?: number } | null; sendFailed?: string };
 /** A write's answer: what it saved, or that it failed — with the refusal's words when it was about where the game lands. */
 type Wrote = { ok: true; data: WriteReply } | { ok: false; placement: string | null };
 
@@ -194,6 +194,8 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);
+  /** The sentence that names a coach still to tell: it stays until it is closed. */
+  const [stays, setStays] = useState<string | null>(null);
   const [addingVenue, setAddingVenue] = useState(false);
   // A venue added here is offered at once (the page's library re-read lands later, and a failed one must not lose it).
   const [addedVenues, setAddedVenues] = useState<ClubVenueOption[]>([]);
@@ -381,8 +383,10 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
     setMode('read');
     if (status === 'scheduled') setSaid(W.putBackSaid);
     else if (data.sent) {
-      const { families, reached, failed, others } = data.sent;
-      setSaid(failed > 0 ? CHANGES_TO_SEND_WORDS.sentNowPartly(reached, families, failed, others) : W.sentNow(families, others));
+      const { families, reached, failed, others, coachesMissed } = data.sent;
+      const line = `${failed > 0 ? CHANGES_TO_SEND_WORDS.sentNowPartly(reached, families, failed, others) : W.sentNow(families, others)}${coachesMissedLine(coachesMissed ?? 0)}`;
+      setSaid(line);
+      setStays(coachesMissed ? line : null);
     }
     // Saved, and its send didn't go: said where it stays (an error persists; it waits in Changes to send).
     else if (data.sendFailed) setError(data.sendFailed);
@@ -595,7 +599,7 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
     : null;
   return (
     <KitDialog kind="form" size="medium" record eyebrow={W.eyebrow(divisionName)} title={name} identity={state} onClose={onClose} busy={saving}
-      levelKey="read" status={said ? <NoticePill inline message={said} onDone={() => setSaid(null)} /> : undefined}
+      levelKey="read" status={said ? <NoticePill inline key={said} message={said} stay={said === stays} onDone={() => setSaid(null)} /> : undefined}
       edit={canRun && doors?.pencil ? { editing: false, label: W.edit, onToggle: () => openForm('edit') } : undefined}>
       {errorLine}
       <dl className={s.facts}>

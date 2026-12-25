@@ -381,6 +381,9 @@ export const UNREACHABLE_WORD = {
   only_you: 'has no one with money access but you',
 } as const;
 export type UnreachableWhy = keyof typeof UNREACHABLE_WORD;
+/** A wave that reached nobody, for any reason: the mail service failed, or everyone it would email paused. One sentence for both, so
+ *  the club is never told that someone paused. */
+export const REMINDERS_NOT_SENT = 'The reminders couldn’t be sent. Try again in a few minutes, or tell the coaches yourself.';
 
 // ── Teams, the way a treasurer talks (specimen 2) ─────────────────────────────────────────────
 

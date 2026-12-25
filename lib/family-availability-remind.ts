@@ -3,6 +3,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { notify } from './notify';
 import { getFamilySuppressionList, sendFamilyEmail } from './family-email';
 import { inParallel } from './supabase-paging';
+import { pausedAmong } from './notice-email-choice';
 import { readClubEmailOrg, systemMailFace } from './club-email-context';
 import { normalizeGuardianEmail } from './guardian-email';
 import { playerFirstName } from './coach-roster-name';
@@ -27,6 +28,10 @@ import type { RepAttendanceStatus } from './types';
  * ⚠ THE ONE FAMILY DOOR: every email goes through `sendFamilyEmail`, which reads the club's unsubscribe list and FAILS CLOSED (a
  *   list that cannot be read throws, and nothing is sent). A parent on that list gets the bell only. The Stage 3b stop list is
  *   never read here (a stop ends the parent's link, so they are not a recipient at all).
+ * ⚖ A PARENT WHO PAUSED NOTIFICATIONS gets neither the bell nor the email (owner 2026-12-25), and nobody is told they paused. The
+ *   confirm counts them like any connected parent (it is free to open and repeat, so it must not show who paused); the report
+ *   counts who was reached and names a player none of whose parents were (`unreached`), never why. When nobody would be reached
+ *   the send reads as any send that failed.
  * ⚠ IT CANNOT ANSWER ANYTHING: the email and the bell open the SIGNED-IN team page at the event (`?event=`); no token, no answer
  *   in a link, no address in a link.
  * ⚠ ONCE PER EVENT PER 24 HOURS for the whole staff: the database's claim (`event_availability_remind_claim`) is taken BEFORE
@@ -43,8 +48,8 @@ interface EventRow {
 
 /** One parent to reach, and the children of theirs this reminder is about. `appOnly`: no address, or on the club's unsubscribe
  *  list. `capped`: already had a reminder EMAIL from this team today (owner, Session 4: one per parent per day; the app note still
- *  goes). */
-interface Recipient { userId: string; email: string | null; appOnly: boolean; capped: boolean; children: string[] }
+ *  goes). `held`: paused notifications, so nothing goes; only the send reads it. */
+interface Recipient { userId: string; email: string | null; appOnly: boolean; capped: boolean; held: boolean; children: string[] }
 
 interface Gathered {
   event: EventRow;
@@ -54,8 +59,11 @@ interface Gathered {
   org: Awaited<ReturnType<typeof readClubEmailOrg>>;
   /** The club's unsubscribe list (empty when nobody is reminded). */
   suppressed: Set<string>;
-  /** First names, in roster order. */
+  /** First names, in roster order: the players at least one parent is reminded about. */
   remind: string[];
+  /** The same players, split by whether the send can reach a parent of theirs. The send's alone: never in the confirm. */
+  reached: string[];
+  unreached: string[];
   marked: string[];
   noParent: string[];
   recipients: Recipient[];
@@ -122,9 +130,12 @@ async function gather(params: {
   // One recipient per parent ACCOUNT, naming every child of theirs being reminded (two children on the team = one email).
   const remindChildren = new Map(plan.remind.map(id => [byId.get(id)!.child_id, nameOf(id)]));
   const childrenOf = new Map<string, string[]>();
+  const paused = await pausedAmong(links.filter(l => remindChildren.has(l.child_id)).map(l => l.user_id));
+  const reachedChildren = new Set<string>();
   for (const l of links) {
     const child = remindChildren.get(l.child_id);
     if (!child) continue;
+    if (!paused.has(l.user_id)) reachedChildren.add(l.child_id);
     const list = childrenOf.get(l.user_id) ?? [];
     if (!list.includes(child)) list.push(child);
     childrenOf.set(l.user_id, list);
@@ -136,7 +147,7 @@ async function gather(params: {
     // A lookup that failed is not "no address": it must not be reported to the coach as "app note only".
     if (error) throw error;
     const email = normalizeGuardianEmail(data?.user?.email ?? null);
-    return { userId, email, appOnly: !email || suppressed.has(email), capped: false, children };
+    return { userId, email, appOnly: !email || suppressed.has(email), capped: false, held: paused.has(userId), children };
   });
   const emailedToday = await remindEmailedToday(recipients.filter(r => !r.appOnly).map(r => r.userId), params.teamId, params.now);
   for (const r of recipients) r.capped = !r.appOnly && emailedToday.has(r.userId);
@@ -148,6 +159,8 @@ async function gather(params: {
     org,
     suppressed,
     remind: plan.remind.map(nameOf),
+    reached: plan.remind.filter(id => reachedChildren.has(byId.get(id)!.child_id)).map(nameOf),
+    unreached: plan.remind.filter(id => !reachedChildren.has(byId.get(id)!.child_id)).map(nameOf),
     marked: plan.marked.map(nameOf),
     noParent: plan.noParent.map(nameOf),
     recipients,
@@ -241,7 +254,7 @@ export async function remindPreview(params: {
 
 /** `parents` = every parent reached (each gets the app note); `appOnly` = of those, how many got NO email (turned off, no address,
  *  or the email did not go out), so the report counts what reached them, not what was attempted (owner, Session 4). */
-export interface RemindReport { remindedAt: string; players: string[]; parents: number; appOnly: number }
+export interface RemindReport { remindedAt: string; players: string[]; unreached: string[]; parents: number; appOnly: number }
 
 /**
  * Send it (tab 4, frame 2). Re-derives everything from the database (never from the client's list), claims the event's 24-hour
@@ -254,6 +267,9 @@ export async function sendRemind(params: {
   const g = await gather({ ...params, now });
   if ('refused' in g) return { ok: false, refused: g.refused };
   if (g.recipients.length === 0) return { ok: false, refused: 'nobody' };
+  // Every parent paused: before the claim (the 24 hours aren't spent), and in the words of any send that failed.
+  const going = g.recipients.filter(r => !r.held);
+  if (going.length === 0) return { ok: false, refused: 'send_failed' };
 
   const { data: claimData, error: claimError } = await supabaseAdmin.rpc('event_availability_remind_claim', {
     p_kind: 'rep_event', p_event: g.event.id, p_by: params.actorUserId,
@@ -278,7 +294,7 @@ export async function sendRemind(params: {
 
     // The emails FIRST, the bells after: when every email plainly failed the slot is given back and nobody has been touched, so a
     // retry cannot bell the same parents twice.
-    await inParallel(g.recipients, 8, async r => {
+    await inParallel(going, 8, async r => {
       if (r.appOnly || r.capped || !r.email) return;
       const m = messageFor(g, r.children);
       emailsTried++;
@@ -314,7 +330,7 @@ export async function sendRemind(params: {
     }
 
     // The bell (no push: `family_availability_reminder` is not in the push defaults). notify() never throws.
-    await inParallel(g.recipients, 8, r => {
+    await inParallel(going, 8, r => {
       const m = messageFor(g, r.children);
       return notify({
         orgId: g.event.org_id, eventType: 'family_availability_reminder', title: m.bellTitle, body: m.bellBody, link,
@@ -329,9 +345,9 @@ export async function sendRemind(params: {
   // The log keeps what was PLANNED (`families` = players reminded, `parents`, `app_only` = no email by choice or no address); the
   // coach's report counts what reached them (every parent minus those an email went to), so it can read higher.
   const { error: countError } = await supabaseAdmin.from('event_availability_reminders')
-    .update({ families: g.remind.length, parents: g.recipients.length, app_only: g.appOnly }).eq('id', claim.reminder_id);
+    .update({ families: g.reached.length, parents: going.length, app_only: going.filter(r => r.appOnly).length }).eq('id', claim.reminder_id);
   if (countError) console.error('[family-remind] the counts were not recorded:', countError.message);
 
   // What REACHED them: every parent got the app note; those with no email that went out are the app-only count.
-  return { ok: true, report: { remindedAt: claim.reminded_at, players: g.remind, parents: g.recipients.length, appOnly: g.recipients.length - emailed.size } };
+  return { ok: true, report: { remindedAt: claim.reminded_at, players: g.reached, unreached: g.unreached, parents: going.length, appOnly: going.length - emailed.size } };
 }

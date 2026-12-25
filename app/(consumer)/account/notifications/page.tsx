@@ -12,6 +12,7 @@ import { isNotificationsPaused } from '@/lib/notification-pause';
 import { holdsTeamMoneyInOrg } from '@/lib/coach-membership';
 import { marksFamilyAnswersInOrg } from '@/lib/family-availability-coach';
 import { hasTeamCoachBell } from '@/lib/notification-bell-scope';
+import { hasConnectedChild } from '@/lib/family-access';
 import type { Capability } from '@/lib/roles';
 import type { Organization } from '@/lib/types';
 import type { FanCardData } from '@/components/notifications/FanAlertsCard';
@@ -131,9 +132,11 @@ export default async function AccountNotificationsPage({
   // The fan card (Slice 3): global alert switches + the honest per-event gate line.
   // Rendered whenever the account follows at least one team — a pure fan with no
   // org/coach hats sees just this card.
-  const [overview, paused] = await Promise.all([
+  const [overview, paused, connectedParent] = await Promise.all([
     getFanAlertOverview(user.id),
     isNotificationsPaused(user.id),
+    // A failed read costs only the empty state's switch, never the page.
+    hasConnectedChild(user.id).catch(() => false),
   ]);
   const fanCard: FanCardData | null = overview
     ? {
@@ -152,6 +155,8 @@ export default async function AccountNotificationsPage({
       // A free coach's bell is governed by Pause alone (no card of its own, owner P4 2026-10-15), so an
       // account that coaches a free team always gets the switch — following nothing, holding no club role.
       teamCoachBell={hasTeamCoachBell(contexts)}
+      // A connected parent and a house-league coach have no card either, and Pause holds their team emails (owner 2026-12-25).
+      heldEmails={connectedParent || contexts.some(c => c.kind === 'house_league_coach')}
       userEmail={user.email}
       focus={focus ?? null}
       paused={paused}

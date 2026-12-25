@@ -116,6 +116,8 @@ export default function AllocationRecordWindow({ q, orgSlug, allocationId, bill 
   const [question, setQuestion] = useState<Question>(null);
   /** What a money move just did — said once in the window's floating pill (the page used to say it in its notice). */
   const [said, setSaid] = useState<string | null>(null);
+  /** The sentence that names someone still to tell: it stays until it is closed. */
+  const [stays, setStays] = useState<string | null>(null);
 
   // The newest read wins (the kit's `useLatestRead`): a money move and a rename can overlap.
   const beginRead = useLatestRead();
@@ -185,7 +187,7 @@ export default function AllocationRecordWindow({ q, orgSlug, allocationId, bill 
           accountingBase={accountingBase}
           back={{ label: read.allocation.description, onBack: () => { setSaid(null); setQuestion(null); setOpenSplit(null); } }}
           wide
-          status={said ? <NoticePill inline key={said} message={said} onDone={() => setSaid(null)} /> : undefined}
+          status={said ? <NoticePill inline key={said} message={said} stay={said === stays} onDone={() => setSaid(null)} /> : undefined}
           onRecord={(i, mode) => { setSaid(null); setQuestion({ kind: 'record', mode, installmentId: i.id }); }}
           onUndo={() => { setSaid(null); setQuestion({ kind: 'undo' }); }}
           onRemind={() => { setSaid(null); setQuestion({ kind: 'remind' }); }}
@@ -197,7 +199,7 @@ export default function AllocationRecordWindow({ q, orgSlug, allocationId, bill 
         )}
         {question?.kind === 'remind' && currentOrg && (
           <RemindersWindow q={q} orgName={currentOrg.name} senderName={senderName} team={{ id: theBill.teamId, name: theBill.teamName }}
-            raised onClose={() => setQuestion(null)} onSent={text => after(text)} />
+            raised onClose={() => setQuestion(null)} onSent={(text, missed) => { setStays(missed ? text : null); after(text); }} />
         )}
       </>
     );

@@ -17,7 +17,7 @@ import { Callout, NoticePill, repKit } from '../../RepKit';
 import { RotateCcw } from 'lucide-react';
 import { formatInOrgZone, utcToZonedInputs } from '@/lib/timezone';
 import { formatTime } from '@/lib/utils';
-import { CHANGES_TO_SEND_WORDS as W, reachedLine } from '@/lib/league-schedule-words';
+import { CHANGES_TO_SEND_WORDS as W, coachesMissedLine, reachedLine } from '@/lib/league-schedule-words';
 import { SampleMail, SendDoor, useEmailSample, useSendLevel } from '../../SendParts';
 import type { GameSnapshot, NetChange } from '@/lib/league-game-changes';
 import { RAIN_WORDS as RW, type WaitingRainout } from '@/lib/league-rainout';
@@ -119,7 +119,7 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
       // 4d: the practice teams as the window saw them (the press refuses when one moved underneath).
       body: JSON.stringify({ divisionId: division.id, changeIds: tray.changeIds, practices: (tray.practices ?? []).map(t => ({ teamId: t.teamId, saw: t.saw, rows: t.rows })) }),
     }).catch(() => null);
-    const data = (r ? await r.json().catch(() => null) : null) as { families?: number; reached?: number; failed?: number; silent?: boolean; news?: number; practicesLeft?: boolean; error?: string } | null;
+    const data = (r ? await r.json().catch(() => null) : null) as { families?: number; reached?: number; failed?: number; silent?: boolean; news?: number; practicesLeft?: boolean; coachesMissed?: number; error?: string } | null;
     if (!r?.ok || !data) {
       setError(!r || (r.status >= 500 && !data) ? W.unsure : data?.error ?? W.failed);
       // Refused because the tray moved on (someone else sent or undid): read it again, and the page's count with it, so the
@@ -133,7 +133,8 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
     // "Reached 64 of 66 families · 2 didn't send." — the season's Email families history offers the rest again.
     const said = !data.news || data.silent ? W.netNothing : failed > 0 ? reachedLine(data.reached ?? 0, n, failed) : W.sent(n);
     // The games went and the practices moved under the window: said, and kept on screen until read.
-    onSent(data.practicesLeft ? `${said} ${W.practicesLeft}` : said, failed > 0 || !!data.practicesLeft);
+    const coaches = data.news && !data.silent ? coachesMissedLine(data.coachesMissed ?? 0) : '';
+    onSent(`${said}${coaches}${data.practicesLeft ? ` ${W.practicesLeft}` : ''}`, failed > 0 || !!coaches || !!data.practicesLeft);
   }
 
   async function undo(gameId: string) {

@@ -39,7 +39,16 @@ async function emailsOff(orgId: string, people: readonly string[]): Promise<Read
 
 /** A few at a time: an `.in()` list rides in the address, and a big club's schedule names hundreds of people. */
 const PAUSE_READ = 200;
-async function pausedAmong(people: readonly string[]): Promise<ReadonlySet<string>> {
+
+/**
+ * WHO OF THESE PAUSED NOTIFICATIONS, for the emails that have no Email switch of their own (owner 2026-12-25): the club's money
+ * reminder, a place closed or reopened, a house-league team's schedule, game and practice changes, and a connected parent's
+ * availability reminder and schedule change. A person with no account (null) can't have paused. The sender never says why someone
+ * wasn't reached. A failed read = nobody is held.
+ */
+export async function pausedAmong(ids: readonly (string | null | undefined)[]): Promise<ReadonlySet<string>> {
+  const people = [...new Set(ids.filter((id): id is string => !!id))];
+  if (!people.length) return new Set();
   try {
     const chunks = Array.from({ length: Math.ceil(people.length / PAUSE_READ) }, (_, i) => people.slice(i * PAUSE_READ, (i + 1) * PAUSE_READ));
     const open = new Set((await Promise.all(chunks.map(filterUnpausedUsers))).flat());

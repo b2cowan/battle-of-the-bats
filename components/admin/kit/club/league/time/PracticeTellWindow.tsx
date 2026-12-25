@@ -8,6 +8,7 @@ import { EmailWordsSample, MailView, SendDoor, useSendLevel } from '../../SendPa
 import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { PRACTICE_TELL_WORDS as W } from '@/lib/league-practice-tell';
+import { coachesMissedLine } from '@/lib/league-schedule-words';
 import type { LeftOutFamily, TellRead } from '@/lib/league-practice-tell-server';
 import p from './PracticeTime.module.css';
 
@@ -29,11 +30,11 @@ import p from './PracticeTime.module.css';
 type Phase =
   | { kind: 'step' }
   | { kind: 'sending'; families: number }
-  | { kind: 'result'; reached: number; families: number; failed: number }
+  | { kind: 'result'; reached: number; families: number; failed: number; coachesMissed: number }
   | { kind: 'couldnt' }
   | { kind: 'changed' };
 
-type SendBody = { reached?: number; families?: number; failed?: number; code?: string; error?: string };
+type SendBody = { reached?: number; families?: number; failed?: number; coachesMissed?: number; code?: string; error?: string };
 
 /** POST to the route: the response, and its body when one came back. */
 async function post(url: string, body: object): Promise<{ r: Response | null; data: SendBody | null }> {
@@ -82,7 +83,7 @@ export default function PracticeTellWindow({ orgSlug, seasonId, seasonName, divi
   const level = lv.level;
 
   function landed(data: SendBody) {
-    setPhase({ kind: 'result', reached: data.reached ?? 0, families: data.families ?? 0, failed: data.failed ?? 0 });
+    setPhase({ kind: 'result', reached: data.reached ?? 0, families: data.families ?? 0, failed: data.failed ?? 0, coachesMissed: data.coachesMissed ?? 0 });
     onSent();
     void load();
   }
@@ -153,9 +154,10 @@ export default function PracticeTellWindow({ orgSlug, seasonId, seasonName, divi
   } else if (phase.kind === 'result') {
     const notGone = phase.failed;
     body = (
-      <div className={`${ck.notice} ${notGone ? ck.noticeWarn : ck.noticeGood} ${p.result}`} aria-live="polite">
+      <div className={`${ck.notice} ${notGone || phase.coachesMissed ? ck.noticeWarn : ck.noticeGood} ${p.result}`} aria-live="polite">
         <b>{W.result(phase.reached, phase.families)}</b>
         {notGone > 0 && <span>{W.didntGo(notGone)} <button type="button" className={repKit.inlineLink} onClick={() => lv.open('who')}>{W.seeThem}</button></span>}
+        {phase.coachesMissed > 0 && <span>{coachesMissedLine(phase.coachesMissed).trim()}</span>}
         <span>{W.resultHistory}</span>
       </div>
     );

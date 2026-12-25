@@ -47,7 +47,7 @@ const familyName = (last: string) => (/(s|x|z|ch|sh)$/i.test(last) ? `${last}es`
 
 /**
  * ⚖ /legal build condition (4d): "The 4 teams’ coaches get a copy" counts only teams whose coaches really get one. It asks
- * the copy's own rule (`leagueCoachesToCopy`, the one `copyCoaches` sends by), team by team, so the sentence and the send
+ * the copy's own rule (`leagueCoachesToCopy`, the one `copyCoaches` starts from), team by team, so the sentence and the send
  * cannot drift. A failed read counts none (the sentence is then left out).
  */
 async function coachedTeams(orgId: string, seasonId: string, senderId: string, heard: ReadonlyMap<string, ReadonlySet<string>>): Promise<number> {
@@ -188,5 +188,5 @@ export const POST = withObservability(async (req: Request,
       return NextResponse.json({ error: W.already(by, at), code: 'already' }, { status: 409 });
     }
   }
-  return NextResponse.json({ ok: true, families: r.families, reached: r.reached, failed: r.failed, silent: r.silent === true, news: r.news, sentAt: r.sentAt, practicesLeft: r.practicesLeft });
+  return NextResponse.json({ ok: true, families: r.families, reached: r.reached, failed: r.failed, silent: r.silent === true, coachesMissed: r.coachesMissed, news: r.news, sentAt: r.sentAt, practicesLeft: r.practicesLeft });
 }, { route: '/api/admin/house-league/seasons/[seasonId]/schedule/changes' });

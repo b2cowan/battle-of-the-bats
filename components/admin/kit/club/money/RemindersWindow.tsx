@@ -37,7 +37,8 @@ export default function RemindersWindow({ q, orgName, senderName, team, raised =
   /** Opened from a team's bill: over the bill, which stays behind it at its own width (owner 2026-10-19). */
   raised?: boolean;
   onClose: () => void;
-  onSent: (text: string) => void;
+  /** `missed`: someone wasn't reached and has to be told, so the line stays until it is closed. */
+  onSent: (text: string, missed: boolean) => void;
 }) {
   const [preview, setPreview] = useState<ReminderPreview | null>(null);
   const [failed, setFailed] = useState(false);
@@ -69,7 +70,7 @@ export default function RemindersWindow({ q, orgName, senderName, team, raised =
       }
       const sent = r.data.recipients ?? 0;
       const failedTo = r.data.failed ?? 0;
-      onSent(`${pluralize(sent, 'reminder')} sent to the coaches of ${pluralize(r.data.teams ?? 0, 'team')}.${failedTo > 0 ? ` ${failedTo} couldn’t be delivered.` : ''}`);
+      onSent(`${pluralize(sent, 'reminder')} sent to the coaches of ${pluralize(r.data.teams ?? 0, 'team')}.${failedTo > 0 ? ` ${failedTo} couldn’t be delivered, so tell ${failedTo === 1 ? 'that coach' : 'them'} yourself.` : ''}`, failedTo > 0);
     } catch {
       setError('The reminders couldn’t be sent. Check your connection and try again.');
     } finally {

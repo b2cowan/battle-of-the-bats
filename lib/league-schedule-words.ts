@@ -232,3 +232,7 @@ export const SCHEDULE_NOTICE_WORDS = {
 /** A send's outcome, said once (f2 "Sending · done"; e2 "Done"): every family reached, or how many weren't. */
 export const reachedLine = (reached: number, n: number, missed: number) =>
   `Reached ${reached} of ${pluralize(n, 'family', 'families')} · ${missed} didn’t send.`;
+
+/** After a send's result: the coaches whose copy didn't reach them. It never says why (they may have paused notifications). */
+export const coachesMissedLine = (n: number) =>
+  (n > 0 ? ` ${pluralize(n, 'coach', 'coaches')} couldn’t be reached, so tell ${n === 1 ? 'that coach' : 'them'} yourself.` : '');

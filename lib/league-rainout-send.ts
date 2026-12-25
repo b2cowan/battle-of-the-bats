@@ -27,7 +27,7 @@ export async function sendRainout(p: {
       base.games = new Set(held.map(c => c.gameId)).size;
       if (!held.length) { out.push({ ...base, outcome: 'already' }); continue; }
       const r = await sendChangesAndTell({ org: p.org, season: p.season, divisionId, actorId: p.actorId, changeIds: held.map(c => c.id) });
-      if (r.refusal === null) out.push({ ...base, outcome: 'told', emails: r.families, missed: r.failed });
+      if (r.refusal === null) out.push({ ...base, outcome: 'told', emails: r.families, missed: r.failed, coachesMissed: r.coachesMissed });
       else if (r.refusal === 'already' || r.refusal === 'nothing') out.push({ ...base, outcome: 'already' });
       else out.push({ ...base, outcome: 'failed' });
     } catch (err) {

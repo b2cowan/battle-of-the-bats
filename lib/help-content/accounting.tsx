@@ -553,7 +553,7 @@ const accountingHelp: HelpPageContent = {
           content: (
             <>
               <p><strong>Undo a payment</strong> sits under the payments on a team’s bill once anything has been received. Choose the payment, and say why — <em>the e-transfer was returned by the bank</em>. The General ledger line is voided (it stays, marked void, with your reason), the installment is due again, and the team’s coaches see it and are told why. Undo only a payment that didn’t happen or went against the wrong team. A payment recorded in a <a href="#fiscal-year-closed">closed fiscal year</a> has no Undo; one locked sentence says to reopen that year first.</p>
-              <p><strong>Remind</strong> on a bill emails that team’s head coaches what is overdue or due in the next 14 days. A team with no head coach yet says so, because there is nobody to remind. For every team at once, see <a href="#reminders">Reminders</a>.</p>
+              <p><strong>Remind</strong> on a bill emails that team’s head coaches what is overdue or due in the next 14 days. A team with no head coach yet says so, because there is nobody to remind. The result counts any that <strong>couldn’t be delivered</strong>, so tell those coaches yourself. For every team at once, see <a href="#reminders">Reminders</a>.</p>
             </>
           ),
         },

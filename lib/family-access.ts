@@ -437,6 +437,13 @@ export async function getFamilyReach(userId: string): Promise<FamilyReach[]> {
   return links.map(link => ({ link, teams: teamsReached(entries.get(link.childId) ?? []) }));
 }
 
+/** Is this account a connected parent (any verified link)? The settings page offers Pause to one (owner 2026-12-25). */
+export async function hasConnectedChild(userId: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin.from('family_links').select('id').eq('user_id', userId).eq('status', 'verified').limit(1);
+  if (error) throw error;
+  return (data ?? []).length > 0;
+}
+
 /** This account's verified link to ONE rep team, or null. Fails closed by construction:
  *  a caller that gets null has no business reading anything about the team. */
 export async function getVerifiedLinkForUserTeam(

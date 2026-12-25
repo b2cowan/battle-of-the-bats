@@ -87,10 +87,12 @@ export default function FamilyRemindPanel({ endpoint, count, remindedAt, nowMs, 
 
   if (step.kind === 'report') {
     const appOnly = RW.reportAppOnly(step.report.appOnly);
+    const unreached = RW.unreached(step.report.unreached);
     return (
       <div className={styles.attRemindReport} role="status">
         <p className={styles.attFamiliesToast}><strong>{RW.report(step.report.players, step.report.parents)}</strong></p>
         {appOnly && <p className={styles.attFamiliesLine}>{appOnly}</p>}
+        {unreached && <p className={styles.attFamiliesLine}>{unreached}</p>}
         <p className={styles.attFamiliesLine}>{RW.when(step.report.remindedAt, remindAgainAt(step.report.remindedAt), nowMs)}</p>
       </div>
     );

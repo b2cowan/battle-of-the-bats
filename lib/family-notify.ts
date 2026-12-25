@@ -3,6 +3,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { notify } from './notify';
 import { getRepTeamCoaches } from './db';
 import { getFamilySuppressionList, sendFamilyEmail } from './family-email';
+import { pausedAmong } from './notice-email-choice';
 import { systemMailFace } from './club-email-context';
 import { formatInOrgZone } from './timezone';
 import { endSentence } from './utils';
@@ -255,7 +256,10 @@ export async function notifyFamiliesOfGameUpdate(params: {
       })
       : null;
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? '';
-    const recipients = Array.from(new Set(links.map(l => l.invited_email).filter(Boolean)));
+    // ⚖ A parent (or a coach following their own team) who paused notifications isn't emailed (owner 2026-12-25): `notify()` rang
+    // no bell for them either, and the change is on the team page. An address two accounts share still hears for the other one.
+    const paused = await pausedAmong(links.map(l => l.user_id));
+    const recipients = Array.from(new Set(links.filter(l => !(l.user_id && paused.has(l.user_id))).map(l => l.invited_email).filter(Boolean)));
 
     // Sent in bounded parallel, NOT one at a time. This dispatcher runs inside the coach's
     // schedule save (awaited, because this host has no reliable after-response hook),

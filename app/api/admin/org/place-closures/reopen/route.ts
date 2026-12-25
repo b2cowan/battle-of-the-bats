@@ -42,5 +42,5 @@ export const POST = withObservability(async (req: Request) => {
   if (!ids) return bad();
   const r = await reopenClosures({ org: ctx.org, ids, actor: await closureActor(ctx) });
   if (r.refusal === 'not_found') return NextResponse.json({ error: 'Closure not found' }, { status: 404 });
-  return NextResponse.json({ reopened: r.reopened, failed: r.failed, coaches: r.coaches, stillWaiting: r.stillWaiting, seasonIds: r.seasonIds });
+  return NextResponse.json({ reopened: r.reopened, failed: r.failed, coaches: r.coaches, coachesMissed: r.coachesMissed, stillWaiting: r.stillWaiting, seasonIds: r.seasonIds });
 }, { route: '/api/admin/org/place-closures/reopen' });

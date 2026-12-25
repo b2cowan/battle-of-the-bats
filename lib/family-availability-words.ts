@@ -296,6 +296,10 @@ export const FAMILY_REMIND_COACH_WORDS = {
         : `${joinWithAnd(names)} haven’t answered either, but you’ve already marked them, so their families aren’t reminded.`,
   noParent: (names: readonly string[]) =>
     names.length === 0 ? null : `${joinWithAnd(names)} ${names.length === 1 ? 'has' : 'have'} no parent in the app.`,
+  /** The report: players none of whose parents the reminder reached; never why. */
+  unreached: (names: readonly string[]) =>
+    names.length === 0 ? null
+      : `${joinWithAnd(names.map(possessive))} ${names.length === 1 ? 'family' : 'families'} couldn’t be reached, so ask them yourself.`,
   limit: (isPractice: boolean) => `You can remind again for this ${isPractice ? 'practice' : 'game'} after 24 hours.`,
   /** One message goes to each parent, so the button counts parents. */
   send: (parents: number) => `Send to ${pluralize(parents, 'parent')}`,
@@ -314,7 +318,7 @@ export const FAMILY_REMIND_COACH_WORDS = {
   /** The card's counts when every family the coach hasn't marked has answered (tab 4, frame 3). */
   nobodyLeft: 'nobody left to remind',
   loading: 'Checking who to remind…',
-  failed: 'That didn’t send. Try again in a moment.',
+  failed: 'That didn’t send. Try again in a moment, or ask the families yourself.',
   readFailed: 'Couldn’t check who to remind. Try again in a moment.',
   closed: ANSWERS_CLOSED,
   nobody: 'Nobody left to remind: every family has answered or you’ve marked them.',

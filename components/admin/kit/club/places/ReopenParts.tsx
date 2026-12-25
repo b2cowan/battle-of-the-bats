@@ -18,7 +18,7 @@ import {
 import StripPreview from './StripPreview';
 import s from './ClosePlace.module.css';
 
-export interface ReopenDone { reopened: string[]; failed: string[]; coaches: number; stillWaiting: number; seasonIds: string[] }
+export interface ReopenDone { reopened: string[]; failed: string[]; coaches: number; coachesMissed: number; stillWaiting: number; seasonIds: string[] }
 
 /** A press that reopened something. */
 export interface ReopenOutcome {
@@ -130,7 +130,7 @@ export function ReopenResult({ orgSlug, eyebrow, title, done, covered, coveredSa
       )}
       {strip && <StripPreview strip={strip} lead={W.reopenedNowShows} />}
       {children}
-      <ReopenLeftOver failedNames={failedNames} stillWaiting={covered ? 0 : d.stillWaiting} />
+      <ReopenLeftOver failedNames={failedNames} coachesMissed={d.coachesMissed} stillWaiting={covered ? 0 : d.stillWaiting} />
     </KitDialog>
   );
 }
@@ -166,10 +166,11 @@ export function ReopenWarn({ children }: { children: React.ReactNode }) {
 }
 
 /** The result's warnings: what didn't reopen, and the postponed games that still need a date. */
-function ReopenLeftOver({ failedNames, stillWaiting }: { failedNames: readonly string[]; stillWaiting: number }) {
+function ReopenLeftOver({ failedNames, coachesMissed, stillWaiting }: { failedNames: readonly string[]; coachesMissed: number; stillWaiting: number }) {
   return (
     <>
       {failedNames.length > 0 && <ReopenWarn>{W.reopenFailed(failedNames)}</ReopenWarn>}
+      {coachesMissed > 0 && <ReopenWarn>{W.reopenedMissed(coachesMissed)}</ReopenWarn>}
       {stillWaiting > 0 && <ReopenWarn><b>{W.reopenedStill(stillWaiting)}</b>{W.reopenedStillRest(stillWaiting)}</ReopenWarn>}
     </>
   );

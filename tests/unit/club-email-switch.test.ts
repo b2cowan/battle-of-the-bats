@@ -51,7 +51,8 @@ describe('The club’s emails follow the coach’s Email switch', () => {
     const choice = readCode('lib/notice-email-choice.ts');
     // Only a saved OFF, for this club, counts; each read's failure leaves everyone on.
     assert.match(choice, /\.eq\('org_id', orgId\)\.eq\('channel_email', false\)/);
-    assert.equal(choice.split('return new Set();').length - 1, 2);
+    // The third is an empty list, which reads nothing.
+    assert.equal(choice.split('return new Set();').length - 1, 3);
     assert.doesNotMatch(choice, /throw/);
     assert.match(choice, /people\.filter\(id => !open\.has\(id\)\)/);
     assert.match(choice, /paused\.has\(userId\) \? 'held' : notices\.some\(n => !off\.has\([^)]*\)\) \? 'email' : 'bell'/);

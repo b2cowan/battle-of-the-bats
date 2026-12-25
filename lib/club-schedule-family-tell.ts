@@ -7,6 +7,7 @@ import type { FamilyEmailFace } from './email-club-identity';
 import { utcToZonedInputs } from './timezone';
 import { isVisibleToFamilies, verifiedLinksReachingRepTeam } from './family-access';
 import { fetchAllIn, inParallel } from './supabase-paging';
+import { pausedAmong } from './notice-email-choice';
 import { reachFamilies, type TeamFamilies } from './club-schedule-family-reach';
 import { familyNoticeReason, familySummary, runsAs, type FamilyRun, type FamilyRunKind, type FamilySummary } from './club-schedule-family-words';
 import { changeGroups, type EmailWords } from './club-schedule-words';
@@ -55,7 +56,7 @@ export async function readRepFamilies(orgId: string, teamIds: readonly string[])
     byTeam.set(id, reachFamilies({
       open, rosterChildIds: rosterOf.get(id) ?? [],
       links: links.map(l => ({ userId: l.user_id, email: l.invited_email, childId: l.childId })),
-      suppressed,
+      suppressed, paused: await pausedAmong(links.map(l => l.user_id)),
     }));
   });
   return { byTeam, suppressed };
@@ -142,6 +143,13 @@ export async function tellRepFamilies(p: {
       if (r === 'sent') row.emailed += 1; else if (r !== 'suppressed') row.failed += 1;
       told.byTeam.set(s.t.teamId, row);
     });
+    // A parent who paused notifications heard nothing: counted as not reached, unless they are staff this send already counted.
+    for (const { t } of mine) {
+      const held = t.families.heldUserIds.filter(id => !t.skipBellUserIds.includes(id)).length;
+      if (!held) continue;
+      const row = told.byTeam.get(t.teamId) ?? { emailed: 0, failed: 0 };
+      told.byTeam.set(t.teamId, { ...row, failed: row.failed + held });
+    }
     told.emailed = [...told.byTeam.values()].reduce((n, x) => n + x.emailed, 0);
     told.failed = [...told.byTeam.values()].reduce((n, x) => n + x.failed, 0);
   } catch (err) {

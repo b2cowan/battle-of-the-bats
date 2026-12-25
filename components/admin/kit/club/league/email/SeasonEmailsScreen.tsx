@@ -51,7 +51,7 @@ export default function SeasonEmailsScreen() {
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<EmailLogRow | null>(null);
   const [emailing, setEmailing] = useState(false);
-  const [said, setSaid] = useState<{ text: string; sendId: string | null } | null>(null);
+  const [said, setSaid] = useState<{ text: string; sendId: string | null; stay?: boolean } | null>(null);
 
   const beginRead = useLatestRead();
   const load = useCallback(async () => {
@@ -112,7 +112,7 @@ export default function SeasonEmailsScreen() {
             : { url: `/api/admin/house-league/seasons/${seasonId}/emails?${q}`, body: open.kind === 'notice' ? { action: 'resendNotice', noticeId: open.id } : { action: 'resend', sendId: open.id }, owner: 'season' }}
           teamsHref={`${seasonHref}/teams`}
           onClose={() => setOpen(null)}
-          onResent={text => { setOpen(null); setSaid({ text, sendId: null }); void load(); }} />
+          onResent={(text, stay) => { setOpen(null); setSaid({ text, sendId: null, stay }); void load(); }} />
       )}
       {emailing && (
         <EmailFamiliesWindow
@@ -124,7 +124,7 @@ export default function SeasonEmailsScreen() {
         />
       )}
       {said && (
-        <NoticePill key={said.text} message={said.text} onDone={() => setSaid(null)}
+        <NoticePill key={said.text} message={said.text} stay={said.stay} onDone={() => setSaid(null)}
           action={said.sendId ? {
             label: SW.openEmail,
             onAction: () => { const row = history.rows.find(r => r.id === said.sendId); if (row) setOpen(row); },

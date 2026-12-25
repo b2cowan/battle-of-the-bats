@@ -237,9 +237,10 @@ function CoachCard({ card }: { card: NotificationCard }) {
   );
 }
 
-/** Account-level master pause (owner-approved 2026-07-20). Non-destructive: it suppresses
- *  delivery of everything except the protected floor (failed-payment + @mentions) without
- *  touching any per-event setting. State is lifted so the cards below can show a "paused" note. */
+/** Account-level master pause (owner-approved 2026-07-20). Non-destructive: it holds every bell, push and the emails that go
+ *  with them, except the protected floor (failed-payment + @mentions), without touching any per-event setting. ⚖ It does NOT
+ *  hold every email, and says so (owner 2026-12-25): account and security, payments, documents, what the person signed up for
+ *  (mailed to the address on the form), and an email someone writes and sends. Change what is held, change these words. State is lifted so the cards below can show a "paused" note. */
 function PauseMasterCard({ paused, onChange }: { paused: boolean; onChange: (v: boolean) => void }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -285,18 +286,21 @@ function PauseMasterCard({ paused, onChange }: { paused: boolean; onChange: (v: 
           {/* A computer keeps the line and the two chips below; a phone says it in one sentence (ruling 13). */}
           <span className={`${styles.pauseSub} ${styles.pauseSubWide}`}>
             {paused
-              ? <>Paused — only the alerts below still get through.</>
-              : <>Mutes everything except the alerts below.<span className={styles.pauseSubExtra}> <strong>Off</strong> — you&rsquo;re receiving normally.</span></>}
+              ? <>Paused. No alerts, and none of the emails that go with them. These still reach you:</>
+              : <>Stops alerts in the app and on your phone, and the emails that go with them. These still reach you:<span className={styles.pauseSubExtra}> <strong>Off</strong> — you&rsquo;re receiving normally.</span></>}
           </span>
           <span className={`${styles.pauseSub} ${styles.pauseSubPhone}`}>
-            {paused && 'Paused. '}Failed payments and @mentions still reach you.
+            {paused ? 'Paused. ' : 'Stops alerts and the emails that go with them. '}Still reaching you: failed payments, @mentions, emails people write to you, invitations, and emails about your own account, payments, documents and anything you signed up for.
           </span>
         </span>
         <span className={styles.pauseToggle} aria-hidden />
       </button>
       <div className={styles.protectedChips}>
-        <span className={styles.protectedChip}>Failed payment · still on</span>
-        <span className={styles.protectedChip}>@mentions · still on</span>
+        <span className={styles.protectedChip}>Failed payment alerts</span>
+        <span className={styles.protectedChip}>@mentions</span>
+        <span className={styles.protectedChip}>Emails people write to you</span>
+        <span className={styles.protectedChip}>Emails about your own account, payments and documents</span>
+        <span className={styles.protectedChip}>Invitations, and emails about anything you signed up for</span>
       </div>
       {error && <div className={styles.pauseError}><PageNotice notice={{ tone: 'bad', text: error }} inline /></div>}
     </div>
@@ -307,6 +311,7 @@ export default function AccountNotificationsClient({
   cards,
   fanCard,
   teamCoachBell = false,
+  heldEmails = false,
   userEmail,
   focus,
   paused: initialPaused,
@@ -317,6 +322,9 @@ export default function AccountNotificationsClient({
   /** The account coaches a free team, so it has a free coach's bell — which Pause alone governs
    *  (owner P4, 2026-10-15: no card of its own). It earns the Pause switch with no card and no follow. */
   teamCoachBell?: boolean;
+  /** Pause holds this account's team emails though nothing above gives it a card: a connected parent, or a house-league
+   *  coach (owner 2026-12-25). It earns the switch the same way. */
+  heldEmails?: boolean;
   userEmail: string;
   focus: string | null;
   /** Account-level master pause (server-rendered initial state). */
@@ -375,15 +383,15 @@ export default function AccountNotificationsClient({
         </p>
       </div>
 
-      {/* Nothing at all to govern: no workspace card, no follow, no free coach's bell. A free coach whose team
+      {/* Nothing at all to govern: no workspace card, no follow, no free coach's bell, no team email Pause holds. A free coach whose team
           is still pending follows nothing and holds no club role, and used to land here (`ad0267e4`, plan
           §9.2) — but their bell's notices are muted by Pause, so the switch is theirs too (P4). */}
-      {cards.length === 0 && !fanCard && !teamCoachBell ? (
+      {cards.length === 0 && !fanCard && !teamCoachBell && !heldEmails ? (
         <div className={styles.emptyState}>
           <p className={styles.emptyTitle}>Nothing to manage here yet</p>
           <p className={styles.emptyText}>
-            Notification settings appear once you follow a team, join an organization, or coach a
-            team. Follow a team on any tournament&rsquo;s public site and its alerts show up here.
+            Notification settings appear once you follow a team, join an organization, coach a
+            team, or are connected to your child&rsquo;s team. Follow a team on any tournament&rsquo;s public site and its alerts show up here.
           </p>
         </div>
       ) : (
@@ -395,7 +403,7 @@ export default function AccountNotificationsClient({
             <p className={styles.pausedNote}>
               <BellOff size={13} aria-hidden />
               Notifications are paused — the settings below are saved and resume the moment you
-              turn the switch off. Failed-payment alerts and @mentions still come through.
+              turn the switch off. What&rsquo;s held isn&rsquo;t sent later.
             </p>
           )}
           {/* One order for everyone (owner 2026-12-24): Pause, this person's devices, then the alert switches. A switch

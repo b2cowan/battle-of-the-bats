@@ -4,6 +4,7 @@ import { loadHeadCoaches } from './club-team-board';
 import { emailHtml } from './club-schedule-send';
 import type { EmailBlock, EmailWords } from './club-schedule-words';
 import { sendEmail } from './email';
+import { pausedAmong } from './notice-email-choice';
 import { normalizeGuardianEmail } from './guardian-email';
 import { FAMILY_EMAIL_WORDS as W, SEASON_EMAIL_WORDS as SW } from './families-words';
 import { supabaseAdmin } from './supabase-admin';
@@ -58,6 +59,18 @@ export async function leagueCoachesToCopy(orgId: string, seasonId: string, teamI
     byEmail.set(email, { userId: c.user_id ?? '', name, email });
   }
   return [...byEmail.values()].sort((a, b) => a.email.localeCompare(b.email));
+}
+
+/**
+ * THE SAME COACHES, FOR THEIR TEAM'S GAME AND PRACTICE CHANGES (owner 2026-12-25): news they can read on their team page, so one
+ * who paused notifications isn't emailed, and the club is told how many weren't reached. ⚠ The send's alone: the Changes to send
+ * window's "teams' coaches get a copy" asks `leagueCoachesToCopy`, because a team dropping out of it before anything is sent would
+ * show that its coach paused. An email a person writes to families copies every coach too.
+ */
+export async function leagueCoachesToTell(...who: Parameters<typeof leagueCoachesToCopy>): Promise<{ coaches: CopiedCoach[]; held: CopiedCoach[] }> {
+  const all = await leagueCoachesToCopy(...who);
+  const paused = await pausedAmong(all.map(c => c.userId));
+  return { coaches: all.filter(c => !paused.has(c.userId)), held: all.filter(c => paused.has(c.userId)) };
 }
 
 /**

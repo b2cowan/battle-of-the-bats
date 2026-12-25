@@ -250,7 +250,7 @@ export interface ClosureSendResult {
     unsent: boolean;
   };
   rep: {
-    games: number; teams: { teamId: string; name: string; reach: RepReach; sent: boolean }[];
+    games: number; teams: { teamId: string; name: string; reach: RepReach; sent: boolean; missedSome: boolean }[];
     /** T2: games a closure outside this press already marked, marked again quietly (their coach not emailed again). */
     held: number;
   };
@@ -355,7 +355,9 @@ export async function sendAfterPress(p: {
       // A team is told when every one of its games is now emailed (this run or an earlier one).
       const emailedNow = (g: { markIds: string[] }) => !!stamped.get(g.markIds[0]) || (claimed.has(g.markIds[0]) && !failedSet.has(g.markIds[0]));
       out.rep.teams = teams.map(t => ({ teamId: t.teamId, name: t.teamName, reach: t.reach,
-        sent: t.games.length > 0 && t.games.every(emailedNow) }));
+        sent: t.games.length > 0 && t.games.every(emailedNow),
+        // Emailed, but not everyone it writes to: this run's send alone knows.
+        missedSome: (sent.find(x => x.teamId === t.teamId)?.missed ?? 0) > 0 }));
     }
   } catch (err) {
     console.error('[place-closure] the rep coach emails did not run:', err instanceof Error ? err.message : String(err));
@@ -407,10 +409,9 @@ async function mailTeamsOf(orgId: string, closureIds: readonly string[], marks: 
   const venueName = new Map(venues.map(v => [v.id, v.name]));
   const facilityName = new Map(facilities.map(f => [f.id, f.name]));
   return teamIds.map(teamId => {
-    const headPeople = (heads.get(teamId)?.people ?? []).filter(p => !!p.email).map(p => ({ name: p.name, email: p.email! }));
+    const headPeople = (heads.get(teamId)?.people ?? []).filter(p => !!p.email).map(p => ({ userId: p.userId, name: p.name, email: p.email! }));
     const otherPeople = staff.filter(s => s.teamId === teamId && s.coachRole !== 'head_coach')
-      .map(s => ids.get(s.userId)).filter((x): x is { displayName: string | null; email: string; isMember: boolean } => !!x?.email)
-      .map(x => ({ name: x.displayName, email: x.email }));
+      .flatMap(s => { const x = ids.get(s.userId); return x?.email ? [{ userId: s.userId, name: x.displayName, email: x.email }] : []; });
     const reach: RepReach = headPeople.length ? 'head' : otherPeople.length ? 'others' : 'none';
     return {
       teamId, teamName: nameOf.get(teamId) ?? '', reach,
@@ -629,7 +630,7 @@ async function stillWaitingOf(orgId: string, closureIds: readonly string[]): Pro
  */
 export async function reopenClosures(p: {
   org: Org; actor: { id: string; email: string | null; role: OrgRole; name: string | null }; ids: readonly string[];
-}): Promise<{ refusal: 'not_found' } | { refusal: null; reopened: string[]; failed: string[]; coaches: number; stillWaiting: number; seasonIds: string[] }> {
+}): Promise<{ refusal: 'not_found' } | { refusal: null; reopened: string[]; failed: string[]; coaches: number; coachesMissed: number; stillWaiting: number; seasonIds: string[] }> {
   // Every id the club's own, or nothing is stamped (a closure of another club, or one deleted with its place, is not_found).
   const { data: mine, error } = await supabaseAdmin.from('org_place_closures').select('id').eq('org_id', p.org.id).in('id', [...p.ids]);
   if (error) throw error;
@@ -645,13 +646,13 @@ export async function reopenClosures(p: {
       console.error('[place-closure] a closure did not reopen:', err instanceof Error ? err.message : String(err));
     }
   }
-  if (!reopened.length) return { refusal: null, reopened, failed, coaches: 0, stillWaiting: 0, seasonIds: [] };
+  if (!reopened.length) return { refusal: null, reopened, failed, coaches: 0, coachesMissed: 0, stillWaiting: 0, seasonIds: [] };
   const [mail, waiting] = await Promise.all([
     reopenTold(p.org.id, reopened).then(told => reopenCoachEmails({ ...told, org: p.org, actor: p.actor, closureIds: reopened })),
     // A failed read fails the press's answer (never "nothing waits"): the stamps hold, and pressing again answers in full.
     stillWaitingOf(p.org.id, reopened),
   ]);
-  return { refusal: null, reopened, failed, coaches: mail.teams, stillWaiting: waiting.games, seasonIds: waiting.seasonIds };
+  return { refusal: null, reopened, failed, coaches: mail.teams, coachesMissed: mail.missed, stillWaiting: waiting.games, seasonIds: waiting.seasonIds };
 }
 
 /** A closure still showing after a Reopen, as the coach's words read it (/legal Session B: is something inside the place
@@ -664,7 +665,7 @@ const insideOf = (c: LeftClosure, r: { scope: ClosureScope; org_venue_id: string
 
 /**
  * Reopen's emails (K11 A): each marked game's coach that still stands (the coach hasn't moved or cancelled it) gets one
- * line. Never throws.
+ * line. `missed`: teams with a coach the email didn't reach (the admin tells them). Never throws.
  */
 export async function reopenCoachEmails(p: ReopenTold & {
   org: Org; actor: { id: string; email: string | null; role: OrgRole; name: string | null }; closureIds: readonly string[];
@@ -681,8 +682,10 @@ export async function reopenCoachEmails(p: ReopenTold & {
       if (error) console.error('[place-closure] a failed reopen email\'s claim was not given back:', error.message);
     }
   };
+  const teamsStanding = new Set(p.standing.map(m => m.teamId)).size;
   try {
-    if (!p.standing.length || !p.actor.email) return { teams: 0 };
+    // No address a reply could reach: nobody is emailed, and the admin reads how many teams to tell.
+    if (!p.standing.length || !p.actor.email) return { teams: 0, missed: teamsStanding };
     // What still shows after the stamps, read BEFORE any claim (a failed read then claims nothing): the words name a game's
     // own place where something inside the place reopened is still closed on its day (/legal, Session B).
     const { data: leftRows, error: leftErr } = await supabaseAdmin.from('org_place_closures')
@@ -699,7 +702,7 @@ export async function reopenCoachEmails(p: ReopenTold & {
       for (const r of (data ?? []) as { id: string }[]) claimed.add(r.id);
     }
     const mine = p.standing.filter(m => claimed.has(p.gameMarks.get(m.eventId)?.[0] ?? ''));
-    if (!mine.length) return { teams: 0 };
+    if (!mine.length) return { teams: 0, missed: 0 };
     const teams = (await mailTeamsOf(p.org.id, p.closureIds, mine.map(m => ({ markId: m.id, closureId: m.closureId, eventId: m.eventId, teamId: m.teamId })), p.severalDiamonds,
       (leftRows ?? []) as LeftClosure[])).filter(t => t.games.length);
     const sent = await sendClosureCoachEmails({ org: p.org, actor: p.actor, kind: 'reopened', teams });
@@ -707,12 +710,12 @@ export async function reopenCoachEmails(p: ReopenTold & {
     // Settled: every mark of a game whose email went. Everything else this run claimed goes back.
     const settled = new Set(mine.filter(m => done.has(m.id)).flatMap(m => p.gameMarks.get(m.eventId) ?? []));
     await giveBack(ours().filter(id => !settled.has(id)));
-    return { teams: sent.filter(x => x.sent).length };
+    return { teams: sent.filter(x => x.sent).length, missed: sent.filter(x => !x.sent || x.missed > 0).length };
   } catch (err) {
     // A throw after a claim (a read, the send) must not strand it: the closures are reopened and leave the list, so
     // nothing else would ever tell those coaches.
     await giveBack(ours()).catch(() => undefined);
     console.error('[place-closure] the reopen coach emails did not run:', err instanceof Error ? err.message : String(err));
-    return { teams: 0 };
+    return { teams: 0, missed: teamsStanding };
   }
 }

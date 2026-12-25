@@ -251,7 +251,7 @@ export const PATCH = withObservability(async (req: Request,
 
   // ⚖ f5, THE URGENT CANCEL OR POSTPONE: "tell families now" sends this one game's change on its own; anything else waiting
   // keeps waiting. The change is saved first; a send refused or failed leaves it waiting with the rest, and says so.
-  let sent: { families: number; reached: number; failed: number; others: number } | null = null;
+  let sent: { families: number; reached: number; failed: number; others: number; coachesMissed: number } | null = null;
   let sendFailed = false;
   if (body.sendNow === true && division.published && (patch.status === 'cancelled' || patch.status === 'postponed')) {
     try {
@@ -263,7 +263,7 @@ export const PATCH = withObservability(async (req: Request,
         // The count is a nicety: the emails have gone, so a read that fails says 0, never "it didn't send".
         let others = 0;
         try { others = (await heldGamesOf(seasonId, game.division_id)).filter(isShownHeld).length; } catch { /* keep 0 */ }
-        sent = { families: r.families, reached: r.reached, failed: r.failed, others };
+        sent = { families: r.families, reached: r.reached, failed: r.failed, others, coachesMissed: r.coachesMissed ?? 0 };
       } else sendFailed = true;
     } catch {
       sendFailed = true;

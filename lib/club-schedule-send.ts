@@ -7,7 +7,7 @@ import { canViewMoney, canViewSchedule } from './coach-capabilities';
 import { emailForPerson, inSendAudience, teamBells, teamEmails, unreachableWhy } from './club-schedule-money-audience';
 import { loadHeadCoaches } from './club-team-board';
 import { notify } from './notify';
-import { noticeReach, type NoticeReach } from './notice-email-choice';
+import { noticeReach, pausedAmong, type NoticeReach } from './notice-email-choice';
 import { houseLeagueRunnerUserIds } from './notify-recipients';
 import { clearSettled } from './needs-attention';
 import { isScheduleBuilder } from './club-schedule-gate';
@@ -1073,7 +1073,7 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
       // Stage 8: the team's families, said as counts, and the email they read — from the SAME groups the coaches' email lists.
       const reach = familyRead?.byTeam.get(t.id);
       const summary = reach ? familySummary(t.name, familyRuns(groups, tournamentToday())) : null;
-      const emailed = reach && !reach.closed ? reach.emails.length : 0;
+      const emailed = reach && !reach.closed ? reach.shownEmails : 0;
       teams.push({
         teamId: t.id, teamName: t.name, recipients: p.people, slots, lines, groups, bill: teamBill, billedCents, lost: teamLost, partBills, sample: told.sample, plainSample: told.plainSample,
         families: reach && summary ? { closed: reach.closed, emailed, unconnected: reach.unconnected } : null,
@@ -1460,7 +1460,7 @@ async function stepFor(sctx: SchedulerCtx, loaded: LoadedSchedule, kind: SendKin
 /**
  * Who hears of house league's half (Stage 11b Part 5), once the step has landed:
  *   · each confirmed team's coaches (`league_team_coaches`, not removed, with an address; never the sender) — the h4 email,
- *     colleague mail, reply-to the sender;
+ *     colleague mail, reply-to the sender; one who paused notifications isn't emailed, and counts as not reached;
  *   · its families — one service notice per household per season, with one Automatic row per season on its history;
  *   · whoever runs house league — league admins (9d2·13), owners and admins (owner 2026-10-27) — a bell per season, to
  *     its house-league schedule. Best-effort, as every club notice.
@@ -1468,7 +1468,10 @@ async function stepFor(sctx: SchedulerCtx, loaded: LoadedSchedule, kind: SendKin
  */
 async function tellHouseLeague(sctx: SchedulerCtx, scheduleName: string, half: LeagueHalf, teams: readonly PreviewLeagueTeam[], sendId: string): Promise<{ people: number; failed: number; teams: number }> {
   const org = sctx.ctx.org;
-  const coachSends = teams.flatMap(t => t.coaches.map(p => ({ teamId: t.teamId, email: p.email, subject: t.sample.subject, html: emailHtml(t.sample) })));
+  const paused = await pausedAmong(teams.flatMap(t => t.coaches.map(p => p.userId)));
+  const isHeld = (p: { userId: string | null }) => !!p.userId && paused.has(p.userId);
+  const held = teams.flatMap(t => t.coaches.filter(isHeld)).length;
+  const coachSends = teams.flatMap(t => t.coaches.filter(p => !isHeld(p)).map(p => ({ teamId: t.teamId, email: p.email, subject: t.sample.subject, html: emailHtml(t.sample) })));
   const results = await inParallel(coachSends, 5, s => sendEmail(s.email, s.subject, s.html, { kind: 'club_schedule_league_coach', orgId: sctx.ctx.org.id, replyTo: sctx.ctx.user.email ?? null }));
   const coachesSent = results.filter(r => r.status === 'sent').length;
   const told = new Set(coachSends.filter((s, i) => results[i].status === 'sent').map(s => s.teamId));
@@ -1520,7 +1523,7 @@ async function tellHouseLeague(sctx: SchedulerCtx, scheduleName: string, half: L
   }
   return {
     people: coachesSent + families.sent,
-    failed: (results.length - coachesSent) + families.failed,
+    failed: (results.length - coachesSent) + held + families.failed,
     teams: told.size,
   };
 }

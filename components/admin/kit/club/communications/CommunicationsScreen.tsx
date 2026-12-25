@@ -265,7 +265,7 @@ export default function CommunicationsScreen() {
           resend={finishOf(open)}
           finishLine={open.finish && 'line' in open.finish ? open.finish.line : undefined}
           onClose={() => setOpen(null)}
-          onResent={openDone} />
+          onResent={text => openDone(text)} />
       )}
       {windows}
     </>

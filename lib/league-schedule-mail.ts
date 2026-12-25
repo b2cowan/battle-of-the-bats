@@ -10,7 +10,7 @@ import { systemMailFace, type ClubEmailOrg } from './club-email-context';
 import { seasonEmailReason, SEASON_EMAIL_WORDS as SW } from './families-words';
 import { timesInZoneSentence } from './timezone';
 import { memberDisplayName } from './member-names';
-import { coachCopyWords, leagueCoachesToCopy, sendCoachCopies } from './families-email-coaches';
+import { coachCopyWords, leagueCoachesToTell, sendCoachCopies } from './families-email-coaches';
 import { asLastSent, heldChangesOf, sendHeldChanges, snapshotOf, type HeldGameOf, type SendHeldResult } from './league-game-changes-server';
 import { familiesFor, netChangeOf, publicState, type GameSnapshot, type HeldChange, type NetChange } from './league-game-changes';
 import { coachChangeBlocks, combinedScheduleEmailWords, emailChangeLine, placeTextOf, publishedLine, scheduleEmailWords, type PlaceText, type SchedulePart } from './league-schedule-email';
@@ -57,7 +57,11 @@ export interface ScheduleMailSeason { id: string; name: string; slug: string }
  * many rows THIS call took (0 when another send holds them); `silent` is true when this call found nobody with anything
  * to hear (a change that nets to nothing in words) — the window says so instead of "Sent to N families".
  */
-export interface ScheduleSendOutcome { families: number; reached: number; failed: number; claimed?: number; silent?: boolean }
+export interface ScheduleSendOutcome {
+  families: number; reached: number; failed: number; claimed?: number; silent?: boolean;
+  /** Coaches of the changed teams whose copy didn't reach them (paused, or refused by the mail service): the club tells them. */
+  coachesMissed?: number;
+}
 
 /** Dev (and any build with no email key) answers "skipped"; in production that answer is a failure, not a quiet outcome. */
 const quietTransport = () => process.env.NODE_ENV !== 'production';
@@ -263,14 +267,14 @@ async function sendNotice(p: {
   const ids = await claimScheduleEmails(p.org.id, notice, unsent);
   if (ids.length === 0) return { ...(await refreshCounts(notice, false)), claimed: 0 };
 
-  let silent = false;
+  let silent = false, coachesMissed = 0;
   try {
-    silent = (await sendClaimed(p, notice, ids)).silent;
+    ({ silent, coachesMissed } = await sendClaimed(p, notice, ids));
   } catch (err) {
     console.error('[league-schedule-mail] a send failed after its claim (its rows are marked failed):', err instanceof Error ? err.message : String(err));
     await recordOutcome(ids, 'failed');
   }
-  return { ...(await refreshCounts(notice)), claimed: ids.length, silent };
+  return { ...(await refreshCounts(notice)), claimed: ids.length, silent, coachesMissed };
 }
 
 /**
@@ -319,7 +323,7 @@ const gameMessage = (org: ScheduleMailOrg, season: ScheduleMailSeason, kind: Not
 /** The teams a game email carries lines for (the parts', not wherever its children are now). */
 const teamsOfParts = (parts: readonly { teamId?: string }[]) => [...new Set(parts.map(x => x.teamId).filter((t): t is string => !!t))];
 
-async function sendClaimed(p: { org: ScheduleMailOrg; season: ScheduleMailSeason; copyCoachesFor?: string }, notice: NoticeRow, ids: readonly string[]): Promise<{ silent: boolean }> {
+async function sendClaimed(p: { org: ScheduleMailOrg; season: ScheduleMailSeason; copyCoachesFor?: string }, notice: NoticeRow, ids: readonly string[]): Promise<{ silent: boolean; coachesMissed: number }> {
   const [prep, face] = await Promise.all([prepareGameEmails(p.org, p.season, notice, ids), systemMailFace(p.org)]);
   const { facts } = prep;
   const rows = prep.rows.map(r => ({ id: r.id, registration_ids: r.registrationIds }));
@@ -361,10 +365,9 @@ async function sendClaimed(p: { org: ScheduleMailOrg; season: ScheduleMailSeason
     }
   }
 
-  if (notice.kind === 'games_changed' && p.copyCoachesFor) {
-    await copyCoaches(p.org, p.season, p.copyCoachesFor, facts, reachedEmails, reachedByTeam, face?.sendOpts.replyTo ?? null);
-  }
-  return { silent: prep.claimedRows > 0 && messages.length === 0 };
+  const coachesMissed = notice.kind === 'games_changed' && p.copyCoachesFor
+    ? await copyCoaches(p.org, p.season, p.copyCoachesFor, facts, reachedEmails, reachedByTeam, face?.sendOpts.replyTo ?? null) : 0;
+  return { silent: prep.claimedRows > 0 && messages.length === 0, coachesMissed };
 }
 
 /**
@@ -374,31 +377,36 @@ async function sendClaimed(p: { org: ScheduleMailOrg; season: ScheduleMailSeason
  * (lib/families-email-coaches.ts), the 9d-1 coach copy's words. Never throws: the families' emails have gone.
  * 4d (call 6): the copy carries the team's practice changes too (`practiceLines`, team lines only, never a child, never
  * notes): "Blues’ schedule changed" when both kinds changed, "Blues’ practices changed" for practices alone.
+ * A coach who paused notifications gets none (owner 2026-12-25). Returns how many coaches weren't reached, each once.
  */
 async function copyCoaches(org: ScheduleMailOrg, season: ScheduleMailSeason, actorId: string,
   facts: { names: ReadonlyMap<string, string>; linesByTeam: ReadonlyMap<string, string[]>; note: readonly string[] },
   reachedEmails: ReadonlyMap<string, ReadonlySet<string>>, reachedByTeam: ReadonlyMap<string, number>, replyTo: string | null,
-  practiceLines: ReadonlyMap<string, string[]> = new Map()) {
+  practiceLines: ReadonlyMap<string, string[]> = new Map()): Promise<number> {
+  const missed = new Set<string>();
   try {
     const sender = (await memberDisplayName(org.id, actorId)) ?? org.name;
     for (const teamId of new Set([...facts.linesByTeam.keys(), ...practiceLines.keys()])) {
       const team = facts.names.get(teamId);
       const games = facts.linesByTeam.get(teamId) ?? [], practices = practiceLines.get(teamId) ?? [];
       if (!team || (!games.length && !practices.length)) continue;
-      const coaches = await leagueCoachesToCopy(org.id, season.id, [teamId], actorId, reachedEmails.get(teamId) ?? new Set());
+      const { coaches, held } = await leagueCoachesToTell(org.id, season.id, [teamId], actorId, reachedEmails.get(teamId) ?? new Set());
+      for (const c of held) missed.add(c.email);
       if (!coaches.length) continue;
       const subject = games.length && practices.length ? SCHEDULE_EMAIL_WORDS.bothSubject([team])
         : games.length ? SCHEDULE_EMAIL_WORDS.changedSubject([team]) : familySubject([team]);
       const blocks = coachChangeBlocks({ note: games.length ? facts.note : [], games, practices });
-      await sendCoachCopies(org.id, coaches, c => coachCopyWords({
+      const went = await Promise.all(coaches.map(one => sendCoachCopies(org.id, [one], c => coachCopyWords({
         orgName: org.name, audience: team, families: reachedByTeam.get(teamId) ?? 0,
         subject, body: '', blocks,
         sender, coachName: c.name, league: true,
-      }), replyTo);
+      }), replyTo)));
+      coaches.forEach((c, i) => { if (went[i] === 0) missed.add(c.email); });
     }
   } catch (err) {
     console.error('[league-schedule-mail] the coaches\' copies failed (the families\' emails went):', err instanceof Error ? err.message : String(err));
   }
+  return missed.size;
 }
 
 /**
@@ -420,7 +428,7 @@ export async function sendChangesAndTell(p: {
 export type ChangesAndPracticesResult =
   | Exclude<SendHeldResult, { refusal: null }>
   | { refusal: 'sending' }
-  | { refusal: null; families: number; reached: number; failed: number; news: number; silent: boolean; sentAt: string | null;
+  | { refusal: null; families: number; reached: number; failed: number; news: number; silent: boolean; sentAt: string | null; coachesMissed: number;
       /** The games went, but the practice changes moved under the open window and were not claimed (they keep waiting). */
       practicesLeft: boolean };
 
@@ -445,7 +453,7 @@ export async function sendChangesAndPractices(p: {
   if (!p.practiceSaw.length) {
     const r = await sendChangesAndTell(p);
     if (r.refusal !== null) return r;
-    return { refusal: null, families: r.families, reached: r.reached, failed: r.failed, news: r.news, silent: r.silent === true, sentAt: r.sentAt, practicesLeft: false };
+    return { refusal: null, families: r.families, reached: r.reached, failed: r.failed, news: r.news, silent: r.silent === true, sentAt: r.sentAt, coachesMissed: r.coachesMissed ?? 0, practicesLeft: false };
   }
   // 1 · the practices the window saw, before anything is claimed.
   const waiting = await readPracticeChanges(p.org.id, p.season.id, p.divisionId);
@@ -486,7 +494,7 @@ export async function sendChangesAndPractices(p: {
  */
 async function sendCombinedNotices(p: {
   org: ScheduleMailOrg & TellMailOrg; season: LeagueSeason; actorId: string; gameNotice: string | null; practiceNotice: string | null;
-}): Promise<{ families: number; reached: number; failed: number; silent: boolean }> {
+}): Promise<{ families: number; reached: number; failed: number; silent: boolean; coachesMissed: number }> {
   let gIds: string[] = [], pIds: string[] = [];
   let notice: NoticeRow | null = null;
   try {
@@ -503,7 +511,7 @@ async function sendCombinedNotices(p: {
   } catch (err) {
     console.error('[league-schedule-mail] a combined send didn\'t start (its families wait to be sent):', err instanceof Error ? err.message : String(err));
     if (gIds.length) await recordOutcome(gIds, 'failed');
-    return finishCombined(notice, p.practiceNotice, { families: 0, reached: 0, failed: 0, silent: false });
+    return finishCombined(notice, p.practiceNotice, { families: 0, reached: 0, failed: 0, silent: false, coachesMissed: 0 });
   }
 
   try {
@@ -587,18 +595,18 @@ async function sendCombinedNotices(p: {
     // The coaches' copy (call 6): game lines and practice lines, by team.
     const facts = g?.facts ?? { names: pr?.names ?? new Map<string, string>(), linesByTeam: new Map<string, string[]>(), note: [] as string[] };
     const names = new Map([...(pr?.names ?? []), ...facts.names]);
-    await copyCoaches(p.org, p.season, p.actorId, { ...facts, names }, reachedEmails, reachedByTeam, face?.sendOpts.replyTo ?? null, pr?.teamLines ?? new Map());
-    return finishCombined(notice, p.practiceNotice, { families: entries.length, reached, failed, silent: gIds.length + pIds.length > 0 && entries.length === 0 });
+    const coachesMissed = await copyCoaches(p.org, p.season, p.actorId, { ...facts, names }, reachedEmails, reachedByTeam, face?.sendOpts.replyTo ?? null, pr?.teamLines ?? new Map());
+    return finishCombined(notice, p.practiceNotice, { families: entries.length, reached, failed, silent: gIds.length + pIds.length > 0 && entries.length === 0, coachesMissed });
   } catch (err) {
     console.error('[league-schedule-mail] a combined send failed after its claim (its rows are marked failed):', err instanceof Error ? err.message : String(err));
     if (gIds.length) await recordOutcome(gIds, 'failed');
     if (pIds.length) await recordPracticeOutcome(p.org.id, pIds, 'failed');
-    return finishCombined(notice, p.practiceNotice, { families: 0, reached: 0, failed: gIds.length + pIds.length, silent: false });
+    return finishCombined(notice, p.practiceNotice, { families: 0, reached: 0, failed: gIds.length + pIds.length, silent: false, coachesMissed: 0 });
   }
 }
 
 /** Both notices recounted from their rows (the history's lines), and the press's own outcome returned. */
-async function finishCombined(notice: NoticeRow | null, practiceNotice: string | null, out: { families: number; reached: number; failed: number; silent: boolean }) {
+async function finishCombined(notice: NoticeRow | null, practiceNotice: string | null, out: { families: number; reached: number; failed: number; silent: boolean; coachesMissed: number }) {
   await Promise.all([notice ? refreshCounts(notice) : null, practiceNotice ? recountPracticeNotice(practiceNotice) : null]);
   return out;
 }

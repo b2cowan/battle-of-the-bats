@@ -659,10 +659,12 @@ export const CLOSE_WORDS = {
   // The result (drawing tab 3).
   doneTitle: (places: readonly ClosedPlace[]) => `${cap(placesWord(places))} closed`,
   /** "4 house league games postponed. 58 emails sent (U11 31, U15 27). The 8 teams’ coaches have a copy." */
-  doneLeague: (games: number, verb: ClosureVerb, emails: number, parts: readonly { name: string; emails: number }[], teams: number) =>
+  doneLeague: (games: number, verb: ClosureVerb, emails: number, parts: readonly { name: string; emails: number }[], teams: number, coachesMissed = 0) =>
     `${games === 1 ? '1 house league game' : `${games} house league games`} ${verb}. `
     + (emails === 0 ? 'No families to email.' : `${emailsWord(emails)} sent${parts.length > 1 ? ` (${parts.map(p => `${shortDivision(p.name)} ${p.emails}`).join(', ')})` : ''}.`)
-    + ` ${teamsCoaches(teams)} have a copy.`,
+    + ` ${teamsCoaches(teams)} have a copy.`
+    // Counted per division, so one coach of teams in two divisions may be two: a number only when it is certainly one person.
+    + (coachesMissed > 0 ? ` ${coachesMissed === 1 ? '1 coach' : 'Some coaches'} couldn’t be reached, so tell ${coachesMissed === 1 ? 'that coach' : 'their teams'} yourself.` : ''),
   /** Every division was already emailed (a press pressed again, or someone sent them first): the Rainout's words. */
   doneAlready: (games: number, verb: ClosureVerb) =>
     `${games === 1 ? '1 house league game' : `${games} house league games`} ${verb}. Those families were already emailed. Nothing more was sent.`,
@@ -674,7 +676,7 @@ export const CLOSE_WORDS = {
     + `${pluralize(changes, verb === 'postponed' ? 'postponement' : 'cancellation')} ${changes === 1 ? 'is' : 'are'} waiting in Changes to send.`,
   failOpen: 'Open Changes to send',
   /** "1 rep game marked. The U13 Ospreys’ head coach was emailed." */
-  doneRep: (games: number, teams: readonly { name: string; reach: RepReach; sent: boolean }[]) =>
+  doneRep: (games: number, teams: readonly { name: string; reach: RepReach; sent: boolean; missedSome?: boolean }[]) =>
     [`${games === 1 ? '1 rep game' : `${games} rep games`} marked.`, ...teams.map(repDoneLine)].join(' '),
   doneTyped: (n: number, kind: TypedKind = 'typed') => {
     const what = kind === 'noDiamond' ? 'no diamond recorded' : kind === 'mixed' ? 'a typed place or no diamond' : 'a typed place';
@@ -812,6 +814,10 @@ export const CLOSE_WORDS = {
     (coaches === 0 ? ''
       : coaches === 1 ? (team ? ` The ${possessive(team)} coach was emailed.` : ' 1 coach was emailed.')
       : ` ${coaches} coaches were emailed.`),
+  /** Teams with a coach the reopen email didn't reach: some of them, or all. */
+  reopenedMissed: (teams: number) =>
+    (teams === 1 ? 'Not every coach of 1 rep team could be reached, so let the team know yourself.'
+      : `Not every coach of ${teams} rep teams could be reached, so let the teams know yourself.`),
   /** A closure that did not reopen (one of the set's stamps failed): "Diamond 2 at Lions Park didn’t reopen. Press Reopen
    *  on it again." */
   reopenFailed: (names: readonly string[]) =>
@@ -1151,9 +1157,10 @@ export function reopenSite(showing: readonly SiteClosure[], ids: ReadonlySet<str
 export const oneSentence = (s: ClosureStrip | null): string | null =>
   (s && s.groups.length === 1 && 'sentence' in s.groups[0] ? s.groups[0].sentence : null);
 
-function repDoneLine(t: { name: string; reach: RepReach; sent: boolean }): string {
+function repDoneLine(t: { name: string; reach: RepReach; sent: boolean; missedSome?: boolean }): string {
   if (t.reach === 'none') return `The ${t.name} have no coach to email, so let the team know yourself.`;
   if (!t.sent) return `The ${possessive(t.name)} coaches weren’t emailed, so let the team know yourself.`;
+  if (t.missedSome) return `Not every ${t.name} coach could be reached, so let the team know yourself.`;
   return t.reach === 'head' ? `The ${possessive(t.name)} head coach was emailed.` : `The ${possessive(t.name)} coaches were emailed (it has no head coach on file).`;
 }
 

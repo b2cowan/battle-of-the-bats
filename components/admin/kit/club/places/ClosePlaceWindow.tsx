@@ -62,7 +62,7 @@ interface PressResult {
   closureIds: string[]; replay: boolean;
   league: { verb: ClosureVerb; games: number; teams: number; divisions: (RainSendDivision & { seasonId: string })[]; unsent: boolean };
   /** `held` (T2): games already marked by a closure still showing, marked again quietly. */
-  rep: { games: number; teams: { teamId: string; name: string; reach: RepReach; sent: boolean }[]; held: number };
+  rep: { games: number; teams: { teamId: string; name: string; reach: RepReach; sent: boolean; missedSome?: boolean }[]; held: number };
 }
 
 const newKey = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -425,6 +425,8 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
       }
       return `/${orgSlug}/admin/tournaments/schedule?${qs.toString()}`;
     };
+    const coachesMissed = told.reduce((n, d) => n + (d.coachesMissed ?? 0), 0);
+    const repAllTold = result.rep.teams.every(t => t.sent && !t.missedSome);
     return (
       <KitDialog kind="form" size="medium" eyebrow={formatShortWeekdayDate(firstDay)} title={W.doneTitle(places)} onClose={onClose}
         footer={(
@@ -441,20 +443,20 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
         )}>
         {result.replay && <p className={ck.hint}>{W.replay}</p>}
         {(result.league.games > 0 || result.league.unsent) && (
-          <div className={`${ck.notice} ${failed.length || result.league.unsent ? ck.noticeWarn : ck.noticeGood}`} aria-live="polite">
-            {failed.length || result.league.unsent ? <AlertTriangle size={16} aria-hidden /> : <CheckCircle2 size={16} aria-hidden />}
+          <div className={`${ck.notice} ${failed.length || result.league.unsent || coachesMissed ? ck.noticeWarn : ck.noticeGood}`} aria-live="polite">
+            {failed.length || result.league.unsent || coachesMissed ? <AlertTriangle size={16} aria-hidden /> : <CheckCircle2 size={16} aria-hidden />}
             <span className={ck.noticeBody}>
               {told.length === 0 && failed.length === 0 && result.league.divisions.some(d => d.outcome === 'already')
                 ? W.doneAlready(result.league.games, result.league.verb)
-                : W.doneLeague(result.league.games, result.league.verb, emails, told, result.league.teams)}
+                : W.doneLeague(result.league.games, result.league.verb, emails, told, result.league.teams, coachesMissed)}
               {failed.length > 0 && <> {W.doneFailed(failed.map(d => d.name).filter(Boolean), result.league.verb, failedGames || result.league.games)}</>}
               {result.league.unsent && <> {W.doneUnsent}</>}
             </span>
           </div>
         )}
         {result.rep.games > 0 && (
-          <div className={`${ck.notice} ${result.rep.teams.every(t => t.sent) ? ck.noticeGood : ck.noticeWarn}`}>
-            {result.rep.teams.every(t => t.sent) ? <CheckCircle2 size={16} aria-hidden /> : <AlertTriangle size={16} aria-hidden />}
+          <div className={`${ck.notice} ${repAllTold ? ck.noticeGood : ck.noticeWarn}`}>
+            {repAllTold ? <CheckCircle2 size={16} aria-hidden /> : <AlertTriangle size={16} aria-hidden />}
             <span className={ck.noticeBody}>{W.doneRep(result.rep.games, source.repHidden ? [] : result.rep.teams)}</span>
           </div>
         )}

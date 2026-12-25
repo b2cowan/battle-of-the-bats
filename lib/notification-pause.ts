@@ -6,14 +6,19 @@ import type { NotificationEventType } from './types';
  * lib/notification-pause.ts — the account-level "Pause notifications" master switch
  * (Notification Settings; mig 194 `user_notification_settings`).
  *
- * Recipient-side and non-destructive: when a user's pause is ON, they receive NOTHING
- * except the protected floor (PAUSE_EXEMPT_EVENTS), across every pipeline. The pause never
- * edits their per-event preferences — unpausing restores exactly what they had.
+ * Recipient-side and non-destructive: when a user's pause is ON, no bell and no push reaches them
+ * except the protected floor (PAUSE_EXEMPT_EVENTS), and the emails that go with those are held.
+ * The pause never edits their per-event preferences — unpausing restores exactly what they had.
+ *
+ * ⚖ NOT EVERY EMAIL (owner 2026-12-25; the settings card says so). Still sent: sign-in and security, invitations, access and
+ * ownership, plan and billing, receipts, disputes and payment terms, policy notices, documents, everything mailed to an address
+ * typed on a roster, sign-up or registration, and an email a person writes and sends (the practice plan, a club's own message).
  *
  * Enforced in three places: the org/coach/chat/digest chokepoint (`lib/notify.ts`, which also
  * whitelists the exempt events), the account-routed fan pushes (`lib/fan-notify.ts`, no
- * exemption — no protected event ever flows through that pipeline), and the emails a club's own act sends its coaches, which
- * their senders write (`noticeReach`, lib/notice-email-choice.ts; owner 2026-12-25).
+ * exemption — no protected event ever flows through that pipeline), and the emails their own senders write to an account about
+ * its team: `noticeReach` for the ten with an Email switch, `pausedAmong` for the seven without
+ * (both lib/notice-email-choice.ts; owner 2026-12-25).
  *
  * Service-role only (RLS-walled, zero policies) — always via supabaseAdmin.
  */

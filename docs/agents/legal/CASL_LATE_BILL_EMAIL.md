@@ -242,4 +242,22 @@ four club-event notices, guardian emails needed, a family's payment handed over)
 - **Pause (settled, owner 2026-12-25): it holds these ten emails too,** so what the Pause card says is true of them. CASL: no change (more choice
   again). A paused coach gets no bell either; the bill and its credit notes stay on Money › Club, and the club is told its message didn't
   reach them, never that they paused (a personal setting).
+- **Pause, second part (owner 2026-12-25): it also holds seven team emails that have no switch of their own:** the club's money
+  reminder to coaches, a place closed or reopened, a club-sent schedule change to house-league coaches, the coach's copy of a
+  house-league game or practice change, the coach's copy of the practice times, and to connected parents the availability
+  reminder and the game or practice change. A held message is never sent later. Whoever sent it is told someone couldn't be
+  reached, never why.
+  - **MUST, done in the same change (/review 2026-12-25): a sender must not be able to work out who paused.** Nothing shown before a send
+    changes when someone pauses (counts and "gets a copy" lines name everyone connected); a send that would reach nobody answers in
+    the words of any send that failed; the help tells a sender what the result says, never that a pause caused it. This narrows the
+    4d condition ("counts only teams whose coaches really get one") in Changes to send: the line before the press may count a paused
+    coach's team, and the result says who wasn't reached. What remains: on a team with one coach or one family, "couldn't be
+    reached" after a real send still points at one person, without the reason.
+  - **CASL: no change** (again more choice, same contents).
+  - **Privacy, checked against the served policy (2026-12-21):** §12's "sent regardless" is about unsubscribing from emails a
+    registration needs; those go to families, and Pause does not hold them. The **Remind** paragraph says a reminder goes to each
+    connected parent of a player with no answer; a parent who paused now gets neither the note nor the email. Less is sent than
+    the policy says, by the parent's own choice. **Next policy version:** add "unless they paused notifications" there. Not urgent.
+  - **Still sent while paused, and the card says so:** account and security, payments, documents, anything a person signed up
+    for, and an email someone writes.
 - **Lawyer's eye:** no.

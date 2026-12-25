@@ -375,7 +375,7 @@ async function sampleOf(org: TellMailOrg, season: LeagueSeason, going: readonly 
 // ── The press and the send ───────────────────────────────────────────────────────────────────────────────────
 
 export type TellResult =
-  | { refusal: null; noticeId: string | null; families: number; reached: number; failed: number }
+  | { refusal: null; noticeId: string | null; families: number; reached: number; failed: number; coachesMissed: number }
   | { refusal: 'finished' | 'teams_first' | 'nothing' | 'nobody' | 'changed' | 'already' | 'sending'; noticeId: null; families: 0; reached: 0; failed: 0 };
 
 const refusedWith = (refusal: Exclude<TellResult['refusal'], null>): TellResult => ({ refusal, noticeId: null, families: 0, reached: 0, failed: 0 });
@@ -408,8 +408,8 @@ export async function tellFamilies(p: { org: TellMailOrg; season: LeagueSeason; 
   if (!row) throw new Error('The practice-times send returned nothing');
   if (row.refusal) return refusedWith(row.refusal as Exclude<TellResult['refusal'], null>);
   const sent = await sendPracticeNotice({ org: p.org, season: p.season, noticeId: row.notice! });
-  await copyCoachesOnFirstTell({ org: p.org, season: p.season, noticeId: row.notice! });
-  return { refusal: null, noticeId: row.notice, ...sent };
+  const coachesMissed = await copyCoachesOnFirstTell({ org: p.org, season: p.season, noticeId: row.notice! });
+  return { refusal: null, noticeId: row.notice, ...sent, coachesMissed };
 }
 
 export interface PracticeSendOutcome { families: number; reached: number; failed: number }
@@ -594,7 +594,7 @@ async function sendClaimed(p: { org: TellMailOrg; season: LeagueSeason; noticeId
  * usable address now — added since, or fixed after it was refused — joins the send (`league_practice_emails_add`), then
  * every household still to reach is sent. Refuses a finished season.
  */
-export async function resendPracticeNotice(p: { org: TellMailOrg; season: LeagueSeason; noticeId: string }): Promise<PracticeSendOutcome | { refusal: 'finished' | 'not_found' }> {
+export async function resendPracticeNotice(p: { org: TellMailOrg; season: LeagueSeason; noticeId: string }): Promise<(PracticeSendOutcome & { coachesMissed: number }) | { refusal: 'finished' | 'not_found' }> {
   if (isFinishedLeagueSeason(p.season)) return { refusal: 'finished' };
   const { data: notice } = await supabaseAdmin.from('league_season_notices').select('id')
     .eq('id', p.noticeId).eq('org_id', p.org.id).eq('season_id', p.season.id).eq('kind', 'practices_sent').maybeSingle();
@@ -613,8 +613,7 @@ export async function resendPracticeNotice(p: { org: TellMailOrg; season: League
   }
   const sent = await sendPracticeNotice(p);
   // A first send that reached nobody on a team leaves it untold: the send that reaches one copies its coaches.
-  await copyCoachesOnFirstTell(p);
-  return sent;
+  return { ...sent, coachesMissed: await copyCoachesOnFirstTell(p) };
 }
 
 // ── The reminder (frame c3) ──────────────────────────────────────────────────────────────────────────────────

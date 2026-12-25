@@ -24,6 +24,8 @@ export interface RainSendDivision {
   emails: number;
   /** Families it was sent to that it didn't reach (told only): the season's Email families history sends them again. */
   missed: number;
+  /** The changed teams' coaches whose copy didn't reach them (told only). */
+  coachesMissed?: number;
   /** The rainout's games in this division (the result's "its 3 postponements"). */
   games: number;
 }

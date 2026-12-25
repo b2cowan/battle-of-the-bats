@@ -360,7 +360,7 @@ export default function AllocationsTab() {
           orgName={currentOrg.name}
           senderName={senderName}
           onClose={() => setReminding(false)}
-          onSent={text => { setReminding(false); setNotice({ tone: 'good', text }); void load(); }}
+          onSent={(text, missed) => { setReminding(false); setNotice({ tone: missed ? 'bad' : 'good', text }); void load(); }}
         />
       )}
     </>

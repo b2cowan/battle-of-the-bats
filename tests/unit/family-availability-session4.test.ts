@@ -138,7 +138,7 @@ describe('Remind counts parents reached (owner, Session 4: name players, count p
   it('the report counts what reached them: every parent minus those an email went to', () => {
     const remind = readCode('lib/family-availability-remind.ts');
     assert.match(remind, /if \(result\.status === 'sent' \|\| result\.status === 'no_answer'\) emailed\.add\(r\.userId\)/);
-    assert.match(remind, /appOnly: g\.recipients\.length - emailed\.size/);
+    assert.match(remind, /appOnly: going\.length - emailed\.size/);
   });
   it('the daily cap: a parent emailed by this team today gets the app note only; the bell line records the email', () => {
     const remind = readCode('lib/family-availability-remind.ts');

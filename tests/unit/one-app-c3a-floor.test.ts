@@ -276,7 +276,7 @@ describe('C3-A · Notification settings: one true sentence, one main button, 16p
     assert.match(page, /\.signedInAs \{ display: none; \}/);
     assert.match(page, /\.pauseSubWide,\s*\.protectedChips \{ display: none; \}/);
     assert.match(readSource('components/notifications/FanAlertsCard.module.css'), /\.fanTag \{ display: none; \}/);
-    assert.match(readSource('app/(consumer)/account/notifications/AccountNotificationsClient.tsx'), /Failed payments and @mentions still reach you\./);
+    assert.match(readSource('app/(consumer)/account/notifications/AccountNotificationsClient.tsx'), /Still reaching you: failed payments, @mentions, emails people write to you, invitations, and emails about your own account, payments, documents and anything you signed up for\./);
   });
 });
 

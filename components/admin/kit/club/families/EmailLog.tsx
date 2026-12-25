@@ -18,6 +18,7 @@ import { PRACTICES_CHANGED_NOTICE } from '@/lib/club-schedule-league-words';
 import { SCHEDULE_NOTICE_WORDS } from '@/lib/league-schedule-words';
 import { PRACTICES_SENT_NOTICE } from '@/lib/league-practice-tell';
 import type { ClubEmailRecord, EmailLogRow } from '@/lib/families-emails-log';
+import { coachesMissedLine } from '@/lib/league-schedule-words';
 import { RECORD } from '@/lib/club-group-email-words';
 import LoadingState from '@/components/shared/LoadingState';
 import KitDialog, { DialogCancel } from '../KitDialog';
@@ -159,7 +160,8 @@ export function EmailRecord({ row, eyebrow, detailUrl, resend, finishLine, teams
   finishLine?: string;
   teamsHref?: string;
   onClose: () => void;
-  onResent: (text: string) => void;
+  /** `missed`: a coach wasn't reached and has to be told, so the line stays until it is closed. */
+  onResent: (text: string, missed: boolean) => void;
 }) {
   const [detail, setDetail] = useState<ClubEmailRecord | null>(null);
   const [failed, setFailed] = useState(false);
@@ -188,10 +190,14 @@ export function EmailRecord({ row, eyebrow, detailUrl, resend, finishLine, teams
     if (!resend || busy) return;
     setBusy(true); setError('');
     try {
-      const res = await moneyFetch<{ reached?: number; families?: number; claimed?: number; code?: string; error?: string }>(resend.url, jsonInit('POST', resend.body));
+      const res = await moneyFetch<{ reached?: number; families?: number; claimed?: number; coachesMissed?: number; code?: string; error?: string }>(resend.url, jsonInit('POST', resend.body));
       // A schedule notice's press that took no one (another send holds them) says so, never "Sent to the 5 it missed".
       if (res.ok && res.data.claimed === 0) { setError(SW.stillSending); return; }
-      if (res.ok) { onResent(SW.resent(missed, res.data.reached ?? 0, res.data.families ?? c?.families ?? 0)); return; }
+      if (res.ok) {
+        const coaches = coachesMissedLine(res.data.coachesMissed ?? 0);
+        onResent(`${SW.resent(missed, res.data.reached ?? 0, res.data.families ?? c?.families ?? 0)}${coaches}`, !!coaches);
+        return;
+      }
       setError(refusalText(res.data, SW.unknown));
     } catch {
       setError(SW.unknown);
