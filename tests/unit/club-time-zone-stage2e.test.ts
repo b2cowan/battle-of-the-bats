@@ -182,6 +182,12 @@ describe('2E: a team feed puts the club\'s events at the club\'s hour and names 
     assert.match(page, /const clubZone = useOrgTimeZone\(\);/);
     assert.match(page, /coachScheduleCalendarEntries\(events, \{[^}]*timeZone: clubZone,/);
   });
+  it('the coach\'s file carries the club\'s events, entry for entry as the subscription does', async () => {
+    const file = byUid(coachScheduleCalendarEntries([] as CoachCalendarEvent[], { teamName: '13U AAA', sport: 'baseball', clubEvents: [BANQUET], timeZone: VANCOUVER }));
+    assert.deepEqual(file.get(BANQUET_UID), (await repFeed(VANCOUVER)).entries.get(BANQUET_UID));
+    assert.equal(file.get(BANQUET_UID)?.title, '13U AAA · Banquet');
+    assert.match(readCode('app/[orgSlug]/coaches/teams/[teamId]/schedule/page.tsx'), /coachScheduleCalendarEntries\(events, \{[^}]*\bclubEvents,/);
+  });
   it('the gate read carries the club\'s zone to the feed', () => {
     const gate = readCode('lib/family-access.ts');
     assert.match(gate, /account_kind, time_zone, theme_preset/);
@@ -345,6 +351,17 @@ describe('2E: the calendar button on a tournament\'s public pages saves the host
     assert.match(vancouver.description ?? '', /\(Pacific time\)$/);
     assert.equal(teamScheduleEntries(input(TORONTO, [game({ date: '2027-01-16', time: '14:00:00' })]))[0].startsAtIso, '2027-01-16T19:00:00.000Z');
   });
+  it('a game lasts its own length, else its division\'s, else the event\'s, else 90 minutes', async () => {
+    const minutes = (over: Partial<TeamCalendarInput>, own: number | null = null) =>
+      Math.round((teamScheduleEntries({ ...input(TORONTO, [game({ durationMinutes: own })]), ...over })[0].durationHours ?? 0) * 60);
+    const divisions = [{ id: 'd', name: '13U', settings: { game_duration_minutes: 75 } }] as unknown as TeamCalendarInput['divisions'];
+    assert.equal(minutes({ divisions, eventMinutes: 60 }, 105), 105);
+    assert.equal(minutes({ divisions, eventMinutes: 60 }), 75);
+    assert.equal(minutes({ eventMinutes: 60 }), 60);
+    assert.equal(minutes({}), 90);
+    const file = await composeICSFromInstants(teamScheduleEntries(input(TORONTO, [game({ durationMinutes: 105 })])), 'Hawks');
+    assert.match(file ?? '', /DURATION:PT1H45M/);
+  });
   it('the file itself is the same whatever zone the phone is in', async () => {
     const before = process.env.TZ;
     try {
@@ -373,7 +390,7 @@ describe('2E: the calendar button on a tournament\'s public pages saves the host
       const code = readCode(f);
       const at = code.indexOf('downloadTeamScheduleICS({');
       assert.ok(at > 0, f);
-      assert.match(code.slice(at, code.indexOf('})', at) + 2), /orgSlug, tournamentSlug, timeZone: zone \}\)$/, f);
+      assert.match(code.slice(at, code.indexOf('})', at) + 2), /orgSlug, tournamentSlug, timeZone: zone, eventMinutes: (tournament\.settings\?\.game_duration_minutes|data\.gameDurationMinutes) \}\)$/, f);
     }
     assert.doesNotMatch(readCode('lib/export/ics.ts'), /downloadICS\(/);
   });

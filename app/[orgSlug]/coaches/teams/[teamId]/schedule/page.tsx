@@ -817,7 +817,7 @@ export default function CoachesSchedulePage({
     );
     // Club Tier 6d (A1/B2): the file speaks the coach's FEED words and carries what this screen shows — the tryout
     // days (fetched only for a coach who runs tryouts; the route refuses anyone else, so the list is empty for them)
-    // and the organizer's games the list doesn't hold yet (S6D-05: it wrote the events alone).
+    // the organizer's games the list doesn't hold yet (S6D-05: it wrote the events alone), and the club's events.
     const teamName = assignment?.teamName ?? 'Team';
     const here = `${window.location.origin}${base}`;
     await downloadICSFromInstants(
@@ -828,6 +828,7 @@ export default function CoachesSchedulePage({
         sport: sportPack.id,
         tryoutDays: tryoutSessions,
         organizerGames: tournamentGames,
+        clubEvents,
         timeZone: clubZone,
         linkFor: (kind, id) => (kind === 'event' ? `${here}/schedule?event=${encodeURIComponent(id)}`
           : kind === 'tryout' ? `${here}/tryouts` : `${here}/schedule`),

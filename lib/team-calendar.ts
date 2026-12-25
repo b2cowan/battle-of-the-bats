@@ -10,6 +10,7 @@
  * on a Vancouver phone landed at 5:00 p.m. in Toronto.
  */
 import { downloadICSFromInstants, type ICSInstantEventInput } from './export/ics';
+import { gameLengthMinutes } from './booking-length';
 import { zonedWallClockToUtc, zoneTimeWords } from './timezone';
 import { formatTime } from './utils';
 import type { Game, Team, PublicTeam, Division } from './types';
@@ -38,6 +39,8 @@ export interface TeamCalendarInput {
   tournamentSlug: string;
   /** The hosting club's own clock. Required: a caller that forgot it would save every game at the wrong hour. */
   timeZone: string;
+  /** The event's own game length, under a game's and its division's (`gameLengthMinutes`, the one chain). */
+  eventMinutes: number | null | undefined;
 }
 
 /**
@@ -53,6 +56,7 @@ export function teamScheduleEntries({
   orgSlug,
   tournamentSlug,
   timeZone,
+  eventMinutes,
 }: TeamCalendarInput): ICSInstantEventInput[] {
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.fieldlogichq.ca';
 
@@ -66,7 +70,8 @@ export function teamScheduleEntries({
     const opponent = isHome
       ? resolveName(teams, game.awayTeamId, game.awayPlaceholder)
       : resolveName(teams, game.homeTeamId, game.homePlaceholder);
-    const divisionName = divisions.find(d => d.id === game.divisionId)?.name ?? '';
+    const division = divisions.find(d => d.id === game.divisionId);
+    const divisionName = division?.name ?? '';
     const stage = game.isPlayoff ? (game.bracketCode || 'Playoff') : divisionName;
     const titleSuffix = stage ? ` — ${stage}` : '';
 
@@ -76,6 +81,7 @@ export function teamScheduleEntries({
       uid: game.id,
       title: `${team.name} vs ${opponent}${titleSuffix}`,
       startsAtIso: startsAt ?? `${game.date}T12:00:00.000Z`,
+      durationHours: gameLengthMinutes(game.durationMinutes, division?.settings?.game_duration_minutes, eventMinutes) / 60,
       ...(startsAt ? {} : { allDay: { start: game.date, end: game.date } }),
       location: game.location || undefined,
       // One fact to a line, as the coach's feed writes its notes.

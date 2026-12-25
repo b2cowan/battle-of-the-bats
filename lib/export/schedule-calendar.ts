@@ -31,6 +31,7 @@
  */
 
 import type { ICSInstantEventInput } from './ics';
+import type { TeamClubEvent } from '../club-event-team-row';
 import type { LeagueGame, RepTeamEvent } from '../types';
 import { formatStoredClock } from '../utils';
 import { eventFieldName } from '../field-parts';
@@ -49,8 +50,8 @@ export type CoachCalendarEvent = Pick<
 
 /**
  * The coach Schedule's calendar FILE — the coach's feed entries (F1–F10), from what the screen holds: the season's
- * events, the tryout days when this coach runs them (the screen only fetches them if so), and the organizer's games
- * the list doesn't already hold. Game-day detail rides each entry's notes: arrival in the club's clock, uniform, the
+ * events, the tryout days when this coach runs them (the screen only fetches them if so), the organizer's games
+ * the list doesn't already hold, and the club's events listed on the team. Game-day detail rides each entry's notes: arrival in the club's clock, uniform, the
  * coach's notes.
  */
 export function coachScheduleCalendarEntries(
@@ -60,6 +61,8 @@ export function coachScheduleCalendarEntries(
     sport: string;
     tryoutDays?: readonly FeedTryoutDay[];
     organizerGames?: readonly FeedOrganizerGame[];
+    /** The club's events listed on this team, as the screen shows them and the subscription writes them (2026-12-25). */
+    clubEvents?: readonly TeamClubEvent[];
     /** The games whose place the club closed, as the screen holds them (event id to the mark's words): the file leads those with
      *  the feed's own word, "Needs a new date" (loose ends Session B review, 2026-12-22). */
     closureMarks?: Readonly<Record<string, { place: string }>>;
@@ -75,6 +78,7 @@ export function coachScheduleCalendarEntries(
     events: opts.closureMarks ? events.map(e => (opts.closureMarks![e.id] ? { ...e, mark: opts.closureMarks![e.id] } : e)) : events,
     tryoutDays: opts.tryoutDays,
     organizerGames: opts.organizerGames,
+    clubEvents: opts.clubEvents,
     linkFor: opts.linkFor,
     timeZone: opts.timeZone,
   });
