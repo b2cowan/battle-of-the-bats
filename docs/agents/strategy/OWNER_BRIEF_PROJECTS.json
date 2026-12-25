@@ -539,11 +539,11 @@
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] },
     { "id": "staff-on-a-phone", "name": "Staff on a phone", "track": "product", "state": "open", "checked": true,
-      "files": ["STAFF_ON_A_PHONE_PLAN.md","STAFF_ON_A_PHONE_PM_BRIEF.md","STAFF_ON_A_PHONE_KICKOFF_PROMPT.md","STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md","STAFF_ON_A_PHONE_S1A_WALK.html","STAFF_ON_A_PHONE_S1B_WALK.html"], "ledger": ["Staff on a phone"],
+      "files": ["STAFF_ON_A_PHONE_PLAN.md","STAFF_ON_A_PHONE_PM_BRIEF.md","STAFF_ON_A_PHONE_KICKOFF_PROMPT.md","STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md","STAFF_ON_A_PHONE_S1A_WALK.html","STAFF_ON_A_PHONE_S1B_WALK.html","STAFF_ON_A_PHONE_S1D_WALK.html"], "ledger": ["Staff on a phone"],
       "goals": ["product"], "lane": "next", "order": 3, "phase": "Building",
-      "stage": "Now: Session S1-B (a tablet at the field, a computer's way to Today) built 24 Dec; walk ready (§729). S1-A walked and passed (§726) → Next: walk S1-B, then S1-C or S1-D",
-      "next": "Walk Session S1-B (35 steps, §729). Then S1-C once One app's Inbox rows (C3-D) land, else S1-D. S1-A goes to production before or with camps.",
-      "remains": "Stage 1's other sessions, in order with One app: the coach pages' top bar, after One app's Inbox rows (C3-D); the More sheets, after Club seats 4B; one top bar, before One app's iPhone half. Then the floor, house league, coaches and seven more stages, each drawn and ruled first. The volunteers' own screens follow One app's no-signal design.",
+      "stage": "Now: Session S1-D (the More sheets) built, waiting on your walk (§731, 42 steps). S1-A and S1-B walked and passed (§726, §729) → Next: S1-C (the coach pages with no top bar), after One app's C3-D",
+      "next": "Walk S1-D (§731), Parts 1 to 7. Once staging has S1-B and S1-D, do its Part 8 in the Android app, which also covers S1-B's four app steps.",
+      "remains": "Stage 1's rest: the arrow back from Account for a club and a tournament, after Club seats 4B; the coach pages' top bar, after One app's C3-D; one top bar, before One app's iPhone half. Then the floor, house league, coaches and seven more stages, each drawn and ruled first. The volunteers' own screens follow One app's no-signal design. S1-A ships before or with camps.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] }
   ]

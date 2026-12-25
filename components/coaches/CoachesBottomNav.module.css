@@ -426,9 +426,12 @@
   .dropSection { padding-top: 2px; }
   /* minmax(0, 1fr), not 1fr: a bare 1fr floors at min-content, so at 360 "Tournaments" + icon +
      chevron (174px) widened its column and squeezed Insights to 147. Equal halves, always. */
-  .dropPair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; }
-  .dropGrid[data-cols="2"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; }
+  /* No gutter between the columns: each row's own side padding keeps the words apart, and the 10px went to the words. "What's new" with
+     its "New" pill, and "Send feedback" at 361, broke onto a second line for want of it (Staff on a phone S1-D, 2026-12-25). */
+  .dropPair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dropGrid[data-cols="2"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .dropGrid .dropItem { padding: 0.7rem 0.5rem; min-height: var(--tap-min, 44px); }
+  .dropGrid .dropItem > svg { flex-shrink: 0; }
   /* ⚠ NO CHEVRON ON A HALF-WIDTH ROW (stage 0 walk, 2026-09-20). Side by side in a grid the rows
      already read as doors, and the chevron plus its gap is 26px a 160px column cannot spare:
      "Email families" needs 107px and had 91 at 360 / 104 at 390 — it wrapped at BOTH widths.
@@ -436,6 +439,14 @@
      column gives, not the word. Full-width rows (Notifications, the switcher) keep theirs. */
   .dropPair .dropChevron, .dropGrid[data-cols="2"] .dropChevron { display: none; }
   .dropSectionLabel { padding: 0.45rem 0.5rem 0.1rem; }
+  /* The narrowest phones: 4px between the icon and the word pays for the rest of that line. */
+  @media (max-width: 380px) { .dropGrid .dropItem { gap: 0.5rem; } }
+  /* A PHONE ON ITS SIDE (S1-D, 2026-12-25): the sheet gets about 300px of height and has the width to spare, so its rows go four to a
+     line and Sign out is a shorter scroll away (a head coach's sheet 675 to 531px). From 740 wide: under that a quarter cannot hold
+     "What's new" and its pill on one line. */
+  @media (max-height: 480px) and (min-width: 740px) {
+    .dropGrid[data-cols="2"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
 
   /* ── Warm portal overrides (gated) ──────────────────────────────────────────
      The globals.css token flip warms every var()-driven colour (active tab, dots). These

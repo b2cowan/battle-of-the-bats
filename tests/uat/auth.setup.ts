@@ -170,3 +170,16 @@ for (const [role, file] of [
     console.log(`  ✓ rep-club ${role} session saved → ${savePath}`);
   });
 }
+
+// ── The Club fixture's newer seats and its assistant coach — their More sheets in the layout sweep (Staff on a phone S1-D). They wear the
+// fixture's one password. Build them first: scripts/seed-club-fixture.mjs, then scripts/seed-club-seats-stage3.mjs.
+for (const seat of ['league-admin', 'head-rep', 'head-senior', 'fields', 'website', 'assistant-15aaa'] as const) {
+  setup(`authenticate: club seat ${seat}`, async ({ page }) => {
+    const email = `uat-club-${seat}@uat-rep-club.local`;
+    const club = env().repClub;
+    setup.skip(!club || !(await findAuthUserByEmail(email)), `No ${email} on this database — optional for the UAT suite, but the layout sweep needs it`);
+    const savePath = path.join(__dirname, `.auth/club-${seat}.json`);
+    await loginOrgUser(page, email, club!.coach.password, savePath);
+    console.log(`  ✓ club seat ${seat} session saved → ${savePath}`);
+  });
+}

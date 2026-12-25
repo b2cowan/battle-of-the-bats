@@ -183,6 +183,14 @@ const SESSION_FILES = {
   repClubTreasurer: path.join(AUTH, 'rep-club-treasurer.json'),
   repClubRegistrar: path.join(AUTH, 'rep-club-registrar.json'),
   repClubCoach: path.join(AUTH, 'rep-club-coach.json'),
+  // The Club fixture's newer seats and its assistant coach, for their More sheets (Staff on a phone S1-D); `authenticate: club seat …`.
+  // The accounts come from scripts/seed-club-fixture.mjs, then scripts/seed-club-seats-stage3.mjs; without them the sign-in is skipped.
+  clubLeagueAdmin: path.join(AUTH, 'club-league-admin.json'),
+  clubHeadRep: path.join(AUTH, 'club-head-rep.json'),
+  clubHeadSenior: path.join(AUTH, 'club-head-senior.json'),
+  clubFields: path.join(AUTH, 'club-fields.json'),
+  clubWebsite: path.join(AUTH, 'club-website.json'),
+  clubAssistant: path.join(AUTH, 'club-assistant-15aaa.json'),
   plusOfficial: path.join(AUTH, 'plus-official.json'),
   // A camp's instructor at the Club fixture (Staff on a phone S1-A). Camps are held off every production build, so only a sweep of
   // the dev server needs it; `authenticate: camp-instructor` signs in, once the camp walk's seed has made the account.

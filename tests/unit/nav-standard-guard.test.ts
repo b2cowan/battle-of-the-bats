@@ -5,7 +5,7 @@
  * is compared with it. These are the parts a build can hold without a browser:
  *   1. every nav config row wears its idea's icon from the dictionary (N5) — one icon per idea, one idea per icon;
  *   2. no nav label starts "Back to" (N6: a door is named by where it goes);
- *   3. the admin and the Premium coach More sheets end with You, then Help, Send feedback, Download app, Sign out (N7);
+ *   3. every More sheet ends with the one You, then Help, Send feedback, Download app, Sign out (N7);
  *   4. the tile sets and their gates (N8);
  *   5. headings are 11px in the rails and the sheet, in the sidebar's face (N1).
  */
@@ -29,7 +29,9 @@ import { CLUB_BASE, CLUB_PEOPLE, clubNavFor, RUNS_BOTH, RUNS_NEITHER } from './_
 import { hasCapability } from '../../lib/roles.ts';
 import type { OrgRole } from '../../lib/types.ts';
 import { COACH_TEAM_TOOLS } from '../../lib/coach-team-tools.ts';
-import { clubPhoneNav, tournamentSheetTiles, CLUB_BAR_KEYS, CLUB_TILE_KEYS, TOURNAMENT_TILE_KEYS } from '../../lib/nav-tiles.ts';
+import { isCoachNavItemVisible } from '../../lib/coach-nav-visibility.ts';
+import { resolveCoachCapabilities, STAFF_KINDS, STAFF_PRESETS, type CoachCapabilities } from '../../lib/coach-capabilities.ts';
+import { clubPhoneNav, noneOrThree, tournamentSheetTiles, CLUB_BAR_KEYS, CLUB_TILE_KEYS, TOURNAMENT_TILE_KEYS } from '../../lib/nav-tiles.ts';
 import { readCode } from './_source-code.ts';
 
 const ADMIN_SHEET = 'components/admin/kit/AdminKitBottomNav.tsx';
@@ -175,14 +177,27 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
     }
   });
 
+  // ⚖ Staff on a phone P5 (owner 2026-12-24; built S1-D, 2026-12-25): one You, one order, from one component, in every sheet.
+  it('ONE You for every sheet: Account, What\'s new, Today, then the host\'s own rows', () => {
+    const YOU = 'components/coaches/MoreSheetYou.tsx';
+    order(readCode(YOU), ['>You</div>', '`${idPrefix}-account`', '<WhatsNewSheetRow', '<TodaySheetRow', '{children}'], YOU);
+    // Account's arrow comes back to the screen the sheet was opened on.
+    assert.match(readCode(YOU), /plainAccount \? '\/account' : `\/account\?back=\$\{encodeURIComponent\(here\)\}`/);
+    for (const f of [ADMIN_SHEET, COACH_SHEET, FREE_SHEET]) {
+      assert.match(readCode(f), /<MoreSheetYou idPrefix="(admin|coaches|free)-mob"/, `${f} wears the one You`);
+      assert.doesNotMatch(readCode(f), />You<\/div>|href="\/today"|<WhatsNewSheetRow|-mob-account"/, `${f}: no You row of its own`);
+    }
+    // The two coach sheets already come back; the admin's waits for Club seats' Session 4B (S1-D step 2).
+    for (const f of [COACH_SHEET, FREE_SHEET]) assert.doesNotMatch(readCode(f), /plainAccount/, f);
+  });
+
   // 13i (N7): the groups are the sidebar's places, drawn from one list (Programs · Also on your plan · Club).
   // ⚖ N7 (navigation Phase 1): You = Account, What's new, Today (Home until One app R1), the other portals (Club · Tournaments · Coaches Portal),
   // Plan & billing. A tournament's sheet opens on Notifications ("Club overview" left its top).
   it('the admin sheet: Notifications, the places, You (Account, Today, Club, Tournaments, Coaches Portal, Plan & billing), then the foot', () => {
     const sheet = readCode(ADMIN_SHEET);
     order(sheet, [
-      'id="admin-mob-notifications"', '{sheetGroups.map(group)}', '>You</div>',
-      'id="admin-mob-account"', 'id="admin-mob-today"', '{portalDoors.map(door =>', 'id="admin-mob-billing"', '<MoreSheetFoot',
+      'id="admin-mob-notifications"', '{sheetGroups.map(group)}', '<MoreSheetYou', '{portalDoors.map(door =>', 'id="admin-mob-billing"', '<MoreSheetFoot',
     ], ADMIN_SHEET);
     assert.ok(sheet.indexOf('{moreOpen && (') < sheet.indexOf('id="admin-mob-notifications"'));
     assert.doesNotMatch(sheet.slice(sheet.indexOf('<span className={styles.sheetGrab}'), sheet.indexOf('{currentOrg?.id && (')), /<(?:Link|IntentPrefetchLink)\b/, 'nothing above Notifications');
@@ -190,13 +205,12 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
 
   it('the Premium coach sheet: Notifications, the tiles, the groups, You (Account, Today, Club, Tournaments you run, Plan & billing), then the foot', () => {
     order(readCode(COACH_SHEET), [
-      'id="coaches-mob-notifications"', '<MoreSheetTiles', '>You</div>',
-      'id="coaches-mob-account"', 'id="coaches-mob-today"', 'id="coaches-mob-back-to-admin"', 'id="coaches-mob-tournaments"', 'id="coaches-mob-billing"', '<MoreSheetFoot',
+      'id="coaches-mob-notifications"', '<MoreSheetTiles', '<MoreSheetYou', 'id="coaches-mob-back-to-admin"', 'id="coaches-mob-tournaments"', 'id="coaches-mob-billing"', '<MoreSheetFoot',
     ], COACH_SHEET);
   });
 
   it('the free sheet: You, then the foot — and the install prompt only inside the portal', () => {
-    order(readCode(FREE_SHEET), ['>You</div>', 'id="free-mob-account"', '<MoreSheetFoot'], FREE_SHEET);
+    order(readCode(FREE_SHEET), ['<MoreSheetYou', 'id="free-mob-scores"', '<MoreSheetFoot'], FREE_SHEET);
     const shell = readCode(FREE_SHELL);
     // Mounted after the shell's early returns (not a portal page, the focused help), never in the layout.
     assert.ok(shell.indexOf('<InstallAppPrompt') > shell.indexOf('if (!showShell) return'));
@@ -256,7 +270,9 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
     assert.match(hook, /clubPlaceGroups<KitLink>\(\{ \.\.\.placeSet, programs: navPrograms, alsoOnPlan \}\)/, 'the sidebar’s places');
     // Club seats Stage 1 (ask 13): the Overview's map reads `programs` (Tournaments kept) through the same call.
     assert.match(hook, /clubPlaceGroups<KitLink>\(\{ \.\.\.placeSet, programs, alsoOnPlan: \[\] \}\)/, 'the Overview’s map');
-    assert.match(readCode(ADMIN_SHEET), /programs: isCanceled \? \[\] : navPrograms, alsoOnPlan,/, 'the phone’s fill');
+    assert.match(readCode(ADMIN_SHEET), /programs: navPrograms, alsoOnPlan,/, 'the phone’s fill');
+    // A cancelled club has no phone bar (admin-cancelled-one-page-guard), so the bar holds no branch for one (S1-D, 2026-12-25).
+    assert.doesNotMatch(readCode(ADMIN_SHEET), /isCanceled/);
     assert.match(readCode('components/admin/kit/club/ClubHubKit.tsx'), /const \{ base, programs, alsoOnPlan, quietTournaments, permitsLink, schedulesLink, overviewGroups, placeCount \} = useAdminKitNav\(\);/, 'the hub’s map and its quiet Tournaments line');
   });
 
@@ -323,12 +339,9 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
   });
 
   it('Account and Today are plain rows under You on both sheets, and Download app asks only for an installable browser', () => {
-    for (const [f, prefix] of [[ADMIN_SHEET, 'admin'], [COACH_SHEET, 'coaches']] as const) {
-      const code = readCode(f);
-      for (const id of [`id="${prefix}-mob-account"`, `id="${prefix}-mob-today"`]) {
-        assert.ok(code.indexOf(id) > code.indexOf('>You</div>'), `${f}: ${id} sits under You`);
-      }
-      assert.doesNotMatch(code, /inSandbox|isSandbox/, `${f}: no sandbox gate left`);
+    // Where the rows stand is the one You's test (N7, above); here, that nothing gates them.
+    for (const f of [ADMIN_SHEET, COACH_SHEET, 'components/coaches/MoreSheetYou.tsx']) {
+      assert.doesNotMatch(readCode(f), /inSandbox|isSandbox/, `${f}: no sandbox gate left`);
     }
     assert.match(readCode('components/coaches/MoreSheetFoot.tsx'), /\{canInstall && \(/);
   });
@@ -448,6 +461,19 @@ describe('N8 · the tiles', () => {
     assert.equal(tournamentSheetTiles('gameday', free), null);
   });
 
+  // ⚖ The Premium coach's sheet (owner 2026-12-25, Staff on a phone S1-D): an assistant coach saw Lineups alone, a team manager and a
+  // treasurer Money alone.
+  it('the Premium coach: none, or three — on each kind of staff\'s starting access, and what is no tile keeps its row', () => {
+    const tilesFor = (caps: CoachCapabilities) => noneOrThree(['Lineups', 'Skills & goals', 'Money'].filter(l => isCoachNavItemVisible(caps, l)));
+    assert.deepEqual(tilesFor(resolveCoachCapabilities('head_coach', null)), ['Lineups', 'Skills & goals', 'Money']);
+    for (const kind of STAFF_KINDS) assert.equal(tilesFor(resolveCoachCapabilities('assistant_coach', STAFF_PRESETS[kind])), null, kind);
+    const sheet = readCode(COACH_SHEET);
+    assert.match(sheet, /const hotTiles = noneOrThree\(HOT_KEYS/, 'the admin sheets\' rule, not a second copy');
+    assert.match(sheet, /const tiled = new Set\(hotTiles\.map\(i => i\.key\)\);/);
+    assert.match(sheet, /!tiled\.has\(i\.key\)/, 'only a page that IS a tile leaves its group');
+    assert.doesNotMatch(sheet, /!HOT_KEYS\.includes/);
+  });
+
   it('the sheet draws the one rule; the tournament tiles stay listed in Operations', () => {
     const sheet = readCode(ADMIN_SHEET);
     // A helper the tabs call while they are built must be declared above them: a later `const` crashed every club page
@@ -528,7 +554,7 @@ describe('13i · places in the sidebar, pages on the page', () => {
     assert.match(sheet, /const sheetGroups: SheetGroup\[\] = clubSheetGroups\(placeGroups, club\)\.map\(g => \(\{ \.\.\.g, heading: placeGroupHeading\(g\) \}\)\);/);
     assert.match(sheet, /\{sheetGroups\.map\(group\)\}/);
     assert.doesNotMatch(sheet, /orgPageLink|\.\.\.orgLinks|group\('Organization'/, 'Organization’s pages are sheet rows again');
-    const you = sheet.slice(sheet.indexOf('>You</div>'), sheet.indexOf('<MoreSheetFoot'));
+    const you = sheet.slice(sheet.indexOf('<MoreSheetYou'), sheet.indexOf('<MoreSheetFoot'));
     assert.match(you, /id="admin-mob-billing"[\s\S]*billingAlert && <span className=\{`\$\{styles\.dropCount\} \$\{billingTone\}`\}/, 'Plan & billing and its plan-payment pill left You');
   });
 

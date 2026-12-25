@@ -137,7 +137,7 @@ appendix A.
   still open in C2-C's walk).
 - **Platform admin and the support console** are desk tools: this page does not cover them, and the 16px field rule
   leaves them out on purpose.
-- **A cancelled club** has no bottom bar. (N10 says "More alone"; the code draws none. Finding G-9 of Session 0.)
+- **A cancelled club** has no bottom bar (`NAV_STANDARD.md` N10, corrected 2026-12-25).
 
 ## Changes
 

@@ -16,8 +16,8 @@
  *
  * ⚖ MORE, in order: Notifications first, with the free bell's unread count (the paid sheet's first row and
  * `dropCount`); the team's turned-on tools as tiles in the tools' own order, Explore ALWAYS the last tile
- * (P3); "You" — Today, Scores, Account (Today was Home until One app R1, 2026-12-17) (the fan app's doors, two taps away by the owner's accepted cost; the
- * label is the admin More sheet's for the same kind of group — owner, on /marketing's recommendation, 2026-10-16);
+ * (P3); "You" — Account, What's new, Today, then Scores: the one You every sheet wears (`MoreSheetYou`; owner 2026-12-24, Staff on
+ * a phone P5; it led with Today and Scores until then), with the fan app's Scores after it;
  * then the paid foot, Help · Sign out. The count rides More while the sheet is shut (the paid bar's place).
  *
  * The overlay safety net is the paid portal's (B2): `CoachesOverlayProvider` is mounted by the free layout,
@@ -27,21 +27,20 @@
  * lib/coach-free-nav.ts); what it lights is `freeSectionActive` / `freeMoreActive` from the same file, the
  * rules the computer's left menu reads.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { TapCover, TapSignal } from '@/components/shared/TapAnswer';
 import { useTap } from '@/lib/tap-answer';
 import { FREE_COACH_LOADING, barWords } from '@/lib/bar-loading-words';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutGrid, Trophy, MessageSquare, MoreHorizontal, X, Bell, Compass, Sun, Radio, User,
+  LayoutGrid, Trophy, MessageSquare, MoreHorizontal, X, Bell, Compass, Radio,
 } from 'lucide-react';
 import FeedbackWidget from '@/components/feedback/FeedbackWidget';
 import MoreSheetFoot from './MoreSheetFoot';
-import WhatsNewSheetRow from '@/components/whats-new/WhatsNewSheetRow';
+import MoreSheetYou from './MoreSheetYou';
 import { useAnyOverlayOpen } from '@/lib/coaches-overlay';
-import { useDismissable } from '@/lib/overlay-hooks';
-import { useBackStep } from './useBackStep';
+import { useMoreSheet } from './useMoreSheet';
 import { useNotificationUnread } from '@/lib/use-notification-unread';
 import { TEAM_COACH_BELL } from '@/lib/notification-bell-scope';
 import { coachTeamToolPath, coachTeamToolSub } from '@/lib/coach-team-tools';
@@ -65,22 +64,12 @@ export default function CoachFreeBottomNav({
   chatUnread: number;
 }) {
   const pathname = usePathname();
-  const [moreOpen, setMoreOpen] = useState(false);
+  const { moreOpen, setMoreOpen, moreRef } = useMoreSheet();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const moreRef = useRef<HTMLDivElement>(null);
   const { count: notifUnread } = useNotificationUnread(TEAM_COACH_BELL);
   // The paid portal's safety net (B2): hidden — out of the thumb's, the keyboard's and the screen reader's
   // reach, with no layout shift — while a form-layer surface is open over the page.
   const anyOverlayOpen = useAnyOverlayOpen();
-
-  useDismissable(moreOpen, moreRef, () => setMoreOpen(false)); // also Escape-to-close
-  // Back closes the sheet first, on a phone browser, the installed app and the store app alike (One app, Android session 1,
-  // 2026-12-12): the shared step (useBackStep) every other sheet and window already stands on.
-  useBackStep(moreOpen, () => setMoreOpen(false));
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setMoreOpen(false));
-    return () => window.cancelAnimationFrame(frame);
-  }, [pathname]);
 
   // A tapped tab lights before its screen arrives, and More steps aside for it (One app C2-A; lib/tap-answer.ts).
   const tap = useTap();
@@ -201,26 +190,11 @@ export default function CoachFreeBottomNav({
               </div>
 
               <div className={styles.dropSection}>
-                <div className={styles.dropSectionLabel}>You</div>
-                <div className={styles.dropGrid} data-cols="2">
-                  <IntentPrefetchLink className={styles.dropItem} href="/today" role="menuitem" id="free-mob-today" onClick={close}>
-                    <Sun size={17} aria-hidden /><span>Today</span>
-                  </IntentPrefetchLink>
+                <MoreSheetYou idPrefix="free-mob" onClose={close}>
                   <IntentPrefetchLink className={styles.dropItem} href="/scores" role="menuitem" id="free-mob-scores" onClick={close}>
                     <Radio size={17} aria-hidden /><span>Scores</span>
                   </IntentPrefetchLink>
-                  {/* `?back=` pins "Back to your Coaches Portal" over the account pages (AccountReturnBar). */}
-                  <IntentPrefetchLink
-                    className={styles.dropItem}
-                    href={`/account?back=${encodeURIComponent(pathname)}`}
-                    role="menuitem"
-                    id="free-mob-account"
-                    onClick={close}
-                  >
-                    <User size={17} aria-hidden /><span>Account</span>
-                  </IntentPrefetchLink>
-                  <WhatsNewSheetRow itemClass={styles.dropItem} id="free-mob-whats-new" onClose={close} />
-                </div>
+                </MoreSheetYou>
               </div>
 
               <div className={styles.dropDivider} />

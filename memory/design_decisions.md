@@ -7,6 +7,13 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-25 — THE COACH'S MORE SHEET: THREE TILES, OR NONE (owner, "No tiles", asked before Staff on a phone S1-D was built)
+**Decision (as ruled):** a coach whose seat opens fewer than three of the Premium sheet's tiles (Lineups, Skills & goals, Money) sees no tiles; the same pages are rows in their own groups. An assistant coach had Lineups alone; a team manager and a treasurer had Money alone.
+**Rationale:** the rule for the club's and the tournament's sheets since 2026-10-17 (NAV_STANDARD N8). One or two tiles read as a mistake, and every page is still one press away.
+**Alternative considered:** keep one or two tiles and change the rule.
+**Decided by:** owner, answering the brief's one ask.
+**Applies to:** the Premium coach's More sheet. The free coach's tiles stay as ruled 2026-10-15. Held by `tests/unit/nav-standard-guard.test.ts`.
+
 ### 2026-12-25 — TEN DOTTED LINES REDRAWN (owner, all nine asks of https://claude.ai/artifact/UaWNCdTjgJf9gFoAgaeC6a as recommended; saved copy docs/projects/active/DOTTED_LINES_DRAWINGS.html)
 **Decision (as ruled):**
 1. **Sponsorship deals list, phone:** the amount sits at the row's right; the caption is the package and the items done ("Gold · 1 of 5 done"). Where it shows leaves the row (it is on the deal). The computer table is unchanged.

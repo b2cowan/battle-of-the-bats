@@ -31354,3 +31354,16 @@ Built 2026-12-25; no migration. Brief `DOTTED_LINES_BUILD_PROMPT.md`, drawing `D
 
 **Owner calls (in the walk):** History's refund words; a bank debit's words; "sent another way"; no dash on the phone for a missing age group; the families' "schedule is up" email, not ruled.
 <!-- /§733 -->
+
+## §731 · Staff on a phone · Stage 1 · Session S1-D · The More sheets — **Every More sheet has one You: Account, What's new, Today, in that order (the free coach's adds Scores after them). "What's new" stays on one line beside its New pill. A coach who can open fewer than three of the Premium tiles sees none, and those pages are rows in the list. On a phone on its side the rows go four to a line. Turning a tablet past 900 wide with More open closes it.** ⏳ **Walk ready, 42 steps**
+<!-- §731 -->
+**Walk:** [STAFF_ON_A_PHONE_S1D_WALK.html](STAFF_ON_A_PHONE_S1D_WALK.html), artifact https://claude.ai/artifact/9291LSrWeeVs3w1UwDo6y2 (42 steps in nine parts; 5 owner calls). Parts 1 to 7 on the dev server in Chrome at typed sizes; Part 8 in the FLHQ Dev · WebView app against staging, after a push, and its last four steps repeat §729's steps 29 to 32. Password `UATPassword2026!`: `uat-free-coach@uat-free-coach.local` (free portal), `uat-club-coach-15aaa@uat-rep-club.local` and `uat-club-assistant-15aaa@uat-rep-club.local` (15U AAA), `uat-asst-treasurer@uat-test-org.local` (UAT Test Team at UAT Rep Club), `uat-club-admin@uat-rep-club.local`, `uat-owner@uat-test-org.local` (UAT Plus Org).
+
+Built 2026-12-25; no migration. Brief `STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md` Session S1-D (ruling P5; findings G-6, G-9, G-10, G-11; its one ask ruled the same day: no tiles). Waits for Club seats 4B: the arrow back from Account for a club and a tournament (G-7). Held by `nav-standard-guard` and the layout sweep, which now opens the More sheet of an assistant coach and of the five newer club seats, and fails when "What's new" takes two lines.
+
+**/simplify (2026-12-25):** three copies of the You rows and of the open-and-close code became one of each; the tile rule is one function for every sheet.
+
+**/review (standard; correctness and blast-radius, 2026-12-25):** no Critical, High or Medium. Fixed, Low: the phone standard still quoted the old rule for a cancelled club; the sweep's saved sign-ins now say which seeds make their accounts.
+
+**Owner calls (in the walk):** the no-tiles rule also takes the lone Money tile from a team manager and a treasurer; the navigation standard now says a cancelled club has no bottom bar, which is what the product does; four rows to a line on a phone on its side; a slimmer New pill at 380 wide and under; a tournament sheet's longest rows still take two lines on a narrow phone.
+<!-- /§731 -->

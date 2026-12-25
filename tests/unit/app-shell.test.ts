@@ -44,10 +44,20 @@ describe('the phone More sheets stand on the shared Back step', () => {
   for (const f of ['components/coaches/CoachesBottomNav.tsx', 'components/coaches/CoachFreeBottomNav.tsx', 'components/admin/kit/AdminKitBottomNav.tsx']) {
     it(f, () => {
       const code = readCode(f);
-      assert.match(code, /useBackStep\(moreOpen, \(\) => setMoreOpen\(false\)\);/);
+      // One hook for the three sheets since Staff on a phone S1-D (2026-12-25); each bar held its own copy of the step.
+      assert.match(code, /const \{ moreOpen, setMoreOpen, moreRef \} = useMoreSheet\(\);/);
+      assert.doesNotMatch(code, /useDismissable\(|useBackStep\(/, 'no second copy of the sheet\'s open and close rules');
       assert.doesNotMatch(code, /addEventListener\('popstate'|history\.pushState/, 'no hand-rolled history (SettingsKit\'s pattern is not copied)');
     });
   }
+  it('the one hook: Back, a tap outside, a new page, and the bar going at 900 each close the sheet', () => {
+    const hook = readCode('components/coaches/useMoreSheet.ts');
+    assert.match(hook, /useBackStep\(moreOpen, \(\) => setMoreOpen\(false\)\);/);
+    assert.match(hook, /useDismissable\(moreOpen, moreRef, \(\) => setMoreOpen\(false\)\);/);
+    // A tablet turned past 900 hides the bar: an open sheet kept its Back step with nobody able to see it (S1-D).
+    assert.match(hook, /const barDrawn = useIsPhoneNav\(\);/);
+    assert.match(hook, /\}, \[pathname, barDrawn\]\);/);
+  });
 });
 
 describe('Get the app, inside the app (One app C3, ruling 14, owner 2026-12-23)', () => {

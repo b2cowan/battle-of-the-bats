@@ -20,6 +20,7 @@ const MENU_FILES = [
   'components/coaches/CoachFreeBottomNav.tsx',
   'components/coaches/MoreSheetTiles.tsx',
   'components/coaches/MoreSheetFoot.tsx',
+  'components/coaches/MoreSheetYou.tsx',
   'components/coaches/CoachPortalShell.tsx',
   // the club admin: phone bar and sidebar
   'components/admin/kit/AdminKitBottomNav.tsx',

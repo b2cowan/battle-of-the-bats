@@ -20,23 +20,22 @@
  *     Premium coach's event) has no Check-in or Chat, so Messages, which opens Communications, takes Chat's place
  *     (M6, the free tournament tier, 2026-10-16).
  */
-import { useEffect, useRef, useState, type ElementType } from 'react';
+import { useState, type ElementType } from 'react';
 import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
-  LayoutGrid, MoreHorizontal, X, ChevronRight, Bell, Globe, Sun, User,
+  LayoutGrid, MoreHorizontal, X, ChevronRight, Bell, Globe,
 } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { useTournament } from '@/lib/tournament-context';
 import { useAdminWorklist } from '@/lib/admin-worklist';
 import { useChatUnread } from '@/lib/use-chat-unread';
-import { useDismissable } from '@/lib/overlay-hooks';
-import { useBackStep } from '@/components/coaches/useBackStep';
+import { useMoreSheet } from '@/components/coaches/useMoreSheet';
 import AdminContextStrip from '@/components/admin/AdminContextStrip';
 import FeedbackWidget from '@/components/feedback/FeedbackWidget';
 import MoreSheetTiles, { type SheetTile } from '@/components/coaches/MoreSheetTiles';
 import MoreSheetFoot from '@/components/coaches/MoreSheetFoot';
-import WhatsNewSheetRow from '@/components/whats-new/WhatsNewSheetRow';
+import MoreSheetYou from '@/components/coaches/MoreSheetYou';
 import { clubPhoneNav, tournamentSheetTiles } from '@/lib/nav-tiles';
 import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 import {
@@ -64,7 +63,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
   // A guide opened from an event's page wears the event's bar (One app C1-C, P5): the nav reads where it was opened from.
   const nav = useAdminKitNav({ helpBack: useSearchParams()?.get('back') ?? null });
   const {
-    base, navPrograms, alsoOnPlan, placeGroups, placeCount, litPlace, tournamentOnly, onTournaments, isCanceled, portalDoors,
+    base, navPrograms, alsoOnPlan, placeGroups, placeCount, litPlace, tournamentOnly, onTournaments, portalDoors,
     tournamentGroups,
     calendarLink, schedulesLink, billingLink, helpHref,
   } = nav;
@@ -76,17 +75,8 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
   const chatInNav = tournamentGroups.some(g => g.items.some(i => i.key === 'chat'));
   const chatUnread = useChatUnread(tournamentBar && chatInNav);
 
-  const [moreOpen, setMoreOpen] = useState(false);
+  const { moreOpen, setMoreOpen, moreRef } = useMoreSheet();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const moreRef = useRef<HTMLDivElement>(null);
-  useDismissable(moreOpen, moreRef, () => setMoreOpen(false));
-  // Back closes the sheet first, on a phone browser, the installed app and the store app alike (One app, Android session 1,
-  // 2026-12-12): the shared step (useBackStep) every other sheet and window already stands on.
-  useBackStep(moreOpen, () => setMoreOpen(false));
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setMoreOpen(false));
-    return () => window.cancelAnimationFrame(frame);
-  }, [pathname]);
 
   // ── The tournament bar: today's lifecycle-aware tabs, from the SAME groups the rail lists ──────
   // (role-gated, Summary once the event is over, every row's address resolved — `useAdminKitNav`).
@@ -124,9 +114,10 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
   // ── The club bar: ONE bar for every club (owner, 2026-10-17 — `lib/nav-tiles.ts` holds the rule and its calls) ─────
   // Overview · Calendar · Rep teams · Accounting · More, and Schedules · House league · Families as the tiles at the top
   // of More, in the programs' own order (N10). What the plan carries but the club does not run yet never fills a tab or a
-  // tile: it lists under the sheet's "Also on your plan", as in the sidebar. A cancelled club's bar is More.
+  // tile: it lists under the sheet's "Also on your plan", as in the sidebar. A cancelled club has no bar at all: `AdminChrome` does not
+  // mount this one (owner 2026-11-05, a cancelled account has one page).
   const club = clubPhoneNav<KitLink>({
-    calendar: calendarLink, schedules: schedulesLink, programs: isCanceled ? [] : navPrograms, alsoOnPlan,
+    calendar: calendarLink, schedules: schedulesLink, programs: navPrograms, alsoOnPlan,
   });
   // A place's door (a program, Calendar, Schedules, Permits & venues, Organization…) lights while you are anywhere inside the
   // place — the sidebar's one lit row (`litClubPlace`: none on Plan & billing's page).
@@ -151,7 +142,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
         chat: i.key === 'chat',
       }))
     : [
-        ...(isCanceled ? [] : [{ key: 'overview', href: base, icon: LayoutGrid, label: 'Overview', active: pathname === base }]),
+        { key: 'overview', href: base, icon: LayoutGrid, label: 'Overview', active: pathname === base },
         ...club.tabs.map(d => ({
           key: d.key, href: d.href, icon: d.icon ?? LayoutGrid, label: d.label,
           active: doorActive(d),
@@ -314,17 +305,8 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
                 </>
               )}
 
-              {/* You: What's new sits beside Account (owner 2026-11-07). */}
               <div className={styles.dropDivider} />
-              <div className={styles.dropSectionLabel}>You</div>
-              <div className={styles.dropGrid} data-cols="2">
-                <IntentPrefetchLink className={styles.dropItem} href="/account" role="menuitem" id="admin-mob-account" onClick={close}>
-                  <User size={17} aria-hidden /><span>Account</span>
-                </IntentPrefetchLink>
-                <WhatsNewSheetRow itemClass={styles.dropItem} id="admin-mob-whats-new" onClose={close} />
-                <IntentPrefetchLink className={styles.dropItem} href="/today" role="menuitem" id="admin-mob-today" onClick={close}>
-                  <Sun size={17} aria-hidden /><span>Today</span>
-                </IntentPrefetchLink>
+              <MoreSheetYou idPrefix="admin-mob" onClose={close} plainAccount>
                 {/* The other portals, the sidebar foot's doors in its order (N4): Club · Tournaments · Coaches Portal. */}
                 {portalDoors.map(door => (
                   <IntentPrefetchLink key={door.key} className={styles.dropItem} href={door.href} role="menuitem" id={`admin-mob-${door.key}`} onClick={close}>
@@ -335,7 +317,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
                   {billingLink.icon && <billingLink.icon size={17} aria-hidden />}<span>{billingLink.label}</span>
                   {billingAlert && <span className={`${styles.dropCount} ${billingTone}`} aria-label={billingAlert.label}>{kitCountText(billingAlert.count)}</span>}
                 </IntentPrefetchLink>}
-              </div>
+              </MoreSheetYou>
 
               <div className={styles.dropDivider} />
               {/* Help (new on the admin phone, N7), Send feedback, Download app, Sign out — the one foot every sheet wears. */}

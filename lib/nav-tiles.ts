@@ -1,5 +1,5 @@
 /**
- * lib/nav-tiles.ts — THE CLUB'S PHONE BAR AND THE ADMIN MORE SHEETS' TILES (the nav standard's N8, owner 2026-10-17;
+ * lib/nav-tiles.ts — THE CLUB'S PHONE BAR AND THE MORE SHEETS' TILES (the nav standard's N8, owner 2026-10-17;
  * `docs/agents/design/NAV_STANDARD.md`). Pure: the admin phone bar (`AdminKitBottomNav`) asks these questions and draws
  * the answer — the tiles with the coach sheet's own row (`MoreSheetTiles`).
  *
@@ -20,6 +20,11 @@
  * A fourth tile, or a sixth tab, is a design decision.
  */
 import type { TournamentPhase } from './tournament-phase';
+
+/** ⚖ NONE, OR THREE (N8), for every sheet that has shortcut tiles: the three doors this person can open, or null. A lone tile beside
+ *  two empty places is what an assistant coach saw until 2026-12-25 (owner, Staff on a phone S1-D). */
+const TILES_IN_A_ROW = 3;
+export const noneOrThree = <T>(found: readonly T[]): T[] | null => (found.length === TILES_IN_A_ROW ? [...found] : null);
 
 /** A door as the nav lists it. Tiles and tabs name their page exactly as the nav does. */
 export type NavTile = { key: string; label: string; href: string };
@@ -61,7 +66,7 @@ export function clubPhoneNav<T extends NavTile>({ calendar, schedules, programs,
   const used = new Set(tabs.map(d => d.key));
   const found = pick(CLUB_TILE_KEYS.map(k => (k === 'schedules' ? schedules : program(k))), CLUB_TILE_KEYS.length, used);
   // "None, or three": the tiles take their doors only when all three are found.
-  const tiles = found.length === CLUB_TILE_KEYS.length ? found : null;
+  const tiles = noneOrThree(found);
   tiles?.forEach(t => used.add(t.key));
 
   return {
@@ -78,6 +83,5 @@ export function clubPhoneNav<T extends NavTile>({ calendar, schedules, programs,
 export function tournamentSheetTiles<T extends NavTile>(phase: TournamentPhase, operations: readonly T[]): T[] | null {
   if (phase !== 'gameday') return null;
   const byKey = new Map(operations.map(t => [t.key, t]));
-  const tiles = TOURNAMENT_TILE_KEYS.map(k => byKey.get(k));
-  return tiles.every((t): t is T => Boolean(t)) ? tiles : null;
+  return noneOrThree(TOURNAMENT_TILE_KEYS.map(k => byKey.get(k)).filter((t): t is T => Boolean(t)));
 }

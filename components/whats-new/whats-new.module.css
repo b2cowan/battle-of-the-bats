@@ -1,8 +1,11 @@
 /* "New" on a phone sheet's What's new tile while an announced release is unread — the same soft chip the account menu's
-   row wears (AccountMenu.module.css .newTag). */
+   row wears (AccountMenu.module.css .newTag), a little narrower and set to the row's outer edge (past its 8px side padding), so the
+   label and the pill hold one line from 360 up (Staff on a phone S1-D, 2026-12-25; the layout sweep holds it). */
 .newTag {
+  flex-shrink: 0;
   margin-left: auto;
-  padding: 0 0.5rem;
+  margin-right: -0.5rem;
+  padding: 0 0.375rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--logic-lime) 14%, transparent);
   color: var(--logic-lime);
@@ -10,6 +13,11 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.5;
+}
+
+/* The narrowest phones (the sheet tightens its own row there too, CoachesBottomNav.module.css): the pill's last few pixels. */
+@media (max-width: 380px) {
+  .newTag { padding: 0 0.25rem; letter-spacing: 0; }
 }
 
 /* ── What's-New help link ───────────────────────────────────────────────── */

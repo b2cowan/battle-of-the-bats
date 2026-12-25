@@ -32,8 +32,9 @@ describe('What’s new home', () => {
 
   it('the phone tile sits in the You group of all three sheets and not in the foot', () => {
     for (const f of ['components/admin/kit/AdminKitBottomNav.tsx', 'components/coaches/CoachesBottomNav.tsx', 'components/coaches/CoachFreeBottomNav.tsx']) {
-      assert.match(read(f), /<WhatsNewSheetRow /, f);
+      assert.match(read(f), /<MoreSheetYou /, f);
     }
+    assert.match(read('components/coaches/MoreSheetYou.tsx'), /<WhatsNewSheetRow /, 'the one You group draws it (Staff on a phone S1-D, 2026-12-25)');
     assert.doesNotMatch(read('components/coaches/MoreSheetFoot.tsx'), /WhatsNew|changelog/, 'the foot keeps its ruled order (N7)');
   });
 

@@ -1,17 +1,17 @@
 'use client';
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { usePathname } from 'next/navigation';
 import {
   LayoutGrid, Archive, Calendar, MessageSquare, Trophy,
   Users,
   MoreHorizontal, X, NotebookPen, Shield, Bell,
-  User, Sun, ChevronRight, CreditCard,
+  ChevronRight, CreditCard,
 } from 'lucide-react';
 import FeedbackWidget from '@/components/feedback/FeedbackWidget';
 import MoreSheetTiles from './MoreSheetTiles';
 import MoreSheetFoot from './MoreSheetFoot';
-import WhatsNewSheetRow from '@/components/whats-new/WhatsNewSheetRow';
+import MoreSheetYou from './MoreSheetYou';
 import { useOrg } from '@/lib/org-context';
 import { coachBillingLink, coachHostedTournamentsLink } from '@/lib/coach-billing-access';
 import { adminDoorHome } from '@/lib/member-home';
@@ -23,8 +23,8 @@ import { CHAT_PAUSED } from '@/lib/chat-pause';
 import { useAnyOverlayOpen } from '@/lib/coaches-overlay';
 import { COACH_MORE_SECTIONS, type CoachMoreItem } from '@/lib/coach-team-nav';
 import styles from './CoachesBottomNav.module.css';
-import { useDismissable } from '@/lib/overlay-hooks';
-import { useBackStep } from './useBackStep';
+import { noneOrThree } from '@/lib/nav-tiles';
+import { useMoreSheet } from './useMoreSheet';
 import { TapCover, TapSignal } from '@/components/shared/TapAnswer';
 import { useTap } from '@/lib/tap-answer';
 import { COACH_LOADING, barWords } from '@/lib/bar-loading-words';
@@ -76,6 +76,8 @@ const MORE_ONLY_KEYS = ALL_MORE_KEYS.filter(key => !BAR_KEYS.has(key));
  * `MORE_SECTIONS` above (the shared `COACH_MORE_SECTIONS`, which the nav-groups guard imports),
  * and the sheet simply does not repeat a hot key inside its group. Measured before: the three
  * were two taps and a scroll away inside a 210px popover that showed eight of sixteen rows.
+ * ⚖ NONE, OR THREE (the nav standard's N8; owner 2026-12-25, Staff on a phone S1-D): a coach whose access opens fewer than three of
+ * them (an assistant coach, a team manager, a treasurer) sees no tiles, and the pages they can open are rows in their groups.
  * ⚠ Every key here MUST be a `MORE_SECTIONS` item — a tile is a door, and a door the groups do
  * not list is exactly the drift the guard exists to catch (`coach-nav-groups.test.ts` pins it).
  */
@@ -110,11 +112,10 @@ export default function CoachesBottomNav({ notifUnread }: {
   // lib/member-home.ts `adminDoorHome`, shared with the desktop sidebar). A coach-only user has no door.
   const adminHome = adminDoorHome(orgSlug, userRole, currentOrg, userCapabilities);
 
-  const [moreOpen, setMoreOpen] = useState(false);
+  const { moreOpen, setMoreOpen, moreRef } = useMoreSheet();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const billingHref = coachBillingLink(currentOrg, userRole, userCapabilities);
   const tournamentsHref = coachHostedTournamentsLink(currentOrg, userRole, userCapabilities);
-  const moreRef = useRef<HTMLDivElement>(null);
   const chatUnread = useChatUnread();
   // Notifications on a phone — Chunk B (P1 #4): until now the notification bell existed ONLY in the desktop sidebar, which is
   // display:none ≤900px — and the coach feed page had exactly ONE inbound link in the whole product,
@@ -182,16 +183,6 @@ export default function CoachesBottomNav({ notifUnread }: {
     if (!teamBase) return false;
     return key === '' ? pathname === teamBase : pathname.startsWith(`${teamBase}${key}`);
   }
-
-  useDismissable(moreOpen, moreRef, () => setMoreOpen(false)); // also gains Escape-to-close
-  // Back closes the sheet first, on a phone browser, the installed app and the store app alike (One app, Android session 1,
-  // 2026-12-12): the shared step (useBackStep) every other sheet and window already stands on.
-  useBackStep(moreOpen, () => setMoreOpen(false));
-
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setMoreOpen(false));
-    return () => window.cancelAnimationFrame(frame);
-  }, [pathname]);
 
   return (
     <>
@@ -329,11 +320,13 @@ export default function CoachesBottomNav({ notifUnread }: {
               // with ONE row pairs with the next such group side by side (Season · Progress, Money
               // · Communication) so the sheet fits sixteen entries at 844 with no inner scroll;
               // a group with more rows takes two columns of its own (Team).
-              const hotTiles = HOT_KEYS
+              const hotTiles = noneOrThree(HOT_KEYS
                 .map(key => MORE_ITEM_BY_KEY.get(key))
-                .filter((i): i is MoreItem => !!i && navVisible(i.label));
+                .filter((i): i is MoreItem => !!i && navVisible(i.label))) ?? [];
+              // What became a tile leaves its group; with no tiles, every page keeps its row.
+              const tiled = new Set(hotTiles.map(i => i.key));
               const groups = MORE_SECTIONS
-                .map(section => ({ header: section.header, items: section.items.filter(i => navVisible(i.label) && !HOT_KEYS.includes(i.key) && !BAR_KEYS.has(i.key)) }))
+                .map(section => ({ header: section.header, items: section.items.filter(i => navVisible(i.label) && !tiled.has(i.key) && !BAR_KEYS.has(i.key)) }))
                 .filter(g => g.items.length > 0);
               const rows: { header: string; items: MoreItem[] }[][] = [];
               for (const g of groups) {
@@ -384,25 +377,7 @@ export default function CoachesBottomNav({ notifUnread }: {
                 carries on a computer and a phone never had (the strip is hidden at 900px and below), and Admin beside the
                 other ways out. Account chrome, NOT a nav group: it stays out of MORE_SECTIONS, which the nav-groups guard
                 pins to the sidebar. A closed season's sheet keeps these too — they are no live instrument. */}
-            {/* What's new sits beside Account (owner 2026-11-07). */}
-            <div className={styles.dropSectionLabel}>You</div>
-            <div className={styles.dropGrid} data-cols="2">
-              {/* `?back=` pins "Back to your Coaches Portal" over the account pages (AccountReturnBar), as the free bar does. */}
-              <IntentPrefetchLink
-                href={`/account?back=${encodeURIComponent(pathname)}`}
-                className={styles.dropItem}
-                role="menuitem"
-                id="coaches-mob-account"
-                onClick={() => setMoreOpen(false)}
-              >
-                <User size={17} aria-hidden />
-                <span>Account</span>
-              </IntentPrefetchLink>
-              <WhatsNewSheetRow itemClass={styles.dropItem} id="coaches-mob-whats-new" onClose={() => setMoreOpen(false)} />
-              <IntentPrefetchLink href="/today" className={styles.dropItem} role="menuitem" id="coaches-mob-today" onClick={() => setMoreOpen(false)}>
-                <Sun size={17} aria-hidden />
-                <span>Today</span>
-              </IntentPrefetchLink>
+            <MoreSheetYou idPrefix="coaches-mob" onClose={() => setMoreOpen(false)}>
               {/* ⚖ The other portals, then Plan & billing — the one You order (N7, navigation Phase 1, owner 2026-11-09):
                   the sidebar foot's doors in its order (Club · Tournaments you run). The club's door says "Club" as the
                   admin's does (was "Admin"). */}
@@ -430,7 +405,7 @@ export default function CoachesBottomNav({ notifUnread }: {
                   <span>{PLAN_BILLING_TITLE}</span>
                 </IntentPrefetchLink>
               )}
-            </div>
+            </MoreSheetYou>
             <div className={styles.dropDivider} />
 
             <MoreSheetFoot idPrefix="coaches-mob" helpHref={`${base}/help`} onClose={() => setMoreOpen(false)} onFeedback={() => setFeedbackOpen(true)} />

@@ -105,12 +105,38 @@ async function openPickOnePill(page, summary, label) {
   await page.waitForTimeout(300);
 }
 
+/**
+ * "What's new" holds ONE line in an open More sheet, beside its "New" pill (Staff on a phone S1-D, 2026-12-25: at 361 and 390 the label
+ * broke in two, and nothing measured it). The pill shows only for a month after an announced release, so a stand-in of its width takes its
+ * place when it is not there: the row is held all year. Run by every sheet's opener below; a broken line fails the entry.
+ */
+async function holdWhatsNewLine(menu) {
+  const broken = await menu.first().evaluate((el) => {
+    const row = el.querySelector('[id$="-mob-whats-new"]');
+    if (!row) return 'the sheet has no "What\'s new" row';
+    const label = row.querySelector('span');
+    let stand = null;
+    if (!label.nextElementSibling) {
+      stand = document.createElement('span');
+      stand.style.cssText = `flex:none;width:${window.innerWidth <= 380 ? 33 : 38}px;margin:0 -8px 0 auto`;
+      row.append(stand);
+    }
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+    stand?.remove();
+    return lines > 1 ? `"What's new" breaks onto ${lines} lines beside its "New" pill` : null;
+  });
+  if (broken) throw new Error(broken);
+}
+
 async function openMoreSheet(page) {
   const more = page.getByRole('button', { name: /^More\b/ }).first();
   if (await more.count() === 0 || !(await more.isVisible())) return;
   await more.click();
   await page.locator('nav[aria-label="Coaches mobile navigation"] [role="menu"]').waitFor({ state: 'attached', timeout: 15_000 });
   await page.waitForTimeout(300);
+  await holdWhatsNewLine(menu);
 }
 
 // The platform's one day arithmetic (the 13c fixture's dates float with the day it was seeded).
@@ -148,6 +174,7 @@ async function openBarMoreSheet(page, barSel) {
   await more.click();
   await bar.locator('[role="menu"]').waitFor({ state: 'attached', timeout: 15_000 });
   await page.waitForTimeout(300);
+  await holdWhatsNewLine(bar.locator('[role="menu"]'));
 }
 
 /**
@@ -1679,6 +1706,16 @@ export const SCREENS = [
   { id: 'admin-tourn-more', area: 'frame', session: 'orgOwner', ready: 'h1',
     path: (c) => `/${c.tournOrgSlug}/admin/tournaments/dashboard?tournamentId=${c.tournamentId}`, interact: openAdminMoreSheet,
     scope: 'nav[aria-label="Admin mobile navigation"] [role="menu"]' },
+  // The same sheet for each newer club seat (Staff on a phone S1-D, 2026-12-25): each lists different places, and only the owner's was
+  // ever opened here. Sign-ins: `authenticate: club seat …` (tests/uat/auth.setup.ts).
+  ...[['league-admin', 'clubLeagueAdmin'], ['head-rep', 'clubHeadRep'], ['head-senior', 'clubHeadSenior'], ['fields', 'clubFields'], ['website', 'clubWebsite']]
+    .map(([seat, session]) => ({ id: `admin-club-more-${seat}`, area: 'frame', session, ready: 'h1',
+      path: (c) => `/${c.clubSlug}/admin`, interact: openAdminMoreSheet,
+      scope: 'nav[aria-label="Admin mobile navigation"] [role="menu"]' })),
+  // An assistant coach's sheet: no tiles (N8, owner 2026-12-25), so every page is a row. The club fixture's team, a coach-side screen.
+  { id: 'coach-assistant-more', needsAdminContext: true, session: 'clubAssistant', ready: 'h1',
+    path: (c) => `/${c.clubSlug}/coaches/teams/${c.clubTeamId}`, interact: openMoreSheet,
+    scope: 'nav[aria-label="Coaches mobile navigation"] [role="menu"]' },
 
   // ── Hub + onboarding (the hub is Club Stage 1's to redesign; listed so switch-off stays proven) ──
   // ⚠ The hub waits for its BODY, not 'h1': since the Admin header bar's A3 (2026-11-07) the hub's <h1> is the pinned bar's

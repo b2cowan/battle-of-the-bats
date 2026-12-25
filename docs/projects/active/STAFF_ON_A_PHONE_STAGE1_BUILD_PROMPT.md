@@ -393,6 +393,23 @@ club's row (build step 2) until it lands.
   returns to the club or the tournament; the assistant's sheet has no tiles and every tile's page is still a row.
 - The walk covers the free coach, a head coach, an assistant coach, a club admin and a tournament organizer.
 
+**Built 2026-12-25, all but step 2 (status: the board; walk: ledger §731).** What a later session needs to know:
+- **Step 2 waits for Club seats 4B.** The club's and the tournament's More sheet is one component, so neither carries the way back yet.
+  To finish: take `plainAccount` out of `AdminKitBottomNav.tsx` and out of `MoreSheetYou.tsx` (the prop exists only for this wait), check
+  the words `workspaceReturnLabel` gives for a club and a tournament address, and decide what a tournament's `?tournamentId=` does: the
+  way back is the address without its query today. Then N7's "Ruled, not built yet" item and finding G-7 close.
+- **Owner, 2026-12-25: "No tiles".** None, or three, on the Premium sheet too. It reaches a team manager and a treasurer as well as an
+  assistant coach: each had Money as a lone tile, and each has it as a row now.
+- **The You group is one component** (`MoreSheetYou`), and how a sheet opens and closes is one hook (`useMoreSheet`). The staff tools'
+  Account sheet keeps its own rows and shares `TodaySheetRow`. A new row for everyone goes in `MoreSheetYou`.
+- **A sheet goes with its bar:** turning a tablet past 900 with More open closes it (S1-B asked for this check).
+- **A phone on its side:** the sheet has about 305px at 844 by 390, so its rows go four to a line there (480px high and under, 740 wide
+  and over). It still scrolls. Narrower than that on its side, it stays at two to a line.
+- **"What's new" on one line** took the gap between the two columns, not the label's size; at 380 and under the pill is slimmer too.
+  `holdWhatsNewLine` in `scripts/layout-screens.mjs` holds it in every More sheet the sweep opens, with a stand-in pill when there is no news.
+- **Not changed, seen on the way:** on a phone narrower than about 400px the tournament sheet's longest rows ("Venues & facilities", "Rules
+  & resources", "Settings & access", "Your notifications") take two lines, as before.
+
 ---
 
 ## Session S1-E — One build of the phone top bar

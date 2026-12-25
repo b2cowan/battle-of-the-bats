@@ -167,8 +167,8 @@ describe('the billing row is the owner\'s on every plan (the demo sandbox\'s "no
     assert.doesNotMatch(readCode('components/admin/kit/useAdminKitNav.ts'), /isSandbox/);
     const sheet = readCode('components/admin/kit/AdminKitBottomNav.tsx');
     // What's new sits in the You group (owner 2026-11-07), so the group always has a row; Account and Home are plain rows.
-    assert.match(sheet, /<WhatsNewSheetRow itemClass=\{styles\.dropItem\} id="admin-mob-whats-new"/);
-    assert.match(sheet, /<IntentPrefetchLink className=\{styles\.dropItem\} href="\/account"/);
+    // The one You group since Staff on a phone S1-D (2026-12-25); its rows are held in nav-standard-guard (N7).
+    assert.match(sheet, /<MoreSheetYou idPrefix="admin-mob"/);
     assert.doesNotMatch(sheet, /isSandbox/);
     assert.doesNotMatch(sheet, /coachDoor\.show \|\| billingLink/);
   });
