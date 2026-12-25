@@ -22,7 +22,7 @@
 // imported both by the app and directly by a plain Node script under type stripping. That matters
 // here more than most: this file is THE definition of "is this game live?", and without it the
 // demo's verification scripts had to hand-copy the time window and hope it stayed in step.
-import { zonedWallClockToUtc } from './timezone.ts';
+import { addCalendarDays, zonedWallClockToUtc } from './timezone.ts';
 import { DEFAULT_BOOKING_MINUTES } from './booking-length.ts';
 import type { Game, PublicTeam } from './types';
 
@@ -60,14 +60,15 @@ export function isGameLive(
   // Finalized, forfeited, or cancelled games are never live — a terminal result
   // beats the time window (forfeit is a terminal app-level status, lib/types.ts).
   if (game.status === 'completed' || game.status === 'forfeit' || game.status === 'cancelled') return false;
-  const startIso = zonedWallClockToUtc(game.date, game.time, timeZone);
-  if (!startIso) return false;
-  const startMs = Date.parse(startIso);
-  if (Number.isNaN(startMs)) return false;
-  const endMs = startMs + (durationMinutes + LIVE_GRACE_MINUTES) * 60_000;
+  const startMs = gameStartMs(game, timeZone);
+  if (startMs == null) return false;
+  const endMs = liveEndMs(startMs, durationMinutes);
   const nowMs = now.getTime();
   return nowMs >= startMs && nowMs < endMs;
 }
+
+/** When a game that started at `startMs` stops being live by the clock: its length and the grace. Also when it is "over". */
+const liveEndMs = (startMs: number, durationMinutes: number) => startMs + (durationMinutes + LIVE_GRACE_MINUTES) * 60_000;
 
 /** The game's scheduled kickoff as epoch milliseconds (tournament-timezone aware),
  *  or null if date/time are missing/malformed. Use for time-aware "next game"
@@ -132,8 +133,9 @@ export function publicGameStatusLabel(state: PublicGameState): string {
   }
 }
 
-/** What a live game says before anyone has entered a score — never a lone "–", never an
- *  invented 0–0 (public tournament pages D2, 2026-10-27). One spelling on every fan surface. */
+/** What a game says while nobody has entered a score — live (never a lone "–", never an invented 0–0; public tournament
+ *  pages D2, 2026-10-27), or over with none entered (the app's own pages; owner 2026-12-24: "No score yet", not a second
+ *  wording for the same state). One spelling on every fan surface. */
 export const NO_SCORE_YET = 'No score yet';
 
 /** Live by the clock with neither side's score entered. */
@@ -141,9 +143,36 @@ export function hasNoScoreYet(game: { homeScore?: number | null; awayScore?: num
   return game.homeScore == null && game.awayScore == null;
 }
 
+/**
+ * OVER, AND NOBODY HAS ENTERED A SCORE: the one rule behind "No score yet" on a game whose time has passed (One app C3,
+ * ruling 5). Today, the follow card (Discover, Following), Scores and Schedule all ask it, so they cannot give four answers
+ * for one game, as they did ("Nothing on this week", "No games yet", an upcoming game, and no word at all). `endMs` is the
+ * end of the game's LIVE window (its length plus the grace), so a game is live or over, never both and never neither.
+ */
+export function isOverUnscored(g: { calledOff: boolean; scored: boolean; endMs: number | null }, nowMs: number): boolean {
+  return !g.calledOff && !g.scored && g.endMs != null && nowMs >= g.endMs;
+}
+
+/** `isOverUnscored` for a tournament game. One with no time set is over once its day is. A forfeit has its result. */
+export function isGameOverUnscored(
+  game: LiveGameInput & { durationMinutes?: number | null; homeScore?: number | null; awayScore?: number | null },
+  now: Date = new Date(),
+  timeZone?: string,
+): boolean {
+  const startMs = gameStartMs(game, timeZone);
+  const endMs = startMs != null
+    ? liveEndMs(startMs, game.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES)
+    : game.date ? gameStartMs({ date: addCalendarDays(game.date, 1), time: '00:00' }, timeZone) : null;
+  return isOverUnscored({
+    calledOff: game.status === 'cancelled' || game.status === 'forfeit', scored: !hasNoScoreYet(game), endMs,
+  }, now.getTime());
+}
+
 export interface TeamGameSelection {
   live: Game | null;
   next: Game | null;
+  /** The latest game, when it is over with no score entered; null once a later one has a result. */
+  unscored: Game | null;
   lastResult: Game | null;
 }
 
@@ -188,7 +217,9 @@ export function selectTeamGames(
     )
     .at(-1) ?? null;
 
-  return { live, next, lastResult };
+  const lastOver = teamGames.filter(g => g === lastResult || isGameOverUnscored(g, now, timeZone)).at(-1) ?? null;
+
+  return { live, next, unscored: lastOver === lastResult ? null : lastOver, lastResult };
 }
 
 /** The opposing team's display name for a game from `teamId`'s perspective — resolved from

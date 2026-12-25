@@ -9,7 +9,7 @@ import { excludeActivePremiumUpgrades } from './coach-team-page';
 import { workspacesInForce } from './portal-in-force-server';
 import { tournamentNow, tournamentToday, zonedWallClockToUtc } from './timezone';
 import { formatGameDateLabel, formatGameTimeLabel } from './game-clock-labels';
-import { isGameLive, DEFAULT_GAME_DURATION_MINUTES } from './game-status';
+import { isGameLive, isGameOverUnscored, DEFAULT_GAME_DURATION_MINUTES } from './game-status';
 import { getTeamWorkspaceForRepTeam } from './team-workspace-entitlements';
 import { getLinkedRegistrationIdsForRepTeam } from './rep-team-tournament-links';
 import { findAuthUserByEmail } from './auth-account-lookup';
@@ -1272,6 +1272,8 @@ export type CoachScheduleTournamentGame = {
    *  'live' = inside the game's own time window (the shared rule, `isGameLive` — Stage 7d T8);
    *  'final' = both scores in; else 'scheduled'. */
   phase: 'live' | 'final' | 'scheduled';
+  /** Over, and nobody has entered a score (`isGameOverUnscored`, the app's one rule for "No score yet"). */
+  overUnscored: boolean;
   result: 'win' | 'loss' | 'tie' | null;
   tournamentName: string;
   /** The team's own tournament ENTRY this game belongs to (`teams.id`) — the road back from the
@@ -1357,6 +1359,10 @@ export async function getRegistrationGamesForTeam(
       oppScore,
       status: game.status,
       phase,
+      overUnscored: isGameOverUnscored({
+        status: game.status, date: game.game_date, time: game.game_time, durationMinutes: game.duration_minutes,
+        homeScore: game.home_score, awayScore: game.away_score,
+      }),
       result,
       tournamentName: ctx?.name ?? '',
       // The loader guarantees one side is ours.

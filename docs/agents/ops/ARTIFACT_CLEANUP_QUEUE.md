@@ -77,14 +77,16 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 ## Queue
 
+(2026-12-25, One app C3-C walk: on the owner’s yes, deleted Family link walk §437 (saved copy `docs/projects/active/SIGNED_IN_FAMILY_STAGE1_S2_WALK.html`; its links elsewhere go dead). One delete-recommended entry remains below.)
+
+(2026-12-24, Notification settings drawings: on the owner’s yes, deleted Team Pay Page Drawings (saved copy `docs/projects/active/PUBLIC_TOURNAMENT_STAGE7_PAY_PAGE_DRAWINGS.html`; its links elsewhere go dead). Two delete-recommended entries remain below, oldest first.)
+
+(2026-12-24, Staff on a phone S1-A walk: on the owner’s yes, deleted Your Sign-up Drawings (saved copy `docs/projects/active/SIGNED_IN_FAMILY_STAGE1_DRAWINGS.html`; its links elsewhere go dead). Three delete-recommended entries remain below, oldest first.)
+
 (2026-12-24, Staff on a phone Session 0 page: on the owner’s yes, deleted Practice Time Window Drawings (saved copy `docs/projects/active/PRACTICE_TIME_WINDOW_DRAWINGS.html`; nothing linked to it). Four delete-recommended entries remain below, oldest first.)
 
 (2026-12-24, refilled for the Staff on a phone Session 0 page: the next five in the order of the note below, each found by title in the account listing and checked against the ledger (§437, §439, §440), the plans and build prompts, `memory/design_decisions.md` and the Claude memory folder, by short id, long uuid and title; the uuids appear nowhere in the repo or memory. All five delete: each is finished, has a saved copy, and its rulings or its passed walk are written out in words. Next in line, not yet checked: Team Pay Page Walk (11-01 19:36, 4ioawHQVFheWCkR76LpRCd, linked from §440), House League 9e Drawings and Tournament Registration Drawings (20:24), then the 11-02 entries in the order of the note below.)
 
-(2026-12-24, Notification settings drawings: on the owner’s yes, deleted Team Pay Page Drawings (saved copy `docs/projects/active/PUBLIC_TOURNAMENT_STAGE7_PAY_PAGE_DRAWINGS.html`; its links elsewhere go dead). Two delete-recommended entries remain below, oldest first.)
-
-- 2026-11-01 [Your Sign-up Drawings](https://claude.ai/artifact/P1FrRZ9cyLU1oCUpptCEim) (uuid `b2323416-7baa-4876-bfb9-8def0bf5c6d2`) — **delete**: all seven asks ruled A on 2026-11-01 and written out as items 1–7 in `SIGNED_IN_FAMILY_ACCOUNTS_PLAN.md` (line 70 on); built and walked (§437 passed 17/17). Saved copy `docs/projects/active/SIGNED_IN_FAMILY_STAGE1_DRAWINGS.html`, which the plan and the Claude memory note already name. Its links in that plan (line 68) and `SIGNED_IN_FAMILY_STAGE1_BUILD_PROMPT.md` go dead.
-- 2026-11-01 [Family link walk §437](https://claude.ai/artifact/3sFyR5BcRptmAZ9isBKYRk) (uuid `1736b16c-38c2-493c-9531-ba31af6825e7`) — **delete**: walked and passed 17/17 on 2026-11-01, no changes asked (commit `0e8294ddf`). Saved copy `docs/projects/active/SIGNED_IN_FAMILY_STAGE1_S2_WALK.html`. Its links in §437, the Stage 1 build prompt, the Session 2 closeout prompt and the Claude memory note `project_end_state_signed_in_family_app.md` go dead.
 - 2026-11-01 [9d-3 Walk B](https://claude.ai/artifact/LprT36UTRktpLHzpn88wrg) (uuid `a08c10d1-778f-453f-8c71-05b26a78aec1`) — **delete**: §439 walked and passed 34/34 on 2026-11-01, no changes asked (commit `e9ac3b0ac`). Saved copy `docs/projects/active/HOUSE_LEAGUE_STAGE9D3_WALK_B.html`. Its links in §439 and `HOUSE_LEAGUE_STAGE9D3_BUILD_PROMPT.md` go dead.
 
 (2026-12-24, on the owner’s yes: deleted Public Tournament Stage 6 Walk, House League 9d-3 Drawings, Stripe Invoice Tax Number, 9d-3 Walk A and Schedule Header Redraw (saved copies in docs/projects/active/ for the walks and the 9d-3 drawings; the 9d-3 drawings link in the Claude memory note now points at its saved copy; the other links go dead). Queue empty; refill next, starting with Practice Time Window Drawings (11-01 04:08), in the order of the note below.)

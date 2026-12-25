@@ -16,6 +16,7 @@ import {
   type ScoresGameRow,
   type ScoresDayGroup,
 } from '@/lib/scores-view';
+import { NO_SCORE_YET } from '@/lib/game-status';
 import { teamColor, teamInitials } from '@/lib/team-color';
 import warm from './warmTheme.module.css';
 import FindTeamButton from './FindTeamButton';
@@ -327,13 +328,15 @@ function GameRow({ row, past }: { row: ScoresGameRow; past?: boolean }) {
   const myLead = hasScores && row.myScore! > row.oppScore!;
   const oppLead = hasScores && row.oppScore! > row.myScore!;
 
-  // Finals collapse to a W/L/T chip; live rows carry the score motion; upcoming show the time.
+  // Finals collapse to a W/L/T chip; live rows carry the score motion; upcoming show the time, as does a game with no score.
   const outcome = (row.state === 'final' || row.state === 'unofficial') && hasScores
     ? (row.myScore! > row.oppScore! ? 'W' : row.myScore! < row.oppScore! ? 'L' : 'T')
     : null;
 
   const meta =
     row.state === 'live' ? { text: 'Live', live: true } :
+    // dot-join-ok: a quiet caption of two, when it was and what is missing; a game that is over no longer needs its place
+    row.state === 'noScore' ? { text: [row.timeLabel, NO_SCORE_YET].filter(Boolean).join(' · '), live: false } :
     row.state === 'upcoming' ? { text: [row.timeLabel, row.location].filter(Boolean).join(' · ') || 'Scheduled', live: false } :
     { text: row.state === 'unofficial' ? 'Unofficial' : 'Final', live: false };
 

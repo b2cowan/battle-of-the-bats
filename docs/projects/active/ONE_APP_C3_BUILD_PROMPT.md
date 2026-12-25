@@ -204,7 +204,8 @@ browser); computers unchanged; 14 and 15 inside the app only. 2: the bottom bar 
 named in the guard. 3: the Schedule's weekday rises on the app's pages only. 4: the family pages and the paused chat wait
 for C4 and the chat's return, listed as owner calls in the walk.
 
-**Built (2026-12-23, not committed; walk owed).**
+**Built 2026-12-23, committed `f14262078`; walk §724 passed 39 of 39 (owner, 2026-12-24).** Its switch-colour call is not a
+ruling: olive was already settled the same day (the amendment at the top of this brief).
 - *The floor* reuses the coach portal's field-floor idea (2026-09-20): each page root declares `data-app-floor` (Today,
   Discover, Scores, Following, Schedule, Inbox, the account layout, the auth layout) and `app/globals.css` lifts
   `--type-label` and `--type-token` to 12px inside it at 900px and under, which also lifts the Schedule's weekday without
@@ -291,6 +292,25 @@ The saved drawing shows the older version of this screen (a fan only, "No more g
 - **The Score alerts row** on All following, replacing the footnote (`FollowingList.tsx:289-292`): what is on in a
   plain line, opening Notification settings with `?back=` to All following.
 
+**Asks ruled (owner 2026-12-24):** 1, **"No score yet" everywhere**. 2 was settled in this brief.
+
+**Built on dev 2026-12-24; walk §728** ([ONE_APP_C3C_WALK.html](ONE_APP_C3C_WALK.html), seven owner calls). Held by
+`one-app-c3c`; `one-app-today`, `one-app-schedule` and `one-app-c3a-floor` moved deliberately.
+- *The one rule* is `isOverUnscored` / `isGameOverUnscored` in `lib/game-status.ts`: a game is over when its live window ends
+  (its length and the grace), so it is live or over, never both. **Cut-off:** it stays on Today and in All following's current
+  list until scored or its day ends, then sits in Past events with the same words. Public tournament pages are untouched.
+- *Today* never draws an empty section. `readNextBeyond` looks past the week in **two** steps, not the three named above (four
+  weeks, then the rest of the year): each read costs its round trips, not its days, so the middle step only added a wait.
+- *Measured (dev, median of eight):* the look costs a coach about 0.65 s, a club owner or house-league coach about 0.3 s, and
+  only when nothing is ahead this week; a year with nothing ahead costs twice that. The fan whose events are all over went from
+  1.1 s to nothing, because what is followed is now read once per request (`sharedOnce`; Schedule gains it too). No shorter
+  reach needed.
+- *A failure is said, a lock is not a failure.* "Some of Today didn’t load. Try again" when a part failed. The review found
+  reads under it that answered an error as "nothing"; they now throw on this path (`strict`). A club that requires two-step
+  sign-in and has not had it says so with its door, instead of vanishing. **Left:** the read of a person's own memberships
+  (`getActiveMembershipRows`) still answers an error as "no places", for every screen that uses it, not only Today.
+- *Found on the way:* a parent who follows only a club team was treated as a new account on Today; fixed.
+
 ## Session C3-B — Home, Discover and Scores as rows you tap
 
 **What a person sees.** Discover opens with the search box, then one row of controls (an "Upcoming & live" chip that
@@ -319,6 +339,11 @@ its subtitle goes.
 **What a person sees.** Every Inbox row has the same line icon in an olive tile (no emoji), a chevron, at most two lines
 of body and, where it can be cleared, "Done" beside the chevron. Needs attention shows the newest three, then "Show all
 38", which opens the rest in place. The same rows serve the coach, the club staff and the family. A computer is unchanged.
+
+**Order with Staff on a phone (owner 2026-12-24).** The coach's Notifications page is also getting a phone top bar
+(Session S1-C of [STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md)). This session
+runs first; S1-C builds its bar on top of these rows. Never both in flight: check the two projects' board lines before
+starting, and leave the page's title row and its "?" as they are.
 
 **Ask before building**
 1. **The same rows on a computer's notification pages?** Recommended: no (a computer is unchanged); the phone layout of

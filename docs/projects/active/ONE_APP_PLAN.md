@@ -538,7 +538,10 @@ no store upload; haptics, the icon badge and shortcuts are the parts that need o
 
 **C5 and C8 left this track on 2026-12-24** (owner, Ask 1 of Staff on a phone Session 0). The split and what each project
 sequences around (camps, C3-D's notification rows against the coach Notifications bar, C7 against the staff tools' frame,
-the iPhone half against one build of the top bar) are in [STAFF_ON_A_PHONE_PLAN.md](STAFF_ON_A_PHONE_PLAN.md) §2.5.
+the iPhone half against one build of the top bar) are in [STAFF_ON_A_PHONE_PLAN.md](STAFF_ON_A_PHONE_PLAN.md) §2.5,
+**accepted by the owner the same day**: C3-D runs before that project's Session S1-C; C7's design session reads its
+Stage 1 rulings first; the iPhone half comes after its Stage 1 (one build of the top bar); camps do not open on
+production before its Session S1-A.
 
 **⚠ What this track does not do.** It does not merge bars: §6.1's "a workspace keeps its own bar" stands, and the
 navigation-frame unification parked on 2026-11-05 stays parked. C1 proposes the header recipe only, and question A1 puts

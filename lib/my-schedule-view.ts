@@ -5,7 +5,7 @@
  */
 import { utcToZonedInputs } from './timezone';
 import { formatTime, joinWithAnd, pluralize } from './utils';
-import { DEFAULT_GAME_DURATION_MINUTES } from './game-status';
+import { DEFAULT_GAME_DURATION_MINUTES, NO_SCORE_YET } from './game-status';
 
 /** What a row is: a team's game, practice or other event; a club's own event; a tournament day its staff run. */
 export type ScheduleRowKind = 'game' | 'practice' | 'event' | 'club' | 'tournament_day';
@@ -34,8 +34,9 @@ export interface ScheduleRow {
   /** "vs Cedar Valley Storm", "Practice", "Awards night", the tournament's name. */
   what: string;
   place: string | null;
-  /** Struck through and never hidden (cancelled); said in words (postponed, moved); in red (live). */
-  state: 'cancelled' | 'postponed' | 'moved' | 'live' | null;
+  /** Struck through and never hidden (cancelled); said in words (postponed, moved); in red (live); over with no score entered
+   *  (noScore: a tournament game or a followed team's game, by `isOverUnscored`; a coach's own calendar says it only for a tournament team they also follow, from that copy). */
+  state: 'cancelled' | 'postponed' | 'moved' | 'live' | 'noScore' | null;
   /** A live game's running score, from the row's team's side. */
   score?: { mine: number | null; theirs: number | null } | null;
   /** A finished game, from the row's team's side: a followed team's, a free coach's tournament game, a club coach's own game
@@ -106,7 +107,7 @@ export const SCHEDULE_WORDS = {
   failed: 'Your schedule didn’t load.',
   moreFailed: 'Those days didn’t load.',
   retry: 'Try again',
-  state: { cancelled: 'Cancelled', postponed: 'Postponed', moved: 'Moved', live: 'Live' } as const,
+  state: { cancelled: 'Cancelled', postponed: 'Postponed', moved: 'Moved', live: 'Live', noScore: NO_SCORE_YET } as const,
   outcome: { win: 'Win', loss: 'Loss', tie: 'Tie' } as const,
   sheet: { where: 'Where', attendance: 'Attendance', games: 'Games', status: 'Status', result: 'Result' },
 } as const;
@@ -255,15 +256,24 @@ export function firstInView(boxes: readonly { top: number; bottom: number }[]): 
 export function rowAhead(r: ScheduleRow, nowMs: number, today: string): boolean {
   if (r.state === 'live') return true;
   // Called off or put off: its slot is not happening.
-  if (r.state === 'cancelled' || r.state === 'postponed' || r.result) return false;
+  if (r.state === 'cancelled' || r.state === 'postponed' || r.state === 'noScore' || r.result) return false;
   if (r.tournamentDay) return r.day > today || (r.day === today && r.tournamentDay.finished < r.tournamentDay.games);
   if (r.allDay || !r.startsAt) return r.day >= today;
   const end = r.endsAt ? Date.parse(r.endsAt) : Date.parse(r.startsAt) + DEFAULT_GAME_DURATION_MINUTES * 60 * 1000;
   return end > nowMs;
 }
 
-/** Today's "Next" (ruling 7: the first rows of this list): what is still ahead, a live game first, then by when; `max` at most. */
+/**
+ * Today's "Next" (ruling 7: the first rows of this list): what is still ahead, a live game first, then by when; `max` at most.
+ * A game of today's that is over with no score entered stays too, until it is scored or its day ends (One app C3, ruling 5):
+ * after the lead row, never as it, and it takes at most one place from what is ahead. So the first row is a game to come
+ * unless nothing here is.
+ */
 export function nextRows(rows: readonly ScheduleRow[], nowMs: number, today: string, max: number): ScheduleRow[] {
-  const ahead = sortRows(rows).filter(r => rowAhead(r, nowMs, today));
-  return [...ahead.filter(r => r.state === 'live'), ...ahead.filter(r => r.state !== 'live')].slice(0, max);
+  const sorted = sortRows(rows);
+  const ahead = sorted.filter(r => rowAhead(r, nowMs, today));
+  const live = ahead.filter(r => r.state === 'live');
+  const first = live.length > 0 ? live : ahead.slice(0, 1);
+  const unscored = sorted.filter(r => r.state === 'noScore' && r.day === today).slice(-Math.max(1, max - ahead.length));
+  return [...first, ...unscored, ...ahead.filter(r => !first.includes(r))].slice(0, max);
 }

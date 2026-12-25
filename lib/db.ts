@@ -4474,12 +4474,14 @@ export async function getClosedCoachingAssignmentsForUser(
     .sort((a, b) => (b.programYearYear ?? 0) - (a.programYearYear ?? 0));
 }
 
-/** Shared across the parts of the coach overview's one call (Stage 4b, `lib/batch-shared-reads.ts`); else reads. */
-export async function getActiveRepProgramYear(teamId: string): Promise<RepProgramYear | null> {
+/** Shared across the parts of the coach overview's one call (Stage 4b, `lib/batch-shared-reads.ts`); else reads.
+ *  `strict`: a failed read THROWS instead of reading as no season (a reader that says "nothing" out loud: Today). */
+export async function getActiveRepProgramYear(teamId: string, { strict = false }: { strict?: boolean } = {}): Promise<RepProgramYear | null> {
+  if (strict) return readActiveRepProgramYear(teamId, true);
   return sharedRead('getActiveRepProgramYear', [teamId], () => readActiveRepProgramYear(teamId));
 }
 
-async function readActiveRepProgramYear(teamId: string): Promise<RepProgramYear | null> {
+async function readActiveRepProgramYear(teamId: string, strict = false): Promise<RepProgramYear | null> {
   const { data, error } = await supabaseAdmin
     .from('rep_program_years')
     .select('*')
@@ -4488,6 +4490,7 @@ async function readActiveRepProgramYear(teamId: string): Promise<RepProgramYear 
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (error && strict) throw error;
   if (error) return null;
   if (!data) return null;
   return mapRepProgramYear(data);

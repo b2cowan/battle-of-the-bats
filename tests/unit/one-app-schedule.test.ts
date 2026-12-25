@@ -71,12 +71,12 @@ describe('each hat is read through its own gate and its own read', () => {
 
   it('a followed club team shows exactly what its public page shows anyone (ruling 2)', () => {
     const club = functionBody(code, 'followedClubTeams');
-    assert.match(club, /publicClubRefusal\(org, 'teams'\) \? null : await getPublicTeamSchedule\(\{ org, team \}\)/);
+    assert.match(club, /publicClubRefusal\(org, 'teams'\) \? null : await once\(`club team schedule \$\{f\.repTeamId\}`, \(\) => getPublicTeamSchedule\(\{ org, team \}\)\)/);
     assert.match(club, /what: scheduleRowTitle\(e, 'Event'\)/, 'the title the public page gives the row');
   });
 
   it('a followed tournament team: the tournament’s public games, one read per tournament', () => {
-    assert.match(functionBody(code, 'followedTournamentTeams'), /getPublicTournamentPageData\(list\[0\]\.orgSlug, list\[0\]\.tournamentSlug, 'scores'\)/);
+    assert.match(functionBody(code, 'followedTournamentTeams'), /getPublicTournamentPageData\(list\[0\]\.orgSlug, list\[0\].tournamentSlug, 'scores', \{ strict: true \}\)/);
   });
 
   it('club staff: only someone whose job opens Events, and the club’s own events — never its field bookings (ruling 1)', () => {
@@ -102,7 +102,7 @@ describe('each hat is read through its own gate and its own read', () => {
   });
 
   it('a read that fails costs its own rows, never the list', () => {
-    assert.match(functionBody(code, 'readMySchedule'), /quietly\(`coaching \$\{c\.orgSlug\}`/);
+    assert.match(functionBody(code, 'readMySchedule'), /part\(`coaching \$\{c\.orgSlug\}`/);
   });
 
   it('one request per page from the phone; the API reads only a known direction from a real day', () => {
@@ -258,7 +258,7 @@ describe('the bar and the address (rulings 1 and 6)', () => {
     assert.deepEqual([...out.matchAll(/href: '([^']+)'/g)].map(m => m[1]), ['/discover', '/scores']);
   });
 
-  it('Scores keeps its page: a row at the end of Today’s Following opens it', () => {
+  it('Scores keeps its page: a row on Today opens it', () => {
     assert.match(readCode('components/consumer/TodayClient.tsx'), /<Link href="\/scores" className=\{styles\.row\}/);
   });
 

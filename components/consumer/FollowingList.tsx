@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Star } from 'lucide-react';
+import { ArrowLeft, Bell, ChevronRight, Star } from 'lucide-react';
 import {
   useAllFollowedTeams, useAllFollowedTournaments, useAllFollowedOrgs,
   unfollowTeamEverywhere, clearFollowedTournament, clearFollowedOrg,
@@ -13,6 +13,7 @@ import { followStatusText, GROUP_RANK, type TournamentFollowCard, type OrgFollow
 import { teamColor, teamInitials } from '@/lib/team-color';
 import type { FollowedTeamAccount, FollowedRepTeamAccount } from '@/lib/fan-follows';
 import type { FollowFeedEntry } from '@/lib/follow-feed';
+import { SCORE_ALERTS_HREF, scoreAlertsLine, type ScoreAlertsState } from '@/lib/score-alerts-row';
 import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import warm from './warmTheme.module.css';
 import FindTeamButton from './FindTeamButton';
@@ -24,7 +25,7 @@ import styles from './FollowingList.module.css';
  * unfollow star. Signed out → the device's local follows (localStorage), enriched client-side.
  * Signed in → the ACCOUNT follow list (travels across devices), server-seeded, plus a never-silent
  * offer to CLAIM any device-only follows (all three types) onto the account. Score alerts are
- * managed in Account · Notifications (single-home rule) — one quiet pointer, never here.
+ * switched in Notification settings (single-home rule): the last row here says what is on and opens it.
  */
 
 /** What the page says after an unfollow or an add (One app Track C, C2-B, 2026-12-21: the product's one notice line). */
@@ -40,6 +41,7 @@ export default function FollowingList({
   accountWholeEvent,
   accountOrgs,
   accountRepTeams = [],
+  scoreAlerts = null,
   signedIn,
 }: {
   accountFollows: FollowedTeamAccount[];
@@ -55,6 +57,8 @@ export default function FollowingList({
    * tournament follows it has no device/localStorage half to reconcile.
    */
   accountRepTeams?: FollowedRepTeamAccount[];
+  /** What is on, for the Score alerts row; null when signed out, or when it could not be read. */
+  scoreAlerts?: ScoreAlertsState | null;
   signedIn: boolean;
 }) {
   const router = useRouter();
@@ -164,8 +168,9 @@ export default function FollowingList({
   const deviceOnlyCount = deviceOnlyTeams.length + deviceOnlyTourn.length + deviceOnlyOrgs.length;
 
   // Honest count = the raw follow list (minus optimistic unfollows), NOT the enriched feed.
+  const teamFollowCount = (signedIn ? accountFollows.map(a => a.teamId) : deviceTeams.map(t => t.id)).filter(id => !unfollowedTeams.has(id)).length;
   const followCount =
-    (signedIn ? accountFollows.map(a => a.teamId) : deviceTeams.map(t => t.id)).filter(id => !unfollowedTeams.has(id)).length +
+    teamFollowCount +
     (signedIn ? accountWholeEvent.map(c => c.key) : deviceTournaments.map(t => `${t.orgSlug}/${t.tournamentSlug}`)).filter(k => !unfollowedTourn.has(k) && !teamKeys.has(k)).length +
     (signedIn ? accountOrgs.map(c => c.orgSlug) : deviceOrgs.map(o => o.orgSlug)).filter(s => !unfollowedOrgs.has(s)).length;
 
@@ -287,10 +292,17 @@ export default function FollowingList({
         </>
       )}
 
-      <p className={styles.alertsRow}>
-        Score alerts are managed in{' '}
-        <Link href="/account/notifications" className={styles.alertsLink}>Account · Notifications</Link>.
-      </p>
+      {/* Alerts are about the teams a person follows in a tournament, so the row is here only while they follow one. */}
+      {teamFollowCount > 0 && (view === 'list' || view === 'unavailable') && (
+        <Link href={SCORE_ALERTS_HREF} className={`${styles.row} ${styles.alertsRow}`}>
+          <span className={`${styles.monogram} ${styles.alertsIcon}`} aria-hidden><Bell size={18} /></span>
+          <span className={styles.body}>
+            <span className={styles.name}>Score alerts</span>
+            <span className={styles.alertsLine}>{scoreAlertsLine(signedIn, scoreAlerts)}</span>
+          </span>
+          <ChevronRight size={16} strokeWidth={2.2} className={styles.alertsChevron} aria-hidden />
+        </Link>
+      )}
     </div>
   );
 }

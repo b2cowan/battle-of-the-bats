@@ -178,6 +178,18 @@ const REMEMBERED_READS: typeof FRESH_READS = {
     rememberedContact(`${tournamentId}\n${orgFallback ?? ''}`, () => readPublicContactEmail(tournamentId, orgFallback)).catch(() => null),
 };
 
+/** A read whose empty answer is taken for a fact (`strict`): a club or event list that failed throws. The caller has just
+ *  read this club from a follow, so "no club" is a failed read too. */
+const STRICT_READS: typeof FRESH_READS = {
+  ...FRESH_READS,
+  org: async slug => {
+    const org = await getOrganizationBySlug(slug);
+    if (!org) throw new Error('club not read');
+    return org;
+  },
+  eventList: async orgId => publicEventsByYear(await getTournamentsByOrg(orgId, { admin: true, strict: true })),
+};
+
 async function getPublicContext(orgSlug: string, tournamentSlug: string | null, reads: typeof FRESH_READS) {
   const org = await reads.org(orgSlug);
   // Tournament public pages are independent of the org's public-profile setting.
@@ -207,9 +219,12 @@ export async function getPublicTournamentPageData(
     keepGames?: boolean;
     /** The HTTP live check only: remember the club, its tournament list and the contact for {@link PUBLIC_CHECK_REMEMBER_MS}. */
     remembered?: boolean;
+    /** Server-only, for the `scores` section of a club the caller knows exists: a failed read THROWS instead of reading as
+     *  no games, so the caller can say it failed (Today's "Nothing coming up"). */
+    strict?: boolean;
   } = {},
 ): Promise<PublicTournamentPageData | null> {
-  const reads = load.remembered === true ? REMEMBERED_READS : FRESH_READS;
+  const reads = load.strict === true ? STRICT_READS : load.remembered === true ? REMEMBERED_READS : FRESH_READS;
   const context = await getPublicContext(orgSlug, tournamentSlug, reads);
   if (!context) return null;
 
@@ -259,7 +274,7 @@ export async function getPublicTournamentPageData(
   // — this path is polled, so those extra round-trips would repeat every tick. Server-only: the
   // HTTP route does not serve it.
   if (section === 'scores') {
-    const { games, gamesWithheld, teams } = await readScoresGames(tournament.id);
+    const { games, gamesWithheld, teams } = await readScoresGames(tournament.id, load.strict === true);
     return { ...base, games, gamesWithheld, teams: teams.filter(t => t.status === 'accepted').map(t => toPublicTeam(t, tournament.coachNamesShowOnPublic === true)) };
   }
 

@@ -25,6 +25,7 @@ import 'server-only';
 import type { User } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { getAuthContext, getAuthContextWithRole, getAuthContextWithScope, type AuthContextWithRole } from '@/lib/api-auth';
+import { isTwoStepRequiredError, type TwoStepRequiredError } from '@/lib/two-step-gate';
 import type { UserAccessContext } from '@/lib/user-contexts';
 import { canOpenModule } from '@/lib/member-access';
 import { scorekeeperTournamentsQuery } from '@/lib/scorekeeper-scope';
@@ -52,7 +53,8 @@ import { coachTeamPath } from '@/lib/coaches-portal-routes';
 import { isPlatformAdminEmail } from '@/lib/platform-auth';
 import { getFollowedRepTeamsForUser, getFollowedTeamsForUser } from '@/lib/fan-follows';
 import { getPublicTournamentPageData } from '@/lib/public-tournament-data';
-import { isGameLive, opponentNameFor, publicGameState, teamScoreFor } from '@/lib/game-status';
+import { isGameLive, isGameOverUnscored, isOverUnscored, opponentNameFor, publicGameState, teamScoreFor } from '@/lib/game-status';
+import { clubGameWindow } from '@/lib/club-game-live';
 import { gameLengthMinutes } from '@/lib/booking-length';
 import { fetchAll } from '@/lib/supabase-paging';
 import { getOrganizationBySlugForServer } from '@/lib/server-organizations';
@@ -61,7 +63,7 @@ import { getPublicTeamSchedule } from '@/lib/public-team-schedule';
 import { scheduleReach } from '@/lib/today-reach';
 import type { RepTeamEvent } from '@/lib/types';
 import {
-  inGroup, mergeShared, pageCut, sortRows, uniqueBy, SCHEDULE_PAGE_ROWS, SCHEDULE_PAGE_SPANS, type ScheduleGroup, type SchedulePage,
+  inGroup, mergeShared, nextRows, pageCut, sortRows, uniqueBy, SCHEDULE_PAGE_ROWS, SCHEDULE_PAGE_SPANS, type ScheduleGroup, type SchedulePage,
   type SchedulePayload, type ScheduleRow, type ScheduleWindow,
 } from '@/lib/my-schedule-view';
 
@@ -92,6 +94,26 @@ export interface MySchedule {
   schedule: ScheduleWindow;
   coachTeams: CoachTeamWindow[];
   tournaments: TournamentWindow[];
+  /** A part that failed to load, so an empty answer is not "nothing": `events`, any part of the list; `work`, a part Today's
+   *  "Needs you" is read from (a coached team, a club's tournaments). Today says so (One app C3, ruling 4). */
+  missed: { events: boolean; work: boolean };
+  /** A club's part waits for the two-step sign-in it requires: what the person still has to do, or null. */
+  locked: TwoStepLock | null;
+}
+
+/** One read per key for as long as it is held; a read still running is shared. */
+export type Once = <T>(key: string, read: () => Promise<T>) => Promise<T>;
+export function sharedOnce(): Once {
+  const asked = new Map<string, Promise<unknown>>();
+  return <T,>(key: string, read: () => Promise<T>) => {
+    const held = asked.get(key) as Promise<T> | undefined;
+    if (held) return held;
+    const now = read();
+    asked.set(key, now);
+    // A failed read is not an answer: whoever asks next reads again.
+    now.catch(() => asked.delete(key));
+    return now;
+  };
 }
 
 /** A club's role gate. Today passes one shared per request, so its own "This morning" and these events ask the club once. */
@@ -99,23 +121,31 @@ export type RoleGate = (orgSlug: string) => Promise<AuthContextWithRole | null>;
 const ownRoleGate: RoleGate = orgSlug => getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
 /** A role gate that asks each club once, however many readers ask it (React's cache does not dedupe in a route handler). */
 export function sharedRoleGate(): RoleGate {
-  const asked = new Map<string, Promise<AuthContextWithRole | null>>();
-  return orgSlug => {
-    if (!asked.has(orgSlug)) asked.set(orgSlug, ownRoleGate(orgSlug));
-    return asked.get(orgSlug)!;
-  };
+  const once = sharedOnce();
+  return orgSlug => once(orgSlug, () => ownRoleGate(orgSlug));
 }
 
+/** What one request's window reads share: the role gate, and what is followed. A followed team's games come whole, whatever the
+ *  window, so looking further on reads them no second time (for a fan with nothing ahead, a year's look went from 1.1 s to nothing). */
+type Shared = { roleGate?: RoleGate; once?: Once };
+
+export type TwoStepLock = TwoStepRequiredError['need'];
+
 type Window = { from: string; to: string };
-type Part = { rows: ScheduleRow[]; groups: ScheduleGroup[] };
+/** `missed`: some of it failed to load (its rows are absent, not none). `locked`: some of it waits for the person's two-step
+ *  sign-in, which their club requires (absent too, and trying again does not help). */
+type Part = { rows: ScheduleRow[]; groups: ScheduleGroup[]; missed?: boolean; locked?: TwoStepLock | null };
 type CoachPart = Part & { teams: CoachTeamWindow[] };
 type TournamentPart = Part & { work: TournamentWindow | null };
 const NONE: Part = { rows: [], groups: [] };
 const COACH_NONE: CoachPart = { ...NONE, teams: [] };
 const TOURNAMENT_NONE: TournamentPart = { ...NONE, work: null };
 
-/** Many parts as one: their rows and their picks, in order. */
-const merge = (parts: Part[]): Part => ({ rows: parts.flatMap(p => p.rows), groups: parts.flatMap(p => p.groups) });
+const anyMissed = (parts: readonly Part[]) => parts.some(p => p.missed === true);
+/** Many parts as one: their rows and their picks, in order, and whether any failed. */
+const merge = (parts: Part[]): Part => ({
+  rows: parts.flatMap(p => p.rows), groups: parts.flatMap(p => p.groups), missed: anyMissed(parts), locked: parts.find(p => p.locked)?.locked ?? null,
+});
 
 /** A read that fails costs its own rows, never the list. Logged under `scope`, so a silent gap is findable. */
 export async function quietly<T>(label: string, read: () => Promise<T>, fallback: T, scope = 'my-schedule'): Promise<T> {
@@ -125,6 +155,17 @@ export async function quietly<T>(label: string, read: () => Promise<T>, fallback
     console.error(`[${scope}] ${label} failed:`, e instanceof Error ? e.message : e);
     return fallback;
   }
+}
+
+/**
+ * One part of the list. A failure costs its own rows and says so, so an empty list is never taken for "nothing" (One app C3,
+ * ruling 4). A club that requires two-step sign-in and has not had it from this session is not a failure: it is locked.
+ */
+async function part<P extends Part>(label: string, read: () => Promise<P>, none: P): Promise<P> {
+  return quietly(label, () => read().catch(e => {
+    if (isTwoStepRequiredError(e)) return { ...none, locked: e.need };
+    throw e;
+  }), { ...none, missed: true });
 }
 
 /** The window as instants: from the start of its first day to the start of the day after its last, in the club's zone. */
@@ -166,10 +207,10 @@ async function repTeam(orgId: string, orgSlug: string, a: CoachingAssignment, w:
   if (!canViewSchedule(a.capabilities)) return COACH_NONE;
   const group: ScheduleGroup = { id: `rep:${a.teamId}`, name: a.teamName, section: 'teams' };
   // The season the team's own screens read, so a row here opens the event it names.
-  const season = await getActiveRepProgramYear(a.teamId);
+  const season = await getActiveRepProgramYear(a.teamId, { strict: true });
   if (!season) return COACH_NONE;
   // The club's listed events do not wait on the tournament games below: they start now.
-  const listedRead = quietly(`listed ${a.teamId}`, () => readListedEvents(orgId, { kind: 'rep', teamId: a.teamId }, 'staff', { fromDay: w.from, toDay: w.to }), []);
+  const listedRead = quietly(`listed ${a.teamId}`, () => readListedEvents(orgId, { kind: 'rep', teamId: a.teamId }, 'staff', { fromDay: w.from, toDay: w.to }), null);
   // As the portal's schedule does before it reads: bring the team's tournament games up to date (debounced, never throws).
   await syncTournamentGameMirrorSafely({ repTeamId: a.teamId, programYearId: season.id, programYearCreatedAt: season.createdAt, orgId });
   const { fromIso, toIso } = bounds(w);
@@ -194,8 +235,9 @@ async function repTeam(orgId: string, orgSlug: string, a: CoachingAssignment, w:
     door: { label: 'Open team schedule', href: `${base}/schedule?event=${e.id}` },
   }));
   return {
-    rows: [...rows, ...clubEventRows(listed, w, { group: group.id, door: { label: 'Open team schedule', href: `${base}/schedule` } })],
+    rows: [...rows, ...clubEventRows(listed ?? [], w, { group: group.id, door: { label: 'Open team schedule', href: `${base}/schedule` } })],
     groups: [group],
+    missed: listed === null,
     teams: [{ orgSlug, base, assignment: a, seasonId: season.id, events, counts }],
   };
 }
@@ -208,14 +250,14 @@ async function repCoach(orgId: string, orgSlug: string, userId: string, w: Windo
   const assignments = await getCoachingAssignmentsForUser(orgId, userId);
   const byTeam = new Map<string, CoachingAssignment>();
   for (const a of assignments) if (!byTeam.has(a.teamId)) byTeam.set(a.teamId, a);
-  const parts = await Promise.all([...byTeam.values()].map(a => quietly(`team ${a.teamId}`, () => repTeam(orgId, orgSlug, a, w), COACH_NONE)));
+  const parts = await Promise.all([...byTeam.values()].map(a => part(`team ${a.teamId}`, () => repTeam(orgId, orgSlug, a, w), COACH_NONE)));
   return { ...merge(parts), teams: parts.flatMap(p => p.teams) };
 }
 
 // ── A house league coach: each live season's games as last sent and its practices ─────────────────────────────────────────────
 async function leagueCoach(userId: string, w: Window): Promise<Part> {
   const cards = await getCoachTeamCards(userId);
-  const parts = await Promise.all(cards.map(card => quietly(`league ${card.teamId}`, async (): Promise<Part> => {
+  const parts = await Promise.all(cards.map(card => part(`league ${card.teamId}`, async (): Promise<Part> => {
     const team = await readCoachFeedTeam(card.teamId);
     // A finished season adds nothing (its page stays open 30 days to read; a schedule is what is coming).
     if (!team || isFinishedLeagueSeason(team.season)) return NONE;
@@ -224,7 +266,7 @@ async function leagueCoach(userId: string, w: Window): Promise<Part> {
     const door = { label: 'Open team page', href };
     const [events, listed] = await Promise.all([
       readCoachFeedEvents({ orgId: card.orgId, seasonId: team.seasonId, divisionId: team.divisionId, schedulePublished: team.schedulePublished, teamId: card.teamId }),
-      quietly(`listed ${card.teamId}`, () => readListedEvents(card.orgId, { kind: 'league', seasonId: team.seasonId, divisionId: team.divisionId }, 'staff', { fromDay: w.from, toDay: w.to }), []),
+      quietly(`listed ${card.teamId}`, () => readListedEvents(card.orgId, { kind: 'league', seasonId: team.seasonId, divisionId: team.divisionId }, 'staff', { fromDay: w.from, toDay: w.to }), null),
     ]);
     const rows: ScheduleRow[] = events.filter(e => e.startsAt && inWindow(orgDayKey(e.startsAt), w)).map(e => ({
       key: `hl:${e.id}`, day: orgDayKey(e.startsAt), startsAt: e.startsAt, endsAt: e.endsAt ?? null, kind: kindOf(e), source: 'team',
@@ -232,7 +274,7 @@ async function leagueCoach(userId: string, w: Window): Promise<Part> {
       state: e.status === 'cancelled' ? 'cancelled' : e.status === 'postponed' ? 'postponed' : null,
       door,
     }));
-    return { rows: [...rows, ...clubEventRows(listed, w, { group: group.id, door })], groups: [group] };
+    return { rows: [...rows, ...clubEventRows(listed ?? [], w, { group: group.id, door })], groups: [group], missed: listed === null };
   }, NONE)));
   return merge(parts);
 }
@@ -243,7 +285,7 @@ async function freeCoach(user: User & { email: string }, w: Window): Promise<Par
   if (await isPlatformAdminEmail(user.email)) return NONE;
   // A team upgraded to a live Premium portal is read there (the rep coach's seat), never twice — the free team list's own rule.
   const teams = await excludeActivePremiumUpgrades(await getBasicCoachTeamsForUser(user.id));
-  const parts = await Promise.all(teams.map(t => quietly(`free ${t.id}`, async (): Promise<Part> => {
+  const parts = await Promise.all(teams.map(t => part(`free ${t.id}`, async (): Promise<Part> => {
     const group: ScheduleGroup = { id: `free:${t.id}`, name: t.name, section: 'teams' };
     const door = { label: 'Open team schedule', href: `${coachTeamPath(t.id)}/schedule` };
     const [events, games] = await Promise.all([
@@ -263,7 +305,7 @@ async function freeCoach(user: User & { email: string }, w: Window): Promise<Par
         key: `fg:${g.id}`, day: g.gameDate!, startsAt: g.timeLabel ? g.startsAt : null, endsAt: null,
         kind: 'game' as const, source: 'team' as const, group: group.id, who: t.name, what: opponentPhrase(g.opponentName, g.homeAway),
         place: [g.tournamentName, g.location].filter(Boolean).join(', ') || null,
-        state: g.status === 'cancelled' ? 'cancelled' as const : g.phase === 'live' ? 'live' as const : null,
+        state: g.status === 'cancelled' ? 'cancelled' as const : g.phase === 'live' ? 'live' as const : g.overUnscored ? 'noScore' as const : null,
         score: g.phase === 'live' ? { mine: g.myScore, theirs: g.oppScore } : null,
         // A finalized game's result, as the team's own page shows it — and so it leaves Today's "Next".
         result: savedResult(g.result, g.myScore, g.oppScore),
@@ -278,8 +320,8 @@ async function freeCoach(user: User & { email: string }, w: Window): Promise<Par
 }
 
 // ── A follower: every game of a followed tournament team in the window; a followed club team's public schedule ───────────────
-async function followedTournamentTeams(userId: string, w: Window): Promise<Part> {
-  const follows = await getFollowedTeamsForUser(userId);
+async function followedTournamentTeams(userId: string, w: Window, once: Once): Promise<Part> {
+  const follows = await once('followed teams', () => getFollowedTeamsForUser(userId));
   const byTournament = new Map<string, typeof follows>();
   for (const f of follows) {
     const k = `${f.orgSlug}/${f.tournamentSlug}`;
@@ -287,8 +329,8 @@ async function followedTournamentTeams(userId: string, w: Window): Promise<Part>
   }
   const now = new Date();
   // One read per tournament, shared by every team followed in it — the public games, by the Schedule page's own visibility.
-  const parts = await Promise.all([...byTournament.values()].map(list => quietly(`tournament ${list[0].orgSlug}/${list[0].tournamentSlug}`, async (): Promise<Part> => {
-    const data = await getPublicTournamentPageData(list[0].orgSlug, list[0].tournamentSlug, 'scores');
+  const parts = await Promise.all([...byTournament.values()].map(list => part(`tournament ${list[0].orgSlug}/${list[0].tournamentSlug}`, async (): Promise<Part> => {
+    const data = await once(`tournament ${list[0].orgSlug}/${list[0].tournamentSlug}`, () => getPublicTournamentPageData(list[0].orgSlug, list[0].tournamentSlug, 'scores', { strict: true }));
     if (!data?.tournament) return NONE;
     const requireFinal = data.organization.requireScoreFinalization ?? true;
     const names = new Map(data.teams.map(t => [t.id, t.name]));
@@ -319,7 +361,7 @@ async function followedTournamentTeams(userId: string, w: Window): Promise<Part>
           // The coach of this same team sees one row, their own (3F; mergeShared).
           game: `${g.id}:${side}`,
           place: [data.tournament.name, g.location].filter(Boolean).join(', ') || null,
-          state: state === 'cancelled' ? 'cancelled' : state === 'live' ? 'live' : null,
+          state: state === 'cancelled' ? 'cancelled' : state === 'live' ? 'live' : isGameOverUnscored(g, now) ? 'noScore' : null,
           score: state === 'live' ? { mine: s.my, theirs: s.opp } : null,
           result: savedResult(outcome, s.my, s.opp),
           door: { label: 'Open game', href: `/${f.orgSlug}/${f.tournamentSlug}/schedule/${g.id}` },
@@ -331,26 +373,31 @@ async function followedTournamentTeams(userId: string, w: Window): Promise<Part>
   return merge(parts);
 }
 
-async function followedClubTeams(userId: string, w: Window): Promise<Part> {
-  const follows = await getFollowedRepTeamsForUser(userId);
+async function followedClubTeams(userId: string, w: Window, once: Once): Promise<Part> {
+  const follows = await once('followed club teams', () => getFollowedRepTeamsForUser(userId));
+  const nowMs = Date.now();
   // One read of each club, however many of its teams are followed.
-  const clubs = new Map<string, ReturnType<typeof getOrganizationBySlugForServer>>();
-  const clubOf = (slug: string) => clubs.get(slug) ?? clubs.set(slug, getOrganizationBySlugForServer(slug)).get(slug)!;
-  const parts = await Promise.all(follows.map(f => quietly(`club team ${f.repTeamId}`, async (): Promise<Part> => {
-    const [org, team] = await Promise.all([clubOf(f.orgSlug), getRepTeam(f.repTeamId)]);
-    if (!org || !team) return NONE;
+  const clubOf = (slug: string) => once(`club ${slug}`, () => getOrganizationBySlugForServer(slug));
+  const parts = await Promise.all(follows.map(f => part(`club team ${f.repTeamId}`, async (): Promise<Part> => {
+    const [org, team] = await Promise.all([clubOf(f.orgSlug), once(`club team ${f.repTeamId}`, () => getRepTeam(f.repTeamId))]);
+    // The follow was just read with its live team and club: neither is missing, so one of these reads failed.
+    if (!org || !team) throw new Error('club or team not read');
     const group: ScheduleGroup = { id: `follow:${f.repTeamId}`, name: f.teamName, section: 'following' };
     // Exactly what the team's public page shows anyone (ruling 2): its page's own two questions, in its feed's order.
-    const view = publicClubRefusal(org, 'teams') ? null : await getPublicTeamSchedule({ org, team });
+    const view = publicClubRefusal(org, 'teams') ? null : await once(`club team schedule ${f.repTeamId}`, () => getPublicTeamSchedule({ org, team }));
     if (!view) return { rows: [], groups: [group] };
     const door = { label: 'Open team page', href: `/${view.orgSlug}/teams/${view.teamSlug}` };
     const rows: ScheduleRow[] = view.entries.filter(e => inWindow(orgDayKey(e.startsAt), w)).map(e => {
       const result = e.completed && e.hasScore ? savedResult(e.result, e.teamScore, e.opponentScore) : null;
+      // The club's own game by the club's own window; `completed` is a result or a score saved against it.
+      const noScore = kindOf(e) === 'game' && isOverUnscored({
+        calledOff: e.status === 'cancelled' || e.status === 'postponed', scored: e.completed || e.hasScore, endMs: clubGameWindow(e)?.endMs ?? null,
+      }, nowMs);
       return {
         key: `pe:${e.id}`, day: orgDayKey(e.startsAt), startsAt: e.startsAt, endsAt: e.endsAt, kind: kindOf(e), source: 'followed',
         // The title the team's public page gives the row, word for word.
         group: group.id, who: view.teamName, what: scheduleRowTitle(e, 'Event'), place: e.location,
-        state: e.status === 'cancelled' ? 'cancelled' : e.status === 'postponed' ? 'postponed' : e.live ? 'live' : null,
+        state: e.status === 'cancelled' ? 'cancelled' : e.status === 'postponed' ? 'postponed' : e.live ? 'live' : noScore ? 'noScore' : null,
         score: e.live && e.hasScore ? { mine: e.teamScore, theirs: e.opponentScore } : null,
         result, door,
       };
@@ -435,19 +482,20 @@ async function clubEvents(orgSlug: string, roleGate: RoleGate, w: Window): Promi
 
 // ── The whole read ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export async function readMySchedule(
-  user: User & { email: string }, contexts: UserAccessContext[], w: Window, opts: { roleGate?: RoleGate } = {},
+  user: User & { email: string }, contexts: UserAccessContext[], w: Window, opts: Shared = {},
 ): Promise<MySchedule> {
   const reach = scheduleReach(contexts);
   const roleGate = opts.roleGate ?? ownRoleGate;
+  const once = opts.once ?? sharedOnce();
   const [coaching, league, free, followed, clubTeams, days, scoring, staff] = await Promise.all([
-    Promise.all(reach.coaches.map(c => quietly(`coaching ${c.orgSlug}`, () => repCoach(c.orgId, c.orgSlug, user.id, w), COACH_NONE))),
-    reach.leagueCoach ? quietly('league coaching', () => leagueCoach(user.id, w), NONE) : NONE,
-    reach.freeCoach ? quietly('free coaching', () => freeCoach(user, w), NONE) : NONE,
-    quietly('followed teams', () => followedTournamentTeams(user.id, w), NONE),
-    quietly('followed club teams', () => followedClubTeams(user.id, w), NONE),
-    Promise.all(reach.staffOrgs.map(slug => quietly(`events ${slug}`, () => tournamentDays(slug, null, w), TOURNAMENT_NONE))),
-    Promise.all(reach.officials.map(o => quietly(`scorekeeping ${o.orgSlug}`, () => tournamentDays(o.orgSlug, { home: o.home }, w), TOURNAMENT_NONE))),
-    Promise.all(reach.staffOrgs.map(slug => quietly(`club events ${slug}`, () => clubEvents(slug, roleGate, w), NONE))),
+    Promise.all(reach.coaches.map(c => part(`coaching ${c.orgSlug}`, () => repCoach(c.orgId, c.orgSlug, user.id, w), COACH_NONE))),
+    reach.leagueCoach ? part('league coaching', () => leagueCoach(user.id, w), NONE) : NONE,
+    reach.freeCoach ? part('free coaching', () => freeCoach(user, w), NONE) : NONE,
+    part('followed teams', () => followedTournamentTeams(user.id, w, once), NONE),
+    part('followed club teams', () => followedClubTeams(user.id, w, once), NONE),
+    Promise.all(reach.staffOrgs.map(slug => part(`events ${slug}`, () => tournamentDays(slug, null, w), TOURNAMENT_NONE))),
+    Promise.all(reach.officials.map(o => part(`scorekeeping ${o.orgSlug}`, () => tournamentDays(o.orgSlug, { home: o.home }, w), TOURNAMENT_NONE))),
+    Promise.all(reach.staffOrgs.map(slug => part(`club events ${slug}`, () => clubEvents(slug, roleGate, w), NONE))),
   ]);
   const all = merge([...coaching, league, free, followed, clubTeams, ...days, ...scoring, ...staff]);
   return {
@@ -461,7 +509,31 @@ export async function readMySchedule(
     },
     coachTeams: coaching.flatMap(c => c.teams),
     tournaments: [...days, ...scoring].flatMap(t => (t.work ? [t.work] : [])),
+    missed: { events: all.missed === true, work: anyMissed([...coaching, ...days, ...scoring]) },
+    locked: all.locked ?? null,
   };
+}
+
+/**
+ * THE NEXT EVENT PAST A WINDOW WITH NOTHING STILL AHEAD (One app C3, ruling 4 as amended 2026-12-24): Today reads a week, and
+ * only when nothing in it is to come does it look on from `reached` days out: to the page read's first step, then to its last.
+ * Two reads at most, since a quiet person's read costs its round trips, not its days (measured); four weeks first, so a busy
+ * club with a quiet week does not read its whole year. `read` is that step (the coached team the row may belong to, its pick's name); null when the year
+ * holds nothing. `missed`: a step failed in part, so "nothing" would not be known.
+ */
+export async function readNextBeyond(
+  user: User & { email: string }, contexts: UserAccessContext[], today: string, reached: number, nowMs: number, opts: Shared = {},
+): Promise<{ found: { row: ScheduleRow; read: MySchedule } | null; missed: boolean }> {
+  let from = reached;
+  let missed = false;
+  for (const span of [SCHEDULE_PAGE_SPANS[0], SCHEDULE_PAGE_SPANS[SCHEDULE_PAGE_SPANS.length - 1]]) {
+    const read = await readMySchedule(user, contexts, { from: addCalendarDays(today, from), to: addCalendarDays(today, span - 1) }, opts);
+    missed ||= read.missed.events;
+    const [row] = nextRows(read.schedule.rows, nowMs, today, 1);
+    if (row) return { found: { row, read }, missed };
+    from = span;
+  }
+  return { found: null, missed };
 }
 
 // ── One page of the list, and what Schedule opens with ──────────────────────────────────────────────────────────────────────
@@ -474,9 +546,9 @@ export async function readMySchedule(
  */
 export async function readSchedulePage(
   user: User & { email: string }, contexts: UserAccessContext[],
-  p: { dir: 'after' | 'before'; day: string; group: string | null }, opts: { roleGate?: RoleGate } = {},
+  p: { dir: 'after' | 'before'; day: string; group: string | null }, opts: Shared = {},
 ): Promise<SchedulePage> {
-  const roleGate = opts.roleGate ?? sharedRoleGate();
+  const shared: Shared = { roleGate: opts.roleGate ?? sharedRoleGate(), once: opts.once ?? sharedOnce() };
   // Every row read so far, joined across windows BEFORE the pick narrows it: a coach's copy of a tournament game and its
   // followed copy can fall on two days (two zones) and so in two windows, and must still be one row under the followed pick (3F).
   let read: ScheduleRow[] = [];
@@ -489,7 +561,7 @@ export async function readSchedulePage(
     const w: Window = p.dir === 'after'
       ? { from: addCalendarDays(p.day, reached), to: addCalendarDays(p.day, span - 1) }
       : { from: addCalendarDays(p.day, -span), to: addCalendarDays(p.day, -reached - 1) };
-    const { schedule } = await readMySchedule(user, contexts, w, { roleGate });
+    const { schedule } = await readMySchedule(user, contexts, w, shared);
     today = schedule.today;
     groups = uniqueBy([...groups, ...schedule.groups], g => g.id);
     read = mergeShared([...read, ...schedule.rows]);
@@ -509,11 +581,11 @@ export async function readSchedulePage(
 export async function readScheduleFirst(
   user: User & { email: string }, contexts: UserAccessContext[], group: string | null,
 ): Promise<SchedulePayload> {
-  const roleGate = sharedRoleGate();
+  const shared: Shared = { roleGate: sharedRoleGate(), once: sharedOnce() };
   const day = tournamentToday();
   const [before, after] = await Promise.all([
-    readSchedulePage(user, contexts, { dir: 'before', day, group }, { roleGate }),
-    readSchedulePage(user, contexts, { dir: 'after', day, group }, { roleGate }),
+    readSchedulePage(user, contexts, { dir: 'before', day, group }, shared),
+    readSchedulePage(user, contexts, { dir: 'after', day, group }, shared),
   ]);
   return {
     today: after.today,

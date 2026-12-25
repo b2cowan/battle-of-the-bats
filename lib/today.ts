@@ -4,7 +4,10 @@
  * One read fills the whole screen (GET /api/consumer/today):
  *   · needs     "Needs you": one list across every hat this person wears, each row opening the exact place it is done in
  *   · next      what is next, by time: the first rows of Schedule's own list (lib/my-schedule.ts — ONE LIST, Session 3 ruling
- *               7), a live game first, then everything still ahead, eight at most
+ *               7), a live game first, then everything still ahead, eight at most; a week with nothing to come shows the one
+ *               event after it instead (One app C3, ruling 4)
+ *   · missed    a part of either failed to load. The screen says so: an empty section is only ever left out, or called
+ *               "Nothing coming up", when everything it is read from answered
  *   · home      their places and what they follow — Home's own sections, by Home's own rules (lib/consumer-home.ts)
  *
  * ⚠ NOTHING HERE DECIDES A FACT. Every count is the one its own screen already shows, read through the same function:
@@ -43,9 +46,11 @@ import { getSportPack } from '@/lib/sports';
 import { addCalendarDays, tournamentToday, orgDayKey } from '@/lib/timezone';
 import { pluralize } from '@/lib/utils';
 import {
-  isRepGame, quietly as quietlyIn, readMySchedule, sharedRoleGate, type CoachTeamWindow, type RoleGate, type TournamentWindow,
+  isRepGame, quietly as quietlyIn, readMySchedule, readNextBeyond, sharedOnce, sharedRoleGate, type CoachTeamWindow, type RoleGate, type TournamentWindow,
 } from '@/lib/my-schedule';
-import { nextRows, type ScheduleRow, type ScheduleSource } from '@/lib/my-schedule-view';
+import { isTwoStepRequiredError } from '@/lib/two-step-gate';
+import { twoStepStepUrl } from '@/lib/two-step-paths';
+import { nextRows, rowAhead, type ScheduleRow, type ScheduleSource } from '@/lib/my-schedule-view';
 import type { RepTeamEvent } from '@/lib/types';
 
 /** One "Needs you" row: what is waiting, whose it is, and the one place it is done in. */
@@ -79,6 +84,8 @@ export interface TodayEvent {
   href: string;
   /** A coach's own event, for a coach who can mark attendance: the one count, as staff and families set it. */
   attendance?: ScheduleRow['attendance'];
+  /** Today's game, over with no score entered: it keeps its row and says so. Never the first row while anything is ahead. */
+  noScore?: boolean;
   /** A followed game in progress or just played. */
   score?: { mine: number | null; theirs: number | null } | null;
   /** A tournament day, for its staff: its games, how many are over, the next start. */
@@ -90,7 +97,20 @@ export interface TodayPayload {
   home: ConsumerHomePayload;
   needs: TodayNeed[];
   next: TodayEvent[];
+  /** Something that fills `needs` or `next` failed to load, so an empty one is not "nothing". */
+  missed: { needs: boolean; next: boolean };
+  /** A club requires two-step sign-in and has not had it from this session, so its part is absent: where to do it, coming
+   *  back here. Null otherwise. Not `missed`: trying again does not help. */
+  twoStepHref: string | null;
+  /** They hold or follow something with a schedule (a followed club team shows in none of Home's sections), so an empty
+   *  screen is not a new account's. */
+  hasSchedule: boolean;
 }
+
+/** One place's "Needs you" rows, and whether some of them failed to load. */
+type NeedsRead = { needs: TodayNeed[]; missed: boolean };
+const NO_NEEDS: NeedsRead = { needs: [], missed: false };
+const NEEDS_FAILED: NeedsRead = { needs: [], missed: true };
 
 /** How far ahead "Next" looks: a week and a day, so next week's same-night practice shows. */
 const NEXT_DAYS = 8;
@@ -99,13 +119,17 @@ const NEXT_MAX = 8;
 
 const orgBase = (orgSlug: string) => `/${orgSlug}/admin`;
 
-/** A read that fails costs its own rows, never the screen. Logged, so a silent gap is findable. */
-const quietly = <T>(label: string, read: () => Promise<T>, fallback: T) => quietlyIn(label, read, fallback, 'today');
+/** One place's needs: a failure costs its own rows and says so, never the screen. A club waiting for two-step sign-in is not a
+ *  failure; Schedule's read of the same club says it (`locked`). */
+const quietly = (label: string, read: () => Promise<NeedsRead>) => quietlyIn(label, () => read().catch(e => {
+  if (isTwoStepRequiredError(e)) return NO_NEEDS;
+  throw e;
+}), NEEDS_FAILED, 'today');
 
 // ── A club's staff: "This morning" ──────────────────────────────────────────────────────────────────────────────────────────
-async function clubNeeds(orgSlug: string, roleGate: RoleGate): Promise<TodayNeed[]> {
+async function clubNeeds(orgSlug: string, roleGate: RoleGate): Promise<NeedsRead> {
   const ctx = await roleGate(orgSlug);
-  if (!ctx) return [];
+  if (!ctx) return NO_NEEDS;
   const [read, attention] = await Promise.all([
     readClubBrief(ctx, { countsForToday: true }),
     readAttentionSummary(ctx, { leagueOnly: true }),
@@ -154,11 +178,11 @@ async function clubNeeds(orgSlug: string, roleGate: RoleGate): Promise<TodayNeed
   }
   // The tournament registration count is NOT taken from here: the organizer's rows below count it per event, as the admin
   // nav does, and opening the event they belong to.
-  return rows;
+  return { needs: rows, missed: 'error' in read || attention.missed };
 }
 
 // ── Tournament staff: an organizer's event worklist and a scorekeeper's games (their days are Schedule's rows) ───────────────────
-async function tournamentWork(t: TournamentWindow, today: string): Promise<TodayNeed[]> {
+async function tournamentWork(t: TournamentWindow, today: string): Promise<NeedsRead> {
   // The club's own scope gate and the window's games, as Schedule's tournament days read them (lib/my-schedule.ts): read once,
   // so the two never disagree.
   const { orgSlug, asScorekeeper, scope: { ctx, organizes, scores, events } } = t;
@@ -189,17 +213,17 @@ async function tournamentWork(t: TournamentWindow, today: string): Promise<Today
       needs.push({ key: `t:${ev.id}:score`, title: `${pluralize(toScore.length, 'game')} to score`, place, href: asScorekeeper!.home });
     }
   }));
-  return needs;
+  return { needs, missed: false };
 }
 
 // ── A coach's teams: on game day, what is still undone (their events are Schedule's rows) ─────────────────────────────────────
 const attendanceHref = (base: string, eventId: string) => `${base}/schedule?event=${eventId}&tab=attendance`;
 
-/** The team's next open event, read from the window Schedule already read — and, on its game day, what this coach can still do. */
-async function teamWork(t: CoachTeamWindow, nowMs: number): Promise<{ needs: TodayNeed[]; next: RepTeamEvent | null }> {
+/** On the game day of the team's next open event (from the window Schedule already read), what this coach can still do. */
+async function teamWork(t: CoachTeamWindow, nowMs: number): Promise<NeedsRead> {
   const a = t.assignment;
   const next = nextOpenEvent(t.events, nowMs);
-  if (!next) return { needs: [], next: null };
+  if (!next) return NO_NEEDS;
   const base = t.base;
   const nextIsGame = isRepGame(next);
   const playsToday = nextIsGame && orgDayKey(next.startsAt) === tournamentToday();
@@ -217,7 +241,7 @@ async function teamWork(t: CoachTeamWindow, nowMs: number): Promise<{ needs: Tod
     if (left.lineup) needs.push({ key: `coach:${next.id}:lineup`, title: 'Build lineup', place: a.teamName, href: lineupBuilderHref(base, next.id, { returnTo: base }), at: next.startsAt });
     if (left.attendance) needs.push({ key: `coach:${next.id}:attendance`, title: 'Take attendance', place: a.teamName, href: attendanceHref(base, next.id), at: next.startsAt });
   }
-  return { needs, next };
+  return { needs, missed: false };
 }
 
 /** The lead card's doors on a coach's own next event: the lineup (a game, for a coach who builds lineups) and attendance. */
@@ -233,7 +257,7 @@ function coachActions(t: CoachTeamWindow, e: RepTeamEvent): TodayEvent['actions'
 function asTodayEvent(r: ScheduleRow, groupName: string, actions: TodayEvent['actions']): TodayEvent {
   const d = r.tournamentDay;
   return {
-    key: r.key, kind: r.source, date: r.day,
+    key: r.key, kind: r.source, date: r.day, noScore: r.state === 'noScore' || undefined,
     startsAt: d?.nextStart ?? r.startsAt, allDay: r.allDay && !d ? true : undefined,
     live: r.state === 'live' || undefined,
     // A club's or a tournament's own row names its club where a team's names the team.
@@ -253,34 +277,47 @@ export async function readToday(user: User & { email: string }): Promise<TodayPa
   const today = tournamentToday();
   // Each club's role gate is asked once, for "This morning" and Schedule's club events both.
   const roleGate = sharedRoleGate();
+  // …and what is followed is read once, for the week and for the look past it.
+  const once = sharedOnce();
 
   const [homeRead, club, read] = await Promise.all([
     readConsumerHomeAndFeed(user, contexts),
-    Promise.all(staffOrgs.map(slug => quietly(`club ${slug}`, () => clubNeeds(slug, roleGate), []))),
+    Promise.all(staffOrgs.map(slug => quietly(`club ${slug}`, () => clubNeeds(slug, roleGate)))),
     // ONE LIST (ruling 7): "Next" is the first rows of Schedule's own read, from today for a week and a day. The same read
     // hands back each coached team's window and each club's tournaments, so their work below asks nothing twice.
-    readMySchedule(user, contexts, { from: today, to: addCalendarDays(today, NEXT_DAYS) }, { roleGate }),
+    readMySchedule(user, contexts, { from: today, to: addCalendarDays(today, NEXT_DAYS) }, { roleGate, once }).then(async week => {
+      // Nothing to come this week: the one event after it. Not asked for a person with nothing that has a schedule.
+      const look = week.schedule.groups.length > 0 && !week.schedule.rows.some(r => rowAhead(r, nowMs, today));
+      const [beyond, tournaments, coaching] = await Promise.all([
+        look ? readNextBeyond(user, contexts, today, NEXT_DAYS + 1, nowMs, { roleGate, once }) : null,
+        Promise.all(week.tournaments.map(t => quietly(`events ${t.orgSlug}`, () => tournamentWork(t, today)))),
+        Promise.all(week.coachTeams.map(t => quietly(`team ${t.assignment.teamId}`, () => teamWork(t, nowMs)))),
+      ]);
+      return { ...week, beyond, tournaments, coaching };
+    }),
   ]);
-  const { schedule, coachTeams } = read;
+  const { schedule, coachTeams, beyond, tournaments, coaching } = read;
+  const later = beyond?.found;
 
-  const [tournaments, coaching] = await Promise.all([
-    Promise.all(read.tournaments.map(t => quietly(`events ${t.orgSlug}`, () => tournamentWork(t, today), []))),
-    Promise.all(coachTeams.map(t => quietly(`team ${t.assignment.teamId}`, () => teamWork(t, nowMs), { needs: [], next: null }))),
-  ]);
   // The lead card's doors belong to the coached event that leads "Next", whichever it is: a game with its result saved leaves
   // the list at once (3F), while the game-day window still calls it the team's next. Any other row opens its own door only.
-  const coachedEvent = new Map<string, { t: CoachTeamWindow; e: RepTeamEvent }>(coachTeams.flatMap(t => t.events.map(e => [`ev:${e.id}`, { t, e }])));
+  const coachedEvent = new Map<string, { t: CoachTeamWindow; e: RepTeamEvent }>([...coachTeams, ...(later?.read.coachTeams ?? [])].flatMap(t => t.events.map(e => [`ev:${e.id}`, { t, e }])));
   const leadDoors = (r: ScheduleRow) => { const c = coachedEvent.get(r.key); return c ? coachActions(c.t, c.e) : []; };
 
   // A live game shows first with its score (build prompt); then everything still ahead by when it starts.
-  const groupName = new Map(schedule.groups.map(g => [g.id, g.name]));
-  const next = nextRows(schedule.rows, nowMs, today, NEXT_MAX)
-    .map((r, i) => asTodayEvent(r, groupName.get(r.group) ?? '', i === 0 ? leadDoors(r) : []));
+  const groupName = new Map([...schedule.groups, ...(later?.read.schedule.groups ?? [])].map(g => [g.id, g.name]));
+  const next = [...(later ? [later.row] : []), ...nextRows(schedule.rows, nowMs, today, NEXT_MAX)].slice(0, NEXT_MAX)
+    .map((r, i) => asTodayEvent(r, groupName.get(r.group) ?? '', i === 0 && r.state !== 'noScore' ? leadDoors(r) : []));
 
   const needs = [
-    ...club.flat(),
-    ...tournaments.flat(),
+    ...club.flatMap(c => c.needs),
+    ...tournaments.flatMap(t => t.needs),
     ...coaching.flatMap(c => c.needs).sort((a, b) => (a.at ?? '').localeCompare(b.at ?? '')),
   ];
-  return { home: homeRead.home, needs, next };
+  const missed = {
+    needs: read.missed.work || homeRead.home.invitesMissed === true || [...club, ...tournaments, ...coaching].some(p => p.missed),
+    next: read.missed.events || beyond?.missed === true,
+  };
+  const twoStepHref = read.locked && twoStepStepUrl(read.locked, '/today', read.locked === 'set_up' ? { why: 'required' } : {});
+  return { home: homeRead.home, needs, next, missed, twoStepHref, hasSchedule: schedule.groups.length > 0 };
 }

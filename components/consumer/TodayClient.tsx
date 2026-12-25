@@ -7,9 +7,10 @@ import { APP_LOADING } from '@/lib/bar-loading-words';
 import Link from 'next/link';
 import { ChevronRight, Search, Radio } from 'lucide-react';
 import type { TodayPayload, TodayEvent, TodayNeed } from '@/lib/today';
-import { tournamentToday, utcToZonedInputs, addCalendarDays, formatInOrgZone, zonedWallClockToUtc } from '@/lib/timezone';
+import { tournamentToday, utcToZonedInputs, addCalendarDays, formatInOrgZone, formatWeekdayDate, zonedWallClockToUtc } from '@/lib/timezone';
 import { formatTime } from '@/lib/utils';
 import { attendanceLine } from '@/lib/my-schedule-view';
+import { NO_SCORE_YET } from '@/lib/game-status';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
 import { BAR_ACTIONS, todayDateLabel } from '@/lib/consumer-page-bar';
 import { fireConsumerEvent } from '@/lib/consumer-events-client';
@@ -25,17 +26,18 @@ import home from './HomePersonalization.module.css';
 import warm from './warmTheme.module.css';
 import styles from './TodayClient.module.css';
 
-/** A club-local day (YYYY-MM-DD) in words: "Today", "Tomorrow", "Saturday" within the week, else "Dec 28". */
+/** A club-local day (YYYY-MM-DD) in words: "Today", "Tomorrow", "Saturday" within the week, else "Saturday, January 9". */
 function dayName(date: string): string {
   const today = tournamentToday();
   if (date === today) return 'Today';
   if (date === addCalendarDays(today, 1)) return 'Tomorrow';
-  const noon = zonedWallClockToUtc(date, '12:00') ?? `${date}T12:00:00Z`;
-  if (date > today && date <= addCalendarDays(today, 6)) return formatInOrgZone(noon, { weekday: 'long' });
-  return formatInOrgZone(noon, { month: 'short', day: 'numeric' });
+  if (date > today && date <= addCalendarDays(today, 6)) {
+    return formatInOrgZone(zonedWallClockToUtc(date, '12:00') ?? `${date}T12:00:00Z`, { weekday: 'long' });
+  }
+  return formatWeekdayDate(date);
 }
 
-/** "Tonight, 7:30 p.m.", "Tomorrow, 9:00 a.m.", "Saturday, 10:00 a.m.", "Dec 28, 6:00 p.m." — in the club's zone. */
+/** "Tonight, 7:30 p.m.", "Tomorrow, 9:00 a.m.", "Saturday, 10:00 a.m.", "Saturday, January 9, 6:00 p.m." — in the club's zone. */
 function whenWords(iso: string | null | undefined): string {
   if (!iso) return '';
   const { date, time } = utcToZonedInputs(iso);
@@ -52,9 +54,16 @@ function whenWords(iso: string | null | undefined): string {
  * Everything on it comes from ONE request (/api/consumer/today, lib/today.ts) and every fact is the one its own screen shows.
  * Places and follows are Home's own cards (HomePersonalization), so the two can never draw a workspace differently. Find
  * stays where it was (`/discover`), one tap away through the search button.
+ *
+ * NO EMPTY SECTION, FOR ANYONE (One app C3, ruling 4 as amended 2026-12-24). A section with nothing in it is not drawn; with
+ * nothing ahead at all, one line says so beside the Schedule link. Both only when everything behind them loaded: a read that
+ * failed says so at the top instead, because an empty answer is then not "nothing".
  */
-export default function TodayClient() {
-  const [data, setData] = useState<TodayPayload | null>(null);
+export default function TodayClient({ initial = null }: {
+  /** What to draw before the first read. The page passes nothing; a test draws the screen from it. */
+  initial?: TodayPayload | null;
+}) {
+  const [data, setData] = useState<TodayPayload | null>(initial);
   const [failed, setFailed] = useState(false);
 
   /** `quiet`: see lib/hooks/useFreshOnReturn. */
@@ -62,7 +71,10 @@ export default function TodayClient() {
     try {
       const res = await (quiet ?? asIs)(fetch('/api/consumer/today', { cache: 'no-store' }));
       if (!res.ok) throw new Error(String(res.status));
-      setData(await res.json());
+      const read: TodayPayload = await res.json();
+      // Coming back to a good Today: a partial answer must not take rows off it.
+      if (quiet && (read.missed.needs || read.missed.next)) throw new QuietMiss();
+      setData(read);
       setFailed(false);
     } catch (e) {
       if (!(e instanceof QuietMiss)) setFailed(true);
@@ -105,8 +117,14 @@ export default function TodayClient() {
   const followsButEmpty = (h?.followCount ?? 0) > 0 && following.current.length === 0 && following.past.length === 0;
   const hasCurrentFollowing = following.current.length > 0 || organizations.length > 0;
   const onlyPastFollowing = following.past.length > 0 && !hasCurrentFollowing;
-  const newAccount = !!data && !hasInvites && !hasPlaces && !hasFollowing && !followsButEmpty;
-  const [lead, ...rest] = next;
+  const newAccount = !!data && !data.hasSchedule && !data.missed.next && !data.twoStepHref && !hasInvites && !hasPlaces && !hasFollowing && !followsButEmpty;
+  // The first row is the lead card, unless nothing is ahead and it is only today's game with no score (`nextRows`).
+  const lead = next.length > 0 && !next[0].noScore ? next[0] : null;
+  const rest = lead ? next.slice(1) : next;
+  // "Nothing" is only said when everything was read.
+  const nothingAhead = !lead && !!data && !data.missed.next && !data.twoStepHref;
+  const someMissed = !!data && (data.missed.needs || data.missed.next);
+  const showFollowing = hasFollowing || followsButEmpty;
 
   return (
     <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr} onClickCapture={markTripFromTodayOnClick} data-app-floor="">
@@ -130,41 +148,48 @@ export default function TodayClient() {
           </p>
         )}
 
-        {data && !newAccount && (
+        {someMissed && (
+          <p className={styles.quiet} role="status">
+            Some of Today didn&rsquo;t load. <button type="button" className={styles.retry} onClick={() => void load()}>Try again</button>
+          </p>
+        )}
+
+        {data?.twoStepHref && (
+          <p className={styles.quiet}>
+            A club of yours asks for two-step sign-in before it shows here. <Link href={data.twoStepHref} className={styles.retry}>Continue</Link>
+          </p>
+        )}
+
+        {(needs.length > 0 || hasInvites) && (
           <section className={styles.section} aria-labelledby="today-needs">
             <h2 id="today-needs" className={styles.kicker}>Needs you</h2>
             {/* The card answers from its own copy; a re-read that brings a different set of invitations starts it afresh. */}
             {hasInvites && <PendingInvitationsCard key={[...invites.map(i => i.memberId), ...coachInvites.map(i => i.inviteId), ...campInvites.map(i => i.staffId)].join()} invitations={invites} coachInvitations={coachInvites} campInvitations={campInvites} />}
-            {needs.length > 0 ? (
+            {needs.length > 0 && (
               <ul className={styles.rows}>
                 {needs.map(n => <NeedRow key={n.key} need={n} />)}
               </ul>
-            ) : !hasInvites && (
-              <p className={styles.quiet}>Nothing needs you today.</p>
             )}
           </section>
         )}
 
-        {data && !newAccount && (
-          <section className={styles.section} aria-labelledby="today-next">
-            {/* "Next" is the first rows of Schedule's list (Session 3 ruling 7); its link opens the whole list. */}
+        {data && !newAccount && (next.length > 0 || nothingAhead) && (
+          <section className={styles.section} aria-label="Next up">
+            {/* "Next" is the first rows of Schedule's list (Session 3 ruling 7); its link opens the whole list. With nothing
+                ahead the one line stands where the heading was. */}
             <div className={home.sectionHead}>
-              <h2 id="today-next" className={styles.kicker}>{needs.length === 0 && !hasInvites ? 'Next up' : 'Next'}</h2>
+              {lead || !nothingAhead
+                ? <h2 className={styles.kicker}>{needs.length === 0 && !hasInvites ? 'Next up' : 'Next'}</h2>
+                : <p className={styles.quiet}>Nothing coming up</p>}
               <Link href="/schedule" className={`${home.headLink} ${styles.headLink}`}>
                 Schedule <ChevronRight size={11} strokeWidth={2.4} aria-hidden />
               </Link>
             </div>
-            {lead ? (
-              <>
-                <EventCard event={lead} />
-                {rest.length > 0 && (
-                  <ul className={styles.rows}>
-                    {rest.map(e => <EventRow key={e.key} event={e} />)}
-                  </ul>
-                )}
-              </>
-            ) : (
-              <p className={styles.quiet}>Nothing on this week.</p>
+            {lead && <EventCard event={lead} />}
+            {rest.length > 0 && (
+              <ul className={styles.rows}>
+                {rest.map(e => <EventRow key={e.key} event={e} />)}
+              </ul>
             )}
           </section>
         )}
@@ -190,16 +215,24 @@ export default function TodayClient() {
           </section>
         )}
 
+        {/* A new account: one sentence and one door, with the Scores row under it (One app C3, ruling 3). */}
+        {newAccount && (
+          <section className={styles.section} aria-label="Get started">
+            <p className={styles.quiet}>Follow a team, tournament or club and its games show up here.</p>
+            <FindTeamButton />
+          </section>
+        )}
+
         {data && (
-          <section className={styles.section} aria-labelledby="today-following">
-            <div className={home.sectionHead}>
-              <h2 id="today-following" className={styles.kicker}>Following</h2>
-              {(hasFollowing || followsButEmpty) && (
+          <section className={styles.section} aria-label={showFollowing ? 'Following' : 'Scores'}>
+            {showFollowing && (
+              <div className={home.sectionHead}>
+                <h2 className={styles.kicker}>Following</h2>
                 <Link href="/following" className={`${home.headLink} ${styles.headLink}`}>
                   All following <ChevronRight size={11} strokeWidth={2.4} aria-hidden />
                 </Link>
-              )}
-            </div>
+              </div>
+            )}
             {hasCurrentFollowing && (
               <div className={home.cardList}>
                 {following.current.map(card => <FollowCard key={card.key} card={card} />)}
@@ -211,8 +244,8 @@ export default function TodayClient() {
             )}
             {/* Everything followed is over (owner 2026-12-18): one quiet line instead of an empty list under the heading. */}
             {onlyPastFollowing && <p className={home.quietEmpty}>Nothing you follow is on right now.</p>}
-            {/* Scores leaves the bar and keeps its page (Session 3 ruling 6): one row in Following opens it as it is. Past
-                events fold BELOW it (owner 2026-12-18): what is on now comes before the record. */}
+            {/* Scores leaves the bar and keeps its page (Session 3 ruling 6): one row opens it as it is, with no heading
+                over it while nothing is followed (One app C3, ruling 3): it is a signed-in person's only way there. Past events fold BELOW it (owner 2026-12-18): what is on now comes before the record. */}
             <ul className={styles.rows}>
               <li>
                 <Link href="/scores" className={styles.row} onClick={() => fireConsumerEvent('home_card_tapped', { kind: 'today_scores' })}>
@@ -229,13 +262,9 @@ export default function TodayClient() {
           </section>
         )}
 
+        {/* Not inside the store app (lib/app-shell.ts; plan §8.3): the start page sells plans. */}
         {newAccount && (
-          <section className={styles.section}>
-            <p className={styles.quiet}>Nothing here yet. Follow a team, tournament or club and its games show up here.</p>
-            <FindTeamButton />
-            {/* Not inside the store app (lib/app-shell.ts; plan §8.3): the start page sells plans. */}
-            <Link href="/start" className={home.startLine} data-store-hidden="">Want to run your own? Start a team or a tournament</Link>
-          </section>
+          <Link href="/start" className={home.startLine} data-store-hidden="">Want to run your own? Start a team or a tournament</Link>
         )}
 
         <HiddenWorkspaces rows={hidden} busyOrg={busyOrg} setHidden={setWorkspaceHidden} />
@@ -267,7 +296,8 @@ function eventWhen(e: TodayEvent): string {
     const day = dayName(e.date);
     return `Tournament ${day === 'Today' || day === 'Tomorrow' ? day.toLowerCase() : day}`;
   }
-  return e.allDay ? dayName(e.date) : whenWords(e.startsAt);
+  // A game with a day and no time yet still says its day.
+  return e.allDay ? dayName(e.date) : whenWords(e.startsAt) || dayName(e.date);
 }
 
 function EventCard({ event: e }: { event: TodayEvent }) {
@@ -316,6 +346,7 @@ function EventRow({ event: e }: { event: TodayEvent }) {
           <span className={styles.rowTitle}>{e.title}{e.score ? ` ${e.score.mine ?? 0}–${e.score.theirs ?? 0}` : ''}</span>
           <span className={styles.rowSub}>{[when, e.who].filter(Boolean).join(', ')}</span>
         </span>
+        {e.noScore && <span className={styles.rowState}>{NO_SCORE_YET}</span>}
         <ChevronRight size={16} strokeWidth={2.2} className={styles.chevron} aria-hidden />
       </Link>
     </li>

@@ -53,11 +53,11 @@ describe('each place is asked through its own gate', () => {
     assert.match(functionBody(schedule, 'tournamentScope'), /getAuthContextWithScope\(\{ orgSlug, requireOrgSlug: true \}\)/);
     // Today's tournament worklist reads the scope Schedule's tournament days already read, never a second gate.
     assert.match(functionBody(schedule, 'tournamentDays'), /const scope = await tournamentScope\(orgSlug, asScorekeeper\);/);
-    assert.match(functionBody(today, 'readToday'), /read\.tournaments\.map\(t => quietly\(`events \$\{t\.orgSlug\}`, \(\) => tournamentWork\(t, today\)/);
+    assert.match(functionBody(today, 'readToday'), /week\.tournaments\.map\(t => quietly\(`events \$\{t\.orgSlug\}`, \(\) => tournamentWork\(t, today\)/);
   });
 
   it('a refused gate adds nothing', () => {
-    assert.match(functionBody(today, 'clubNeeds'), /if \(!ctx\) return \[\];/);
+    assert.match(functionBody(today, 'clubNeeds'), /if \(!ctx\) return NO_NEEDS;/);
     assert.match(functionBody(schedule, 'tournamentScope'), /if \(!ctx\) return null;/);
     assert.match(functionBody(schedule, 'tournamentDays'), /if \(!scope\) return TOURNAMENT_NONE;/);
     assert.match(functionBody(schedule, 'readMySchedule'), /tournaments: \[\.\.\.days, \.\.\.scoring\]\.flatMap\(t => \(t\.work \? \[t\.work\] : \[\]\)\)/);
@@ -71,7 +71,7 @@ describe('each place is asked through its own gate', () => {
 
   it('a coach’s events are read as the portal reads them: its season, with tournament games brought up to date first', () => {
     const team = functionBody(schedule, 'repTeam');
-    assert.match(team, /getActiveRepProgramYear\(a\.teamId\)/);
+    assert.match(team, /getActiveRepProgramYear\(a\.teamId, \{ strict: true \}\)/);
     const sync = team.indexOf('syncTournamentGameMirrorSafely(');
     assert.ok(sync > 0 && sync < team.indexOf('getRepTeamEvents('), 'synced before the events are read');
   });
@@ -90,8 +90,8 @@ describe('each place is asked through its own gate', () => {
   it('the lead card’s doors follow the coached event that leads Next, not the game-day window’s "next" (3F)', () => {
     // A game with its result saved leaves Next at once; its doors must not stay behind on it while the next row shows bare.
     const read = functionBody(today, 'readToday');
-    assert.match(read, /const coachedEvent = new Map<[^>]+>\(coachTeams\.flatMap\(t => t\.events\.map\(e => \[`ev:\$\{e\.id\}`, \{ t, e \}\]\)\)\);/);
-    assert.match(read, /i === 0 \? leadDoors\(r\) : \[\]/);
+    assert.match(read, /const coachedEvent = new Map<[^>]+>\(\[\.\.\.coachTeams, \.\.\.\(later\?\.read\.coachTeams \?\? \[\]\)\]\.flatMap\(t => t\.events\.map\(e => \[`ev:\$\{e\.id\}`, \{ t, e \}\]\)\)\);/);
+    assert.match(read, /i === 0 && r\.state !== 'noScore' \? leadDoors\(r\) : \[\]/);
     assert.doesNotMatch(read, /coaching\[i\]\.next/);
   });
 
@@ -111,7 +111,7 @@ describe('each place is asked through its own gate', () => {
 
   it('"Next" is the first rows of Schedule’s list: live first, eight at most (Session 3 ruling 7)', () => {
     const read = functionBody(today, 'readToday');
-    assert.match(read, /readMySchedule\(user, contexts, \{ from: today, to: addCalendarDays\(today, NEXT_DAYS\) \}, \{ roleGate \}\)/);
+    assert.match(read, /readMySchedule\(user, contexts, \{ from: today, to: addCalendarDays\(today, NEXT_DAYS\) \}, \{ roleGate, once \}\)/);
     // What it picks is nextRows (lib/my-schedule-view.ts), tested by what it does in one-app-schedule.test.ts.
     assert.match(read, /nextRows\(schedule\.rows, nowMs, today, NEXT_MAX\)/);
     assert.doesNotMatch(today, /getRepTeamEvents\(|homeRead\.feed/, 'Today reads no events of its own');

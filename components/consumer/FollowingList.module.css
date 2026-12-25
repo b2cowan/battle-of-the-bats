@@ -155,20 +155,19 @@
 .star:hover { background: var(--home-olive-soft); }
 .star:disabled { opacity: 0.5; cursor: default; }
 
-/* Quiet pointer to Account · Notifications (alerts are managed there — single-home rule). */
-.alertsRow {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--home-line);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+/* Score alerts (One app C3, ruling 8): one more row, apart from the follows above it. The whole row opens Notification
+   settings, where the switches are (single-home rule). */
+.alertsRow { margin-top: 1.5rem; min-height: 64px; color: inherit; text-decoration: none; }
+@media (hover: hover) { .alertsRow:hover { background: var(--home-olive-soft); } }
+@media (hover: none) { .alertsRow:active { background: var(--home-olive-soft); } }
+.alertsRow:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+.alertsIcon { background: var(--home-olive-soft); color: var(--home-olive); }
+.alertsLine {
   font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: 0.82rem;
-  color: var(--home-dim);
+  font-size: var(--type-small, 0.8125rem);
+  color: var(--home-ink-soft);
 }
-.alertsLink { color: var(--home-olive); font-weight: 700; text-decoration: none; white-space: nowrap; }
-.alertsLink:hover { text-decoration: underline; }
+.alertsChevron { color: var(--home-dim); flex-shrink: 0; }
 
 /* ── Claim device-follows offer (signed-in, shared-device safeguard) ─────── */
 /* Plain white card — see the matching note in ScoresClient.module.css. The olive tint put the
@@ -276,14 +275,12 @@
   }
 }
 
-/* ── Phone width (One app C3-A, owner ruling 12 and 2026-12-23 ask 1): nothing reads under 12px, and the footnote's link
-      to Notification settings is a 44px door (it was 21px; C3-C replaces the footnote with a Score alerts row). A
-      computer keeps every rule above. */
+/* ── Phone width (One app C3-A, owner ruling 12 and 2026-12-23 ask 1): nothing reads under 12px. A computer
+      keeps every rule above. */
 @media (max-width: 900px) {
   .back,
   .kicker,
   .status,
   .claimTeams,
   .btn { font-size: var(--type-support); letter-spacing: 0.02em; }
-  .alertsLink { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
 }

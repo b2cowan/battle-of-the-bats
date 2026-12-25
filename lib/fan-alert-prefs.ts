@@ -99,6 +99,8 @@ export async function getFanAlertOverview(userId: string): Promise<{
   teamCount: number;
   prefs: FanAlertPrefs;
   noAlertEvents: string[];
+  /** Every followed event is one of them: no score alert can arrive, whatever the switches say. */
+  noneSend: boolean;
   coached: CoachedFollowedTeam[];
 } | null> {
   const [follows, prefs] = await Promise.all([
@@ -139,6 +141,7 @@ export async function getFanAlertOverview(userId: string): Promise<{
     teamCount: new Set(follows.map(f => f.teamId)).size,
     prefs,
     noAlertEvents,
+    noneSend: follows.every(f => gatedOrgs.has(f.orgSlug)),
     coached,
   };
 }

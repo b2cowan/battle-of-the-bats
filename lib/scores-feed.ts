@@ -12,6 +12,7 @@ import {
   isGameLive,
   gameStartMs,
   isGameUpcoming,
+  isGameOverUnscored,
   publicGameStatus,
   opponentNameFor,
   teamScoreFor,
@@ -352,6 +353,7 @@ async function buildScoresPayload(params: {
       const state = publicGameStatus(g, dur, requireFinalization, now);
       if (state === 'cancelled') continue;
       const live = state === 'live';
+      const noScore = isGameOverUnscored(g, now);
       // Drop stale results older than the look-back floor (a fixed multiple of the initial
       // window) so an old event doesn't ship an unbounded results tail; live/upcoming always stay.
       if (!live && offset < -PAST_WINDOW_DAYS * 4) continue;
@@ -367,14 +369,14 @@ async function buildScoresPayload(params: {
         tournamentSlug: t.tournamentSlug,
         tournamentName: data.tournament.name,
         href: `${href}/schedule/${g.id}`,
-        state: state === 'live' ? 'live' : state === 'unofficial' ? 'unofficial' : state === 'final' ? 'final' : 'upcoming',
+        state: noScore ? 'noScore' : state === 'live' ? 'live' : state === 'unofficial' ? 'unofficial' : state === 'final' ? 'final' : 'upcoming',
         live,
         myScore: score.my,
         oppScore: score.opp,
         date: g.date,
         dayOffset: offset,
         dayLabel: relativeDayLabel(g.date, today),
-        timeLabel: state === 'upcoming' && g.time ? formatTime(g.time) : null,
+        timeLabel: (noScore || state === 'upcoming') && g.time ? formatTime(g.time) : null,
         location: g.location || null,
         reason: t.reason,
         sortMs: gameStartMs(g) ?? Date.parse(`${g.date}T12:00:00Z`),

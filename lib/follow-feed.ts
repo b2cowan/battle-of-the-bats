@@ -14,15 +14,18 @@ import { formatTime, relativeDayLabel } from './utils';
  * cleanly (no dead rows) exactly like the rest of the public surfaces.
  */
 
-export type FollowFeedGroup = 'live' | 'upcoming' | 'recent' | 'none';
+/** `unscored`: today's game, over with no score entered. It stays with what is on until it is scored or its day ends, then
+ *  it is `recent` (still "No score yet"), so an event nobody ever scored does not sit under what is on for good. */
+export type FollowFeedGroup = 'live' | 'upcoming' | 'unscored' | 'recent' | 'none';
 
 /** Canonical display order for feed groups (live floats first). NB: FollowFeed.tsx's
  *  GROUPS array encodes the same order with per-group labels — keep them in step. */
 export const FOLLOW_FEED_GROUP_ORDER: Record<FollowFeedGroup, number> = {
   live: 0,
   upcoming: 1,
-  recent: 2,
-  none: 3,
+  unscored: 2,
+  recent: 3,
+  none: 4,
 };
 
 // followStatusText now lives in the PURE lib/home-following.ts so client surfaces can
@@ -42,6 +45,8 @@ export interface FollowFeedEntry {
   oppScore: number | null;
   /** 'recent' only — false means the score is submitted but not yet organizer-finalized. */
   isFinal: boolean;
+  /** The game is over and nobody has entered a score (`isGameOverUnscored`): it says so, with its day and time. */
+  noScore?: boolean;
   dateLabel: string | null;
   timeLabel: string | null;
   location: string | null;
@@ -108,7 +113,7 @@ export async function getFollowFeed(entries: FollowFeedInput[]): Promise<FollowF
     const tournamentHref = `/${entry.orgSlug}/${entry.tournamentSlug}`;
     const gameHref = (gameId: string) => `${tournamentHref}/schedule/${gameId}`;
 
-    const { live, next, lastResult } = selectTeamGames(data.games, entry.teamId, today);
+    const { live, next, unscored, lastResult } = selectTeamGames(data.games, entry.teamId, today);
 
     if (live) {
       const s = teamScoreFor(live, entry.teamId);
@@ -137,6 +142,20 @@ export async function getFollowFeed(entries: FollowFeedInput[]): Promise<FollowF
         timeLabel: next.time ? formatTime(next.time) : null,
         location: next.location || null,
         startsAt: zonedWallClockToUtc(next.date, next.time),
+      });
+    } else if (unscored) {
+      out.push({
+        ...base,
+        group: unscored.date === today ? 'unscored' : 'recent',
+        href: gameHref(unscored.id),
+        opponentName: opponentNameFor(unscored, entry.teamId, data.teams),
+        myScore: null,
+        oppScore: null,
+        isFinal: false,
+        noScore: true,
+        dateLabel: relativeDayLabel(unscored.date, today),
+        timeLabel: unscored.time ? formatTime(unscored.time) : null,
+        location: unscored.location || null,
       });
     } else if (lastResult) {
       const s = teamScoreFor(lastResult, entry.teamId);

@@ -217,8 +217,8 @@ describe('C3-A · the nine targets reach 44px at phone width', () => {
     assert.match(readSource('components/consumer/ScoresClient.module.css'), /\.filterPill \{ min-height: var\(--tap-min, 44px\); \}/);
   });
 
-  it('Following: the footnote\'s link to Notification settings', () => {
-    assert.match(readSource('components/consumer/FollowingList.module.css'), /\.alertsLink \{ display: inline-flex; align-items: center; min-height: var\(--tap-min, 44px\); \}/);
+  it('Following: the Score alerts row (C3-C, ruling 8: it replaced the footnote and its 21px link)', () => {
+    assert.match(readSource('components/consumer/FollowingList.module.css'), /\.alertsRow \{ margin-top: 1\.5rem; min-height: 64px;/);
   });
 
   it('Notification settings: the followed-teams rows and Pause are whole-row switches; Refresh is a 44px icon', () => {

@@ -1,3 +1,4 @@
+import { NO_SCORE_YET } from './game-status';
 import type { StartDoor } from './start-door';
 import type { FollowFeedEntry, FollowFeedGroup } from './follow-feed';
 import type { UserAccessContext, LapsedWorkspace, HiddenWorkspace } from './user-contexts';
@@ -25,6 +26,10 @@ export function followStatusText(entry: FollowFeedEntry): { text: string; live: 
     entry.myScore !== null && entry.oppScore !== null
       ? `${entry.myScore}–${entry.oppScore}`
       : null;
+  if (entry.noScore) {
+    // dot-join-ok: a quiet caption of two, the day and what is missing
+    return { text: [entry.dateLabel, NO_SCORE_YET].filter(Boolean).join(' · '), live: false };
+  }
   switch (entry.group) {
     case 'live':
       return { text: score ? `${score} · Live` : 'Live now', live: true };
@@ -42,7 +47,7 @@ export function followStatusText(entry: FollowFeedEntry): { text: string; live: 
 }
 
 /** Priority for choosing a tournament card's representative status and ordering:
- *  live floats first, then upcoming, then not-yet-scheduled, then finished (→ Past).
+ *  live floats first, then upcoming, then today's game still without a score, then not-yet-scheduled, then finished (→ Past).
  *  The one client-safe rank map — the All-following list imports it too rather than
  *  re-declaring (the server-only follow-feed module can't be reached from client code).
  *  NB: deliberately distinct from follow-feed's FOLLOW_FEED_GROUP_ORDER, which sinks
@@ -50,8 +55,9 @@ export function followStatusText(entry: FollowFeedEntry): { text: string; live: 
 export const GROUP_RANK: Record<FollowFeedGroup, number> = {
   live: 0,
   upcoming: 1,
-  none: 2,
-  recent: 3,
+  unscored: 2,
+  none: 3,
+  recent: 4,
 };
 
 export interface TournamentFollowCard {
@@ -90,7 +96,7 @@ export interface OrgFollowCard {
 /**
  * Collapse a per-team follow feed into tournament-first cards (two-tier follow model):
  *  - one card per (org, tournament), listing every followed team in it;
- *  - representative status = the most-relevant team game (live > upcoming > unscheduled > finished);
+ *  - representative status = the most-relevant team game (live > upcoming > no score yet > unscheduled > finished);
  *  - `current` = tournaments with anything live/upcoming/unscheduled; `past` = every followed
  *    team's event has finished (all `recent`) — these collapse into Home's "Past" group.
  */
@@ -202,6 +208,8 @@ export interface ConsumerHomePayload {
   /** Paused workspaces this person chose to hide from Home — shown only as a quiet "Hidden" line with a Show on each.
    *  Optional so an older payload omits it. */
   hiddenWorkspaces?: HiddenWorkspace[];
+  /** A read of the invitations failed, so none shown is not "none waiting" (Today says so). */
+  invitesMissed?: boolean;
   /** Raw count of teams followed (post coach-dedupe), independent of feed-enrichment success — lets
    *  the client tell "follows nothing" from "follows teams whose game info is momentarily unavailable". */
   followCount: number;

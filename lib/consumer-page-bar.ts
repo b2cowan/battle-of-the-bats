@@ -145,14 +145,15 @@ export function workspaceReturnLabel(path: string): string | null {
   return null;
 }
 
-/** The app's own first-level pages a `?back=` may name (the bottom bars' tabs); their names come from the map. */
-const FIRST_LEVEL = new Set(['/today', '/schedule', '/inbox', '/account', '/discover', '/scores']);
-const firstLevelName = (path: string, signedIn: boolean): string | null =>
-  FIRST_LEVEL.has(path) ? consumerBarAt(path, signedIn)!.name : null;
+/** The app's own pages a `?back=` may name: the first level (the bottom bars' tabs), and All following, whose Score alerts row
+ *  opens Notification settings (One app C3, ruling 8). Their names come from the map. */
+const BACK_PAGES = new Set(['/today', '/schedule', '/inbox', '/account', '/discover', '/scores', '/following']);
+const backPageName = (path: string, signedIn: boolean): string | null =>
+  BACK_PAGES.has(path) ? consumerBarAt(path, signedIn)!.name : null;
 
 /**
  * Where the arrow goes. A safe `?back=` (the one recorded-origin pattern, `safeNextPath`) wins when it names one of the
- * app's own first-level pages — alert settings opened from the Inbox gear go back to Inbox — or a workspace, where the
+ * app's own pages above — alert settings opened from the Inbox gear go back to Inbox — or a workspace, where the
  * account pages' "Back to your Coaches Portal" used to be words and is now this same arrow with the same target. A `?back=`
  * naming anything else, or this page itself, is ignored, so the arrow cannot be aimed off the app.
  */
@@ -162,7 +163,7 @@ export function consumerBarBack(bar: ConsumerBar, rawBack: string | null, pathna
   if (safe) {
     const path = safe.split(/[?#]/)[0];
     if (path !== pathname) {
-      const first = firstLevelName(path, signedIn);
+      const first = backPageName(path, signedIn);
       if (first) return { href: safe, label: first };
       const workspace = workspaceReturnLabel(path);
       if (workspace) return { href: safe, label: `your ${workspace}` };

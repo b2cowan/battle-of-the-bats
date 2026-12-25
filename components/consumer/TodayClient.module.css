@@ -79,6 +79,8 @@
 }
 
 .retry {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--tap-min, 44px);
   padding: 0 0.5rem;
   border: 0;
@@ -133,6 +135,14 @@
 
 .rowSub {
   font-size: var(--type-small, 0.8125rem);
+  color: var(--home-ink-soft);
+}
+
+/* What a row's game is, at its end ("No score yet"). */
+.rowState {
+  flex-shrink: 0;
+  font-size: var(--type-small, 0.8125rem);
+  font-weight: 600;
   color: var(--home-ink-soft);
 }
 

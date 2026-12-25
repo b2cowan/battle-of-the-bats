@@ -82,7 +82,7 @@
 /* Cancelled: struck through, never hidden. */
 .struck { text-decoration: line-through; color: var(--home-dim); }
 
-/* The state at the row's end: a result in olive, live in red, moved and postponed in amber, cancelled grey. */
+/* The state at the row's end: a result in olive, live in red, moved and postponed in amber, cancelled and no score yet grey. */
 .state {
   font-family: var(--font-data);
   font-size: 0.72rem;
@@ -96,7 +96,8 @@
   color: var(--home-olive);
 }
 .state[data-state='live'] { background: color-mix(in srgb, var(--home-live) 12%, transparent); color: var(--home-live); }
-.state[data-state='cancelled'] { background: var(--home-line); color: var(--home-ink-soft); }
+.state[data-state='cancelled'],
+.state[data-state='noScore'] { background: var(--home-line); color: var(--home-ink-soft); }
 .state[data-state='moved'],
 .state[data-state='postponed'] { background: color-mix(in srgb, var(--home-amber) 12%, transparent); color: var(--home-amber); }
 

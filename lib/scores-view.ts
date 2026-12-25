@@ -52,7 +52,8 @@ export interface ScoresGameRow {
   tournamentName: string;
   /** Game-detail deep-link. */
   href: string;
-  state: 'live' | 'unofficial' | 'final' | 'upcoming';
+  /** `noScore`: over with no score entered (`isGameOverUnscored`). */
+  state: 'live' | 'unofficial' | 'final' | 'upcoming' | 'noScore';
   live: boolean;
   myScore: number | null;
   oppScore: number | null;
@@ -62,7 +63,7 @@ export interface ScoresGameRow {
   dayOffset: number;
   /** "Today" / "Tomorrow" / "Jul 18" — the day-group header label. */
   dayLabel: string;
-  /** Local start time ("6:00 PM"); null for live/finished rows. */
+  /** Local start time ("6:00 p.m."); null for live/finished rows. */
   timeLabel: string | null;
   location: string | null;
   reason: ScoresReason;

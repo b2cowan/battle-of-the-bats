@@ -54,12 +54,14 @@ async function resolveOrgModules(orgId: string): Promise<string[]> {
 export default async function AccountNotificationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ focus?: string }>;
+  searchParams: Promise<{ focus?: string; back?: string }>;
 }) {
-  const { focus } = await searchParams;
+  const { focus, back } = await searchParams;
   const user = await getAuthUserCached();
 
   if (!user?.email) {
+    // The way back and the card a door named (All following's Score alerts row) survive the sign-in.
+    const asked = new URLSearchParams([['focus', focus], ['back', back]].filter((p): p is [string, string] => typeof p[1] === 'string')).toString();
     // Warm paper comes from the /account layout wrapper (Desktop Phase 2) — content only here.
     return (
       <div className={styles.page}>
@@ -71,7 +73,7 @@ export default async function AccountNotificationsPage({
         </div>
         <div className={accountStyles.ctaStack}>
           {/* Sign in is this page's one main button (One app C3, ruling 13; lime since 2026-12-24). */}
-          <Link href="/auth/login?next=%2Faccount%2Fnotifications" className={accountStyles.ctaPrimary}>Sign in</Link>
+          <Link href={`/auth/login?next=${encodeURIComponent(asked ? `/account/notifications?${asked}` : '/account/notifications')}`} className={accountStyles.ctaPrimary}>Sign in</Link>
           {/* The shared next step's words (ruling 7), as this page's second, outlined door. */}
           <FindTeamButton className={accountStyles.ctaGhost} />
         </div>
