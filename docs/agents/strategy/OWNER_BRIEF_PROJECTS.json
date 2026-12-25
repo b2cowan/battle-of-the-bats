@@ -166,7 +166,7 @@
       "goals": ["board"], "lane": "now", "order": 3, "phase": "Building",
       "stage": "Now: camps Session 6 step 1 walked 34/34 (25 Dec, §727), switched off: the Finished camps card, money to give back, a kept sign-up loses its phone, one reminder a day. Steps 677, 678 on dev. Session 5 walked and passed (§717, §723); Sessions 1–3 on prod (job 306).",
       "next": "Camps policy version: /legal drafts, you rule the words. Then help, plan facts and the release list. The instructor's phone bar (walked, §726) ships with or before camps.",
-      "remains": "Live: free and paid events (10 Dec), team sign-ups and People (16 Dec, job 305). Left: the rest of Session 6 (one policy version the day camps open, help unheld, plan facts, the release list), security questionnaire, roadmap. Steps 660, 663, 667–672, 677 and 678 go to production in order before their code. Camps done = the product part closes; the board pack gets its own line.",
+      "remains": "Live: free and paid events (10 Dec), team sign-ups and People (16 Dec, job 305). Left: the rest of Session 6 (one policy version the day camps open, help unheld, plan facts, the release list), security questionnaire, roadmap. Database steps before their code: camps 667–669, 671, 672, 677, 678; People under-18 670. Camps done = the product part closes; the board pack gets its own line.",
       "waitsOn": [], "finishesAfter": ["gst-hst","club-communications","roadmap"],
       "youOwe": [] },
     { "id": "roadmap", "name": "Product roadmap (the version shown to the board)", "track": "product", "state": "open", "checked": true,
