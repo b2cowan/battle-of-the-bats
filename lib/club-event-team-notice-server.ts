@@ -11,7 +11,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { escapeHtml, sendEmail, wrap, SITE_URL } from './email';
 import { warmEmailButton, warmEmailParagraph, warmEmailSmall } from './email-envelope-warm';
 import { notify } from './notify';
-import { noticeEmailChoices } from './notice-email-choice';
+import { noticeReach } from './notice-email-choice';
 import { resolveCoachUserIdentities } from './db';
 import { isTeamMoneyMember, listActiveStaffForTeams } from './coach-membership';
 import { moneySectionHref } from './coach-money-links';
@@ -48,7 +48,7 @@ async function sendTeamNotices(org: Org, notices: readonly TeamNotice[], actorUs
   const replyLine = reply.replyTo ? T.notice.replyTell(org.name) : reply.line;
   const people = staff.filter(isTeamMoneyMember);
   const ids = [...new Set(people.map(m => m.userId))];
-  const [who, wants] = await Promise.all([resolveCoachUserIdentities(org.id, ids), noticeEmailChoices(org.id, ids)]);
+  const [who, reach] = await Promise.all([resolveCoachUserIdentities(org.id, ids), noticeReach(org.id, ids)]);
   // Each team at once, and each team's bell beside its emails: the club's Move or Cancel press waits on all of them.
   const results = await Promise.all(notices.map(async (n): Promise<boolean> => {
     const mine = people.filter(m => m.teamId === n.teamId);
@@ -68,9 +68,9 @@ async function sendTeamNotices(org: Org, notices: readonly TeamNotice[], actorUs
       metadata: { teamId: n.teamId, eventId: n.eventId, paymentId: n.paymentId },
     }).catch(e => console.error('[club-event-team-notice] a bell failed (the change landed):', e instanceof Error ? e.message : String(e)));
     // Someone who turned these emails off is told by the bell, as they chose. A team where everyone did is never one the club is
-    // warned it missed, but their choice never hides a teammate's email that failed.
+    // warned it missed, but their choice never hides a teammate's email that failed. A team whose people all paused heard nothing.
     // `sendEmail` answers a refusal with a status, never a throw, so only 'sent' counts.
-    const emailTo = mine.filter(m => wants(m.userId, n.kind));
+    const emailTo = mine.filter(m => reach(m.userId, n.kind) === 'email');
     const [, sends] = await Promise.all([bell, Promise.all(emailTo.map(m => {
       const email = who.get(m.userId)?.email;
       return email
@@ -78,7 +78,7 @@ async function sendTeamNotices(org: Org, notices: readonly TeamNotice[], actorUs
           .catch(e => { console.error('[club-event-team-notice] an email failed (the change landed):', e instanceof Error ? e.message : String(e)); return false; })
         : Promise.resolve(false);
     }))]);
-    return !emailTo.length || sends.some(Boolean);
+    return emailTo.length ? sends.some(Boolean) : mine.some(m => reach(m.userId, n.kind) === 'bell');
   }));
   return { told: results.filter(Boolean).length, failed: notices.filter((_, k) => !results[k]).map(n => n.teamName) };
 }

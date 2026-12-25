@@ -162,11 +162,11 @@ export function tellOfferedTeams(slug: string, eventId: string): void {
 export async function sendTeamAct(slug: string, eventId: string, body: { act: 'remind'; teamId: string }
   | { act: 'take_off_person'; signupId: string; personId: string; expectCents?: number }
   | { act: 'answer_request'; requestId: string; yes: boolean; expectCents?: number }):
-  Promise<string | null> {
+  Promise<{ failed: string | null; notTold: boolean }> {
   try {
-    const r = await moneyFetch<{ ok?: true; error?: string }>(eventsApi(slug, `/${eventId}/teams`), jsonInit('POST', body));
-    return r.ok ? null : refusalText(r.data, W.say.failed);
+    const r = await moneyFetch<{ ok?: true; notTold?: boolean; error?: string }>(eventsApi(slug, `/${eventId}/teams`), jsonInit('POST', body));
+    return r.ok ? { failed: null, notTold: !!r.data.notTold } : { failed: refusalText(r.data, W.say.failed), notTold: false };
   } catch {
-    return W.say.failed;
+    return { failed: W.say.failed, notTold: false };
   }
 }

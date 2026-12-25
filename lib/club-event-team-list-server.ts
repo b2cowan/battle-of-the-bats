@@ -56,7 +56,7 @@ import { formatShortWeekdayDate, formatStoredDate, orgDayKey } from './timezone'
 import { escapeHtml, sendEmail, wrap, SITE_URL } from './email';
 import { warmEmailButton, warmEmailParagraph, warmEmailSmall } from './email-envelope-warm';
 import { notify } from './notify';
-import { noticeEmailChoices } from './notice-email-choice';
+import { noticeReach, type NoticeReach } from './notice-email-choice';
 import { TEAM_SIGNUP_WORDS as T, listSenderWords, listShutWords } from './club-event-team-words';
 import type { SignupQuestion } from './club-form-signup';
 import type { TeamListAnswer } from './club-event-team-row';
@@ -674,7 +674,9 @@ function noticeHtml(org: Org, event: ClubEvent, team: OfferedTeam, byDay: string
 }
 
 /** Tell one team's head coaches: a bell, and an email to each who hasn't turned it off. Best-effort (the club's save has landed). True when anyone was told. */
-async function tellTeam(org: Org, event: ClubEvent, team: OfferedTeam, heads: { userId: string; email: string | null }[], actorUserId: string | null, remind: boolean, reply: ReplyPlan): Promise<boolean> {
+async function tellTeam(org: Org, event: ClubEvent, team: OfferedTeam, heads: { userId: string; email: string | null }[], actorUserId: string | null, remind: boolean, reply: ReplyPlan,
+  /** Read once by the caller, before it claims: a second read could disagree with the claim. */
+  reach: (userId: string, notice: 'club_event_team_list') => NoticeReach): Promise<boolean> {
   if (!heads.length) return false;
   const byDay = formatShortWeekdayDate(signupByDay(event));
   const replyLine = reply.replyTo ? T.notice.replyTell(org.name) : reply.line;
@@ -691,9 +693,8 @@ async function tellTeam(org: Org, event: ClubEvent, team: OfferedTeam, heads: { 
     console.error('[club-event-team-list] the bell failed (the event saved):', e);
   }
   const { subject, html } = noticeHtml(org, event, team, byDay, remind, replyLine);
-  const wants = await noticeEmailChoices(org.id, heads.map(h => h.userId));
   for (const h of heads) {
-    if (!h.email || !wants(h.userId, 'club_event_team_list')) continue;
+    if (!h.email || reach(h.userId, 'club_event_team_list') !== 'email') continue;
     try {
       await sendEmail(h.email, subject, html, { kind: 'club_event_team_offered', orgId: org.id, replyTo: reply.replyTo });
     } catch (e) {
@@ -705,8 +706,8 @@ async function tellTeam(org: Org, event: ClubEvent, team: OfferedTeam, heads: { 
 
 /**
  * Ruling 35: when the club finishes editing (the window's Done editing or its close; an event's add), each team newly offered is
- * told once. A team told before is never told again by a save; a team with no head coach yet is told when it gets one and the
- * club next finishes editing. Never for a cancelled or past event. Returns the number of teams told.
+ * told once. A team told before is never told again by a save; a team with no head coach yet (or whose head coaches all paused
+ * notifications) is told when it gets one and the club next finishes editing. Never for a cancelled or past event. Returns the number of teams told.
  */
 export async function tellOfferedTeams(org: Org, eventId: string, actorUserId: string | null, now = new Date().toISOString()): Promise<number> {
   const event = await readClubEvent(org.id, eventId);
@@ -719,15 +720,16 @@ export async function tellOfferedTeams(org: Org, eventId: string, actorUserId: s
   const fresh = teams.filter(t => !told.has(t.id));
   if (!fresh.length) return 0;
   const [heads, reply] = await Promise.all([headCoachesOf(org.id, fresh.map(t => t.id)), replyPlanOf(org)]);
+  const reach = await noticeReach(org.id, fresh.flatMap(t => (heads.get(t.id) ?? []).map(h => h.userId)));
   let n = 0;
   for (const t of fresh) {
     const mine = heads.get(t.id) ?? [];
-    if (!mine.length) continue;
+    if (mine.every(h => reach(h.userId, 'club_event_team_list') === 'held')) continue;
     // Claim first (a second Done editing at the same moment tells nobody twice), then tell.
     const { error: claim } = await supabaseAdmin.from('club_event_team_notices')
       .insert({ event_id: eventId, rep_team_id: t.id, org_id: org.id });
     if (claim) { if (claim.code === '23505') continue; throw claim; }
-    if (await tellTeam(org, event, t, mine, actorUserId, false, reply)) n += 1;
+    if (await tellTeam(org, event, t, mine, actorUserId, false, reply, reach)) n += 1;
   }
   return n;
 }
@@ -752,6 +754,9 @@ export async function remindTeam(org: Org, eventId: string, teamId: string, acto
   if (error) throw error;
   const last = (data as { reminded_at: string | null } | null)?.reminded_at ?? null;
   if (last && orgDayKey(last) === orgDayKey(now)) return { ok: false, status: 409, error: T.whos.remindedToday };
+  // Every head coach paused notifications: nothing would arrive, so nothing is claimed and the club is told to reach them itself.
+  const reach = await noticeReach(org.id, heads.map(h => h.userId));
+  if (heads.every(h => reach(h.userId, 'club_event_team_list') === 'held')) return { ok: false, status: 409, error: T.whos.remindHeld };
   // Claimed before anything sends: the write lands only on the reminder just read, so of two presses in the same moment one sends
   // (the camp reminder's rule, mig 677). A team never told has no row yet; its key refuses the second insert.
   if (data) {
@@ -765,7 +770,7 @@ export async function remindTeam(org: Org, eventId: string, teamId: string, acto
     if (up?.code === '23505') return { ok: false, status: 409, error: T.whos.remindedToday };
     if (up) throw up;
   }
-  await tellTeam(org, event, team, heads, actorUserId, true, reply);
+  await tellTeam(org, event, team, heads, actorUserId, true, reply, reach);
   return { ok: true };
 }
 
@@ -967,7 +972,8 @@ export async function readMoveTeams(orgId: string, event: ClubEvent): Promise<st
   return offered.filter(t => { const a = answerOf(rowOf.get(t.id)); return a === 'none' || a === 'saved'; }).map(t => t.name);
 }
 
-export type ClubTeamAct = { ok: true } | { ok: false; status: number; error: string };
+/** `notTold`: the act landed, and everyone on the team has notifications paused. */
+export type ClubTeamAct = { ok: true; notTold?: boolean } | { ok: false; status: number; error: string };
 type Actor = { id: string | null; name: string };
 
 /** A team in a level-limited member's levels (ruling 54), or any team for a member without levels. */
@@ -1005,15 +1011,16 @@ export async function takeTeamPersonOff(org: Org, actor: Actor, eventId: string,
   if (error) throw error;
   const out = data as { ok: boolean; teamId?: string | null; billed?: boolean; paymentId?: string | null; amountCents?: number; creditNote?: string | null; refundCents?: number } | null;
   if (!out?.ok) return gone;
+  let notTold = false;
   if (out.teamId) {
     const event = await readClubEvent(org.id, eventId);
     if (event) {
-      await tellTeamAnswer(org, event, out.teamId, out.paymentId ?? null, 'off', {
+      notTold = !await tellTeamAnswer(org, event, out.teamId, out.paymentId ?? null, 'off', {
         loweredCents: out.billed ? out.amountCents ?? 0 : 0, note: out.creditNote ?? null, refundCents: out.refundCents ?? 0, count: 1,
       }, actor.id);
     }
   }
-  return { ok: true };
+  return { ok: true, notTold };
 }
 
 /** The club answers a team's take-off request (tab 4; rulings 56, 79, 80). `expectCents`: what the window said a yes lowers the
@@ -1043,13 +1050,14 @@ export async function answerTeamRequest(org: Org, actor: Actor, eventId: string,
   // Nothing was left on the request: the database closed it (Needs attention clears) and there is nothing to answer.
   if (out.gone) return gone;
   const event = await readClubEvent(org.id, eventId);
+  let notTold = false;
   if (event && out.teamId) {
-    await tellTeamAnswer(org, event, out.teamId, out.paymentId, yes ? 'yes' : 'no', {
+    notTold = !await tellTeamAnswer(org, event, out.teamId, out.paymentId, yes ? 'yes' : 'no', {
       loweredCents: yes ? out.amountCents ?? 0 : 0, note: yes ? out.creditNote ?? null : null, refundCents: yes ? out.refundCents ?? 0 : 0,
       count: out.offAdults + out.offChildren,
     }, actor.id);
   }
-  return { ok: true };
+  return { ok: true, notTold };
 }
 
 /** Take the request back (ruling 79): a head coach of the team; the names stay on the list and the bill. */
@@ -1150,10 +1158,10 @@ export async function remindMovedTeamRequests(now = new Date()): Promise<{ remin
 /**
  * The team's one email (and bell) when the club answers its request or takes a name off its billed list (ruling 80; /legal S12:
  * who sent it and why, a reply reaches a person; no names). To the team's head coaches and money people. Best-effort: the
- * club's answer has landed. A credit note goes whole underneath (/accounting M1: the team's tax record of the lowered bill).
+ * club's answer has landed. False when everyone on the team has notifications paused, so the club can tell them itself. A credit note goes whole underneath (/accounting M1: the team's tax record of the lowered bill).
  */
 async function tellTeamAnswer(org: Org, event: ClubEvent, teamId: string, paymentId: string | null, kind: 'yes' | 'no' | 'off',
-  f: { loweredCents: number; note: string | null; refundCents: number; count: number }, actorUserId: string | null): Promise<void> {
+  f: { loweredCents: number; note: string | null; refundCents: number; count: number }, actorUserId: string | null): Promise<boolean> {
   try {
     const [staff, reply, teamRow, policyRow] = await Promise.all([
       listActiveStaffForTeams([teamId]),
@@ -1162,7 +1170,7 @@ async function tellTeamAnswer(org: Org, event: ClubEvent, teamId: string, paymen
       paymentId ? supabaseAdmin.from('club_event_payments').select('refund_policy').eq('id', paymentId).maybeSingle() : Promise.resolve({ data: null }),
     ]);
     const people = staff.filter(isTeamMoneyMember);
-    if (!people.length) return;
+    if (!people.length) return true;
     const team = (teamRow.data as { name: string } | null)?.name ?? '';
     const who = await resolveCoachUserIdentities(org.id, people.map(m => m.userId));
     const W = BW.told;
@@ -1190,14 +1198,16 @@ async function tellTeamAnswer(org: Org, event: ClubEvent, teamId: string, paymen
       link: moneySectionHref(`/${org.slug}/coaches/teams/${teamId}`, 'club'),
       metadata: { teamId, eventId: event.id, paymentId },
     }).catch(e => console.error('[club-event-team-list] the answer bell failed (the answer landed):', e));
-    const wants = await noticeEmailChoices(org.id, people.map(m => m.userId));
+    const reach = await noticeReach(org.id, people.map(m => m.userId));
     await Promise.all(people.flatMap(m => {
       const email = who.get(m.userId)?.email;
-      return email && wants(m.userId, 'club_event_team_answer') ? [sendEmail(email, subject, html, { kind: 'club_event_team_answer', orgId: org.id, replyTo: reply.replyTo })
+      return email && reach(m.userId, 'club_event_team_answer') === 'email' ? [sendEmail(email, subject, html, { kind: 'club_event_team_answer', orgId: org.id, replyTo: reply.replyTo })
         .catch(e => console.error('[club-event-team-list] an answer email failed (the answer landed):', e))] : [];
     }));
+    return people.some(m => reach(m.userId, 'club_event_team_answer') !== 'held');
   } catch (e) {
     console.error('[club-event-team-list] telling the team failed (the answer landed):', e instanceof Error ? e.message : String(e));
+    return true;
   }
 }
 

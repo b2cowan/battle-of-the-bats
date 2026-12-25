@@ -162,6 +162,7 @@ export const TEAM_SIGNUP_WORDS = {
     remindedToday: 'Reminded today', // (not drawn)
     reminded: (team: string) => `Reminded ${possessive(team)} head coach.`, // (not drawn)
     remindNobody: 'This team has no head coach to remind.', // (not drawn)
+    remindHeld: 'A reminder won’t reach this team’s head coach right now. Contact them yourself.', // (not drawn)
     teamsEmpty: 'No team is invited to this event yet. Add teams under “Also on these schedules”.', // (not drawn)
     teamsNote: 'A team that hasn’t sent counts no spots. A saved list is the team’s draft: you see “saved, not sent” and never its names.',
     bothWarning: (n: number) => `${count(n)} ${n === 1 ? 'name appears' : 'names appear'} on both a team list and a family sign-up (matched by name only, not merged).`,
@@ -191,7 +192,7 @@ export const TEAM_SIGNUP_WORDS = {
       removeBody: (): Array<[string, string]> => [
         ['Their spot', 'Opens up'],
         ['The name', 'Stays on their list, unticked, marked “Taken off by the club”'],
-        ['Told by email', 'No one'],
+        ['Told', 'Their head coach and money people'],
       ], // (not drawn)
       removeGo: 'Take off the list', // (not drawn)
       removed: 'Taken off', // (not drawn)

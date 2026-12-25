@@ -10,9 +10,10 @@ import type { NotificationEventType } from './types';
  * except the protected floor (PAUSE_EXEMPT_EVENTS), across every pipeline. The pause never
  * edits their per-event preferences — unpausing restores exactly what they had.
  *
- * Enforced in two places: the org/coach/chat/digest chokepoint (`lib/notify.ts`, which also
- * whitelists the exempt events) and the account-routed fan pushes (`lib/fan-notify.ts`, no
- * exemption — no protected event ever flows through that pipeline).
+ * Enforced in three places: the org/coach/chat/digest chokepoint (`lib/notify.ts`, which also
+ * whitelists the exempt events), the account-routed fan pushes (`lib/fan-notify.ts`, no
+ * exemption — no protected event ever flows through that pipeline), and the emails a club's own act sends its coaches, which
+ * their senders write (`noticeReach`, lib/notice-email-choice.ts; owner 2026-12-25).
  *
  * Service-role only (RLS-walled, zero policies) — always via supabaseAdmin.
  */

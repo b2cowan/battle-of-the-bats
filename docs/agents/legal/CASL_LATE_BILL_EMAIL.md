@@ -239,6 +239,7 @@ four club-event notices, guardian emails needed, a family's payment handed over)
   tab and in its downloadable bill. Nobody with Email off is counted as a failed send.
 - **Privacy: no new data kind** (a setting we already hold is read in more places). The served policy (2026-12-21) promises nothing about these emails.
 - **MUST, done in the same change:** the club's windows said each coach "gets one email"; they now say a coach who turned it off is told in the app.
-- **Open, for the owner:** Pause says it mutes everything except failed payments and @mentions, but these ten emails still go while an
-  account is paused (true before this change too). Either Pause holds them, or Pause names them.
+- **Pause (settled, owner 2026-12-25): it holds these ten emails too,** so what the Pause card says is true of them. CASL: no change (more choice
+  again). A paused coach gets no bell either; the bill and its credit notes stay on Money › Club, and the club is told its message didn't
+  reach them, never that they paused (a personal setting).
 - **Lawyer's eye:** no.

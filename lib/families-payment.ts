@@ -9,7 +9,7 @@ import { moneyCents as cents } from './club-schedule-words';
 import { emailHtml } from './club-schedule-send';
 import { sendEmail } from './email';
 import { notify } from './notify';
-import { noticeEmailChoices } from './notice-email-choice';
+import { noticeReach } from './notice-email-choice';
 import { fetchAll, inParallel } from './supabase-paging';
 import { clearSettled } from './needs-attention';
 import { canMarkLeagueFeePaid, writeLeagueMoney } from './league-fee-paid';
@@ -179,7 +179,7 @@ export async function handoffHistory(orgId: string, rows: readonly HandoffRow[])
 // ── The press ──────────────────────────────────────────────────────────────────────────────────
 
 export type RecordPaymentResult =
-  | { ok: true; fees: string[]; sends: { child: string; amount: string; coaches: string[] }[]; said: string }
+  | { ok: true; fees: string[]; sends: { child: string; amount: string; coaches: string[]; notTold?: boolean }[]; said: string }
   | { ok: false; status: number; body: { error: string; code: string; done?: string } };
 
 const refuse = (status: number, code: string, error: string, done?: string): RecordPaymentResult =>
@@ -271,7 +271,7 @@ export async function recordFamilyPayment(ctx: AuthContextWithRole, page: Family
   }
 
   // 2 · The hand-offs: one row per rep line, then the head coaches are told.
-  const sends: { child: string; amount: string; coaches: string[] }[] = [];
+  const sends: { child: string; amount: string; coaches: string[]; notTold?: boolean }[] = [];
   if (reps.length) try {
     const [{ data: rows, error }, sender] = await Promise.all([supabaseAdmin.from('family_payment_handoffs').insert(reps.map(r => ({
       org_id: ctx.org.id, person_id: page.person.id, roster_player_id: r.line.rosterRowId, player_name: r.line.childName,
@@ -281,9 +281,9 @@ export async function recordFamilyPayment(ctx: AuthContextWithRole, page: Family
     if (error) throw error;
     const idOf = new Map((rows ?? []).map(h => [h.roster_player_id as string, h.id as string]));
     const made = reps.flatMap(r => { const id = idOf.get(r.line.rosterRowId); return id ? [{ id, r }] : []; });
-    await Promise.all(made.map(({ id, r }) =>
+    const told = await Promise.all(made.map(({ id, r }) =>
       deliverHandoff(ctx, sender, { id, line: r.line, cents: r.cents, receivedDate, method, note }, recipients.get(r.line.teamId) ?? [])));
-    sends.push(...made.map(({ r }) => ({ child: r.line.childName, amount: cents(r.cents), coaches: r.line.coaches })));
+    sends.push(...made.map(({ r }, i) => ({ child: r.line.childName, amount: cents(r.cents), coaches: r.line.coaches, notTold: !told[i] })));
   } catch (e) {
     // The fees above are recorded: say exactly that, so the window re-reads instead of inviting a second press.
     if (!fees.length) throw e;
@@ -298,13 +298,14 @@ export async function recordFamilyPayment(ctx: AuthContextWithRole, page: Family
 }
 
 /** Tell a hand-off's head coaches: a "Your club" bell (Needs attention) and colleague mail that replies to the sender.
- *  Best-effort after the row is written: the record already shows it Sent to coach. */
+ *  Best-effort after the row is written: the record already shows it Sent to coach. False when every coach has notifications
+ *  paused: the payment waits in their book, but nothing told them, so the club's notice says so. */
 async function deliverHandoff(
   ctx: AuthContextWithRole,
   sender: string,
   h: { id: string; line: RepPaymentLine; cents: number; receivedDate: string; method: string | null; note: string | null },
   coaches: readonly Recipient[],
-): Promise<void> {
+): Promise<boolean> {
   const amount = cents(h.cents);
   const how = h.method ? methodWord(h.method) ?? h.method : null;
   const base = `/${ctx.org.slug}/coaches/teams/${h.line.teamId}`;
@@ -315,8 +316,8 @@ async function deliverHandoff(
     title: CW.bellTitle(amount, h.line.childName), body: CW.bellBody(how, shortDay(h.receivedDate)),
       link: recordLink, metadata: { handoffId: h.id, teamId: h.line.teamId },
   }).catch(e => console.error('[families-payment] a hand-off bell failed (the hand-off stands):', e));
-  const wants = await noticeEmailChoices(ctx.org.id, coaches.map(c => c.userId));
-  const emails = inParallel(coaches.filter(c => !!c.email && wants(c.userId, 'club_payment_handed_off')), 5, async c => {
+  const reach = await noticeReach(ctx.org.id, coaches.map(c => c.userId));
+  const emails = inParallel(coaches.filter(c => !!c.email && reach(c.userId, 'club_payment_handed_off') === 'email'), 5, async c => {
     try {
       const html = emailHtml({
         subject: CW.emailSubject(h.line.teamName, h.line.childName),
@@ -337,6 +338,7 @@ async function deliverHandoff(
     }
   });
   await Promise.all([bell, emails]);
+  return !coaches.length || coaches.some(c => reach(c.userId, 'club_payment_handed_off') !== 'held');
 }
 
 // ── The coach's side ───────────────────────────────────────────────────────────────────────────

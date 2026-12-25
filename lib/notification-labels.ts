@@ -361,7 +361,7 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
 
 /**
  * Notices whose own sender writes the email: the club's message in full, with a reply address. Their Email switch starts ON and
- * governs that email (`noticeEmailChoices`, lib/notice-email-choice.ts); `notify()` rings and pushes them but never emails them
+ * governs that email (`noticeReach`, lib/notice-email-choice.ts), and Pause holds it; `notify()` rings and pushes them but never emails them
  * (owner 2026-12-24). A new notice whose sender emails the same people belongs here, and its sender asks before it writes.
  */
 export const OWN_EMAIL_EVENTS: ReadonlySet<NotificationEventType> = new Set([

@@ -305,7 +305,7 @@ export const FAMILY_RECORD_WORDS = {
 export const FAMILY_COACH_ASK_WORDS = {
   eyebrow: 'Families',
   title: 'Ask the coaches',
-  statement: 'Emails each team’s head coach the names of their players with no guardian email the club can use, and where to add one. Replies come to you. A coach who turned these emails off is told in the app.',
+  statement: 'Emails each team’s head coach the names of their players with no guardian email the club can use, and where to add one. Replies come to you. A coach who turned these emails off is told in the app; one who paused notifications isn’t told.',
   colTeam: 'Team',
   colCoach: 'Head coach',
   colPlayers: 'Players named',
@@ -326,6 +326,7 @@ export const FAMILY_COACH_ASK_WORDS = {
   justSent: 'This was just sent. Check Last sent before sending it again.',
   nothing: 'Every child on a rep roster names a family now, so there’s nobody to ask.',
   nobodyReachable: 'None of these teams has a head coach to send to.',
+  nobodyTold: 'This didn’t reach anyone. Follow up yourself.',
   failed: 'The emails couldn’t be sent. Please try again in a few minutes.',
   loadFailed: 'We couldn’t load who this would reach.',
   /** The coach's email. */
@@ -745,9 +746,9 @@ export const FAMILY_PAYMENT_WORDS = {
   working: 'Recording…',
   cancel: 'Cancel',
   /** The record's notice afterwards: what was done, child by child. */
-  done: (fees: readonly string[], sends: readonly { child: string; amount: string; coaches: readonly string[] }[]) => [
+  done: (fees: readonly string[], sends: readonly { child: string; amount: string; coaches: readonly string[]; notTold?: boolean }[]) => [
     ...fees.map(c => `Recorded ${possessive(c)} fee.`),
-    ...sends.map(s => `Sent ${possessive(s.child)} ${s.amount} to ${joinWithAnd(s.coaches)}.`),
+    ...sends.map(s => `Sent ${possessive(s.child)} ${s.amount} to ${joinWithAnd(s.coaches)}.${s.notTold ? ' The notice didn’t reach them, so tell them yourself.' : ''}`),
   ].join(' '),
   /** Refusals the server returns. */
   changed: 'Something changed since this window opened. Close it and open it again.',

@@ -133,7 +133,7 @@ export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onBill
   async function remind(t: ClubTeamList) {
     if (busy || !t.teamId) return;
     setBusy(t.teamId); setError(null);
-    const failed = await sendTeamAct(slug, eventId, { act: 'remind', teamId: t.teamId });
+    const { failed } = await sendTeamAct(slug, eventId, { act: 'remind', teamId: t.teamId });
     setBusy(null);
     if (failed) setError(failed); else onReminded(T.reminded(t.teamName));
   }
@@ -252,9 +252,9 @@ export function TeamListWindow({ slug, event: e, team: t, questions, onBill, onA
   async function takeOff() {
     if (busy || !removing || !t.signupId) return;
     setBusy(true); setError(null);
-    const failed = await sendTeamAct(slug, e.id, { act: 'take_off_person', signupId: t.signupId, personId: removing.id, ...(removeMoney ? { expectCents: removeMoney.cents } : {}) });
+    const { failed, notTold } = await sendTeamAct(slug, e.id, { act: 'take_off_person', signupId: t.signupId, personId: removing.id, ...(removeMoney ? { expectCents: removeMoney.cents } : {}) });
     setBusy(false);
-    if (failed) { setError(failed); onStale?.(); } else onDone(WW.removedToast);
+    if (failed) { setError(failed); onStale?.(); } else onDone(`${WW.removedToast}${notTold ? AW.notTold(t.teamName) : ''}`);
   }
   // Part 3 (tab 5, ask 78): on a billed list Remove a name lowers the bill as a yes would; the question says by how much.
   const removeMoney = removing && t.bill ? (() => {
@@ -393,9 +393,9 @@ export function TeamAnswerWindow({ slug, eventId, team: t, onClose, onDone, onSt
   async function answer(yes: boolean) {
     if (busy) return;
     setBusy(true); setError(null);
-    const failed = await sendTeamAct(slug, eventId, { act: 'answer_request', requestId: q!.id, yes, expectCents: q!.loweredCents });
+    const { failed, notTold } = await sendTeamAct(slug, eventId, { act: 'answer_request', requestId: q!.id, yes, expectCents: q!.loweredCents });
     setBusy(false);
-    if (failed) { setError(failed); onStale?.(); } else onDone(yes ? AW.done(t.teamName) : AW.noDone);
+    if (failed) { setError(failed); onStale?.(); } else onDone(`${yes ? AW.done(t.teamName) : AW.noDone}${notTold ? AW.notTold(t.teamName) : ''}`);
   }
   if (sayingNo) {
     return (

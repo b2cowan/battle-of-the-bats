@@ -340,25 +340,25 @@ export const TEAM_BILL_WORDS = {
       ['Their bill', 'Not paid yet'],
       ['If yes', `Bill goes from ${from} to ${to}`],
       ...(note ? [['Credit note', note] as [string, string]] : []),
-      ['Told by email', 'Their head coach and money people'],
+      ['Told', 'Their head coach and money people'],
     ],
     sent: (by: string | null, sent: string, day: string, to: string, back: string): Array<[string, string]> => [
       ['Team says', `${sent} sent${day ? `, ${day}` : ''}${by ? `, by ${by}` : ''}`],
       ['If yes', `Bill goes down to ${to}`],
       ['Pending refunds', `${back}, once you confirm the ${sent}`],
-      ['Told by email', 'Their head coach and money people'],
+      ['Told', 'Their head coach and money people'],
     ],
     received: (paid: string, to: string, back: string): Array<[string, string]> => [
       ['They have paid', paid],
       ['If yes', `Bill goes down to ${to}`],
       ['Pending refunds', `${back} added`],
-      ['Told by email', 'Their head coach and money people'],
+      ['Told', 'Their head coach and money people'],
     ],
     /** A yes that leaves the paid part under the lowered bill: nothing to give back. (not drawn) */
     partPaid: (paid: string, to: string): Array<[string, string]> => [
       ['They have paid', paid],
       ['If yes', `Bill goes down to ${to}`],
-      ['Told by email', 'Their head coach and money people'],
+      ['Told', 'Their head coach and money people'],
     ],
     sayNo: 'Say no',
     close: 'Close',
@@ -368,11 +368,13 @@ export const TEAM_BILL_WORDS = {
     noBody: (names: string): Array<[string, string]> => [
       ['Stay on the list', names],
       ['The bill', 'Stays as it is'],
-      ['Told by email', 'Their head coach and money people, with your refund policy'],
+      ['Told', 'Their head coach and money people, with your refund policy'],
     ],
     noKeep: 'Not yet',
     noGo: 'Say no',
     noDone: 'Request answered.', // (not drawn)
+    /** Added to the notice when everyone on the team has notifications paused. */
+    notTold: (team: string) => ` The notice didn’t reach ${team}. Tell them yourself.`, // (not drawn)
     gone: 'This request isn’t open any more. Close this and look again.', // (not drawn) ES071
     moved: 'This list changed while you had it open. Nothing was recorded. Close this and look again.', // (not drawn) ES070
     /** Remove a name on a billed list (tab 5). */
@@ -381,12 +383,12 @@ export const TEAM_BILL_WORDS = {
       ['Their bill', `Goes down by ${amount}${tax ? `, includes ${tax}` : ''}`],
       ...(note ? [['Credit note', note] as [string, string]] : []),
       ['The name', 'Stays on their list, unticked, marked “Taken off by the club”'],
-      ['Told by email', 'Their head coach and money people'],
+      ['Told', 'Their head coach and money people'],
     ],
     removeFree: (): Array<[string, string]> => [
       ['Their spot', 'Opens up'],
       ['The name', 'Stays on their list, unticked, marked “Taken off by the club”'],
-      ['Told by email', 'Their head coach and money people'],
+      ['Told', 'Their head coach and money people'],
     ],
     refundRow: 'Team list',
     refundWhy: (n: number) => (n > 0 ? `Took ${n} off after paying` : 'Took people off after paying'),
@@ -453,7 +455,7 @@ export const TEAM_BILL_WORDS = {
    */
   moved: {
     // ── the club's Move window and its notice
-    teamsTold: (n: number) => `${n} ${n === 1 ? 'team' : 'teams'} sent ${n === 1 ? 'a list' : 'lists'}. ${n === 1 ? 'The team’s' : 'Each team’s'} head coach and money people get a bell notice with the new day, and one email unless they’ve turned it off.`,
+    teamsTold: (n: number) => `${n} ${n === 1 ? 'team' : 'teams'} sent ${n === 1 ? 'a list' : 'lists'}. ${n === 1 ? 'The team’s' : 'Each team’s'} head coach and money people get a bell notice with the new day, and one email unless they’ve turned it off. Anyone who paused notifications gets neither.`,
     notAnswered: (names: readonly string[]) => names.length === 1
       ? `${names[0]} hasn’t answered, so it sees the new day on its schedule.`
       : `${joinWithAnd([...names])} haven’t answered, so they see the new day on their schedules.`,
@@ -468,8 +470,8 @@ export const TEAM_BILL_WORDS = {
     doneAll: (n: number) => n === 1 ? 'The team was told.' : `All ${n} teams were told.`,
     doneSome: (sent: number, failed: readonly string[]) =>
       `${sent} ${sent === 1 ? 'team was' : 'teams were'} told. ${failed.length === 1
-        ? `${possessive(failed[0])} email couldn’t be sent. Tell them yourself.`
-        : `The emails to ${joinWithAnd([...failed])} couldn’t be sent. Tell them yourself.`}`,
+        ? `${possessive(failed[0])} email wasn’t sent. Tell them yourself.`
+        : `The emails to ${joinWithAnd([...failed])} weren’t sent. Tell them yourself.`}`,
     // ── the club's answer window and its Teams view, after a move
     answerFact: (asked: string, by: string, moved: string) => `Asked by ${by} on ${asked}. You moved this event on ${moved}.`,
     policyTitle: 'You moved this event',
@@ -557,8 +559,8 @@ export const TEAM_BILL_WORDS = {
     notesLine: (n: number, amount: string, unsent: string | null) =>
       `${n === 1 ? 'The team’s bill gets a credit note for what is still billed:' : `Each of the ${n} team bills gets a credit note for what is still billed:`} ${amount}${n === 1 ? '' : ' in all'}.${unsent ? ` ${unsent} ${n === 1 ? 'the team' : 'a team'} hadn’t sent is no longer owed.` : ''}`,
     notesExempt: (n: number) => (n === 1 ? 'The team’s bill is reissued at $0.00.' : `Each of the ${n} team bills is reissued at $0.00.`),
-    teamsEmail: 'Each team’s head coach and money people get a bell notice, and one email with its credit note and what comes back unless they’ve turned it off.',
-    teamsEmailNoNote: 'Each team’s head coach and money people get a bell notice saying what comes back, and one email unless they’ve turned it off.',
+    teamsEmail: 'Each team’s head coach and money people get a bell notice, and one email with its credit note and what comes back unless they’ve turned it off. Anyone who paused notifications gets neither.',
+    teamsEmailNoNote: 'Each team’s head coach and money people get a bell notice saying what comes back, and one email unless they’ve turned it off. Anyone who paused notifications gets neither.',
     doneTeams: (n: number, paidN: number, paid: string, sentN: number, sent: string) => [
       `${n} team ${n === 1 ? 'bill' : 'bills'} cancelled.`,
       paidN > 0 ? `${paid} from ${paidN} ${paidN === 1 ? 'team' : 'teams'} is on your Pending refunds list.` : '',

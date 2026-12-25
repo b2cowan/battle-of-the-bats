@@ -149,7 +149,8 @@ const familiesHelp: HelpPageContent = {
             guardian email the club can use, and where to add one. Before you send, it shows each team, its head coach and how
             many players the email names (a team with no head coach reads <em>Nobody to send to</em>), a sample
             email, and when the club last sent one and who sent it. Replies come to you. Each head coach also gets
-            a notice under <em>Your club</em>.
+            a notice under <em>Your club</em>. One who turned these emails off gets the notice alone; one who paused
+            notifications gets neither, and the result counts them under <em>couldn&rsquo;t be delivered</em>.
           </p>
           <p>Once a guardian is added, the family appears in the book the next time Families loads.</p>
         </>
@@ -295,7 +296,7 @@ const familiesHelp: HelpPageContent = {
           content: (
             <>
               <p>
-                A rep child shows an amber <strong>Sent to coach</strong> tag until the head coach answers. The coach gets a notice and an email with <strong>Record it</strong> and <strong>Not received</strong>.
+                A rep child shows an amber <strong>Sent to coach</strong> tag until the head coach answers. The coach gets a notice, and an email unless they turned it off, with <strong>Record it</strong> and <strong>Not received</strong>. If the notice couldn&rsquo;t reach any head coach, the result says so: tell them yourself.
               </p>
               <ul>
                 <li><strong>The coach records it:</strong> the tag goes, and the money figures move, because they read the team&rsquo;s book.</li>

@@ -48,12 +48,12 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
     if (body?.act === 'take_off_person' && typeof body.signupId === 'string' && typeof body.personId === 'string') {
       const who = await actorOf(ctx);
       const out = await takeTeamPersonOff(org, { id: who.userId, name: who.name }, event.id, body.signupId, body.personId, ctx.repGroupIds ?? null, body.expectCents);
-      return out.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: out.status === 404 ? W.whosComing.say.gone : out.error }, { status: out.status });
+      return out.ok ? NextResponse.json({ ok: true, notTold: out.notTold ?? false }) : NextResponse.json({ error: out.status === 404 ? W.whosComing.say.gone : out.error }, { status: out.status });
     }
     if (body?.act === 'answer_request' && typeof body.requestId === 'string' && typeof body.yes === 'boolean') {
       const who = await actorOf(ctx);
       const out = await answerTeamRequest(org, { id: who.userId, name: who.name }, event.id, body.requestId, body.yes, ctx.repGroupIds ?? null, body.expectCents);
-      return out.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: out.error }, { status: out.status });
+      return out.ok ? NextResponse.json({ ok: true, notTold: out.notTold ?? false }) : NextResponse.json({ error: out.error }, { status: out.status });
     }
     return NextResponse.json({ error: T.list.say.failed, code: 'bad_request' }, { status: 400 });
   } catch (err) {

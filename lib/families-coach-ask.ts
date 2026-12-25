@@ -8,7 +8,7 @@ import { emailHtml } from './club-schedule-send';
 import type { EmailWords } from './club-schedule-words';
 import { sendEmail } from './email';
 import { notify } from './notify';
-import { noticeEmailChoices } from './notice-email-choice';
+import { noticeReach } from './notice-email-choice';
 import { repChildrenWithNoFamily } from './families-read';
 import { FAMILY_COACH_ASK_WORDS as W } from './families-words';
 import { orderTeams, placeOr } from './team-order';
@@ -131,10 +131,10 @@ export async function sendCoachAsk(ctx: AuthContextWithRole, teamIds: unknown): 
   }
   const askId = claimed.askId;
 
-  // A coach who turned this email off is told by the bell alone, and counts as told.
-  const wants = await noticeEmailChoices(ctx.org.id, teams.flatMap(t => t.coaches.map(c => c.userId)));
-  const bellOnly = teams.flatMap(t => t.coaches.filter(c => !wants(c.userId, 'club_guardians_asked')).map(c => ({ teamId: t.teamId, userId: c.userId })));
-  const sends = teams.flatMap(t => t.coaches.filter(c => wants(c.userId, 'club_guardians_asked')).map(c => {
+  // A coach who turned this email off is told by the bell alone, and counts as told. One who paused notifications gets neither.
+  const reach = await noticeReach(ctx.org.id, teams.flatMap(t => t.coaches.map(c => c.userId)));
+  const bellOnly = teams.flatMap(t => t.coaches.filter(c => reach(c.userId, 'club_guardians_asked') === 'bell').map(c => ({ teamId: t.teamId, userId: c.userId })));
+  const sends = teams.flatMap(t => t.coaches.filter(c => reach(c.userId, 'club_guardians_asked') === 'email').map(c => {
     const words = teamEmail(ctx.org.name, ctx.org.slug, t, c.name, plan.sender);
     return { teamId: t.teamId, userId: c.userId, email: c.email, subject: words.subject, html: emailHtml(words) };
   }));
@@ -153,7 +153,9 @@ export async function sendCoachAsk(ctx: AuthContextWithRole, teamIds: unknown): 
     // Nothing went, so nothing was sent: the claim comes off and a retry is not refused as "just sent".
     const { error } = await supabaseAdmin.from('family_coach_asks').delete().eq('id', askId);
     if (error) console.error('[families-coach-ask] could not release a claim that sent nothing:', error);
-    return { ok: false, status: 502, body: { error: W.failed, code: 'send_failed' } };
+    // Trying again helps only when an email was tried: coaches who all paused notifications would miss the next one too.
+    return sends.length ? { ok: false, status: 502, body: { error: W.failed, code: 'send_failed' } }
+      : { ok: false, status: 409, body: { error: W.nobodyTold, code: 'nobody_told' } };
   }
 
   // The bells ("Your club"): each head coach the email reached, or who turned it off, on their team's Roster. Best-effort — the send went.
@@ -178,5 +180,5 @@ export async function sendCoachAsk(ctx: AuthContextWithRole, teamIds: unknown): 
   }).eq('id', askId);
   if (error) console.error('[families-coach-ask] the log could not be completed (the send went):', error);
 
-  return { ok: true, coaches: went.length, teams: reached.length, failed: results.length - emailed.length };
+  return { ok: true, coaches: went.length, teams: reached.length, failed: teams.reduce((n, t) => n + t.coaches.length, 0) - went.length };
 }
