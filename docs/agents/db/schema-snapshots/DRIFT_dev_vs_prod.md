@@ -1,14 +1,14 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-24 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-25 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 458 divergence(s)** across dev/prod.
+**⚠️ 463 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 15 | 0 | — |
 | Columns | 198 | 0 | 1 |
-| Indexes | 70 | 0 | 2 |
+| Indexes | 75 | 0 | 2 |
 | Constraints | 83 | 0 | — |
 | RLS / CHECK | 74 | 1 | 0 (RLS state) |
 | Access rules | 1 | 8 | 0 |
@@ -242,7 +242,7 @@ _none_
 - `club_helpers.email` — dev: `text|text|YES|` | prod: `text|text|NO|`
 
 ## Indexes
-### Only in DEV (70)
+### Only in DEV (75)
 - `club_camp_health_openings_by_idx`
 - `club_camp_health_openings_child_idx`
 - `club_camp_health_openings_event_idx`
@@ -311,8 +311,13 @@ _none_
 - `club_camp_withdraw_requests_org_idx`
 - `club_camp_withdraw_requests_pkey`
 - `club_camp_withdraw_requests_record_idx`
+- `club_form_storage_removals_org_id_idx`
+- `early_access_lead_dismissed_offers_org_id_idx`
+- `online_payment_clear_decisions_org_id_idx`
 - `online_payments_one_per_camp_payment`
 - `org_access_asks_pkey`
+- `platform_account_emails_org_id_idx`
+- `platform_charge_tax_looks_org_id_idx`
 
 ### Only in PROD (0)
 _none_

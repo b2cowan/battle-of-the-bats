@@ -8291,7 +8291,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_form_storage_removals.path -->
 <!-- dict:col:club_form_storage_removals.org_id -->
 <!-- dict:col:club_form_storage_removals.created_at -->
-**`path`** (text, PK: the stored object's path) / **`org_id`** (uuid, NOT NULL, no FK, gotcha 1) / **`created_at`** (when its row went).
+**`path`** (text, PK: the stored object's path) / **`org_id`** (uuid, NOT NULL, no FK, gotcha 1; indexed, mig 680) / **`created_at`** (when its row went).
 
 ## `photo_answers`
 <!-- dict:table:photo_answers -->
@@ -11611,7 +11611,7 @@ A hand refund of a tournament team's HAND-TYPED payment (**migration 647**, Onli
 <!-- dict:col:online_payment_clear_decisions.org_id -->
 <!-- dict:col:online_payment_clear_decisions.online_payment_id -->
 <!-- dict:col:online_payment_clear_decisions.online_payment_item_id -->
-**`id`** (uuid PK) / **`org_id`** (FK → `organizations.id` ON DELETE CASCADE) / **`online_payment_id`** (FK → `online_payments.id` ON DELETE CASCADE) / **`online_payment_item_id`** (FK → `online_payment_items.id` ON DELETE CASCADE; NULL = a team's payment) — the club, the clearing debit, and the child it answers for.
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations.id` ON DELETE CASCADE; indexed, mig 680) / **`online_payment_id`** (FK → `online_payments.id` ON DELETE CASCADE) / **`online_payment_item_id`** (FK → `online_payment_items.id` ON DELETE CASCADE; NULL = a team's payment) — the club, the clearing debit, and the child it answers for.
 
 <!-- dict:col:online_payment_clear_decisions.choice -->
 <!-- dict:col:online_payment_clear_decisions.fee_back -->
@@ -13822,7 +13822,7 @@ The **platform control plane** — the tables behind `/platform-admin/` that Fie
 **`stripe_invoice_id`** (`in_…`) names the sale (the same key as `platform_charge_tax_records`; a sale has many rows here, so it is not unique) with **`livemode`** the site's Stripe mode at the time (test-mode rows can be deleted, live ones cannot).
 
 <!-- dict:col:platform_charge_tax_looks.org_id -->
-**`org_id`** — the club record the person marked it from. A plain id, no foreign key.
+**`org_id`** — the club record the person marked it from. A plain id, no foreign key. Indexed, mig 680.
 
 <!-- dict:col:platform_charge_tax_looks.looked_keys -->
 **`looked_keys`** (text[]) — the reason keys a mark was made for (≤ 8, CHECK `_keys_shape`); empty exactly on a put-back (CHECK `_shape`).
@@ -13862,7 +13862,7 @@ The **platform control plane** — the tables behind `/platform-admin/` that Fie
 **`recipient_email`** (text, NOT NULL, lowercased by CHECK) — the address it went to. Matched to an account at read time (an invite often goes to an address with no account: "no account" on Sent emails).
 
 <!-- dict:col:platform_account_emails.org_id -->
-**`org_id`** (uuid, nullable, FK → `organizations` ON DELETE SET NULL) — the club the email was about, when the sender knows; "None" otherwise.
+**`org_id`** (uuid, nullable, FK → `organizations` ON DELETE SET NULL) — the club the email was about, when the sender knows; "None" otherwise. Indexed, mig 680.
 
 <!-- dict:col:platform_account_emails.asked_by_user_id -->
 **`asked_by_user_id`** (uuid, nullable, no FK [cross-schema to `auth.users`]) — the person whose action sent it (an inviter, a club admin, the staff member who replied); NULL for the product's own sends. The email window's "Asked for by".
@@ -14756,7 +14756,7 @@ The growth/CRM pipeline — the lead table **`early_access_leads`** plus its not
 **`lead_id`** (uuid, NN; FK→`early_access_leads(id)` ON DELETE CASCADE).
 
 <!-- dict:col:early_access_lead_dismissed_offers.org_id -->
-**`org_id`** (uuid, NN; FK→`organizations(id)` ON DELETE CASCADE).
+**`org_id`** (uuid, NN; FK→`organizations(id)` ON DELETE CASCADE; indexed, mig 680).
 
 <!-- dict:col:early_access_lead_dismissed_offers.dismissed_by -->
 **`dismissed_by`** (text, NN) — the staff address.

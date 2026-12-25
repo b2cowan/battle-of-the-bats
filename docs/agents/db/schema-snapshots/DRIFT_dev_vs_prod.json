@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-24",
-  "total": 458,
+  "generated": "2026-12-25",
+  "total": 463,
   "counts": {
     "tables": 15,
     "columns": 199,
-    "indexes": 72,
+    "indexes": 77,
     "constraints": 83,
     "rls": 80,
     "policies": 9
@@ -1739,11 +1739,31 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_form_storage_removals_org_id_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:early_access_lead_dismissed_offers_org_id_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payment_clear_decisions_org_id_idx",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:online_payments_one_per_camp_payment",
       "sig": ""
     },
     {
       "key": "index:only-dev:org_access_asks_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:platform_account_emails_org_id_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:platform_charge_tax_looks_org_id_idx",
       "sig": ""
     },
     {
