@@ -44,10 +44,10 @@ export async function readNoticeBoxes(orgId: string, nowIso: string, strict = fa
     notice: liveNotice ? {
       notice: liveNotice.notice,
       detail: liveNotice.detail,
-      smallLine: noticeSmallLine(liveNotice, nowIso),
+      smallLine: noticeSmallLine(liveNotice, nowIso), // tz-default: the club's own notice window (ClubNotice) and the route that sets its end read Toronto's clock until Stage 4
       endsAt: liveNotice.endsAt,
     } : null,
-    closures: closureStrip(closures, nowIso),
+    closures: closureStrip(closures, nowIso), // tz-default: the Close a place window's preview (Stage 4) and org_place_closure_press (Stage 3b) read Toronto's clock
   };
 }
 

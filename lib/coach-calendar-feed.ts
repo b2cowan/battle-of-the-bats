@@ -102,7 +102,7 @@ export async function readCoachFeed(token: string, origin: string): Promise<Coac
   // answers no marks on a failed read, so the feed reads as it did before the closure.
   const marks = await repMarkWords(org.id, events.map(e => e.id));
 
-  const today = tournamentToday();
+  const today = tournamentToday(); // tz-default: the last-read day, which the coach's Subscribe window (its calendar-link route, Stage 4) compares with its own Toronto today
   if (shouldRecordCalendarRead(link.lastReadOn, today)) {
     // Awaited (Amplify drops work after the response), and never fatal: a feed that answers is worth more than the line.
     await recordCalendarRead(link.membershipId, link.generation, today).catch(e => {
@@ -117,6 +117,7 @@ export async function readCoachFeed(token: string, origin: string): Promise<Coac
     entries: teamFeedEntries({
       teamName: team.name,
       sport: team.sport,
+      timeZone: org.timeZone,
       reader: 'coach',
       events: events.map(e => (marks[e.id] ? { ...e, mark: marks[e.id] } : e)),
       tryoutDays,
@@ -144,6 +145,7 @@ async function readOrganizerGames(teamId: string): Promise<FeedOrganizerGame[]> 
   try {
     const { history, seasonFloor } = await getSeasonTournamentHistoryForRepTeam(teamId);
     if (history.length === 0) return [];
+    // tz-default: a game's clock is the HOST club's; the Schedule's overlay and the copy onto the team's list read it on Toronto's too (Stage 4)
     return (await getRegistrationGamesForTeam(history)).filter(g => onOrAfterSeasonFloor(g.gameDate, seasonFloor));
   } catch (e) {
     console.error('[coach-calendar-feed] organizer games read failed (the feed keeps the team\'s own events):', e);

@@ -114,7 +114,8 @@ export async function readLeagueCoachFeed(token: string, origin: string): Promis
     }),
   ]);
 
-  const today = tournamentToday();
+  // The club's own day, as the Subscribe window's route reads it (the two are compared: "Read by your calendar today").
+  const today = tournamentToday(undefined, team.card.timeZone);
   if (shouldRecordCalendarRead(link.lastReadOn, today)) {
     // Awaited (Amplify drops work after the response), and never fatal: a feed that answers is worth more than the line.
     await recordLeagueCoachRead(link.id, link.generation, today).catch(e => {
@@ -127,6 +128,6 @@ export async function readLeagueCoachFeed(token: string, origin: string): Promis
   return {
     kind: 'live',
     calendarName,
-    entries: teamFeedEntries({ teamName: team.card.teamName, sport: null, reader: 'coach', events, clubEvents, linkFor: () => page }),
+    entries: teamFeedEntries({ teamName: team.card.teamName, sport: null, reader: 'coach', timeZone: team.card.timeZone, events, clubEvents, linkFor: () => page }),
   };
 }

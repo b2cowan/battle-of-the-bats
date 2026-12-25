@@ -39,7 +39,7 @@ export function teamTryoutPageMeta(orgSlug: string, teamSlug: string) {
       description: tryoutPageDescription(standing.state, team.name, seasonName, firstUpcoming, standing.lastDay, today),
       card: {
         path: shareCardPath.tryout(orgSlug, team.slug, standing.state, [season?.year ?? '', firstUpcoming ?? standing.lastDay ?? ''].join('.')),
-        alt: tryoutCardFor({ clubName: club.name, teamName: team.name, season, standing }).alt,
+        alt: tryoutCardFor({ clubName: club.name, teamName: team.name, season, standing, timeZone: zone }).alt,
       },
     };
   };

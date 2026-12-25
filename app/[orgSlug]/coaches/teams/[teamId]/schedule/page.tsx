@@ -17,6 +17,7 @@ import { canOpenTournaments } from '@/lib/coach-capabilities';
 import { useScheduleOpensOnToday } from '@/components/coaches/useScheduleOpensOnToday';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
 import { useOrg } from '@/lib/org-context';
+import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 import { useOverlayOpen } from '@/lib/coaches-overlay';
 import { useHelpDrawer } from '@/components/help/help-drawer-context';
 import { useConfirm } from '@/components/coaches/ConfirmProvider';
@@ -154,6 +155,8 @@ export default function CoachesSchedulePage({
   const { orgSlug, teamId } = use(params);
   const { assignments, loading: ctxLoading } = useCoaches();
   const { currentOrg } = useOrg();
+  /** The calendar FILE's clock only, as the coach's subscription reads it; this screen and its spreadsheets move in Stage 4. */
+  const clubZone = useOrgTimeZone();
   // Sport vocabulary (period word, position legend, field positions the auto-fill assigns)
   // routes through this team's Sport Pack. Falls back to the default sport until the coaching
   // assignment loads (both offered sports today are diamond, so the fallback is harmless).
@@ -825,6 +828,7 @@ export default function CoachesSchedulePage({
         sport: sportPack.id,
         tryoutDays: tryoutSessions,
         organizerGames: tournamentGames,
+        timeZone: clubZone,
         linkFor: (kind, id) => (kind === 'event' ? `${here}/schedule?event=${encodeURIComponent(id)}`
           : kind === 'tryout' ? `${here}/tryouts` : `${here}/schedule`),
       }),

@@ -68,7 +68,7 @@ export function chosenDayAfterStep(view: 'list' | 'week' | 'month', next: string
 // through its end date inclusive; every other event occupies only its start day.
 /** The calendar day an event falls on IN THE ORG'S ZONE. Slicing the raw string instead reads the
  *  UTC day, which is a different date for every event after 8 PM Eastern (C0). */
-export function dayStr(iso: string) { return orgDayKey(iso); }
+export function dayStr(iso: string, timeZone?: string) { return orgDayKey(iso, timeZone); }
 
 // Whole days between two YYYY-MM-DD keys (UTC anchored so DST never shifts the count).
 export function daysBetween(a: string, b: string) {
@@ -79,10 +79,10 @@ export function shortDate(dayKey: string) {
   return new Date(`${dayKey}T00:00:00`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
 }
 
-export function tournamentSpan(e: Pick<RepTeamEvent, 'eventType' | 'startsAt' | 'endsAt'>): { start: string; end: string; days: number } | null {
+export function tournamentSpan(e: Pick<RepTeamEvent, 'eventType' | 'startsAt' | 'endsAt'>, timeZone?: string): { start: string; end: string; days: number } | null {
   if (e.eventType !== 'external_tournament' || !e.startsAt) return null;
-  const start = dayStr(e.startsAt);
-  const end = e.endsAt && dayStr(e.endsAt) >= start ? dayStr(e.endsAt) : start;
+  const start = dayStr(e.startsAt, timeZone);
+  const end = e.endsAt && dayStr(e.endsAt, timeZone) >= start ? dayStr(e.endsAt, timeZone) : start;
   return { start, end, days: daysBetween(start, end) + 1 };
 }
 

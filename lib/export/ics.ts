@@ -2,46 +2,25 @@
  * lib/export/ics.ts
  * iCal (.ics) event building and download.
  *
- * Built (Phase D, E1 in build order) — `composeICSFromInstants` + `downloadICS` below. (The
+ * Built (Phase D, E1 in build order) — `composeICSFromInstants` + `downloadICSFromInstants` below. (The
  * "STUB" this header carried outlived the implementation; trued 2026-09-25.)
  *
  * Design decisions documented in MERGED_EXPORTS_IMPLEMENTATION_PLAN.md Phase D:
  * - Deterministic UIDs: {gameId}@fieldlogichq.ca — re-importing de-duplicates
  * - Cancelled games: STATUS:CANCELLED
- * - Timezone: America/Toronto for all Canadian orgs (V1)
+ * - Timezone: written as UTC instants; the caller resolves them in the club's own zone
  * - Duration: 2h default for games, 1.5h for practices
  *
- * ⚠⚠ TWO INPUT SHAPES, AND THE CALLER'S DATA DECIDES WHICH (the Schedule deep dive's D-1,
- * 2026-09-25). `downloadICS` takes a LOCAL date + clock and writes them as the device's local time
- * — right only for a caller that stores a local date and clock (a tournament game's `game_date` /
- * `game_time`, the free team calendar). A caller that holds an INSTANT (`startsAt`, `scheduledAt`)
- * must use `downloadICSFromInstants`: slicing an instant for its date reads the UNIVERSAL day, and
- * every evening event then lands on the next one. Both exports that did exactly that were moved.
+ * ⚠⚠ ONE INPUT SHAPE: AN INSTANT (2026-12-25; the Schedule deep dive's D-1, 2026-09-25, moved the first callers). A
+ * caller that stores a local day and clock (a tournament game's `game_date` / `game_time`) resolves it first, in the
+ * HOSTING CLUB's zone, with `zonedWallClockToUtc`. The local-date builder that lived here (`downloadICS`) wrote the
+ * DEVICE's zone into the file, so a visitor whose phone sat elsewhere saved every game at the wrong hour; it is gone.
+ * Never slice an instant for its date: that reads the UNIVERSAL day, and evening events land on the next one.
  */
 
 import type { EventAttributes } from 'ics';
 import { addCalendarDays } from '../timezone';
 import { deliverFile } from './deliver-file';
-
-export interface ICSEventInput {
-  /** Stable unique identifier — used to build the event UID */
-  gameId: string;
-  /** Event title, e.g. "{HomeTeam} vs {AwayTeam} — {Division}" */
-  title: string;
-  /** ISO date string: "2026-07-12" */
-  date: string;
-  /** 24-hour time string: "14:00". Absent = all-day event */
-  time?: string;
-  /** Duration in hours. Default: 2 */
-  durationHours?: number;
-  location?: string;
-  description?: string;
-  organizerName?: string;
-  organizerEmail?: string;
-  /** Link back to the public schedule page */
-  url?: string;
-  cancelled?: boolean;
-}
 
 /** An event identified by a precise INSTANT rather than a local date + time. */
 export interface ICSInstantEventInput {
@@ -106,11 +85,9 @@ function dayTriple(day: string): [number, number, number] {
  * Compose an .ics document from precise instants and RETURN it (no browser APIs) — the
  * server half of the calendar story.
  *
- * Instants rather than local date+time on purpose. `downloadICS` builds a floating local
- * time, which is right for a one-off file a person opens next to the schedule they were
- * just reading. A SUBSCRIPTION feed is read by a calendar app that may be in any timezone
- * and re-reads for months, so the events are anchored in UTC and each client renders them
- * in its own zone. Getting this wrong is the classic "practice shows at 3am" bug.
+ * Instants rather than local date+time on purpose. A feed or a file is read by a calendar app that
+ * may be in any timezone, so the events are anchored in UTC and each client renders them in its own
+ * zone. Getting this wrong is the classic "practice shows at 3am" bug.
  *
  * ⚠ THE CALENDAR'S NAME IS A HEADER, AND IT IS WRITTEN WHEN THERE ARE NO EVENTS (Club Tier 6d, F8 / F10). It used to
  * ride each event, so an empty feed — a new season, or a link that has stopped and answers empty on purpose — reached
@@ -172,53 +149,6 @@ export async function composeICSFromInstants(
     return null;
   }
   return withRefreshHint(value);
-}
-
-/**
- * Generate and download an .ics file from a list of events.
- *
- * @param filename  - Full filename including .ics extension
- * @param events    - Events to include
- * @param orgDomain - Domain used for event UIDs. Default: 'fieldlogichq.ca'
- */
-export async function downloadICS(
-  filename: string,
-  events: ICSEventInput[],
-  orgDomain = 'fieldlogichq.ca',
-): Promise<void> {
-  const { createEvents } = await import('ics');
-
-  const { error, value } = createEvents(
-    events.map((e) => {
-      const [year, month, day] = e.date.split('-').map(Number);
-      const start: EventAttributes['start'] = e.time
-        ? (() => {
-            const [hour, minute] = e.time!.split(':').map(Number);
-            return [year, month, day, hour, minute] as [number, number, number, number, number];
-          })()
-        : [year, month, day];
-
-      return {
-        uid: `${e.gameId}@${orgDomain}`,
-        title: e.title,
-        start,
-        duration: { hours: e.durationHours ?? 2 },
-        location: e.location,
-        description: e.description,
-        status: (e.cancelled ? 'CANCELLED' : 'CONFIRMED') as EventAttributes['status'],
-        url: e.url,
-        organizer: e.organizerEmail
-          ? { name: e.organizerName, email: e.organizerEmail }
-          : undefined,
-      } as EventAttributes;
-    }),
-  );
-
-  if (error || !value) {
-    console.error('[export/ics] Failed to generate iCal events:', error);
-    return;
-  }
-  saveICSFile(filename, value);
 }
 
 /**

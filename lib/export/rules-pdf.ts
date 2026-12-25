@@ -97,9 +97,9 @@ export function rulesBandLine(opts: Pick<RulesPdfOptions, 'dates' | 'hostedBy' |
   ].filter(Boolean).join(' · ');
 }
 
-/** "Rules as of Wed, Nov 18, 2026, 3:12 p.m." — the org's clock, the house time spelling. */
-export function rulesStampLine(iso: string): string {
-  return `Rules as of ${formatOrgShortWeekdayDay(iso)}, ${formatTime(utcToZonedInputs(iso).time)}`;
+/** "Rules as of Wed, Nov 18, 2026, 3:12 p.m." — the club's clock (omitted = Toronto), the house time spelling. */
+export function rulesStampLine(iso: string, timeZone?: string): string {
+  return `Rules as of ${formatOrgShortWeekdayDay(iso, timeZone)}, ${formatTime(utcToZonedInputs(iso, timeZone).time)}`;
 }
 
 /** "{Event} rules.pdf", with only the characters a file name cannot hold taken out. */
@@ -251,7 +251,7 @@ export function buildRulesPdfDoc(jsPDFClass: any, rawOpts: RulesPdfOptions): any
     // The first baseline sits a cap's height below the padding; the text block is centred when the code is taller.
     let ty = y + padY + (boxH - padY * 2 - textH) / 2 + STAMP_LH * 0.72;
     doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...STAMP_INK);
-    doc.text(rulesStampLine(opts.stampedAt), textX, ty); ty += STAMP_LH;
+    doc.text(rulesStampLine(opts.stampedAt, settings.timeZone), textX, ty); ty += STAMP_LH;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(STAMP_PT);
     for (const l of sentence) { doc.text(l, textX, ty); ty += STAMP_LH; }
     doc.text(lead, textX, ty); ty += STAMP_LH;

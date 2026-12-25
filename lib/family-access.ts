@@ -7,6 +7,7 @@ import { normalizeGuardianEmail } from './guardian-email';
 import { getActiveTeamEntitledRepTeamIds, getTeamScopedRepTeamAccess, isTeamWorkspaceOrg } from './team-workspace-entitlements';
 import { isOrgBillingSuspended } from './org-billing-access';
 import { fetchAllIn } from './supabase-paging';
+import { orgTimeZone } from './timezone';
 import { reachedEntry, teamsReached, type ReachMode, type ReachedTeam, type TeamEntry } from './family-link-reach';
 import type { Organization } from './types';
 
@@ -186,12 +187,14 @@ export async function getOrgForGate(
   orgId: string,
 ): Promise<Pick<Organization, 'id' | 'accountKind' | 'planId'> & {
   name: string; slug: string; logoUrl: string | null;
+  /** The club's own clock (mig 674): the coach's calendar feed reads it (Club time zone 2E). */
+  timeZone: string;
   /** The club's theme (the keepsake picture's fallback colour, Coach Awards and Goals D2). */
   themePreset: string | null; themePrimary: string | null; themeAccent: string | null;
 } | null> {
   const { data, error } = await supabaseAdmin
     .from('organizations')
-    .select(`${DOOR_COLUMNS}, name, slug, logo_url, account_kind, theme_preset, theme_primary, theme_accent`)
+    .select(`${DOOR_COLUMNS}, name, slug, logo_url, account_kind, time_zone, theme_preset, theme_primary, theme_accent`)
     .eq('id', orgId)
     .maybeSingle();
   if (error) throw error;
@@ -199,6 +202,7 @@ export async function getOrgForGate(
   const row = data as DoorRow & {
     name: string; slug: string; logo_url: string | null;
     account_kind: Organization['accountKind'];
+    time_zone: string | null;
     theme_preset: string | null; theme_primary: string | null; theme_accent: string | null;
   };
   // The door's answer (free time included): a null status is a pre-billing org, not a cancelled one. Only
@@ -212,6 +216,7 @@ export async function getOrgForGate(
     logoUrl: row.logo_url,
     accountKind: row.account_kind,
     planId: facts.planId,
+    timeZone: orgTimeZone({ timeZone: row.time_zone }),
     themePreset: row.theme_preset ?? null,
     themePrimary: row.theme_primary ?? null,
     themeAccent: row.theme_accent ?? null,

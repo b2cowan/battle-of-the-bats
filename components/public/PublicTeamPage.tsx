@@ -62,7 +62,7 @@ export function PublicTeamBody({ data, now, orgSlug, tournamentSlug }: {
     const teams = Object.entries(data.teamNames).map(([id, name]) => ({ id, name })) as PublicTeam[];
     void downloadTeamScheduleICS({ team, games: data.games as Game[], teams,
       divisions: [{ id: team.divisionId, name: data.divisionName }] as Division[],
-      tournamentName: data.tournamentName, orgSlug, tournamentSlug });
+      tournamentName: data.tournamentName, orgSlug, tournamentSlug, timeZone: zone });
   }
   // Every game on the stacked game card (Public page layout standard A13, R6): the day leading the time on the head line
   // ("Thu, Nov 5 · 6:00 p.m."), "{division} · {round or pool}" after it, this team first and bold (ruled 2026-10-30).

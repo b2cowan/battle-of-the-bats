@@ -24,7 +24,7 @@ const LINKS_UNAVAILABLE = 'Calendar links aren’t available right now. Try agai
 const NOT_FOUND = () => NextResponse.json({ error: 'Not found' }, { status: 404 });
 
 type Params = Promise<{ orgSlug: string; seasonSlug: string; teamId: string }>;
-type OwnLink = { link: LeagueCoachLink; secret: string; teamName: string; clubName: string };
+type OwnLink = { link: LeagueCoachLink; secret: string; teamName: string; clubName: string; timeZone: string };
 
 function windowPayload(req: Request, own: OwnLink) {
   return {
@@ -32,7 +32,8 @@ function windowPayload(req: Request, own: OwnLink) {
     calendarName: teamCalendarName(own.teamName, own.clubName),
     lastReadOn: own.link.lastReadOn,
     generation: own.link.generation,
-    today: tournamentToday(),
+    // The club's day, as the feed records its last read (lib/league-coach-calendar.ts).
+    today: tournamentToday(undefined, own.timeZone),
   };
 }
 
@@ -47,7 +48,7 @@ async function resolveOwnLink(params: Params): Promise<{ error: Response } | Own
   if (houseLeagueCoachAccess([link], user.id, teamId, team.season) !== 'open') return { error: NOT_FOUND() };
   const secret = calendarLinkSecret();
   if (!secret) return { error: NextResponse.json({ error: LINKS_UNAVAILABLE }, { status: 503 }) };
-  return { link, secret, teamName: team.card.teamName, clubName: team.card.orgName };
+  return { link, secret, teamName: team.card.teamName, clubName: team.card.orgName, timeZone: team.card.timeZone };
 }
 
 export const GET = withObservability(async (req: Request, { params }: { params: Params }) => {

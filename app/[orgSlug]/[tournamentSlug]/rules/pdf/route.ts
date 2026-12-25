@@ -6,7 +6,7 @@ import { isPublicPageEnabled } from '@/lib/public-pages';
 import { shapePublicRules } from '@/lib/public-rules-shape';
 import { publicFrameBand, publicFrameHost } from '@/lib/public-frame';
 import { resolveOrgHomeHref } from '@/lib/module-entitlements';
-import { formatEventDateRange, tournamentToday } from '@/lib/timezone';
+import { formatEventDateRange, orgTimeZone, tournamentToday } from '@/lib/timezone';
 import { orgLinks } from '@/lib/org-links';
 import { requestHost } from '@/lib/request-host';
 import { siteOriginForHost } from '@/lib/own-hosts';
@@ -81,7 +81,8 @@ export const GET = withObservability(async (req: Request,
 
   // Whose look prints is the band's rule (Stage 1a): the colour is the band's fill, the logo the band's (none on a plan
   // without tournament branding — the free look's near-black bar, ink headings, no logo).
-  const band = publicFrameBand(org, tournament, tournamentToday(), false);
+  const timeZone = orgTimeZone(org);
+  const band = publicFrameBand(org, tournament, tournamentToday(undefined, timeZone), false);
   const host = publicFrameHost(org.name, tournament.name, await resolveOrgHomeHref(org).catch(() => null));
   const href = await orgLinks(orgSlug);
   const origin = siteOriginForHost(await requestHost(), resolveSameHostOrigin(req)).replace(/\/$/, '');
@@ -107,7 +108,8 @@ export const GET = withObservability(async (req: Request,
     qrDataUrl: qr,
     // The kit's footer as every plan prints it (A11): the export date, the FieldLogicHQ line, the page numbers. The
     // organization's PDF template is its own paper's, not this public copy's.
-    settings: { ...DEFAULT_PDF_SETTINGS, accentColor: band.roles.fill, logoDataUrl: logo ?? undefined },
+    // The club's clock for both days the paper states: "Rules as of" and the footer's "Exported".
+    settings: { ...DEFAULT_PDF_SETTINGS, timeZone, accentColor: band.roles.fill, logoDataUrl: logo ?? undefined },
   });
   const bytes = doc.output('arraybuffer') as ArrayBuffer;
 

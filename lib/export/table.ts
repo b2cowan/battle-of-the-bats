@@ -43,11 +43,13 @@ export function buildFilename(
     scope?: string;
   },
   ext: string,
+  /** The club's own clock for the date in the name (Club time zone 2E). Omitted = Toronto. */
+  timeZone?: string,
 ): string {
   const segs = [parts.org ?? parts.tournament, parts.dataset, parts.scope]
     .filter(Boolean)
     .map((s) => s!.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
-  const date = tournamentToday();
+  const date = tournamentToday(undefined, timeZone);
   return `${segs.join('-')}-${date}.${ext}`;
 }
 

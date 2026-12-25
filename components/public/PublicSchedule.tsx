@@ -275,7 +275,7 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
             setMyGames(!myGames); setQuery(''); setDivision(followed.divisionId);
             setDivisionPref(orgSlug, divisions.find(d => d.id === followed.divisionId)?.name ?? '');
           }}><Star size={22} aria-hidden /><span className={styles.desktopLabel}>My games</span></button></span>}
-          {followed && <span className={`${parts.appOnly} ${styles.calendarSlot}`}><button type="button" className={`${styles.symbol} ${styles.calendarButton}`} aria-label="Add my team's schedule to my calendar" onClick={() => void downloadTeamScheduleICS({ team: followed, games, teams, divisions, tournamentName: tournament.name, orgSlug, tournamentSlug })}><CalendarPlus size={22} aria-hidden /><span className={styles.desktopLabel}>Calendar</span></button></span>}
+          {followed && <span className={`${parts.appOnly} ${styles.calendarSlot}`}><button type="button" className={`${styles.symbol} ${styles.calendarButton}`} aria-label="Add my team's schedule to my calendar" onClick={() => void downloadTeamScheduleICS({ team: followed, games, teams, divisions, tournamentName: tournament.name, orgSlug, tournamentSlug, timeZone: zone })}><CalendarPlus size={22} aria-hidden /><span className={styles.desktopLabel}>Calendar</span></button></span>}
         </div>}
         <input id="public-schedule-search" className={styles.search} data-open={searchOpen || undefined} type="search" aria-label={teamSearchWords(teams)} placeholder={teamSearchWords(teams)} value={query} onChange={e => { setQuery(e.target.value); setMyGames(false); }} />
       </div>

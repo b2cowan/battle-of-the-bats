@@ -112,6 +112,7 @@ export interface TeamFeedInput {
   clubEvents?: readonly TeamClubEvent[];
   /** F7 — the link back for one entry, or null for none. */
   linkFor?: (kind: FeedEntryKind, id: string) => string | null;
+  /** The club's own clock (Club time zone 2E): the arrival's zone words and the club events' hours. Omitted = Toronto. */
   timeZone?: string;
 }
 
@@ -221,12 +222,15 @@ export function unmirroredOrganizerGames<G extends { id: string }>(
 export function teamFeedEntries(input: TeamFeedInput): ICSInstantEventInput[] {
   const { teamName, sport, reader, linkFor } = input;
   const timeZone = input.timeZone ?? ORG_TIME_ZONE;
+  // An outside tournament's days are read from its stored instants, so they follow the screen that shows the same event: the
+  // public team page reads the club's clock, the coach's Schedule still reads Toronto's.
+  const spanZone = reader === 'coach' ? ORG_TIME_ZONE : timeZone; // tz-default: a coach's all-day span matches the coach's Schedule (Stage 4 moves both)
   const link = (kind: FeedEntryKind, id: string) => linkFor?.(kind, id) ?? undefined;
   const out: ICSInstantEventInput[] = [];
 
   for (const e of input.events) {
     if (!e.startsAt) continue;
-    const span = tournamentSpan({ eventType: e.eventType as never, startsAt: e.startsAt, endsAt: e.endsAt });
+    const span = tournamentSpan({ eventType: e.eventType as never, startsAt: e.startsAt, endsAt: e.endsAt }, spanZone);
     out.push({
       uid: e.id,
       title: eventTitle(teamName, e, reader),

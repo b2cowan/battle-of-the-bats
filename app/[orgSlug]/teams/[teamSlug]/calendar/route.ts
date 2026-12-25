@@ -4,6 +4,7 @@ import { resolveSameHostOrigin } from '@/lib/app-origin';
 import { getPublicTeamSchedule } from '@/lib/public-team-schedule';
 import { publicClubRefusal } from '@/lib/public-club-access';
 import { teamCalendarName, teamFeedEntries } from '@/lib/export/team-feed-words';
+import { orgTimeZone } from '@/lib/timezone';
 import { PUBLIC_FEED_CACHE, refusedFeedResponse, calendarResponse } from '@/lib/calendar-feed-response';
 
 /**
@@ -43,6 +44,7 @@ export const GET = withObservability(async (req: Request,
       teamName: view.teamName,
       sport: view.sport,
       reader: 'family',
+      timeZone: orgTimeZone(org), // the team page's own clock
       events: view.entries,
       linkFor: () => page,
     }),

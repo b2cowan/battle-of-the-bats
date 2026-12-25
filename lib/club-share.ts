@@ -68,13 +68,15 @@ export function tryoutCardFor(p: {
   teamName: string;
   season: { year: number | null; name: string } | null;
   standing: Pick<TryoutStanding, 'state' | 'upcoming' | 'lastDay'>;
+  /** The club's own clock, as the tryout page reads its days (Club time zone 2E). Omitted = Toronto. */
+  timeZone?: string;
 }): ShareCardText {
   return tryoutCard({
     clubName: p.clubName,
     teamName: p.teamName,
     state: p.standing.state,
     season: { year: p.season?.year ?? null, name: p.season?.name ?? '' },
-    firstUpcoming: p.standing.upcoming[0] ? orgDayKey(p.standing.upcoming[0].startsAt) : null,
+    firstUpcoming: p.standing.upcoming[0] ? orgDayKey(p.standing.upcoming[0].startsAt, p.timeZone) : null,
     lastDay: p.standing.lastDay,
   });
 }

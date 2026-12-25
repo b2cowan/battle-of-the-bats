@@ -47,6 +47,11 @@ export interface OrgPdfSettings {
   footerText?: string;
   /** Include "Exported: {date}" stamp in footer. Default: true */
   showDateStamp: boolean;
+  /**
+   * The club's own clock for the "Exported" day (Club time zone 2E); left out = Toronto. Set by the printable rules only:
+   * `resolveOrgPdfSettings` leaves it out until Stage 4, because a staff report's body and file name still state Toronto's day.
+   */
+  timeZone?: string;
   /** Include "Page X of Y" in footer. Default: true */
   showPageNumbers: boolean;
   /** Show FieldLogicHQ branding. Force-on for free Tournament plan. Default: true */
@@ -397,7 +402,7 @@ export function drawIdentityBand(doc: any, settings: OrgPdfSettings, nameLine: s
 export function footerParts(settings: OrgPdfSettings): string[] {
   const parts: string[] = [];
   if (settings.footerText) parts.push(settings.footerText);
-  if (settings.showDateStamp) parts.push(`Exported: ${tournamentToday()}`);
+  if (settings.showDateStamp) parts.push(`Exported: ${tournamentToday(undefined, settings.timeZone)}`);
   if (settings.showBranding) parts.push(BRANDING_TEXT);
   return parts;
 }
@@ -2784,7 +2789,7 @@ export function buildFamilyDuesStatementsDoc(jsPDFClass: any, autoTable: any, op
   const footerY = pageHeight - 8;
   const parts: string[] = [];
   if (settings.footerText) parts.push(settings.footerText);
-  if (settings.showDateStamp) parts.push(`Exported: ${tournamentToday()}`);
+  if (settings.showDateStamp) parts.push(`Exported: ${tournamentToday(undefined, settings.timeZone)}`);
   if (settings.showBranding) parts.push(BRANDING_TEXT);
   familyPageStart.forEach((start, idx) => {
     const end = idx + 1 < familyPageStart.length ? familyPageStart[idx + 1] - 1 : totalPages;

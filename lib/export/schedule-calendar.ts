@@ -7,7 +7,7 @@
  * defect D-1, fixed 2026-09-25 on the owner's "fix now"). Both exports used to build a calendar
  * entry from `startsAt.slice(0, 10)` — the UNIVERSAL date — paired with a clock read somewhere else
  * (the device's on the coach Schedule, the org's on the house-league screen), then hand the pair to
- * `downloadICS` as a device-local time. Any event whose universal date differs from its local one
+ * a device-local writer (deleted 2026-12-25). Any event whose universal date differs from its local one
  * landed a day late: 2026-09-22T02:45Z (Mon 21 Sep, 10:45 p.m. in Toronto) exported as Tue 22 Sep,
  * 10:45 p.m. That is every event from 8 p.m. in summer, 7 p.m. in winter — 8 of 238 dev events.
  * The spreadsheets carried the same universal date in their Date column.
@@ -64,6 +64,8 @@ export function coachScheduleCalendarEntries(
      *  the feed's own word, "Needs a new date" (loose ends Session B review, 2026-12-22). */
     closureMarks?: Readonly<Record<string, { place: string }>>;
     linkFor?: (kind: FeedEntryKind, id: string) => string | null;
+    /** The club's own clock, as the coach's subscription is given it, so the file and the feed say one thing. Omitted = Toronto. */
+    timeZone?: string;
   },
 ): ICSInstantEventInput[] {
   return teamFeedEntries({
@@ -74,6 +76,7 @@ export function coachScheduleCalendarEntries(
     tryoutDays: opts.tryoutDays,
     organizerGames: opts.organizerGames,
     linkFor: opts.linkFor,
+    timeZone: opts.timeZone,
   });
 }
 
