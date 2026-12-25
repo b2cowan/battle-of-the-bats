@@ -141,6 +141,12 @@ export function campOwingFamilies(rows: readonly { state: CampChildState; signup
 /** `giveBacks`: sign-ups with money to give back and no refund started (owner 2026-12-24). */
 export type FinishedCampsToSettle = { refunds: number; asks: number; giveBacks: number; eventId: string | null };
 export const NOTHING_TO_SETTLE: FinishedCampsToSettle = { refunds: 0, asks: 0, giveBacks: 0, eventId: null };
+/** Several sessions ticked, and less to give back than they hold: one amount can't say whose money it is (the database splits it by
+ *  what each session holds), so Refund takes these one session at a time, or everything. */
+export const campRefundMixed = (lines: readonly { giveBackCents: number; heldCents: number }[]): boolean => {
+  const back = sumCents(lines.map(l => l.giveBackCents));
+  return lines.length > 1 && back > 0 && back < sumCents(lines.map(l => l.heldCents));
+};
 /** The card's number, and whether it shows. */
 export const finishedCampsCount = (s: FinishedCampsToSettle): number => s.refunds + s.asks + s.giveBacks;
 

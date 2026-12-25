@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-const { finishedCampsCount, finishedCampsToSettle } = await import('../../lib/club-camp-money.ts');
+const { campRefundMixed, finishedCampsCount, finishedCampsToSettle } = await import('../../lib/club-camp-money.ts');
 const { MORNING_REGISTRATION_DOORS } = await import('../../lib/club-morning-doors.ts');
 const read = (p: string) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 
@@ -65,17 +65,29 @@ describe('mig 678: money to give back (owner 2026-12-24)', () => {
 describe('Nothing back, for money still held for a child who left (owner 2026-12-24)', () => {
   const win = read('components/admin/kit/club/events/CampMoneyWindows.tsx'), server = read('lib/club-camp-refund-server.ts');
   it('is offered only when every child chosen has left and there is money to give back', () => {
-    assert.match(win, /mayKeep = !answer && chosen\.length > 0 && chosen\.every\(l => isCampEnded\(l\.state\) && l\.giveBackCents > 0\)/);
+    assert.match(win, /left = !answer && chosen\.length > 0 && chosen\.every\(l => isCampEnded\(l\.state\) && l\.giveBackCents > 0\)/);
+    assert.match(win, /mayKeep = left && m\.clearingCents === 0/);
     assert.match(win, /\(off \|\| mayKeep\) && <Choice name="camp-refund" checked=\{kind === 'none'\}/);
   });
   it('the server asks the same, before it closes the lines, and never beside an amount, a take-off or a request', () => {
     assert.match(server, /\(keep && \(off \|\| cents !== 0 \|\| !!body\.request\)\)/);
-    const check = server.indexOf('!isCampEnded(s) || campToGiveBack(s, m, closed.has(m.line!)) <= 0');
-    assert.ok(check > 0 && check < server.indexOf("rpc('club_camp_refund_open'"));
-    assert.match(server, /p_off: off \|\| keep/);
+    const check = server.indexOf('!isCampEnded(b.state) || b.giveBackCents <= 0');
+    assert.ok(check > 0 && check < server.indexOf("rpc('club_camp_keep'"));
+    const mig = read('supabase/migrations/678_money_to_give_back_keeps_a_camp_sign_up.sql'), fn = mig.slice(mig.indexOf('function public.club_camp_keep('));
+    assert.ok(fn.indexOf('club_camp_record_lock(p_record)') < fn.indexOf('club_camp_give_back('), 'checked again under the lock (/review)');
+    assert.match(fn, /v_held is distinct from p_held or v_clearing > 0/);
   });
   it('the family is told, in words that don\'t say a child was just taken off', () => {
-    assert.match(server, /heading: E\.keptHeading, body: E\.keptFor\(org\.name, held\)/);
+    assert.match(server, /heading: E\.keptHeading, body: E\.keptFor\(org\.name, held,/);
+  });
+  it('several sessions with less to give back than they hold: one at a time, or everything (/review)', () => {
+    const l = (giveBackCents: number, heldCents: number) => ({ giveBackCents, heldCents });
+    assert.equal(campRefundMixed([l(5000, 25000)]), false);
+    assert.equal(campRefundMixed([l(5000, 25000), l(1000, 10000)]), true);
+    assert.equal(campRefundMixed([l(8000, 8000), l(0, 20000)]), true);
+    assert.equal(campRefundMixed([l(8000, 8000), l(9000, 9000)]), false);
+    assert.equal(campRefundMixed([l(0, 20000), l(0, 20000)]), false);
+    assert.match(server, /!keep && cents < held && campRefundMixed\(back\)/);
   });
 });
 

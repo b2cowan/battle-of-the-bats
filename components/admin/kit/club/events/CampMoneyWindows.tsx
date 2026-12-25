@@ -18,7 +18,7 @@ import ClosedYearRefundNote, { useClubFiscalYears } from '../money/ClosedYearRef
 import { CAMP_MONEY_WORDS as MW, campHow } from '@/lib/club-camp-money-words';
 import { PAY_METHODS, type PayMethod } from '@/lib/club-event-paid-words';
 import { money, moneyField, parseMoney } from '@/lib/club-event-price';
-import { campReceiveChoices, campRefundSplit, refundCents, sumCents, type CampClubLine, type CampClubMoney } from '@/lib/club-camp-money';
+import { campReceiveChoices, campRefundMixed, campRefundSplit, refundCents, sumCents, type CampClubLine, type CampClubMoney } from '@/lib/club-camp-money';
 import { CAMP_LIVE, isCampEnded } from '@/lib/club-camp-signup';
 import { methodWord } from '@/lib/club-event-refund-words';
 import { joinWithAnd } from '@/lib/utils';
@@ -178,12 +178,15 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
   const mayOff = !answer && chosen.length > 0 && chosen.every(l => CAMP_LIVE.includes(l.state));
   const off = answer || (mayOff && offTick);
   // Money still held for a child who left: the club may answer that nothing goes back, as it may when it takes one off.
-  const mayKeep = !answer && chosen.length > 0 && chosen.every(l => isCampEnded(l.state) && l.giveBackCents > 0);
+  const left = !answer && chosen.length > 0 && chosen.every(l => isCampEnded(l.state) && l.giveBackCents > 0);
+  const mayKeep = left && m.clearingCents === 0; // a debit still clearing may bounce: there is nothing to keep yet
   // One child still in, who paid more than their session costs now: what goes back is the difference, so that is picked first.
   const over = !off && chosen.length === 1 && chosen[0].giveBackCents < held ? chosen[0].giveBackCents : 0;
+  // Several ticked with less than their whole money to give back: nothing is picked for them, and only everything can be.
+  const mixed = !off && campRefundMixed(chosen);
   const how = howPicked ?? (over > 0 ? 'over' : 'all');
-  const kind = held === 0 ? 'none' : (how === 'none' && !off && !mayKeep) || (how === 'over' && over === 0) ? 'all' : how;
-  const cents = kind === 'over' ? over : kind === 'all' ? held : kind === 'none' ? 0 : refundCents(parseMoney(typed), held, false);
+  const kind = mixed ? (howPicked === 'all' ? 'all' : null) : held === 0 ? 'none' : (how === 'none' && !off && !mayKeep) || (how === 'over' && over === 0) ? 'all' : how;
+  const cents = kind === 'over' ? over : kind === 'all' ? held : kind === 'none' ? 0 : kind == null ? null : refundCents(parseMoney(typed), held, false);
   const keep = mayKeep && kind === 'none';
   const split = campRefundSplit(m.payments, chosen.map(l => l.id), cents ?? 0);
   const goWords = cents == null ? F.goBlank : answer ? F.goOff(cents) : off ? F.goTakeOff(cents) : keep ? F.goKeep : F.go(cents);
@@ -197,7 +200,7 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
   }
   function go() {
     if (!chosen.length) { setError(MW.check.pick); return; }
-    if (cents == null || (cents === 0 && !off && !keep)) { setError(MW.check.amount); return; }
+    if (cents == null || (cents === 0 && !off && !keep)) { setError(mixed ? F.oneAtATime : MW.check.amount); return; }
     void post({ act: 'refund', lines: chosen.map(l => l.id), cents, heldCents: held, off, ...(keep ? { keep } : {}), ...(answer ? { request: m.request!.id } : {}) },
       answer ? F.answered : cents > 0 ? F.done : keep ? F.kept : F.doneNone);
   }
@@ -236,7 +239,7 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
           {own.map(l => (
             <label key={l.id} className={css.tick}>
               <input type="checkbox" checked={picked.has(l.id)}
-                onChange={() => setPicked(p => { const n = new Set(p); if (n.has(l.id)) n.delete(l.id); else n.add(l.id); return n; })} />
+                onChange={() => { setHow(null); setPicked(p => { const n = new Set(p); if (n.has(l.id)) n.delete(l.id); else n.add(l.id); return n; }); }} />
               <span>{rowWords(l)}<span className={css.tickSub}>{F.held(l.heldCents)}</span></span>
             </label>
           ))}
@@ -253,11 +256,13 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
           <legend className={ck.label}>{F.amount}</legend>
           {over > 0 && <Choice name="camp-refund" checked={kind === 'over'} onPick={() => setHow('over')} label={F.over(over)} />}
           <Choice name="camp-refund" checked={kind === 'all'} onPick={() => setHow('all')} label={F.all(held)} />
-          <Choice name="camp-refund" checked={kind === 'part'} onPick={() => setHow('part')} label={F.part} />
+          {!mixed && <Choice name="camp-refund" checked={kind === 'part'} onPick={() => setHow('part')} label={F.part} />}
           {(off || mayKeep) && <Choice name="camp-refund" checked={kind === 'none'} onPick={() => setHow('none')} label={F.none} sub={F.noneHint} />}
         </fieldset>
       )}
       {kind === 'part' && held > 0 && <AmountBox id="camp-refund-amount" label={F.amount} value={typed} onChange={setTyped} max={held} />}
+      {mixed && <p className={`${ck.hint} ${css.spaced}`}>{F.oneAtATime}</p>}
+      {left && !mayKeep && <p className={`${ck.hint} ${css.spaced}`}>{F.keepAfterClear}</p>}
       {split.onlineCents > 0 && <p className={`${ck.hint} ${css.spaced}`}>{F.goesOnline(split.onlineCents)} {F.feeKept}</p>}
       {split.handCents > 0 && <p className={`${ck.hint} ${css.spaced}`}>{F.goesByHand(split.handCents)}</p>}
       {m.policy && (

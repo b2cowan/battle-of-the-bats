@@ -29,7 +29,7 @@ import { contactOf, refusalCode, stripeRefused } from './club-event-card-server'
 import type { PayRail } from './club-event-card';
 import { refundFailureWords } from './club-event-refund-words';
 import { CAMP_MONEY_WORDS as MW, campNoteLines, type CampMethod, type CampNote } from './club-camp-money-words';
-import { campToGiveBack } from './club-camp-money';
+import { campRefundMixed, campToGiveBack } from './club-camp-money';
 import { isCampEnded, type CampChildState } from './club-camp-signup';
 import { sendCampRecordMail } from './club-camp-mail';
 import {
@@ -279,7 +279,8 @@ export type CampRefundDone = { ok: true; offered: string[] } | { ok: false; stat
 /**
  * Refund: the children's sessions chosen, how much goes back (up to what they hold), and whether they come off. With `request`, it
  * answers the family's request. `keep` (with 0): nothing goes back of what is still held for children who already left, and their
- * lines close, as they do when a child is taken off with nothing back (owner 2026-12-24). `heldCents` is what the window showed: money that moved meanwhile is shown again, never refunded on.
+ * lines close, as they do when a child is taken off with nothing back (owner 2026-12-24; mig 678 `club_camp_keep` checks it again
+ * under the lock). `heldCents` is what the window showed: money that moved meanwhile is shown again, never refunded on.
  */
 export async function refundCampSignup(org: Org, eventId: string, signupId: string, body: CampRefundPress, actor: CampActor): Promise<CampRefundDone> {
   if (!campsOpen()) return no(404, MW.check.gone);
@@ -306,15 +307,30 @@ export async function refundCampSignup(org: Org, eventId: string, signupId: stri
   const { data: rows, error: rowsError } = await supabaseAdmin.from('club_camp_child_sessions').select('id, child_id, state').in('id', money.map(m => m.row));
   if (rowsError) throw rowsError;
   if (off && (rows ?? []).some(r => !['review', 'accepted', 'offered', 'waitlist'].includes(r.state as string))) return no(409, MW.check.gone);
-  if (keep) {
-    // Only a child who left, and only while there is money to give back: a line the club already closed is settled.
+  if (!off) {
     const { data: lines, error: linesError } = await supabaseAdmin.from('club_camp_record_lines').select('id, closed_at').in('id', ids);
     if (linesError) throw linesError;
     const closed = new Set((lines ?? []).filter(l => l.closed_at).map(l => l.id as string)), state = new Map((rows ?? []).map(r => [r.id as string, r.state as CampChildState]));
-    if (money.some(m => { const s = state.get(m.row); return !s || !isCampEnded(s) || campToGiveBack(s, m, closed.has(m.line!)) <= 0; })) return no(409, MW.check.gone);
+    const back = money.map(m => { const s = state.get(m.row); return { state: s, heldCents: m.heldCents, clearingCents: m.clearingCents, giveBackCents: s ? campToGiveBack(s, m, closed.has(m.line!)) : 0 }; });
+    // Only a child who left, and only while there is money to give back: a line the club already closed is settled.
+    if (keep && back.some(b => !b.state || !isCampEnded(b.state) || b.giveBackCents <= 0)) return no(409, MW.check.gone);
+    if (keep && back.some(b => b.clearingCents > 0)) return no(409, MW.refund.keepAfterClear);
+    if (!keep && cents < held && campRefundMixed(back)) return no(400, MW.refund.oneAtATime);
+  }
+  if (keep) {
+    const { error: keepError } = await supabaseAdmin.rpc('club_camp_keep', {
+      p_org: org.id, p_record: record.id, p_lines: ids, p_held: held, p_actor: actor.id, p_actor_name: actor.name,
+    });
+    if (keepError) return campMoneyRefusal(keepError);
+    await quietly('the email about money kept did not go', async () => sendCampRecordMail(org, record, 'club_camp_refund', {
+      subject: E.offSubject(record.camp_name), heading: E.keptHeading, body: E.keptFor(org.name, held, new Set((rows ?? []).map(r => r.child_id as string)).size),
+      more: [E.keptWhy(org.name), MW.email.questions(await contactOf(org.id), org.name)],
+    }));
+    await writeOrgAudit(org.id, actor.id, null, 'camp_refund', { eventId, signup: signupId, cents: 0, off: false, keptCents: held, refund: null });
+    return { ok: true, offered: [] };
   }
   const { data, error } = await supabaseAdmin.rpc('club_camp_refund_open', {
-    p_org: org.id, p_record: record.id, p_lines: ids, p_amount: cents, p_reason: request ? 'withdraw' : off || keep ? 'take_off' : 'part', p_off: off || keep,
+    p_org: org.id, p_record: record.id, p_lines: ids, p_amount: cents, p_reason: request ? 'withdraw' : off ? 'take_off' : 'part', p_off: off,
     p_request: request, p_actor: actor.id, p_actor_name: actor.name,
   });
   if (error?.code === 'ES097') return no(409, MW.check.refundTooMuch(Number(error.details) || 0));
@@ -324,11 +340,6 @@ export async function refundCampSignup(org: Org, eventId: string, signupId: stri
   if (out.refundId) {
     await askParts(await partsOf(out.refundId), false);
     await quietly('the refund email did not go', () => tellFamilyOnce(out.refundId!, { n, keptCents }));
-  } else if (keep) {
-    await quietly('the email about money kept did not go', async () => sendCampRecordMail(org, record, 'club_camp_refund', {
-      subject: E.offSubject(record.camp_name), heading: E.keptHeading, body: E.keptFor(org.name, held),
-      more: [E.nothing(org.name), MW.email.questions(await contactOf(org.id), org.name)],
-    }));
   } else if (off) {
     // Nothing goes back: the family still hears that a child came off, and why nothing is refunded.
     await quietly('the withdrawal email did not go', () => sendCampRecordMail(org, record, request ? 'club_camp_withdraw_answer' : 'club_camp_refund', {
@@ -337,7 +348,7 @@ export async function refundCampSignup(org: Org, eventId: string, signupId: stri
     }));
   }
   if (request) await supabaseAdmin.from('club_camp_withdraw_requests').update({ family_told_at: new Date().toISOString() }).eq('id', request);
-  await writeOrgAudit(org.id, actor.id, null, request ? 'camp_withdraw_yes' : 'camp_refund', { eventId, signup: signupId, cents, off, ...(keep ? { keptCents: held } : {}), refund: out.refundId });
+  await writeOrgAudit(org.id, actor.id, null, request ? 'camp_withdraw_yes' : 'camp_refund', { eventId, signup: signupId, cents, off, refund: out.refundId });
   return { ok: true, offered: out.offered ?? [] };
 }
 

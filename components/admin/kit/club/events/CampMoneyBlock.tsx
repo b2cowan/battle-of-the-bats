@@ -11,6 +11,7 @@ import { CAMP_MONEY_WORDS as MW, campHow } from '@/lib/club-camp-money-words';
 import { refundFailureWords } from '@/lib/club-event-refund-words';
 import { money } from '@/lib/club-event-price';
 import { campStillIn, type CampClubMoney, type CampClubPayment, type CampClubRefundPart } from '@/lib/club-camp-money';
+import { isCampEnded } from '@/lib/club-camp-signup';
 import DisputeBlock, { disputeShows } from '../DisputeBlock';
 import ck from '../ClubKit.module.css';
 import { Callout, LoadFailed, PageLoading, RowAction, repKit } from '../RepKit';
@@ -50,9 +51,10 @@ export default function CampMoneyBlock({ slug, eventId, read, failed, onRetry, o
   if (!m) return null;
   const words = (id: string) => { const l = m.lines.find(x => x.id === id); return l ? `${l.child} from ${l.session}` : ''; };
   const toGiveBack = m.lines.filter(l => l.giveBackCents > 0);
-  // A child who left, and a child still in whose session now costs less than was paid: the two read differently.
+  // A child who left, one put back in line (Nothing back isn't offered), and one still in whose session now costs less than was paid.
   const giveBacks = [
-    { key: 'left', words: R.giveBack, lines: toGiveBack.filter(l => !campStillIn(l.state)) },
+    { key: 'left', words: R.giveBack, lines: toGiveBack.filter(l => isCampEnded(l.state)) },
+    { key: 'waiting', words: R.giveBackWaiting, lines: toGiveBack.filter(l => !isCampEnded(l.state) && !campStillIn(l.state)) },
     { key: 'over', words: R.giveBackOver, lines: toGiveBack.filter(l => campStillIn(l.state)) },
   ].filter(g => g.lines.length > 0);
   const shown = m.payments.filter(p => p.state !== 'open');

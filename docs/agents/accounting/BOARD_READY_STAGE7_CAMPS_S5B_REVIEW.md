@@ -80,7 +80,8 @@ is in it, and one on its way or waiting on a debit or a dispute is rightly left 
   price for a child still in, everything held for one who left, nothing once the club closed the line); a refund started leaves this count and
   joins "refunds to send", so nothing is counted twice. Refund now starts on the difference for a child still in, not on the whole fee.
   **"Nothing back" (owner ruling 2026-12-24)** for money held for a child who left closes the line as a take-off with nothing back does: no refund, credit note
-  or book entry, the fee stays income as recorded; the Audit log says the amount kept.
+  or book entry, the fee stays income as recorded; the Audit log says the amount kept. Not while the family's
+  bank debit is still clearing (/review).
 - **Known gap (rare):** a refund that fails at the bank after the clean-up took the sign-up turns into one to send by hand with no screen to
   mark it on; the card counts it (the money is owed) but Sign-ups can't show it. Needs a Mark refunded from the money record.
 
