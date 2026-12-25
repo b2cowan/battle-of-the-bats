@@ -92,6 +92,10 @@ describe('Pause holds the team emails that have no Email switch', () => {
     assert.doesNotMatch(send, /inParallel\(g\.recipients/);
     // No sentence or help line beside a result names the pause as its cause.
     assert.doesNotMatch(readCode('components/admin/kit/club/money/RemindersWindow.tsx'), /paused/);
+    // Nor any window that sends to coaches (owner 2026-12-25).
+    for (const words of ['club-schedule-words', 'club-event-team-words', 'club-event-team-bill-words', 'families-words']) {
+      assert.doesNotMatch(readCode(`lib/${words}.ts`), /paused notifications|notifications paused/i, words);
+    }
   });
 
   it('says who wasn’t reached and never that they paused', () => {
