@@ -58,9 +58,9 @@ describe('2C-2: the coach\'s Scores section reads the club\'s clock (league-coac
     assert.equal(coachScoreView(game, record, away, names, nowMs).line, toronto);
   });
   it('the score windows\' headings say the game\'s day and clock on the club\'s clock', () => {
-    assert.equal(W.winSub('Twins', 'Royals', GAME_AT), W.winSub('Twins', 'Royals', GAME_AT, TORONTO));
-    assert.equal(W.winSub('Twins', 'Royals', GAME_AT, TORONTO), 'Twins vs Royals · Sat, Jan 16 · 1:30 a.m.');
-    assert.equal(W.winSub('Twins', 'Royals', GAME_AT, VANCOUVER), 'Twins vs Royals · Fri, Jan 15 · 11:30 p.m.');
+    assert.equal(W.winSub(GAME_AT), W.winSub(GAME_AT, TORONTO));
+    assert.equal(W.winSub(GAME_AT, TORONTO), 'Sat, Jan 16, 1:30 a.m.');
+    assert.equal(W.winSub(GAME_AT, VANCOUVER), 'Fri, Jan 15, 11:30 p.m.');
     assert.equal(W.repSub('Twins', 5, 'Royals', 4, GAME_AT), W.repSub('Twins', 5, 'Royals', 4, GAME_AT, TORONTO));
     assert.equal(W.repSub('Twins', 5, 'Royals', 4, GAME_AT, TORONTO), 'Twins 5, Royals 4 · Sat, Jan 16');
     assert.equal(W.repSub('Twins', 5, 'Royals', 4, GAME_AT, VANCOUVER), 'Twins 5, Royals 4 · Fri, Jan 15');
@@ -189,7 +189,7 @@ describe('2C-2: every coach-page caller passes the club\'s zone (a converted fil
     assert.ok(scores.includes('clockAt(r.startsAt, timeZone)'));
     assert.ok(scores.includes('onClose: () => setOpen(null), timeZone };'), 'both windows get it');
     const windows = readCode(`${COACH_DIR}/CoachScoreWindows.tsx`);
-    assert.ok(windows.includes('W.winSub(row.homeName, row.awayName, row.startsAt, timeZone)'));
+    assert.ok(windows.includes('W.winSub(row.startsAt, timeZone)'));
     assert.ok(windows.includes('row.awayScore ?? 0, row.startsAt, timeZone)'));
     assert.equal((windows.match(/onSaved, timeZone \}/g) ?? []).length, 2, 'both windows take the zone');
   });

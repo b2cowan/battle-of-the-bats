@@ -14469,8 +14469,9 @@ div.gdRow { cursor: default; }
 .clubGroupInner {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.3rem 0.6rem;
+  gap: 0.2rem 0.75rem;
 }
 /* ⚠ THE TABLE IS SIZED, or "What" eats the slack and the money columns huddle at the right edge —
    which is what the first render did. `table-layout: fixed` would be simpler and is wrong here: a
@@ -14498,6 +14499,10 @@ div.gdRow { cursor: default; }
   font-size: var(--type-support);
   color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
+}
+/* On a phone the money is always the line under the name, whatever their lengths (owner 2026-12-25). */
+@media (max-width: 640px) {
+  .clubGroupMeta { flex-basis: 100%; text-align: left; }
 }
 /* Each band owns its own actions — the Fundraising bands' rule, and here it is forced: the export
    trigger always reads "Export", so two in one toolbar would be two identical buttons producing

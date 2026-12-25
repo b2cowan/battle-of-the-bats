@@ -217,7 +217,7 @@ the basis, the caveats and the doors — never a sentence inside a money column.
   Never hand-roll a per-screen margin for it, and never lean on the screen's parent for the gap.
 
 - **A band row may carry a total IN ITS WORDS** (owner, Club Tier Stage 3a Ask 5d, 2026-09-30):
-  "Overdue · 2 · $900.00", "Waiting on you · 3 · $555.00". ⚠ Ruled 2026-11-26, not yet drawn or built: the
+  "Overdue · 2 · $900.00", "Waiting on you · 3 · $555.00". ⚠ Ruled 2026-11-26 (first built on the coach’s Club table, 2026-12-25): the
   heading reads "Overdue (2)" with the total set apart from it (the dotted-line rule above §1). Draw it before
   building it. The band is still a label — the figure
   is part of its sentence, never a figure column inside the band, and never a second closing row.

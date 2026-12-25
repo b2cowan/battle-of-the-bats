@@ -35,7 +35,7 @@ import { daysBetweenDateStrings, formatStoredDate, orgDayKey, tournamentToday } 
 import { barSentence, DEAL_WORDS as D, logoWhereAll } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney as money } from '@/lib/club-sponsorships-words';
 import { placesSaid, targetKey, type SponsorPlaceKind } from '@/lib/club-sponsorships';
-import { canRecordPayment, canRevise, canWithdraw, checklistOf, checklistOpen, deliveryCount, endsDealWords, isOverdue, linkTakesForm, LOGO_ITEM, placeLabel, placesLabel, reasonHasClock, type DealPlace } from '@/lib/club-sponsorship-deals';
+import { canRecordPayment, canRevise, canWithdraw, checklistOf, checklistOpen, deliveryCount, endsDealWords, isOverdue, linkTakesForm, LOGO_ITEM, placeLabel, reasonHasClock, type DealPlace } from '@/lib/club-sponsorship-deals';
 import { paymentMethodInSentence } from '@/lib/types';
 import { refundsEndedDeal, invoiceStanding, refundCounts, refundDay, refundedTotal, refundEndsDeal, refundMadeOn, refundToFinish, staffPaymentHow, type DealPayment, type DealRefund } from '@/lib/club-sponsor-invoice';
 import { DealPayments, FinishRefundQuestion, PaymentWindow, RecordPaymentWindow, RefundWindow, VoidPaymentQuestion } from './DealPaymentWindows';
@@ -129,12 +129,13 @@ export default function DealScreen({ dealId }: { dealId: string }) {
   const [copied, setCopied] = useState(false);
   // Make the link only says what it did in a window that stays until it is closed (owner 2026-11-23).
   const [linkSaid, setLinkSaid] = useState<{ title: string; text: string; copy?: boolean } | null>(null);
-  // ⚖ A RECORD PAGE (A8; owner 2026-11-23): the bar names the deal — "← Deals │ business", its line (package · where it
-  // shows · year) and its pill — the way a schedule and a child are named. The address gave "Deal" and the way back.
+  // ⚖ A RECORD PAGE (A8; owner 2026-11-23): the bar names the deal — "← Deals │ business", its line (package and
+  // year) and its pill — the way a schedule and a child are named. The address gave "Deal" and the way back.
   const dl = data?.deal;
   useHandNamedPlace(dl ? {
     title: dl.businessName,
-    detail: [dl.packageName, placesLabel(dl), dl.offeredOn.slice(0, 4)].join(' · '),
+    // dot-join-ok: the package and the year (two items; owner 2026-12-25). The places are on the page, under "Shows on".
+    detail: [dl.packageName, dl.offeredOn.slice(0, 4)].join(' · '),
     chip: <span className={ck.chip}>{D.list.band[dl.band]}</span>,
   } : null);
   usePageTitle(dl ? `${dl.businessName} · ${W.place}` : null);

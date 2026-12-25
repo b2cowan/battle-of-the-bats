@@ -315,9 +315,9 @@ describe('the deal page and the Deals list (drawing tab 4)', () => {
     assert.equal(placeLabel({ kind: 'tournament', targetName: null }), 'A tournament');
     const list = stripComments(readSource('components/admin/kit/club/sponsorships/DealsList.tsx'));
     assert.match(list, /<td>\{placesLabel\(d\)\}<\/td>/);
-    assert.match(list, /caption=\{\[d\.packageName, placesLabel\(d\), money\(d\.amount\), itemsDone\(d, true\)\]/);
+    assert.match(list, /caption=\{\[d\.packageName, itemsDone\(d, true\)\]/);
     const page = stripComments(readSource('components/admin/kit/club/sponsorships/DealScreen.tsx'));
-    assert.match(page, /detail: \[dl\.packageName, placesLabel\(dl\), dl\.offeredOn\.slice\(0, 4\)\]/);
+    assert.match(page, /detail: \[dl\.packageName, dl\.offeredOn\.slice\(0, 4\)\]/);
   });
   it('the logo hint names every kind once; one place as shipped', () => {
     assert.equal(logoWhereAll(['division']), D.deal.logoWhere.division);

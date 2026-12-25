@@ -698,13 +698,16 @@ export const REG_RECORD_WORDS = {
     registered: 'Signed up',
     byHand: 'Added by hand',
     accepted: 'Accepted',
-    received: (amount: string, how: string | null) => `Received ${amount}${how ? ` · ${how}` : ''}`,
-    refund: (amount: string, how: string | null) => `Refunded ${amount}${how ? ` · ${how}` : ''}`,
-    voided: (amount: string) => `${amount} · marked received by mistake, voided`,
-    corrected: (from: string, to: string, reason: string) => `Price corrected ${from} → ${to}${reason ? ` · ${reason}` : ''}`,
-    moved: (from: string, to: string) => `Price changed on a move ${from} → ${to}`,
+    // A line is a title, a quiet line under it, and an amount column (owner 2026-12-25). A price with no earlier figure says
+    // only what it became.
+    received: 'Payment received',
+    refund: 'Refund',
+    voided: 'Payment voided',
+    voidedSub: (amount: string) => `${amount}, marked received by mistake`,
+    corrected: (from: string | null, to: string) => `Price corrected${from ? ` from ${from}` : ''} to ${to}`,
+    moved: (from: string | null, to: string) => `Price changed on a move${from ? ` from ${from}` : ''} to ${to}`,
     ended: { declined: 'Declined', withdrawn: 'Withdrawn', released: 'Spot released' },
-    kept: (amount: string, reason: string) => `The club kept the ${amount}${reason ? ` · ${reason}` : ''}`,
+    kept: (amount: string) => `The club kept the ${amount}`,
     newLink: 'New link sent; the old one stopped',
   },
   stepsNoun: 'registration',
@@ -741,9 +744,11 @@ export const CARD_REFUND_WORDS = {
     } as Record<string, string>,
     neverBookedTip: (paidDay: string, paidTime: string, why: string, refundDay: string, refundTime: string, bank: boolean) =>
       `Paid by ${bank ? 'bank debit' : 'card'} on ${paidDay} at ${paidTime}, but it couldn’t go on this registration: ${why}. Refunded to the ${target(bank)} on ${refundDay} at ${stop(refundTime)}`,
-    corrected: (amount: string, bank: boolean) => `Price corrected · ${amount} back to the ${target(bank)}`,
-    correctedPending: (amount: string, bank: boolean) => `Price corrected · ${amount} back to the ${target(bank)} · refund on its way`,
-    correctedFailed: (amount: string, bank: boolean) => `Price corrected · ${amount} refund didn’t reach the ${target(bank)}`,
+    // One sentence for each outcome (owner 2026-12-25). Money is back ON a card and IN a bank account.
+    corrected: (amount: string, bank: boolean) => `Price corrected: ${amount} back ${bank ? 'in' : 'on'} the ${target(bank)}`,
+    correctedPending: (amount: string, bank: boolean) => `Price corrected: ${amount} on its way to the ${target(bank)}`,
+    correctedFailed: (amount: string, bank: boolean) => `Price corrected: ${amount} didn’t reach the ${target(bank)}`,
+    correctedAnotherWay: (amount: string) => `Price corrected: ${amount} sent another way`,
     correctedTip: (was: string, now: string, day: string, reason: string, amount: string, refundDay: string, bank: boolean) =>
       `Was ${was}, now ${now}. Corrected on ${day}. ${reason ? `${reason} ` : ''}${amount} went back to the ${target(bank)} on ${refundDay}.`,
   },
@@ -816,15 +821,20 @@ export const CARD_REFUND_WORDS = {
     button: 'Record the refund sent another way',
   },
   history: {
-    refund: (booked: string, amount: string, to: string) => `Refunded ${booked} · ${amount} to ${to}`,
-    reached: (booked: string, amount: string, to: string, bank: boolean) => `Refunded ${booked} · ${amount} to ${to} · reached the ${target(bank)}`,
-    pending: (booked: string, amount: string, to: string) => `Refunded ${booked} · ${amount} to ${to} · on its way`,
-    stripe: (booked: string, amount: string, to: string) => `Refunded ${booked} · ${amount} to ${to} · made in Stripe`,
-    failed: (amount: string, to: string, bank: boolean) => `Refund didn’t reach the ${target(bank)} · ${amount} to ${to}`,
-    anotherWay: (amount: string) => `Refund sent another way · ${amount}`,
-    neverBooked: (amount: string, to: string) => `Card refund ${amount} to ${to} · not on this registration`,
+    // The history's lines (owner 2026-12-25): a title, then a quiet line. The amount column is the season's book's figure;
+    // `withFee` says why the card's was larger.
+    refund: (to: string) => `Refund to ${to}`,
+    reached: (bank: boolean) => `Reached the ${target(bank)}`,
+    pending: 'On its way',
+    stripe: 'Made in Stripe',
+    withFee: (state: string | null, fee: string, bank: boolean) =>
+      `${state ? `${state}, with` : 'With'} ${fee} of ${bank ? 'processing' : 'card'} fee`,
+    failed: (bank: boolean) => `Refund didn’t reach the ${target(bank)}`,
+    failedSub: (amount: string, to: string) => `${amount} to ${to}`,
+    anotherWay: 'Refund sent another way',
+    neverBookedSub: (amount: string) => `${amount}, not on this registration`,
     // 12c Part 6, words §3.5.
-    returned: (amount: string) => `Returned by the bank · ${amount}`,
+    returned: 'Payment returned by the bank',
   },
   // 12c words §5 `whose.*`: the window behind "Choose the child", and the Fee cell's line while it waits.
   whose: {

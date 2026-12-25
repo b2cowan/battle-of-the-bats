@@ -325,9 +325,13 @@ export function feeCell(
     const amount = money(refundBase(correctionCard));
     const bank = isBank(correctionCard);
     third = {
-      text: s === 'failed' ? C.correctedFailed(amount, bank) : s === 'pending' ? C.correctedPending(amount, bank) : C.corrected(amount, bank),
-      tip: C.correctedTip(latest.oldAmount != null ? money(latest.oldAmount) : '—', money(latest.newAmount), regDay(latest.changedAt, today),
-        latest.reason ?? '', amount, cardDay(correctionCard, null), bank),
+      text: s === 'failed' ? C.correctedFailed(amount, bank) : s === 'pending' ? C.correctedPending(amount, bank)
+        : s === 'anotherWay' ? C.correctedAnotherWay(amount) : C.corrected(amount, bank),
+      // The tip says the money went back only when it did.
+      tip: s === 'failed' || s === 'pending' || s === 'anotherWay'
+        ? F.correctedTip(latest.oldAmount != null ? money(latest.oldAmount) : '—', money(latest.newAmount), regDay(latest.changedAt, today), latest.reason ?? '')
+        : C.correctedTip(latest.oldAmount != null ? money(latest.oldAmount) : '—', money(latest.newAmount), regDay(latest.changedAt, today),
+          latest.reason ?? '', amount, cardDay(correctionCard, null), bank),
       tone: s === 'failed' ? 'warn' : 'plain',
       refundId: s === 'failed' ? correctionCard.id : null,
     };
@@ -698,7 +702,16 @@ export function bulkResult(p: {
 
 // ── The registration's record: its history, oldest facts to newest ──────────────────────────────
 
-export interface HistoryItem { at: number; day: string; text: string }
+export interface HistoryItem {
+  at: number;
+  day: string;
+  title: string;
+  /** The quiet line under the title. */
+  sub: string | null;
+  /** ⚠ Only money the season's book moved, signed: a payment, a refund or a bank return (minus). Any other figure (what the
+   *  card got back, a voided payment) goes in the words, so the column always adds up to what the book holds. */
+  amount: number | null;
+}
 
 /** Everything that happened to one registration, newest first: from the sign-up, the book's lines and the price history. */
 export function registrationHistory(
@@ -713,11 +726,10 @@ export function registrationHistory(
   // W4 (online payments Stage 2): each history line is one payment or refund, so its amount shows cents; a price does not.
   const money = (n: number) => formatLeagueMoney(n, { record: true });
   const items: HistoryItem[] = [];
-  const add = (iso: string | null | undefined, text: string, day?: string) => {
+  const add = (iso: string | null | undefined, title: string, more: { sub?: string | null; amount?: number; day?: string } = {}) => {
     if (!iso) return;
-    items.push({ at: Date.parse(iso), day: regDay(day ?? iso, today), text });
+    items.push({ at: Date.parse(iso), day: regDay(more.day ?? iso, today), title, sub: more.sub || null, amount: more.amount ?? null });
   };
-  // 12c words §2: a refund to the card keeps the book's figure first and adds the card's.
   const refunds = cardRefunds.filter(isShown);
   const byEntry = new Map(refunds.filter(r => r.entryId).map(r => [r.entryId as string, r]));
   add(reg.registeredAt, reg.source === 'admin_manual' ? H.byHand : H.registered);
@@ -725,34 +737,36 @@ export function registrationHistory(
   // Stage 1: one line on each child of the sign-up, no actor (history lines name no one).
   add(reg.linkReplacedAt, H.newLink);
   for (const l of lines) {
-    if (l.status === 'void') { add(l.createdAt, H.voided(money(l.amount)), l.day); continue; }
+    if (l.status === 'void') { add(l.createdAt, H.voided, { sub: H.voidedSub(money(l.amount)), day: l.day }); continue; }
     if (l.status !== 'posted') continue;
     // 12c Part 6: a bank debit the bank took back after it cleared is the bank's line, not a refund.
-    if (l.returned) { add(l.createdAt, CH.returned(money(l.amount)), l.day); continue; }
+    if (l.returned) { add(l.createdAt, CH.returned, { amount: -l.amount, day: l.day }); continue; }
     const card = l.dir === 'out' ? byEntry.get(l.id) : undefined;
     if (card) {
-      const [booked, amount, to, bank] = [money(l.amount), money(card.amount), refundTarget(card), isBank(card)];
       const s = refundState(card);
-      add(l.createdAt, s === 'pending' ? CH.pending(booked, amount, to)
-        : card.origin === 'stripe_dashboard' ? CH.stripe(booked, amount, to)
-          : card.succeededAt && s === 'refunded' ? CH.reached(booked, amount, to, bank) : CH.refund(booked, amount, to), l.day);
+      const state = s === 'pending' ? CH.pending
+        : card.origin === 'stripe_dashboard' ? CH.stripe
+          : card.succeededAt && s === 'refunded' ? CH.reached(isBank(card)) : null;
+      add(l.createdAt, CH.refund(refundTarget(card)), {
+        sub: card.feeBack > 0 ? CH.withFee(state, money(card.feeBack), isBank(card)) : state, amount: -l.amount, day: l.day,
+      });
       continue;
     }
-    add(l.createdAt, l.dir === 'in' ? H.received(money(l.amount), how(l.method)) : H.refund(money(l.amount), how(l.method)), l.day);
+    add(l.createdAt, l.dir === 'in' ? H.received : H.refund, { sub: how(l.method), amount: l.dir === 'in' ? l.amount : -l.amount, day: l.day });
   }
   for (const r of refunds) {
-    if (!r.entryId && !r.inBook) add(r.succeededAt ?? r.createdAt, CH.neverBooked(money(r.amount), refundTarget(r)));
-    if (r.failedAt) add(r.failedAt, CH.failed(money(r.amount), refundTarget(r), isBank(r)));
-    if (r.sentAnotherWay) add(r.succeededAt, CH.anotherWay(money(r.amount)));
+    if (!r.entryId && !r.inBook) add(r.succeededAt ?? r.createdAt, CH.refund(refundTarget(r)), { sub: CH.neverBookedSub(money(r.amount)) });
+    if (r.failedAt) add(r.failedAt, CH.failed(isBank(r)), { sub: CH.failedSub(money(r.amount), refundTarget(r)) });
+    if (r.sentAnotherWay) add(r.succeededAt, CH.anotherWay, { sub: money(r.amount) });
   }
   for (const c of changes) {
-    add(c.changedAt, c.kind === 'corrected'
-      ? H.corrected(c.oldAmount != null ? formatLeagueMoney(c.oldAmount) : '—', formatLeagueMoney(c.newAmount), c.reason ?? '')
-      : H.moved(c.oldAmount != null ? formatLeagueMoney(c.oldAmount) : '—', formatLeagueMoney(c.newAmount)));
+    const from = c.oldAmount != null ? formatLeagueMoney(c.oldAmount) : null;
+    if (c.kind === 'corrected') add(c.changedAt, H.corrected(from, formatLeagueMoney(c.newAmount)), { sub: c.reason });
+    else add(c.changedAt, H.moved(from, formatLeagueMoney(c.newAmount)));
   }
   if (reg.endedAt && !isOpenReg(reg)) {
     add(reg.endedAt, H.ended[endedKind(reg)]);
-    if (reg.endMoney === 'kept') add(reg.endedAt, H.kept(money(receivedOf(lines)), reg.endMoneyReason ?? ''));
+    if (reg.endMoney === 'kept') add(reg.endedAt, H.kept(money(receivedOf(lines))), { sub: reg.endMoneyReason });
   }
   return items.sort((a, b) => b.at - a.at);
 }

@@ -150,6 +150,17 @@
 .yearCardMeta { display: flex; gap: 0.5rem; align-items: center; }
 .yearCardRight { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
+/* ── Past seasons: one table a team, its columns the same width in every one (owner 2026-12-25) ── */
+.pastTable { table-layout: fixed; min-width: 42rem; }
+.pastYear { width: 5.25rem; }
+.pastAge { width: 7.25rem; }
+.pastPlayers { width: 6rem; }
+.pastStatus { width: 8.5rem; }
+.pastGo { width: 2.75rem; }
+/* On a phone's rows: the year after a name that doesn't say it, and the name the team wore then. */
+.pastQuietYear { font-weight: 400; color: var(--text-tertiary); }
+.pastPlayedAs { display: block; }
+
 /* ── Summary cards — the kit card; the label the kit's eyebrow, the figure in the display face ── */
 .summaryGrid {
   display: grid;

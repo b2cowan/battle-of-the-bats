@@ -157,7 +157,9 @@ export default function DealsList() {
           <ClubRowBand count={FOLDED.has(g.band) ? undefined : g.deals.length}>{bandLabel(g.band, g.deals.length, FOLDED.has(g.band))}</ClubRowBand>
           {open(g.band) && g.deals.map(d => (
             <ClubRow key={d.id} as="link" href={`${base}/${d.id}`} chevron title={d.businessName}
-              caption={[d.packageName, placesLabel(d), money(d.amount), itemsDone(d, true)].filter(Boolean).join(' · ')} />
+              // dot-join-ok: the package and the items done (two items; owner 2026-12-25)
+              caption={[d.packageName, itemsDone(d, true)].filter(Boolean).join(' · ')}
+              trail={<span className={css.money}>{money(d.amount)}</span>} />
           ))}
         </ClubRowList>
       ))}

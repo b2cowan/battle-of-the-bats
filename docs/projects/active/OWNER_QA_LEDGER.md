@@ -31341,3 +31341,16 @@ Built 2026-12-24; no migration. Brief `STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md` 
 
 **Owner calls (in the walk):** on a phone on its side the Account sheet's rows go two to a line, so Sign out is in view; Refresh sits alone on its row from 641 to 900, as on a phone; the largest phones are wider than 900 on their side and get the computer's header, as in every workspace.
 <!-- /§729 -->
+
+## §733 · Dotted lines, redrawn · The nine rulings of 2026-12-25 — **Facts that were strung together with dots have their own place. A phone's sponsorship deal shows its amount at the right; a deal's top bar says package and year. Past seasons is a table per team on a computer and rows on a phone, and the row opens the season. The coach's Club table headings count in brackets with the money at the right. A registration's History has a quiet second line and an amount column. The Fee column says what became of a corrected price in one sentence. The house league coach's score window says the day once and "Home, your team" and "Away" under the names; their schedule-change email gives each moved game its own block. The club home's "more open now" line is a sentence.**
+<!-- §733 -->
+**Walk:** [DOTTED_LINES_WALK.html](DOTTED_LINES_WALK.html), artifact https://claude.ai/artifact/Lmrie4eEq5cAXVwKgmpnoU. 32 steps in seven parts, dev server, a computer and 390 by 844. Password `UATPassword2026!`: `uat-club-owner@uat-rep-club.local`, `uat-club-coach-15aaa@uat-rep-club.local`, `uat-hl-coach-reds@uat-rep-club.local` (UAT Rep Club). Part 5 has the owner publish U9 Rookie's schedule first; it is a draft on dev.
+
+Built 2026-12-25; no migration. Brief `DOTTED_LINES_BUILD_PROMPT.md`, drawing `DOTTED_LINES_DRAWINGS.html`, decision in `memory/design_decisions.md`. Held by `dotted-lines-rulings`, with the words updated in `house-league-registrations`, `bank-debit-desk`, `online-payments-stage2-words`, `club-time-zone-stage2c2`, `sponsor-deal-several-places` and `club-schedule-give-screens`.
+
+**Measured on dev in a browser:** deals, one deal, past seasons, History, the Club table (all, and Needs attention) at 390 and 1280; the score window at both on Milton Bats. The email (dev sends none) and the Fee column's corrected lines (no such refund on dev) are held by tests; 1,620 other club emails compared, byte for byte the same.
+
+**/review (high-risk for money and email; three lenses, 2026-12-25):** no Critical, High or Medium in the product. Fixed: a corrected price whose card refund bounced and was sent another way said the money was back on the card (now "sent another way"), and its tip no longer says "went back" for money that didn't arrive; the past-seasons table squeezed the season's name on a small tablet; two older tests held the old words. The layout sweep was not run: its saved sign-ins had expired.
+
+**Owner calls (in the walk):** History's refund words; a bank debit's words; "sent another way"; no dash on the phone for a missing age group; the families' "schedule is up" email, not ruled.
+<!-- /§733 -->

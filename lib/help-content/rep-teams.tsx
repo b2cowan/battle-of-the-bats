@@ -812,7 +812,7 @@ const repTeamsHelp: HelpPageContent = {
       searchText: 'past teams archived program years past seasons tab history previous seasons played as renamed team name that season',
       content: (
         <>
-          <p><strong>Past seasons</strong> is a tab of Rep teams — review closed seasons. Completed and archived seasons keep their rosters, schedules, and finances as history. The newest year is first, and teams within a year follow the club&rsquo;s usual team order. A season the team played under another name reads <strong>Played as</strong> and that name under its title. On a past season&rsquo;s roster, a player&rsquo;s name opens the child&rsquo;s page for anyone who can open Families.</p>
+          <p><strong>Past seasons</strong> is a tab of Rep teams — review closed seasons. Completed and archived seasons keep their rosters, schedules, and finances as history. The newest year is first, and teams within a year follow the club&rsquo;s usual team order. Each team has its own table of seasons, with the year, the players and the status, and the age group once your club has checked its age groups. Press a season to open it. A season the team played under another name reads <strong>Played as</strong> and that name under its title. On a past season&rsquo;s roster, a player&rsquo;s name opens the child&rsquo;s page for anyone who can open Families.</p>
         </>
       ),
     },

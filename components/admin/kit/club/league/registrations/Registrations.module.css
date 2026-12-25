@@ -326,7 +326,8 @@
 .history { list-style: none; margin: 0; padding: 0; }
 .historyRow {
   display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr);
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  align-items: baseline;
   gap: 0.75rem;
   padding: 0.4rem 0;
   border-bottom: 1px solid var(--home-line);
@@ -335,6 +336,9 @@
 }
 .historyRow:last-child { border-bottom: 0; }
 .historyDay { color: var(--text-tertiary); font-size: var(--type-support); font-variant-numeric: tabular-nums; }
+/* What happened, a quiet line under it, and the book's own figure at the right (owner 2026-12-25). */
+.historySub { display: block; font-size: var(--type-support); color: var(--text-tertiary); overflow-wrap: anywhere; }
+.historyAmount { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .doList { list-style: none; margin: 0; padding: 0; border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; }
 .doList > li { border-bottom: 1px solid var(--home-line); }
 .doList > li:last-child { border-bottom: 0; }
@@ -356,7 +360,7 @@
 .doHint { font-size: var(--type-support); color: var(--text-tertiary); }
 @media (max-width: 768px) {
   .doRow { min-height: var(--tap-min, 44px); justify-content: center; }
-  .historyRow { grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .historyRow { grid-template-columns: 4.5rem minmax(0, 1fr) auto; }
 }
 
 /* ── Signed-in family accounts Stage 4a (Part 8.1): one status to the LEFT of each address (the values are right-aligned, so the

@@ -13,6 +13,13 @@
   font-size: var(--type-body);
   color: var(--text-tertiary);
 }
+/* Home or Away, under the team's name. */
+.side {
+  display: block;
+  font-size: var(--type-support);
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
 /* A thumb's box: 44 tall, the number large enough to check at a glance. */
 .box {
   min-height: var(--tap-min);

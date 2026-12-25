@@ -244,7 +244,7 @@ describe('walk prep: the requests line and the dates on a request', () => {
   const panel = readCode('app/[orgSlug]/coaches/teams/[teamId]/accounting/club/panel.tsx');
   it('"waiting on a decision" counts only what no one has decided', () => {
     assert.match(panel, /undecided: pending\.filter\(r => r\.status !== 'accepted'\)\.reduce\(/);
-    assert.match(panel, /standing\.undecided > 0\.005 && [\s\S]{0,60}waiting on a decision/);
+    assert.match(panel, /amount=\{standing\.undecided\} amountWord="waiting on a decision"/);
     assert.doesNotMatch(panel, /fmt\(standing\.waiting\)\} waiting on a decision/);
   });
   it('a stamped moment is read on the club\'s own day, never cut from its UTC text', () => {

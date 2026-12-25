@@ -237,7 +237,8 @@ export default function RegistrationRecordWindow({
             {history.map((h, i) => (
               <li key={i} className={css.historyRow}>
                 <span className={css.historyDay}>{h.day}</span>
-                <span>{h.text}</span>
+                <span>{h.title}{h.sub && <span className={css.historySub}>{h.sub}</span>}</span>
+                {h.amount !== null && <span className={css.historyAmount}>{money(h.amount, { record: true })}</span>}
               </li>
             ))}
           </ul>

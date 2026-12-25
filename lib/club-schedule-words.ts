@@ -453,10 +453,15 @@ export function unreachableSentence(team: string, why: ScheduleUnreachableWhy, s
 
 // ── The emails (colleague mail, Ask 7) ───────────────────────────────────────────────────────────
 
+/** An item said on several lines: an optional title in bold, then each line on its own. With neither, it is a paragraph. */
+export interface EmailBlock { title: string | null; lines: string[] }
+
 export interface EmailWords {
   subject: string;
   greeting: string;
   paragraphs: string[];
+  /** Drawn after the paragraphs, in order (the coach's copy of a schedule change, owner 2026-12-25). */
+  blocks?: EmailBlock[];
   /** Bulleted lists, each with an optional heading line. */
   lists: { title: string | null; items: string[] }[];
   link: { label: string; path: string } | null;

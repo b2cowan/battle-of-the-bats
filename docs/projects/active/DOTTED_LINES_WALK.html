@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotted lines redrawn walk</title>
+<meta name="claude:search" content="A checkable walk-through for the nine dotted-line redraws: sponsorship deals, past seasons, the coach's Club table, a registration's History, a coach's score window and the club home's open now line. Tick each step, note what didn't pass, and copy a summary. A QA checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#12201c,#e8f1ec);--soft:light-dark(#55635e,#a7b8b0);--line:light-dark(#dde5e1,#25352f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f5f8f6,#14211c);--ok:light-dark(#0b7a4b,#6fdca5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px}
+header p{margin:4px 0;color:var(--lime);max-width:70ch}
+.login{margin-top:16px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.login b{color:#fff}.login code{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.meter{flex:1 1 200px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{margin-top:28px}
+h2{font:700 22px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+li.done{border-color:var(--ok)}
+li.fail{border-color:var(--coral)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.n{font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;width:2.2em}
+.do{font-weight:600;overflow-wrap:anywhere}
+.see{color:var(--soft);margin-top:2px}
+q{quotes:"“" "”"}q{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button{min-height:36px;font-size:14px;padding:0 12px}
+.fail .tools .no{border-color:var(--coral);color:var(--coral)}
+textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+li.else{border-color:var(--ok)}.else .tools .el{border-color:var(--ok);color:var(--ok)}
+.fail textarea,.noted textarea{display:block}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:12px 14px;border-radius:6px;margin-top:12px}
+.proven{border-left-color:var(--ok)}
+.links{display:grid;gap:4px;margin-top:6px}.links code{overflow-wrap:anywhere;font-size:14px}
+#copied{color:var(--ok);font-weight:600}
+.note ul{margin:6px 0 0;padding-left:20px}.note li{border:0;padding:2px 0;background:none;border-radius:0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Dotted lines, redrawn</h1>
+  <p>The nine redraws you ruled on December 25. Facts that were strung together with dots now have their own place on the screen.</p>
+  <p>All on your own computer, the dev server.</p>
+  <div class="login">
+    <div><b>Club owner, Morgan Ellis (UAT Rep Club):</b> <code>uat-club-owner@uat-rep-club.local</code></div>
+    <div><b>15U AAA head coach (UAT Rep Club):</b> <code>uat-club-coach-15aaa@uat-rep-club.local</code></div>
+    <div><b>House league coach of the Reds:</b> <code>uat-hl-coach-reds@uat-rep-club.local</code></div>
+    <div><b>Password for all three:</b> <code>UATPassword2026!</code></div>
+    <div><b>Sign in at:</b> <code>http://localhost:3000/auth/login</code></div>
+  </div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="count">0 of 0</span><span class="meter"><i id="fill"></i></span>
+  <button class="main" id="copy" type="button">Copy summary</button><span id="copied" aria-live="polite"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="note"><b>Before you start</b>
+    <ul>
+      <li>Use Chrome. For the phone steps press F12, press the phone icon, pick <q>Responsive</q> and type 390 by 844.</li>
+      <li>The first opening of each page is slow on this computer. Let it finish before you judge it.</li>
+    </ul>
+    <div class="links">
+      <div>Deals: <code>http://localhost:3000/uat-rep-club/admin/sponsorships</code></div>
+      <div>Past seasons: <code>http://localhost:3000/uat-rep-club/admin/rep-teams/past</code></div>
+      <div>Registrations, Ended: <code>http://localhost:3000/uat-rep-club/admin/house-league/seasons/0e94976d-4f01-4f5f-b18c-3c4d8b10bb77/registrations?tab=ended</code></div>
+      <div>House league schedule: <code>http://localhost:3000/uat-rep-club/admin/house-league/seasons/0e94976d-4f01-4f5f-b18c-3c4d8b10bb77/schedule</code></div>
+      <div>Coach’s Club table: <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/accounting?section=club</code></div>
+      <div>Reds: <code>http://localhost:3000/uat-rep-club/league/2026-fall-house-league/team/708527ff-d1ac-4ae7-97b1-36aa4fd2cc5d</code></div>
+      <div>Club home: <code>http://localhost:3000/uat-rep-club</code></div>
+    </div>
+  </div>
+  <div class="note proven"><b>Already proven, no need to walk:</b>
+    <ul>
+      <li>The coach’s email about a changed schedule: each moved game is its own block, the game in bold with <q>Now</q> and <q>Was</q> under it. Dev sends no email, so this is held by a test.</li>
+      <li>Every other club email that uses the same layout is letter for letter what it was (1,620 samples).</li>
+      <li>The Fee column’s <q>Price corrected</q> lines. No price correction with a card refund exists on dev, so these are held by tests.</li>
+    </ul>
+  </div>
+  <div id="list"></div>
+</div></main>
+<script>
+{
+const S = [
+ {
+  "h": "Part 1 · The club office on a computer",
+  "lede": "Signed in as Morgan Ellis, the club owner. A wide window.",
+  "steps": [
+   [
+    "Open Past seasons.",
+    "One table per team: Season, Year, Age group, Players, Status. No View buttons."
+   ],
+   [
+    "Look at the Players column.",
+    "The numbers and their heading line up at the right."
+   ],
+   [
+    "Look at the Age group column.",
+    "A dash in each row. No past season on dev has an age group recorded."
+   ],
+   [
+    "Press a season’s row, away from its name.",
+    "That season opens."
+   ],
+   [
+    "Go back and press the season’s name.",
+    "The same season opens."
+   ],
+   [
+    "Open Deals and press the Walk Link Two row.",
+    "The top bar reads <q>Walk Link Two</q>, then <q>Walk club partner · 2026</q>. The places are in <q>Shows on</q> below."
+   ]
+  ]
+ },
+ {
+  "h": "Part 2 · A registration’s History",
+  "lede": "Same sign-in, on the Ended tab of Registrations.",
+  "steps": [
+   [
+    "Press dana Recheckone and scroll to History.",
+    "<q>Refund to Visa •••• 4242</q> with a quiet line under it, <q>Reached the card, with $6.75 of card fee</q>, and <q>−$150.00</q> at the right."
+   ],
+   [
+    "Look at the payment below it.",
+    "<q>Payment received</q>, <q>Online, card</q> under it, <q>$150.00</q> at the right."
+   ],
+   [
+    "Look at Declined, Signed up and Accepted.",
+    "No amount beside them."
+   ],
+   [
+    "Close it and press Quill Enrolledwalk.",
+    "The refund’s quiet line reads <q>Made in Stripe, with $6.75 of card fee</q>."
+   ]
+  ]
+ },
+ {
+  "h": "Part 3 · The club office on a phone",
+  "lede": "Same sign-in, 390 by 844.",
+  "steps": [
+   [
+    "Open Deals.",
+    "Walk Pizza reads <q>Walk club partner · 0 of 2 done</q>, with <q>$500.00</q> at the right."
+   ],
+   [
+    "Look at Lakeview Insurance, under Offered.",
+    "Only the package under the name. The items show once a deal is invoiced."
+   ],
+   [
+    "Press Lakeview Insurance.",
+    "The deal opens."
+   ],
+   [
+    "Open Past seasons.",
+    "Rows in place of the table: <q>2026 Season</q>, <q>10 players</q>, the status and an arrow."
+   ],
+   [
+    "Press a row.",
+    "That season opens."
+   ],
+   [
+    "Open Registrations, Ended, and press dana Recheckone. Scroll to History.",
+    "The same words, and the amounts still at the right."
+   ]
+  ]
+ },
+ {
+  "h": "Part 4 · The coach’s Club table",
+  "lede": "Signed in as the 15U AAA head coach. A wide window.",
+  "steps": [
+   [
+    "Open the Club table.",
+    "The first heading reads <q>What the club has billed us (38)</q>, with <q>$7,391.00 still to pay</q> at the right end."
+   ],
+   [
+    "Scroll to the second heading.",
+    "<q>What we’ve asked the club (7)</q>, with <q>$740.00 waiting on a decision</q> at the right end."
+   ],
+   [
+    "Press Needs attention.",
+    "The headings read <q>(6 of 38)</q> and <q>(2 of 7)</q>. The two amounts don’t change."
+   ],
+   [
+    "Switch to 390 by 844.",
+    "Each heading’s money is on the line under its name."
+   ]
+  ]
+ },
+ {
+  "h": "Part 5 · The coach’s score window",
+  "lede": "The Reds’ schedule is a draft on dev, so it has to be published first.",
+  "steps": [
+   [
+    "Sign in as Morgan Ellis, open the house league schedule for U9 Rookie, press Publish schedule and confirm.",
+    "The <q>Draft</q> label turns to <q>Published</q>."
+   ],
+   [
+    "Sign in as the Reds coach and open the Reds page.",
+    "The Scores part lists the games already played."
+   ],
+   [
+    "Press Enter the score on a home game.",
+    "The day and time are the small line at the top. The teams are not repeated there."
+   ],
+   [
+    "Look at the two boxes.",
+    "The Reds with <q>Home, your team</q> under the name, the other team with <q>Away</q>."
+   ],
+   [
+    "Press Cancel.",
+    "The window closes. Nothing was saved."
+   ]
+  ]
+ },
+ {
+  "h": "Part 6 · The club’s public home",
+  "lede": "No sign-in needed.",
+  "steps": [
+   [
+    "Open the club home and find Open now.",
+    "The third row reads <q>46 more open now</q> or close to it. Under it, two names <q>and 44 others</q>, with no dots."
+   ],
+   [
+    "Press that row.",
+    "The rest of the list opens in place."
+   ]
+  ]
+ },
+ {
+  "h": "Part 7 · Your calls",
+  "lede": "Tick to keep it as built. Otherwise press Didn’t pass and say what you want, or Settled elsewhere if you already ruled it.",
+  "calls": true,
+  "steps": [
+   [
+    "History’s wording for a refund: “Refund to Visa •••• 4242”, then “Reached the card, with $6.75 of card fee”.",
+    "Recommended: keep it. The other outcomes read <q>Made in Stripe</q>, on its way, and didn’t reach the card."
+   ],
+   [
+    "A bank debit’s fee is called “processing fee”, not “card fee”, and its money goes back “in the bank account”.",
+    "Recommended: keep it. There is no card in a bank debit."
+   ],
+   [
+    "A refund that bounced and was then sent another way now reads “Price corrected: $15 sent another way” in the Fee column.",
+    "Recommended: keep it. The review found it said the money was back on the card, which was untrue."
+   ],
+   [
+    "On a phone, a past season with no age group shows only its players, with no dash.",
+    "Recommended: keep it. The build notes asked for a dash, but <q>— · 10 players</q> reads like a mistake. The computer table keeps its dash."
+   ],
+   [
+    "The email telling families the schedule is up still has one dotted line per game. It was not in your December 25 rulings.",
+    "Recommended: give it the same blocks as the coach’s email, in a later session. Tick to agree."
+   ]
+  ]
+ }
+];
+const KEY = 'dotted-lines-walk-v1';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+let n = 0;
+const all = [];
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
+  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h, call: !!sec.calls });
+  return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button>${sec.calls ? `<button type="button" class="el" data-id="${id}">Settled elsewhere</button>` : ''}<button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
+}).join('')}</ol></section>`).join('');
+const paint = () => {
+  let done = 0;
+  for (const s of all) {
+    const v = st[s.id] || {}; const li = document.getElementById(s.id);
+    document.getElementById(s.id + 'c').checked = !!v.ok;
+    const t = document.getElementById(s.id + 't'); if (document.activeElement !== t) t.value = v.note || '';
+    li.classList.toggle('done', !!v.ok); li.classList.toggle('fail', !!v.fail); li.classList.toggle('else', !!v.else); li.classList.toggle('noted', !!v.open || !!v.note);
+    if (v.ok || v.else) done++;
+  }
+  document.getElementById('count').textContent = `${done} of ${all.length}`;
+  document.getElementById('fill').style.width = (100 * done / all.length) + '%';
+};
+document.addEventListener('change', e => { const id = e.target.id; if (id.endsWith('c')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), ok: e.target.checked, fail: e.target.checked ? false : (st[k] || {}).fail, else: e.target.checked ? false : (st[k] || {}).else }; save(); paint(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id.endsWith('t')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), note: e.target.value }; save(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return; const k = b.dataset.id; const v = st[k] || {};
+  if (b.classList.contains('no')) st[k] = { ...v, fail: !v.fail, ok: false, else: false }; else if (b.classList.contains('el')) st[k] = { ...v, else: !v.else, ok: false, fail: false }; else st[k] = { ...v, open: !v.open };
+  save(); paint(); if (st[k].fail || st[k].open) document.getElementById(k + 't').focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const pass = all.filter(s => (st[s.id] || {}).ok).length;
+  const fails = all.filter(s => (st[s.id] || {}).fail);
+  const notes = all.filter(s => (st[s.id] || {}).note && !(st[s.id] || {}).fail && !(st[s.id] || {}).else);
+  const open = all.filter(s => !(st[s.id] || {}).ok && !(st[s.id] || {}).fail && !(st[s.id] || {}).else);
+  const other = all.filter(s => (st[s.id] || {}).else);
+  const line = s => `  ${s.n}. ${plain(s.d).slice(0, 90)}${(st[s.id] || {}).note ? `\n     Note: ${(st[s.id] || {}).note}` : ''}`;
+  const text = [`Dotted lines walk: ${pass} of ${all.length} passed.`,
+    fails.length ? `Didn't pass (${fails.length}):\n${fails.map(line).join('\n')}` : 'Didn\'t pass: none.',
+    other.length ? `Settled elsewhere:\n${other.map(line).join('\n')}` : '',
+    notes.length ? `Notes on passed steps:\n${notes.map(line).join('\n')}` : '',
+    open.length ? `Not walked: ${open.map(s => s.n).join(', ')}` : 'Every step walked.'].filter(Boolean).join('\n\n');
+  const say = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; } catch (e) { say.textContent = 'Copy was blocked. Select the steps by hand.'; }
+  setTimeout(() => { say.textContent = ''; }, 3000);
+});
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(s => ({ Step: s.n, Section: s.sec, Do: plain(s.d), Passed: (st[s.id] || {}).ok ? 'yes' : (st[s.id] || {}).else ? 'settled elsewhere' : (st[s.id] || {}).fail ? 'no' : '', Note: (st[s.id] || {}).note || '' }))));
+paint();
+}
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@ import 'server-only';
 import { inParallel } from './supabase-paging';
 import { loadHeadCoaches } from './club-team-board';
 import { emailHtml } from './club-schedule-send';
-import type { EmailWords } from './club-schedule-words';
+import type { EmailBlock, EmailWords } from './club-schedule-words';
 import { sendEmail } from './email';
 import { normalizeGuardianEmail } from './guardian-email';
 import { FAMILY_EMAIL_WORDS as W, SEASON_EMAIL_WORDS as SW } from './families-words';
@@ -83,12 +83,14 @@ export async function sendClubInboxCopy(orgId: string, to: string, o: { orgName:
   }
 }
 
-/** The copy's words. `league`: a house-league team's coach (9d-1), not a rep team's head coach. */
-export function coachCopyWords(o: { orgName: string; audience: string; families: number; subject: string; body: string; sender: string; coachName: string | null; league?: boolean }): EmailWords {
+/** The copy's words. `league`: a house-league team's coach (9d-1), not a rep team's head coach. `blocks`: a schedule change's
+ *  items, in place of a written body. */
+export function coachCopyWords(o: { orgName: string; audience: string; families: number; subject: string; body: string; sender: string; coachName: string | null; league?: boolean; blocks?: EmailBlock[] }): EmailWords {
   return {
     subject: W.coachSubject(o.subject),
     greeting: W.coachGreeting(o.coachName?.split(' ')[0] ?? null),
     paragraphs: [o.league ? SW.coachLead(o.orgName, o.audience, o.families) : W.coachLead(o.orgName, o.audience, o.families), `${W.subject}: ${o.subject}`, ...o.body.split(/\n{2,}/).map(p => p.trim()).filter(Boolean)],
+    ...(o.blocks ? { blocks: o.blocks } : {}),
     lists: [],
     link: null,
     outro: W.coachOutro(o.sender),

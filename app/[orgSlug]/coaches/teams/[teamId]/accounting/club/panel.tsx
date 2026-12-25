@@ -624,6 +624,32 @@ function SentWindow({ installmentNumber, amount, clubName, busy, onCancel, onSen
   );
 }
 
+/**
+ * A group band of the Club table (owner 2026-12-25): its name with the count in brackets, "(4)" or "(1 of 4)" while a
+ * filter hides some, and its money at the row's right end (the line under, on a phone).
+ * ⚠ THE BAND'S MONEY IS ITS WHOLE TOTAL, never the filtered sum: a group heading reporting a filtered figure would be a
+ * wrong number on a money screen. Nothing owed or waiting: nothing at the right.
+ */
+function ClubGroupBand({ name, total, shown, amount, amountWord }: {
+  name: string;
+  total: number;
+  /** How many rows the filter leaves; null with no filter on. */
+  shown: number | null;
+  amount: number;
+  amountWord: string;
+}) {
+  return (
+    <tr className={styles.clubGroupRow}>
+      <td className={styles.clubGroupCell} colSpan={5}>
+        <div className={styles.clubGroupInner}>
+          <span className={styles.clubGroupName}>{name} ({shown === null || total === 0 ? total : `${shown} of ${total}`})</span>
+          {amount > 0.005 && <span className={styles.clubGroupMeta}>{fmt(amount)} {amountWord}</span>}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
 function ClubExplainer() {
   return (
     <>
@@ -1894,38 +1920,16 @@ export function ClubPanel({
                       const owedHere = Math.round(b.splits.reduce((sum, x) => sum + (splitFigures.get(x.id)?.outstanding ?? 0), 0) * 100) / 100;
                       return (
                         <Fragment key={b.season.id}>
-                          <tr className={styles.clubGroupRow}>
-                            <td className={styles.clubGroupCell} colSpan={5}>
-                              <div className={styles.clubGroupInner}>
-                                <span className={styles.clubGroupName}>{stillOwedFromSeasonWord(b.season.name)}</span>
-                                <span className={styles.clubGroupMeta}>
-                                  {b.splits.length} {b.splits.length === 1 ? 'bill' : 'bills'} · {fmt(owedHere)} still to pay
-                                  {filter !== 'all' && <> · {shown.length} of {b.splits.length} shown</>}
-                                </span>
-                              </div>
-                            </td>
-                          </tr>
+                          <ClubGroupBand name={stillOwedFromSeasonWord(b.season.name)} total={b.splits.length}
+                            shown={filter === 'all' ? null : shown.length} amount={owedHere} amountWord="still to pay" />
                           {shown.map(billRow)}
                         </Fragment>
                       );
                     })}
 
                     {/* ── BAND ONE: what the club has billed us ─────────────────────────────── */}
-                    <tr className={styles.clubGroupRow}>
-                      <td className={styles.clubGroupCell} colSpan={5}>
-                        <div className={styles.clubGroupInner}>
-                        <span className={styles.clubGroupName}>What the club has billed us</span>
-                        <span className={styles.clubGroupMeta}>
-                          {/* ⚠ THE BAND'S OWN TOTALS ARE THE REAL ONES, never the filtered sum — a
-                              group heading reporting a filtered figure would be a wrong number on a
-                              money screen. When a filter is on it says how many of how many. */}
-                          {splits.length} {splits.length === 1 ? 'bill' : 'bills'}
-                          {standing.thisOwed > 0.005 && <> · {fmt(standing.thisOwed)} still to pay</>}
-                          {filter !== 'all' && <> · {shownSplits.length} of {splits.length} shown</>}
-                        </span>
-                        </div>
-                      </td>
-                    </tr>
+                    <ClubGroupBand name="What the club has billed us" total={splits.length}
+                      shown={filter === 'all' ? null : shownSplits.length} amount={standing.thisOwed} amountWord="still to pay" />
 
                     {splits.length === 0 ? (
                       <tr className={styles.tr}>
@@ -1946,18 +1950,8 @@ export function ClubPanel({
                     ) : shownSplits.map(billRow)}
 
                     {/* ── BAND TWO: what we've asked the club ───────────────────────────────── */}
-                    <tr className={styles.clubGroupRow}>
-                      <td className={styles.clubGroupCell} colSpan={5}>
-                        <div className={styles.clubGroupInner}>
-                        <span className={styles.clubGroupName}>What we&apos;ve asked the club</span>
-                        <span className={styles.clubGroupMeta}>
-                          {requests.length} {requests.length === 1 ? 'request' : 'requests'}
-                          {standing.undecided > 0.005 && <> · {fmt(standing.undecided)} waiting on a decision</>}
-                          {filter !== 'all' && <> · {shownRequests.length} of {requests.length} shown</>}
-                        </span>
-                        </div>
-                      </td>
-                    </tr>
+                    <ClubGroupBand name="What we&apos;ve asked the club" total={requests.length}
+                      shown={filter === 'all' ? null : shownRequests.length} amount={standing.undecided} amountWord="waiting on a decision" />
 
                     {requests.length === 0 ? (
                       <tr className={styles.tr}>

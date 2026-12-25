@@ -110,18 +110,23 @@ describe('the Fee cell reads a card refund (12c words §1)', () => {
     const change = { registrationId: 'r1', kind: 'corrected' as const, oldAmount: 150, newAmount: 135, reason: 'Sibling discount', changedAt: '2026-10-24T15:00:00Z', refundEntryId: 'l2' };
     const lines = [line(), line({ id: 'l2', dir: 'out', amount: 15, day: '2026-10-24' })];
     const ok = feeCell(reg({ feeAmount: 135 }), SEASON, lines, TODAY, [change], [refund({ amount: 15, feeBack: 0, reason: 'price_corrected' })]);
-    assert.deepEqual([ok.primary, ok.third?.text, ok.third?.tone, ok.alert], ['$135 received', 'Price corrected · $15 back to the card', 'plain', null]);
+    assert.deepEqual([ok.primary, ok.third?.text, ok.third?.tone, ok.alert], ['$135 received', 'Price corrected: $15 back on the card', 'plain', null]);
     const bad = feeCell(reg({ feeAmount: 135 }), SEASON, lines, TODAY, [change], [refund({ amount: 15, feeBack: 0, reason: 'price_corrected', status: 'failed', failedAt: '2026-10-25T15:00:00Z' })]);
-    assert.deepEqual([bad.third?.text, bad.third?.tone, bad.third?.refundId, bad.alert], ['Price corrected · $15 refund didn’t reach the card', 'warn', 'f1', null]);
+    assert.deepEqual([bad.third?.text, bad.third?.tone, bad.third?.refundId, bad.alert], ['Price corrected: $15 didn’t reach the card', 'warn', 'f1', null]);
+    assert.doesNotMatch(bad.third?.tip ?? '', /went back/);
+    const other = feeCell(reg({ feeAmount: 135 }), SEASON, lines, TODAY, [change], [refund({ amount: 15, feeBack: 0, reason: 'price_corrected', sentAnotherWay: true, failedAt: '2026-10-25T15:00:00Z' })]);
+    assert.equal(other.third?.text, 'Price corrected: $15 sent another way');
+    assert.doesNotMatch(other.third?.tip ?? '', /to the card/);
   });
   it('a refund Stripe refused before booking changed nothing, and is on no screen', () => {
     const c = feeCell(reg(), SEASON, [line()], TODAY, [], [refund({ status: 'failed', booked: false, entryId: null })]);
     assert.deepEqual([c.primary, c.alert, c.third], ['$150 received', null, null]);
   });
-  it('the history keeps the book’s figure first and adds the card’s, and the day it came back', () => {
-    const h = registrationHistory(declined, paidAndBack, [], TODAY, [refund({ status: 'failed', succeededAt: null, failedAt: '2026-10-27T15:00:00Z' })]).map(x => x.text);
-    assert.ok(h.includes('Refunded $150.00 · $156.75 to Visa •••• 4242'), h.join(' | '));
-    assert.ok(h.includes('Refund didn’t reach the card · $156.75 to Visa •••• 4242'), h.join(' | '));
+  it('the history’s amount is the book’s figure, the card’s is in the words, and the day it came back has its line', () => {
+    const h = registrationHistory(declined, paidAndBack, [], TODAY, [refund({ status: 'failed', succeededAt: null, failedAt: '2026-10-27T15:00:00Z' })]);
+    const line = (title: string) => { const x = h.find(i => i.title === title); return x && [x.sub, x.amount]; };
+    assert.deepEqual(line('Refund to Visa •••• 4242'), ['With $6.75 of card fee', -150]);
+    assert.deepEqual(line('Refund didn’t reach the card'), ['$156.75 to Visa •••• 4242', null]);
   });
 });
 

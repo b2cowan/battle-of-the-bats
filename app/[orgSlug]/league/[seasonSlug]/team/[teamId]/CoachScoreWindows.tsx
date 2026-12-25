@@ -65,7 +65,7 @@ export function EnterScoreWindow({ row, standings, endpoint, opener, onStale, on
   }
 
   return (
-    <KitDialog kind="form" eyebrow={W.winSub(row.homeName, row.awayName, row.startsAt, timeZone)} title={had ? W.change : W.enter}
+    <KitDialog kind="form" eyebrow={W.winSub(row.startsAt, timeZone)} title={had ? W.change : W.enter}
       onClose={onClose} busy={saving} dirty={dirty} opener={opener} ownType
       footerStart={row.enteredAs ? <span>{W.winBy(row.enteredAs)}</span> : undefined}
       footer={<>
@@ -77,13 +77,13 @@ export function EnterScoreWindow({ row, standings, endpoint, opener, onStale, on
       {error && <p className={w.error} role="alert">{error}</p>}
       <div className={w.pair}>
         <label className={shared.field}>
-          <span className={shared.label}>{W.winHome(row.homeName)}</span>
+          <span className={shared.label}>{row.homeName}<span className={w.side}>{W.winHome}</span></span>
           <input className={`${shared.input} ${w.box}`} type="number" min={0} inputMode="numeric" value={home}
             aria-label={W.box(row.homeName)} onChange={e => { setHome(e.target.value); setError(null); }} />
         </label>
         <span className={w.dash} aria-hidden>–</span>
         <label className={shared.field}>
-          <span className={shared.label}>{W.winAway(row.awayName)}</span>
+          <span className={shared.label}>{row.awayName}<span className={w.side}>{W.winAway}</span></span>
           <input className={`${shared.input} ${w.box}`} type="number" min={0} inputMode="numeric" value={away}
             aria-label={W.box(row.awayName)} onChange={e => { setAway(e.target.value); setError(null); }} />
         </label>

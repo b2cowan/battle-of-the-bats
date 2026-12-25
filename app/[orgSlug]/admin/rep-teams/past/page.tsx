@@ -1,17 +1,89 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { Archive } from 'lucide-react';
+import { Archive, ChevronRight } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import styles from '../rep-teams.module.css';
 import type { RepPastProgramYear } from '@/lib/types';
 import LoadingState from '@/components/shared/LoadingState';
 import { ageOrDivision } from '@/lib/team-order';
+import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { pluralize } from '@/lib/utils';
+import { ClubRow, ClubRowList, openRowLink, repKit } from '@/components/admin/kit/club/RepKit';
 
-// Row-invariant inks: a team's division and a season's facts faint, the way into its history in the accent.
+// Row-invariant inks: a team's division faint, the way into its history in the accent.
 const divisionInk = { fontSize: '0.75rem', color: 'var(--text-tertiary)' };
 const historyLink = { marginLeft: 'auto', fontSize: '0.78rem', color: 'var(--home-olive)', textDecoration: 'none' };
-const seasonMeta = { fontSize: '0.78rem', color: 'var(--text-tertiary)' };
+
+type AgeGroups = Record<string, string | null> | null;
+interface SeasonsProps { teamName: string; years: RepPastProgramYear[]; ageGroups: AgeGroups; hrefOf: (id: string) => string }
+
+function StatusChip({ status }: { status: RepPastProgramYear['status'] }) {
+  const archived = status === 'archived';
+  return <span className={`${styles.badge} ${archived ? styles.badgeArchived : styles.badgeCompleted}`}>{archived ? 'Archived' : 'Completed'}</span>;
+}
+
+/** One team's past seasons at a desk (owner 2026-12-25): a column for each fact, the name the link, the whole row its shortcut.
+ *  The widths are fixed so every team's columns line up down the page. No Age group column until the club has checked its list. */
+function SeasonsTable({ teamName, years, ageGroups, hrefOf }: SeasonsProps) {
+  return (
+    <div className={repKit.tableFrame}>
+      <table className={`${repKit.table} ${styles.pastTable}`} aria-label={`${teamName}, past seasons`}>
+        <colgroup>
+          <col />
+          <col className={styles.pastYear} />
+          {ageGroups && <col className={styles.pastAge} />}
+          <col className={styles.pastPlayers} />
+          <col className={styles.pastStatus} />
+          <col className={styles.pastGo} />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Season</th>
+            <th scope="col">Year</th>
+            {ageGroups && <th scope="col">Age group</th>}
+            <th scope="col" className={repKit.num}>Players</th>
+            <th scope="col">Status</th>
+            <th scope="col" className={repKit.go}><span className={repKit.srOnly}>Open</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {years.map(y => (
+            <tr key={y.id} className={repKit.rowOpens} onClick={openRowLink}>
+              <td>
+                <Link href={hrefOf(y.id)} className={repKit.nameLink}>{y.name}</Link>
+                {y.playedAs && <span className={repKit.cellSub}>Played as {y.playedAs}</span>}
+              </td>
+              <td>{y.year}</td>
+              {ageGroups && <td>{ageGroups[y.id] ?? '—'}</td>}
+              <td className={repKit.num}>{y.rosterCount}</td>
+              <td><StatusChip status={y.status} /></td>
+              <td className={repKit.go}><ChevronRight size={16} aria-hidden /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** The same seasons on a phone: a row each. The year shows only when the season's name doesn't already say it. */
+function SeasonsRows({ teamName, years, ageGroups, hrefOf }: SeasonsProps) {
+  return (
+    <ClubRowList label={`${teamName}, past seasons`}>
+      {years.map(y => (
+        <ClubRow key={y.id} as="link" href={hrefOf(y.id)} chevron
+          title={<>{y.name}{!y.name.includes(String(y.year)) && <span className={styles.pastQuietYear}>{y.year}</span>}</>}
+          caption={<>
+            {y.playedAs && <span className={styles.pastPlayedAs}>Played as {y.playedAs}</span>}
+            {/* dot-join-ok: the age group and the players (two items; owner 2026-12-25) */}
+            {[ageGroups?.[y.id], pluralize(y.rosterCount, 'player')].filter(Boolean).join(' · ')}
+          </>}
+          trail={<StatusChip status={y.status} />} />
+      ))}
+    </ClubRowList>
+  );
+}
 
 function groupByTeam(years: RepPastProgramYear[]): Map<string, RepPastProgramYear[]> {
   const map = new Map<string, RepPastProgramYear[]>();
@@ -27,6 +99,7 @@ export default function PastProgramYearsPage() {
   const { currentOrg, loading } = useOrg();
   const orgQuery = currentOrg?.slug ? `?orgSlug=${encodeURIComponent(currentOrg.slug)}` : '';
   const base = `/${currentOrg?.slug ?? ''}/admin`;
+  const isPhone = useIsPhone();
 
   const [years, setYears] = useState<RepPastProgramYear[]>([]);
   // Team Structure Stage 1: once the club has checked its age list the server reads each season's OWN age group (the
@@ -80,6 +153,7 @@ export default function PastProgramYearsPage() {
             // The one decision (Team Structure Stage 3b, ruling an): before the club checks, the team's Division beside its
             // name; once checked, each season's own age group on its row (read from that season's birth years, below).
             const shown = ageOrDivision(!!ageGroups, undefined, first.teamDivision);
+            const Seasons = isPhone ? SeasonsRows : SeasonsTable;
             return (
               <div key={teamId} style={{ marginBottom: '2rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
@@ -97,33 +171,8 @@ export default function PastProgramYearsPage() {
                     Full history →
                   </Link>
                 </div>
-                <div className={styles.yearList}>
-                  {teamYears.map(y => (
-                    <div key={y.id} className={styles.yearCard}>
-                      <div className={styles.yearCardLeft}>
-                        <span className={styles.yearCardName}>{y.name}</span>
-                        {y.playedAs && <span style={seasonMeta}>Played as <b>{y.playedAs}</b></span>}
-                        <div className={styles.yearCardMeta}>
-                          <span className={`${styles.badge} ${y.status === 'archived' ? styles.badgeArchived : styles.badgeCompleted}`}>
-                            {y.status === 'archived' ? 'Archived' : 'Completed'}
-                          </span>
-                          <span style={seasonMeta}>
-                            {y.year}{ageGroups?.[y.id] ? ` · ${ageGroups[y.id]}` : ''} · {y.rosterCount} player{y.rosterCount !== 1 ? 's' : ''}
-                          </span>
-                        </div>
-                      </div>
-                      <div className={styles.yearCardRight}>
-                        <Link
-                          href={`${base}/rep-teams/teams/${teamId}/history/${y.id}`}
-                          className="btn btn-ghost"
-                          style={{ fontSize: '0.78rem', padding: '0.3rem 0.65rem' }}
-                        >
-                          View →
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <Seasons teamName={first.teamName} years={teamYears} ageGroups={ageGroups}
+                  hrefOf={id => `${base}/rep-teams/teams/${teamId}/history/${id}`} />
               </div>
             );
           })}

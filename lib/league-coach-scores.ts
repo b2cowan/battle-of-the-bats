@@ -92,10 +92,11 @@ export const SCORE_WORDS = {
   reportedMe: 'You told the league admin this isn’t right. The score stands until they look.',
   reportedThem: (away: string) => `${possessive(away)} coach says this isn’t right. The league admin is checking it.`,
   // §6 · entering the score
-  winSub: (home: string, away: string, iso: string, timeZone?: string) =>
-    `${home} vs ${away} · ${scheduleDayLabel(iso, timeZone)} · ${formatTime(utcToZonedInputs(iso, timeZone).time)}`,
-  winHome: (home: string) => `${home} · Home · you`,
-  winAway: (away: string) => `${away} · Away`,
+  /** Only when: the two boxes name the teams (owner 2026-12-25). */
+  winSub: (iso: string, timeZone?: string) => `${scheduleDayLabel(iso, timeZone)}, ${formatTime(utcToZonedInputs(iso, timeZone).time)}`,
+  /** Under each team's name, over its box. */
+  winHome: 'Home, your team',
+  winAway: 'Away',
   box: (team: string) => `${team} score`,
   winHint: (standings: boolean) => standings
     ? 'It counts in the standings right away. You can change it until the other coach reports it or the league admin corrects it. Families aren’t emailed.'

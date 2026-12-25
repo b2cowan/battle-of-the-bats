@@ -13,7 +13,7 @@ import { memberDisplayName } from './member-names';
 import { coachCopyWords, leagueCoachesToCopy, sendCoachCopies } from './families-email-coaches';
 import { asLastSent, heldChangesOf, sendHeldChanges, snapshotOf, type HeldGameOf, type SendHeldResult } from './league-game-changes-server';
 import { familiesFor, netChangeOf, publicState, type GameSnapshot, type HeldChange, type NetChange } from './league-game-changes';
-import { combinedScheduleEmailWords, emailChangeLine, placeTextOf, publishedLine, scheduleEmailWords, type PlaceText, type SchedulePart } from './league-schedule-email';
+import { coachChangeBlocks, combinedScheduleEmailWords, emailChangeLine, placeTextOf, publishedLine, scheduleEmailWords, type PlaceText, type SchedulePart } from './league-schedule-email';
 import { SCHEDULE_EMAIL_WORDS } from './league-schedule-words';
 import { rainoutLinesFor } from './league-rainout-server';
 import { familySubject } from './club-schedule-league-words';
@@ -389,10 +389,10 @@ async function copyCoaches(org: ScheduleMailOrg, season: ScheduleMailSeason, act
       if (!coaches.length) continue;
       const subject = games.length && practices.length ? SCHEDULE_EMAIL_WORDS.bothSubject([team])
         : games.length ? SCHEDULE_EMAIL_WORDS.changedSubject([team]) : familySubject([team]);
-      const lines = [...(games.length ? facts.note : []), ...games, ...practices].map(l => l.replace(/\n/g, ' · '));
+      const blocks = coachChangeBlocks({ note: games.length ? facts.note : [], games, practices });
       await sendCoachCopies(org.id, coaches, c => coachCopyWords({
         orgName: org.name, audience: team, families: reachedByTeam.get(teamId) ?? 0,
-        subject, body: lines.join('\n\n'),
+        subject, body: '', blocks,
         sender, coachName: c.name, league: true,
       }), replyTo);
     }

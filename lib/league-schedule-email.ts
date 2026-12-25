@@ -1,7 +1,7 @@
 import { formatTime } from './utils';
 import { formatShortWeekdayDate, utcToZonedInputs } from './timezone';
 import { familyClose, familyPartOpening } from './club-schedule-league-words';
-import type { EmailWords } from './club-schedule-words';
+import type { EmailBlock, EmailWords } from './club-schedule-words';
 import { placeDiffers, type GameSnapshot, type NetChange } from './league-game-changes';
 import { SCHEDULE_EMAIL_WORDS as W, whenAndPlace } from './league-schedule-words';
 import { parkFieldWords, type FieldSections } from './field-parts';
@@ -79,6 +79,23 @@ export function emailChangeLine(net: NetChange, title: string, placeOf: PlaceTex
       return was ? W.moved(title, nowFull, was) : null;
     }
   }
+}
+
+/**
+ * The coach's copy of a team's changes (owner 2026-12-25): a moved game is its name in bold, then Now, then Was, each on its
+ * own line; every other item (Cancelled, Added, a rainout's note) stays a paragraph. ⚠ Only a GAME's first line is a title:
+ * a practice's lines are "Now: …" and "Was: …" with no name above them, and are never bold.
+ */
+export function coachChangeBlocks(p: { note: readonly string[]; games: readonly string[]; practices: readonly string[] }): EmailBlock[] {
+  const plain = (line: string): EmailBlock => ({ title: null, lines: [line] });
+  return [
+    ...p.note.map(plain),
+    ...p.games.map(line => {
+      const [game, ...rest] = line.split('\n');
+      return rest.length ? { title: game, lines: rest } : plain(line);
+    }),
+    ...p.practices.map(plain),
+  ];
 }
 
 /** One child's part: "{Club} changed Ava’s games with Twins:" and its games' lines. */

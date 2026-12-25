@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { joinWithAnd } from '@/lib/utils';
 import ClubMoreRow, { useShowMore } from './ClubMoreRow';
 import type { OpenNowRow } from './ClubSiteHome';
 import kit from './ClubKit.module.css';
@@ -10,10 +11,10 @@ const OPEN_NOW_ROWS = 2;
 /** The "N more" row names all it holds up to this many; past it, the first two and a count of the others. */
 const NAMED_IN_FULL = 3;
 
-function restNames(rest: OpenNowRow[]) {
+/** "A", "A and B", "A, B and C", "A, B and 3 others" (owner 2026-12-25). */
+export function restNames(rest: readonly Pick<OpenNowRow, 'title'>[]): string {
   const titles = rest.map(r => r.title);
-  if (titles.length <= NAMED_IN_FULL) return titles.join(' · ');
-  return `${titles.slice(0, 2).join(' · ')} · and ${titles.length - 2} others`;
+  return joinWithAnd(titles.length <= NAMED_IN_FULL ? titles : [...titles.slice(0, 2), `${titles.length - 2} others`]);
 }
 
 /**

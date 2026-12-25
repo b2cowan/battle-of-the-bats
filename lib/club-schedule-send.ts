@@ -1571,12 +1571,14 @@ async function checkWritten(orgId: string, written: { slotIds: string[]; teamIds
 
 /** The email, in the warm envelope (`wrap`): every word escaped. */
 export function emailHtml(w: EmailWords): string {
-  const p = (t: string) => `<p style="margin:0 0 0.75rem;">${escapeHtml(t)}</p>`;
+  const para = (html: string) => `<p style="margin:0 0 0.75rem;">${html}</p>`;
+  const p = (t: string) => para(escapeHtml(t));
+  const blocks = (w.blocks ?? []).map(b => para([...(b.title ? [`<strong>${escapeHtml(b.title)}</strong>`] : []), ...b.lines.map(escapeHtml)].join('<br>'))).join('');
   const lists = w.lists.map(l => `${l.title ? `<p style="margin:0 0 0.35rem;font-weight:700;">${escapeHtml(l.title)}</p>` : ''}<ul style="margin:0 0 0.75rem;padding-left:1.25rem;">${l.items.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>`).join('');
   const link = w.link ? `<p style="margin:1rem 0;"><a href="${escapeHtml(`${SITE_URL}${w.link.path}`)}" style="color:${WARM_EMAIL.olive};font-weight:700;">${escapeHtml(w.link.label)}</a></p>` : '';
   const also = w.alsoLink ? `<p style="margin:0 0 1rem;"><a href="${escapeHtml(`${SITE_URL}${w.alsoLink.path}`)}" style="color:${WARM_EMAIL.secondary};">${escapeHtml(w.alsoLink.label)}</a></p>` : '';
   const foot = w.foot ? `<p style="margin:1rem 0 0;font-size:0.85rem;color:${WARM_EMAIL.secondary};">${escapeHtml(w.foot)}</p>` : '';
-  return wrap(`${p(w.greeting)}${w.paragraphs.map(p).join('')}${lists}${link}${also}${w.outro ? p(w.outro) : ''}${foot}`);
+  return wrap(`${p(w.greeting)}${w.paragraphs.map(p).join('')}${blocks}${lists}${link}${also}${w.outro ? p(w.outro) : ''}${foot}`);
 }
 
 /**

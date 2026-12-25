@@ -51,7 +51,7 @@ describe('D7 — a refund in progress reads "Refund on its way" (the events form
   it('house league: the record pill, the fee cell tail and the corrected-price line', () => {
     assert.equal(CARD_REFUND_WORDS.record.pill.pending, 'Refund on its way');
     assert.equal(CARD_REFUND_WORDS.cell.pending, 'refund on its way');
-    assert.equal(CARD_REFUND_WORDS.cell.correctedPending('$20.00', false), 'Price corrected · $20.00 back to the card · refund on its way');
+    assert.equal(CARD_REFUND_WORDS.cell.correctedPending('$20.00', false), 'Price corrected: $20.00 on its way to the card');
     assert.equal(CARD_REFUND_WORDS.money.toTargetPending(true), 'To the bank account · refund on its way');
   });
 
