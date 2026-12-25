@@ -817,7 +817,7 @@ export default function ScorekeeperPage() {
       {/* The title band: "Field scores" at the 20px every page title takes, Refresh on its line. No
           eyebrow — the tab under the thumb and the title already name the job. */}
       <section className={styles.header}>
-        {/* At phone width the shell's top bar carries this name (One app C1-C, ruling A3): `data-dayof-named` hides it there. */}
+        {/* At 900 and under the shell's top bar carries this name (One app C1-C, ruling A3; P3): `data-dayof-named` hides it there. */}
         <h1 className={styles.title} data-dayof-named="">{SCOREKEEPER_WORDS.title}</h1>
         <button type="button" className={`btn btn-outline ${styles.iconButton}`} onClick={() => void loadGames()} aria-label="Refresh games">
           <RefreshCw size={18} aria-hidden />

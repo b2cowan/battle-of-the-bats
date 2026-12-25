@@ -20,6 +20,7 @@ import { getUserDisplayName } from '@/lib/user-display';
 import { GuestKitRoot } from '@/components/admin/AdminKitProvider';
 import shell from '@/components/volunteer/DayOfShell.module.css';
 import BrandLockup from '@/components/shared/BrandLockup';
+import TodaySheetRow from '@/components/shared/TodaySheetRow';
 import TermsAcceptGate from '@/components/legal/TermsAcceptGate';
 
 export async function generateMetadata({
@@ -112,11 +113,11 @@ export default async function ScorekeeperLayout({
     <ScorekeeperFlipProvider>
     <DayOfEventProvider>
     {/* A staff tool's shell. ⚖ It has the coach and admin navigation unless a stated reason says otherwise (owner 2026-12-22),
-        which retired the top-nav audit's "never one mis-tap from the consumer app" (§3): at phone width the shared bar
+        which retired the top-nav audit's "never one mis-tap from the consumer app" (§3): at 900 and under (P3) the shared bar
         (`DayOfPageBar`, One app C1-C, A3) carries the arrow back to Today when the person came from Today, and the Account sheet
         holds Today and Send feedback (owner 2026-12-24, Staff on a phone P1 and P2).
         What stays from the exception: the wordmark is INERT text, never a door, and the flip pill stays in the bar at every
-        width. Above 640px the header below is today's, exactly.
+        width. Above 900px there is no bottom bar, so the header below keeps the doors, and Today beside them (owner 2026-12-24).
         `shell` declares the bottom-furniture budget every consumer below composes from — see
         DayOfShell.module.css before adding anything that reaches the bottom of this screen. */}
     <div className={shell.shell} style={{ minHeight: '100vh' }}>
@@ -126,10 +127,10 @@ export default async function ScorekeeperLayout({
           <BrandLockup href={null} tone="warm" size={16} className={shell.wordmark} />
           <div className={shell.orgName}>{authCtx.org.name}</div>
         </div>
-        {/* At phone width the bar above stands down for this one: the page's name, and the event (else the organization) under it. */}
+        {/* At 900 and under the lockup above stands down for this one: the page's name, and the event (else the organization) under it. */}
         <DayOfPageBar name={SCOREKEEPER_WORDS.title} orgName={authCtx.org.name} />
-        {/* On a phone the gate hop and Sign out live in the tab bar instead — they are marked
-            `deskOnly`, not deleted. Above 640px there is no tab bar and this row has the room. */}
+        {/* At 900 and under the gate hop, Today and Sign out live in the bottom bar and its Account sheet instead — they are
+            marked `deskOnly`, not deleted. Above 900px there is no bottom bar. */}
         <div className={shell.doors}>
           {/* "The Flip" P3: constant public door — direct for one live event, chooser for 2+.
               Stays at EVERY width: it resolves to a specific event, which the Account sheet's
@@ -149,7 +150,9 @@ export default async function ScorekeeperLayout({
             </Link>
           )}
           {/* No "Send feedback" in this row (owner call 2026-08-07: the most space-starved row in the app).
-              On a phone it is in the Account sheet (owner 2026-12-24, P2). */}
+              At 900 and under it is in the Account sheet (owner 2026-12-24, P2). */}
+          {/* A computer's way to Today (owner 2026-12-24, S1-B): this row is the only place it can live there. */}
+          <TodaySheetRow className={`${shell.hop} ${shell.deskOnly}`} iconSize={15} />
           <span className={shell.deskOnly}>
             <ShellSignOutButton />{/* J8-001: was a dead <Link href="/auth/logout"> (404) */}
           </span>
@@ -158,7 +161,7 @@ export default async function ScorekeeperLayout({
 
       {/* Bottom clearance is COMPOSED from the shell's budget, never guessed — the bars are fixed
           and a hand-picked number here is how the lineup builder's Undo bar ended up unreachable
-          behind the nav on notched phones. Off a phone the term is 0px and this is today's 1.25rem. */}
+          behind the nav on notched phones. Above 900 the term is 0px and this is the plain 1.25rem. */}
       <main style={{ padding: '1.25rem', paddingBottom: 'calc(1.25rem + var(--dayof-bottom-h))' }}>
         {children}
       </main>

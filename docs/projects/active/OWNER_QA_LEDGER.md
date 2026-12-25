@@ -31324,3 +31324,16 @@ Built 2026-12-24; no migration. Brief `ONE_APP_C3_BUILD_PROMPT.md` Session C3-C 
 
 **Owner calls (in the walk):** when an unscored game leaves for Past events; whether Schedule says "Nothing coming up" too (recommended); the didn’t-load line; the two-step line; who sees the Score alerts row; a coach's own games say nothing; no Following heading for staff who follow nothing.
 <!-- /§728 -->
+
+## §729 · Staff on a phone · Stage 1 · Session S1-B · A tablet at the field, and a computer's way to Today — **From 641 to 900 wide (a tablet, a phone on its side) the scorekeeper, the gate and My sessions wear the phone's top bar, bottom bar and Account sheet; Check-in and Sign out leave the header there, and the page keeps its tablet layout. Above 900 the header is as it was, plus one Today link (the sun and the word) left of Sign out.** ⏳ **Walk ready, 35 steps**
+<!-- §729 -->
+**Walk:** [STAFF_ON_A_PHONE_S1B_WALK.html](STAFF_ON_A_PHONE_S1B_WALK.html), artifact https://claude.ai/artifact/NnopqRoiMzSq2kA3qcSeCJ. Parts 1 to 4 on the dev server in Chrome at typed sizes (768 by 1024, 880 by 412, a wide window); Part 5 in the FLHQ Dev · WebView app against staging, after a push. Password `UATPassword2026!`: `uat-plus-scorekeeper@uat-plus-org.local` (UAT Plus Org; its games are on Jun 14, 2026), `uat-camp-instructor@uat-rep-club.local` (UAT Rep Club; data to about Jan 5).
+
+Built 2026-12-24; no migration. Brief `STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md` Session S1-B (ruling P3; its one ask, a computer's way to Today, ruled the same day as recommended). Held by `staff-phone-s1b`, the moved `one-app-c1c-volunteer-bar`, and the layout sweep, which now fails at 768 when a staff tool's bottom bar is missing.
+
+**Measured on dev in a browser:** the three tools at 412, 640, 641, 768, 880 by 412, 900, 901, 1024 and 1440: the switch is exact at 900/901, one heading, no sideways scroll, the page clears the bar, the install banner stands on it, the score sheet covers it.
+
+**/review (standard; correctness and blast-radius, 2026-12-24):** no Critical, High or Medium. Fixed: a tablet turned on its side with Account open crossed 900 and left the sheet's rows loose at the foot of the page; two comments still said 640.
+
+**Owner calls (in the walk):** on a phone on its side the Account sheet's rows go two to a line, so Sign out is in view; Refresh sits alone on its row from 641 to 900, as on a phone; the largest phones are wider than 900 on their side and get the computer's header, as in every workspace.
+<!-- /§729 -->

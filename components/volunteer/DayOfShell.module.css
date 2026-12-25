@@ -5,11 +5,18 @@
  * ⚖ A staff tool has the coach and admin navigation unless a stated reason says otherwise (owner 2026-12-22): the arrow back to Today
  * when the person came from Today, and Today and Send feedback in the Account sheet (owner 2026-12-24, Staff on a phone P1, P2).
  * That retired the top-nav audit's exception ("a gloved volunteer is never one mis-tap from the consumer app", §3). What stays of
- * it: the wordmark is inert text, never a link. The doors are in the tab bar on a phone and in the header above 640.
+ * it: the wordmark is inert text, never a link. The doors are in the bottom bar at 900 and under, and in the header above.
  * ⚖ ONE APP C1-C, OWNER RULING A3 (2026-12-19) gave them the shared bar at phone width: the stacked
  * mark-over-organization header is replaced there by the shared bar recipe (`components/shared/PageBar`, drawn by
  * DayOfPageBar — the page's name, the event under it), at the common 53px, and the tab bar takes the common bar's 72px and
- * highlight. A computer (above 640px) keeps today's header exactly.
+ * highlight.
+ * ⚖ ONE WIDTH WHERE THE PHONE'S FRAME STARTS: 900 (owner 2026-12-24, Staff on a phone P3, built in S1-B). A tablet, or a phone on its
+ * side, wears the top bar, the bottom bar and the Account sheet, as in every workspace; this retired the shells' own switch at 640.
+ * TWO WIDTHS IN THIS FILE, ON PURPOSE:
+ *   · 900 is the FRAME: the bars and their tokens, what the header shows, the page's own title.
+ *   · 640 is the PAGE'S LAYOUT: the pinned status buckets and their counts (and, in other files, the scorekeeper's Filters fold and
+ *     the check-in board's toolbar). A tablet has room for them in the page.
+ * Above 900 the header keeps its face, with one Today link left of Sign out (owner 2026-12-24): a computer has no Account sheet.
  * This module is SHARED so the twins cannot drift. They already drifted once on colour (§D9): a volunteer
  * who does both jobs watched the whole screen change shade crossing between them.
  *
@@ -28,8 +35,8 @@
  * and two pop-ups lost their primary button on six of eight phone sizes. The failure mode is
  * silent — everything renders, it is just underneath something.
  *
- * Both bars are PHONE-ONLY (≤640px). Above it the tokens are 0px, every `calc()` collapses, and the
- * header keeps the doors the bars would otherwise carry — a tablet's row has the room (at 44px, A27).
+ * The tab bar is there at ≤900 and the pinned buckets at ≤640, so the budget is 72 + 58 on a phone, 72 on a tablet and 0 on a
+ * computer, where every `calc()` collapses and the header keeps the doors the bar would otherwise carry (at 44px, A27).
  */
 
 .shell {
@@ -46,7 +53,7 @@
        · the product's notices (`NoticePill`, the save word) stand on `--bottom-nav-height` — the BAR,
          the home indicator NOT included, as every bar in the product states it (they add the inset);
        · the install banner stands on `--install-banner-bottom` — the bars AND the home indicator, so it
-         sits on the buckets' top edge, and above the indicator where there are no bars (above 640);
+         sits on the lowest bar's top edge, and above the indicator where there are no bars (above 900);
        · a frame MENU (the Account sheet) sits on `--coach-foot-clear` — the TAB bar and the indicator:
          a menu covers the buckets, as a menu covers the page, and leaves the tabs live (Sheet Frame D1). */
   --bottom-nav-height: calc(var(--dayof-tabbar-h) + var(--dayof-filterbar-h));
@@ -57,16 +64,19 @@
   --tap-cover-z: 45;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .shell {
     /* The common bottom bar's 72px (One app C1-C, A3) — `--bottom-nav-height` composes from it above. */
     --dayof-tabbar-h: 72px;
-    /* 46px buckets (the tap floor) + the bar's padding (0.35rem × 2) + its top edge. */
-    --dayof-filterbar-h: 58px;
-    /* The common top bar's 53px floor at phone width (the 36px bar row + 0.45rem × 2 + the hairline). Above 640 the header
+    /* The common top bar's 53px floor (the 36px bar row + 0.45rem × 2 + the hairline). Above 900 the header
        keeps `globals.css`'s 52px. The header is the only reader of this token. */
     --dayof-bar-h: 53px;
   }
+}
+
+@media (max-width: 640px) {
+  /* 46px buckets (the tap floor) + the bar's padding (0.35rem × 2) + its top edge. */
+  .shell { --dayof-filterbar-h: 58px; }
   /* A tool with no status buckets (the camp instructor's My sessions) clears the tab bar alone. */
   .shell.noBuckets { --dayof-filterbar-h: 0px; }
 }
@@ -116,10 +126,9 @@
   gap: 0.6rem;
 }
 
-/* The hop to the other job ("Check-in →" / "Scorekeeper →") — a door, olive text — and Sign out beside
-   it, an action in the secondary ink. Above 640 only (the tab bar carries both on a phone), and at 44px:
-   a tablet at the scoring table is a touch screen, and these shells have no computer case (A27; today's
-   were 19px and 15px tall). */
+/* The doors (the other job's "Check-in" / "Scorekeeper", and Today) in olive text, and Sign out beside them, an action in the
+   secondary ink. Above 900 only (the bottom bar and its Account sheet carry them below), and at 44px: a large tablet on its
+   side at the scoring table is a touch screen, and these shells have no computer case (A27). */
 .hop,
 .signOut {
   display: inline-flex;
@@ -146,8 +155,8 @@
 .flip :is(a, button) { min-width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); justify-content: center; }
 
 /*
- * Doors the phone's tab bar now carries: the cross-role hop and Sign out. They stay above 640px,
- * where the row has room and there is no tab bar to hold them.
+ * Doors the bottom bar and its Account sheet carry: the cross-role hop, Today and Sign out. They stay above 900px,
+ * where there is no bottom bar to hold them.
  *
  * ⚠ Sign out disappearing from this row is the one change here with a safety history. It was a
  * dead `/auth/logout` link that 404'd (J8-001), leaving a volunteer on a borrowed or shared phone
@@ -155,24 +164,24 @@
  * a permanently visible, labelled Account tab. If that ever proves too deep in owner QA, the fix
  * is to drop this class from the Sign out wrapper, NOT to remove the Account tab.
  */
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .deskOnly {
     display: none;
   }
 }
 
-/* ── The header at phone width: the shared bar (One app C1-C, ruling A3, 2026-12-19) ────────────────
+/* ── The header at 900 and under: the shared bar (One app C1-C, ruling A3, 2026-12-19; P3, 2026-12-24) ────────────────
    The page's name over a small line (the event, else the organization), at the 53px floor every top bar takes
    (`--dayof-bar-h`, above): 0.45rem × 1rem around the 36px row. The stacked mark-over-organization is the
    computer's face and stands down here; the flip pill (scorekeeper) stays as the bar's right-end action, overhanging
    the padding 4px top and bottom like every bar's action so the bar keeps its height. The bar never changes under scroll. */
 .phoneBar { flex: 1 1 auto; }
 
-@media (min-width: 641px) {
+@media (min-width: 901px) {
   .phoneBar[data-shared-page-bar] { display: none; }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .header {
     gap: 0.5rem;
     padding: 0.45rem 1rem;
@@ -181,7 +190,7 @@
   .doors { gap: 0; margin-block: -4px; }
 
   /* The page's own title (and, at the gate, the event line under it) would repeat what the bar says: hidden here, kept above
-     640. The bar's name is the page's one <h1> at this width; the page's is the one above. */
+     900. The bar's name is the page's one <h1> at this width; the page's is the one above. */
   .shell [data-dayof-named] { display: none; }
 }
 
@@ -303,7 +312,7 @@
   display: none;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .tabBar {
     position: fixed;
     left: 0;
@@ -434,6 +443,14 @@
 .menuRow svg { flex-shrink: 0; color: var(--text-secondary); }
 .menuRow:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -2px; border-radius: 6px; }
 .menuRow:disabled { cursor: default; opacity: 0.65; }
+
+/* A PHONE ON ITS SIDE (owner 2026-12-24, P3 brought the sheet there): the frame gives a menu three quarters of about 340px, and in one
+   column Sign out was below the fold. It left the header at this width (`.deskOnly`), so it must be in sight here: the rows go two to
+   a line and who is signed in goes on one. */
+@media (max-width: 900px) and (max-height: 480px) {
+  .account { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+  .who { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; padding-bottom: 0.5rem; margin-bottom: 0.25rem; }
+}
 
 /* ── The wrong-job wall ──────────────────────────────────────────────────────────────────────
    A volunteer on the other job's screen — a gate volunteer who scanned the scorekeeper's code (A26 makes

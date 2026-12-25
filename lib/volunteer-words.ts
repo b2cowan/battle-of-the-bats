@@ -133,7 +133,7 @@ export const STAFF_KIT_WORDS = {
   printedOn: (date: string) => `Printed ${date}`,
 } as const;
 
-/** The shells' hop to the other job — the header's door above 640, and the wrong-job wall's door. */
+/** The shells' hop to the other job — the header's door above 900, and the wrong-job wall's door. */
 export const VOLUNTEER_HOP = { toGate: 'Check-in →', toScoring: 'Scorekeeper →' } as const;
 
 /** The wall a volunteer meets on the other job's screen (a gate volunteer scanning the scorekeeper's code). */

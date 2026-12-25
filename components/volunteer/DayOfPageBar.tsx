@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * The staff tools' top bar at PHONE width — the one bar recipe (`components/shared/PageBar`) in the scorekeeper, gate and camp
+ * The staff tools' top bar at 900 and under — the one bar recipe (`components/shared/PageBar`) in the scorekeeper, gate and camp
  * instructor shells (One app C1-C, owner ruling A3, 2026-12-19: "same top bar recipe — the page name, the event under it — and the same
  * bar style. Score, Gate and Account stay.").
  *
@@ -17,8 +17,8 @@
  *     sheet's Today row is the way.
  *   - The flip pill (scorekeeper) stays where it was, in the header's doors, which sit at this bar's right end at every width.
  *
- * Above 640px the bar is not drawn and the header keeps today's face (the inert lockup over the organization's name, the doors) —
- * a computer, or a tablet at the scoring table, is unchanged (CSS decides, never a width read in script).
+ * Drawn at 900 and under, the one width where the phone's frame starts (owner 2026-12-24, Staff on a phone P3; it was 640). Above it
+ * the header keeps its own face: the inert lockup over the organization's name, and the doors. CSS decides, never a width in script.
  */
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';

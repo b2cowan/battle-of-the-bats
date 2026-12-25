@@ -26,9 +26,9 @@
   margin-bottom: 0.875rem;
 }
 
-/* At phone width the shell's top bar carries the page's name (One app C1-C, ruling A3) and the title is hidden
-   (`data-dayof-named`, DayOfShell.module.css): Refresh stays, at the band's right edge. */
-@media (max-width: 640px) {
+/* At 900 and under the shell's top bar carries the page's name (One app C1-C, ruling A3; the width, owner 2026-12-24, P3) and the
+   title is hidden (`data-dayof-named`, DayOfShell.module.css): Refresh stays, at the band's right edge. */
+@media (max-width: 900px) {
   .header { justify-content: flex-end; }
 }
 
@@ -496,9 +496,9 @@
   }
 }
 
-/* The fold. Matches the shell's 640px breakpoint exactly — the bars appear and the setup controls
-   stand down at the same width, because they are two halves of one decision about what a phone
-   shows first. Above it `.controlsClosed` does nothing and the panel is always open. */
+/* The fold. Matches the pinned status buckets' 640px exactly (DayOfShell.module.css) — the buckets pin and the setup
+   controls stand down at the same width, because they are two halves of one decision about what a phone
+   shows first. (The frame around them starts at 900, owner 2026-12-24, P3: a tablet keeps this panel open.) Above it `.controlsClosed` does nothing and the panel is always open. */
 @media (max-width: 640px) {
   .filtersToggle {
     /* `relative` anchors the count badge — see `.filterCount`. */

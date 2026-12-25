@@ -76,7 +76,7 @@ export default function CheckInVolunteerPage() {
 
   return (
     <div>
-      {/* At phone width the shell's top bar carries the name and the single event (One app C1-C, ruling A3), so the whole band is
+      {/* At 900 and under the shell's top bar carries the name and the single event (One app C1-C, ruling A3; P3), so the whole band is
           hidden there (`data-dayof-named`, DayOfShell.module.css); the picker below stays for 2+ events. */}
       <div className={styles.head} data-dayof-named="">
         <h1 className={styles.title}>{GATE_WORDS.title}</h1>

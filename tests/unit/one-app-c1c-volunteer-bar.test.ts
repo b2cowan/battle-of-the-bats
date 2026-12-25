@@ -8,11 +8,13 @@
  *   2. MOVED by owner rulings 2026-12-22 (a staff tool has the coach and admin navigation) and 2026-12-24 (Staff on a phone P1, P2):
  *      the bar carries the arrow back to Today when the person came from Today, and the Account sheet has a Today row. Still no lead
  *      mark, and the inert lockup stays in every layout for a computer, never a link.
- *   3. The bar's measures: the 53px floor through `--dayof-bar-h` at ≤640 (the token the header reads), the tab bar's 72px through
+ *   3. The bar's measures: the 53px floor through `--dayof-bar-h` at ≤900 (the token the header reads), the tab bar's 72px through
  *      `--dayof-tabbar-h` (so `--bottom-nav-height` and `--dayof-bottom-h` compose from it), the common active look — the icon's
  *      46 × 30 pill with a dot — and Score · Gate · Account unchanged.
- *   4. The pages' own titles are hidden at phone width (one <h1> at a time) and publish the event's name to the bar.
- *   5. A computer is unchanged: the bar is not drawn above 640px, and the header's phone padding lives inside the ≤640 query.
+ *   4. The pages' own titles are hidden wherever the bar is drawn (one <h1> at a time) and publish the event's name to the bar.
+ *   5. The bar is not drawn above 900px, and the header's phone padding lives inside the ≤900 query. MOVED by owner ruling
+ *      2026-12-24 (Staff on a phone P3, "one width where the phone's frame starts, for the whole product: 900"): every 640 this file
+ *      pinned for the FRAME is 900. The page's own layout (the pinned buckets) stays at 640: staff-phone-s1b.test.ts holds the split.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,10 +29,10 @@ const BAR = 'components/volunteer/DayOfPageBar.tsx';
 const TABS = 'components/volunteer/DayOfBottomBars.tsx';
 const CSS = 'components/volunteer/DayOfShell.module.css';
 
-/** The rules inside the (max-width: 640px) blocks of a stylesheet, joined. */
+/** The rules inside the (max-width: 900px) blocks of a stylesheet, joined: the phone's frame (P3, 2026-12-24; 640 before). */
 function phoneCss(css: string): string {
   const out: string[] = [];
-  const re = /@media \(max-width: 640px\) \{/g;
+  const re = /@media \(max-width: 900px\) \{/g;
   while (re.exec(css)) {
     let depth = 1;
     let i = re.lastIndex;
@@ -81,7 +83,7 @@ describe('One app C1-C (ruling A3, 2026-12-19) — both volunteer layouts draw t
 
   it('the inert lockup stays in both layouts for a computer, never a link', () => {
     for (const f of [SCORE_LAYOUT, GATE_LAYOUT, CAMP_LAYOUT]) {
-      assert.match(readCode(f), /<BrandLockup href=\{null\}/, `${f} keeps today's header above 640px`);
+      assert.match(readCode(f), /<BrandLockup href=\{null\}/, `${f} keeps its header above 900px`);
     }
   });
 
@@ -95,15 +97,15 @@ describe('One app C1-C — the measures', () => {
   const css = readSource(CSS);
   const phone = phoneCss(css);
 
-  it('the header is 53px at ≤640 through the token it reads, and 52px above (globals)', () => {
+  it('the header is 53px at ≤900 through the token it reads, and 52px above (globals)', () => {
     assert.match(phone, /--dayof-bar-h: 53px;/);
     assert.match(cssRule(css, '.header'), /min-height: var\(--dayof-bar-h\);/);
     assert.match(readSource('app/globals.css'), /--dayof-bar-h:\s+52px;/);
     assert.match(phone, /\.header \{[^}]*padding: 0\.45rem 1rem;/);
   });
 
-  it('the bar stands down above 640px; the stacked lockup stands down at or below it', () => {
-    assert.match(css, /@media \(min-width: 641px\) \{\s*\.phoneBar\[data-shared-page-bar\] \{ display: none; \}/);
+  it('the bar stands down above 900px; the stacked lockup stands down at or below it', () => {
+    assert.match(css, /@media \(min-width: 901px\) \{\s*\.phoneBar\[data-shared-page-bar\] \{ display: none; \}/);
     assert.match(phone, /\.identity \{ display: none; \}/);
   });
 
@@ -138,7 +140,7 @@ describe('One app C1-C — the measures', () => {
 });
 
 describe('One app C1-C — the pages hand their title to the bar', () => {
-  it('each page hides its own title at ≤640 (data-dayof-named, scoped to the shell) and keeps it above', () => {
+  it('each page hides its own title at ≤900 (data-dayof-named, scoped to the shell) and keeps it above', () => {
     assert.match(readCode(SCORE_PAGE), /<h1 className=\{styles\.title\} data-dayof-named="">\{SCOREKEEPER_WORDS\.title\}<\/h1>/);
     assert.match(readCode(GATE_PAGE), /<div className=\{styles\.head\} data-dayof-named="">\s*<h1 className=\{styles\.title\}>\{GATE_WORDS\.title\}<\/h1>/);
     assert.match(phoneCss(readSource(CSS)), /\.shell \[data-dayof-named\] \{ display: none; \}/);

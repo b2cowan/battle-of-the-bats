@@ -151,6 +151,8 @@ flows the drawings change. What they changed on the page:
 instructor, the one Account sheet and the arrow; S1-B the frame at 900; S1-C the coach pages with no top bar; S1-D the
 More sheets; S1-E one build of the top bar). Each session is its own go: the owner pastes its line. **S1-A was built
 2026-12-24** (findings G-4, G-5 and G-8 closed) and walked the same day, 35 of 35, its five calls kept as built (ledger §726).
+**S1-B was built 2026-12-24** (finding G-3 closed; the walk is ledger §729). Its one ask, ruled the same day: above 900 each staff tool's
+header has one Today link, with the sun, left of Sign out.
 
 **Where Stage 1's fixes sit.** L2 as ruled puts "Stage 1's fixes" (the §6 findings that needed no ruling: G-1, G-7,
 G-9, G-10, G-11) in the floor. An earlier line here said they ride with Stage 1's build; the ruling is the record. They

@@ -30,15 +30,10 @@ not merge them):
 | **Touch** | 768px and under | The 44px target floor and the 16px field text | Owner 2026-08-19 and 2026-08-27; H1 2026-12-19 |
 | **Phone content** | 640px and under | Tables become cards or rows, columns stack, a window becomes a sheet, figures become rows | Coach conventions 2026-06-29; `TABLE_AND_LIST_STANDARD.md` §3.8 |
 
-⚠ The staff tools (scorekeeper, gate, camp instructor) switch to their phone bar at **640**, not 900
-(`components/volunteer/DayOfShell.module.css`). That is a written exception from before 2026-12-22 (the top-nav audit's
-§3, "the doors in the tab bar on a phone and in the header above 640", kept by A3 on 2026-12-19). PH19, ruled three days
-later, asks every difference from the coach and admin navigation for a stated reason, and a tablet or a phone on its side
-loses the Account sheet that PH19's Today row lives on: finding G-3 of Session 0.
-
 **⚖ Ruled 2026-12-24 (owner, Session 0 ask P3): one width where the phone's frame starts, for the whole product: 900.**
-The staff tools take the phone's top bar, bottom bar and Account sheet at 900 and under, as every workspace does. The
-640 switch above is retired by that ruling and still built; Stage 1 changes it.
+The staff tools (scorekeeper, gate, camp instructor) take the phone's top bar, bottom bar and Account sheet at 900 and under,
+as every workspace does; built in Stage 1, Session S1-B, which retired their own switch at 640. Their pages' layout still
+changes at 640, the "Phone content" row above.
 
 ---
 
@@ -91,7 +86,7 @@ questions that carry it are in the Status column, in the plan's own words.
 | **PH16 · A secondary action is its symbol** | At 640 and under a secondary action with a familiar symbol is the symbol alone: no border, no fill, no word, still a 44px target with a spoken name. The page's main action keeps its words. An ambiguous symbol, or an action a word should confirm, stays labelled and says why. | **Ruled, standing** (owner 2026-10-20) | `phone-secondary-actions-guard` |
 | **PH17 · The bottom of the screen is one budget** | Anything pinned to the bottom clears the bar by **both** the bar's height and the phone's inset, and every pinned bar declares its height. On a phone a record's status ends its body; the pinned foot keeps only the door (2026-10-13). | **Ruled** (owner 2026-07-31; 2026-10-13 for club sheets) | `hidden-behind-chrome` (sweep), `sheet-frame-guard` |
 | **PH18 · Ticked rows get one docked bar** | Where a phone list has tick boxes, the actions for the ticked rows sit in one bar docked at the foot. | **Ruled, for** Events sign-ups (owner 2026-12-21). ⚠ P6 rules the opposite for house-league sign-ups ("approve one at a time on a phone; ticking several stays on a computer"): the two meet in Stage S2, as an ask | Not yet held |
-| **PH19 · Staff tools get the coach and admin navigation** | The rule is `NAV_STANDARD.md` **N14** (the bars, the arrow back to Today, the one Account sheet). Still held here until built: the phone's frame starts at 900 for the staff tools too (P3). | **Ruled** (owner 2026-12-22; amends A3; P1 to P3, owner 2026-12-24). P1 and P2 built (Session S1-A); P3 is Session S1-B | `staff-phone-s1a`, `one-app-c1c-volunteer-bar`, `one-app-c1c-help-and-today`; P3 not yet held |
+| **PH19 · Staff tools get the coach and admin navigation** | The rule is `NAV_STANDARD.md` **N14** (the bars, the arrow back to Today, the one Account sheet). The phone's frame starts at 900 for them too (P3). | **Ruled** (owner 2026-12-22; amends A3; P1 to P3, owner 2026-12-24). P1 and P2 built (Session S1-A), P3 (Session S1-B) | `staff-phone-s1a`, `staff-phone-s1b`, `one-app-c1c-volunteer-bar`, `one-app-c1c-help-and-today`; the layout sweep at 768 wide fails when a staff tool's bottom bar is missing |
 | **PH20 · The smallest words** | On the app's own pages no word is under 12px; the shared bar's 11px line and the bottom bar's 10px labels are kept. In the admin, text someone reads is never under 12px; a label over a figure is 11px; 10px is for badges only (2026-10-19, B3, "on the screens Stage 2 touches"). | **Ruled, for** the app's own pages (C3 ask 12, 2026-12-23) **and for every staff screen** (T1, owner 2026-12-24): words someone reads are never under 12px; a label over a figure may be 11px capitals; 10px is for badges and the bars' own labels. Each stage fixes the read text it finds under 12px | `app-floor` (inside the app's own pages, 900 and under), `one-app-c3a-floor`; `field-floor` on the three stand-up screens (game console, practice run mode, attendance). Nothing holds a floor across the portals |
 
 ---
@@ -154,3 +149,5 @@ appendix A.
   yet". The record in words: `docs/projects/active/STAFF_ON_A_PHONE_PLAN.md` §2.4.
 - **2026-12-24** Stage 1, Session S1-A built: PH19 is a pointer to `NAV_STANDARD.md` N14 for P1 (the arrow) and P2 (the
   Account sheet); P3 (900) stays here until Session S1-B.
+- **2026-12-24** Stage 1, Session S1-B built: the staff tools' frame starts at 900 (P3), so the widths note has no exception
+  left; PH19 names the checks that hold it.

@@ -2125,7 +2125,8 @@ const tournamentsHelp: HelpPageContent = {
           title: 'What a scorekeeper sees: Field scores',
           content: (
             <>
-              <p>Field scores lists the day&rsquo;s games as cards, each with its time, field, division and one status chip. The day sits at the top, with <strong>Today</strong> to jump back to it, and <strong>Filters</strong> narrows the list by team, field or division. On a phone, <strong>To score</strong>, <strong>Review</strong>, <strong>Final</strong> and <strong>All</strong> sort the games at the foot of the screen, above the tabs <strong>Score</strong>, <strong>Gate</strong> (for a volunteer who also works the gate) and <strong>Account</strong>. On a tablet or computer, the other job and <strong>Sign out</strong> sit in the header instead.</p>
+              <p>Field scores lists the day&rsquo;s games as cards, each with its time, field, division and one status chip. The day sits at the top, with <strong>Today</strong> to jump back to it, and <strong>Filters</strong> narrows the list by team, field or division. On a phone, <strong>To score</strong>, <strong>Review</strong>, <strong>Final</strong> and <strong>All</strong> sort the games at the foot of the screen; on a wider screen they sit above the games.</p>
+              <p>On a phone or a tablet, the tabs at the foot are <strong>Score</strong>, <strong>Gate</strong> (for a volunteer who also works the gate) and <strong>Account</strong>. On a computer, or a large tablet turned sideways, the other job, <strong>Today</strong> and <strong>Sign out</strong> sit in the header instead. That <strong>Today</strong> opens the app&rsquo;s Today page; the one beside the date shows today&rsquo;s games.</p>
               <HelpSteps>
                 <li>Tap a game under <strong>To score</strong>. A sheet rises with one big box per team.</li>
                 <li>Type both scores. The line above the button says what saving does: <em>This score is final as soon as you save it</em>, or <em>The organizer reviews this score before it&rsquo;s final</em>.</li>
@@ -2156,7 +2157,7 @@ const tournamentsHelp: HelpPageContent = {
           title: 'Account, installing the app, and the wrong code',
           content: (
             <>
-              <p>On a phone, the <strong>Account</strong> tab opens a sheet showing who is signed in, their jobs and your club, then <strong>Today</strong>, <strong>Send feedback</strong> and <strong>Sign out</strong>. In a phone&rsquo;s browser it also has <strong>Download app</strong>. Tapping Account again closes it. On a shared or borrowed phone, it&rsquo;s the quickest way to check whose sign-in it is.</p>
+              <p>On a phone or a tablet, the <strong>Account</strong> tab opens a sheet showing who is signed in, their jobs and your club, then <strong>Today</strong>, <strong>Send feedback</strong> and <strong>Sign out</strong>. In a phone&rsquo;s browser it also has <strong>Download app</strong>. Tapping Account again closes it. On a shared or borrowed phone, it&rsquo;s the quickest way to check whose sign-in it is.</p>
               <p>A volunteer who opened the screen from <strong>Today</strong> also has an arrow back to it at the top left.</p>
               <p>Installing puts FieldLogicHQ on the phone&rsquo;s home screen. On an iPhone, a banner shows how: tap Share, then Add to Home Screen.</p>
               <p>A volunteer who opens the other job&rsquo;s link — a gate volunteer scanning the Scorekeeper code, say — sees <strong>No access</strong>, a line saying it isn&rsquo;t one of their jobs, and a button to the job they do hold. If they should have it, change their job in <strong>Members › Manage</strong>.</p>

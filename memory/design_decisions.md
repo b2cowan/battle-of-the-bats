@@ -25,6 +25,11 @@ binding — weight them accordingly, and say so when citing one.
 **Rationale:** Two headings that both said "nothing" took about a third of the screen and pushed what the person follows below them; the 12-23 ruling fixed that for fans only. A week with nothing on is common (holidays, between seasons), and the next date is a more useful answer than "nothing". The section also holds practices and club events, so "games" was the wrong word. Cost accepted: staff lose the "Nothing needs you today." reassurance, and Today reads further ahead when the week is empty.
 **Applies to:** not built; One app session C3-C (ONE_APP_C3_BUILD_PROMPT.md).
 
+### 2026-12-24 — ON A COMPUTER, A STAFF TOOL'S HEADER HAS A TODAY LINK (owner, the one ask of Staff on a phone S1-B, in chat, as recommended)
+**Decision (as ruled):** above 900 the scorekeeper, the gate and My sessions carry one plain "Today" link, the sun and the word, left of Sign out. Everyone gets it. Not the Workspaces pill (it shows only to someone with two or more places) and not nothing.
+**Rationale:** a computer, or a large tablet on its side, has no Account sheet, so Today had no home there. Cost accepted: the scorekeeper's page also has a "Today" button beside the date (today's games); the sun and the place in the header tell them apart.
+**Applies to:** built 2026-12-24. `docs/agents/design/NAV_STANDARD.md` N14; held by `tests/unit/staff-phone-s1b.test.ts`.
+
 ### 2026-12-24 — A STAFF TOOL KEEPS ITS OWN BAR, AND LEAVING WITH SOMETHING UNSENT ASKS FIRST (owner, two asks in chat while building Staff on a phone S1-A, both as recommended)
 **Decision (as ruled):** (1) A person who holds more than one staff tool sees each tool's own bottom bar: My sessions never gains the Score or Gate tab, nor the other way round; Today is where they switch. (2) Leaving My sessions while a "Here" tick has not gone asks before leaving ("1 tick isn't sent yet. If you leave now, it's lost."). Nothing is kept on the phone, because the list is of children. The phone's own Back cannot be caught.
 **Applies to:** `docs/agents/design/NAV_STANDARD.md` N14. A later staff tool that holds unsent work uses the same shared question.

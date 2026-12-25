@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff on a phone S1-B walk</title>
+<meta name="claude:search" content="A checkable walk-through for Staff on a phone, Session S1-B: the scorekeeper, the gate and My sessions wear the phone's top bar, bottom bar and Account sheet on a tablet or a phone turned sideways, and have a Today link in the header on a computer. Tick each step, note what didn't pass, and copy a summary. A QA checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#12201c,#e8f1ec);--soft:light-dark(#55635e,#a7b8b0);--line:light-dark(#dde5e1,#25352f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f5f8f6,#14211c);--ok:light-dark(#0b7a4b,#6fdca5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px}
+header p{margin:4px 0;color:var(--lime);max-width:70ch}
+.login{margin-top:16px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.login b{color:#fff}.login code{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.meter{flex:1 1 200px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{margin-top:28px}
+h2{font:700 22px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+li.done{border-color:var(--ok)}
+li.fail{border-color:var(--coral)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.n{font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;width:2.2em}
+.do{font-weight:600;overflow-wrap:anywhere}
+.see{color:var(--soft);margin-top:2px}
+q{quotes:"“" "”"}q{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button{min-height:36px;font-size:14px;padding:0 12px}
+.fail .tools .no{border-color:var(--coral);color:var(--coral)}
+textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+li.else{border-color:var(--ok)}.else .tools .el{border-color:var(--ok);color:var(--ok)}
+.fail textarea,.noted textarea{display:block}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:12px 14px;border-radius:6px;margin-top:12px}
+.proven{border-left-color:var(--ok)}
+.links{display:grid;gap:4px;margin-top:6px}.links code{overflow-wrap:anywhere;font-size:14px}
+#copied{color:var(--ok);font-weight:600}
+.note ul{margin:6px 0 0;padding-left:20px}.note li{border:0;padding:2px 0;background:none;border-radius:0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Staff on a phone, Session S1-B</h1>
+  <p>On a tablet, or a phone turned sideways, the scorekeeper, the gate and My sessions now have the phone’s top bar, bottom bar and Account sheet. On a computer their header gains a Today link.</p>
+  <p>Parts 1 to 4 are on your own computer, the dev server. Part 5 is the Android test app, after I say staging has this work.</p>
+  <div class="login">
+    <div><b>Scorekeeper and gate (UAT Plus Org):</b> <code>uat-plus-scorekeeper@uat-plus-org.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Priya Nair, camp instructor (UAT Rep Club):</b> <code>uat-camp-instructor@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Sign in at:</b> <code>http://localhost:3000/auth/login</code></div>
+  </div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="count">0 of 0</span><span class="meter"><i id="fill"></i></span>
+  <button class="main" id="copy" type="button">Copy summary</button><span id="copied" aria-live="polite"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="note"><b>Before you start</b>
+    <ul>
+      <li>Use Chrome. Press F12, press the phone icon, and pick <q>Responsive</q> at the top. You type the width and height in the two boxes beside it.</li>
+      <li>Open each page below once before you walk it: the first opening is slow on this computer.</li>
+      <li>The scorekeeper’s test games are on Jun 14, 2026. My sessions has data to about Jan 5.</li>
+    </ul>
+    <div class="links">
+      <div>My sessions: <code>http://localhost:3000/uat-rep-club/instructor</code></div>
+      <div>Scorekeeper: <code>http://localhost:3000/uat-plus-org/scorekeeper</code></div>
+      <div>Gate: <code>http://localhost:3000/uat-plus-org/check-in</code></div>
+      <div>Today: <code>http://localhost:3000/today</code></div>
+    </div>
+  </div>
+  <div class="note proven"><b>Already proven, no need to walk:</b>
+    <ul>
+      <li>The switch is exact: at 900 wide all three have the bars, at 901 the header.</li>
+      <li>At phone width all three are as you passed them in the last walk.</li>
+      <li>The last game, team or player clears the bottom bar at every width, and the install banner sits on top of it.</li>
+      <li>With a tick not sent, the new <q>Today</q> link on a computer asks before leaving.</li>
+      <li>The organizer’s own Check-in was not changed.</li>
+    </ul>
+  </div>
+  <div id="list"></div>
+</div></main>
+<script>
+{
+const S = [
+ {
+  "h": "Part 1 · The scorekeeper on a tablet",
+  "lede": "Signed in as the scorekeeper. Type 768 by 1024.",
+  "steps": [
+   [
+    "Open the scorekeeper from its address.",
+    "The top bar reads <q>Field scores</q> with one line under it. No <q>Check-in</q> or <q>Sign out</q> up there."
+   ],
+   [
+    "Look at the bottom of the screen.",
+    "The bar: <q>Score</q>, <q>Gate</q>, <q>Account</q>."
+   ],
+   [
+    "Set the day to Jun 14, 2026.",
+    "The day’s games. The search and the two filters share one row, and the four counts are a row above the games."
+   ],
+   [
+    "Look at any game.",
+    "The two teams are side by side."
+   ],
+   [
+    "Press a game that says <q>Enter score for review</q>.",
+    "The score sheet rises from the bottom, over the bottom bar. <q>Cancel</q> and <q>Submit for review</q> are in full view."
+   ],
+   [
+    "Press <q>Cancel</q>.",
+    "The sheet closes and the bottom bar is back. Nothing was saved."
+   ],
+   [
+    "Press <q>Account</q>.",
+    "<q>UAT Plus Scorekeeper</q>, the email, <q>Scorekeeper · Gate — UAT Plus Org</q>, then <q>Today</q>, <q>Send feedback</q> and <q>Sign out</q>. <q>Download app</q> may show too."
+   ],
+   [
+    "Press <q>Today</q>.",
+    "Today opens."
+   ],
+   [
+    "Press the <q>UAT Plus Org</q> card.",
+    "The scorekeeper, with an arrow at the top left."
+   ],
+   [
+    "Press the arrow.",
+    "Today opens."
+   ]
+  ]
+ },
+ {
+  "h": "Part 2 · The gate on a tablet",
+  "lede": "Same sign-in, still 768 by 1024.",
+  "steps": [
+   [
+    "Open the gate from its address.",
+    "The top bar reads <q>Check-in</q>. The bottom bar has <q>Gate</q> lit."
+   ],
+   [
+    "Look at the list.",
+    "Still the tablet’s table, with <q>Team</q>, <q>Roster</q> and <q>Payment</q> columns."
+   ],
+   [
+    "Press a team’s name.",
+    "The team’s sheet opens over the bottom bar."
+   ],
+   [
+    "Close it.",
+    "The table, with the bottom bar under it."
+   ],
+   [
+    "Press <q>Score</q> in the bottom bar.",
+    "The scorekeeper opens."
+   ]
+  ]
+ },
+ {
+  "h": "Part 3 · A phone turned sideways",
+  "lede": "Type 880 by 412 (a Pixel 9 on its side).",
+  "steps": [
+   [
+    "Open the scorekeeper.",
+    "The same top bar and bottom bar, not the computer’s header."
+   ],
+   [
+    "Press <q>Account</q>.",
+    "Every row is in view without scrolling, <q>Sign out</q> included. The rows are two to a line."
+   ],
+   [
+    "Press <q>Account</q> again.",
+    "The sheet closes."
+   ],
+   [
+    "Set the day to Jun 14, 2026 and press a game that says <q>Enter score for review</q>.",
+    "Both score boxes and <q>Submit for review</q> fit on the screen."
+   ],
+   [
+    "Press <q>Cancel</q>, then <q>Account</q>, then <q>Sign out</q>.",
+    "The sign-in page."
+   ],
+   [
+    "Sign in as Priya and open My sessions.",
+    "The top bar reads <q>My sessions</q>, <q>UAT Rep Club</q> under it. The bottom bar has <q>My sessions</q> and <q>Account</q>."
+   ],
+   [
+    "Type 768 by 1024.",
+    "The same bars. The players’ list is as it was."
+   ]
+  ]
+ },
+ {
+  "h": "Part 4 · A computer",
+  "lede": "Turn the phone icon off and make the window wide.",
+  "steps": [
+   [
+    "Stay on My sessions as Priya.",
+    "No bottom bar. The header has <q>Today</q> with a sun, then <q>Sign out</q>."
+   ],
+   [
+    "Press <q>Today</q>.",
+    "Today opens."
+   ],
+   [
+    "Go back to My sessions and press <q>Sign out</q>.",
+    "The sign-in page."
+   ],
+   [
+    "Sign in as the scorekeeper and open the scorekeeper.",
+    "The header has the public site button, <q>Check-in →</q>, <q>Today</q> with a sun, and <q>Sign out</q>."
+   ],
+   [
+    "Press <q>Check-in →</q>.",
+    "The gate. Its header has <q>Scorekeeper →</q>, <q>Today</q> and <q>Sign out</q>."
+   ],
+   [
+    "Press <q>Today</q>.",
+    "Today opens."
+   ]
+  ]
+ },
+ {
+  "h": "Part 5 · In the Android test app",
+  "lede": "Only after I say staging has this work. The FLHQ Dev · WebView app, signed in as the scorekeeper. If the screen doesn’t turn, switch on Auto-rotate in the phone’s quick settings.",
+  "steps": [
+   [
+    "On the scorekeeper, turn the phone on its side.",
+    "The top bar and the bottom bar stay."
+   ],
+   [
+    "Press <q>Account</q>.",
+    "<q>Today</q>, <q>Send feedback</q> and <q>Sign out</q>, all in view. No <q>Download app</q>."
+   ],
+   [
+    "Press the phone’s own Back.",
+    "The sheet closes and the scorekeeper is still there."
+   ],
+   [
+    "Press <q>Gate</q>, then turn the phone upright.",
+    "The gate, with the same bars."
+   ]
+  ]
+ },
+ {
+  "h": "Part 6 · Your calls",
+  "lede": "Tick to keep it as built. Otherwise press Didn’t pass and say what you want, or Settled elsewhere if you already ruled it.",
+  "calls": true,
+  "steps": [
+   [
+    "On a phone turned sideways, the Account sheet puts its rows two to a line.",
+    "Recommended: keep it. In one column <q>Sign out</q> was below the edge, and it used to be in the header at that size."
+   ],
+   [
+    "From 641 to 900 wide, the scorekeeper’s Refresh button sits alone on its row, at the right, as on a phone.",
+    "Recommended: keep it for now. The name beside it moved to the top bar. Stage 8 looks at the volunteers’ own screens and can give it a better place."
+   ],
+   [
+    "The very largest phones are wider than 900 on their side (an iPhone Pro Max is 932), so there they get the computer’s header.",
+    "Recommended: keep it. Every workspace does the same, and the header has <q>Today</q> and <q>Sign out</q>."
+   ]
+  ]
+ }
+];
+const KEY = 'staff-phone-s1b-walk-v1';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+let n = 0;
+const all = [];
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
+  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h, call: !!sec.calls });
+  return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button>${sec.calls ? `<button type="button" class="el" data-id="${id}">Settled elsewhere</button>` : ''}<button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
+}).join('')}</ol></section>`).join('');
+const paint = () => {
+  let done = 0;
+  for (const s of all) {
+    const v = st[s.id] || {}; const li = document.getElementById(s.id);
+    document.getElementById(s.id + 'c').checked = !!v.ok;
+    const t = document.getElementById(s.id + 't'); if (document.activeElement !== t) t.value = v.note || '';
+    li.classList.toggle('done', !!v.ok); li.classList.toggle('fail', !!v.fail); li.classList.toggle('else', !!v.else); li.classList.toggle('noted', !!v.open || !!v.note);
+    if (v.ok || v.else) done++;
+  }
+  document.getElementById('count').textContent = `${done} of ${all.length}`;
+  document.getElementById('fill').style.width = (100 * done / all.length) + '%';
+};
+document.addEventListener('change', e => { const id = e.target.id; if (id.endsWith('c')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), ok: e.target.checked, fail: e.target.checked ? false : (st[k] || {}).fail, else: e.target.checked ? false : (st[k] || {}).else }; save(); paint(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id.endsWith('t')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), note: e.target.value }; save(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return; const k = b.dataset.id; const v = st[k] || {};
+  if (b.classList.contains('no')) st[k] = { ...v, fail: !v.fail, ok: false, else: false }; else if (b.classList.contains('el')) st[k] = { ...v, else: !v.else, ok: false, fail: false }; else st[k] = { ...v, open: !v.open };
+  save(); paint(); if (st[k].fail || st[k].open) document.getElementById(k + 't').focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const pass = all.filter(s => (st[s.id] || {}).ok).length;
+  const fails = all.filter(s => (st[s.id] || {}).fail);
+  const notes = all.filter(s => (st[s.id] || {}).note && !(st[s.id] || {}).fail && !(st[s.id] || {}).else);
+  const open = all.filter(s => !(st[s.id] || {}).ok && !(st[s.id] || {}).fail && !(st[s.id] || {}).else);
+  const other = all.filter(s => (st[s.id] || {}).else);
+  const line = s => `  ${s.n}. ${plain(s.d).slice(0, 90)}${(st[s.id] || {}).note ? `\n     Note: ${(st[s.id] || {}).note}` : ''}`;
+  const text = [`Staff on a phone S1-B walk: ${pass} of ${all.length} passed.`,
+    fails.length ? `Didn't pass (${fails.length}):\n${fails.map(line).join('\n')}` : 'Didn\'t pass: none.',
+    other.length ? `Settled elsewhere:\n${other.map(line).join('\n')}` : '',
+    notes.length ? `Notes on passed steps:\n${notes.map(line).join('\n')}` : '',
+    open.length ? `Not walked: ${open.map(s => s.n).join(', ')}` : 'Every step walked.'].filter(Boolean).join('\n\n');
+  const say = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; } catch (e) { say.textContent = 'Copy was blocked. Select the steps by hand.'; }
+  setTimeout(() => { say.textContent = ''; }, 3000);
+});
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(s => ({ Step: s.n, Section: s.sec, Do: plain(s.d), Passed: (st[s.id] || {}).ok ? 'yes' : (st[s.id] || {}).else ? 'settled elsewhere' : (st[s.id] || {}).fail ? 'no' : '', Note: (st[s.id] || {}).note || '' }))));
+paint();
+}
+</script>
+</body>
+</html>

@@ -295,13 +295,19 @@ async function openScoreSheet(page) {
  * lesson of 4c, where the proof pictured only a screen's opening view. Each opens by the product's own
  * names, writes nothing, and waits on the surface itself rather than a guessed delay.
  *
- * The staff tools' ACCOUNT sheet (scorekeeper, gate, camp instructor), behind the phone tab bar's last tab. The bar is drawn only at
- * ≤640, so above that this is a no-op and the entry measures the page. Sign out is never pressed. (The bar was named
+ * The staff tools' ACCOUNT sheet (scorekeeper, gate, camp instructor), behind the bottom bar's last tab. The bar is drawn at
+ * ≤900 (owner 2026-12-24, Staff on a phone P3; ≤640 before), so above that this is a no-op and the entry measures the page. At 768 a
+ * missing bar is a FAILURE, never a no-op, on a server that has this build (its nav says "Staff sections"). Sign out is never pressed. (The bar was named
  * "Volunteer sections" until 2026-12-24; both names are asked for, so a sweep of a server built before then still opens the sheet.)
  */
 async function openVolunteerAccount(page) {
   const tab = page.locator('nav:is([aria-label="Staff sections"], [aria-label="Volunteer sections"]) button[aria-haspopup="dialog"]').first();
-  if (await tab.count() === 0 || !(await tab.isVisible())) return;
+  if (await tab.count() === 0) return;
+  if (!(await tab.isVisible())) {
+    const current = await page.locator('nav[aria-label="Staff sections"]').count() > 0;
+    if (current && page.viewportSize().width <= 900) throw new Error('the staff tools\' bottom bar is not drawn at 900 and under');
+    return;
+  }
   await tab.click();
   await page.locator('[role="dialog"][aria-label="Account"]').waitFor({ state: 'attached', timeout: 15_000 });
 }
@@ -2241,8 +2247,8 @@ export const SCREENS = [
   { id: 'guest-check-in', area: 'volunteer', session: 'plusOfficial', ready: 'h1',
     clock: (c) => `${c.tournamentGameDay}T12:00:00-04:00`,
     path: (c) => `/${c.tournOrgSlug}/check-in` },
-  // Slice 5's three unseen surfaces (see `openVolunteerAccount`): the Account sheet (phone widths —
-  // above 640 there is no tab bar and the entry measures the page) and the gate's team sheet.
+  // Slice 5's three unseen surfaces (see `openVolunteerAccount`): the Account sheet (at 361 and 768 — above 900 there is no
+  // bottom bar and the entry measures the page) and the gate's team sheet.
   { id: 'guest-scorekeeper-account', area: 'volunteer', session: 'plusOfficial', ready: 'h1',
     clock: (c) => `${c.tournamentGameDay}T12:00:00-04:00`,
     path: (c) => `/${c.tournOrgSlug}/scorekeeper`, interact: openVolunteerAccount, scope: '[role="dialog"][aria-label="Account"]' },

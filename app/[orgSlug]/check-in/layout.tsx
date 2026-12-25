@@ -19,6 +19,7 @@ import { getUserDisplayName } from '@/lib/user-display';
 import { GuestKitRoot } from '@/components/admin/AdminKitProvider';
 import shell from '@/components/volunteer/DayOfShell.module.css';
 import BrandLockup from '@/components/shared/BrandLockup';
+import TodaySheetRow from '@/components/shared/TodaySheetRow';
 import TermsAcceptGate from '@/components/legal/TermsAcceptGate';
 
 export async function generateMetadata({
@@ -101,7 +102,7 @@ export default async function CheckInVolunteerLayout({
     <DayOfEventProvider>
     {/* A staff tool's shell — the scorekeeper twin says what its navigation is and why (owner 2026-12-22 and 2026-12-24, Staff on a
        phone P1 and P2: the arrow back to Today, and Today and Send feedback in the Account sheet). The wordmark is INERT text,
-       never a door. Above 640px this header is today's, exactly.
+       never a door. The bars are there at 900 and under (P3); above, this header keeps the doors, and Today beside them.
 
        ⚠ The ⇄ FLIP DOOR: this shell carries none, and the note that used to sit here claimed that
        was "considered and declined, 2026-08-01". It was not. The top-nav audit (D9, same day)
@@ -119,9 +120,9 @@ export default async function CheckInVolunteerLayout({
           <BrandLockup href={null} tone="warm" size={16} className={shell.wordmark} />
           <div className={shell.orgName}>{authCtx.org.name}</div>
         </div>
-        {/* At phone width the lockup above stands down for this: the page's name, and the event (else the organization) under it. */}
+        {/* At 900 and under the lockup above stands down for this: the page's name, and the event (else the organization) under it. */}
         <DayOfPageBar name={GATE_WORDS.title} orgName={authCtx.org.name} />
-        {/* On a phone both of these live in the tab bar instead — marked `deskOnly`, not deleted.
+        {/* At 900 and under these live in the bottom bar and its Account sheet instead — marked `deskOnly`, not deleted.
             Shared with the scorekeeper twin (DayOfShell.module.css). */}
         <div className={shell.doors}>
           {/* J1-077: one-tap hop to the scorekeeper screen for volunteers who also score. */}
@@ -136,7 +137,8 @@ export default async function CheckInVolunteerLayout({
               <span>{VOLUNTEER_HOP.toScoring}</span>
             </Link>
           )}
-          {/* No "Send feedback" in this row — see the scorekeeper twin. */}
+          {/* No "Send feedback" in this row, and a computer's way to Today — see the scorekeeper twin. */}
+          <TodaySheetRow className={`${shell.hop} ${shell.deskOnly}`} iconSize={15} />
           <span className={shell.deskOnly}>
             <ShellSignOutButton />{/* J8-001: was a dead <Link href="/auth/logout"> (404) */}
           </span>

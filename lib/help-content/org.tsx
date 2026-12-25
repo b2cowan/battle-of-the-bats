@@ -4394,7 +4394,7 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="Health">A button on a child whose health answer says something. It shows only the answers you let their instructor see.</HelpDef>
                 <HelpDef term="The guardian&rsquo;s phone">Behind a tap on the child&rsquo;s name, with a <strong>Call</strong> button.</HelpDef>
               </HelpDefs>
-              <p>On a phone, the bar at the bottom has <strong>My sessions</strong> and <strong>Account</strong>. Account shows who is signed in, then <strong>Today</strong>, <strong>Send feedback</strong> and <strong>Sign out</strong>.</p>
+              <p>On a phone or a tablet, the bar at the bottom has <strong>My sessions</strong> and <strong>Account</strong>. Account shows who is signed in, then <strong>Today</strong>, <strong>Send feedback</strong> and <strong>Sign out</strong>. On a computer, <strong>Today</strong> and <strong>Sign out</strong> are at the top of the screen.</p>
               <p>An instructor never sees money, email addresses, a home address, or a download or print of the list.</p>
               <HelpNote variant="info">Opening a health answer, and tapping a guardian&rsquo;s phone, are recorded first. If a health answer&rsquo;s opening can&rsquo;t be recorded, nothing is shown. Each shows as a line on your club&rsquo;s <strong>Audit log</strong> without the child&rsquo;s name.</HelpNote>
             </>

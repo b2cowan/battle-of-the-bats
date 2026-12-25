@@ -297,6 +297,20 @@ addition (the ask).
   untouched (the toolbar guard passes unchanged).
 - The walk covers a phone on its side and a 768-wide window, in a browser and the Android app.
 
+**Built 2026-12-24 (status: the board; walk: ledger §729).** What a later session needs to know:
+- **Owner, 2026-12-24:** a computer's header has one Today link, the sun and the word, left of Sign out, on all three. It is
+  `TodaySheetRow` (`onClose` is now optional), wearing the header's door class.
+- **Three places the brief was corrected against the code:** (1) the scorekeeper's Refresh rule (`scorekeeper.module.css`) is the twin of
+  the hidden page title, so it moved to 900 with the frame; (2) `.shell.noBuckets` is about the pinned buckets, so it stayed at 640;
+  (3) on a phone on its side the Account sheet gets about 255px and Sign out fell below the fold: at 480px high and under its rows go two
+  to a line (S1-D: a More sheet has the same height there and more rows).
+- **A sheet goes with its bar** (`/review`): a tablet turned on its side with Account open crosses 900, where the sheet has no look, so
+  it is drawn only at 900 and under (`useIsPhoneNav`). S1-D: check the More sheets for the same turn.
+- **The sweep** measured all three at 768 already; what was missing is a failure: the Account entries now fail at 900 and under when the
+  bottom bar is not drawn.
+- **Left for Stage 8 and the floor** (the page, not the frame): Refresh sits alone on its own row at 900 and under, as on a phone; the
+  gate board's "1 of 6 in" is 11px and shared with the organizer's Check-in, which this session does not touch.
+
 ---
 
 ## Session S1-C — The coach pages with no top bar

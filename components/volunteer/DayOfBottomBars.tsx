@@ -4,9 +4,10 @@
  * The staff tools' bottom furniture — the filter sub-bar (the scorekeeper and the gate) and the tab bar with its Account sheet
  * (those two and the camp instructor's My sessions, Staff on a phone S1-A, 2026-12-24).
  *
- * The shells mount the same components so they cannot drift, and both bars are
- * phone-only: above 640px the filter bar is a plain block sitting where it always sat, and the
- * tab bar is not rendered at all (the header keeps the doors there — see DayOfShell.module.css).
+ * The shells mount the same components so they cannot drift. Each bar has its own width (see DayOfShell.module.css):
+ *   · the TAB BAR and its Account sheet are the frame's, at 900 and under, as in every workspace (owner 2026-12-24, Staff on a
+ *     phone P3); above 900 it is not drawn and the header keeps the doors;
+ *   · the FILTER BAR is pinned at 640 and under only; above that it is a plain block sitting where it always sat.
  *
  * Owner decision 2026-08-07 (Option C, from mockup artifact 2bf781e7-…): a volunteer gets the
  * status buckets under their thumb AND their duties as tabs. The known price is the fixed bottom
@@ -27,6 +28,7 @@ import { TapCover, TapSignal } from '@/components/shared/TapAnswer';
 import { useTap } from '@/lib/tap-answer';
 import { VOLUNTEER_LOADING } from '@/lib/bar-loading-words';
 import { useInstallEligible } from '@/lib/device';
+import { useIsPhoneNav } from '@/lib/hooks/useIsPhoneNav';
 import { subscribeUnsavedForms, unsavedForms } from '@/lib/unsaved-forms';
 import { GATE_WORDS, INSTRUCTOR_WORDS, SCOREKEEPER_WORDS } from '@/lib/volunteer-words';
 import styles from './DayOfShell.module.css';
@@ -134,6 +136,8 @@ export default function DayOfTabBar({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const canInstall = useInstallEligible();
+  // The sheet goes with its bar: a tablet turned on its side with Account open crosses 900, and the frame has no look above it.
+  const isPhoneNav = useIsPhoneNav();
   // Something on the page isn't sent: its leave question opens OVER this sheet, which must stand until it is answered, because
   // "Leave" replays the press on the sheet's own row (UnsavedChangesGuard).
   const unsent = useSyncExternalStore(subscribeUnsavedForms, unsavedForms, () => 0) > 0;
@@ -185,7 +189,7 @@ export default function DayOfTabBar({
         </button>
       </nav>
 
-      {open && (
+      {open && isPhoneNav && (
         <SheetFrame label="Account" role="dialog" aria-label="Account" onClose={close} opener={triggerRef} windowOver={unsent}>
           <div className={styles.account}>
             {/* Identity first. At a gate the phone is often borrowed or shared, and "who am I
