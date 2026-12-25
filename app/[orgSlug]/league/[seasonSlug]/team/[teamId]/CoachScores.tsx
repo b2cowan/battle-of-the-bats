@@ -62,6 +62,7 @@ export default function CoachScores({ rows, standings, live, orgSlug, seasonSlug
                 {/* The day, the match, the place: the public schedule's own words, one short block. */}
                 <div className={s.text}>
                   <When iso={r.startsAt} today={today} timeZone={timeZone} />
+                  {/* dot-join-ok: the match and its start time (two items), the public schedule's own words */}
                   <span className={column.matchName}>{r.homeName} vs {r.awayName} · {clockAt(r.startsAt, timeZone)}</span>
                   {(r.place || r.home) && (
                     <span className={column.place}>

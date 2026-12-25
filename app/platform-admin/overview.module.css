@@ -54,8 +54,7 @@
 }
 
 .barList,
-.compactList,
-.sourceList {
+.compactList {
   display: grid;
   gap: 0.7rem;
 }
@@ -66,8 +65,7 @@
 }
 
 .barMeta,
-.compactList div,
-.sourceList div:not(.sourceListTitle) {
+.compactList div {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -77,28 +75,10 @@
 }
 
 .barMeta strong,
-.compactList strong,
-.sourceList strong {
+.compactList strong {
   color: var(--text-primary);
   font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
-}
-
-.sourceList {
-  margin-top: 1rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--home-line);
-}
-
-.sourceListTitle {
-  font-size: var(--type-support);
-  font-weight: 650;
-  color: var(--text-secondary);
-}
-
-.sourceList span {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .barTrack {

@@ -396,11 +396,13 @@ export const FAMILY_EMAIL_WORDS = {
   /** The picker's second line under each level's name. */
   levelPickSub: (families: number) => pluralize(families, 'family', 'families'),
   /** A club with one level: the row names it (no picker). */
+  // dot-join-ok: the level and how many families (two items)
   levelOption: (level: string, families: number) => `${level} · ${pluralize(families, 'family', 'families')}`,
   pickLevel: 'Pick a level.',
   /** A level with nobody to send to: said in the window (no Send) and by the route. */
   levelNobody: (level: string) => `Nobody to send to: no family has a player on ${possessive(level)} teams this season.`,
   /** The log's To for a level's send (it is stored as the teams it went to; this names the level). */
+  // dot-join-ok: who an email went to: the audience and its level (two items)
   audienceLevel: (level: string) => `Families · ${level}`,
   /** A level lead's window (Stage 2b): the level is fixed, the email is the club's. */
   leadTitle: (level: string) => `Email ${possessive(level)} families`,

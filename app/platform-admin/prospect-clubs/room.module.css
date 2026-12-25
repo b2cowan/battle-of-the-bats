@@ -29,7 +29,7 @@
   min-width: 0;
 }
 .code {
-  font-family: var(--font-data);
+  font-family: var(--font-data); /* type-ok: code */
   font-weight: 700;
   font-size: var(--type-title); /* type-ok: code */
   letter-spacing: 0.12em;
@@ -57,7 +57,7 @@
   font-size: var(--type-support);
   font-weight: 700;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: uppercase; /* type-ok: band heading */
   color: var(--text-secondary);
 }
 .groupBody {
@@ -170,7 +170,7 @@
   height: auto;
 }
 .fullCode {
-  font-family: var(--font-data);
+  font-family: var(--font-data); /* type-ok: code */
   font-weight: 700;
   font-size: var(--type-display); /* type-ok: code */
   letter-spacing: 0.14em;

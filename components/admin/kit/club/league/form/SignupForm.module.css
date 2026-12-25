@@ -8,7 +8,7 @@
 /* ── Every sign-up asks: three columns at a desk, one on a phone; folded to one line once there are questions ── */
 .fixedGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem 1.25rem; margin: 0 0 0.75rem; }
 .fixedGrid ul { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: var(--type-support); line-height: 1.55; color: var(--text-secondary); }
-.capL { font-size: var(--type-caption, 0.75rem); font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-tertiary); }
+.capL { font-size: var(--type-caption, 0.75rem); font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-tertiary); } /* type-ok: column heading */
 .small { margin: 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
 .folded {
   display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;

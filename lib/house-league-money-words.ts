@@ -864,6 +864,7 @@ export const CARD_REFUND_WORDS = {
   },
   money: {
     toTarget: (bank: boolean) => (bank ? 'To the bank account' : 'To the card'),
+    // dot-join-ok: where the money goes and that it is on its way (two items)
     toTargetPending: (bank: boolean) => `${bank ? 'To the bank account' : 'To the card'} · refund on its way`,
     failed: (bank: boolean) => `Refund didn’t reach the ${target(bank)}`,
     anotherWay: 'Sent another way',

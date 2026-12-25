@@ -670,16 +670,6 @@
 
 .previewTable tr:last-child td { border-bottom: none; }
 
-.roundBadge {
-  display: inline-block;
-  padding: 0.1rem 0.4rem;
-  border-radius: 2px;
-  background: rgba(255,255,255,0.06);
-  color: var(--white-40);
-  font-size: 0.65rem;
-  font-weight: 700;
-}
-
 
 
 /* ═══ ON THE KIT (Admin Design Continuity slice 2 — only with the switch on) ═══════════════════════
@@ -715,8 +705,7 @@
 }
 
 /* ── Chips: status, division, game state, round, practice → the kit's chips ── */
-:global([data-admin-kit]) .statusBadge,
-:global([data-admin-kit]) .roundBadge {
+:global([data-admin-kit]) .statusBadge {
   font-family: var(--font-data);
   font-size: var(--type-token);
   font-weight: 700;
@@ -724,11 +713,6 @@
   border-radius: 999px;
   padding: 0.14rem 0.5rem;
   border: 1px solid transparent;
-}
-:global([data-admin-kit]) .roundBadge {
-  color: var(--text-secondary);
-  background: var(--home-olive-soft);
-  border-color: var(--home-line-strong);
 }
 :global([data-admin-kit]) .statusActive {
   color: var(--info);

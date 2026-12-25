@@ -270,6 +270,7 @@ export const VENUE_LIBRARY_WORDS = {
   permitsThisYear: (n: number) => (n ? `${n} ${n === 1 ? 'permit' : 'permits'} this year` : 'No permits this year'),
   /** The venue window's eyebrow (Club seats Stage 1, ask 1: the tab's name, never "Venue library"). */
   eyebrow: 'Venues',
+  // dot-join-ok: the window's eyebrow: the tab and that it is archived (two items)
   archivedEyebrow: 'Venues · Archived',
   /** Said once in the window's pill after Bring back / Archive. */
   broughtBack: (name: string) => `${name} is back in every picker.`,

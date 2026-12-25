@@ -132,8 +132,8 @@ function Ready({ ready, autoOn, onOpen }: { ready: DeskReady[]; autoOn: boolean;
       {ready.length === 0 ? <p className={ck.hint}>{autoOn ? W.readyEmptyAuto : W.readyEmpty}</p> : (
         <ClubRowList inset label={W.ready}>
           {ready.map(w => (
-            // dot-join-ok: the drawn two-item caption (tab 6, w2): the game's day, then the photos sent from it
             <ClubRow key={w.eventId} as="button" aria-haspopup="dialog" onClick={() => onOpen(w)} title={w.headline}
+              // dot-join-ok: the drawn two-item caption (tab 6, w2): the game's day, then the photos sent from it
               caption={w.sent > 0 ? `${day(w.day)} · ${sentFromGame(w.sent)}` : day(w.day)} chevron />
           ))}
         </ClubRowList>

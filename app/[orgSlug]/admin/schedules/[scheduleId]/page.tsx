@@ -779,6 +779,7 @@ export default function SchedulePage() {
           })}
         </tbody>
       </table>
+      {/* dot-join-ok: the printed table's foot note: the weeks, then the slots handed out (two items) */}
       <p className={repKit.notes}>{`${pluralize(weeks, 'week')} · ${pluralize(v.fairness.totals.handedOut, 'slot')} handed out of ${v.fairness.totals.givenOf ?? v.fairness.totals.seats}.`}</p>
     </div>
   );

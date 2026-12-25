@@ -33,7 +33,7 @@
 .field:focus { outline: 2px solid var(--home-olive, #5c6b2e); outline-offset: 1px; } /* token-exempt: fallback for a token defined only inside the warm portal scopes, so no root token to use */
 .field[aria-invalid='true'] { border-color: var(--danger, #b42318); } /* token-exempt: fallback for a token defined only inside the warm portal scopes, so no root token to use */
 /* The data face for a recorded code (/design ask D: a named exception). */
-.data { font-family: var(--font-data, ui-monospace, monospace); letter-spacing: 0.08em; }
+.data { font-family: var(--font-data, ui-monospace, monospace); letter-spacing: 0.08em; } /* type-ok: code */
 
 .fieldError { color: var(--danger, #b42318); font-size: var(--type-support, 0.85rem); } /* token-exempt: fallback for a token defined only inside the warm portal scopes, so no root token to use */
 

@@ -64,7 +64,7 @@ h1 + .method { margin-top: 24px; }
   font-size: var(--type-label);
   font-weight: 700;
   letter-spacing: 0.05em;
-  text-transform: uppercase;
+  text-transform: uppercase; /* type-ok: column heading */
   color: #5A5348; /* token-exempt: print ink, independent of the screen's theme */
 }
 .items th.num, .items td.num { text-align: right; padding-left: 16px; }

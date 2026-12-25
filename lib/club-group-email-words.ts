@@ -155,6 +155,7 @@ export const GROUP = {
   levelPick: 'Level',
   /** A lead's fixed choice: "Select’s coaches". */
   levelCoachesOf: (level: string) => `${possessive(level)} coaches`,
+  // dot-join-ok: who an email went to: the audience and its level (two items)
   levelLabel: (level: string) => `Coaches · ${level}`,
   /** A lead's window title: "Email Select’s coaches". */
   levelCoachesTitle: (level: string) => `Email ${possessive(level)} coaches`,
@@ -231,6 +232,7 @@ export const WINDOW = {
   mailNote: 'Each person’s first name is added for you, or “Hi,” when there is none.',
   mailFailed: "We couldn't load the email.",
   /** "See who gets it" (level 3): its head and the people it won't reach, last and dimmed, each with its reason. */
+  // dot-join-ok: the list's head and its count (two items)
   whoHead: (kind: WindowKind, n: number) => `Who gets it · ${whoWord(kind, n)}`,
   wontInvited: "Won't get it: the invitation isn't accepted yet",
   wontNoEmail: (n: number) => n === 1 ? "1 person has no email on file and won't get it" : `${n} people have no email on file and won't get it`,

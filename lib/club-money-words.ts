@@ -838,6 +838,7 @@ export const fiscalYearSpanWords = (y: { firstDay: string; lastDay: string }) =>
 /** Budget › Tools › Fiscal year (specimen 1; Ask 5). */
 export const FISCAL_YEAR_WINDOW_WORDS = {
   // Club seats Stage 2 (ruling 7): the window lives in Accounting › Setup; Budget › Tools and Budget's empty plan open it in place.
+  // dot-join-ok: the window's eyebrow: where it lives (two items)
   eyebrow: 'Accounting · Setup',
   toolsHint: 'When the year starts, and its name',
   startsIn: 'Starts in',

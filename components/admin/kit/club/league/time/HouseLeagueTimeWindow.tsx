@@ -262,6 +262,7 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, s
                   ? <button type="button" className={s.ownPlace} disabled={busy} onClick={() => openOwn({ scheduleId: source.scheduleId, time: source.own! })}>{source.own.venueName}</button>
                   // Not a door for a reader who can't change it (/design 2026-11-30): plain bold, never underlined.
                   : <b>{source.own.venueName}</b>}
+                {/* dot-join-ok: the place and its dates, one quiet line (drawing tab 1, two items) */}
                 {' · '}{source.dates}
               </p>
             /* ⚖ Stage 5 (hub tab 6 ch1): "From the club, at {place}, {dates}." — the schedule's name was the club's label, and

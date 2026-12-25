@@ -351,6 +351,7 @@ export default function DealScreen({ dealId }: { dealId: string }) {
                 <dt>{D.deal.showsAs}</dt>
                 <dd>{b.logoUrl && <span className={css.thumb}><img src={b.logoUrl} alt="" /></span>} {b.name}</dd>
                 <dt>{D.deal.contact}</dt>
+                {/* dot-join-ok: the contact's quiet caption: the email, then the phone (two items) */}
                 <dd>{b.contactName ?? '—'}<span className={css.factSub}>{[b.email, displayPhone(b.phone)].filter(Boolean).join(' · ')}</span></dd>
                 <dt>{D.deal.invoiceTo}</dt>
                 <dd>{b.address ? `${b.address.street}, ${b.address.city} ${b.address.province} ${b.address.postal}` : '—'}</dd>

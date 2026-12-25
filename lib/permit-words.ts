@@ -289,6 +289,7 @@ export function priceGroups(places: readonly PricePlace[], noun = 'facility'): P
   }
   return [...groups].map(([key, g]) => {
     const list = g.names.length ? facilityListWords(g.names) : '';
+    // dot-join-ok: one place: the venue, then its fields (two items)
     return { key, title: !list ? g.venueName : oneVenue ? list : `${g.venueName} · ${list}`, size: shareWords(g.share, noun).size, hour: g.hour };
   });
 }
@@ -335,6 +336,7 @@ export const PERMIT_WORDS = {
   countedIn: (yearName: string) => `Counted in ${yearName}`,
   /** Stage 1 (W10): the export's subtitle — the permits that start in the year, and the ones that started before and run into it (a permit that ended this year counts too). */
   exportSubtitle: (yearName: string, carried: number, total: number) => {
+    // dot-join-ok: the export's subtitle: which permits, then how many (two items)
     const tail = ` · ${total} permit${total === 1 ? '' : 's'}`;
     if (!carried) return `The permits that start in ${yearName}${tail}`;
     return `The permits that start in ${yearName}, and ${carried} that started in ${carried === 1 ? 'an earlier year' : 'earlier years'}${tail}`;

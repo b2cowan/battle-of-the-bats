@@ -55,6 +55,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   const business = await readDealBusiness(org.id, deal.id);
   const opened = await openSponsorCheckout({
     origin: resolveTrustedAppOrigin(req), orgId: org.id, orgSlug: org.slug, token, dealId: deal.id, facts, fee, plan: null,
+    // dot-join-ok: the line's name on the Stripe checkout and receipt, which holds one string
     taxKind: deal.invoice.taxKind, lineName: `Invoice ${deal.invoice.number} · ${DEAL_WORDS.email.title(deal.packageName, dealHeadPlace(deal))}`,
     email: business?.email ?? null,
   });

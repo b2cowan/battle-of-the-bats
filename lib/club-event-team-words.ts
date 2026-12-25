@@ -149,6 +149,7 @@ export const TEAM_SIGNUP_WORDS = {
 
   /** Who's coming (drawing tab 6, ruling 57). */
   whos: {
+    // dot-join-ok: how many from each side (two items)
     split: (families: number, teams: number) => `${count(families)} from families · ${count(teams)} on team lists`,
     splitPhone: (families: number, teams: number) => `${count(families)} from families, ${count(teams)} on team lists`,
     teamsView: 'Teams',

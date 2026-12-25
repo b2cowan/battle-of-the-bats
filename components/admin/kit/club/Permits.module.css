@@ -302,7 +302,7 @@ div.pickSubHead:not(.pickIn) { padding-left: 0.75rem; }
 .noticeHead > svg { flex: none; margin-top: 0.15rem; color: var(--warning); }
 .noticeTitle { display: block; font-size: var(--type-body); font-weight: 700; color: var(--text-primary); }
 .noticeSub { margin: 0.2rem 0 0; font-size: var(--type-support); color: var(--text-secondary); }
-.noticeDay { display: block; margin: 0.85rem 0 0.35rem; font-size: var(--type-label); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-tertiary); }
+.noticeDay { display: block; margin: 0.85rem 0 0.35rem; font-size: var(--type-label); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-tertiary); } /* type-ok: band heading, the day over its rows */
 .noticeRows { display: flex; flex-direction: column; border: 1px solid var(--home-line); border-radius: 8px; background: var(--card-bg); }
 .noticeRow {
   display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto 16px; gap: 0 0.6rem; align-items: center;

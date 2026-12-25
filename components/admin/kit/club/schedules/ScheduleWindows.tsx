@@ -229,6 +229,7 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
     );
   }
   return (
+    // dot-join-ok: the slot's own title: its day and its time (two items)
     <KitDialog kind="question" eyebrow={W.slotEyebrow(view.schedule.name)} title={`${dayHead(slot.day)} · ${slotTime(slot)}`} identity={whereNode} onClose={onClose} busy={busy}>
       <dl className={sch.read2}>
         <dt>{houseLeagueHere || eventHere ? W.slotHeld : shared ? `${W.slotTeams}, ${W.slotShared}` : W.slotTeam}</dt>

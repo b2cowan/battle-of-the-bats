@@ -1489,6 +1489,7 @@ export async function scheduleList(orgId: string): Promise<ScheduleListRow[]> {
       // Each field once: a row in parts holds a facility row per part (mig 541).
       const facilities = blockPlaces(b.org_time_block_facilities).facilityIds.map(id => places.facilityName.get(id)).filter((x): x is string => !!x)
         .sort((x, y) => x.localeCompare(y, 'en-CA', { numeric: true }));
+      // dot-join-ok: one place: the venue, then its fields (two items)
       return { words: facilities.length ? `${venue} · ${facilities.length >= 3 ? facilityListWords(facilities) : facilities.join(', ')}` : venue, venueId: b.org_venue_id as string, venue };
     });
     const placeList = [...new Map(placeWords.map(w => [w.words, w])).values()];

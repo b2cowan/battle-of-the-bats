@@ -55,15 +55,6 @@
 .triageOn { border-color: var(--home-olive); background: var(--home-olive-soft); color: var(--home-olive); }
 
 .eventList { display: grid; gap: 0.6rem; }
-.eventSummary {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-  font-size: var(--type-support);
-  color: var(--text-tertiary);
-}
-.eventStrong { color: var(--text-primary); font-weight: 600; }
 .eventBody { display: grid; gap: 0.75rem; }
 .preLabel { margin-bottom: 0.35rem; }
 .pre {

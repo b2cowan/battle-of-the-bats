@@ -156,6 +156,7 @@ export default function ScheduleGrid({
 /** A row header's second line with its venue's name a link to the venue's page (Club seats Stage 1C, ruling 4): the venue alone
  *  under a field, "Field 1 · Venue" under a part (only the venue part links; a sub that does not end in it stays plain). */
 function RowSub({ row }: { row: PlaceRow }) {
+  // dot-join-ok: finds the venue at the end of "Field 1, then venue" to link it, nothing new is joined
   const tail = ` · ${row.venueName}`;
   if (row.sub === row.venueName) return <VenueName venueId={row.venueId} name={row.venueName} />;
   if (row.sub.endsWith(tail)) return <>{row.sub.slice(0, -row.venueName.length)}<VenueName venueId={row.venueId} name={row.venueName} /></>;

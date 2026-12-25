@@ -469,6 +469,7 @@ export default function RegisterForm({
                 <p className={styles.fitDim}>No division takes children born in {f.year}. {orgName} can tell you what is available.</p>
                 <p className={styles.fitDim}>
                   {contact.email || contact.phone ? (
+                    // dot-join-ok: the club's contact in a quiet line: the email, then the phone (two items)
                     <>Contact {orgName}: {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}{contact.email && contact.phone && ' · '}{displayPhone(contact.phone)}</>
                   ) : `Contact ${orgName} to ask what is available.`}
                 </p>

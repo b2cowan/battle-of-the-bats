@@ -141,7 +141,9 @@ function BookingCard({ b, onOpen, multiProgram }: { b: CalendarBooking; onOpen: 
   // The place is its OWN line and the venue's name its link (Club seats Stage 1C, ruling 4); a called-off booking says its word
   // there instead of the place (C9), and a place that is not a club venue is plain words, as before.
   const placed = !b.state && !b.clubEvent && !!b.where.venueId && !!b.where.venueName;
+  // dot-join-ok: the booking's quiet caption: its program and its place or state (two items)
   const where = placed ? '' : [multiProgram ? PROGRAM_TAG[b.program] : null, b.state ? STATE_WORDS[b.state] : whereWords(b)].filter(Boolean).join(' · ');
+  // dot-join-ok: strips the dot off the place's words, nothing is joined
   const facility = placed ? whereWords(b).slice((b.where.venueName ?? '').length).replace(/^ · /, '') : '';
   return (
     <div className={cls} style={edge(b)}>

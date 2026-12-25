@@ -98,12 +98,9 @@
 @media (max-width: 640px) { .twoCol { grid-template-columns: minmax(0, 1fr); } }
 .sectionHeading {
   margin: 0.25rem 0 0;
-  font-family: var(--font-data);
-  font-size: var(--type-token);
+  font-size: var(--type-support);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 /* The same heading in a read view: the facts above and the list or note below don't space it themselves (a form's
    grid gap does), so it carries the gap both sides. */
@@ -114,7 +111,7 @@
 .iconBtn:hover { color: var(--text-primary); }
 .iconBtn:focus-visible { outline: 2px solid var(--home-olive); }
 .fileRow { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; border: 1px solid var(--home-line); border-radius: 8px; background: var(--home-card); }
-.fileBadge { font-family: var(--font-data); font-size: var(--type-token); font-weight: 700; color: var(--home-live); border: 1px solid currentColor; border-radius: 4px; padding: 0 0.3rem; }
+.fileBadge { font-family: var(--font-data); font-size: var(--type-token); font-weight: 700; color: var(--home-live); border: 1px solid currentColor; border-radius: 4px; padding: 0 0.3rem; } /* type-ok: chip */
 .fileName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
 .fileSize { font-size: var(--type-support); color: var(--text-tertiary); white-space: nowrap; }
 .error { margin: 0; color: var(--home-live); font-size: var(--type-support); }

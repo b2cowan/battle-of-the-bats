@@ -87,6 +87,7 @@ const communicationsHelp: HelpPageContent = {
                 Pick <strong>Some rep teams</strong> and a <strong>Choose teams</strong> box opens under it. Its list groups the teams by level, in the order Rep teams shows them, with each team&rsquo;s family count; a list of more than 7 teams has <strong>Type to find</strong> at the top. A tick on a level picks every team under it; once your club has <a href="../help/rep-teams#team-groups">checked its age groups</a>, a tick on an age group picks just that age group&rsquo;s teams, and a dash shows when only some under it are picked.
               </p>
               <p>
+                {/* dot-join-ok: quotes the level row as the screen shows it */}
                 <strong>A level</strong> sits beside <strong>Some rep teams</strong>. Pick the level in the <strong>Level</strong> picker, which lists each level with a live team and its family count; a club with one level shows it on the row instead, such as <em>Select &middot; 12 families</em>. It reaches the same families as ticking every team of that level under <strong>Some rep teams</strong>: the guardians of players on the level&rsquo;s teams this season, each family once, with families who opted out skipped. <strong>Copy each team&rsquo;s head coach</strong> stays.
               </p>
               <ul>
@@ -127,6 +128,7 @@ const communicationsHelp: HelpPageContent = {
                 <HelpDef term="What New email offers">For each level they run, <em>Select&rsquo;s families</em> and <em>Select&rsquo;s coaches</em>, and nothing else: no every family, no lists, no seasons, no other level, no message to one family.</HelpDef>
                 <HelpDef term="The families window">Titled <em>Email Select&rsquo;s families</em>. It sends one email to each family on Select&rsquo;s teams this season, from the club. Replies always go to the club&rsquo;s address, so there is no reply switch, and a family that opted out of club email is skipped.</HelpDef>
                 <HelpDef term="The club&rsquo;s allowance">The foot says, for example, <em>The club has sent 1 of its 3 emails in the last 24 hours.</em> It is <strong>one allowance shared</strong> by the owner, the admins and every level lead.</HelpDef>
+                {/* dot-join-ok: quotes the window's one row as it reads */}
                 <HelpDef term="The coaches window">One row, <em>Select&rsquo;s coaches &middot; 9</em>. <em>Emails to coaches don&rsquo;t count toward the club&rsquo;s 3 emails to families.</em></HelpDef>
                 <HelpDef term="Nobody to send to">A level with no family on its teams this season says so and has no <strong>Send</strong>. If the club has no contact email on its public site, a lead can&rsquo;t send to families: <em>Ask an owner or admin to add one.</em></HelpDef>
                 <HelpDef term="What they read">Their Communications list shows every email sent to their level, by anyone: the date, who sent it, the subject and the counts, but never a family&rsquo;s name or address. On their own stopped family email they can <strong>Send to the 2 it missed</strong>.</HelpDef>
@@ -213,10 +215,12 @@ const communicationsHelp: HelpPageContent = {
       group: 'After you send',
       heading: 'The list of what was sent',
       summary: 'Every email to families, coaches and the board, with who sent it and how many it reached; open one to see what it said and who it missed.',
+      // dot-join-ok: search words a person copies off the screen
       keywords: ['sent emails', 'list of emails', 'last sent', 'filter', 'sent to', 'season', 'who it went to', 'stopped', 'send to the ones it missed', 'mark it finished', 'send again to these people', 'didn’t go', 'not sent', 'reached', 'missed', 'automatic emails', 'Families · Select', 'Coaches · Select', 'a level’s email', 'level lead', 'every level send'],
       searchText: 'communications list newest first sender how many reached filter sent to families coaches the board season tick more than one show more open an email what it said who it went to sent didn’t go not sent sending the mail service accepted it cannot tell whether it was read people are named as they were when it went replies went to a copy went to the club’s inbox stopped partway still sending 15 minutes send to the 3 it missed does not count mark it finished closes the email and sends nothing everyone it was sent to has it send again to these people the same people a new email subject only automatic emails publish teams listed on the season page last sent line emails tab moved from families',
       content: (
         <p>
+          {/* dot-join-ok: quotes the list's own audience names */}
           Communications lists every email the club has sent to its families, its coaches and its board, newest first, each with who sent it, who it went to and how many it reached. A season&rsquo;s emails are named with the season (<em>Fall 2026 &middot; Jays</em>). An email to a level reads <em>Families &middot; Select</em> or <em>Coaches &middot; Select</em> in the <strong>To</strong> column, whoever sent it, so the owner finds every level send here. A season&rsquo;s automatic emails, like the ones Publish teams sends, are listed on that season&rsquo;s own page instead.
         </p>
       ),

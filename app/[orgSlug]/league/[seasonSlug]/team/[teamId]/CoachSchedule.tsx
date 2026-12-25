@@ -90,6 +90,7 @@ function GameRow({ game: g, today, timeZone }: { game: CoachGame; today: string;
     <li className={`${column.game}${cancelled ? ` ${column.struck}` : ''}`}>
       {g.startsAt ? <When iso={g.startsAt} today={today} was={postponed} timeZone={timeZone} /> : <span className={column.when}>{SEASON_PUBLIC_WORDS.dateToCome}</span>}
       <span className={column.match}>
+        {/* dot-join-ok: the match and its start time (two items), the public schedule's own words */}
         <span className={column.matchName}>{g.startsAt && !postponed ? `${g.title} · ${clockAt(g.startsAt, timeZone)}` : g.title}</span>
         {g.place && <span className={column.place}>{g.place}</span>}
         {movedFrom && <span className={column.place}>{P.movedWas(dayWords(orgDayKey(movedFrom, timeZone)), clockAt(movedFrom, timeZone))}</span>}

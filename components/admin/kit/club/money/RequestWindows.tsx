@@ -229,6 +229,7 @@ export function ApproveWindow({ r, q, onClose, onDone }: {
     <KitDialog
       kind="form"
       size="medium"
+      // dot-join-ok: the window's eyebrow: the team and its request (two items)
       eyebrow={paying ? HB.recordPayingEyebrow(orgDayKey(r.reviewedAt ?? r.createdAt)) : `${r.teamName} · ${r.description}`}
       title={out ? `Confirm ${amount} received from ${r.teamName}?` : paying ? HB.recordPayingTitle(r.teamName, Math.round(r.amount * 100)) : `Approve and pay ${r.teamName} ${amount}?`}
       onClose={onClose}

@@ -31,9 +31,9 @@
     "face": 2
   },
   "app/[orgSlug]/admin/tournaments/schedule/schedule-admin.module.css": {
-    "face": 7,
-    "caps": 4,
-    "heavy": 3
+    "face": 6,
+    "heavy": 3,
+    "caps": 4
   },
   "app/[orgSlug]/admin/tournaments/settings/event/event-settings.module.css": {
     "face": 1
@@ -79,9 +79,6 @@
     "caps": 3,
     "face": 1
   },
-  "components/admin/kit/club/Billing.module.css": {
-    "heavy": 1
-  },
   "components/admin/kit/club/ClubCalendar.module.css": {
     "caps": 4
   },
@@ -90,10 +87,6 @@
   },
   "components/admin/kit/club/ClubSetup.module.css": {
     "face": 1
-  },
-  "components/admin/kit/club/KitDialog.module.css": {
-    "face": 1,
-    "caps": 1
   },
   "components/admin/kit/club/money/ClubReport.module.css": {
     "face": 1,

@@ -188,6 +188,7 @@ export default function SchedulesPage() {
                             const pv = r.placeVenues?.[i]; // `?.`: a server a release behind answers without it
                             return (
                               <Fragment key={words}>
+                                {/* dot-join-ok: a schedule's places, each a venue with its own link, in the row's quiet caption */}
                                 {i > 0 && ' · '}
                                 {pv && words.startsWith(pv.venue) ? <><VenueName venueId={pv.venueId} name={pv.venue} />{words.slice(pv.venue.length)}</> : words}
                               </Fragment>

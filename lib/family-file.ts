@@ -153,6 +153,7 @@ export function familyFileLines(file: FamilyFile): { id: FamilyFileSectionId; ti
   const s = file.sections;
   const none = (lines: FamilyFileLine[]) => (lines.length ? lines : [top(FAMILY_FILE_WORDS.none)]);
   const contact = [
+    // dot-join-ok: a line of the family's own file: the name, then the phone (two items)
     `${s.contact.name}${s.contact.phone ? ` · ${displayPhone(s.contact.phone)}` : ' · no phone on file'}`,
     ...s.contact.addresses.map(a => `${a.email} (${a.current ? 'current' : 'former'}) · seen ${day(a.firstSeen)} to ${day(a.lastSeen)}`),
     s.contact.clubEmail === 'on' ? 'Club email: on' : 'Club email: opted out',
@@ -164,6 +165,7 @@ export function familyFileLines(file: FamilyFile): { id: FamilyFileSectionId; ti
     ...c.registrations.flatMap(r => [
       under(`${r.where} · ${r.season} · ${r.status}${r.since ? ` · since ${day(r.since)}` : ''}`),
       ...(r.medicalNotes ? [deeper(`Medical notes: ${r.medicalNotes}`)] : []),
+      // dot-join-ok: re-spells the phone inside a line stored as one string
       ...(r.emergencyContact ? [deeper(`Emergency contact: ${r.emergencyContact.split(' · ').map(displayPhone).join(' · ')}`)] : []),
       ...notesLines(r.notes).map(deeper),
     ]),

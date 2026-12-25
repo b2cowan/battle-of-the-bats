@@ -108,8 +108,10 @@ export const CHANGES_TO_SEND_WORDS = {
    * 4d: a house league practice row, in the game rows' grammar ("team · day: what changed"): "Blues practice · Thu, Jan 7:
    * cancelled", "Reds practices · Thursdays from Jan 14: 7:00 p.m. → 8:00 p.m.". `dates` says practice or practices.
    */
+  // dot-join-ok: the team, then what changed, in the game rows' own grammar (two items)
   practiceRow: (team: string, dates: number, when: string, what: string) => `${team} ${dates === 1 ? 'practice' : 'practices'} · ${when}: ${what}`,
   /** "Blues families · 5 families" (a practice row's line under: one team hears it). */
+  // dot-join-ok: who hears it and how many (two items)
   practiceWho: (team: string, n: number) => `${team} families · ${families(n)}`,
   /** In place of Undo (call 2, /marketing): the admin changes the practice back, and the row goes by itself. */
   practiceBack: 'Change a practice back and its row goes.',

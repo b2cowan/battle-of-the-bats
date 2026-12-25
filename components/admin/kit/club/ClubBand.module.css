@@ -39,7 +39,7 @@ a.tile:focus-visible { outline: 2px solid var(--accent, currentColor); outline-o
   font-size: var(--type-label);
   font-weight: 700;
   letter-spacing: 0.07em;
-  text-transform: uppercase;
+  text-transform: uppercase; /* type-ok: band heading */
   color: var(--text-tertiary);
 }
 .arrow { flex: none; color: var(--text-tertiary); }

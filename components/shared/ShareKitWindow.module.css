@@ -80,7 +80,7 @@
 /* On Picture the controls grey out; the title and the note that says why keep their ink (/design 2026-12-18). */
 .chooseOff .group, .chooseOff .ownLine { opacity: 0.45; }
 .chooseHead { display: flex; align-items: baseline; justify-content: space-between; gap: 0.25rem 0.75rem; flex-wrap: wrap; }
-.chooseTitle { margin: 0; font-size: var(--type-heading, 1rem); font-weight: 800; color: var(--text-primary); }
+.chooseTitle { margin: 0; font-size: var(--type-heading, 1rem); font-weight: 700; color: var(--text-primary); }
 .chooseSub { margin: 0.15rem 0 0; font-size: var(--type-support, 0.8125rem); color: var(--text-tertiary); line-height: 1.45; }
 .offNote { margin: 0.25rem 0 0; font-size: var(--type-support, 0.8125rem); font-weight: 650; color: var(--text-primary); }
 .group { margin: 0; padding: 0; border: 0; min-width: 0; }

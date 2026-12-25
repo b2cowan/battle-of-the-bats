@@ -3,7 +3,7 @@
     "kitScope": 11
   },
   "app/[orgSlug]/admin/house-league/house-league.module.css": {
-    "kitScope": 67
+    "kitScope": 65
   },
   "app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx": {
     "kx": 1,
@@ -28,7 +28,7 @@
     "helpers": 1
   },
   "app/[orgSlug]/admin/tournaments/schedule/schedule-admin.module.css": {
-    "kitScope": 99
+    "kitScope": 94
   },
   "components/admin/NumberStepper.module.css": {
     "kitScope": 5

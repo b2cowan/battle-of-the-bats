@@ -97,6 +97,7 @@ export function eventWhenWords(startsAt: string, endsAt: string | null | undefin
   const e = endsAt ? utcToZonedInputs(endsAt, timeZone) : null;
   if (!e?.date) return `${dayWords(s.date)} · ${formatTime(s.time)}`;
   if (e.date === s.date) return `${dayWords(s.date)} · ${formatTimeRange(s.time, e.time)}`;
+  // dot-join-ok: the one way the product says when: a day, then its time, at each end
   return `${dayWords(s.date)} · ${formatTime(s.time)} – ${dayWords(orgDayKey(endsAt, timeZone))} · ${formatTime(e.time)}`;
 }
 

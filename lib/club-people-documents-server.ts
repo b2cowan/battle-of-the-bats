@@ -547,8 +547,8 @@ export async function personHeldPage(org: AgeOrg, orgName: string, actor: Actor,
     ...docs.earlier.map(d => docRow(d, W.board.earlierWord)),
   ].join('');
   const gone = person.live ? '' : person.notHelpingSince ? W.person.notHelpingSince(person.notHelpingSince) : W.list.notHelping;
-  // dot-join-ok: the printed sheet’s quiet caption under the name: the address and, for someone no longer helping, since when (two items)
   const address = person.email || (person.parentEmail ? `Parent: ${person.parentEmail}` : '');
+  // dot-join-ok: the printed sheet's quiet caption under the name: the address and, for someone no longer helping, since when (two items)
   const caption = gone ? `${address} · ${gone}` : address;
   const missing = docs.lines.filter(l => !l.doc).map(l => `<li>${esc(l.typeName)}</li>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>${esc(W.person.held(person.name))}</title>

@@ -601,6 +601,7 @@ const repTeamsHelp: HelpPageContent = {
                 <li>Press <strong>Looks right</strong> (or <strong>Use it</strong>) to save it. Press <strong>Change the list</strong> to edit it in <strong>Levels and age groups</strong> first, then <strong>Use this list</strong>.</li>
               </ol>
               <p>The &times; leaves the list unchecked. Until it is checked, every team list keeps today&rsquo;s order. An age group a team falls in can be renamed or given new ages, not deleted.</p>
+              {/* dot-join-ok: quotes the public page's age group line */}
               <p>Checking also changes what families read on your public site. Your Teams and Tryouts pages say each age group once beside its teams, with its birth years (<em>U11 &middot; Born 2016&ndash;2017</em>), and <strong>Born in</strong> keeps an age group&rsquo;s sister teams and marks the one for the year instead of hiding them (see <strong>Your public organization page</strong> in the club guide).</p>
             </>
           ),

@@ -78,6 +78,7 @@ export default function ScheduleOverview({ rows, days, slots, askedIds, nameOf, 
             <button key={`${pattern.key}|${read.day}`} type="button" className={sch.overviewException}
               onClick={() => onOpenGrid(pattern.place.key, read.day)}>
               <b>{formatShortWeekdayDate(read.day)} · {pattern.place.fullName}</b>
+              {/* dot-join-ok: the exception's quiet line: its time and who has it (two items) */}
               <span>{slotTime(pattern.usual[0])} · {who(read.slots, datesOff.some(o => o.day === read.day && dateOffCovers(o, pattern.place.venueId)))}</span>
               {markLines(read.slots)}
             </button>

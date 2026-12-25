@@ -291,6 +291,7 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
     for (const fid of ids) {
       if (priced.some(o => o.id === fid)) continue;
       const f = v.facilities.find(x => x.id === fid);
+      // dot-join-ok: one place's name in a picker: the venue, then its field (two items)
       if (f) priced.push({ id: fid, label: multiVenue ? `${v.name} · ${f.name}` : f.name, kind: f.facilityType });
     }
   }

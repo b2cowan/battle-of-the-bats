@@ -225,6 +225,7 @@ export async function addOwnTime(a: OwnTimeActor, form: OwnTimeForm): Promise<Re
   if (!p.free.length) return refusal(409, 'none_free', W.noneFree);
   const slots = slotsToSave(p);
   if (!slots.ok) return slots.response;
+  // dot-join-ok: the schedule's stored name: the venue and the season (two items)
   const name = `${p.venueName} · ${a.season.name}`.slice(0, 120);
   const saved = await saveScheduleStep(orgId, null, a.ctx.user.id, 1, {
     name, settings: p.req.settings, startedFromPermitId: null, startedFromScheduleId: null,

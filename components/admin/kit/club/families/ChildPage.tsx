@@ -49,6 +49,7 @@ export default function ChildPage({ orgSlug, childId }: { orgSlug: string; child
   const from = search.get('from');
   const base = `/${orgSlug}/admin`;
   const parentHref = (personId: string) => `${base}/families/${encodeURIComponent(personId)}`;
+  // dot-join-ok: a contact's quiet caption: the email, then the phone (two items)
   const contactOf = (p: { email: string | null; phone: string | null }) => [p.email, displayPhone(p.phone)].filter(Boolean).join(' · ');
   const q = `orgSlug=${encodeURIComponent(orgSlug)}`;
   const url = `/api/admin/families/children/${encodeURIComponent(childId)}?${q}`;
@@ -212,6 +213,7 @@ export default function ChildPage({ orgSlug, childId }: { orgSlug: string; child
             <dd className={health.medicalNotes ? undefined : fam.quiet}>{health.medicalNotes ?? W.nothingOnFile}</dd>
             <dt>{W.emergencyContact}</dt>
             <dd className={health.emergencyName || health.emergencyPhone ? undefined : fam.quiet}>
+              {/* dot-join-ok: the emergency contact: the name, then the phone (two items, stored as one line) */}
               {[health.emergencyName, displayPhone(health.emergencyPhone)].filter(Boolean).join(' · ') || W.nothingOnFile}
             </dd>
           </dl>

@@ -222,6 +222,7 @@ export default function FormTable({ ariaLabel, leadLabel, expandLabel = 'Open', 
     <label className={`${styles.tickLabel}${g.onTick ? '' : ` ${styles.tickOff}`}`} htmlFor={`ftg-${g.key}`}>
       {groupInput(g)}
       <span className={sub ? styles.subName : styles.groupName}>{g.label}</span>
+      {/* dot-join-ok: the group's name and its count (two items) */}
       {sub ? g.count && <span className={styles.subNote}>{g.count}</span> : <span className={styles.groupCount}>· {g.count}</span>}
     </label>
   );

@@ -284,6 +284,7 @@ export default function QuestionWindow({
         size="medium"
         title={editing ? (draft.label.trim() || q.label) : q.label}
         ariaLabel={q.label}
+        // dot-join-ok: the window's quiet line: the kind of answer and who is asked (two items)
         identity={shape.perSubject ? `${typeLabel(q.type)} · ${askedLabelFor(q.asked, shape.subject).toLowerCase()}` : typeLabel(q.type)}
         status={editing ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={held} onRetry={() => void handleSave()} /> : undefined}
         edit={canEdit && !q.archivedAt ? { editing, onToggle: () => void toggleEdit(), label: W.edit(q.label) } : undefined}

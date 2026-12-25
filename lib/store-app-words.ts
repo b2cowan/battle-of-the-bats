@@ -94,5 +94,6 @@ export const STORE_APP_ALERT_WORDS = {
   testRefused: 'The alert service turned the request down. That’s a problem on our side, and it’s logged for review.',
   testFailed: 'The test alert couldn’t be sent. Please try again. If it keeps failing, it’s logged for review.',
   /** A phone in the "your devices" list. */
+  // dot-join-ok: the device and that it is the app (two items)
   deviceLabel: (model: string | null) => (model ? `${model} · app` : 'This phone · app'),
 } as const;

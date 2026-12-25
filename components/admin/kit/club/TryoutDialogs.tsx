@@ -135,6 +135,7 @@ export function ApplicantDialog({
       <div className={`${repKit.facts} ${repKit.factsNext}`}>
         <span className={repKit.factsLabel}>Guardian</span>
         {reg.guardianFirstName} {reg.guardianLastName} · <a href={`mailto:${reg.guardianEmail}`} className={repKit.inlineLink}>{reg.guardianEmail}</a>
+        {/* dot-join-ok: the guardian's quiet contact line */}
         {reg.guardianPhone && <> · {displayPhone(reg.guardianPhone)}</>}
       </div>
       <div className={`${repKit.facts} ${repKit.factsNext}`}>

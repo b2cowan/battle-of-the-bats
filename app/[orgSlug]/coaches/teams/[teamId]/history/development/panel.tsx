@@ -588,6 +588,7 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
                 // The phone's right-hand side: the goals · or "8.28 seconds · 15 Sept" · or "—".
                 const phoneLine = focus
                   ? (working.length > 0 ? goalLines : COVERAGE_DASH)
+                  // dot-join-ok: the phone row's right-hand line: the latest result and its day (two items)
                   : cell ? (on ? `${cell.text} · ${on}` : cell.text) : '';
                 return (
                   // THE ROW OPENS THE PLAYER (standard §3.6): the name is the real link, the row the

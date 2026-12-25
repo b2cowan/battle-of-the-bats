@@ -227,6 +227,7 @@ function ClubEventChip({ row, dayKey, listRow, onOpen, sameDay }: { row: ClubEve
   // The chip and the tooltip read one answer: neither says anything when the chip has nothing to show.
   const answerWords = !e.cancelled ? teamListChipShown(e.teamList) : null;
   const answer = answerWords && e.teamList ? <TeamListChip list={e.teamList} /> : null;
+  // dot-join-ok: the chip's tooltip and spoken name, one string by nature
   const label = `${e.name} · ${from}${e.cancelled ? ` · ${CW.cancelled}` : ''}${answerWords ? ` · ${answerWords}` : ''}`;
   if (listRow) {
     const title = e.cancelled ? (

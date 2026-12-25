@@ -110,6 +110,7 @@ export const SCORE_WORDS = {
   // §7 · the other coach: Report this score
   report: 'Report this score',
   repSub: (home: string, homeScore: number, away: string, awayScore: number, iso: string, timeZone?: string) =>
+    // dot-join-ok: the reported score and its day (two items)
     `${home} ${homeScore}, ${away} ${awayScore} · ${scheduleDayLabel(iso, timeZone)}`,
   repLabel: 'What should it be?',
   repPlaceholder: 'For example: we had it 6–4.',

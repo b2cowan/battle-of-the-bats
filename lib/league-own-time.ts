@@ -145,6 +145,7 @@ export const OWN_TIME_WORDS = {
   fromPermitSub: 'This gives house league that time, marked “Not used yet”.',
   /** "Your own time at " + the place's name (a door) + " · Jun 5 to Aug 28" (drawing tab 1, the saved window). */
   sectionLead: 'Your own time at ',
+  // dot-join-ok: the section's tag: whose time and how many slots (two items)
   sectionTag: (n: number) => `Your own time · ${pluralize(n, 'slot')}`,
   foot: 'The club’s time changes in the club’s schedule. Your own time changes here.',
   change: 'Save',

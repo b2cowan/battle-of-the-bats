@@ -48,11 +48,10 @@
 
 /* The code field: monospace, bold, letter-spaced, so "7K4 PQ2" reads as it is printed on the card. */
 .code {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); /* type-ok: data — the printed code */
   font-weight: 700;
   font-size: 1.25rem;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 /* The claim step's white card: the club, then Stays and Cleared side by side. */
@@ -74,7 +73,7 @@
   font-size: var(--type-caption, 0.75rem);
   font-weight: 700;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: uppercase; /* type-ok: eyebrow */
   color: var(--home-ink-soft);
 }
 .list {

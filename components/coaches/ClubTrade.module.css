@@ -27,10 +27,6 @@
    below it — the club's source note under it has no top margin of its own (owner, 2026-12-01). */
 .traded { margin: 0.35rem 0 0.6rem; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
 
-/* A door that can't be used yet (Ask 4 A: "The club is changing this practice"): Hand back's shape, dimmed. */
-.doorOff { opacity: 0.55; cursor: default; }
-.doorOff:hover { text-decoration: none; }
-
 /* ── The pick list (tab 2 B; tab 6; the long list, drawing SCHEDULE_COACH_TRADES_LONG_LIST_DRAWINGS.html) ── */
 /* "Your practice" and "Schedule" over the list: the offer's facts shape (.facts, below), tighter. The place sits on its
    own line on a phone and after a comma with room. */

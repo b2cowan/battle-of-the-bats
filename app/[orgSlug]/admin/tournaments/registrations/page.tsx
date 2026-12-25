@@ -2446,6 +2446,7 @@ export default function UnifiedTeamsPage() {
       {/* O0-4 R4: a deleted team's payment, refunded from over the Teams list. Its name is the payment's own description's
           first part ("Team · Tournament · Deposit", the pay route's line name): the team row is gone. */}
       {goneRefund && (
+        // dot-join-ok: reads a stored payment description, nothing is drawn
         <UnrecordedRefundWindow u={goneRefund.u} teamName={goneRefund.u.description.split(' · ')[0]} postsToBook={goneRefund.postsToBook}
           gone={goneRefund.tournamentName || currentTournament?.name || ''} raised={false} send={refundGone} onClose={() => setGoneRefund(null)} />
       )}
