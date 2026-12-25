@@ -565,6 +565,77 @@ are pending; the promote blocks on pending); the window's day boundary is the Ea
   product when the tree holds another session's shared file); the probe; the walk as a checkable Artifact; the board line
   replaced; Session 6 written here.
 
+## The seven open camp questions, all ruled (owner 2026-12-25, "all seven as recommended")
+
+Checked against the code on 2026-12-25 (a code read, not clicked through). These replace the open items under "Still open from
+Session 3". **Ruled, not built; the owner has not yet said go.** All are wanted before camps open, and before the policy version
+is drafted. Build order: 3, 4, 5, then 1, 2, 6.
+
+1. **Families edit answers and the guardian phone** on Your sign-up, until the camp ends (not "while sign-ups are open").
+2. **The photo answer is honoured:** shown on the sign-up window, a "No photos" mark on the instructor's list, and a club control
+   to record a change. Check the photo guard test before the instructor view reads it.
+3. **Sign-ups stay open until the last session starts**, or the club's "Sign up by" date if earlier. Started sessions still close
+   themselves. Needs a migration (the database closing rule follows the first session today).
+4. **Approve and Decline stay on a started session** until the camp ends, and every waiting count includes those children.
+5. **Move and Put on the waitlist email the family**, naming the session and the price, with "Email the family" ticked by default.
+   Correct the Move window's sentence: the child is charged the new session's price, not the price of their sign-up day.
+6. **The cap goes from 20 children per press to 8**, and the club gets "Decline the whole sign-up" (one email or none). No
+   captcha or email confirmation until abuse happens.
+7. **The guardian phone stays open to everyone who opens Events.** No build; Privacy and Data Terms name it.
+
+**For the policy version:** 1, 2, 5 (two new emails) and 7 each need words.
+
+---
+
+## Camps answers, Session 1: a family's spot and money (written 2026-12-25; starts on the owner's word)
+
+Builds answers **3, 4 and 5** above. Answers 1, 2 and 6 are Session 2: do not build them here.
+
+**Read first:** the rulings above; CLAUDE.md, AGENTS.md and AGENCY_RULES.md; walk §727 in the ledger. Line numbers below were read
+on 2026-12-25 and other sessions are changing this branch: **the code beats this prompt.** Camps stay switched off on production.
+Work on `dev`. Give the plain-language UX summary before any code.
+
+### 3 · Sign-ups stay open until the last session starts
+- Today the camp copies its start from its **first** session (`club_event_sessions_follow`, mig 660), and the event closing rule
+  caps sign-ups there (mig 569 ~269-272; mig 666 ~527; `lib/club-camp-signup-server.ts` ~122).
+- Wanted: close at the **last session still on** (not cancelled) or the club's "Sign up by" date, whichever is earlier. A started
+  session still closes itself (mig 666 ~563). "Join the waitlist again" (mig 666 ~837) follows the same rule.
+- Before changing it, list everything else that reads the camp's copied start (early-bird, the clean-up, finished-camp counts,
+  family words such as "Sign up by {first day}", refund and withdraw rules). Only the sign-up closing moves.
+
+### 4 · A child still waiting on a started session
+- Today the screen removes every button once a session starts (`campDecisionActs`, `lib/club-camp-signup.ts` ~302; `live`
+  excludes `started`). The database's approve and decline only check the child is in review.
+- Wanted: **Approve** and **Decline** stay until the camp ends. Nothing else comes back (no Move, no waitlist).
+- Every waiting count includes these children. Today Needs attention does (`lib/club-camp-signup-server.ts` ~545) and the sidebar,
+  brief and list counts don't (~85-97; `lib/club-camp-signup.ts` ~238-240). Find every count, not only these.
+- Check what a late approval charges and by when it is due.
+
+### 5 · Move and Put on the waitlist email the family
+- Today neither emails (`campClubMove`, `campClubDecide` in `lib/club-camp-admin-server.ts`; only approve and decline send).
+- Wanted: both email the family, naming the session, the child's new state (accepted, waiting for review or waitlisted) and what
+  they now owe or are owed. "Email the family" is in the window, **ticked by default**.
+- A move can accept a waitlisted child (auto-accept camp) or waitlist an accepted one: the email says which.
+- **Fix the Move window's sentence** ("Their price stays as it was on their sign-up day"). The child is charged the **new** session's
+  price; only early-bird eligibility carries over (`club_camp_move_child`, mig 668 ~1125-1180). Money rules don't change here.
+- The Move and waitlist windows were never drawn (marked "(not drawn)"): follow the shipped window pattern, run `/design` on any
+  new layout. Words go in the camp words file, one spelling rule, times through `formatTime()`.
+
+### Database
+Likely one new migration (679 if still free). **Ask the owner before applying it to dev.** Add its entry to
+`MANUAL_PROD_STEPS.json` (production order: after 678), the data dictionary and the snapshots as the rules require.
+
+### Before handing over
+- Focused tests for each rule, including: a multi-week camp after week 1; a cancelled last session; a "Sign up by" date earlier
+  and later; approve after start and after the camp ends; a move to a dearer, a cheaper and a full session.
+- `npm run verify:changed`, typecheck, `check:layout -- --changed`; then `/simplify`, `/review`, `/legal` (two new family emails)
+  and `/accounting` (what a family is told they owe). Camp help stays held; update its words for these three changes.
+- A walk: 20 to 50 boxes, one action per step, Copy-summary button and a "Settled elsewhere" answer on each owner call. Update the
+  camps walk artifact (https://claude.ai/artifact/GRaPZTKFyMcu5sjJRz3tMW), don't create a second one, and open it.
+- A ledger entry and the board line. **Commit only on the owner's yes**, your own files and lines only.
+
+---
+
 ## Session 6: the hold comes off (written 2026-12-23; its own session, at the owner's word)
 
 Read first: this file, the plan's §5 Stage 7, `docs/agents/legal/drafts/CAMPS_S5_INSTRUCTORS_POLICY_VERSION_DRAFT.md` (v0.2), the
