@@ -339,7 +339,7 @@ describe('2E: the calendar button on a tournament\'s public pages saves the host
   it('2:00 p.m. is 2:00 p.m. at the club, summer and winter, and the notes name the clock', () => {
     const [toronto] = teamScheduleEntries(input(TORONTO));
     assert.equal(toronto.startsAtIso, '2027-07-03T18:00:00.000Z');
-    assert.equal(toronto.description, 'Summer Classic · 13U · 2:00 p.m. (Eastern time)');
+    assert.equal(toronto.description, 'Summer Classic\n13U\n2:00 p.m. (Eastern time)');
     const [vancouver] = teamScheduleEntries(input(VANCOUVER));
     assert.equal(vancouver.startsAtIso, '2027-07-03T21:00:00.000Z');
     assert.match(vancouver.description ?? '', /\(Pacific time\)$/);
@@ -365,7 +365,7 @@ describe('2E: the calendar button on a tournament\'s public pages saves the host
     assert.match(file, /DTSTART;VALUE=DATE:20270703/);
     assert.match(file, /DTEND;VALUE=DATE:20270704/);
     assert.match(file, /STATUS:CANCELLED/);
-    assert.equal(entries.find(e => e.uid === 'untimed')?.description, 'Summer Classic · 13U');
+    assert.equal(entries.find(e => e.uid === 'untimed')?.description, 'Summer Classic\n13U');
   });
   it('both pages hand it the club\'s zone, and the device-time builder is gone', () => {
     // Bounded to the one call: a wider match would run on to the page's next `timeZone: zone`.

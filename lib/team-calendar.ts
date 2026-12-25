@@ -78,7 +78,8 @@ export function teamScheduleEntries({
       startsAtIso: startsAt ?? `${game.date}T12:00:00.000Z`,
       ...(startsAt ? {} : { allDay: { start: game.date, end: game.date } }),
       location: game.location || undefined,
-      description: `${tournamentName}${divisionName ? ` · ${divisionName}` : ''}${startsAt ? ` · ${formatTime(game.time)} (${zoneTimeWords(timeZone)})` : ''}`,
+      // One fact to a line, as the coach's feed writes its notes.
+      description: [tournamentName, divisionName, startsAt && `${formatTime(game.time)} (${zoneTimeWords(timeZone)})`].filter(Boolean).join('\n'),
       url: `${origin}/${orgSlug}/${tournamentSlug}/schedule/${game.id}`,
       cancelled: game.status === 'cancelled',
     };
@@ -89,5 +90,5 @@ export function teamScheduleEntries({
 export async function downloadTeamScheduleICS(input: TeamCalendarInput): Promise<void> {
   const events = teamScheduleEntries(input);
   if (events.length === 0) return;
-  await downloadICSFromInstants(`${slugify(input.team.name)}-schedule.ics`, events, `${input.team.name} · ${input.tournamentName}`);
+  await downloadICSFromInstants(`${slugify(input.team.name)}-schedule.ics`, events, `${input.team.name}, ${input.tournamentName}`);
 }
