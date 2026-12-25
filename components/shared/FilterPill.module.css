@@ -69,6 +69,11 @@
      worse to look at without making it easier to hit. */
   .multiSelectOption { min-height: 44px; }
 }
+/* The app's own pages (Schedule, Discover) keep a finger's floor to 900, where their phone layout ends (One app C3-B). */
+@media (max-width: 900px) {
+  :global([data-app-floor]) .multiSelectSummary,
+  :global([data-app-floor]) .multiSelectOption { min-height: 44px; }
+}
 /* A narrowed pill names up to three choices (Filter Counts D2, 2026-10-05), so its value can be long. It ends in an
    ellipsis at its row's width rather than running past it — the name and the chevron never shrink. Measured on the
    Ledgers, no pill reaches this at 1024px or wider; it is the phone's and the narrow toolbar's guard. (The pill and
@@ -76,6 +81,8 @@
 .multiSelectLabel { color: var(--text-tertiary); flex-shrink: 0; }
 .multiSelectValue { font-weight: 600; color: var(--text-primary); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .multiSelectSummary > svg { flex-shrink: 0; }
+/* `labelSpoken`: the label is read aloud and the face shows the value alone. */
+.multiSelectSpoken { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .multiSelect[open] .multiSelectSummary { border-color: var(--logic-lime); }
 /* Greyed (`disabled`): the face as it would read, dimmed, opening nothing (Board Ready Stage 5 Part 2 ruling 13). */
 .multiSelectDisabled { cursor: default; background: none; }

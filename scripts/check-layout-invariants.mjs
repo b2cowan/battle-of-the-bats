@@ -1220,6 +1220,32 @@ function probeInPage(opts) {
     scanTextFloor('data-app-floor', 'app-floor', () => 12, () => "on the app's own page at phone width (floor 12px)");
   }
 
+  // ── One control row (One app C3-B, owner rulings 1 and 6, 2026-12-23) ──────────────────────
+  //
+  // Discover drew four kinds of control before its first tournament, at 327px of an 844px phone. A page of the app that
+  // marks its line of controls (`data-control-row`) has at most ONE line of them above its first row at phone width. Read
+  // from where controls stand, not from the marker, so a second line fails whether or not anyone marked it. The search box
+  // is not a control row (the ruling is "search, then one row"), and a link is a place to go, not a control.
+  if (wanted('one-control-row') && window.innerWidth <= 900) {
+    for (const page of Array.from(root.querySelectorAll('[data-app-floor]'))) {
+      const row = Array.from(page.querySelectorAll('[data-control-row]')).find(visible);
+      if (!row) continue;
+      const foot = row.getBoundingClientRect().bottom;
+      const first = Array.from(page.querySelectorAll('[data-row-list-row]')).filter(visible).map((el) => el.getBoundingClientRect().top).find((top) => top >= foot - 1);
+      if (first === undefined) continue;
+      const lines = [];
+      for (const el of Array.from(page.querySelectorAll('button, select, summary, [role="button"], [role="switch"], [role="tab"]'))) {
+        if (!visible(el) || el.closest('[data-row-list], [role="dialog"], [role="menu"]')) continue;
+        // A closed dropdown's choices keep their boxes (the browser only skips painting them): its summary is the control.
+        if (el.tagName !== 'SUMMARY' && el.closest('details:not([open])')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top >= first) continue;
+        if (!lines.some((l) => r.top < l.bottom - 1 && r.bottom > l.top + 1)) lines.push({ top: r.top, bottom: r.bottom, el });
+      }
+      if (lines.length > 1) add('one-control-row', sigOf(lines[1].el), `${lines.length} lines of controls above the first row (one at most, One app C3-B)`);
+    }
+  }
+
   // ── Field size (One app Track C, owner ruling H1, 2026-12-19) ─────────────────────────────
   //
   // An iPhone zooms the whole page into any field whose text is under 16px the moment it is
@@ -2355,6 +2381,7 @@ if (mode === 'report') {
   md += `| \`hidden-behind-chrome\` | Nothing usable hides under a fixed bar. |\n`;
   md += `| \`field-size\` | A typed-in field reads at 16px or more — at touch widths only, so an iPhone does not zoom on a tap. |\n`;
   md += `| \`app-floor\` | On the app's own pages (\`data-app-floor\`) nothing reads under 12px — at phone width (≤900px) only. |\n`;
+  md += `| \`one-control-row\` | An app page with a marked control row has at most one line of controls above its first row — at phone width (≤900px) only. |\n`;
   md += `| \`control-width\` | An icon-only control is ${TAP_FLOOR}px wide as well as tall — at touch widths only. |\n`;
   md += `| \`type-ladder\` | Every table cell — and every line of a row list — reads at a size on the type ladder (membership, not pixels). |\n`;
   md += `| \`list-ground\` | A row list sits on the card: the first painted ancestor behind a row IS the card token, painted by exactly one thing; at ≤ 640 each row is its own card and nothing paints a slab behind the stack. Read from the ancestor, never the row (F-24). |\n\n`;

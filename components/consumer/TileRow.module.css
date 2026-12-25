@@ -1,0 +1,28 @@
+/* A tournament, club or team as a row (`TileRow`): the picture and the words. The row itself is the shared row list's. */
+.tile {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--home-radius-sm);
+  object-fit: cover;
+  background: var(--home-olive-soft);
+  color: var(--on-team-color);
+  font-family: var(--font-data);
+  font-size: var(--type-support);
+  font-weight: 700;
+}
+.round { border-radius: 50%; }
+
+.words { display: block; padding: 0.15rem 0; }
+.name { display: block; }
+.line {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: var(--type-support);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--home-dim);
+}

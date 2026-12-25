@@ -308,19 +308,22 @@ export async function getOrgFollowRollups(
             g => g.status !== 'cancelled' && isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now),
           ).length;
           if (liveCount > 0) {
-            return { ...base, context: { text: `Live now · ${t.name}`, live: true, offSeason: false } };
+            // dot-join-ok: Home and All following keep this line as it was; a phone row on Scores reads `plain`
+            return { ...base, context: { text: `Live now · ${t.name}`, plain: `Live now: ${t.name}`, live: true, offSeason: false } };
           }
         } catch { /* skip this event's live check */ }
       }
       // An event is on today (window includes today) but nothing live this moment.
       if (inProgress.length > 0) {
-        return { ...base, context: { text: `Today · ${inProgress[0].name}`, live: false, offSeason: false } };
+        // dot-join-ok: Home and All following keep this line as it was; a phone row on Scores reads `plain`
+        return { ...base, context: { text: `Today · ${inProgress[0].name}`, plain: `Today: ${inProgress[0].name}`, live: false, offSeason: false } };
       }
       // Next upcoming event.
       if (upcoming.length > 0) {
         const next = upcoming[0];
         const range = formatDateRange(next.startDate, next.endDate);
-        return { ...base, context: { text: `Next · ${next.name}${range ? ` · ${range}` : ''}`, live: false, offSeason: false } };
+        // dot-join-ok: Home and All following keep this line as it was; a phone row on Scores reads `plain`
+        return { ...base, context: { text: `Next · ${next.name}${range ? ` · ${range}` : ''}`, plain: `Next: ${[next.name, range].filter(Boolean).join(', ')}`, live: false, offSeason: false } };
       }
       // Off-season (cards persist — the year-round promise).
       return base;

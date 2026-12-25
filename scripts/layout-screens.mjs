@@ -906,6 +906,33 @@ async function openCircuitGroups(page) {
 }
 
 export const SCREENS = [
+/** A follower's Scores answer (`ScoresPayload`), one game in each state, for `one-app-scores-follower`. */
+const FOLLOWER_SCORES = (() => {
+  const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const at = { orgSlug: 'club', tournamentSlug: 'cup', tournamentName: 'Bronte Harbour Invitational 2027', teamId: 't', gameId: 'g', reason: 'following' };
+  const game = (n, state, my, opp, over = {}) => ({
+    ...at, key: `${n}${state}`, teamName: 'Milton Mustangs 15U', opponentName: 'Oakville Otters 15U AAA', matchup: 'vs Oakville Otters 15U AAA',
+    href: '/club/cup/schedule/g', state, live: state === 'live', myScore: my, oppScore: opp, date: day(n), dayOffset: n,
+    dayLabel: n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'Dec 12', timeLabel: '11:00 a.m.', location: 'Bronte Park — Field 1', sortMs: n, ...over,
+  });
+  const event = (key, name, reason, over = {}) => ({
+    key, name, reason, orgSlug: 'club', tournamentSlug: 'cup', href: '/club/cup', logoUrl: null, group: 'upcoming', fragment: '1 today', caption: '1 game today', liveCount: 0, sortMs: 1, ...over,
+  });
+  return {
+    signedIn: true, today: day(0), liveCount: 1,
+    events: [
+      event('a', 'Bronte Harbour Invitational 2027', 'coach', { group: 'live', liveCount: 3, fragment: '3 live', caption: '3 games live' }),
+      event('b', 'Milton Spring Classic', 'official'), event('c', 'Guelph Royal City Showcase', 'following'), event('d', 'Halton Hills Cup', 'following'), event('e', 'Burlington Open', 'following'),
+    ],
+    orgTiles: [{ key: 'org:x', orgSlug: 'x', orgName: 'Milton Minor Softball Association', href: '/x', logoUrl: null, fragment: 'Live now', caption: 'Live now: Fall Ball', live: true }],
+    games: [
+      game(0, 'live', 4, 2), game(0, 'noScore', null, null), game(0, 'upcoming', null, null, { teamName: 'Burlington Bulls 13U' }), game(1, 'upcoming', null, null),
+      game(9, 'upcoming', null, null), game(-1, 'final', 12, 10), game(-2, 'unofficial', 2, 4), game(-12, 'final', 3, 3),
+    ],
+  };
+})();
+
+
   // ── The portal's own front doors ────────────────────────────────────────────
   {
     id: 'coach-overview',
@@ -2660,6 +2687,15 @@ export const SCREENS = [
     route: 'app/(consumer)/following/page' },
   { id: 'one-app-notifications', session: 'coach', path: () => '/account/notifications', ready: 'h2:has-text("Notification settings")',
     route: 'app/(consumer)/account/notifications/page' },
+  // C3-B (2026-12-25): a FOLLOWER's Scores — the switch, "Your events" and the games under all four headings. Every fixture's
+  // games are dated, and Scores drops a game four weeks on, so the feed's answer is stood in here and never goes stale.
+  { id: 'one-app-scores-follower', session: 'anon', path: () => '/scores', ready: '[data-app-floor]',
+    route: 'app/(consumer)/scores/page',
+    interact: async (page) => {
+      await page.route('**/api/consumer/scores', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(FOLLOWER_SCORES) }));
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.getByRole('heading', { name: 'Your events' }).waitFor({ timeout: 30_000 });
+    } },
 
   // ── ACCOUNT › CLOSE MY ACCOUNT (Stage 4, 2026-12-15). The coach fixture is a head coach on a paid team, so the page draws
   // the paid-team block, What ends and What stays. Nothing is clicked: the Close button would close the fixture's account.

@@ -194,18 +194,19 @@ describe('C3-A · every literal size under 12px is raised again at phone width (
 });
 
 describe('C3-A · the nine targets reach 44px at phone width', () => {
-  it('Discover: the pills, the grid-or-list switch, Filters and "All following"', () => {
+  // C3-B (owner 2026-12-25) took the grid switch, the selects and the old Filters button off a phone: the row's pills are the
+  // portal's shared ones, 44px by `one-app-c3b`; `.filterBtn` is still the search results' type pills.
+  it('Discover: the search results\' pills, the search box and "All following"', () => {
     const css = readSource('app/(consumer)/discover/page.module.css');
     assert.match(css, /\.filterBtn \{ min-height: var\(--tap-min, 44px\);/);
-    assert.match(css, /\.viewBtn \{ width: var\(--tap-min, 44px\); height: var\(--tap-min, 44px\); \}/);
     const home = readSource('components/consumer/HomePersonalization.module.css');
     assert.match(home, /@media \(max-width: 900px\) \{[\s\S]*\.headLink \{ min-height: var\(--tap-min, 44px\); \}/);
-    // The sweep, 2026-12-23: the search and the selects were 38–41px and 14.4px between 641 and 900.
-    assert.match(css, /\.searchInput,\s*\.filterSelect \{ font-size: 1rem; min-height: var\(--tap-min, 44px\); \}/);
+    // The sweep, 2026-12-23: the search was 38–41px and 14.4px between 641 and 900.
+    assert.match(css, /\.searchInput \{ font-size: 1rem; min-height: var\(--tap-min, 44px\);/);
   });
 
   it('the sweep\'s two finds (2026-12-23): "TODAY" fits its date column, and the name that opens a row of notices is a 44px tap area', () => {
-    assert.match(readSource('components/consumer/ScheduleClient.module.css'), /\.ground \[data-today\] \{ letter-spacing: 0; width: auto; min-width: 2\.5rem; \}/);
+    assert.match(readSource('components/consumer/DatedRow.module.css'), /\.row \[data-today\] \{ letter-spacing: 0; width: auto; min-width: 2\.5rem; \}/);
     const table = readSource('components/notifications/PreferencesTable.module.css');
     // The "N types" pill went 2026-12-24 (owner): the row's name is the door, and so is each notice's name on a phone.
     assert.match(table.slice(table.indexOf('One app C3, rulings 12 and 13')), /\.groupLabel \{ min-height: var\(--tap-min, 44px\); \}/);
@@ -213,8 +214,8 @@ describe('C3-A · the nine targets reach 44px at phone width', () => {
     assert.doesNotMatch(table.slice(table.indexOf('One app C3, rulings 12 and 13')), /--home-lime\b/, 'no lime on the page\'s switches at phone width');
   });
 
-  it('Scores: the All and Live pills', () => {
-    assert.match(readSource('components/consumer/ScoresClient.module.css'), /\.filterPill \{ min-height: var\(--tap-min, 44px\); \}/);
+  it('Scores: All and Live, the two halves of one switch (C3-B)', () => {
+    assert.match(readSource('components/consumer/ScoresClient.module.css'), /\.filterPill \{ justify-content: center; min-height: var\(--tap-min, 44px\);/);
   });
 
   it('Following: the Score alerts row (C3-C, ruling 8: it replaced the footnote and its 21px link)', () => {

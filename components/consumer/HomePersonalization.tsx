@@ -21,7 +21,7 @@ import {
 import type { UserAccessContext, UserAccessContextKind, LapsedWorkspace } from '@/lib/user-contexts';
 import { WORKSPACE_KIND_LABEL } from '@/lib/workspace-labels';
 import { WAITING_WORKSPACE, START_DOOR_PATH, type StartDoor } from '@/lib/start-door';
-import { teamColor, teamInitials } from '@/lib/team-color';
+import { tileColor, teamInitials } from '@/lib/team-color';
 import PendingInvitationsCard from '@/components/home/PendingInvitationsCard';
 import PageNotice from '@/components/shared/PageNotice';
 import styles from './HomePersonalization.module.css';
@@ -467,7 +467,7 @@ export function FollowCard({ card, past }: { card: TournamentFollowCard; past?: 
       className={`${styles.followCard} ${past ? styles.followCardPast : ''}`}
       onClick={() => fireConsumerEvent('home_card_tapped', { kind: 'following', past: !!past })}
     >
-      <span className={styles.followLogo} style={{ background: teamColor(card.tournamentName, 55, 42) }} aria-hidden>
+      <span className={styles.followLogo} style={{ background: tileColor(card.tournamentName) }} aria-hidden>
         {teamInitials(card.tournamentName)}
       </span>
       <span className={styles.followBody}>
@@ -490,7 +490,7 @@ export function OrgCard({ card }: { card: OrgFollowCard }) {
       className={styles.followCard}
       onClick={() => fireConsumerEvent('home_card_tapped', { kind: 'organization' })}
     >
-      <span className={styles.orgLogo} style={{ background: teamColor(card.orgName, 55, 42) }} aria-hidden>
+      <span className={styles.orgLogo} style={{ background: tileColor(card.orgName) }} aria-hidden>
         {card.logoUrl
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={card.logoUrl} alt="" className={styles.orgLogoImg} />

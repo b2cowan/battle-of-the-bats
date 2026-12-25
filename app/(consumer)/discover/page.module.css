@@ -100,36 +100,6 @@
 }
 .filterSelect:focus { outline: none; border-color: var(--home-olive); }
 
-/* Sport/region wrapper — plain pass-through on desktop; mobile hides behind Filters toggle. */
-.moreFilters { display: contents; }
-
-.moreFiltersToggle {
-  display: none;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0.85rem;
-  border: 1px solid var(--home-line-strong);
-  border-radius: var(--home-radius-pill);
-  background: var(--home-card);
-  color: var(--home-dim);
-  font-family: var(--font-data);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.moreFiltersToggle.moreFiltersToggleActive {
-  border-color: var(--home-olive);
-  color: var(--home-ink);
-}
-.filterDot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--home-olive);
-}
-
 /* ── Filter pills (Browse) ───────────────────────────────────────────────── */
 .filterRow {
   display: flex;
@@ -338,20 +308,6 @@
   font-family: var(--font-data);
   font-size: 0.68rem;
   color: var(--home-dim);
-}
-
-.cardFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--home-line);
-  font-family: var(--font-data);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--home-olive);
 }
 
 /* ── List card overrides ─────────────────────────────────────────────────── */
@@ -632,50 +588,52 @@
   .controls { gap: 0.5rem; }
   /* 16px input text so iOS Safari doesn't auto-zoom on focus; 44px touch floor. */
   .searchInput  { font-size: 1rem; min-height: 44px; }
-  .filterSelect { font-size: 1rem; min-height: 44px; }
-
-  .filters   { flex: 1 1 auto; flex-wrap: wrap; }
   .filterBtn { flex: 1 1 auto; min-height: 40px; padding: 0.5rem 0.55rem; letter-spacing: 0.05em; }
-  .viewBtn   { width: 40px; height: 40px; }
-
-  /* Pills fill the row (toggle pinned right); selects drop to their own line when opened. */
-  .browseControls .filterRow { flex: 1 1 100%; }
-
-  .moreFiltersToggle {
-    display: inline-flex;
-    flex-shrink: 0;
-    min-height: 44px;
-    min-width: 44px;
-    justify-content: center;
-  }
-  .moreFiltersLabel { display: none; }
-  .moreFilters { display: none; flex-direction: column; gap: 0.6rem; width: 100%; }
-  .moreFilters.moreFiltersOpen { display: flex; }
 }
 
 /* ── Phone width (One app C3-A, owner rulings 12 and 2026-12-23 ask 1): nothing reads under 12px and nothing to tap is
       under 44px, on every phone (the app, the installed web app, a phone browser). Small headings give up letter
-      spacing first; pills grow taller, never narrower. The selects take 16px, the field size on a phone (H1). A computer
-      keeps every rule above. C3-B redraws these controls; until then they keep their shape at the floor. */
+      spacing first; pills grow taller, never narrower. A computer keeps every rule above.
+   ── ROWS, NOT CARDS (One app C3-B, rulings 1 and 6): at this width the heading, pills, selects, grid switch and cards go,
+      for one line of controls over the shared row frame. */
+.phoneControls,
+.phoneRows { display: none; }
 @media (max-width: 900px) {
+  .deskOnly { display: none; }
+  .phoneRows { display: block; }
+  .phoneControls { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .phoneCount {
+    margin: 0 0 0 auto;
+    font-size: var(--type-support);
+    color: var(--home-ink-soft);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .body { padding-top: 0; }
+  .filterBar { border-bottom: 0; padding-bottom: 0.6rem; }
+  .homeInner { padding-top: 0.25rem; }
+  /* The state as a word in a pill, as drawn: no dot, no capitals. */
+  .statusBadge { text-transform: none; font-family: var(--font-sans, system-ui, sans-serif); }
+  .statusBadge .statusDot { display: none; }
   .filterBtn { min-height: var(--tap-min, 44px); font-size: var(--type-support); letter-spacing: 0.02em; }
-  .viewBtn { width: var(--tap-min, 44px); height: var(--tap-min, 44px); }
-  /* The search and the selects take the phone's 16px and 44px up to 900 (the ≤640 rule above stopped short of a tablet). */
-  .searchInput,
-  .filterSelect { font-size: 1rem; min-height: var(--tap-min, 44px); }
-  .moreFiltersToggle,
+  /* The search takes the phone's 16px and 44px up to 900 (the ≤640 rule above stopped short of a tablet). */
+  .searchInput { font-size: 1rem; min-height: var(--tap-min, 44px); padding-right: 0.4rem; }
+  .filterSelect,
   .browseHeading,
   .resultCount,
   .statusBadge,
   .metaItem,
-  .cardFooter,
   .loadMoreBtn,
   .searchLoading,
   .resultGroupTitle,
   .headLink { font-size: var(--type-support); letter-spacing: 0.02em; }
-  .moreFiltersToggle,
   .loadMoreBtn,
   .headLink { min-height: var(--tap-min, 44px); }
   /* The count sat at 0.9em of a 10px pill (about 9px); at the floor it is the pill's own size. */
   .chipCount { font-size: 1em; }
+}
+
+/* The narrowest phones: the count keeps its number and says its word to a screen reader, so the controls stay one line. */
+@media (max-width: 359px) {
+  .phoneCountWord { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 }

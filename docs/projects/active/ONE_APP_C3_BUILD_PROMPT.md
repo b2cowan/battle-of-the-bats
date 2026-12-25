@@ -335,6 +335,22 @@ its subtitle goes.
 - Update the help answers for Discover and Scores (`/docs`).
 
 ## Session C3-D — Inbox rows
+**Asks ruled (owner, 2026-12-25, all as recommended; they win over the text above)**
+1. **The chip's sheet:** the shared phone sheet. The chip's choice, the sport and the region all live in the address
+   (`?show=`, `&sport=`, `&region=`), so Back and a shared link keep them.
+2. **A game row on Scores keeps opening the game's page**; no chevron.
+3. **Games still to come sit under "Coming up".** Order: Live now, Today, Coming up, Earlier; a heading only over games.
+4. **A computer keeps its layout with the words corrected:** no "View tournament" on its cards either, "Your events" for
+   "My Events", played games never under "Next up".
+
+**Built on dev 2026-12-25; walk §732** ([ONE_APP_C3B_WALK.html](ONE_APP_C3B_WALK.html), ten owner calls). Held by
+`tests/unit/one-app-c3b.test.ts` and the sweep's `one-control-row` rule.
+- **Shared pieces:** `DatedRow` (Schedule's row, now Scores' too), `TileRow` (picture, whole name, lines, state, chevron),
+  `MoreRow` and `Rows` in `components/consumer/`; `lib/discover-view.ts` (address and view); `titleWhole` on `CoachRow`.
+- **The address is never written while a sheet is open:** the sheet stands on its own history entry, so the write waits for
+  its Back.
+- **C3-D:** `TileRow` and `Rows` are the frame for the Inbox rows.
+
 
 **What a person sees.** Every Inbox row has the same line icon in an olive tile (no emoji), a chevron, at most two lines
 of body and, where it can be cleared, "Done" beside the chevron. Needs attention shows the newest three, then "Show all

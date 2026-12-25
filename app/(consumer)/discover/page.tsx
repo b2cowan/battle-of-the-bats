@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getDirectoryListings, DIRECTORY_PAGE_SIZE } from '@/lib/directory';
+import { knownDiscoverView, readDiscoverView, sameDiscoverView, type DiscoverView } from '@/lib/discover-view';
 import DiscoverClient from './DiscoverClient';
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
@@ -23,14 +24,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function DiscoverPage() {
-  // Default view (upcoming + live, first page). Filtering/pagination is taken over
-  // client-side from here.
-  const initial = await getDirectoryListings({
-    timeframe: 'current',
-    limit: DIRECTORY_PAGE_SIZE,
-    offset: 0,
-  });
+const firstPage = (view: DiscoverView) => getDirectoryListings({
+  timeframe: view.show,
+  sport: view.sport || undefined,
+  province: view.region || undefined,
+  limit: DIRECTORY_PAGE_SIZE,
+  offset: 0,
+});
 
-  return <DiscoverClient initial={initial} />;
+export default async function DiscoverPage({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // The view the address asks for (One app C3-B): upcoming and live unless it says otherwise. Filtering and paging are
+  // taken over client-side from here.
+  const asked = await searchParams;
+  const said = readDiscoverView({ get: key => [asked[key]].flat()[0] ?? null });
+  let initial = await firstPage(said);
+  const view = knownDiscoverView(said, initial.facets);
+  if (!sameDiscoverView(view, said)) initial = await firstPage(view);
+
+  return <DiscoverClient initial={initial} served={view} />;
 }

@@ -19,7 +19,8 @@ import {
   DEFAULT_GAME_DURATION_MINUTES,
 } from './game-status';
 import { tournamentToday } from './timezone';
-import { formatTime, relativeDayLabel } from './utils';
+import { formatTime, pluralize, relativeDayLabel } from './utils';
+import { opponentPhrase } from './family-schedule-format';
 import { dayOffset, strongerReason, PAST_WINDOW_DAYS } from './scores-view';
 import type {
   ScoresReason,
@@ -40,8 +41,8 @@ import type { Game } from './types';
  * (getPublicTournamentPageData, here in the narrow 'scores' section — games + teams only),
  * so a followed/coached team's
  * tournament being unpublished/canceled drops out cleanly — no dead rows. From each
- * tournament's public schedule it builds BOTH lanes: full My-Games rows for the watched
- * teams, and an event rollup (live/today/next) for the My-Events grid.
+ * tournament's public schedule it builds BOTH lanes: full game rows for the watched
+ * teams, and an event rollup (live/today/next) for the Your events grid.
  */
 
 /** How long a finished event lingers in Scores before it drops to All following → Past
@@ -63,7 +64,7 @@ interface WatchedTeam {
 }
 
 /** One watched event with no watched team in it: you run/officiate it (staff/official) or you
- *  follow the WHOLE event as a fan ('following' — F4: adds an event tile, never My-Games rows). */
+ *  follow the WHOLE event as a fan ('following' — F4: adds an event tile, never game rows). */
 interface WatchedEvent {
   orgSlug: string;
   tournamentSlug: string;
@@ -86,6 +87,7 @@ async function buildOrgTiles(
       href: r.href,
       logoUrl: r.logoUrl,
       fragment: r.context.text,
+      caption: r.context.plain ?? r.context.text,
       live: r.context.live,
     }));
 }
@@ -132,7 +134,7 @@ async function resolveTournamentSlugs(
 }
 
 /** The tournament-registration teams this user coaches (Basic coach floor), resolved to
- *  their public tournaments. A coached team surfaces in My Games without a follow. */
+ *  their public tournaments. A coached team surfaces in the games list without a follow. */
 async function resolveCoachedTeams(userId: string, email: string | null | undefined): Promise<WatchedTeam[]> {
   // Request-cached: getUserAccessContexts (run concurrently on the same request) resolves the
   // same basic-coach scan for the same (userId, email), so React cache() dedupes it to one pass.
@@ -156,7 +158,7 @@ async function resolveCoachedTeams(userId: string, email: string | null | undefi
 
 /** Tournaments the user runs (org admin) or officiates, bounded to the events that are
  *  currently relevant — active, or completed within the grace week. These populate the
- *  My Events grid only (an admin/official has no single "my team" for the My Games lane). */
+ *  Your events grid only (an admin/official has no single "my team" for the games list). */
 async function resolveStaffOfficialEvents(
   contexts: UserAccessContext[],
   today: string,
@@ -202,7 +204,10 @@ async function resolveStaffOfficialEvents(
   return events;
 }
 
-/** Rollup aggregate for one tournament's My-Events tile, across ALL its games. */
+/** "Tomorrow" inside a sentence; a date keeps its capital. */
+const midSentence = (label: string) => label.replace(/^To/, 'to');
+
+/** Rollup aggregate for one tournament's Your events tile, across ALL its games. */
 function buildEventTile(
   data: NonNullable<Awaited<ReturnType<typeof getPublicTournamentPageData>>>,
   key: string,
@@ -243,26 +248,32 @@ function buildEventTile(
   // (2e15 + most-recent-first). The 1e15 gap dwarfs any real epoch-ms time value, so a
   // completed event can NEVER rank ahead of an upcoming one (binding "completed always last").
   let fragment: string;
+  let caption: string;
   let sortMs: number;
   if (group === 'live') {
     fragment = `${liveCount} live`;
+    caption = `${pluralize(liveCount, 'game')} live`;
     sortMs = 0;
   } else if (group === 'upcoming') {
     if (todayCount > 0) {
       fragment = `${todayCount} today`;
+      caption = `${pluralize(todayCount, 'game')} today`;
     } else if (nextGame) {
       const when = [relativeDayLabel(nextGame.date, today), nextGame.time ? formatTime(nextGame.time) : null]
         .filter(Boolean)
         .join(' · ');
       fragment = `Next: ${when || 'scheduled'}`;
+      caption = `Next game ${[midSentence(relativeDayLabel(nextGame.date, today)), nextGame.time ? formatTime(nextGame.time) : null].filter(Boolean).join(', ')}`;
     } else {
       fragment = 'Scheduled';
+      caption = 'Scheduled';
     }
     // Soonest next game first; a tournament with no resolvable next game sinks to the band's end.
     sortMs = 1e15 + (Number.isFinite(nextMs) ? nextMs : 1e13);
   } else {
     const label = endDate ? relativeDayLabel(endDate, today) : null;
     fragment = label ? `Completed · ${label}` : 'Completed';
+    caption = label ? `Completed ${midSentence(label)}` : 'Completed';
     // Completed always last; most-recently-ended first within the completed block.
     sortMs = 2e15 - (endDate ? Date.parse(`${endDate}T12:00:00Z`) : 0);
   }
@@ -277,6 +288,7 @@ function buildEventTile(
     reason,
     group,
     fragment,
+    caption,
     liveCount,
     sortMs,
   };
@@ -331,7 +343,7 @@ async function buildScoresPayload(params: {
       .map(r => r.value),
   );
 
-  // ── My Games rows: every watched team's games (cancelled excluded) within a bounded
+  // ── Game rows: every watched team's games (cancelled excluded) within a bounded
   //    look-back. A team plays few games, so returning them all is cheap; the client caps
   //    the initial view and reveals the rest via Show earlier/later. ──────────────────
   const games: ScoresGameRow[] = [];
@@ -359,12 +371,14 @@ async function buildScoresPayload(params: {
       if (!live && offset < -PAST_WINDOW_DAYS * 4) continue;
 
       const score = teamScoreFor(g, t.teamId);
+      const opponentName = opponentNameFor(g, t.teamId, data.teams);
       games.push({
         key: `${t.teamId}:${g.id}`,
         gameId: g.id,
         teamId: t.teamId,
         teamName,
-        opponentName: opponentNameFor(g, t.teamId, data.teams),
+        opponentName,
+        matchup: opponentPhrase(opponentName ?? 'TBD', g.awayTeamId === t.teamId ? 'away' : 'home'),
         orgSlug: t.orgSlug,
         tournamentSlug: t.tournamentSlug,
         tournamentName: data.tournament.name,
@@ -376,7 +390,7 @@ async function buildScoresPayload(params: {
         date: g.date,
         dayOffset: offset,
         dayLabel: relativeDayLabel(g.date, today),
-        timeLabel: (noScore || state === 'upcoming') && g.time ? formatTime(g.time) : null,
+        timeLabel: g.time ? formatTime(g.time) : null,
         location: g.location || null,
         reason: t.reason,
         sortMs: gameStartMs(g) ?? Date.parse(`${g.date}T12:00:00Z`),
@@ -384,7 +398,7 @@ async function buildScoresPayload(params: {
     }
   }
 
-  // ── My Events tiles: one per unique tournament (grace-dropped completed events removed). ──
+  // ── Your events tiles: one per unique tournament (grace-dropped completed events removed). ──
   const events: ScoresEvent[] = [];
   for (const key of uniqueKeys) {
     const data = dataByKey.get(key);
@@ -408,7 +422,7 @@ async function buildScoresPayload(params: {
 }
 
 /** Signed-in Scores union — memberships (coached teams + run/officiated events) ∪ follows
- *  (teams → My Games rows + event tiles; whole tournaments → event tiles only; orgs → org tiles). */
+ *  (teams → game rows + event tiles; whole tournaments → event tiles only; orgs → org tiles). */
 export async function getScoresFeedForUser(user: { id: string; email?: string | null }): Promise<ScoresPayload> {
   const today = tournamentToday();
   const [follows, followedTournaments, followedOrgs, coached, contexts] = await Promise.all([
@@ -428,7 +442,7 @@ export async function getScoresFeedForUser(user: { id: string; email?: string | 
     reason: 'following',
   }));
 
-  // Whole-event follows → event tiles only (F4: never My-Games rows). The eventReason strongerReason
+  // Whole-event follows → event tiles only (F4: never game rows). The eventReason strongerReason
   // merge means a tournament also coached/staffed/team-followed keeps its stronger chip.
   const wholeEventFollows: WatchedEvent[] = followedTournaments.map(t => ({
     orgSlug: t.orgSlug, tournamentSlug: t.tournamentSlug, reason: 'following',

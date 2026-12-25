@@ -7,6 +7,17 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-25 — HOME, DISCOVER AND SCORES AS ROWS ON A PHONE: THE FOUR ASKS (owner, all as recommended, before One app C3-B was built)
+**Decision (as ruled):**
+1. **The picks live in the address:** the Show choice (Upcoming & live, Completed, All), the sport and the region, so Back from a tournament and a shared link open the same list. The choice opens the shared phone sheet.
+2. **A game row on Scores opens the game's page**, with no chevron.
+3. **Scores' headings are Live now, Today, Coming up, Earlier**, in that order, each only over games. A played game is never under "Next up".
+4. **A computer keeps its cards, tiles and grid switch**; only the words change ("View tournament" goes, "Your events").
+**As built, not ruled (owner calls in walk §732):** a row in another month stands under the month's name, as on Schedule; a row names your team only when the games are for more than one; the app's initials tiles are a shade deeper so white reads on every colour.
+**Rationale:** the whole card already opened the tournament, so the line on it was a second door to the same place; one line of controls puts the first tournament 137px higher at 390 wide.
+**Decided by:** owner, in the build session, by the question window.
+**Applies to:** Discover (Home, signed out) and Scores. Held by `tests/unit/one-app-c3b.test.ts`.
+
 ### 2026-12-25 — THE COACH'S MORE SHEET: THREE TILES, OR NONE (owner, "No tiles", asked before Staff on a phone S1-D was built)
 **Decision (as ruled):** a coach whose seat opens fewer than three of the Premium sheet's tiles (Lineups, Skills & goals, Money) sees no tiles; the same pages are rows in their own groups. An assistant coach had Lineups alone; a team manager and a treasurer had Money alone.
 **Rationale:** the rule for the club's and the tournament's sheets since 2026-10-17 (NAV_STANDARD N8). One or two tiles read as a mistake, and every page is still one press away.

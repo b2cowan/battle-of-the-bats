@@ -1,0 +1,18 @@
+/* "Show earlier", "Show later", "Show 3 more": the line that shows more rows, inside the frame (Schedule, Scores). */
+.item { list-style: none; }
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--tap-min, 44px);
+  border: 0;
+  background: none;
+  color: var(--home-olive);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.more:hover { background: var(--home-olive-soft); }
+.more:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -2px; }
+.more:disabled { color: var(--home-dim); cursor: default; }

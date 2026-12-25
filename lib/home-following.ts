@@ -90,7 +90,8 @@ export interface OrgFollowCard {
   /** The org landing page (self-routes to its one live event when exactly one is on). */
   href: string;
   logoUrl: string | null;
-  context: { text: string; live: boolean; offSeason: boolean };
+  /** `plain`: the same line as words, "Next: Fall Ball, Oct 3–5" (absent off season, where `text` is a sentence). */
+  context: { text: string; plain?: string; live: boolean; offSeason: boolean };
 }
 
 /**

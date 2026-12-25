@@ -10,7 +10,7 @@ import {
 import { useFollowFeed } from '@/lib/hooks/useFollowFeed';
 import { useDeviceEntityFollows } from '@/lib/hooks/useDeviceEntityFollows';
 import { followStatusText, GROUP_RANK, type TournamentFollowCard, type OrgFollowCard } from '@/lib/home-following';
-import { teamColor, teamInitials } from '@/lib/team-color';
+import { tileColor, teamInitials } from '@/lib/team-color';
 import type { FollowedTeamAccount, FollowedRepTeamAccount } from '@/lib/fan-follows';
 import type { FollowFeedEntry } from '@/lib/follow-feed';
 import { SCORE_ALERTS_HREF, scoreAlertsLine, type ScoreAlertsState } from '@/lib/score-alerts-row';
@@ -248,7 +248,7 @@ export default function FollowingList({
                 {repTeams.map(t => (
                   <div className={styles.row} key={t.repTeamId}>
                     <Link href={`/family/teams/${t.repTeamId}`} className={styles.rowLink}>
-                      <span className={styles.monogram} style={{ background: teamColor(t.teamName, 55, 42) }} aria-hidden>
+                      <span className={styles.monogram} style={{ background: tileColor(t.teamName) }} aria-hidden>
                         {teamInitials(t.teamName)}
                       </span>
                       <span className={styles.body}>
@@ -318,7 +318,7 @@ function TeamRow({ entry, onUnfollow, past }: {
   return (
     <div className={`${styles.row} ${past ? styles.rowPast : ''}`}>
       <Link href={`/${entry.orgSlug}/${entry.tournamentSlug}`} className={styles.rowLink}>
-        <span className={styles.monogram} style={{ background: teamColor(entry.teamName, 55, 42) }} aria-hidden>
+        <span className={styles.monogram} style={{ background: tileColor(entry.teamName) }} aria-hidden>
           {teamInitials(entry.teamName)}
         </span>
         <span className={styles.body}>
@@ -345,7 +345,7 @@ function EventRow({ card, onUnfollow, past }: {
   return (
     <div className={`${styles.row} ${past ? styles.rowPast : ''}`}>
       <Link href={card.href} className={styles.rowLink}>
-        <span className={styles.monogram} style={{ background: teamColor(card.tournamentName, 55, 42) }} aria-hidden>
+        <span className={styles.monogram} style={{ background: tileColor(card.tournamentName) }} aria-hidden>
           {teamInitials(card.tournamentName)}
         </span>
         <span className={styles.body}>
@@ -371,7 +371,7 @@ function OrgRow({ card, onUnfollow }: {
   return (
     <div className={styles.row}>
       <Link href={card.href} className={styles.rowLink}>
-        <span className={`${styles.monogram} ${styles.monogramRound}`} style={{ background: teamColor(card.orgName, 55, 42) }} aria-hidden>
+        <span className={`${styles.monogram} ${styles.monogramRound}`} style={{ background: tileColor(card.orgName) }} aria-hidden>
           {card.logoUrl
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={card.logoUrl} alt="" className={styles.monogramImg} />

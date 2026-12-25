@@ -66,6 +66,7 @@ export default function SingleSelectDropdown({
   restQuiet = false,
   restValue,
   labelSuffix,
+  labelSpoken = false,
   face = 'pill',
   roomy = false,
   fieldClassName,
@@ -170,6 +171,9 @@ export default function SingleSelectDropdown({
    * Every other caller renders exactly as before.
    */
   labelSuffix?: string;
+  /** The pill's face shows its value alone ("Upcoming & live") and the label is only read aloud; the phone's sheet still
+   *  heads its list with it. Opt-in; first caller is the app's Discover on a phone (One app C3-B, ruling 1). */
+  labelSpoken?: boolean;
 }) {
   /* ⚖ OPTION GROUPS (Club Accounting · Teams, Ask 2, owner 2026-10-16): consecutive options sharing a `group` sit under
      one heading in the panel — the club Team pill's teams under their group, in the Teams table's band words and order
@@ -460,7 +464,7 @@ export default function SingleSelectDropdown({
         >
           {face === 'chevron' ? <ChevronDown size={18} aria-hidden /> : face === 'field' ? fieldWords : (
             <>
-              <span className={styles.multiSelectLabel}>{atRest ? label : `${label}${labelSuffix ?? ''}`}</span>
+              <span className={labelSpoken ? styles.multiSelectSpoken : styles.multiSelectLabel}>{atRest ? label : `${label}${labelSuffix ?? ''}`}</span>
               {!atRest && <span className={styles.multiSelectValue}>{chosenLabel}{chosen?.mark}{chosen?.pillMark}</span>}
               <ChevronDown size={14} aria-hidden />
             </>

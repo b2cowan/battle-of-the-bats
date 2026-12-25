@@ -331,7 +331,9 @@ describe('the date on the row', () => {
   it('the family list is headed by month, and a second row on a day does not say its date again', () => {
     assert.match(client, /<CoachRowBand key=\{`band:\$\{month\}`\}>\{monthWords\(month\)\}<\/CoachRowBand>/);
     assert.match(client, /sameDay=\{i > 0 && rows\[i - 1\]\.day === r\.day\}/);
-    assert.match(client, /everyWidth: true/);
+    // The row itself is the app's one dated row since C3-B, shared with Scores.
+    assert.match(client, /<DatedRow/);
+    assert.match(readCode('components/consumer/DatedRow.tsx'), /everyWidth: true/);
   });
 
   it('Show earlier anchors on a row, never on a month heading that stays pinned', () => {

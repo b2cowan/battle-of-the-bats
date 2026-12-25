@@ -6,7 +6,7 @@ import LoadingState from '@/components/shared/LoadingState';
 import { APP_LOADING } from '@/lib/bar-loading-words';
 import Link from 'next/link';
 import { CalendarDays } from 'lucide-react';
-import { CoachRow, CoachRowBand, CoachRowList } from '@/components/coaches/CoachRowList';
+import { CoachRowBand, CoachRowList } from '@/components/coaches/CoachRowList';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import BottomSheet from '@/components/admin/BottomSheet';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
@@ -15,8 +15,10 @@ import {
   SCHEDULE_WORDS as W, attendanceCount, attendanceLine, rowStateWords, rowTime, rowTitle, sortRows, tournamentDayLine,
   firstInView, mergeShared, PICK_ALL, type ScheduleGroup, type SchedulePage, type SchedulePayload, type ScheduleRow,
 } from '@/lib/my-schedule-view';
-import { monthWords, stackedDay } from '@/lib/calendar-recipe';
+import { monthWords } from '@/lib/calendar-recipe';
 import warm from './warmTheme.module.css';
+import DatedRow from './DatedRow';
+import MoreRow from './MoreRow';
 import FindTeamButton from './FindTeamButton';
 import styles from './ScheduleClient.module.css';
 
@@ -238,15 +240,11 @@ export default function ScheduleClient() {
         {data && !empty && !nothing && (
           <CoachRowList label={W.title} className={styles.list}>
             {canEarlier && (
-              <li className={styles.moreItem}>
-                <button type="button" className={styles.more} onClick={() => more('earlier')}>{W.earlier}</button>
-              </li>
+              <MoreRow onClick={() => more('earlier')}>{W.earlier}</MoreRow>
             )}
             <Months rows={rows} today={today} from={data.shownFrom} to={data.to} showWho={showWho} onOpen={setOpen} />
             {canLater && (
-              <li className={styles.moreItem}>
-                <button type="button" className={styles.more} onClick={() => more('later')} disabled={busy.later}>{W.later}</button>
-              </li>
+              <MoreRow onClick={() => more('later')} disabled={busy.later}>{W.later}</MoreRow>
             )}
           </CoachRowList>
         )}
@@ -314,25 +312,19 @@ function NowLine() {
 function Row({ row: r, today, sameDay, showWho, onOpen }: {
   row: ScheduleRow; today: string; sameDay: boolean; showWho: boolean; onOpen: (r: ScheduleRow) => void;
 }) {
-  const struck = r.state === 'cancelled';
-  const state = rowStateWords(r);
-  const caption = r.tournamentDay ? tournamentDayLine(r.tournamentDay) : r.place;
-  const time = <span className={struck ? styles.struck : undefined}>{rowTime(r)}</span>;
   return (
-    <CoachRow
-      as="button"
-      aria-haspopup="dialog"
-      onClick={() => onOpen(r)}
-      // A computer reads the clock after the date; a phone reads it at the row's end (the same words, one of them drawn).
-      lead={time}
-      leadKind="time"
-      dated={{ ...stackedDay(r.day, today), sameDay, time, everyWidth: true, trailOverCount: true }}
-      title={<span className={struck ? styles.struck : undefined}>{rowTitle(r, showWho)}</span>}
-      caption={caption ?? undefined}
+    <DatedRow
+      onOpen={() => onOpen(r)}
+      day={r.day}
+      today={today}
+      sameDay={sameDay}
+      time={rowTime(r)}
+      title={rowTitle(r, showWho)}
+      caption={r.tournamentDay ? tournamentDayLine(r.tournamentDay) : r.place}
       count={attendanceCount(r.attendance)}
-      trail={state ? <span className={styles.state} data-state={r.result ? 'result' : r.state}>{state}</span> : undefined}
-      door="chevron"
-      data-day={r.day}
+      state={rowStateWords(r)}
+      kind={r.result ? 'result' : r.state}
+      struck={r.state === 'cancelled'}
     />
   );
 }

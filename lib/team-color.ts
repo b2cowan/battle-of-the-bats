@@ -26,6 +26,12 @@ export function teamColor(name: string, saturation = 58, lightness = 45): string
 }
 
 /**
+ * The fill of a picture tile holding white initials, on the app's own pages: the same hue as `teamColor`, deep enough that white
+ * reads on every one of them (4.5 to 1 or better; at 42% the greens and golds were near 3). Held by `one-app-c3b`.
+ */
+export const tileColor = (name: string): string => teamColor(name, 55, 30);
+
+/**
  * Up-to-two-letter monogram. Parentheticals (e.g. coach surnames) are stripped
  * first, otherwise "Halton Hawks (Johnstone)" → "H(".
  */

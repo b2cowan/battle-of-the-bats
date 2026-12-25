@@ -1,6 +1,6 @@
 /* Schedule (One app R1, Session 3). Phone first: one column, every door at the 44px touch floor; a computer keeps Today's
    720-wide column. Warm by default, dark through the same --home-* tokens as Today and the Inbox. The rows are the portal's
-   one row list (CoachRowList); this file draws the frame around it, the olive pill, the state words and the sheet's facts. */
+   one row list (CoachRowList), each one DatedRow; this file draws the frame around it, the olive pill and the sheet's facts. */
 
 .ground {
   width: 100%;
@@ -34,25 +34,6 @@
   gap: 0.5rem;
 }
 
-/* "Show earlier" and "Show later", inside the frame at its top and foot. */
-.moreItem { list-style: none; }
-.more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: var(--tap-min, 44px);
-  border: 0;
-  background: none;
-  color: var(--home-olive);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.more:hover { background: var(--home-olive-soft); }
-.more:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -2px; }
-.more:disabled { color: var(--home-dim); cursor: default; }
-
 /* The month heading stays under the top bar while its rows pass. `clip`, never `hidden`: hidden makes the frame the thing the
    heading sticks to, and it would never pin. */
 .ground .list { overflow: clip; }
@@ -78,28 +59,6 @@
   text-transform: uppercase;
   color: var(--home-olive);
 }
-
-/* Cancelled: struck through, never hidden. */
-.struck { text-decoration: line-through; color: var(--home-dim); }
-
-/* The state at the row's end: a result in olive, live in red, moved and postponed in amber, cancelled and no score yet grey. */
-.state {
-  font-family: var(--font-data);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  padding: 0.2rem 0.45rem;
-  border-radius: 999px;
-  background: var(--home-olive-soft);
-  color: var(--home-olive);
-}
-.state[data-state='live'] { background: color-mix(in srgb, var(--home-live) 12%, transparent); color: var(--home-live); }
-.state[data-state='cancelled'],
-.state[data-state='noScore'] { background: var(--home-line); color: var(--home-ink-soft); }
-.state[data-state='moved'],
-.state[data-state='postponed'] { background: color-mix(in srgb, var(--home-amber) 12%, transparent); color: var(--home-amber); }
 
 .quiet {
   margin: 0;
@@ -176,12 +135,7 @@
 .facts dt { color: var(--home-ink-soft); }
 .facts dd { margin: 0; color: var(--home-ink); }
 
-/* ── Phone width (One app C3-A, owner ruling 12): the Now word and the state words read at 12px. The row list's weekday
-      rises through the page's data-app-floor (ask 3: the coach portal's row list keeps its 11px). */
+/* ── Phone width (One app C3-A, owner ruling 12): the Now word reads at 12px. The rows' own words are DatedRow's. */
 @media (max-width: 900px) {
-  .nowWord,
-  .state { font-size: var(--type-support); }
-  /* "TODAY" at 12px is about 4px wider than the row list's 2.5rem date column (the sweep, 2026-12-23): on the app's
-     Schedule that one date drops its letter spacing and may widen to fit. Three-letter weekdays still fit the column. */
-  .ground [data-today] { letter-spacing: 0; width: auto; min-width: 2.5rem; }
+  .nowWord { font-size: var(--type-support); }
 }

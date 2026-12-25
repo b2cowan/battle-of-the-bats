@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One app · Track C · Session C3-B walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks at phone width that Home lists tournaments as rows with one line of controls, that the choice stays when they go back, and that Scores lists events and games as rows under Today, Coming up and Earlier. Each step has a box to tick and a note, owner calls have answer choices, and a button copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6f5, #121715); --surface: light-dark(#ffffff, #1a211e); --ink: light-dark(#18211d, #e5ece8);
+  --muted: light-dark(#5b6862, #9aa8a1); --line: light-dark(#d5ddd9, #2e3833); --accent: light-dark(#1f6b4f, #6fcca4);
+  --accent-soft: light-dark(#e2efe9, #1f3a2f); --warn: light-dark(#9a5b00, #f0b75c); --warn-soft: light-dark(#fbefd9, #3a2c14);
+  --bad: light-dark(#a3322b, #f08a80); --bad-soft: light-dark(#f8e3e1, #3d1f1c);
+}
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Instrument Sans", "Segoe UI", system-ui, sans-serif; padding: 24px 16px 72px; overflow-x: clip; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 32px; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 0; }
+p { margin: 0; max-width: 70ch; }
+code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.card.key { border-color: var(--accent); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.count { color: var(--muted); font-weight: 600; }
+.part { display: grid; gap: 10px; }
+.part > header { display: grid; gap: 4px; }
+.part > header .who { color: var(--muted); }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.issue { border-color: var(--bad); background: var(--bad-soft); }
+.step input[type=checkbox] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; }
+.step .n { font-weight: 700; }
+.step .see { color: var(--ink); }
+.step .see b { font-weight: 600; }
+.step .lab { font-size: 13px; color: var(--muted); font-weight: 600; }
+.step textarea, .call textarea { width: 100%; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); resize: vertical; }
+.issueBtn { justify-self: start; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.step.issue .issueBtn { border-color: var(--bad); color: var(--bad); }
+.call { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--warn); border-radius: 8px; background: var(--surface); }
+.call .q { font-weight: 600; }
+.call label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; }
+.call input[type=radio] { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+button.primary { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--accent); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copied { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card key">
+    <h1>Session C3-B walk: Home, Discover and Scores as rows you tap</h1>
+    <p class="lead">On a phone, Home has the search box, one line of controls, then the tournaments. Scores has one switch, your events, then your games by day. Every row opens when you tap it, and no name is cut. A computer keeps its cards.</p>
+    <dl>
+      <dt>Where</dt><dd>Parts 1 to 5: your computer's Chrome at <code>http://localhost:3000</code>, phone width (press F12, then the phone icon, and pick a 390-wide phone). Part 6: the same Chrome at full width. Part 7: the <b>FLHQ Dev · WebView</b> test app on your Pixel, after I say staging has this work.</dd>
+      <dt>When</dt><dd>Any day up to January 2, after 9:00 a.m. Toronto time (Part 3 needs that day's 6:00 a.m. game to be over and at least four days of games ahead).</dd>
+      <dt>Password</dt><dd><code>UATPassword2026!</code> for every login below.</dd>
+      <dt>Logins</dt><dd>Part 1 and 2: signed out · <code>uat-visitor-h@uat-walk.local</code> (a fan with a game every day) · <code>uat-visitor-f@uat-walk.local</code> (a fan whose event is over) · <code>uat-visitor-g@uat-walk.local</code> (follows nothing)</dd>
+    </dl>
+    <p class="note">Not built yet: the Inbox rows (C3-D). Three things have no test account to show them: a game being played, a final score on a row, and someone who follows two teams. The automatic checks cover them.</p>
+  </header>
+
+  <div class="bar"><span class="count" id="count"></span><span><button type="button" class="primary" id="copy">Copy summary</button> <span class="copied" id="copied" hidden>Copied</span></span></div>
+
+  <div id="parts"></div>
+
+  <section class="card">
+    <h2>Your calls on defaults you haven't seen</h2>
+    <p class="lead">I built these on a default. Pick one each; the summary carries your answers.</p>
+    <div id="calls"></div>
+  </section>
+
+  <div class="bar"><span></span><button type="button" class="primary" id="copy2">Copy summary</button></div>
+</div>
+
+<script>
+{
+const PARTS = [
+ {
+  "t": "Part 1 · Home, signed out",
+  "who": "nobody signed in (use a private window)",
+  "steps": [
+   [
+    "Open http://localhost:3000/discover.",
+    "The search box, then <b>one line</b>: \"Upcoming & live\", \"Filter\" and \"2 tournaments\" at the right. Then the tournaments. No \"Browse tournaments\" heading and no grid switch."
+   ],
+   [
+    "Look at the first row.",
+    "A picture, the whole name (<b>UAT Stage 5 Draft</b>), the club, then \"Softball, May 14–16, 2027\". <b>Upcoming</b> and an arrow at the right. No \"View tournament\"."
+   ],
+   [
+    "Tap \"Upcoming & live\".",
+    "A sheet rises from the bottom, <b>Show</b>, with three choices: Upcoming & live, Completed, All."
+   ],
+   [
+    "Tap Completed.",
+    "The sheet closes. The chip says <b>Completed</b> and the count says <b>19 tournaments</b>."
+   ],
+   [
+    "Tap Filter.",
+    "A sheet with <b>Sport</b> and <b>Region</b>."
+   ],
+   [
+    "Tap Sport, then Softball.",
+    "The list behind the sheet changes."
+   ],
+   [
+    "Press the browser’s Back button.",
+    "Only the sheet closes. Filter shows a <b>1</b> and the count says <b>16 tournaments</b>."
+   ],
+   [
+    "Look at the address.",
+    "It ends in <b>?show=completed&amp;sport=softball</b>, so a copied link opens the same list."
+   ],
+   [
+    "Tap the first row.",
+    "That tournament’s page opens."
+   ],
+   [
+    "Press Back.",
+    "The same list: Completed, Softball, 16 tournaments."
+   ],
+   [
+    "Tap Home in the bottom bar.",
+    "Back to \"Upcoming & live\" with 2 tournaments and no filter."
+   ],
+   [
+    "Type \"spring\" in the search box.",
+    "Three tournaments as rows, under <b>Tournaments 3</b>. Clubs and teams come up as rows the same way when a search finds them."
+   ]
+  ]
+ },
+ {
+  "t": "Part 2 · Scores, signed out",
+  "who": "nobody signed in",
+  "steps": [
+   [
+    "Open http://localhost:3000/scores.",
+    "\"No games are live right now\", one sentence, and <b>Find a team to follow</b>. (When an event is being played, the live ones are listed here as rows.)"
+   ]
+  ]
+ },
+ {
+  "t": "Part 3 · Scores for a fan with a game every day",
+  "who": "uat-visitor-h@uat-walk.local",
+  "steps": [
+   [
+    "Sign in as uat-visitor-h@uat-walk.local and open http://localhost:3000/scores.",
+    "One switch across the page, <b>All</b> and <b>Live · 0</b>, with All in pale olive."
+   ],
+   [
+    "Look under \"Your events\".",
+    "One row: Walk Winter Cup, \"1 game today\" and an arrow."
+   ],
+   [
+    "Look under \"Today\".",
+    "<b>vs Walk Otters</b>, Walk Park, Field 1, 6:00 a.m. and \"No score yet\". No arrow."
+   ],
+   [
+    "Look under \"Coming up\".",
+    "The next three days, one row each, with the weekday over the date. Nothing says \"Next up\"."
+   ],
+   [
+    "Tap \"Show later\".",
+    "More days appear. When January starts, a <b>January 2027</b> line stands over its games."
+   ],
+   [
+    "Look under \"Earlier\".",
+    "Games already played, newest first, each with \"No score yet\"."
+   ],
+   [
+    "Tap the Today game.",
+    "That game’s own page opens."
+   ],
+   [
+    "Press Back.",
+    "Scores again."
+   ],
+   [
+    "Tap Live.",
+    "\"None of your games are live right now. Switch to All…\""
+   ],
+   [
+    "Tap Schedule in the bottom bar.",
+    "Schedule looks as it did before: the same dated rows. Tapping one still opens its sheet."
+   ]
+  ]
+ },
+ {
+  "t": "Part 4 · Scores for a fan whose event is over",
+  "who": "uat-visitor-f@uat-walk.local",
+  "steps": [
+   [
+    "Sign out, sign in as uat-visitor-f@uat-walk.local and open Scores.",
+    "\"Your events\" has UAT Rep Club Invitational 2026, \"Completed Dec 23\", the name in full."
+   ],
+   [
+    "Look at the games.",
+    "Only an <b>Earlier</b> heading. No \"Today\", no \"Coming up\", no \"Next up\"."
+   ],
+   [
+    "Look at December 22.",
+    "Two games, the date drawn once. One reads \"vs\", the other \"at\"."
+   ]
+  ]
+ },
+ {
+  "t": "Part 5 · Someone who follows nothing",
+  "who": "uat-visitor-g@uat-walk.local",
+  "steps": [
+   [
+    "Sign out, sign in as uat-visitor-g@uat-walk.local and open Scores.",
+    "\"No games are live right now\", one sentence, and <b>Find a team to follow</b>."
+   ],
+   [
+    "Open http://localhost:3000/discover.",
+    "\"Nothing here yet\" and the \"Want to run your own?\" line as before, then the same line of controls and rows as Part 1."
+   ]
+  ]
+ },
+ {
+  "t": "Part 6 · On a computer",
+  "who": "uat-visitor-g@uat-walk.local, then uat-visitor-h@uat-walk.local",
+  "steps": [
+   [
+    "Turn the phone toolbar off and reload.",
+    "The cards, the grid and list switch, the sport and region lists, and \"Browse tournaments\" are all still there."
+   ],
+   [
+    "Look at a card.",
+    "No \"View tournament\" line. The whole card still opens it."
+   ],
+   [
+    "Pick All, then open a card, then press Back.",
+    "<b>All</b> is still picked."
+   ],
+   [
+    "Sign in as uat-visitor-h@uat-walk.local and open Scores.",
+    "Cards as before, under <b>Your events</b>, <b>Today</b>, <b>Coming up</b> and <b>Earlier</b>."
+   ]
+  ]
+ },
+ {
+  "t": "Part 7 · Inside the Android app (after I say staging has this work)",
+  "who": "signed out, then uat-visitor-h@uat-walk.local, in the FLHQ Dev · WebView app",
+  "steps": [
+   [
+    "Open Home.",
+    "The search box, one line of controls, then rows."
+   ],
+   [
+    "Tap \"Upcoming & live\", then use the phone’s back gesture.",
+    "Only the sheet closes. You are still on Home."
+   ],
+   [
+    "Pick Completed, open a tournament, then use the back gesture.",
+    "The Completed list again."
+   ],
+   [
+    "Sign in as uat-visitor-h@uat-walk.local and open Scores from Today.",
+    "The switch, Your events, Today, Coming up and Earlier."
+   ]
+  ]
+ }
+];
+
+const CALLS = [
+ [
+  "When a Scores row is in another month, the month’s name stands over it, as on Schedule. The drawing didn’t show this; without it \"SAT 12\" could be any month.",
+  [
+   "Keep as built",
+   "Leave the month out"
+  ]
+ ],
+ [
+  "The filter button says \"Filter\", the word the rest of the product uses. The drawing said \"Filters\".",
+  [
+   "Keep \"Filter\"",
+   "Say \"Filters\""
+  ]
+ ],
+ [
+  "A row under \"Your events\" says Coach, Staff or Volunteer when that is why it is there. It no longer says \"Following\", since that is most of the list.",
+  [
+   "Keep as built",
+   "Bring \"Following\" back",
+   "Say nothing on any row"
+  ]
+ ],
+ [
+  "A Scores row names your team only when the games are for more than one team.",
+  [
+   "Keep as built",
+   "Always name the team"
+  ]
+ ],
+ [
+  "When nothing is on in the next three days, \"Coming up\" shows the nearest day with a game, however far off. \"Earlier\" does the same past seven days.",
+  [
+   "Keep as built",
+   "Show only the \"Show later\" line"
+  ]
+ ],
+ [
+  "Names are never cut on Schedule either, since Scores now shares its row. A long name takes two lines.",
+  [
+   "Keep as built",
+   "Cut long names on Schedule"
+  ]
+ ],
+ [
+  "The search box says \"club\", but the results are headed \"Organizations\".",
+  [
+   "Leave \"Organizations\"",
+   "Say \"Clubs\" (recommended)"
+  ]
+ ],
+ [
+  "Schedule still shows places with a long dash, \"Bronte Park — Field 1\". Scores now says \"Bronte Park, Field 1\".",
+  [
+   "Leave Schedule as it is",
+   "Use the comma on Schedule too (recommended)"
+  ]
+ ],
+ [
+  "The coloured squares with initials are a shade deeper on Home, Discover, Scores, Today and Following. White letters were hard to read on the greens and golds.",
+  [
+   "Keep as built",
+   "Bring the lighter shade back"
+  ]
+ ],
+ [
+  "Your lapsed-workspace card on Home still says \"Reactivate →\". Your rule says no link-looking line on a tappable card; I kept this one because it is the only word saying what a tap does.",
+  [
+   "Keep it",
+   "Take the line out"
+  ]
+ ]
+];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let n = 0;
+$('#parts').innerHTML = PARTS.map((p, pi) => `
+  <section class="card part">
+    <header><h2>${esc(p.t)}</h2><span class="who">${esc(p.who)}</span></header>
+    <ol class="steps">${p.steps.map(([d, s]) => { n++; return `
+      <li class="step" id="s${n}">
+        <input type="checkbox" id="c${n}" aria-label="Step ${n} passed">
+        <div class="body">
+          <span class="n">${n}. ${d}</span>
+          <span class="lab">You should see</span>
+          <span class="see">${s}</span>
+          <button type="button" class="issueBtn" data-i="${n}" aria-pressed="false">Something\u2019s off</button>
+          <textarea id="t${n}" placeholder="Note (optional)" aria-label="Note for step ${n}"></textarea>
+        </div>
+      </li>`; }).join('')}</ol>
+  </section>`).join('');
+const TOTAL = n;
+CALLS.forEach((c) => c[1].push('Settled elsewhere (say where in the note)'));
+$('#calls').innerHTML = CALLS.map(([q, opts], ci) => `
+  <div class="call"><span class="q">${ci + 1}. ${esc(q)}</span>
+    ${opts.map((o, oi) => `<label><input type="radio" name="call${ci}" id="call${ci}_${oi}" value="${oi}"> <span>${esc(o)}${oi === 0 ? ' (built)' : ''}</span></label>`).join('')}
+    <textarea id="calln${ci}" placeholder="Note (optional)" aria-label="Note for call ${ci + 1}"></textarea>
+  </div>`).join('');
+
+const KEY = 'c3b-walk-v1';
+let issues = {};
+function save() {
+  const d = { issues, f: {} };
+  document.querySelectorAll('input, textarea').forEach((e) => { d.f[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; });
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+}
+function paint() {
+  let done = 0;
+  for (let i = 1; i <= TOTAL; i++) {
+    const ok = $('#c' + i).checked; if (ok) done++;
+    const li = $('#s' + i); li.classList.toggle('done', ok && !issues[i]); li.classList.toggle('issue', !!issues[i]);
+    li.querySelector('.issueBtn').setAttribute('aria-pressed', issues[i] ? 'true' : 'false');
+  }
+  $('#count').textContent = `${done} of ${TOTAL} checked` + (Object.keys(issues).length ? ` \u00b7 ${Object.keys(issues).length} with something off` : '');
+}
+try {
+  const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (d) { issues = d.issues || {}; for (const [id, v] of Object.entries(d.f || {})) { const e = document.getElementById(id); if (!e) continue; if (e.type === 'checkbox' || e.type === 'radio') e.checked = !!v; else e.value = v; } }
+} catch (e) {}
+document.addEventListener('input', () => { save(); paint(); });
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.issueBtn'); if (!b) return;
+  const i = b.dataset.i; if (issues[i]) delete issues[i]; else issues[i] = 1;
+  save(); paint();
+});
+
+function summary() {
+  const lines = ['One app C3-B walk'];
+  let i = 0;
+  for (const p of PARTS) {
+    lines.push('', p.t + ' (' + p.who + ')');
+    for (const [d] of p.steps) {
+      i++;
+      const mark = issues[i] ? 'OFF' : $('#c' + i).checked ? 'ok' : '--';
+      const note = $('#t' + i).value.trim();
+      lines.push(`${i}. [${mark}] ${d.replace(/&amp;/g, '&')}${note ? ' | Note: ' + note : ''}`);
+    }
+  }
+  const done = Array.from({ length: TOTAL }, (_, k) => $('#c' + (k + 1)).checked).filter(Boolean).length;
+  lines.splice(1, 0, `${done} of ${TOTAL} checked, ${Object.keys(issues).length} with something off`);
+  lines.push('', 'Owner calls');
+  CALLS.forEach(([q, opts], ci) => {
+    const pick = document.querySelector(`input[name=call${ci}]:checked`);
+    lines.push(`${ci + 1}. ${q.split('. ')[0]}: ${pick ? opts[+pick.value] : 'not answered'}${$('#calln' + ci).value.trim() ? ' | Note: ' + $('#calln' + ci).value.trim() : ''}`);
+  });
+  return lines.join('\n');
+}
+async function copy() {
+  try { await navigator.clipboard.writeText(summary()); $('#copied').hidden = false; setTimeout(() => { $('#copied').hidden = true; }, 2500); }
+  catch (e) { const t = document.createElement('textarea'); t.value = summary(); document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+}
+$('#copy').addEventListener('click', copy);
+$('#copy2').addEventListener('click', copy);
+paint();
+}
+</script>
+</body>
+</html>

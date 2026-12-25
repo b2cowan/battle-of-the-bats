@@ -75,3 +75,10 @@ export function resolveGameFieldLabel(game: GameLike, venues: Venue[]): string {
   const parts = resolveGameVenueParts(game, venues);
   return parts ? (parts.facility ?? parts.venue) : game.location ?? '';
 }
+
+/**
+ * A stored place read on one line: "Bronte Park, Field 1". The store writes the field after a long dash, older rows after a
+ * middle dot. First reader: a game's row on Scores (One app C3-B).
+ */
+export const placeLine = (stored: string | null): string | null =>
+  stored?.split(VENUE_FACILITY_SEPARATOR).join(', ').replace(/ \u00b7 /g, ', ') ?? null; // dot-join-ok: taken out here, never drawn

@@ -113,6 +113,8 @@ type RowBase = {
   title: ReactNode;
   /** 400 for a record that is read, 600 (the default) when the row names a record and opens. */
   titleWeight?: 'plain';
+  /** The name wraps in full, never stopped at two lines (One app C3, owner 2026-12-23). Opt-in: the portals keep the stop. */
+  titleWhole?: boolean;
   caption?: ReactNode;
   /** A second caption that carries the row's meaning — a recap, a note; reads a step up, italic. */
   note?: ReactNode;
@@ -150,7 +152,7 @@ export type CoachRowProps =
   | (Omit<RowBase, 'beside' | 'door'> & RowActions & { as?: 'static' });
 
 export function CoachRow(props: CoachRowProps) {
-  const { dated, mark, lead, leadKind = 'date', title, titleWeight, caption, note, count, countWide, trail, door, className, beside, actions } = props;
+  const { dated, mark, lead, leadKind = 'date', title, titleWeight, titleWhole, caption, note, count, countWide, trail, door, className, beside, actions } = props;
   const datedAt = dated ? (dated.everyWidth ? 'all' : 'phone') : undefined;
   const opens = props.as === 'link' || props.as === 'button';
   const rowClass = `${styles.rowListRow}${opens ? ` ${styles.rowListDoor}` : ''}${className ? ` ${className}` : ''}`;
@@ -166,7 +168,7 @@ export function CoachRow(props: CoachRowProps) {
       {mark != null && <span className={styles.rowListMark} aria-hidden>{mark}</span>}
       {lead != null && <span className={styles.rowListLead} data-lead={leadKind}>{lead}</span>}
       <span className={styles.rowListMain}>
-        <span className={styles.rowListTitle} data-weight={titleWeight}>{title}</span>
+        <span className={styles.rowListTitle} data-weight={titleWeight} data-whole={titleWhole || undefined}>{title}</span>
         {caption != null && <span className={styles.rowListCaption}>{caption}</span>}
         {note != null && <span className={styles.rowListCaption} data-meaning>{note}</span>}
       </span>
