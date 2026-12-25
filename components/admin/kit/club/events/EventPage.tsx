@@ -240,7 +240,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
             <dt>{CP.factSignups}</dt>
             <dd>{e.signup.on ? CP.factHow(camp.settings.autoAccept) : CP.signupsOff}</dd>
             {e.signup.on && (<><dt>{CP.factOffers}</dt><dd>{CP.factOffersValue(camp.settings.offerDays)}</dd></>)}
-            {e.signup.on && e.signup.closesOn && (<><dt>{CP.factBy}</dt><dd>{CP.factByValue(e.signup.closesOn)}</dd></>)}
+            {e.signup.on && e.signup.closesOn && (<><dt>{CP.factBy}</dt><dd>{CP.factByValue(signupByDay(e))}</dd></>)}
             <dt>{W.signupCard.questions}</dt>
             <dd>
               {questions.length === 0

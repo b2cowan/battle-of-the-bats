@@ -18,11 +18,12 @@
  */
 import { addCalendarDays, formatShortWeekdayDate, orgDayKey, zonedWallClockToUtc } from './timezone';
 import type { ClubEvent } from './club-events';
+import { campSignupByDay, lastSessionStartsAt } from './club-event-camp';
 import { checkAnswers, type AnswerOut, type SignupQuestion } from './club-form-signup';
 import { endSentence, formatTime, joinWithAnd } from './utils';
 import { isValidEmail } from './auth-errors';
 
-type SignupEvent = Pick<ClubEvent, 'startsOn' | 'endsOn' | 'allDay' | 'startTime' | 'cancelledAt' | 'shownTo' | 'signup'>;
+type SignupEvent = Pick<ClubEvent, 'startsOn' | 'endsOn' | 'allDay' | 'startTime' | 'cancelledAt' | 'shownTo' | 'signup' | 'camp'>;
 
 /** At most this many people on one sign-up (mig 569's CHECK). */
 export const SIGNUP_PEOPLE_MAX = 50;
@@ -45,16 +46,19 @@ export const familyCanEnd = (e: Pick<ClubEvent, 'startsOn' | 'allDay' | 'startTi
   !e.cancelledAt && now < familyActsUntil(e);
 
 /** When sign-ups close: the end of the "Sign up by" day, or the family's last moment; never after it. An all-day event so
- *  takes sign-ups through the end of its first day, and "Sign up by {day}" means it. */
+ *  takes sign-ups through the end of its first day, and "Sign up by {day}" means it. A camp's or clinic's last moment is when its
+ *  last session still on starts (owner 2026-12-25, mig 679): the event's own start is only its FIRST session's. */
 export function signupClosesAt(e: SignupEvent): string {
-  const latest = familyActsUntil(e);
+  const latest = (e.camp && lastSessionStartsAt(e.camp.sessions)) || familyActsUntil(e);
   if (!e.signup.closesOn) return latest;
-  const endOfDay = zonedWallClockToUtc(addCalendarDays(e.signup.closesOn, 1), '00:00') ?? latest; // tz-default: enforced by club_event_signups_close_at (mig 569) until Stage 3b
+  const endOfDay = zonedWallClockToUtc(addCalendarDays(e.signup.closesOn, 1), '00:00') ?? latest; // tz-default: enforced by club_event_signups_close_at (mig 679) until Stage 3b
   return endOfDay < latest ? endOfDay : latest;
 }
 
-/** The day the box names: "Sign up by {day}." and "Sign-ups closed on {day}." — the closing day, or the first day. */
-export const signupByDay = (e: SignupEvent): string => e.signup.closesOn ?? e.startsOn;
+/** The day the box names: "Sign up by {day}." and "Sign-ups closed on {day}." — the closing day, or the first day (a camp's or
+ *  clinic's: the first day of its last session still on, when that is sooner or the club set none). */
+export const signupByDay = (e: SignupEvent): string =>
+  (e.camp ? campSignupByDay(e.signup.closesOn, e.camp.sessions) : e.signup.closesOn) ?? e.startsOn;
 
 /** The time the box names beside the day (3B question 2, ruled A): whenever the sign-up closes at a timed event's start (no
  *  "Sign up by" day, or that day IS the first day), so "Sign up by 6:00 p.m. Sat, Jun 26." says when it really closes. */

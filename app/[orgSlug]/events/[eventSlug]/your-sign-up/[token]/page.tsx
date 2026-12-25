@@ -147,7 +147,7 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
         <YourCampSignup clubName={camp.org.name} campName={camp.event.name} mine={mine} money={money} back={back ?? (sp.left === '1' ? 'left' : null)}
           campHref={href(eventPagePath(eventSlug))}
           signUpHref={camp.box.kind === 'open' ? href(`${eventPagePath(eventSlug)}/sign-up`) : null}
-          apiUrl={apiUrl} />
+          takesSignups={signupTakesChanges(camp.event)} apiUrl={apiUrl} />
       </PublicPage>
     );
   }

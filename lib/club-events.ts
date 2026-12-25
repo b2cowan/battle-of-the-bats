@@ -25,7 +25,7 @@ import { EVENT_PRICE_KINDS, FREE_EVENT, HOLD_DAYS_MAX, HOLD_DAYS_MIN, HOW_TO_PAY
 import { PAID_WORDS as PW } from './club-event-paid-words';
 import { campsOpen } from './camps-open';
 import {
-  CAMP_SESSIONS_MAX, campSettingsDraftOf, campSpan, checkCampSettings, checkSessionDraft, firstSession, isCampKind, sessionDraftOf, sortSessions,
+  CAMP_SESSIONS_MAX, campSettingsDraftOf, campSpan, checkCampSettings, checkSessionDraft, firstSession, isCampKind, lastSessionStartDay, sessionDraftOf, sortSessions,
   type CampFacts, type CampSession, type CampSettingsDraft, type CampSettingsField, type SessionDraft,
 } from './club-event-camp';
 import { CAMP_WORDS as CW } from './club-event-camp-words';
@@ -243,9 +243,12 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
   const spotsOk = spots != null && Number.isInteger(spots) && spots >= 1 && spots <= EVENT_SPOTS_MAX;
   if (signupsOn && !isCamp && spotsText && !spotsOk) errors.signupSpots = W.check.spots;
   const closesOn = str(draft.signupClosesOn).trim() || null;
+  // A camp takes sign-ups until its last session starts (owner 2026-12-25, mig 679); every other event until its first day.
+  const lastClose = (camp && lastSessionStartDay(camp.sessions)) || startsOn;
+  const closesLate = !!closesOn && isRealDay(lastClose) && closesOn > lastClose;
   if (signupsOn && closesOn) {
     if (!isRealDay(closesOn)) errors.signupClosesOn = W.check.closesOn;
-    else if (isRealDay(startsOn) && closesOn > startsOn) errors.signupClosesOn = W.check.closesOnAfter;
+    else if (closesLate) errors.signupClosesOn = isCamp ? CW.check.signUpByAfter : W.check.closesOnAfter;
   }
 
   // Part 4 (ruling 5): the price. Checked only while the sign-up is on and priced; a price kept behind Free (or behind the tick)
@@ -272,7 +275,7 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
       // Settings are kept while the tick is off (unticking closes the sign-up; ticking again opens it as it was).
       signup: {
         on: signupsOn, who: isCamp ? 'family' : who, spots: !isCamp && spotsOk ? spots : null,
-        closesOn: closesOn && isRealDay(closesOn) && !(isRealDay(startsOn) && closesOn > startsOn) ? closesOn : null,
+        closesOn: closesOn && isRealDay(closesOn) && !closesLate ? closesOn : null,
       },
       paid,
       camp,

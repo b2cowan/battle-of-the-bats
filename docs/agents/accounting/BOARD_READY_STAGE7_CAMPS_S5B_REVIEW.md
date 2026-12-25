@@ -99,3 +99,19 @@ is in it, and one on its way or waiting on a debit or a dispute is rightly left 
 Not for FieldLogicHQ's own books. A club holding a Taxable camp in Québec or Saskatchewan needs its own accountant to
 confirm whether it owes QST or PST. The warning should tell it so. Read PST-76 itself before relying on the
 Saskatchewan line.
+
+---
+
+## Camps answers, Session 1 (2026-12-25): what a family is told they owe after a move
+
+- **Pass:** the club is the seller, prices include tax, "owes you the difference" (a credit note follows when the refund settles on a
+  Taxable camp), receipts reissued on a move (they show money received, not prices).
+- **Fixed from this review:** while a bank debit is clearing, the difference is compared with all of the family's payments, not only the
+  debit, and nothing is called owed back until it clears; a child approved after the rest-due day is late from the day they were
+  accepted, not from a day before they were in.
+- **Owner question, open: a sign-up made only for free sessions keeps no payment record.** Its child, moved to a priced session, owes a
+  price the family can't pay online and the club can't mark received; put on that session's waitlist and offered a spot, they can't keep
+  it either, so the offer runs out. Older than this session. Fix (a migration): make the record when a move first puts the sign-up on a
+  price, freezing the terms `club_camp_signup_on_terms` freezes (seller, tax class, rate and number, refund policy), refuse when a
+  Taxable camp's rate or number can't be established, and show the family the refund policy before they pay (/legal). Until then the
+  emails say the club will tell them how to pay.

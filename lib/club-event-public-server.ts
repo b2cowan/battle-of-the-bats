@@ -15,6 +15,7 @@ import { eventPagePath } from './club-event-public';
 import type { OpenNowEvent } from './club-open-now';
 import { comingUpWhen, type ClubEvent } from './club-events';
 import { isCampKind } from './club-event-camp';
+import { signupByDay, signupTakesChanges } from './club-event-signup';
 import { campsOpen } from './camps-open';
 import { openEventSignup, readEventSignupForm, readPeopleComingMany, readSignupBox, type OpenedSignup } from './club-event-signup-server';
 import type { SignupBox } from './club-event-signup';
@@ -62,12 +63,13 @@ export async function readOpenNowEvents(org: Organization, today: string): Promi
   const now = new Date().toISOString();
   const counted = await readPeopleComingMany(events.map(({ event }) => event.id));
   const boxes = await Promise.all(events.map(({ event }) => readSignupBox(event, org.id, now, counted)));
-  // A camp (Stage 7 Session 3) is open while its own box is: by its sign-up day, or its first session's.
-  const camps = await Promise.all(events.map(({ event }) => (isCampKind(event.kind) ? readCampBox(org.id, event, now) : Promise.resolve(null))));
+  // A camp (Stage 7 Session 3) is open while its own box is: by its sign-up day, or its last session's first day (owner 2026-12-25).
+  // One whose sign-ups have closed reads nothing more: it stays in this list until its last day.
+  const camps = await Promise.all(events.map(({ event }) => (isCampKind(event.kind) && signupTakesChanges(event, now) ? readCampBox(org.id, event, now) : Promise.resolve(null))));
   return events.flatMap(({ event, slug }, i) => {
     const box = boxes[i];
     const camp = camps[i];
-    if (camp?.kind === 'open') return [{ id: event.id, name: event.name, path: eventPagePath(slug), byDay: camp.byDay ?? event.startsOn }];
+    if (camp?.kind === 'open') return [{ id: event.id, name: event.name, path: eventPagePath(slug), byDay: signupByDay(event) }];
     return box.kind === 'open' ? [{ id: event.id, name: event.name, path: eventPagePath(slug), byDay: box.byDay }] : [];
   });
 }

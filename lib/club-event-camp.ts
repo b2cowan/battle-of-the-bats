@@ -15,7 +15,7 @@
  *   · C14 / ruling 17 — Camp and Clinic start Exempt; the 15-and-older, overnight and one-session-clinic warnings never block.
  */
 import { formatTimeRange, isUuid, joinWithAnd } from './utils';
-import { addCalendarDays, formatEventDateRange, formatShortWeekdayDate, formatStoredDate, isCalendarDate } from './timezone';
+import { addCalendarDays, formatEventDateRange, formatShortWeekdayDate, formatStoredDate, isCalendarDate, zonedWallClockToUtc } from './timezone';
 import { checkBornYears, JAN_1, bornMeta } from './born-years';
 import { money, moneyField, parseMoney } from './club-event-price';
 import { CAMP_WORDS as C } from './club-event-camp-words';
@@ -51,6 +51,8 @@ export type CampSession = {
   earlyPriceCents: number | null;
   /** Cents a family may pay first (C10, mig 667), or null: all of it is asked. Never above the lowest price. */
   depositCents: number | null;
+  /** The club cancelled it (the event read says so; a session typed in the window never does). */
+  cancelled?: boolean;
 };
 
 /** A camp's own settings (mig 660's club_events columns). */
@@ -192,6 +194,33 @@ export function newSessionDraft(kind: string, last: SessionDraft | null, newId: 
 export function campSpan(sessions: readonly Pick<CampSession, 'days'>[]): { first: string; last: string } | null {
   const days = sessions.flatMap(s => s.days).sort();
   return days.length ? { first: days[0], last: days[days.length - 1] } : null;
+}
+
+export const sessionFirstDay = (s: Pick<CampSession, 'days'>): string => [...s.days].sort()[0];
+
+/** When a session starts: its first day at its start time, in the club's zone (mig 666 `club_camp_session_starts_at`). */
+export const sessionStartsAt = (s: Pick<CampSession, 'days' | 'startTime'>): string =>
+  zonedWallClockToUtc(sessionFirstDay(s), s.startTime) ?? `${sessionFirstDay(s)}T00:00:00Z`; // tz-default: enforced by club_camp_session_starts_at (mig 666) until Stage 3b
+export const sessionStarted = (s: Pick<CampSession, 'days' | 'startTime'>, now = new Date().toISOString()): boolean => now >= sessionStartsAt(s);
+
+/** The latest first day among these sessions: the last day a family could sign up on (owner 2026-12-25). Null with no session. */
+export const lastSessionStartDay = (sessions: readonly Pick<CampSession, 'days'>[]): string | null =>
+  sessions.map(sessionFirstDay).filter(Boolean).sort().at(-1) ?? null;
+
+/**
+ * When a camp stops taking sign-ups (owner 2026-12-25): when its last session still on starts, or the end of the club's "Sign up by"
+ * day when that is earlier (`signupClosesAt` in lib/club-event-signup.ts puts the two together). Null with every session cancelled:
+ * nothing is open then anyway. A started session closes itself. The database asks the same (mig 679 `club_event_signups_close_at`).
+ */
+export const lastSessionStartsAt = (sessions: readonly Pick<CampSession, 'days' | 'startTime' | 'cancelled'>[]): string | null =>
+  sessions.filter(s => !s.cancelled).map(sessionStartsAt).sort().at(-1) ?? null;
+
+/** The last day a family can sign up on: the club's "Sign up by", or the first day of the last session still on when that is
+ *  sooner (a session cancelled since can leave the club's day after it). */
+export function campSignupByDay(closesOn: string | null, sessions: readonly Pick<CampSession, 'days' | 'cancelled'>[]): string | null {
+  const last = lastSessionStartDay(sessions.filter(s => !s.cancelled));
+  if (!closesOn || !last) return closesOn ?? last;
+  return last < closesOn ? last : closesOn;
 }
 
 /** Sessions in the order a family reads them: by first day, then start, then name. */

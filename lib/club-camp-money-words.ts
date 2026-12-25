@@ -320,6 +320,24 @@ export const CAMP_MONEY_WORDS = {
     owes: (session: string, owed: number, due: number, by: string | null) => (due < owed && by
       ? `${session} costs ${money(owed)}. The deposit, ${money(due)}, is due now, and the rest by ${day(by)}. Your sign-up page shows how to pay.`
       : `${session} costs ${money(owed)}, due now. Your sign-up page shows how to pay.`),
+    /** After the club moves a child or puts them on the waitlist (owner 2026-12-25; `campChangeMoneyLine` picks one). Every price is the
+     *  session's own, as the family is charged it; none is a button to pay. (not drawn) */
+    change: {
+      owes: (session: string, price: number, owed: number, due: number, by: string | null) => `${session} costs ${money(price)}, and ${money(owed)} of it is still owed${
+        due >= owed || !by ? ', due now' : due > 0 ? `: ${money(due)} now, and the rest by ${day(by)}` : `, by ${day(by)}`}. Your sign-up page shows how to pay.`,
+      back: (session: string, price: number, club: string, cents: number) => `${price > 0
+        ? `${session} costs ${money(price)}, ${money(cents)} less than you paid. ${club} owes you the difference`
+        : `${session} is free, so ${club} owes you ${money(cents)} back`}. We’ll email you when it’s refunded.`,
+      /** The money that covers it is a bank debit still on its way: nothing is owed back until it lands. */
+      backClearing: (session: string, price: number, club: string, cents: number) => `${price > 0
+        ? `${session} costs ${money(price)}, ${money(cents)} less than your payments` : `${session} is free`}. Your bank payment hasn’t cleared yet. Once it does, ${club} owes you ${money(cents)} back, and we’ll email you when it’s refunded.`,
+      /** A sign-up made for free sessions only keeps no payment record, so its page has no way to pay (/review 2026-12-25). */
+      askClub: (session: string, price: number, club: string) => `${session} costs ${money(price)}. ${club} will tell you how to pay.`,
+      settled: (session: string, price: number) => `${session} costs ${money(price)}, and nothing more is owed.`,
+      free: (session: string) => `${session} is free, so nothing is owed for it.`,
+      ifAccepted: (session: string, price: number) => `${session} costs ${money(price)}. Nothing is owed unless your child is accepted.`,
+      ifSpot: (session: string, price: number) => `${session} costs ${money(price)}. Nothing is owed unless your child gets a spot.`,
+    },
     /** After a card payment, and when a debit starts and clears. Your copy, and the link the receipts are on. */
     paid: {
       subject: (camp: string) => `Payment received: ${camp}`,
@@ -434,6 +452,25 @@ export const CAMP_MONEY_WORDS = {
     hint: 'If this email paid for the camp, we send a link to its receipts.',
   },
 } as const;
+
+/**
+ * What the family owes, or is owed, for the session their child is now in, after the club moved them or put them on the waitlist
+ * (owner 2026-12-25). The figures are the database's (mig 668 `club_camp_money`, `club_camp_due`), read after the press.
+ */
+export function campChangeMoneyLine(state: string, m: { session: string; club: string; priceCents: number; heldCents: number; owedCents: number; dueCents: number; restDueOn: string | null;
+  /** The sign-up's page can take a payment (it has a payment record). */ payable: boolean; /** Some of what is held is a bank debit still on its way. */ clearing: boolean }): string | null {
+  const C = CAMP_MONEY_WORDS.email.change;
+  if (state === 'accepted') {
+    if (m.heldCents > m.priceCents) return (m.clearing ? C.backClearing : C.back)(m.session, m.priceCents, m.club, m.heldCents - m.priceCents);
+    if (m.priceCents <= 0) return C.free(m.session);
+    if (m.owedCents <= 0) return C.settled(m.session, m.priceCents);
+    if (!m.payable) return C.askClub(m.session, m.priceCents, m.club);
+    return m.owedCents === m.priceCents ? CAMP_MONEY_WORDS.email.owes(m.session, m.owedCents, m.dueCents, m.restDueOn) : C.owes(m.session, m.priceCents, m.owedCents, m.dueCents, m.restDueOn);
+  }
+  if (state !== 'review' && state !== 'waitlist') return null;
+  if (m.priceCents <= 0) return C.free(m.session);
+  return state === 'review' ? C.ifAccepted(m.session, m.priceCents) : C.ifSpot(m.session, m.priceCents);
+}
 
 // ─── The receipt (C15) ───────────────────────────────────────────────────────────────────────────────────────────────
 

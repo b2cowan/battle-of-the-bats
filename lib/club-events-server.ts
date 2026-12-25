@@ -59,8 +59,8 @@ const campSettingsOf = (r: Row): CampSettings => ({
 });
 
 type SessionRow = { id: string; event_id: string; name: string; day_mode: 'run' | 'dates'; days: string[]; start_time: string; end_time: string;
-  spots: number; price_cents: number | null; early_price_cents: number | null; deposit_cents: number | null };
-const SESSION_COLUMNS = 'id, event_id, name, day_mode, days, start_time, end_time, spots, price_cents, early_price_cents, deposit_cents';
+  spots: number; price_cents: number | null; early_price_cents: number | null; deposit_cents: number | null; cancelled_at: string | null };
+const SESSION_COLUMNS = 'id, event_id, name, day_mode, days, start_time, end_time, spots, price_cents, early_price_cents, deposit_cents, cancelled_at';
 
 /**
  * Stage 7 (mig 660): each camp or clinic among these events with its sessions (one read for all of them). Every other kind is
@@ -78,6 +78,7 @@ export async function withCamps(orgId: string, events: ClubEvent[]): Promise<Clu
       id: r.id, name: r.name, mode: r.day_mode === 'dates' ? 'dates' : 'run', days: [...r.days].sort(),
       startTime: clockOf(r.start_time) ?? r.start_time, endTime: clockOf(r.end_time) ?? r.end_time, spots: r.spots,
       priceCents: r.price_cents ?? null, earlyPriceCents: r.early_price_cents ?? null, depositCents: r.deposit_cents ?? null,
+      ...(r.cancelled_at ? { cancelled: true } : {}),
     };
     (byEvent.get(r.event_id) ?? byEvent.set(r.event_id, []).get(r.event_id)!).push(s);
   }
@@ -918,21 +919,22 @@ export async function readSearchableEventAddresses(orgIds: readonly string[], to
 
 /**
  * Open now's events (Session 3B; club website E5, drawing tab 2): every Everyone event of this club that takes sign-ups, isn't
- * cancelled and hasn't started its first day, with its address. The caller asks the club's page rule first and decides each
+ * cancelled and hasn't started its first day (a camp or clinic: hasn't ended, as it takes sign-ups until its last session starts,
+ * owner 2026-12-25), with its address. The caller asks the club's page rule first and decides each
  * by its sign-up box (open only), so the row and the event page's box cannot disagree. Nothing about who signed up is read.
  */
 export async function readSignupEvents(org: Organization, today: string): Promise<{ event: ClubEvent; slug: string }[]> {
   if (publicClubRefusal(org, 'events')) return [];
   const rows = await fetchAll<{ slug: string; event: Row | Row[] }>((a, b) => supabaseAdmin.from('club_event_addresses')
     .select(`slug, event:club_events!inner(${COLUMNS}, org_id)`).eq('org_id', org.id).eq('event.org_id', org.id)
-    .eq('event.shown_to', 'everyone').eq('event.signups_on', true).is('event.cancelled_at', null).gte('event.starts_on', today)
+    .eq('event.shown_to', 'everyone').eq('event.signups_on', true).is('event.cancelled_at', null).gte('event.ends_on', today)
     .order('slug').range(a, b));
   const hits = rows.flatMap(r => {
     const event = Array.isArray(r.event) ? r.event[0] : r.event;
     // Stage 7 Session 3 (C18's hold): a camp taking sign-ups is on Open now only while camps are open (staging shares the dev
     // database, where a camp may take them, and its page is held there).
-    if (event && isCampKind(event.kind) && !campsOpen()) return [];
-    return event && eventReaches({ shownTo: event.shown_to }, 'public') ? [{ event: mapRow(event), slug: r.slug }] : [];
+    if (!event || (isCampKind(event.kind) ? !campsOpen() : event.starts_on < today)) return [];
+    return eventReaches({ shownTo: event.shown_to }, 'public') ? [{ event: mapRow(event), slug: r.slug }] : [];
   });
   // A camp's box is read from its sessions: without them every camp would read closed and never be on Open now.
   const full = await withCamps(org.id, hits.map(h => h.event));

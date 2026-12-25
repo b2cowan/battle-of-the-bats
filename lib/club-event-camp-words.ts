@@ -92,6 +92,7 @@ export const CAMP_WORDS = {
     restDueNeeded: 'Choose when the rest is due.',
     restDueAfter: 'The rest has to be due on or before the first day.',
     day: 'Use a real date.',
+    signUpByAfter: 'Sign up by needs to be on or before the day the last session starts.', // (not drawn)
     kindLocked: 'This event has sign-ups or money, so it stays what it is.',
     needsASession: 'A camp or clinic keeps at least one session.',
     /** Session 3 (mig 666): "Offer a freed spot for N days", 1 to 14 (C9). */
@@ -119,7 +120,7 @@ export const CAMP_WORDS = {
     autoAccept: 'Accept sign-ups while there are spots',
     autoAcceptHint: 'Off: you approve each child on Sign-ups. On: a child is accepted while their session has a spot left.',
     signUpBy: 'Sign up by',
-    signUpByHint: 'Blank: sign-ups close when the camp starts.', // (not drawn) the event window's rule
+    signUpByHint: 'Blank: sign-ups close when the last session starts. A session that has started takes no more.', // (not drawn) owner 2026-12-25
     offerFor: 'Offer a freed spot for',
     offerDaysUnit: (n: number) => (n === 1 ? 'day' : 'days'),
     questionsLater: 'You add your own questions on the camp’s page after you add it. Every camp form starts with the guardian line.',

@@ -34,3 +34,21 @@ The as-built read of: migration 677 (a kept sign-up loses its guardian phone; a 
 
 ## Lawyer's eye needed?
 No.
+
+---
+
+## Camps answers, Session 1 (2026-12-25): sign-ups to the last session, approving after a start, two new family emails
+
+Reviewed: the emails "A change to your sign-up" (a child moved; a child put on the waitlist), and approving once a session is under way.
+
+- **CASL: pass.** Service notices about the family's own sign-up, from the club; no unsubscribe is missing. **Privacy: pass.** No child's
+  name, year of birth or health detail; nothing for the Data Terms.
+- **Fixed from this review:** a child approved after the session began: the email says it has already started and to contact the club
+  before paying if they can't attend. A move to a dearer session: the email says to contact the club before paying if they don't want
+  it, and that they can take the child off or ask to withdraw on their page.
+- **Owner questions, open:** (1) a child approved after the start who owes money has no way off for the family or the club: a club
+  "Take off"? (2) should the email always go when a move raises the price? (3) should the fixed refund line promise money back when the
+  club moves a child to a dearer session the family doesn't want (needs a refund path)?
+- **For the one policy version (Privacy §5, camp emails):** "We also email you if the club moves your child to another session or puts
+  them on the waitlist, unless the club chooses not to send it." Drop the last clause for price rises if question 2 is a yes.
+- Not verified: how Ontario's consumer law treats a price raised without the family's consent.

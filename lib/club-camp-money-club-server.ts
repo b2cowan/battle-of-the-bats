@@ -14,7 +14,7 @@ import {
 import { CAMP_PART_COLUMNS, CAMP_REFUND_COLUMNS, readCampRequests, type CampRefund, type CampRefundPart } from './club-camp-refund-server';
 import { readCampReceiptRows } from './club-camp-receipt-server';
 import {
-  NOTHING_TO_SETTLE, campRestLate, campToGiveBack, finishedCampsToSettle, sumCents,
+  NOTHING_TO_SETTLE, campLateFrom, campRestLate, campToGiveBack, finishedCampsToSettle, sumCents,
   type CampAdminMoney, type CampClubMoney, type CampClubPayment, type FinishedCampRow, type FinishedCampsToSettle,
 } from './club-camp-money';
 import { disputedPayments } from './refund-guard';
@@ -29,7 +29,7 @@ type Share = { line_id: string; amount_cents: number };
  * neither does a free session of a priced one, unless its child was moved there after paying.
  */
 export async function readCampListMoney(orgId: string, camps: readonly { id: string; restDueOn: string | null }[],
-  rows: readonly { id: string; event_id: string; state: CampChildState; price_cents: number | null }[], today: string): Promise<Map<string, CampAdminMoney>> {
+  rows: readonly { id: string; event_id: string; state: CampChildState; price_cents: number | null; decided_at: string | null }[], today: string): Promise<Map<string, CampAdminMoney>> {
   const out = new Map<string, CampAdminMoney>();
   const signedUp = camps.filter(c => rows.some(r => r.event_id === c.id));
   if (!signedUp.length) return out;
@@ -61,7 +61,7 @@ export async function readCampListMoney(orgId: string, camps: readonly { id: str
     const line = m.line ? lineOf.get(m.line) : undefined;
     const asks = !!m.line && asked.has(m.line), toSend = line ? sends.get(line.record_id) ?? 0 : 0;
     if (m.priceCents <= 0 && m.heldCents <= 0 && !asks && !toSend) continue; // a free session, unless the child came to it with money paid
-    const due = dueOf.get(r.event_id) ?? null;
+    const due = campLateFrom(dueOf.get(r.event_id) ?? null, r.decided_at);
     out.set(r.id, {
       priceCents: m.priceCents, heldCents: m.heldCents, owedCents: r.state === 'accepted' ? m.owedCents : 0, clearingCents: m.clearingCents, paying: m.openingCents > 0,
       giveBackCents: campToGiveBack(r.state, m, !!line?.closed_at), lateSince: campRestLate(r.state, m.owedCents, due, today) ? due : null,

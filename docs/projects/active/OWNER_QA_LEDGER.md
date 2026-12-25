@@ -31395,3 +31395,20 @@ Built 2026-12-25; no migration. Brief `STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md` 
 
 **Owner calls (in the walk):** the no-tiles rule also takes the lone Money tile from a team manager and a treasurer; the navigation standard now says a cancelled club has no bottom bar, which is what the product does; four rows to a line on a phone on its side; a slimmer New pill at 380 wide and under; a tournament sheet's longest rows still take two lines on a narrow phone.
 <!-- /§731 -->
+
+
+## §735 · Board Ready · Stage 7 · Camps answers, Session 1 · Sign-ups until the last week, no child left waiting, and a move the family hears about — **A camp takes sign-ups until the last session still on starts, or the end of its Sign up by day when that is earlier; a session that has started closes itself. A child waiting for review keeps Approve and Decline after their session starts, until the camp ends, and every waiting count includes them. Moving a child, or putting them on the waitlist, emails the family where the child now stands and what they owe or are owed (Email the family, ticked). Camps stay switched off on production.**
+<!-- §735 -->
+**Walk:** [BOARD_READY_STAGE7_CAMPS_A1_WALK.html](BOARD_READY_STAGE7_CAMPS_A1_WALK.html), artifact https://claude.ai/artifact/GRaPZTKFyMcu5sjJRz3tMW (the camps walk artifact, now this session; 39 steps in eight parts, the last one four owner calls). Dev, UAT Rep Club, owner `uat-club-owner@uat-rep-club.local`, password `UATPassword2026!`. Walk it before Jan 4, 2027 (week 2 starts), or reseed first: `.probe/camp-a1-walk-seed.mjs` (dev only, re-runnable), then `.probe/camp-a1-walk-page.cjs` rebuilds the page.
+
+Built on dev 2026-12-25 from the owner rulings of 2026-12-25 (answers 3, 4 and 5). Migration 679 applied to dev the same day on the owner's yes (`MANUAL_PROD_STEPS.json`: production after 660, 666 and 678, before the code). Reviews: /simplify; /review high-risk (correctness, data, blast radius, security): no Critical or High; /legal and /accounting (a section each in `BOARD_READY_STAGE7_CAMPS_S6A_REVIEW.md` and `BOARD_READY_STAGE7_CAMPS_S5B_REVIEW.md`).
+
+**Fixed on the way:** the email told a family signed up only for free sessions to pay on a page that can't take it (it now says the club will tell them how); a bank debit still clearing was called owed; the Move window kept a stale list after a refusal; "Jan 4" typed in Sign up by was read as this January, already past; the Decline window promised a started week's spot to the next child.
+
+**Proven by machine:** the closing rule on rolled-back dev data (after week 1, a cancelled last week, an earlier and a later day; no other event moved); all 39 steps' screens pressed through in order in a browser (58 checks); the emails' words read from the real send with the mail service cut off.
+`check:layout` on Sign-ups, the camp’s page and Add a camp, three widths: one known thing only, the 22px row tick box Sign-ups and Registrations already carry (the baseline lists it by child’s name, so the walk’s children count as new; baseline left alone).
+
+**Owner calls (in the walk):** a free-only sign-up moved to a session with a price can't pay or be marked received (recommended: fix before camps open); Take off for an unpaid child approved after the start; the email always sent when a move raises the price; a full refund promised when the club moves a paid child to a dearer session they don't want.
+
+**Left, older than this session:** the other date boxes in the events windows (a session's days, early bird, the rest-due day, an event's day) still read a typed day with no year as this year.
+<!-- /§735 -->

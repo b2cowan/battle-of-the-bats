@@ -14,7 +14,7 @@ import { eventCharge, type EventCharge, type PayRail } from './club-event-card';
 import { taxInside } from './club-event-price';
 import { eventDayPassed } from './club-event-refund';
 import { gstHstRateOn } from './gst-hst-rates';
-import { addCalendarDays } from './timezone';
+import { addCalendarDays, orgDayKey } from './timezone';
 import type { OnlineFeePayer } from './online-payment-fee';
 import type { CampChildState } from './club-camp-signup';
 import type { CampMethod } from './club-camp-money-words';
@@ -116,6 +116,12 @@ export function campCollected(rows: readonly { state: CampChildState; money: Pic
 }
 
 /** Is the rest late (C21: a line on the club's list, never a charge)? */
+/** The day a child's money fell due: the camp's rest-due day, or the day they were accepted (or moved) when that came later. A child
+ *  approved once the camp is under way (owner 2026-12-25) is never shown owing from before they were in. */
+export const campLateFrom = (restDueOn: string | null, decidedAt: string | null): string | null => {
+  const decided = decidedAt ? orgDayKey(decidedAt) : null; // tz-default: enforced by club_camp_due (mig 668) until Stage 3b
+  return restDueOn && decided && decided > restDueOn ? decided : restDueOn;
+};
 export const campRestLate = (state: CampChildState, owedCents: number, restDueOn: string | null, today: string): boolean =>
   state === 'accepted' && owedCents > 0 && !!restDueOn && today > restDueOn;
 

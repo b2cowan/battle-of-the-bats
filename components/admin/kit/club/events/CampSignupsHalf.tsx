@@ -74,7 +74,7 @@ export default function CampSignupsHalf({ slug, eventId, facts, read, cancelled,
   const taken = live.reduce((n, s) => n + s.held, 0);
   const spots = live.reduce((n, s) => n + s.spots, 0);
   const full = live.filter(s => s.held >= s.spots);
-  const toReview = rows.filter(r => r.state === 'review').length;
+  const toReview = waitingHere ?? 0; // the sidebar's rule: a started session's children count until the camp ends
   const waiting = live.reduce((n, s) => n + s.waiting, 0);
   const waitingIn = live.filter(s => s.waiting > 0);
   const factOf = new Map(facts.sessions.map(s => [s.id, s]));

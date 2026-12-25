@@ -151,7 +151,7 @@ import {
 const session = (o: Partial<CampAdminSession> = {}): CampAdminSession =>
   ({ id: 's1', name: 'Week 1', when: 'Mon, Jul 5 – Fri, Jul 9', spots: 24, held: 10, waiting: 0, cancelled: false, started: false, firstDay: '2027-07-05', ...o });
 const campOf = (o: Partial<CampAdminCamp> = {}): CampAdminCamp => ({
-  id: 'e1', name: 'Summer skills camp', kind: 'camp', endsOn: '2027-07-16', cancelled: false, signupsOn: true, closesOn: null,
+  id: 'e1', name: 'Summer skills camp', kind: 'camp', endsOn: '2027-07-16', cancelled: false, ended: false, signupsOn: true, closesOn: null,
   autoAccept: false, offerDays: 3, sessions: [session(), session({ id: 's2', name: 'Week 2' })], ...o,
 });
 const row = (o: Partial<CampAdminRow> = {}): CampAdminRow => ({

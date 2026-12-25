@@ -30,7 +30,7 @@ import { campShutReason, campTaxRate } from '@/lib/club-camp-money';
 import { provinceName } from '@/lib/canadian-provinces';
 import { ownSalesTaxOf } from '@/lib/gst-hst-rates';
 import {
-  SESSION_NAME_MAX, campIsPriced, campSpan, campTaxWarnings, checkSessionDraft, newSessionDraft, sessionPriceAdmin, sessionWhenLine,
+  SESSION_NAME_MAX, campIsPriced, campSpan, campTaxWarnings, checkSessionDraft, lastSessionStartDay, newSessionDraft, sessionPriceAdmin, sessionWhenLine,
   sortSessions, type CampSession, type SessionDraft, type SessionField, type SessionFieldErrors,
 } from '@/lib/club-event-camp';
 import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
@@ -307,7 +307,7 @@ export function CampSignupFields({ draft, change, errLine, aria }: {
   aria: Aria;
 }) {
   if (draft.shownTo !== 'everyone') return null;
-  const first = campSpan(provedSessions(draft.sessions))?.first;
+  const lastStart = lastSessionStartDay(provedSessions(draft.sessions)) ?? undefined;
   return (
     <fieldset className={`${evCss.choices} ${evCss.signupBlock}`}>
       <legend className={evCss.sectionHead}>{CW.window.signupHead}</legend>
@@ -330,7 +330,7 @@ export function CampSignupFields({ draft, change, errLine, aria }: {
           <div className={evCss.twoCol}>
             <div className={ck.field}>
               <label className={ck.label} htmlFor="ev-camp-closes">{CW.window.signUpBy}</label>
-              <DateInput id="ev-camp-closes" className={ck.input} value={draft.signupClosesOn ?? ''} max={first}
+              <DateInput id="ev-camp-closes" className={ck.input} value={draft.signupClosesOn ?? ''} max={lastStart} openOn={lastStart}
                 {...aria('signupClosesOn')} onChange={v => change({ signupClosesOn: v })} />
               <p className={ck.hint}>{CW.window.signUpByHint}</p>
               {errLine('signupClosesOn')}

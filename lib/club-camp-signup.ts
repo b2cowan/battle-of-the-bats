@@ -203,6 +203,8 @@ export type CampAdminSession = {
 };
 export type CampAdminCamp = {
   id: string; name: string; kind: 'camp' | 'clinic'; endsOn: string; cancelled: boolean;
+  /** Its last day has passed: nothing is left to approve or decline. */
+  ended: boolean;
   signupsOn: boolean; closesOn: string | null; autoAccept: boolean; offerDays: number;
   sessions: CampAdminSession[];
 };
@@ -232,11 +234,21 @@ export function campViewCounts(rows: readonly Pick<CampAdminRow, 'state'>[]): Re
   return out;
 }
 
+/** Can a child waiting for review here still be approved or declined? A session under way is no bar (owner 2026-12-25: a child is
+ *  never left waiting with nothing to press); a cancelled session or camp, or a camp that has ended, is. */
+export const campReviewOpen = (s: Pick<CampAdminSession, 'cancelled'> | undefined, camp: Pick<CampAdminCamp, 'cancelled' | 'ended'>): boolean =>
+  !!s && !s.cancelled && !camp.cancelled && !camp.ended;
+
+/** The server's check on a press (`campClubDecide`, `campClubMove`), so a page left open can't press what the list no longer offers:
+ *  everything before the session starts; after it, only Approve and Decline on a child still waiting for review. */
+export const campPressOpen = (act: CampDecideAct | 'move', state: CampChildState, s: Pick<CampAdminSession, 'cancelled' | 'started'> | undefined, camp: Pick<CampAdminCamp, 'cancelled' | 'ended'>): boolean =>
+  campReviewOpen(s, camp) && (!s!.started || (state === 'review' && (act === 'approve' || act === 'decline')));
+
 /** The sign-ups WAITING ON THE CLUB (owner 2026-12-21: the amber count on the Sign-ups tab and the sidebar's Events row):
- *  unreviewed, in a session that can still take the decision (`campRowActs`' own test). The brief counts the same
- *  (`countCampSignupsWaiting`); a started or cancelled session's row has nothing to press, so it is never counted. */
-export function campWaitingCount(camps: readonly Pick<CampAdminCamp, 'cancelled' | 'sessions'>[], rows: readonly Pick<CampAdminRow, 'state' | 'sessionId'>[]): number {
-  const open = new Set(camps.flatMap(c => (c.cancelled ? [] : c.sessions.filter(s => !s.cancelled && !s.started).map(s => s.id))));
+ *  unreviewed, in a session that can still take the decision (`campReviewOpen`). Every screen's count is this one, and the
+ *  server's (`countCampToReview`: the sidebar, This morning, Today) asks the same. */
+export function campWaitingCount(camps: readonly Pick<CampAdminCamp, 'cancelled' | 'ended' | 'sessions'>[], rows: readonly Pick<CampAdminRow, 'state' | 'sessionId'>[]): number {
+  const open = new Set(camps.flatMap(c => c.sessions.filter(s => campReviewOpen(s, c)).map(s => s.id)));
   return rows.filter(r => r.state === 'review' && open.has(r.sessionId)).length;
 }
 
@@ -270,14 +282,15 @@ export function sortCampRows<T extends Pick<CampAdminRow, 'state' | 'waitlistPos
 
 /**
  * What one row can do (drawing tab 5): its own button (`primary`) and the ⋯ menu, in the drawn order. A cancelled or started
- * session takes no decision; an ended row takes none. Offer the spot is the first in line's, while a spot is free (switch off).
+ * session takes no decision, except Approve and Decline on a child still waiting for review, which stay until the camp ends (owner
+ * 2026-12-25); an ended row takes none. Offer the spot is the first in line's, while a spot is free (switch off).
  *
  * Session 4 (C10, C11): money leads. A family asking to withdraw is answered first; an accepted child still owing has Mark received; a
  * child whose money the club holds leaves by Refund, never by Decline or the waitlist (mig 668 refuses those). Money acts outlive the
  * session: a late cheque and a refund after the camp are ordinary.
  */
 export function campRowActs(r: Pick<CampAdminRow, 'state' | 'waitlistPosition'> & { money?: CampAdminMoney | null }, s: Pick<CampAdminSession, 'spots' | 'held' | 'waiting' | 'cancelled' | 'started'> | undefined,
-  camp: Pick<CampAdminCamp, 'autoAccept' | 'cancelled' | 'sessions'>): { primary: CampRowAct | null; menu: CampRowAct[] } {
+  camp: Pick<CampAdminCamp, 'autoAccept' | 'cancelled' | 'ended' | 'sessions'>): { primary: CampRowAct | null; menu: CampRowAct[] } {
   const m = r.money ?? null;
   const base = campDecisionActs(r, s, camp);
   if (!m) return base;
@@ -295,11 +308,11 @@ export function campRowActs(r: Pick<CampAdminRow, 'state' | 'waitlistPosition'> 
 
 /** The decisions a row takes, its money aside. */
 function campDecisionActs(r: Pick<CampAdminRow, 'state' | 'waitlistPosition'>, s: Pick<CampAdminSession, 'spots' | 'held' | 'waiting' | 'cancelled' | 'started'> | undefined,
-  camp: Pick<CampAdminCamp, 'autoAccept' | 'cancelled' | 'sessions'>): { primary: CampRowAct | null; menu: CampRowAct[] } {
+  camp: Pick<CampAdminCamp, 'autoAccept' | 'cancelled' | 'ended' | 'sessions'>): { primary: CampRowAct | null; menu: CampRowAct[] } {
   if (isCampEnded(r.state)) return { primary: null, menu: [] };
   const live = !!s && !s.cancelled && !s.started && !camp.cancelled;
   const canMove = live && camp.sessions.filter(x => !x.cancelled && !x.started).length > 1;
-  if (!live) return { primary: null, menu: ['send_link'] };
+  if (!live) return campPressOpen('approve', r.state, s, camp) ? { primary: 'approve', menu: ['decline', 'send_link'] } : { primary: null, menu: ['send_link'] };
   // With the switch on and nobody waiting, the freed spot would go straight back to the same child (mig 666 refuses it).
   const line = camp.autoAccept && s!.waiting === 0 ? [] : ['waitlist' as const];
   switch (r.state) {
@@ -480,6 +493,8 @@ export const CAMP_SIGNUP_WORDS = {
       subject: (session: string, camp: string) => `Accepted: ${session} of ${camp}`, // (not drawn)
       body: (session: string, camp: string, when: string) => endSentence(`A child on your sign-up is accepted in ${session} of ${camp}, ${when}`), // (not drawn)
       after: 'Your sign-up page shows each child’s sessions.', // (not drawn)
+      /** Approved once the session is under way (owner 2026-12-25; /legal the same day). (not drawn) */
+      started: (session: string, club: string, owes: boolean) => `${session} has already started. If your child can’t attend, contact ${club}${owes ? ' before you pay' : ''}.`,
     },
     declined: {
       subject: (camp: string) => `About your sign-up for ${camp}`, // (not drawn)
@@ -503,6 +518,20 @@ export const CAMP_SIGNUP_WORDS = {
       subject: (session: string, camp: string) => `The spot in ${session} of ${camp} went to the next child`,
       body: (session: string, d: string) => `The spot you were offered in ${session} was given to the next child, because it wasn’t kept by ${d}.`,
       again: 'Your sign-up page can put your child back on the waitlist, at the back.', // (not drawn)
+    },
+    /** The club moved a child, or put them on the waitlist (owner 2026-12-25). The money line is `campChangeMoneyLine`'s. (not drawn) */
+    changed: {
+      subject: (camp: string) => `A change to your sign-up for ${camp}`,
+      heading: 'A change to your sign-up',
+      moved: (club: string, from: string, to: string, camp: string, when: string) => endSentence(`${club} moved a child on your sign-up from ${from} to ${to} of ${camp}, ${when}`),
+      waitlisted: (club: string, session: string, camp: string, when: string) => endSentence(`${club} put a child on your sign-up on the waitlist for ${session} of ${camp}, ${when}`),
+      place: (state: CampChildState, club: string, session: string, position: number | null): string | null =>
+        state === 'accepted' ? `Your child is accepted in ${session}.`
+          : state === 'review' ? `${club} hasn’t accepted your child in ${session} yet. We’ll email you when they decide.`
+            : state === 'waitlist' ? `Your child is ${ordinal(position ?? 1)} on the waitlist for ${session}. We’ll email you if a spot opens.` : null,
+      page: 'Your sign-up page shows each child’s sessions.',
+      /** The club's move to a dearer session (/legal 2026-12-25): the family didn't ask for it. */
+      dearer: (club: string, owes: boolean) => `If you don’t want this change, contact ${club}${owes ? ' before you pay' : ''}. You can also take your child off, or ask to withdraw, on your sign-up page.`,
     },
     moved: {
       subject: (session: string, camp: string) => `Moved: ${session} of ${camp}`, // (not drawn: the event's moved notice)
@@ -565,6 +594,7 @@ export const CAMP_SIGNUP_WORDS = {
     selected: (n: number) => `${count(n)} selected`, // (not drawn) the bulk bar
     approveMany: (n: number) => `Approve ${count(n)}`, // (not drawn)
     saved: 'Saved.', // (not drawn)
+    savedNotTold: 'Saved, but the family’s email didn’t send. Let them know yourself.', // (not drawn)
     sent: 'The link is on its way.', // (not drawn)
     notSent: 'The link didn’t send. Check the email address and try again.', // (not drawn)
   },
@@ -572,11 +602,13 @@ export const CAMP_SIGNUP_WORDS = {
   confirm: {
     approveOne: { title: (child: string, session: string) => `Approve ${child} for ${session}?`, body: 'The family is emailed that their child is accepted.', bodyPriced: 'The family is emailed that their child is accepted, and what to pay.', go: 'Approve' }, // (not drawn)
     approveMany: { title: (n: number) => `Approve ${count(n)} sign-ups?`, body: 'Each family is emailed that their child is accepted.', go: (n: number) => `Approve ${count(n)}` },
-    decline: { title: (child: string, session: string) => `Decline ${child} for ${session}?`, body: 'The family is emailed that their child wasn’t accepted, and a freed spot goes to the next child.', go: 'Decline' }, // (not drawn)
+    decline: { title: (child: string, session: string) => `Decline ${child} for ${session}?`, body: 'The family is emailed that their child wasn’t accepted, and a freed spot goes to the next child.', bodyStarted: 'The family is emailed that their child wasn’t accepted.', go: 'Decline' }, // (not drawn)
     waitlist: { title: (child: string) => `Put ${child} on the waitlist?`, body: (child: string, session: string) => `${child} goes to the back of ${possessive(session)} line, and a freed spot goes to the next child.`, go: 'Put on the waitlist' }, // (not drawn)
     moreTime: { title: (child: string, d: string) => `Give ${possessive(child)} family until ${d}?`, body: 'The offer stays open to the end of that day.', go: 'Give more time' }, // (not drawn)
     takeBack: { title: (child: string) => `Take the offer back from ${child}?`, body: (child: string, session: string) => `The spot is offered to the next child on the waitlist, and ${child} comes off ${possessive(session)} waitlist.`, go: 'Take the offer back' }, // (not drawn)
     cancel: 'Cancel',
+    /** Put on the waitlist and Move: ticked to start (owner 2026-12-25). */
+    tellFamily: 'Email the family', // (not drawn)
   },
   /** Move to another session (the row's ⋯; not drawn: the shipped Move window's pattern). */
   move: {
@@ -584,7 +616,7 @@ export const CAMP_SIGNUP_WORDS = {
     from: (session: string) => `Now in ${session}.`, // (not drawn)
     to: 'Move to', // (not drawn)
     full: 'Full · waitlist', // (not drawn) dot-join-ok: the form's chip shape
-    hint: 'A full session puts them at the back of its waitlist. Their price stays as it was on their sign-up day.', // (not drawn)
+    hint: 'A full session puts them at the back of its waitlist. The family is charged the new session’s price, or its early-bird price if they signed up in time.', // (not drawn)
     go: 'Move', // (not drawn)
     busy: 'Moving…', // (not drawn)
     none: 'There’s no other session to move to.', // (not drawn)
@@ -685,7 +717,7 @@ export const CAMP_SIGNUP_WORDS = {
     notFirst: 'Offer the spot to the first child in line.', // (not drawn)
     wrongState: 'This sign-up changed. Here it is as it is now.', // (not drawn)
     alreadyIn: (child: string, session: string) => `${child} is already in ${session}.`, // (not drawn)
-    sessionClosed: (session: string) => `${session} is cancelled, so it can’t take a sign-up.`, // (not drawn)
+    sessionClosed: (session: string) => `${session} can’t take a sign-up anymore.`, // (not drawn) cancelled, started, or sign-ups closed
   },
 } as const;
 

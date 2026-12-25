@@ -49,6 +49,7 @@ import { sendCampDecide, sendCampLink, useCampSignups } from './campApi';
 import CampAddWindow from './CampAddWindow';
 import CampMoveWindow from './CampMoveWindow';
 import CampRecordWindow from './CampRecordWindow';
+import CampTellTick from './CampTellTick';
 import { CampReceiveWindow, CampRefundWindow } from './CampMoneyWindows';
 import { CAMP_MONEY_WORDS as MW } from '@/lib/club-camp-money-words';
 import { campPaidState } from '@/lib/club-camp-money';
@@ -83,6 +84,8 @@ export default function CampSignupsScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
+  /** "Email the family" on Put on the waitlist: ticked each time the question opens. */
+  const [tell, setTell] = useState(true);
   const [moving, setMoving] = useState<CampAdminRow | null>(null);
   const [adding, setAdding] = useState(false);
   const [opened, setOpened] = useState<CampAdminRow | null>(null);
@@ -152,7 +155,7 @@ export default function CampSignupsScreen() {
     setRowError(null);
     if (a === 'move') { setMoving(r); return; }
     if (a === 'received' || a === 'refund' || a === 'answer') { setPaying({ act: a, row: r }); return; }
-    if (a === 'approve' || a === 'decline' || a === 'waitlist' || a === 'more_time' || a === 'take_back') { setAsk({ kind: a, row: r }); return; }
+    if (a === 'approve' || a === 'decline' || a === 'waitlist' || a === 'more_time' || a === 'take_back') { setTell(true); setAsk({ kind: a, row: r }); return; }
     setBusyId(r.id);
     const res = a === 'send_link' ? await sendCampLink(slug, r.eventId, r.signup.id) : await sendCampDecide(slug, r.eventId, r.id, a);
     setBusyId(null);
@@ -162,10 +165,10 @@ export default function CampSignupsScreen() {
   }
 
   async function decide(r: CampAdminRow, a: Exclude<Ask['kind'], 'bulk'>) {
-    const res = await sendCampDecide(slug, r.eventId, r.id, a);
+    const res = await sendCampDecide(slug, r.eventId, r.id, a, a === 'waitlist' && tell);
     setAsk(null);
     if (!res.ok) setRowError({ id: r.id, text: res.error });
-    else setNotice(L.saved);
+    else setNotice(res.told === false ? L.savedNotTold : L.saved);
     await reload();
   }
 
@@ -199,9 +202,11 @@ export default function CampSignupsScreen() {
 
   // ── The view pill names the view; what waits is on the Sign-ups tab and the sidebar (owner 2026-12-21), amber in the list.
   const reviewChip = (n: number) => <span className={frame.count}>{kitCountText(n)}</span>;
+  // Amber is only what the club can act on (`campWaitingCount`, the sidebar's rule); rows of a cancelled session or an ended camp count quietly.
+  const waitingShown = campWaitingCount(camps, matched);
   const viewOptions = CAMP_SIGNUP_VIEWS.map(id => ({
     id, label: L.views[id],
-    detail: counts[id] > 0 ? (id === 'review' ? reviewChip(counts[id]) : <QuietCount n={counts[id]} />) : undefined,
+    detail: id === 'review' && waitingShown > 0 ? reviewChip(waitingShown) : counts[id] > 0 ? <QuietCount n={counts[id]} /> : undefined,
   }));
   const selectable = view === 'review' && rows.some(r => acts(r).primary === 'approve');
   const picked = rows.filter(r => selected.has(r.id));
@@ -371,7 +376,7 @@ export default function CampSignupsScreen() {
   const sessionOptions = camp ? [{ id: ALL, label: L.allSessions }, ...camp.sessions.map(s => ({ id: s.id, label: s.name }))] : [];
   const addCamp = camp ?? (camps.length === 1 ? camps[0] : null);
   // The camp picker's amber counts: each camp's sign-ups waiting for review, so work in another camp stays in sight.
-  const toReview = (id: string) => data.rows.filter(r => r.eventId === id && viewOfState(r.state) === 'review').length;
+  const toReview = (id: string) => campWaitingCount(camps.filter(c => c.id === id), data.rows);
 
   return (
     <div className={`${repKit.page} ${css.screen}`} data-selecting={picked.length > 0 || undefined}>
@@ -437,7 +442,7 @@ export default function CampSignupsScreen() {
         const C = W.confirm;
         const s = sessionName(r);
         const words = ask.kind === 'approve' ? { title: C.approveOne.title(r.child.firstName, s), body: r.money ? C.approveOne.bodyPriced : C.approveOne.body, go: C.approveOne.go }
-          : ask.kind === 'decline' ? { title: C.decline.title(r.child.firstName, s), body: C.decline.body, go: C.decline.go }
+          : ask.kind === 'decline' ? { title: C.decline.title(r.child.firstName, s), body: sessionOf.get(r.sessionId)?.started ? C.decline.bodyStarted : C.decline.body, go: C.decline.go }
           : ask.kind === 'waitlist' ? { title: C.waitlist.title(r.child.firstName), body: C.waitlist.body(r.child.firstName, s), go: C.waitlist.go }
           : ask.kind === 'more_time' ? {
             title: C.moreTime.title(r.child.firstName, day(moreTimeDay(r.offerLastDay ?? data.today, campOf.get(r.eventId)?.offerDays ?? 3,
@@ -445,12 +450,14 @@ export default function CampSignupsScreen() {
             body: C.moreTime.body, go: C.moreTime.go,
           }
           : { title: C.takeBack.title(r.child.firstName), body: C.takeBack.body(r.child.firstName, s), go: C.takeBack.go };
-        return <ConfirmWindow title={words.title} body={words.body} go={words.go} onClose={() => setAsk(null)} onConfirm={() => decide(r, ask.kind)} />;
+        return <ConfirmWindow title={words.title} body={words.body} go={words.go} onClose={() => setAsk(null)} onConfirm={() => decide(r, ask.kind)}>
+          {ask.kind === 'waitlist' && <CampTellTick on={tell} onChange={setTell} />}
+        </ConfirmWindow>;
       })()}
       {moving && campOf.get(moving.eventId) && (
-        <CampMoveWindow slug={slug} row={moving} camp={campOf.get(moving.eventId)!} onClose={() => setMoving(null)}
+        <CampMoveWindow slug={slug} row={moving} camp={campOf.get(moving.eventId)!} onClose={() => setMoving(null)} onRefused={() => void reload()}
           taken={new Set(data.rows.filter(x => x.child.id === moving.child.id && CAMP_LIVE.includes(x.state)).map(x => x.sessionId))}
-          onMoved={() => { setMoving(null); setNotice(L.saved); void reload(); }} />
+          onMoved={said => { setMoving(null); setNotice(said); void reload(); }} />
       )}
       {adding && (
         <CampAddWindow slug={slug} camps={camps.filter(c => !c.cancelled)} camp={addCamp} onClose={() => setAdding(false)}

@@ -21,14 +21,14 @@ import { money } from './club-event-price';
 import { readClubEmailOrg, systemMailFace } from './club-email-context';
 import type { UnloggedEmailKind } from './email-kinds';
 import { readEventCardClub } from './club-event-card-server';
-import { leaveCampPage, readCampDue } from './club-camp-money-server';
-import { CAMP_MONEY_WORDS as MW } from './club-camp-money-words';
+import { campRecordOfSignup, leaveCampPage, readCampDue, readCampMoney } from './club-camp-money-server';
+import { CAMP_MONEY_WORDS as MW, campChangeMoneyLine } from './club-camp-money-words';
 import { eventSlugOf, sendCampBatch, sendCampMail, type CampMail, type CampMailFrom, type CampMailKey, type MailSignup } from './club-camp-mail';
 import { emptySignupFormView, eventFormId, signupFormView } from './club-form-server';
 import type { SignupFormView } from './club-form-signup';
-import { signupClosesAt, signupLinkWorks } from './club-event-signup';
+import { signupByDay, signupClosesAt, signupLinkWorks } from './club-event-signup';
 import { payLinkSecret, readCampSignupToken } from './club-camp-link';
-import { campIsPriced, isCampKind, sortSessions, sessionDaysLine, type CampSession } from './club-event-camp';
+import { campIsPriced, isCampKind, sessionStarted, sortSessions, sessionDaysLine, type CampSession } from './club-event-camp';
 import {
   CAMP_HOLDING, CAMP_LIVE, CAMP_SIGNUP_WORDS as W, familyStateWords, offerLastDay,
   type CampBox, type CampChildState, type MyCampChild, type MyCampSession, type MyCampSignup, type CampSessionBox,
@@ -37,8 +37,8 @@ import { campsOpen } from './camps-open';
 import { cancelledRefundLines, markCampRefundsTold, openCancelledCampRefunds, sendCampRefunds } from './club-camp-refund-server';
 import { campTaxed, readCampPriceFacts } from './club-camp-terms-server';
 import { readClubEvent } from './club-events-server';
-import { clockOf, type ClubEvent } from './club-events';
-import { formatShortWeekdayDate, tournamentToday, zonedWallClockToUtc } from './timezone';
+import type { ClubEvent } from './club-events';
+import { formatShortWeekdayDate, tournamentToday } from './timezone';
 
 type Org = { id: string; name: string; slug: string };
 
@@ -46,16 +46,16 @@ const day = (d: string) => formatShortWeekdayDate(d);
 
 // ─── The sessions, counted now ─────────────────────────────────────────────────────────────────────────────────────
 
-/** A session's own facts the event read doesn't carry: cancelled, and its live counts. */
-export type CampSessionLive = { cancelledAt: string | null; held: number; waiting: number };
+/** A session's live counts, which the event read doesn't carry (it does say `cancelled`). */
+export type CampSessionLive = { held: number; waiting: number };
 
-/** Each session's own facts from its row and its children's rows: who holds a spot (review, accepted, offered) and who waits. */
-export function tallyCampSessions(sessions: readonly { id: string; cancelled_at: string | null }[],
-  rows: readonly { session_id: string; state: CampChildState }[]): Map<string, CampSessionLive> {
-  const out = new Map<string, CampSessionLive>(sessions.map(s => [s.id, { cancelledAt: s.cancelled_at, held: 0, waiting: 0 }]));
+/** Each session's counts from its children's rows: who holds a spot (review, accepted, offered) and who waits. A session no child
+ *  is in has no entry. */
+export function tallyCampSessions(rows: readonly { session_id: string; state: CampChildState }[]): Map<string, CampSessionLive> {
+  const out = new Map<string, CampSessionLive>();
   for (const r of rows) {
-    const s = out.get(r.session_id);
-    if (!s) continue;
+    const s = out.get(r.session_id) ?? { held: 0, waiting: 0 };
+    out.set(r.session_id, s);
     if (r.state === 'waitlist') s.waiting += 1;
     else if (CAMP_HOLDING.includes(r.state)) s.held += 1;
   }
@@ -64,45 +64,32 @@ export function tallyCampSessions(sessions: readonly { id: string; cancelled_at:
 
 /** Every session of a camp, counted at this request. */
 export async function readCampSessionLive(eventId: string): Promise<Map<string, CampSessionLive>> {
-  const [sessions, rows] = await Promise.all([
-    fetchAll<{ id: string; cancelled_at: string | null }>((a, b) => supabaseAdmin
-      .from('club_event_sessions').select('id, cancelled_at').eq('event_id', eventId).order('id').range(a, b)),
-    fetchAll<{ session_id: string; state: CampChildState }>((a, b) => supabaseAdmin
-      .from('club_camp_child_sessions').select('session_id, state').eq('event_id', eventId)
-      .in('state', [...CAMP_LIVE]).order('id').range(a, b)),
-  ]);
-  return tallyCampSessions(sessions, rows);
+  return tallyCampSessions(await fetchAll<{ session_id: string; state: CampChildState }>((a, b) => supabaseAdmin
+    .from('club_camp_child_sessions').select('session_id, state').eq('event_id', eventId)
+    .in('state', [...CAMP_LIVE]).order('id').range(a, b)));
 }
-/** When a session starts: its first day at its start time, in the club's zone (mig 666 `club_camp_session_starts_at`). */
-export const sessionStartsAt = (s: Pick<CampSession, 'days' | 'startTime'>): string =>
-  zonedWallClockToUtc([...s.days].sort()[0], s.startTime) ?? `${[...s.days].sort()[0]}T00:00:00Z`;
 
 /**
- * THE CLUB'S WAITING CAMP SIGN-UPS (the brief's number: the sidebar's Events row and the Sign-ups tab). The unreviewed
- * rows' session ids, then those sessions' dates; no person's information is read. Counts what `campWaitingCount` counts:
- * a session that has started or was cancelled takes no decision. Throws on a read error.
+ * THE CLUB'S WAITING CAMP SIGN-UPS, the one count (the sidebar's Events row, the Sign-ups tab, This morning and Today): children
+ * waiting for the club's review, a child in one session each. The screens' `campWaitingCount` counts the same: a session that has
+ * started still counts until the camp ends (owner 2026-12-25: its child can still be approved or declined); a cancelled session or
+ * camp doesn't, there is nothing to press. No person's information is read. Throws on a read error.
  */
-export async function countCampSignupsWaiting(orgId: string): Promise<number> {
+export async function countCampToReview(orgId: string, today = tournamentToday()): Promise<number> {
   if (!campsOpen()) return 0;
-  const rows = await fetchAll<{ session_id: string }>((a, b) => supabaseAdmin.from('club_camp_child_sessions')
-    .select('id, session_id').eq('org_id', orgId).eq('state', 'review').order('id').range(a, b));
-  if (rows.length === 0) return 0;
-  const sessions = await fetchAllIn<{ id: string; days: string[]; start_time: string; cancelled_at: string | null }>(
-    [...new Set(rows.map(r => r.session_id))], (chunk, a, b) => supabaseAdmin.from('club_event_sessions')
-      .select('id, days, start_time, cancelled_at').eq('org_id', orgId).in('id', chunk).order('id').range(a, b));
-  const now = new Date().toISOString();
-  const open = new Set(sessions
-    .filter(s => !s.cancelled_at && now < sessionStartsAt({ days: s.days, startTime: clockOf(s.start_time) ?? s.start_time }))
-    .map(s => s.id));
-  return rows.filter(r => open.has(r.session_id)).length;
+  const { count, error } = await supabaseAdmin.from('club_camp_child_sessions')
+    .select('id, camp:club_events!inner(ends_on, cancelled_at), session:club_event_sessions!inner(cancelled_at)', { count: 'exact', head: true })
+    .eq('org_id', orgId).eq('state', 'review').gte('camp.ends_on', today).is('camp.cancelled_at', null).is('session.cancelled_at', null);
+  if (error) throw error;
+  return count ?? 0;
 }
 
 const boxOf = (s: CampSession, live: CampSessionLive | undefined, now: string): CampSessionBox => ({
   id: s.id,
   left: Math.max(0, s.spots - (live?.held ?? 0)),
   waiting: (live?.waiting ?? 0) > 0,
-  cancelled: !!live?.cancelledAt,
-  closed: !!live?.cancelledAt || now >= sessionStartsAt(s),
+  cancelled: !!s.cancelled,
+  closed: !!s.cancelled || sessionStarted(s, now),
 });
 
 /**
@@ -121,7 +108,7 @@ export async function readCampBox(orgId: string, event: ClubEvent, now = new Dat
   // Session 4: a priced camp whose terms can't be kept yet takes no family (the club's own page says why).
   const closed = now >= signupClosesAt(event) || open.length === 0 || !!price?.shut;
   return {
-    kind: closed ? 'closed' : 'open', byDay: event.signup.closesOn, auto: event.camp.settings.autoAccept, sessions,
+    kind: closed ? 'closed' : 'open', byDay: event.signup.closesOn && signupByDay(event), auto: event.camp.settings.autoAccept, sessions,
     allFull: open.length > 0 && open.every(b => b.waiting || b.left <= 0), taxed: campTaxed(event, price),
     money: price ? { address: price.address, feeOnline: card?.kind === 'card' && card.ready && card.feePayer === 'family' } : null,
   };
@@ -165,10 +152,10 @@ export async function sendCampLinkAgain(org: Org, event: Pick<ClubEvent, 'id' | 
 
 /** A row as an email about it needs it: its session and camp, and its sign-up's address. */
 type MailRow = {
-  id: string; org_id: string; event_id: string; session_id: string; state: CampChildState; offer_until: string | null; ended_at: string | null;
+  id: string; org_id: string; event_id: string; session_id: string; state: CampChildState; offer_until: string | null; ended_at: string | null; waitlist_position: number | null; price_cents: number | null;
   signup: { id: string; ref: string; contact_email: string; link_version: number } | null;
 };
-const MAIL_ROW = 'id, org_id, event_id, session_id, state, offer_until, ended_at, signup:club_camp_signups(id, ref, contact_email, link_version)';
+const MAIL_ROW = 'id, org_id, event_id, session_id, state, offer_until, ended_at, waitlist_position, price_cents, signup:club_camp_signups(id, ref, contact_email, link_version)';
 
 async function readMailRows(ids: readonly string[]): Promise<MailRow[]> {
   return fetchAllIn<MailRow>([...new Set(ids)], (chunk, a, b) => supabaseAdmin
@@ -190,8 +177,8 @@ async function readCampsOf(rows: readonly MailRow[]): Promise<Map<string, CampOf
   const out = new Map<string, CampOf>();
   for (const eventId of new Set(rows.map(r => r.event_id))) {
     const orgId = rows.find(r => r.event_id === eventId)!.org_id;
-    const [club, event, slug, live, card] = await Promise.all([
-      readClubEmailOrg(orgId), readClubEvent(orgId, eventId), eventSlugOf(orgId, eventId), readCampSessionLive(eventId), readEventCardClub(orgId),
+    const [club, event, slug, card] = await Promise.all([
+      readClubEmailOrg(orgId), readClubEvent(orgId, eventId), eventSlugOf(orgId, eventId), readEventCardClub(orgId),
     ]);
     if (!club || !event?.camp) continue;
     out.set(eventId, {
@@ -201,7 +188,7 @@ async function readCampsOf(rows: readonly MailRow[]): Promise<Map<string, CampOf
       face: await systemMailFace(club),
       sessions: new Map(event.camp.sessions.map(s => [s.id, s])),
       online: card.kind === 'card' && card.ready, restDueOn: event.camp.settings.restDueOn,
-      off: new Set(event.camp.sessions.filter(s => event.cancelledAt || live.get(s.id)?.cancelledAt).map(s => s.id)),
+      off: new Set(event.camp.sessions.filter(s => event.cancelledAt || s.cancelled).map(s => s.id)),
     });
   }
   return out;
@@ -296,27 +283,69 @@ const sendCampLapses = (ids: readonly string[]): Promise<number> =>
     const subject = W.email.lapsed.subject(s.name, c.event.name);
     return { subject, heading: subject, body: W.email.lapsed.body(s.name, by), more: [W.email.lapsed.again] };
   });
+/** One row with all an email about it needs. Null: the row, its camp or its address isn't there. */
+async function readOneMail(rowId: string): Promise<{ r: MailRow; c: CampOf; s: CampSession; to: MailSignup } | null> {
+  const [r] = await readMailRows([rowId]);
+  const c = r && (await readCampsOf([r])).get(r.event_id);
+  const s = c?.sessions.get(r.session_id);
+  const to = r && mailSignup(r);
+  return r && c && s && to ? { r, c, s, to } : null;
+}
+
 /** Accepted or declined, by the club's hand (C8): one email to the family, naming the session, never the child. */
 export async function sendCampDecision(rowId: string, kind: 'accepted' | 'declined'): Promise<boolean> {
   if (!campsOpen()) return false;
-  const [r] = await readMailRows([rowId]);
-  if (!r) return false;
-  const c = (await readCampsOf([r])).get(r.event_id);
-  const s = c?.sessions.get(r.session_id);
-  const to = mailSignup(r);
-  if (!c || !s || !to) return false;
+  const mail = await readOneMail(rowId);
+  if (!mail) return false;
+  const { c, s, to } = mail;
   try {
     const due = kind === 'accepted' && (s.priceCents ?? 0) > 0 ? (await readCampDue(to.id)).find(d => d.row === rowId) : undefined;
+    // A sign-up made for free sessions only has no payment record, so its page can't take the money (a child moved to a priced one).
+    const payable = !due || !!(await campRecordOfSignup(c.org.id, to.id));
+    const owes = due && (payable ? MW.email.owes(s.name, due.owedCents, due.dueCents, c.restDueOn) : MW.email.change.askClub(s.name, due.owedCents, c.org.name));
     return kind === 'accepted'
       ? await sendCampMail(c.org, c.event, 'club_camp_accepted', {
         to, subject: W.email.accepted.subject(s.name, c.event.name), heading: W.email.accepted.subject(s.name, c.event.name),
-        body: W.email.accepted.body(s.name, c.event.name, sessionDaysLine(s)), more: [due ? MW.email.owes(s.name, due.owedCents, due.dueCents, c.restDueOn) : W.email.accepted.after],
+        body: W.email.accepted.body(s.name, c.event.name, sessionDaysLine(s)), more: [...(sessionStarted(s) ? [W.email.accepted.started(s.name, c.org.name, !!due)] : []), owes ?? W.email.accepted.after],
       }, c)
       : await sendCampMail(c.org, c.event, 'club_camp_declined', {
         to, subject: W.email.declined.subject(c.event.name), heading: W.email.declined.subject(c.event.name),
         body: W.email.declined.body(c.org.name, s.name),
-      }, c);  } catch (e) {
+      }, c);
+  } catch (e) {
     console.error('[camp-signup] a decision email did not send:', e instanceof Error ? e.message : String(e));
+    return false;
+  }
+}
+
+/**
+ * The club moved a child to another session, or put them on the waitlist, with "Email the family" ticked (owner 2026-12-25): one
+ * email naming the session, never the child, where the child now stands and what is owed, or owed back, for it. The row is read as
+ * it is AFTER the press (`rowId`: a move's NEW row). A child the press offered a spot at once gets the offer's own email and not
+ * this one. False: it didn't go.
+ */
+export async function sendCampChange(rowId: string, change: { kind: 'moved'; from: string; fromPriceCents: number } | { kind: 'waitlisted' }): Promise<boolean> {
+  if (!campsOpen()) return false;
+  try {
+    const mail = await readOneMail(rowId);
+    if (!mail) return false;
+    const { r, c, s, to } = mail;
+    if (r.state === 'offered') return true;
+    // Only an accepted child owes, or is owed, anything: the others need just the session's price as this family is charged it.
+    const [m, due, record] = r.state === 'accepted'
+      ? await Promise.all([readCampMoney(r.event_id, to.id).then(rows => rows.get(r.id)), readCampDue(to.id).then(rows => rows.find(d => d.row === r.id)), campRecordOfSignup(c.org.id, to.id)])
+      : [{ priceCents: r.price_cents ?? 0, heldCents: 0, owedCents: 0, clearingCents: 0 }, undefined, null];
+    const E = W.email.changed;
+    const place = E.place(r.state, c.org.name, s.name, r.waitlist_position);
+    const line = m ? campChangeMoneyLine(r.state, { session: s.name, club: c.org.name, priceCents: m.priceCents, heldCents: m.heldCents, owedCents: m.owedCents,
+      dueCents: due?.dueCents ?? m.owedCents, restDueOn: c.restDueOn, payable: !!record, clearing: m.clearingCents > 0 }) : null;
+    return await sendCampMail(c.org, c.event, change.kind === 'moved' ? 'club_camp_child_moved' : 'club_camp_waitlisted', {
+      to, subject: E.subject(c.event.name), heading: E.heading,
+      body: change.kind === 'moved' ? E.moved(c.org.name, change.from, s.name, c.event.name, sessionDaysLine(s)) : E.waitlisted(c.org.name, s.name, c.event.name, sessionDaysLine(s)),
+      more: [place, line, change.kind === 'moved' && (r.price_cents ?? 0) > change.fromPriceCents ? E.dearer(c.org.name, r.state === 'accepted') : null, E.page].filter((x): x is string => !!x),
+    }, c);
+  } catch (e) {
+    console.error('[camp-signup] a change email did not send:', e instanceof Error ? e.message : String(e));
     return false;
   }
 }
@@ -341,12 +370,11 @@ export async function openCampSignup(token: string, at: { orgId: string; event: 
   if (error) throw error;
   const row = data as { id: string; org_id: string; event_id: string; ref: string; link_version: number } | null;
   if (!row || row.org_id !== at.orgId || row.event_id !== at.event.id || row.link_version !== read.version) return { ok: false };
-  const [children, rows, live] = await Promise.all([
+  const [children, rows] = await Promise.all([
     fetchAll<{ id: string; position: number; first_name: string; answers_cleared_at: string | null }>((a, b) => supabaseAdmin
       .from('club_camp_children').select('id, position, first_name, answers_cleared_at').eq('signup_id', row.id).order('position').range(a, b)),
     fetchAll<{ id: string; child_id: string; session_id: string; state: CampChildState; waitlist_position: number | null; offer_until: string | null; ended_by: MyCampSession['endedBy'] }>((a, b) => supabaseAdmin
       .from('club_camp_child_sessions').select('id, child_id, session_id, state, waitlist_position, offer_until, ended_by').eq('signup_id', row.id).order('id').range(a, b)),
-    readCampSessionLive(at.event.id),
   ]);
   const now = new Date().toISOString();
   const order = new Map(sortSessions(at.event.camp.sessions).map((s, i) => [s.id, i]));
@@ -368,7 +396,7 @@ export async function openCampSignup(token: string, at: { orgId: string; event: 
               state: r.state, waitlistPosition: r.waitlist_position, offerUntil: r.offer_until, endedBy: r.ended_by,
               stateWords: familyStateWords({ state: r.state, waitlistPosition: r.waitlist_position, offerUntil: r.offer_until }),
               // A cancelled camp shows every session cancelled: no door on the page acts on it.
-            cancelled: !!at.event.cancelledAt || !!live.get(s.id)?.cancelledAt, started: now >= sessionStartsAt(s),
+            cancelled: !!at.event.cancelledAt || !!s.cancelled, started: sessionStarted(s, now),
             };
           }),
       })),
@@ -464,18 +492,6 @@ export async function runCampSweep(): Promise<number> {
   if (error) throw error;
   return Number(data) || 0;
 }
-
-/** Needs attention (C8): children waiting for the club's review, across the club's camps not yet over. */
-export async function countCampToReview(orgId: string, today = tournamentToday()): Promise<number> {
-  if (!campsOpen()) return 0;
-  // One child in one session is one row to review (the Sign-ups list's To review count reads the same rows).
-  const { count, error } = await supabaseAdmin.from('club_camp_child_sessions')
-    .select('id, camp:club_events!inner(ends_on, cancelled_at)', { count: 'exact', head: true })
-    .eq('org_id', orgId).eq('state', 'review').gte('camp.ends_on', today).is('camp.cancelled_at', null);
-  if (error) throw error;
-  return count ?? 0;
-}
-
 
 // ─── Notices: a session moved, cancelled or put back; the whole camp cancelled or put back ─────────────────────────
 

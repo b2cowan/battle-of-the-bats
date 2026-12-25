@@ -25,6 +25,8 @@ type Ask = { kind: 'give_up' | 'off'; row: string } | { kind: 'withdraw'; child:
  */
 export default function YourCampSignup(p: {
   clubName: string; campName: string; mine: MyCampSignup; campHref: string; signUpHref: string | null; apiUrl: string;
+  /** Sign-ups are still open (on, and before they close): Join the waitlist again follows the same rule. */
+  takesSignups: boolean;
   /** Session 4: null for a camp that was free when they signed up. */
   money: CampFamilyMoney | null;
   /** Back from the payment page: its line, or `left` when they came back without paying. */
@@ -124,7 +126,7 @@ export default function YourCampSignup(p: {
     const words = s.state !== 'accepted' || !own ? s.stateWords
       : own.state === 'paid' ? MW.state.paid : own.state === 'clearing' ? MW.state.clearing : own.state === 'part' ? MW.state.part(own.paidCents) : s.stateWords;
     const keep = s.state === 'offered' && !shut && !keepByPaying;
-    const rejoin = s.state === 'lapsed' && !shut;
+    const rejoin = s.state === 'lapsed' && !shut && p.takesSignups;
     return (
       <div key={s.row} className={cc.sessionState}>
         <span>{s.name}<span className={cc.stateLine} style={{ display: 'block' }}>{s.when}</span></span>

@@ -43,24 +43,25 @@ export function useCampSignups(eventId?: string, enabled = true) {
 }
 
 /** `stale`: the server answered 409, the sign-up's money moved since the window read it (read it again). */
-type Sent = { ok: true } | { ok: false; error: string; stale?: boolean };
+type Sent = { ok: true; told?: boolean } | { ok: false; error: string; stale?: boolean };
 
 async function send(url: string, body: unknown): Promise<Sent> {
   try {
-    const r = await moneyFetch<{ ok?: true; error?: string }>(url, jsonInit('POST', body));
-    return r.ok ? { ok: true } : { ok: false, error: refusalText(r.data, W.say.failed), stale: r.status === 409 };
+    const r = await moneyFetch<{ ok?: true; told?: boolean; error?: string }>(url, jsonInit('POST', body));
+    return r.ok ? { ok: true, told: r.data.told } : { ok: false, error: refusalText(r.data, W.say.failed), stale: r.status === 409 };
   } catch {
     return { ok: false, error: W.say.failed };
   }
 }
 
-/** Approve · Decline · Put on the waitlist · Offer the spot · Give more time · Take the offer back, on one child in one session. */
-export const sendCampDecide = (slug: string, eventId: string, rowId: string, act: CampDecideAct) =>
-  send(eventsApi(slug, `/${eventId}/camp-signups/rows/${rowId}`), { act });
+/** Approve · Decline · Put on the waitlist · Offer the spot · Give more time · Take the offer back, on one child in one session.
+ *  `tell` (Put on the waitlist): "Email the family" is ticked; the answer's `told` says whether it went. */
+export const sendCampDecide = (slug: string, eventId: string, rowId: string, act: CampDecideAct, tell = false) =>
+  send(eventsApi(slug, `/${eventId}/camp-signups/rows/${rowId}`), { act, tell });
 
-/** Move to another session. */
-export const sendCampMove = (slug: string, eventId: string, rowId: string, sessionId: string) =>
-  send(eventsApi(slug, `/${eventId}/camp-signups/rows/${rowId}`), { act: 'move', sessionId });
+/** Move to another session (`tell` as above). */
+export const sendCampMove = (slug: string, eventId: string, rowId: string, sessionId: string, tell: boolean) =>
+  send(eventsApi(slug, `/${eventId}/camp-signups/rows/${rowId}`), { act: 'move', sessionId, tell });
 
 /** Send the link again. */
 export const sendCampLink = (slug: string, eventId: string, signupId: string) =>

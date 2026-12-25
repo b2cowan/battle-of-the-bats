@@ -4,16 +4,18 @@
  * registrations?" says who is emailed and what, and its button names the act and the count. A question, not a form.
  * The screen runs the loop and closes this window when it has said the result.
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import KitDialog, { DialogCancel } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
 import { BULK_WORDS } from '@/lib/house-league-money-words';
 
-export default function ConfirmWindow({ title, body, go, onClose, onConfirm }: {
+export default function ConfirmWindow({ title, body, go, children, onClose, onConfirm }: {
   title: string;
   body: string;
   /** The primary button: "Approve 5". */
   go: string;
+  /** A choice the question carries, under its sentence (a camp's "Email the family"). */
+  children?: ReactNode;
   onClose: () => void;
   onConfirm: () => Promise<void>;
 }) {
@@ -34,6 +36,7 @@ export default function ConfirmWindow({ title, body, go, onClose, onConfirm }: {
       )}
     >
       <p className={ck.hint}>{body}</p>
+      {children}
     </KitDialog>
   );
 }

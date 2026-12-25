@@ -591,6 +591,9 @@ is drafted. Build order: 3, 4, 5, then 1, 2, 6.
 
 Builds answers **3, 4 and 5** above. Answers 1, 2 and 6 are Session 2: do not build them here.
 
+**Built on dev 2026-12-25** (migration 679 on dev; walk §735, 39 steps). Four calls raised for the owner are in the walk's last part;
+the first (a free-only sign-up moved to a session with a price can't pay) needs its own small build before camps open.
+
 **Read first:** the rulings above; CLAUDE.md, AGENTS.md and AGENCY_RULES.md; walk §727 in the ledger. Line numbers below were read
 on 2026-12-25 and other sessions are changing this branch: **the code beats this prompt.** Camps stay switched off on production.
 Work on `dev`. Give the plain-language UX summary before any code.
@@ -656,7 +659,7 @@ the release-history memory.
    pass on every camp section against the product as it then is.
 4. **The plan-facts rider:** what camps are on which plan, in `docs/agents/strategy/PLAN_PRICING_FACTS.md` and `lib/plan-config.ts`
    together; /strategy's drift check.
-5. **The release list for /release:** production steps in order 660, 663, 666, 667, 668, 669, 670, 671, 672, 677, 678 (each with its
+5. **The release list for /release:** production steps in order 660, 663, 666, 667, 668, 669, 670, 671, 672, 677, 678, 679 (each with its
    read-back in `MANUAL_PROD_STEPS.json`; 671 needs 668 to 670 first), then the code, then the switch. /accounting's review
    runs before hand-off (it touches what the product charges and records).
 6. **The hold comes off:** `campsOpen()` on in production. The census test (`tests/unit/camps-switch-guard.test.ts`) stays as the
@@ -665,7 +668,7 @@ the release-history memory.
 
 ### Done when
 - Every open owner question answered; the policy version frozen; the camp help unheld; plan facts and `plan-config.ts` agree.
-- Production holds 660 to 672, 677 and 678 with read-backs; camps open; the board line says Board Ready's product part is done.
+- Production holds 660 to 672 and 677 to 679 with read-backs; camps open; the board line says Board Ready's product part is done.
 
 ---
 

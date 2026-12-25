@@ -10,7 +10,7 @@ import { buildChildProposals } from '@/lib/children-duplicates-read';
 import { opensPeople } from '@/lib/club-people-access';
 import { opensEvents } from '@/lib/club-events-place';
 import { clubHasCamps } from '@/lib/club-events-server';
-import { countCampSignupsWaiting } from '@/lib/club-camp-signup-server';
+import { countCampToReview } from '@/lib/club-camp-signup-server';
 import { countStoredPeopleDuplicates } from '@/lib/club-people-server';
 import { tournamentToday } from '@/lib/timezone';
 import { canHouseLeague } from '@/lib/house-league-access';
@@ -293,7 +293,7 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
     reads.push((async () => {
       try { camps = await clubHasCamps(org.id); } catch (e) { console.error('[club-brief] the camps read failed:', e); }
       if (!camps) return;
-      try { counts.campSignups = await countCampSignupsWaiting(org.id); } catch (e) { console.error('[club-brief] the camp sign-ups count failed:', e); }
+      try { counts.campSignups = await countCampToReview(org.id); } catch (e) { console.error('[club-brief] the camp sign-ups count failed:', e); }
     })());
   }
 

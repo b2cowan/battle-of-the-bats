@@ -14,6 +14,7 @@ import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import PhoneInput from '@/components/shared/PhoneInput';
 import { CAMP_CHILDREN_MAX, CAMP_SIGNUP_WORDS as W, type CampAdminCamp, type CampSignupErrors } from '@/lib/club-camp-signup';
 import { sendCampAdd } from './campApi';
+import CampTellTick from './CampTellTick';
 import css from './CampSignups.module.css';
 import ev from './Events.module.css';
 
@@ -119,10 +120,7 @@ export default function CampAddWindow({ slug, camps, camp: chosen, onClose, onAd
       {children.length < CAMP_CHILDREN_MAX && (
         <button type="button" className="btn btn-outline" onClick={() => setChildren(list => [...list, { ...BLANK_CHILD }])}>{A.addChild}</button>
       )}
-      <label className={`${css.tick} ${css.sendLink}`}>
-        <input type="checkbox" checked={sendLink} onChange={e => setSendLink(e.target.checked)} />
-        <span>{A.sendLink}</span>
-      </label>
+      <CampTellTick label={A.sendLink} on={sendLink} onChange={setSendLink} />
       <p className={ck.hint}>{A.hint}</p>
     </KitDialog>
   );

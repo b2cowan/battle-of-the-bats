@@ -156,7 +156,7 @@ describe('2D: what the database decides stays on Toronto\'s clock until Stage 3b
   });
   it('each database-mirrored rule names the function that enforces it, at its live migration', () => {
     const src = readSource('lib/club-event-signup.ts');
-    for (const [fn, mig] of [['club_event_starts_at', 569], ['club_event_family_until', 569], ['club_event_signups_close_at', 569], ['club_event_signup_sweep', 644]] as const) {
+    for (const [fn, mig] of [['club_event_starts_at', 569], ['club_event_family_until', 569], ['club_event_signups_close_at', 679], ['club_event_signup_sweep', 644]] as const) {
       assert.match(src, new RegExp(`tz-default: enforced by ${fn} \\(mig ${mig}\\) until Stage 3b`), fn);
     }
   });
