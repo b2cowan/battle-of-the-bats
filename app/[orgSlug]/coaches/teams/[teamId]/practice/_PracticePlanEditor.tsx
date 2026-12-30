@@ -9,17 +9,18 @@ import {
   Check, ChevronLeft, ChevronRight, ChevronUp, Copy, GripVertical, Library, Pencil, Plus, Repeat, Trash2, Users, X,
 } from 'lucide-react';
 import {
-  MAX_BLOCKS, MAX_COACHING_POINTS, MAX_DESCRIPTION_LEN, MAX_GROUPS, MAX_MINUTES, MAX_SHORT_TEXT_LEN,
+  DEFAULT_BLOCK_MINUTES, MAX_BLOCKS, MAX_COACHING_POINTS, MAX_DESCRIPTION_LEN, MAX_GROUPS, MAX_MINUTES, MAX_SHORT_TEXT_LEN,
   MAX_STATIONS_PER_BLOCK, MAX_TEXT_LEN, MAX_TITLE_LEN,
   arrangeGroup, blockAsksForTeaching, blockOwnGroupingId, blockRotates, collapseSoleStation, computeRotation, copyGrouping,
   defaultIntervalMinutes, dropEmptyStations,
   describeRounds, describeSplit, forgetArrangement, formatDuration, groupNames, groupingById, groupingShape, groupingUses,
-  groupingWords, isPairSet, newGrouping, newPracticePlanId, nextGroupingName, practiceKitBag,
+  groupingWords, isPairSet, isUntouchedNewBlock, newGrouping, newPracticePlanId, nextGroupingName, practiceKitBag,
   resolveStationTeaching, mergedTagNames, rotationByStation, settlePlanLevels, splitBlockIntoStations, stationLabel,
   soleStationOf, stationIsEmpty, stationWalk, blockWalk, tagNamesById, unplacedInSet, walkBlockClocks,
   type BlockClock, type GroupingElsewhere, type GroupingUse, type PracticeGrouping, type PracticePlan, type PracticePlanBlock,
   type PracticeRotation, type PracticeStation,
 } from '@/lib/rep-practice-plan';
+import { usePracticeTagHints } from '@/components/coaches/use-practice-tag-hints';
 import PracticeGroupsRoom, { type DrawChoice } from '@/components/coaches/PracticeGroupsRoom';
 import { CoachToolbarMenu, CoachToolbarMenuHeading, CoachToolbarMenuItem, CoachToolbarMenuSeparator } from '@/components/coaches/CoachToolbarMenu';
 import {
@@ -137,9 +138,8 @@ type AttachTarget =
  *  else is NAMED rather than silently dropped. */
 const REPLIED_YES: RepAttendanceStatus[] = ['attending', 'late'];
 
-/** A new block's length until the coach types one — the ghost row promises it ("15 min"), and
- *  un-pressing "Rest of practice" returns to it (stage 2, D5): never to "no length". */
-const DEFAULT_BLOCK_MINUTES = 15;
+/* A new block's length is `DEFAULT_BLOCK_MINUTES` (lib/rep-practice-plan.ts) until the coach types one — the ghost row
+   promises it ("15 min"), and un-pressing "Rest of practice" returns to it (stage 2, D5): never to "no length". */
 /** The clock row's quick lengths (stage 2, D5) — fifteen is what nearly every block starts as,
  *  and these are most of the rest; anything else is typed. */
 const QUICK_MINUTES = [5, 10, 15, 20, 30] as const;
@@ -156,14 +156,14 @@ const QUICK_MINUTES = [5, 10, 15, 20, 30] as const;
  * "Stations" head and the numbered card are gone, and the station's own lines read as the block's
  * — so the doors `points` · `equipment` · `setup` (a WRITTEN sole station's), `staff` (the sole
  * station's who-runs-it, unless the block already holds its own) and `note` (its "Just for
- * tonight") open the STATION's fields. `stations` is the door to a second station (the drill
+ * this practice") open the STATION's fields. `stations` is the door to a second station (the drill
  * sheet directly — there is no section head left to open).
  */
 type BlockDoor = 'teaching' | 'points' | 'staff' | 'equipment' | 'setup' | 'note' | 'stations';
 const NO_DOORS: ReadonlySet<BlockDoor> = new Set();
 /** The word each closable door's "×" names — "Remove Coaching points". */
 const DOOR_LABELS: Record<Exclude<BlockDoor, 'teaching' | 'stations'>, string> = {
-  points: 'Coaching points', staff: 'Staff', equipment: 'Equipment', setup: 'Setup', note: 'Just for tonight',
+  points: 'Coaching points', staff: 'Staff', equipment: 'Equipment', setup: 'Setup', note: 'Just for this practice',
 };
 /** The doors that mean a DIFFERENT field once a block has exactly one station (D1) — re-seeded when
  *  its station count changes; the rest keep the coach's own open/shut. */
@@ -448,16 +448,16 @@ function StationFields({
 
       {/* ⚠ ALWAYS editable, even on a drill-backed station — this is the one field that must never
           travel back to the library, so it is also the one that must never be locked. It absorbs
-          most "one word different tonight" cases with no detaching at all.
+          most "one word different this time" cases with no detaching at all.
           ⚠ Absent on a TEMPLATE for exactly the same reason it is absent on a drill: "just for
-          tonight" is the one field that must never travel in either direction. Read: the note as
+          this practice" is the one field that must never travel in either direction. Read: the note as
           text under the same label, when there is one. */}
-      {!withoutPeople && note.show && readOnly && <ReadField label="Just for tonight" text={station.note} />}
+      {!withoutPeople && note.show && readOnly && <ReadField label="Just for this practice" text={station.note} />}
       {!withoutPeople && note.show && !readOnly && (
         <div className={styles.ppField}>
-          <FieldLabel onRemove={note.onRemove} removeLabel={note.removeLabel}>Just for tonight</FieldLabel>
+          <FieldLabel onRemove={note.onRemove} removeLabel={note.removeLabel}>Just for this practice</FieldLabel>
           <input className={styles.input} value={station.note ?? ''} maxLength={MAX_TEXT_LEN}
-            aria-label="Just for tonight" autoFocus={note.autoFocus}
+            aria-label="Just for this practice" autoFocus={note.autoFocus}
             placeholder="A one-off note for this practice" onChange={e => onPatch({ note: e.target.value })} />
         </div>
       )}
@@ -521,7 +521,7 @@ function StationColumns({
      2026-09-24). The desk's column, stacked, was a 115–138px card whose last line held only the
      word "Open ›"; three stations and the add card took 463px of a 697px sheet and pushed the
      rotation, the groups and "Edit groups ›" under the bar. The row is the block list's: the name,
-     then ONE line of facts — who runs it (every name; it wraps, never "…") and "Just for tonight"
+     then ONE line of facts — who runs it (every name; it wraps, never "…") and "Just for this practice"
      (the note field's own label) when there is a note — a chevron, the whole row the door. The
      note's WORDS are one tap in, on the station's screen. The grip sits at the row's LEFT edge
      while writing, the side the block list keeps its own. Decided in JS by the sheet's `phone`:
@@ -596,7 +596,7 @@ function StationColumns({
             {name}
             {who.length > 0 && <span className={styles.ppStColLine}>{who.join(' · ')}</span>}
             {people && <span className={styles.ppStColLine}>{people}</span>}
-            {station.note && <span className={styles.ppStColNote}>Tonight: {station.note}</span>}
+            {station.note && <span className={styles.ppStColNote}>This practice: {station.note}</span>}
             {station.description && <span className={styles.ppStColFirst}>{station.description}</span>}
             <span className={styles.ppStColOpen}>Open ›</span>
           </button>
@@ -1197,7 +1197,7 @@ function RotationBoard({
           first one's groups: F02's whole fix), then a new draw, then another practice's (G6). The
           honest split line stays over the names (D25's rule for an uneven draw). ── */}
       {!set ? (
-        <p className={styles.ppGroupReadLine}>
+        <div className={styles.ppGroupReadLine}>
           {/* Read (stage 6), the fact without the promise: a record's groups are not "yet". */}
           <span className={styles.ppRailNone}>{readOnly ? 'No groups' : 'No groups yet'}</span>
           {!readOnly && (
@@ -1206,7 +1206,7 @@ function RotationBoard({
               <GroupsMenu label="Choose groups…" target={target} wiring={sets} />
             </>
           )}
-        </p>
+        </div>
       ) : (
         <div className={styles.ppGroupRead}>
           {set.groups.some(g => g.playerIds.length > 0) && <p className={styles.ppSplitNote}>{describeSplit(set.groups)}</p>}
@@ -1355,10 +1355,10 @@ function GroupsMenu({ label, target, current, wiring }: {
       <CoachToolbarMenu label={label} triggerClassName={styles.ppGroupsDoor} drawerOnPhone drawerTitle="Groups">
         {leavingRemoves && (
           <p className={styles.ppGroupsMenuNote}>
-            “{currentSet!.name.trim() || 'These groups'}” is only used here — choosing anything below removes it from tonight’s groups.
+            “{currentSet!.name.trim() || 'These groups'}” is only used here — choosing anything below removes it from this practice’s groups.
           </p>
         )}
-        {others.length > 0 && <CoachToolbarMenuHeading>Use groups from tonight</CoachToolbarMenuHeading>}
+        {others.length > 0 && <CoachToolbarMenuHeading>Use groups from this practice</CoachToolbarMenuHeading>}
         {others.map(s => {
           const where = usedInWords(wiring.uses.get(s.id));
           return (
@@ -1534,7 +1534,7 @@ function PeopleLine({ target, playerIds, wholeTeamWord, readOnly, wiring, nameOf
 /**
  * TONIGHT'S GROUPS — the practice level (G1 · G7), under the goal and "About this practice". Every
  * set made tonight, whichever block made it: its name and shape, its names, where it is used, and
- * the room's door. Before any set exists the fold is ONE quiet line, "+ Groups for tonight" — the
+ * the room's door. Before any set exists the fold is ONE quiet line, "+ Groups for this practice" — the
  * grammar of the focus section's invitation — so a coach who thinks "groups for the night" first
  * finds it where the night's things are, and a coach who never groups anyone sees one line.
  * Read-only (a viewer, a record) and in a template it lists without doors.
@@ -1549,7 +1549,7 @@ function GroupsFold({ groupings, wiring, readOnly, withoutPeople, roster, notRep
   nameOf: (playerId: string) => string;
   open: boolean;
   onToggle: () => void;
-  /** "+ Make groups" / "+ Groups for tonight" — a new set, used by nothing yet, the room open on it. */
+  /** "+ Make groups" / "+ Groups for this practice" — a new set, used by nothing yet, the room open on it. */
   onMake: () => void;
 }) {
   const writable = !readOnly && !withoutPeople;
@@ -1560,7 +1560,7 @@ function GroupsFold({ groupings, wiring, readOnly, withoutPeople, roster, notRep
         <div className={styles.ppFoldHead}>
           <button type="button" className={styles.ppFoldToggle} onClick={onMake}>
             <Plus size={14} aria-hidden className={styles.ppFoldChevron} />
-            <span className={styles.ppFoldTitle}>Groups for tonight</span>
+            <span className={styles.ppFoldTitle}>Groups for this practice</span>
           </button>
         </div>
       </div>
@@ -1568,7 +1568,8 @@ function GroupsFold({ groupings, wiring, readOnly, withoutPeople, roster, notRep
   }
   return (
     <div className={styles.ppFold} data-groups-fold>
-      <FoldHead title="Groups" summary={`· ${groupings.length} for ${withoutPeople ? 'this template' : 'tonight'}`}
+      {/* dot-join-ok: the shut fold's name and its count, two items */}
+      <FoldHead title="Groups" summary={`· ${groupings.length} for ${withoutPeople ? 'this template' : 'this practice'}`}
         open={open} onToggle={onToggle} />
       {open && (
         <div className={`${styles.ppFoldBody} ${styles.ppSetList}`}>
@@ -2070,6 +2071,7 @@ function PromoteDialog({
   onManageChanged?: () => void;
 }) {
   const [name, setName] = useState(defaultName);
+  const tagHints = usePracticeTagHints();
   /**
    * The tags the coach picked, and WHICH item they were picked against (its id, or '' for a new
    * one). Until the coach picks for the item the name matches now, the tags are that item's own
@@ -2148,7 +2150,7 @@ function PromoteDialog({
             {/* The window titles this level with the question ("Update “X”?"), so the body opens on its sub line. */}
             <SaveOverQuestion
               sub={kind === 'drill'
-                ? 'Its words, coaching points, equipment and tags become tonight’s.'
+                ? 'Its words, coaching points, equipment and tags become this practice’s.'
                 : 'Its stations, their setup, points and kit, and its tags become this block’s.'}
               now={updating.now} after={after(tagIds)}>
               {kind === 'drill'
@@ -2174,6 +2176,7 @@ function PromoteDialog({
                 all={tags}
                 selected={tagIds}
                 onChange={next => setTagPick({ for: matchKey, tagIds: next })}
+                emptyHint={tagHints.focus}
                 onCreate={onCreateTag}
                 manage={manage} onManageChanged={onManageChanged}
               />
@@ -2239,20 +2242,6 @@ function PromoteDialog({
  *   · The station card, the rotation panel and the drill sheet's contents are stage 3's and 4's —
  *     untouched here.
  */
-/** True while a block is exactly what `addBlock` made — an id, an empty title, the default length,
- *  and nothing else set (an empty list or empty string counts as unset). */
-function isUntouchedNewBlock(block: PracticePlanBlock): boolean {
-  return Object.entries(block).every(([key, value]) => {
-    if (key === 'id') return true;
-    if (key === 'title') return !String(value ?? '').trim();
-    if (key === 'duration') {
-      const d = value as PracticePlanBlock['duration'];
-      return !d.restOfPractice && d.minutes === DEFAULT_BLOCK_MINUTES;
-    }
-    return value == null || value === '' || (Array.isArray(value) && value.length === 0);
-  });
-}
-
 /**
  * When a dialog closes, focus the row of the thing it LAST showed — not the door that first opened
  * it (the floor's own restore, captured once for a whole walk), and never a row that no longer
@@ -2623,6 +2612,7 @@ function BlockCard({
      (measured: "abc" → "a" in the field, "bc" on the title). The id is what makes a step from one new
      block to the next (the last block's "+ Add a block") place the cursor again. */
   const titleRef = useRef<HTMLInputElement>(null);
+  const tagHints = usePracticeTagHints();
   const inSheet = !!sheet;
   useEffect(() => {
     if (inSheet && open && focusTitle) titleRef.current?.focus();
@@ -2966,7 +2956,7 @@ function BlockCard({
               onCreate={onCreateEquipmentTag}
               manage={equipmentManage} onManageChanged={onEquipmentTagsChanged}
               onChange={next => onPatch({ equipmentTagIds: next })}
-              emptyHint="No equipment yet — type an item to add your first one."
+              emptyHint={tagHints.equipment}
               autoFocus={equipmentDoor.autoFocus} />
           </div>
         )}
@@ -3251,13 +3241,6 @@ interface Props {
   onEdit?: () => void;
   /** ✓ Done editing in the same place while writing (owner, §227 walk 2026-09-24) — back to reading. */
   onDoneEditing?: () => void;
-  /**
-   * The sheet is a finished practice's RECORD (stage 6, R1 · R2): the goal line reads "Goal:" —
-   * the paper's own word (it prints GOAL) — where the live page says "Tonight:", so the record
-   * and the print agree; an unwritten goal reads as silence, never as the future-tense placeholder.
-   * Read-only by construction (the pages pass both); the word is the only thing it changes.
-   */
-  record?: boolean;
   /** An id for the goal line's input — the plan page focuses it after "Edit the plan" (stage 6). */
   goalInputId?: string;
   /**
@@ -3295,10 +3278,11 @@ export default function PracticePlanEditor({
   staffTags = [], onCreateStaffTag, equipmentTags = [], onCreateEquipmentTag,
   staffManage, onStaffTagsChanged, equipmentManage, onEquipmentTagsChanged,
   focusManage, onFocusTagsChanged,
-  eventStartsAt, eventEndsAt, readOnly, onEdit, onDoneEditing, record = false, goalInputId, withoutPeople = false, onStartFrom,
+  eventStartsAt, eventEndsAt, readOnly, onEdit, onDoneEditing, goalInputId, withoutPeople = false, onStartFrom,
   staffPeople = [], onPickStaffPerson, viewerBlockIds, viewerStationIds, groupingsElsewhere = [],
 }: Props) {
   const confirm = useConfirm();
+  const tagHints = usePracticeTagHints();
   const [attach, setAttach] = useState<AttachTarget | null>(null);
   // The reader's own levels (mig 303), as the rows keep them.
   const mineBlocks = useMemo(() => new Set(viewerBlockIds ?? []), [viewerBlockIds]);
@@ -3959,10 +3943,10 @@ export default function PracticePlanEditor({
     return target ? { mode: 'perGroup', n: 2 } : { mode: 'groups', n: 3 };
   };
 
-  /** "Use groups from tonight" — the place points at a set that is already there (G1). */
+  /** "Use groups from this practice" — the place points at a set that is already there (G1). */
   const pointAtSet = (target: SetTarget, setId: string) => commitSets(groupings, blocksWith(target, { groupingId: setId }));
   /**
-   * "New groups…" / "+ Groups for tonight" — a new, empty set; the place (when there is one) points
+   * "New groups…" / "+ Groups for this practice" — a new, empty set; the place (when there is one) points
    * at it at once, and the room opens on it. A place that had CHOSEN players makes a set for them
    * alone ("Split them into groups…": the draw deals only from them). Named in the place's words —
    * "Pairs" where the draw opens on pairs, "Groups" elsewhere — the coach types over it.
@@ -4034,7 +4018,7 @@ export default function PracticePlanEditor({
     const day = from.startsAt ? formatInOrgZone(from.startsAt, { weekday: 'short', month: 'short', day: 'numeric' }) : from.eventName;
     const waiting = membersOf(copy).filter(pid => notRepliedIds.has(pid)).map(nameOf);
     const waitingLine = waiting.length === 0 ? ''
-      : ` ${waiting.join(', ')} ${waiting.length === 1 ? 'hasn’t' : 'haven’t'} replied yes for tonight — still placed, shown dashed.`;
+      : ` ${waiting.join(', ')} ${waiting.length === 1 ? 'hasn’t' : 'haven’t'} replied yes for this practice — still placed, shown dashed.`;
     setFromPractice(null);
     setOpenSet({ setId: copy.id, from: target, note: `Copied from ${day}.${waitingLine}` });
   };
@@ -4551,7 +4535,7 @@ export default function PracticePlanEditor({
           ) : (
             <textarea className={styles.textarea} rows={3} value={plan.description ?? ''}
               maxLength={MAX_DESCRIPTION_LEN} aria-label="Description"
-              placeholder={withoutPeople ? 'What this template is, and when to reach for it' : "What tonight's practice is, in your own words"}
+              placeholder={withoutPeople ? 'What this template is, and when to reach for it' : "What this practice is, in your own words"}
               onChange={e => onChange({ ...plan, description: e.target.value })} />
           )}
         </div>
@@ -4582,7 +4566,7 @@ export default function PracticePlanEditor({
               // The same quiet manage door Equipment carries below — two tag groups, one grammar.
               manage={readOnly ? undefined : focusManage} onManageChanged={onFocusTagsChanged}
               disabled={readOnly}
-              emptyHint="No tags yet — type a word to make your first one."
+              emptyHint={tagHints.focus}
             />
           </>
         )}
@@ -4623,7 +4607,7 @@ export default function PracticePlanEditor({
               onChange={next => onChange({ ...plan, equipmentTagIds: next })}
               emptyHint={kitBag.fromBlocks.length > 0
                 ? 'Anything else to bring that belongs to no block — water, the first-aid kit.'
-                : 'No equipment yet — type an item to add your first one.'} />
+                : tagHints.equipment} />
           </div>
         )}
       </div>}
@@ -4640,18 +4624,18 @@ export default function PracticePlanEditor({
       {layout.sheet && (<>
       {/* ── The goal, one line above the timeline (stage 1, D4) ──
           The one thing worth saying about the whole practice, where the sheet prints it. A
-          template's is "Goal:" — there is no tonight for it — and so is a RECORD's (stage 6, R2):
-          the paper's word, so the record and the print agree. Read, an unwritten goal is silence
+          "Goal:" everywhere (Practice plans Stage 1, ruling 14, 2026-12-30) — a template, a record, the
+          live page and the paper all say the same word; the live page said "Tonight:" until then. Read, an unwritten goal is silence
           stated in the muted ink ("Nothing written for this one."), never the placeholder's
           future tense. */}
       <div className={styles.ppGoalLine}>
-        <span className={styles.ppGoalKicker}>{withoutPeople || record ? 'Goal:' : 'Tonight:'}</span>
+        <span className={styles.ppGoalKicker}>Goal:</span>
         {readOnly ? (
           <span className={plan.goal ? styles.ppGoalRead : styles.ppGoalNone}>{plan.goal || 'Nothing written for this one.'}</span>
         ) : (
           <input id={goalInputId} className={styles.ppGoalInput} value={plan.goal ?? ''} maxLength={MAX_TEXT_LEN}
             placeholder="What the whole practice is for"
-            aria-label={withoutPeople ? 'Goal' : "Tonight's goal"}
+            aria-label={withoutPeople ? 'Goal' : "This practice's goal"}
             onChange={e => onChange({ ...plan, goal: e.target.value })} />
         )}
       </div>
@@ -4787,7 +4771,7 @@ export default function PracticePlanEditor({
                 the answer came from the practice rather than from a judgement about a child. */}
             {derivedCategories.length > 0 && (
               <p className={styles.ppRailDerived}>
-                Tonight: {derivedCategories.join(' · ')} <span>— from the drills in this practice</span>
+                From the drills in this practice: {derivedCategories.join(', ')}
               </p>
             )}
             {roster.length === 0 ? (
@@ -5021,8 +5005,8 @@ export default function PracticePlanEditor({
           return (
             <PromoteDialog kind="drill" defaultName={station ? promoteName(block, station) : block.title.trim()}
               sentence={station
-                ? 'The setup, coaching points and equipment come with it. Who ran it and who was at it stay with tonight’s practice.'
-                : `The coaching points and equipment come with it${usually}. Who was at it stays with tonight’s practice.`}
+                ? 'The setup, coaching points and equipment come with it. Who ran it and who was at it stay with this practice.'
+                : `The coaching points and equipment come with it${usually}. Who was at it stays with this practice.`}
               targets={own.map(d => ({
                 id: d.id, name: d.name, tagIds: d.tags.map(t => t.id),
                 now: drillFactsLine(d.description, d.coachingPoints, kitNamesOf(d), d.tags.map(t => t.name)),
@@ -5040,7 +5024,7 @@ export default function PracticePlanEditor({
         const activeCircuits = circuits.filter(c => c.isActive);
         return (
           <PromoteDialog kind="circuit" defaultName={block.title.trim()}
-            sentence={`The stations, their setup, points and kit come with it${usually}. Who runs each station, who’s at it and the groups stay with tonight’s practice.`}
+            sentence={`A circuit is this block and its stations, kept to use again. The stations, their setup, points and kit come with it${usually}. Who runs each station, who’s at it and the groups stay with this practice.`}
             tick={{ rows: onCreateDrill ? tickRowsFor(block, activeDrills) : [], fromLine: fromDrillsLine(block) }}
             targets={activeCircuits.map(c => ({
               id: c.id, name: c.name, tagIds: c.tags.map(t => t.id), now: circuitFactsLine(c.block, c.tags.map(t => t.name)),

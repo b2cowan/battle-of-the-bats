@@ -1,13 +1,13 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookMarked, History, NotebookPen, Plus } from 'lucide-react';
+import { BookMarked, NotebookPen } from 'lucide-react';
 import { useOverlayOpen } from '@/lib/coaches-overlay';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
-import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
+import LibraryCreate from '@/components/coaches/LibraryCreate';
 import { filterTagged } from '@/lib/rep-drills';
-import { totalPlannedMinutes } from '@/lib/rep-practice-plan';
+import { planHasContent, totalPlannedMinutes } from '@/lib/rep-practice-plan';
 import {
   templateBlocksLine, templateShapeLabel, templateUseLabel,
   type RepTeamPlanTemplateWithUsage,
@@ -174,34 +174,14 @@ export default function PlanTemplatesView({ orgSlug, teamId }: { orgSlug: string
     fullGuideHref: `/${orgSlug}/coaches/help#premium-plan-templates`,
   };
 
-  /**
-   * ⚠ THE CREATE MOVED TO THE HEADER AND THE TWO CREATES BECAME ONE (Phase 3, 2026-08-25).
-   * House rule 6 — one verb, one button, with the choice inside it; house rule 4 — the create sits
-   * in the page header. On a phone it collapses to the bare "+" in the title-line corner.
-   */
-  const headerCreate = canWrite && (
-    <CoachToolbarMenu
-      /* ⚠ A STATIC NAME (/review, 2026-08-25 — Low): the busy state belongs to the item doing the
-         work, one line down, not to the door that opens onto both routes. */
-      label="New template"
-      icon={<Plus size={15} aria-hidden />}
-      variant="primary"
-      collapseOnPhone
-    >
-      <CoachToolbarMenuItem
-        icon={<Plus size={15} aria-hidden />}
-        label={creating ? 'Starting…' : 'Start from blank'}
-        hint="An empty plan you build up yourself"
-        disabled={creating}
-        onSelect={newTemplate}
-      />
-      <CoachToolbarMenuItem
-        icon={<History size={15} aria-hidden />}
-        label="Bring one forward from a past season"
-        hint="Copy a plan you already ran"
-        onSelect={importer.openImport}
-      />
-    </CoachToolbarMenu>
+  const create = {
+    label: 'New template', blankHint: 'An empty plan you build up yourself', pastHint: 'Copy a plan you already ran',
+    onBlank: newTemplate, onPast: importer.openImport, available: !!importer.available, busy: creating,
+  };
+  /* The header's create comes with the FIRST item (ruling 11, 2026-12-30): an empty library has one button, in its box. It
+     waits for the past-season answer, so it never changes shape under a coach's hand. */
+  const headerCreate = canWrite && templates.length > 0 && importer.available !== null && (
+    <LibraryCreate {...create} inHeader />
   );
 
   const row = (template: RepTeamPlanTemplateWithUsage) => {
@@ -209,7 +189,8 @@ export default function PlanTemplatesView({ orgSlug, teamId }: { orgSlug: string
     // is read ONCE for the desktop cell and the phone card's one line alike; the count is a figure
     // in the table (the heading says "Started") and words on the card — ⚠ PLANS, never practices
     // (D4), never a bare 0 either way — and the date has its own column (T2).
-    const blocks = templateBlocksLine(template.plan);
+    // ⚠ By the start picker's own test: a template it would not offer never reads as having something in it.
+    const blocks = planHasContent(template.plan) ? templateBlocksLine(template.plan) : '';
     const length = blocks ? templateShapeLabel(template.plan) : null;
     const started = templateUseLabel(template.planCount);
     const last = template.lastPlannedAt ? `last ${fmtDate(template.lastPlannedAt)}` : null;
@@ -251,22 +232,19 @@ export default function PlanTemplatesView({ orgSlug, teamId }: { orgSlug: string
 
       {loadError && <p className={styles.errorText} role="alert">{loadError}</p>}
 
-      {loading ? (
+      {loading || (canWrite && templates.length === 0 && importer.available === null) ? (
         <div className={styles.loadingState}>Loading your templates…</div>
       ) : templates.length === 0 ? (
-        /* ⚠ The empty state offers all THREE routes (owner ruling, frame 03): build one, pull one
-           forward from a past season, or save one from a practice. */
+        /* One sentence and one button (ruling 11, 2026-12-30). It offered three routes, two of them as buttons, and the
+           header offered the create again. */
         <CoachEmptyState
           icon={<BookMarked size={22} />}
           headline="No templates yet"
-          description="Build one here, or save a practice that went well as a template from the plan itself — then next Tuesday starts from it instead of an empty page."
+          description="A template is a whole practice you can use again, built here or saved from a plan that went well."
           blocker={canWrite ? undefined : 'Managing templates comes with Schedule: View + edit — ask your head coach.'}
-          secondaryAction={canWrite ? { label: 'Add from a past season', onClick: importer.openImport } : undefined}
         >
           {canWrite && (
-            <button type="button" className={styles.btnPrimary} disabled={creating} onClick={newTemplate}>
-              <Plus size={14} aria-hidden /> {creating ? 'Starting…' : 'New template'}
-            </button>
+            <LibraryCreate {...create} />
           )}
         </CoachEmptyState>
       ) : (

@@ -79,10 +79,8 @@ export default function CoachHelperHome({ orgSlug, teamId, teamName, timeZone }:
           location: e.location ?? null,
           // The plan rides the event, so this needs no second request — and it is the difference
           // between "come back later" and "here is your station", which is the whole of H5.
-          // ⚠ The hub's ONE definition of "has a plan" — at least one BLOCK (practices
-          // re-evaluation stage 6, R9): a goal typed and abandoned is a real, blockless row, and
-          // keying off the row sent a helper through "Open my station" onto "There's no plan to
-          // run yet". Without a block the card says "The plan isn't written yet", as it should.
+          // ⚠ The hub's ONE definition of "has a plan" (`practiceHasPlan`): a goal typed and abandoned is a real row, and
+          // keying off the row sent a helper through "Open my station" onto "There's no plan to run yet".
           hasPlan: practiceHasPlan(e),
         }))
         .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
@@ -111,7 +109,7 @@ export default function CoachHelperHome({ orgSlug, teamId, teamName, timeZone }:
       <header className={css.head}>
         <p className={css.eyebrow}>{teamName}</p>
         <h1 className={css.title}>
-          {todays ? 'Tonight’s practice' : 'Practices'}
+          {todays ? 'Today’s practice' : 'Practices'}
         </h1>
       </header>
 

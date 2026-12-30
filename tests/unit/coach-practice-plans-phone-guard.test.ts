@@ -205,7 +205,8 @@ describe('practice plans on a phone · stage 1 (K1–K4)', () => {
 
   it('1b · R1 — a plan opens to READ; only an empty upcoming plan opens to write', () => {
     const page = stripComments(readSource('app/[orgSlug]/coaches/teams/[teamId]/practice/[eventId]/page.tsx'));
-    assert.match(page, /setEditing\(\s*!practiceIsRecord\(body\.event\?\.startsAt, Date\.now\(\), body\.event\?\.endsAt\)\s*&& !practiceHasPlan\(\{ practicePlan: body\.plan \?\? null \}\),\s*\);/);
+    assert.match(page, /const opensToWrite = !practiceIsRecord\(body\.event\?\.startsAt, Date\.now\(\), body\.event\?\.endsAt\)\s*&& !practiceHasPlan\(\{ practicePlan: stored \}\);/);
+    assert.match(page, /setEditing\(opensToWrite\);/);
     assert.match(page, /const reading = !editing;/);
     assert.match(page, /const writing = canWrite && !reading;/);
     // ✎ on a block and a station — only for a reader who may write.
@@ -214,7 +215,24 @@ describe('practice plans on a phone · stage 1 (K1–K4)', () => {
     // the autosave, so a save that fails after the press must still be able to say so.
     assert.match(page, /\{canWrite && \(!recordMode \|\| editedThisVisit \|\| dirty \|\| saving\) && !loading && !loadError && \(\s*<SaveStatusPill /);
     assert.doesNotMatch(page, /\{writing && !loading && !loadError && \(\s*<SaveStatusPill /);
-    assert.match(page, /onDoneEditing=\{canWrite && !reading && \(hasBlocks \|\| isPracticeRecord\) \? \(\) => setEditing\(false\) : undefined\}/);
+    assert.match(page, /onDoneEditing=\{canWrite && !reading && \(plan\.blocks\.length > 0 \|\| isPracticeRecord\) \? doneEditing : undefined\}/);
+  });
+
+  it('a block nobody typed in goes at Done editing, on leaving, and when a plan opens to write (Practice plans Stage 1, ruling 2, 2026-12-30)', () => {
+    const page = stripComments(readSource('app/[orgSlug]/coaches/teams/[teamId]/practice/[eventId]/page.tsx'));
+    assert.match(page, /const startEditing = \(\) => \{ tidyPlan\(\);/);
+    assert.match(page, /const doneEditing = \(\) => \{\s*if \(tidyPlan\(\)\.blocks\.length > 0/);
+    assert.match(page, /const opened = opensToWrite && body\.canWrite \? dropUntouchedBlocks\(stored\) : stored;/);
+    assert.match(page, /if \(last\) dropStoredBlocks\(last\);/);
+    // By NAME, never by sending this page's copy (/review, 2026-12-30): a page left open for an hour would undo another coach's work.
+    assert.match(page, /putPlan\(\{ dropUntouchedBlockIds: ids \}, \{ keepalive: true \}\)/);
+    assert.equal(page.match(/putPlan\(\{ plan:/g)?.length, 1, 'only the save sends the plan');
+    const route = stripComments(readSource('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/practice-plan/route.ts'));
+    assert.match(route, /dropUntouchedBlocks\(stored, new Set\(body\.dropUntouchedBlockIds\.map\(String\)\)\)/);
+    assert.match(route, /isPracticePlanEmpty\(kept\) \? null : kept, resolved\.event\.updatedAt/, 'the write lands only on the event it read');
+    // Never while the coach is still editing: the autosave path sends the plan as it stands.
+    const save = page.slice(page.indexOf('const handleSave'), page.indexOf('const sendToStaff'));
+    assert.doesNotMatch(save, /dropUntouchedBlocks/);
   });
 
   it('1b · R4 — a row moves by its GRIP: hold (or drag) to move, tap/click for Move up · Move down', () => {
@@ -303,7 +321,10 @@ describe('practice plans on a phone · stage 1 (K1–K4)', () => {
     assert.match(src, /\(openDrillSheet\.kind === 'block' && openDrillSheet\.replaceId\) \? undefined/, 'no "Write a block" from inside the block');
     // "Blank" is every field untouched — the /review data-loss finding: players, staff or a length
     // set before a title are work, so they are ASKED about before the swap.
-    const blank = fn('isUntouchedNewBlock');
+    // The rule moved to the plan's own module (Practice plans Stage 1, ruling 2, 2026-12-30): the page drops by it too.
+    const plans = stripComments(readSource('lib/rep-practice-plan.ts'));
+    const blank = plans.slice(plans.indexOf('export function isUntouchedNewBlock('), plans.indexOf('export function dropUntouchedBlocks('));
+    assert.ok(blank.length > 0);
     assert.match(blank, /Object\.entries\(block\)\.every/);
     assert.match(blank, /d\.minutes === DEFAULT_BLOCK_MINUTES/);
     const card = fn('BlockCard');

@@ -6275,10 +6275,13 @@ export async function updateRepTeamEventPracticePlan(
   teamId: string,
   programYearId: string,
   practicePlan: PracticePlan | null,
+  /** Write only if the event is still the one that was read; null back when it has moved on. */
+  ifUpdatedAt?: string,
 ): Promise<RepTeamEvent | null> {
   const { data, error } = await supabaseAdmin
     .from('rep_team_events')
     .update({ practice_plan: practicePlan, updated_at: new Date().toISOString() })
+    .match(ifUpdatedAt ? { updated_at: ifUpdatedAt } : {})
     .eq('id', eventId)
     // Belt-and-braces tenancy scope. The route already proves the caller is assigned to this
     // team and that the event belongs to its active season, so this can't currently fire — but

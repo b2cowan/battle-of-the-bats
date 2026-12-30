@@ -1,7 +1,7 @@
 'use client';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
-import { formatStoredClock as fmtClockLabel, possessive } from '@/lib/utils';
+import { formatStoredClock as fmtClockLabel, pluralize, possessive } from '@/lib/utils';
 import { ageOrDivision } from '@/lib/team-order';
 import { CHAT_PAUSED } from '@/lib/chat-pause';
 import dynamic from 'next/dynamic';
@@ -38,8 +38,9 @@ import {
   type PlayingTimeSummary,
   type TileKey,
 } from '@/lib/coach-overview';
-import { canOpenTournaments, canManageStaff, hasNoTeamRecordAccess, hasRecordAccess } from '@/lib/coach-capabilities';
-import { isInRunWindow, practicePlanState } from '@/lib/practice-state';
+import { canOpenTournaments, canManageStaff, canWritePracticePlans, hasNoTeamRecordAccess, hasRecordAccess } from '@/lib/coach-capabilities';
+import { isInRunWindow, practiceCardLine, practiceHasPlan, practicePlanState } from '@/lib/practice-state';
+import PracticePlanChip from '@/components/coaches/PracticePlanChip';
 import { nextOpenEvent } from '@/lib/coach-next-event';
 import CoachOneThingCard from '@/components/coaches/CoachOneThingCard';
 import CoachClubArrivalCard from '@/components/coaches/CoachClubArrivalCard';
@@ -104,6 +105,9 @@ interface SetupStats {
   positionedRosterCount: number;
   eventCount: number;
   gameCount: number;
+  /** Practices this season with something planned (`practiceHasPlan`), and the next one still to come. */
+  plannedPracticeCount: number;
+  nextPracticeId: string | null;
   budgetSet: boolean;
 }
 
@@ -384,6 +388,7 @@ export default function TeamOverviewPage({
       const activePlayers = (rosterData.players ?? []).filter(player => player.status === 'active');
       const events = eventsData.events ?? [];
       const games = events.filter(event => GAME_EVENT_TYPES.includes(event.eventType));
+      const practices = events.filter(event => event.eventType === 'practice' && event.status !== 'cancelled');
       setSeasonGames(games);
       setMissingEmailCount(canPii ? activePlayers.filter(p => !p.guardianEmail?.trim()).length : 0);
 
@@ -399,6 +404,8 @@ export default function TeamOverviewPage({
         // same false-"done" Batch 2's review removed from the lineup step.
         eventCount: events.filter(e => !isMirroredEvent(e)).length,
         gameCount: games.length,
+        plannedPracticeCount: practices.filter(practiceHasPlan).length,
+        nextPracticeId: nextOpenEvent(practices, Date.now())?.id ?? null,
         budgetSet: planTotal != null,
       });
       setBudget(canMoney
@@ -1030,6 +1037,20 @@ export default function TeamOverviewPage({
       milestone: { order: 2, short: 'Schedule', value: setupStats ? `${setupStats.eventCount} event${setupStats.eventCount === 1 ? '' : 's'}` : '' },
     },
     {
+      // Practice plans Stage 1, ruling 12 (2026-12-30). Done the moment any practice has a plan; skippable like the rest.
+      key: 'practice-plan',
+      label: 'Plan your first practice',
+      detail: setupStats ? `${pluralize(setupStats.plannedPracticeCount, 'practice')} planned` : 'Practice plans',
+      desc: 'No practice has a plan yet',
+      action: 'Plan it',
+      href: setupStats?.nextPracticeId ? `${base}/practice/${setupStats.nextPracticeId}` : `${base}/practice`,
+      complete: (setupStats?.plannedPracticeCount ?? 0) > 0,
+      group: 'optional',
+      visible: canWritePracticePlans(assignment.capabilities),
+      help: { title: 'Practice plans', body: 'What you’re doing at a practice, for how long, and who’s running it. Plan it before you have a roster if you like, then print it or run it from your phone.' },
+      milestone: { order: 3, short: 'Practice', value: setupStats?.plannedPracticeCount ? `${setupStats.plannedPracticeCount} planned` : '' },
+    },
+    {
       key: 'positions',
       label: 'Add jerseys & positions',
       detail: setupStats ? `${setupStats.positionedRosterCount} of ${setupStats.activeRosterCount} player${setupStats.activeRosterCount === 1 ? '' : 's'} set up` : 'Roster details',
@@ -1062,7 +1083,7 @@ export default function TeamOverviewPage({
       group: 'optional',
       visible: canViewLineup,
       help: { title: 'Game lineups', body: 'Open a game from your Lineups page to set the batting order and positions per inning, then print or share the lineup card. Needs at least one game on the calendar first.' },
-      milestone: { order: 3, short: 'Lineup', value: milestones?.hasLineup ? 'Saved' : '' },
+      milestone: { order: 4, short: 'Lineup', value: milestones?.hasLineup ? 'Saved' : '' },
     },
     {
       key: 'announcements',
@@ -1081,7 +1102,7 @@ export default function TeamOverviewPage({
       help: { title: 'Email families', body: CHAT_PAUSED
         ? 'An email to every guardian on your active roster. Drafts stay private until you send.'
         : 'A one-way email to every guardian on your active roster. Different from Chat, which is a conversation with your own coaching staff and, during a tournament, the organizer. Drafts stay private until you send.' },
-      milestone: { order: 4, short: 'Families', value: milestones?.hasSentAnnouncement ? 'Sent' : '' },
+      milestone: { order: 5, short: 'Families', value: milestones?.hasSentAnnouncement ? 'Sent' : '' },
     },
     {
       key: 'budget',
@@ -1094,7 +1115,7 @@ export default function TeamOverviewPage({
       group: 'optional',
       visible: canViewMoney,
       help: { title: 'Budget & dues', body: 'Plan your season costs, charge dues per player (one-off or installments), and track payments. Premium can email overdue reminders automatically.' },
-      milestone: { order: 5, short: 'Money', value: milestones?.moneyStarted ? 'Started' : '' },
+      milestone: { order: 6, short: 'Money', value: milestones?.moneyStarted ? 'Started' : '' },
     },
     {
       key: 'staff',
@@ -1799,21 +1820,17 @@ export default function TeamOverviewPage({
       case 'next_event':
         return {
           tone: 'work',
-          // A practice names itself on the kicker and states its plan on the meta line (D7) — the
-          // one fact the card was missing when it offered attendance six days early.
+          // A practice names itself on the kicker (D7) and wears the Practices tab's line and chip (Practice plans
+          // Stage 1, ask 2, 2026-12-30): one next-practice card, two screens. The chip stands with the answers.
           kicker: nextPracticePlan !== null ? 'Next event · practice' : `Next ${nextIsGame ? 'game' : 'event'}`,
           when: nextEventDays == null ? null : relativeDayLabel(nextEventDays),
           headline: nextEvent
             ? `${formatEventDate(nextEvent.startsAt)}${nextTimeLabel ? ` · ${nextTimeLabel}` : ''}${nextEvent.opponent ? ` vs ${nextEvent.opponent}` : ''}`
             : '',
-          meta: nextEvent
-            ? (
-              <>
-                {[nextEvent.opponent ? null : (nextEvent.name || 'Upcoming event'), placeLabel].filter(Boolean).join(' · ') || 'On your schedule'}
-                {nextPracticePlan !== null && <> · <b>{nextPracticePlan === 'none' ? 'No plan yet' : 'Plan set'}</b></>}
-              </>
-            )
-            : null,
+          meta: !nextEvent ? null
+            : nextPracticePlan !== null ? practiceCardLine(nextEvent, placeLabel) || null
+              // dot-join-ok: the card's quiet line, two items at most (what it is, where)
+              : [nextEvent.opponent ? null : (nextEvent.name || 'Upcoming event'), placeLabel].filter(Boolean).join(' · ') || 'On your schedule',
         };
       /**
        * ⚠ **THE CUE NOW OFFERS WHAT IT ALWAYS DID, UNDER ITS REAL NAME** (2026-08-18, plan §1).
@@ -2041,6 +2058,9 @@ export default function TeamOverviewPage({
     else prepDoors.push({ href: chip.href, state: chip.state, bodies: [chip.body], keys: [chip.key] });
   }
   const phoneMetaFacts = prepChips.filter(c => !c.href && c.state === 'fact');
+  const showPlanChip = anchor?.kind === 'next_event' && nextPracticePlan !== null;
+  /** The next practice leads a team with nobody on it yet (ruling 13): one quiet line keeps the roster in reach. */
+  const showNoPlayersLine = showPlanChip && setupStats?.activeRosterCount === 0 && assignment.capabilities.rosterWrite;
 
   // ⚠ THE OVERVIEW HAS NO REFERENCE RAIL, DELIBERATELY (owner ruling 2026-08-03, after seeing it
   // built). Every line of it restated a tile the board already carries — the week's counts, the
@@ -2177,7 +2197,7 @@ export default function TeamOverviewPage({
               ))}
             </>
           ) : null}
-          answers={(prepChips.length > 0 || anchor.answers.length > 0 || (anchor.kind === 'preseason' && !tourSeen)) ? (
+          answers={(prepChips.length > 0 || showPlanChip || anchor.answers.length > 0 || (anchor.kind === 'preseason' && !tourSeen)) ? (
             <>
               {/* The prep chips ride the META row, on the right where the other kinds keep their
                   answers (owner, 2026-11-14, Overview drawings A7): they had a fourth row and a
@@ -2186,6 +2206,7 @@ export default function TeamOverviewPage({
                   empty. Same chips, same doors, same order; their own group so they keep the chip
                   gap and wrap together, left-aligned, when the line is full. ≤640 they stand down
                   for the phone's doors below, exactly as before. */}
+              {showPlanChip && <PracticePlanChip planned={nextPracticePlan !== 'none'} />}
               {prepChips.length > 0 && (
                 <div className={styles.oneChips}>
                   {prepChips.map(c => (c.href
@@ -2281,6 +2302,11 @@ export default function TeamOverviewPage({
               opens the portal on a game morning, and it used to sit three scrolls down. Above 640
               the chips draw on the meta row (the `answers` slot above, A7 2026-11-14); what they
               contain and who gets a tappable version is decided in `prepChips`. */}
+          {showNoPlayersLine && (
+            <p className={styles.oneQuietLine}>
+              No players yet. <Link href={`${base}/roster`}>Add your roster</Link>
+            </p>
+          )}
           {/* The phone's doors (B4) — one 44px row per destination, in the row idiom the board's
               rows use below; the first chip's state colours the door, the chips that share its
               page follow as a sentence ("10 of 12 in · 1 late · 1 out"). ≤640 only. */}

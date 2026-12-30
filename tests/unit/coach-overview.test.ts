@@ -190,6 +190,27 @@ describe('resolveOverviewAnchor — the collision this module exists to fix', ()
     assert.equal(decision?.kind, 'preseason', 'a toured coach gets their real next step, not a second welcome');
   });
 
+  // ── Practice plans Stage 1, ruling 13 (2026-12-30): a practice can be planned before there is a roster ──
+  describe('no players yet, and a practice next', () => {
+    const noPlayers = (over: Partial<AnchorInput> = {}) => resolveOverviewAnchor(anchorInput({
+      phase: 'preseason', hasOpenSetupStep: true, hasNextEvent: true, practicePlan: 'none', ...over,
+    }));
+    it('leads with "Plan this practice", and never offers attendance for nobody', () => {
+      const decision = noPlayers();
+      assert.equal(decision?.kind, 'next_event');
+      assert.equal(decision?.primary, 'plan_practice');
+      assert.ok(!decision?.answers.includes('take_attendance'));
+    });
+    it('a planned one offers the plan', () => assert.equal(noPlayers({ practicePlan: 'planned' })?.primary, 'open_plan'));
+    it('a game next, or nothing scheduled, keeps the roster card', () => {
+      assert.equal(noPlayers({ nextIsGame: true, practicePlan: null })?.kind, 'preseason');
+      assert.equal(noPlayers({ hasNextEvent: false, practicePlan: null })?.kind, 'preseason');
+    });
+    it('a coach who cannot write plans keeps the roster card', () => {
+      assert.equal(noPlayers({ caps: { ...HEAD_CAPS, scheduleManage: false } })?.kind, 'preseason');
+    });
+  });
+
   it('never displaces game day — an introduction does not outrank a game today', () => {
     // The welcome is pre-season only. A coach arriving mid-season to a live team meets their real
     // situation; showing "this is your portal" on the morning of a game would be the Chunk I

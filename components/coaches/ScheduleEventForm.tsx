@@ -204,6 +204,35 @@ function eventToForm(e: RepTeamEvent): EventForm {
   };
 }
 
+/** What this window asks of its host beside the events themselves. */
+export interface ScheduleFormData {
+  places: RepTeamPlace[];
+  clubVenues: { inClub: boolean; venues: ClubVenueOption[] };
+  usualFacilityByVenue: Record<string, string>;
+  tags: RepTeamTag[];
+  arrivalDefaults: { game: number | null; practice: number | null };
+}
+
+/**
+ * That, read out of the team's events answer: the one place both hosts take it from (the Schedule, and Practice plans'
+ * "Add a practice"). `{}` is a host that has loaded nothing yet.
+ */
+export function scheduleFormData(answer: {
+  places?: unknown;
+  clubVenues?: { inClub?: boolean; venues?: ClubVenueOption[] } | null;
+  usualFacilityByVenue?: Record<string, string> | null;
+  tags?: RepTeamTag[] | null;
+  arrivalDefaults?: { game?: number | null; practice?: number | null } | null;
+}): ScheduleFormData {
+  return {
+    places: Array.isArray(answer.places) ? answer.places : [],
+    clubVenues: answer.clubVenues?.inClub ? { inClub: true, venues: answer.clubVenues.venues ?? [] } : { inClub: false, venues: [] },
+    usualFacilityByVenue: answer.usualFacilityByVenue ?? {},
+    tags: answer.tags ?? [],
+    arrivalDefaults: { game: answer.arrivalDefaults?.game ?? null, practice: answer.arrivalDefaults?.practice ?? null },
+  };
+}
+
 /**
  * The Add form for a kind, seeded. Pre-seeds a sensible start (the viewed day at 6:00 PM, :00
  * minutes) and a 2-hour end, so the native time picker never defaults to the current minute and

@@ -1,11 +1,11 @@
 'use client';
 import { useState, useEffect, useCallback, use } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import LoadingState from '@/components/shared/LoadingState';
 import {
-  NotebookPen, CalendarPlus, CheckCircle2, TriangleAlert, ArrowRight, HelpCircle, Play,
+  NotebookPen, CalendarPlus, CheckCircle2, TriangleAlert, ArrowRight, HelpCircle, Play, Plus,
 } from 'lucide-react';
 import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
@@ -13,15 +13,17 @@ import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import CoachEventListRow from '@/components/coaches/CoachEventListRow';
 import { CoachRowList, CoachRowBand, CoachRowListFoot } from '@/components/coaches/CoachRowList';
 import CoachOneThingCard from '@/components/coaches/CoachOneThingCard';
+import PracticePlanChip from '@/components/coaches/PracticePlanChip';
+import ScheduleEventForm, { scheduleFormData, seedAddForm, type ScheduleFormData, type ScheduleFormInit } from '@/components/coaches/ScheduleEventForm';
 import { useHelpDrawer } from '@/components/help/help-drawer-context';
 import { canManageSchedule, canWritePracticePlans } from '@/lib/coach-capabilities';
 import { splitUpcomingAndRecent } from '@/lib/coach-tournament-games';
 import { parsePracticePlansSection } from '@/lib/practice-plans-address';
 import {
-  practiceHasPlan, practicePlanState, practiceFitLabel, practiceRecapLine,
-  practiceLengthMinutes,
+  practiceHasPlan, practicePlanState, practiceCardLine, practiceRecapLine, practiceRowFacts,
 } from '@/lib/practice-state';
-import { calendarDaysBetween, formatInOrgZone, relativeDayLabel } from '@/lib/timezone';
+import { calendarDaysBetween, formatInOrgZone, relativeDayLabel, tournamentToday } from '@/lib/timezone';
+import { DEFAULT_SPORT } from '@/lib/sports';
 import { useMinuteClock } from '@/lib/use-minute-clock';
 import PracticePlansTabs from './_PracticePlansTabs';
 import DrillsView from './_DrillsView';
@@ -47,7 +49,7 @@ import type { RepTeamEvent } from '@/lib/types';
  * Run practice (inside the run window). "Needs a plan" counts upcoming practices only (it used to
  * count May in September). Below the line the past reads as a record — "No plan written · Open",
  * never "Plan this practice", the recap's first line on a written-up row — and a planned row says
- * how the plan FITS the practice ("3 blocks · 60 of 90 min"). No overview tab, no tiles: the card
+ * how the plan FITS the practice ("60 of 90 min" over "3 blocks"). No overview tab, no tiles: the card
  * and the chip are the room's whole state. The two library pages moved here WHOLE from Skills &
  * Goals (`_PlanTemplatesView`, `_DrillsView`); their old addresses redirect.
  *
@@ -55,7 +57,10 @@ import type { RepTeamEvent } from '@/lib/types';
  * read, so the card, the fit line and the recap line are computed from the list this page already
  * has to fetch. Do not add a per-practice probe here — the whole point is that the answer is free.
  *
- * ⚠ ONE definition of "has a plan" (at least one BLOCK) and ONE run window, both in
+ * **Adding a practice happens HERE** (Practice plans Stage 1, ruling 1, 2026-12-30): the Schedule's own Add practice window
+ * opens over this tab — from the filter's row, or from the empty tab's lime — and after Save the coach is still on it.
+ *
+ * ⚠ ONE definition of "has a plan" (at least one block with something in it) and ONE run window, both in
  * `lib/practice-state.ts` — shared with the Overview's card, so the two screens can never
  * disagree about what a practice needs next.
  *
@@ -71,13 +76,13 @@ import type { RepTeamEvent } from '@/lib/types';
  * the instrument case.
  */
 
-/** Weekday + time only — the date tile beside this line already carries the day and month. */
-function rowMeta(startsAt: string) {
-  return `${formatInOrgZone(startsAt, { weekday: 'short' })} · ${clock(startsAt)}`;
-}
 const clock = (iso: string) => formatInOrgZone(iso, { hour: 'numeric', minute: '2-digit' });
 /** The past list's cap by design — six — behind which "Every practice this season ›" waits (L8). */
 const RECENT_CAP = 6;
+
+/** What the Add practice window asks of its host — all of it already in the events answer this page reads. */
+type AddFormData = ScheduleFormData & { events: RepTeamEvent[] };
+const NO_FORM_DATA: AddFormData = { events: [], ...scheduleFormData({}) };
 
 export default function CoachesPracticePlansPage({
   params: paramsPromise,
@@ -85,6 +90,7 @@ export default function CoachesPracticePlansPage({
   params: Promise<{ orgSlug: string; teamId: string }>;
 }) {
   const { orgSlug, teamId } = use(paramsPromise);
+  const router = useRouter();
   const searchParams = useSearchParams();
   const section = parsePracticePlansSection(searchParams.get('section'));
   const { loading: ctxLoading } = useCoaches();
@@ -112,6 +118,8 @@ export default function CoachesPracticePlansPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [needsOnly, setNeedsOnly] = useState(false);
+  const [formData, setFormData] = useState<AddFormData>(NO_FORM_DATA);
+  const [formInit, setFormInit] = useState<ScheduleFormInit | null>(null);
 
   const caps = page.capabilities;
   // Fail-open while capabilities load — every practice route enforces server-side regardless.
@@ -151,8 +159,9 @@ export default function CoachesPracticePlansPage({
     try {
       const res = await (quiet ?? asIs)(fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events`));
       if (!res.ok) throw new Error('Practices could not be loaded');
-      const data: { events?: RepTeamEvent[] } = await res.json();
-      const practices = (data.events ?? []).filter(e => e.eventType === 'practice');
+      const data: Partial<AddFormData> = await res.json();
+      const events = data.events ?? [];
+      const practices = events.filter(e => e.eventType === 'practice');
       // Split here rather than during render, so Date.now() never runs in a render body. Shared
       // with the Lineups hub, so the recent cap and the "upcoming" rule have one definition.
       // Uncapped here (L8): the page shows six and offers the rest behind one door.
@@ -160,7 +169,9 @@ export default function CoachesPracticePlansPage({
       if (isStale()) return;
       setUpcoming(split.upcoming);
       setRecent(split.recent);
+      setFormData({ events, ...scheduleFormData(data) });
       setError('');
+      return events;
     } catch (e) {
       // A stale FAILURE matters as much as a stale success: without this, a dead request for the
       // previous team replaces the list the coach is reading with "couldn't be loaded".
@@ -228,6 +239,12 @@ export default function CoachesPracticePlansPage({
   if (activeSection === 'templates') return <PlanTemplatesView orgSlug={orgSlug} teamId={teamId} />;
   if (activeSection === 'circuits') return <CircuitsView orgSlug={orgSlug} teamId={teamId} />;
 
+  // The Schedule's window, seeded for a practice from today (ruling 1). It is the ONE Add practice form in the product:
+  // the form's own checks — clashes, permits, repeat weekly — come with it.
+  const openAddPractice = () => setFormInit({
+    form: seedAddForm('practice', { cursorDate: tournamentToday(), arrivalDefaults: formData.arrivalDefaults }), editing: null,
+  });
+
   /**
    * ⚠ **THE BETWEEN-SEASONS SCREEN THAT STOOD HERE IS DELETED** (2026-08-18). It explained that the
    * season had finished, that plans are still kept, and pointed at where to read them — a whole
@@ -278,15 +295,13 @@ export default function CoachesPracticePlansPage({
         href={`${base}/practice/${e.id}`}
         startsAt={e.startsAt}
         title={e.name || 'Practice'}
-        // A planned practice says how its plan FITS (D4); an unplanned one has only its time to give.
-        meta={planned && e.practicePlan
-          ? `${rowMeta(e.startsAt)} · ${practiceFitLabel(e.practicePlan, e.startsAt, e.endsAt)}`
-          : rowMeta(e.startsAt)}
+        // A planned practice says how its plan FITS (D4), in a column of its own; an unplanned one has nothing to say there.
+        facts={planned && e.practicePlan ? practiceRowFacts(e.practicePlan, e.startsAt, e.endsAt) : null}
         chip={planned
           ? { tone: 'ok', label: 'Plan set', icon: <CheckCircle2 size={13} aria-hidden /> }
           : past
             ? { tone: 'mute', label: 'No plan written' }
-            : { tone: 'warn', label: 'No plan', icon: <TriangleAlert size={13} aria-hidden /> }}
+            : { tone: 'warn', label: 'No plan yet', icon: <TriangleAlert size={13} aria-hidden /> }}
         action={action}
         quietAction={action === 'Open'}
         note={past ? practiceRecapLine(e.practiceRecap) : null}
@@ -304,13 +319,6 @@ export default function CoachesPracticePlansPage({
     const headline = days === 0
       ? `Today · ${clock(e.startsAt)}`
       : `${formatInOrgZone(e.startsAt, { weekday: 'short', month: 'short', day: 'numeric' })} · ${clock(e.startsAt)}`;
-    const length = practiceLengthMinutes(e.startsAt, e.endsAt);
-    const meta = [
-      e.name || 'Practice',
-      e.location,
-      e.endsAt && length ? `${clock(e.startsAt)}–${clock(e.endsAt)}` : null,
-      length ? `${length} min` : null,
-    ].filter(Boolean).join(' · ');
     const planHref = `${base}/practice/${e.id}`;
     const runHref = `${planHref}/run`;
     // The state decides the WEIGHT, never whether the door exists. No plan → Plan this practice
@@ -332,15 +340,7 @@ export default function CoachesPracticePlansPage({
         ? [{ href: runHref, label: 'Run practice' }]
         : primary ? [] : [{ href: planHref, label: 'Open' }];
     // The state chip rides the answers slot: the meta row's right side, beside the quiet links.
-    const chip = state === 'none' ? (
-      <span className={styles.lineupFrontChip} data-tone="warn">
-        <TriangleAlert size={13} aria-hidden /> No plan yet
-      </span>
-    ) : (
-      <span className={styles.lineupFrontChip} data-tone="ok">
-        <CheckCircle2 size={13} aria-hidden /> Plan set{e.practicePlan ? ` · ${practiceFitLabel(e.practicePlan, e.startsAt, e.endsAt)}` : ''}
-      </span>
-    );
+    const chip = <PracticePlanChip planned={state !== 'none'} />;
     return (
       <CoachOneThingCard
         kind="next_practice"
@@ -352,7 +352,7 @@ export default function CoachesPracticePlansPage({
             {primary.icon}{primary.label} <ArrowRight size={15} aria-hidden />
           </Link>
         )}
-        meta={meta}
+        meta={practiceCardLine(e, e.location) || null}
         answers={(
           <>
             {chip}
@@ -377,8 +377,8 @@ export default function CoachesPracticePlansPage({
       ) : error ? (
         <p className={styles.errorText}>{error}</p>
       ) : noPractices ? (
-        /* D6: headline · one sentence · the arc · one lime. The button opens the Schedule with the
-           Add Practice form already open — not the list two clicks short of it. */
+        /* D6: headline · one sentence · the arc · one lime. The button opens the Add practice window over this tab
+           (Practice plans Stage 1, ruling 1); it used to leave for the Schedule. */
         <CoachEmptyState
           icon={<CalendarPlus size={22} aria-hidden />}
           eyebrow="Practice plans"
@@ -393,7 +393,7 @@ export default function CoachesPracticePlansPage({
           )}
           blocker={canAddPractices ? undefined : 'Adding a practice needs schedule access — ask your head coach.'}
           primaryAction={canAddPractices
-            ? { label: 'Add a practice', icon: <CalendarPlus size={15} aria-hidden />, href: `${base}/schedule?add=practice` }
+            ? { label: 'Add a practice', icon: <CalendarPlus size={15} aria-hidden />, onClick: openAddPractice }
             : undefined}
           secondaryAction={{ label: 'How practice plans work', icon: <HelpCircle size={15} aria-hidden />, onClick: () => openHelp(helpRequest) }}
         />
@@ -401,18 +401,28 @@ export default function CoachesPracticePlansPage({
         <>
           {cardEvent && renderCard(cardEvent)}
 
-          {/* Stays mounted while toggled on even at zero — otherwise planning the last practice
-              would unmount the only control that can turn the filter back off. */}
-          {(needsTotal > 0 || needsOnly) && (
-            <div className={styles.lineupFilterBar} role="group" aria-label="Filter practices">
-              <button
-                type="button"
-                aria-pressed={needsOnly}
-                className={`${styles.lineupFilterChip} ${styles.lineupFilterNeeds} ${needsOnly ? styles.lineupFilterNeedsActive : ''}`}
-                onClick={() => setNeedsOnly(v => !v)}
-              >
-                <TriangleAlert size={12} aria-hidden /> Needs a plan <b className={styles.lineupFilterCount}>{needsTotal}</b>
-              </button>
+          {/* The filter, and the way to add a practice — here whenever this coach may (ruling 1): WHITE, because the card's
+              "Plan this practice" is the screen's lime. The filter stays mounted while toggled on even at zero —
+              otherwise planning the last practice would unmount the only control that can turn it back off. */}
+          {(needsTotal > 0 || needsOnly || canAddPractices) && (
+            <div className={`${styles.lineupFilterBar} ${styles.practiceBar}`}>
+              {(needsTotal > 0 || needsOnly) && (
+                <div className={styles.practiceBarFilter} role="group" aria-label="Filter practices">
+                  <button
+                    type="button"
+                    aria-pressed={needsOnly}
+                    className={`${styles.lineupFilterChip} ${styles.lineupFilterNeeds} ${needsOnly ? styles.lineupFilterNeedsActive : ''}`}
+                    onClick={() => setNeedsOnly(v => !v)}
+                  >
+                    <TriangleAlert size={12} aria-hidden /> Needs a plan <b className={styles.lineupFilterCount}>{needsTotal}</b>
+                  </button>
+                </div>
+              )}
+              {canAddPractices && (
+                <button type="button" className={`${styles.btnSecondary} ${styles.practiceBarAdd}`} aria-label="Add a practice" onClick={openAddPractice}>
+                  <Plus size={16} aria-hidden /><span className={styles.headerBtnLabel}>Add a practice</span>
+                </button>
+              )}
             </div>
           )}
 
@@ -450,6 +460,30 @@ export default function CoachesPracticePlansPage({
             <p className={styles.lineupFilterNoMatch}>All caught up — every practice here has a plan.</p>
           )}
         </>
+      )}
+
+      {formInit && (
+        <ScheduleEventForm
+          orgSlug={orgSlug}
+          teamId={teamId}
+          sport={page.teamSport ?? DEFAULT_SPORT}
+          init={formInit}
+          events={formData.events}
+          places={formData.places}
+          clubVenues={formData.clubVenues}
+          usualFacilityByVenue={formData.usualFacilityByVenue}
+          teamTags={formData.tags}
+          onTagCreated={tag => setFormData(d => ({ ...d, tags: [...d.tags, tag] }))}
+          // A practice has no opponent, so its window never reads the book.
+          bookEntries={[]}
+          clubSpellings={[]}
+          loadBook={() => {}}
+          refresh={() => load(undefined, asIs)}
+          onCancel={() => setFormInit(null)}
+          // Still on the tab, the practice in the list. The masthead's "Next" line reads the calendar on the server.
+          onCreated={async () => { setFormInit(null); await load(undefined, asIs); router.refresh(); }}
+          onUpdated={() => setFormInit(null)}
+        />
       )}
     </div>
   );

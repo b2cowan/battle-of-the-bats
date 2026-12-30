@@ -9,6 +9,7 @@ import SaveStatusPill from '@/components/coaches/SaveStatusPill';
 import { useRecordAutosave, useRetireRestore } from '@/components/coaches/useRecordAutosave';
 import TagPicker from '@/components/coaches/TagPicker';
 import { useFocusTags, useEquipmentTags } from '@/components/coaches/use-focus-tags';
+import { usePracticeTagHints } from '@/components/coaches/use-practice-tag-hints';
 import { FOCUS_TAG_MANAGE, EQUIPMENT_TAG_MANAGE } from '@/components/coaches/TagSearchCombobox';
 import {
   MAX_TEMPLATE_NAME_LEN, templateShapeLabel, templateUseLabel,
@@ -60,6 +61,7 @@ export default function CoachPlanTemplateEditorPage({
 }: { params: Promise<{ orgSlug: string; teamId: string; templateId: string }> }) {
   const { orgSlug, teamId, templateId } = use(params);
   const { assignments, loading: ctxLoading } = useCoaches();
+  const tagHints = usePracticeTagHints();
   const assignment = assignments.find(a => a.teamId === teamId);
   const base = `/${orgSlug}/coaches/teams/${teamId}`;
   const apiBase = `/api/coaches/${orgSlug}/teams/${teamId}/development/plan-templates/${templateId}`;
@@ -212,12 +214,12 @@ export default function CoachPlanTemplateEditorPage({
                 manage={{ ...FOCUS_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/focus-tags` }}
                 onManageChanged={reloadFocusTags}
                 disabled={!canWrite}
-                emptyHint="No tags yet — type a word to make your first one."
+                emptyHint={tagHints.focus}
               />
               {/* Says what a template is NOT, which is the thing coaches ask about first. */}
               <p className={styles.formHint}>
                 A template is the shape and the teaching. Players, staff and &ldquo;just for
-                tonight&rdquo; notes belong to a practice — so the same template works in April with
+                this practice&rdquo; notes belong to a practice — so the same template works in April with
                 twelve and July with nine.
               </p>
             </div>

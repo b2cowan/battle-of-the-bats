@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   RUN_WINDOW_MS, practiceHasPlan, isInRunWindow, practicePlanState,
-  practiceFitLabel, practiceLengthMinutes, practiceRecapLine,
+  practiceRowFacts, practiceCardLine, practiceLengthMinutes, practiceRecapLine,
   practicePlanFit, practicePlannedLabel, practiceRemainderLabel, practiceStarted, practiceIsRecord,
 } from '../../lib/practice-state.ts';
-import { emptyPracticePlan, sanitizePracticePlan, summarizePracticePlan, type PracticePlan } from '../../lib/rep-practice-plan.ts';
+import { DEFAULT_BLOCK_MINUTES, dropUntouchedBlocks, emptyPracticePlan, sanitizePracticePlan, summarizePracticePlan, type PracticePlan } from '../../lib/rep-practice-plan.ts';
 
 /**
  * A practice's state and the one action it earns (practices re-evaluation stage 0 · Arrive,
@@ -23,15 +23,48 @@ function planOf(blocks: unknown[]): PracticePlan {
   return p;
 }
 
-describe('practiceHasPlan — at least one BLOCK, never the row', () => {
+// Moved 2026-12-30 (Practice plans Stage 1, ruling 2): "Plan set" means something is planned. It was "one block is a plan".
+describe('practiceHasPlan — at least one block with something IN it, never the row', () => {
   it('a goal-only autosaved draft is NOT a plan', () => {
     const goalOnly = sanitizePracticePlan({ goal: 'work on cut-offs', blocks: [] });
     assert.ok(goalOnly, 'a goal alone is a real, savable plan row');
     assert.equal(practiceHasPlan({ practicePlan: goalOnly }), false);
     assert.equal(practiceHasPlan({ practicePlan: null }), false);
   });
-  it('one block is a plan', () => {
+  it('one named block is a plan', () => {
     assert.equal(practiceHasPlan({ practicePlan: planOf([{ title: 'Warm-up' }]) }), true);
+  });
+  it('a block nobody typed in is NOT — the sanitiser keeps it, and it still plans nothing', () => {
+    assert.equal(practiceHasPlan({ practicePlan: planOf([{ title: '' }]) }), false);
+    assert.equal(practiceHasPlan({ practicePlan: planOf([{ title: '' }, { title: '  ' }]) }), false);
+    assert.equal(practiceHasPlan({ practicePlan: planOf([{ title: '', duration: { minutes: 20 } }]) }), false, 'a length alone says how long, never what');
+  });
+  it('anything in a block counts, named or not', () => {
+    for (const block of [
+      { description: 'Throw in pairs' }, { goal: 'Quick feet' }, { coachingPoints: ['Elbow up'] }, { stations: [{ name: 'A' }] },
+      { equipmentTagIds: ['2b1b0f2e-6a4e-4e8e-9d5c-0d8c2f1a7b11'] },
+    ]) assert.equal(practiceHasPlan({ practicePlan: planOf([{ title: '', ...block }]) }), true, JSON.stringify(block));
+    assert.equal(practiceHasPlan({ practicePlan: planOf([{ title: '' }, { title: 'Scrimmage' }]) }), true, 'one is enough');
+  });
+});
+
+describe('dropUntouchedBlocks — the empty block goes when the coach stops writing (ruling 2, 2026-12-30)', () => {
+  it('drops exactly what "Add a block" made, and nothing a coach touched', () => {
+    // Through the sanitiser, as a stored plan comes back.
+    const added = { title: '', duration: { minutes: DEFAULT_BLOCK_MINUTES } };
+    const plan = planOf([added, { title: 'Warm-up' }, { ...added, duration: { minutes: 20 } }, { ...added, description: 'x' }, added]);
+    assert.deepEqual(dropUntouchedBlocks(plan).blocks.map(b => b.title || b.description || b.duration.minutes), ['Warm-up', 20, 'x']);
+  });
+  it('given names, drops only those, and only while they are still empty (the stored plan may have moved on)', () => {
+    const added = { title: '', duration: { minutes: DEFAULT_BLOCK_MINUTES } };
+    const plan = planOf([added, { title: 'Warm-up' }, added]);
+    const [mine, typedSince, theirs] = plan.blocks;
+    assert.deepEqual(dropUntouchedBlocks(plan, new Set([mine.id, typedSince.id])).blocks, [typedSince, theirs]);
+    assert.equal(dropUntouchedBlocks(plan, new Set(['gone'])), plan);
+  });
+  it('hands back the SAME plan when there is nothing to drop', () => {
+    const plan = planOf([{ title: 'Warm-up' }]);
+    assert.equal(dropUntouchedBlocks(plan), plan);
   });
 });
 
@@ -61,36 +94,53 @@ describe('practicePlanState — none · planned · run', () => {
   });
 });
 
-describe('practiceFitLabel (D4) — the plan against the practice', () => {
+// Moved 2026-12-30 (Practice plans Stage 1, "riding along"): the row's facts are values with places of their own. They were
+// one dot-joined string, "3 blocks · 60 of 90 min · 1 rotation".
+describe('practiceRowFacts (D4) — the plan against the practice', () => {
   const three = planOf([
     { title: 'Warm-up', duration: { minutes: 15 } },
     { title: 'Stations', duration: { minutes: 30 }, stations: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] },
     { title: 'Game', duration: { minutes: 15 } },
   ]);
   it('says "60 of 90 min" when the practice has an end', () => {
-    assert.equal(practiceFitLabel(three, at(0), at(90 * 60 * 1000)), '3 blocks · 60 of 90 min · 1 rotation');
+    assert.deepEqual(practiceRowFacts(three, at(0), at(90 * 60 * 1000)), { top: '60 of 90 min', bottom: '3 blocks', phone: '60 of 90 min planned' });
   });
-  it('says "60 min" — not "60 min planned" — when it does not', () => {
-    assert.equal(practiceFitLabel(three, at(0), null), '3 blocks · 60 min · 1 rotation');
+  it('says "60 min" when it does not', () => {
+    assert.deepEqual(practiceRowFacts(three, at(0), null), { top: '60 min', bottom: '3 blocks', phone: '60 min planned' });
   });
   it('an overrunning plan is stated, never clipped', () => {
-    assert.equal(practiceFitLabel(three, at(0), at(45 * 60 * 1000)), '3 blocks · 60 of 45 min · 1 rotation');
+    assert.equal(practiceRowFacts(three, at(0), at(45 * 60 * 1000)).top, '60 of 45 min');
   });
-  it('is ONE builder with the plain summary — the fit reading is an option on it, never string surgery', () => {
-    assert.equal(summarizePracticePlan(three), '3 blocks · 60 min planned · 1 rotation', 'the Schedule panel keeps "planned"');
-    assert.equal(summarizePracticePlan(three, { length: 90 }), '3 blocks · 60 of 90 min · 1 rotation');
-    assert.equal(summarizePracticePlan(three, { length: null }), '3 blocks · 60 min · 1 rotation');
-    assert.equal(practiceFitLabel(three, at(0), at(90 * 60 * 1000)), summarizePracticePlan(three, { length: 90 }));
+  it('the sentence is still there for the places that want one', () => {
+    assert.equal(summarizePracticePlan(three), '3 blocks · 60 min planned · 1 rotation');
   });
   it('a plan with no timed minutes falls back to the count (the fit is unknowable)', () => {
     const untimed = planOf([{ title: 'Whatever we need', duration: { restOfPractice: true } }]);
-    assert.equal(practiceFitLabel(untimed, at(0), at(90 * 60 * 1000)), '1 block');
+    assert.deepEqual(practiceRowFacts(untimed, at(0), at(90 * 60 * 1000)), { top: null, bottom: '1 block', phone: '1 block' });
   });
   it('an end before the start is no end at all', () => {
     assert.equal(practiceLengthMinutes(at(0), at(-H)), null);
     assert.equal(practiceLengthMinutes(at(0), at(0)), null);
     assert.equal(practiceLengthMinutes(at(0), at(89.6 * 60 * 1000)), 90, 'rounded to whole minutes');
     assert.equal(practiceLengthMinutes(at(0), at(15_000)), null, 'fifteen seconds rounds to nothing — no "60 of 0 min"');
+  });
+});
+
+describe('practiceCardLine — two facts at most (Practice plans Stage 1, ask 2, 2026-12-30)', () => {
+  const end = at(90 * 60 * 1000);
+  const plan = planOf([{ title: 'Warm-up', duration: { minutes: 60 } }]);
+  const line = (over: Record<string, unknown>, place: string | null = 'Lakeshore Dome') =>
+    practiceCardLine({ name: 'Practice', practicePlan: null, startsAt: at(0), endsAt: end, ...over } as Parameters<typeof practiceCardLine>[0], place);
+  it('no plan: the venue and the length', () => assert.equal(line({}), 'Lakeshore Dome · 90 min'));
+  it('planned: the venue and how it fits', () => assert.equal(line({ practicePlan: plan }), 'Lakeshore Dome · 60 of 90 min planned'));
+  it('a name of its own takes the first place and the minutes drop off, planned or not', () => {
+    assert.equal(line({ name: 'Pitchers and catchers' }), 'Pitchers and catchers · Lakeshore Dome');
+    assert.equal(line({ name: 'Pitchers and catchers', practicePlan: plan }), 'Pitchers and catchers · Lakeshore Dome');
+  });
+  it('says what there is, and is empty when there is nothing', () => {
+    assert.equal(line({}, null), '90 min');
+    assert.equal(line({ endsAt: null }, null), '');
+    assert.equal(line({ practicePlan: planOf([{ title: '' }]) }), 'Lakeshore Dome · 90 min', 'an empty block plans nothing');
   });
 });
 

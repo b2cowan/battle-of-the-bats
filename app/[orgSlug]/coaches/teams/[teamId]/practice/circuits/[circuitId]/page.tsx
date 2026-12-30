@@ -9,6 +9,7 @@ import SaveStatusPill from '@/components/coaches/SaveStatusPill';
 import { useRecordAutosave, useRetireRestore } from '@/components/coaches/useRecordAutosave';
 import TagPicker from '@/components/coaches/TagPicker';
 import { useFocusTags, useEquipmentTags } from '@/components/coaches/use-focus-tags';
+import { usePracticeTagHints } from '@/components/coaches/use-practice-tag-hints';
 import { FOCUS_TAG_MANAGE, EQUIPMENT_TAG_MANAGE } from '@/components/coaches/TagSearchCombobox';
 import { MAX_CIRCUIT_NAME_LEN, emptyCircuitBlock } from '@/lib/rep-circuits';
 import { templateUseLabel } from '@/lib/rep-plan-templates';
@@ -54,6 +55,7 @@ export default function CoachCircuitEditorPage({
 }: { params: Promise<{ orgSlug: string; teamId: string; circuitId: string }> }) {
   const { orgSlug, teamId, circuitId } = use(params);
   const { assignments, loading: ctxLoading } = useCoaches();
+  const tagHints = usePracticeTagHints();
   const assignment = assignments.find(a => a.teamId === teamId);
   const base = `/${orgSlug}/coaches/teams/${teamId}`;
   const apiBase = `/api/coaches/${orgSlug}/teams/${teamId}/development/circuits/${circuitId}`;
@@ -187,7 +189,7 @@ export default function CoachCircuitEditorPage({
                 manage={{ ...FOCUS_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/focus-tags` }}
                 onManageChanged={reloadFocusTags}
                 disabled={!canWrite}
-                emptyHint="No tags yet — type a word to make your first one."
+                emptyHint={tagHints.focus}
               />
               {/* Says what a circuit is NOT, which is the thing coaches ask about first. */}
               <p className={styles.formHint}>

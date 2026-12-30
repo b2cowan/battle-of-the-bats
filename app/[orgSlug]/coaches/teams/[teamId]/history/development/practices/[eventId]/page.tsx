@@ -282,7 +282,6 @@ export default function CoachPastPracticePlanPage({
                 eventStartsAt={data.event.startsAt}
                 eventEndsAt={data.event.endsAt}
                 readOnly
-                record
               />
             ) : (
               <NoPlanRecord />

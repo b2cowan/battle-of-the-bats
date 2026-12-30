@@ -451,7 +451,7 @@ const SITES: Site[] = [
     screen: 'Practice plans → Templates',
     variant: 'standard', helpHost: 'masthead',
     actions: {
-      from: 'headerCreate', slot: 'action', holds: 'New template — one create with two ways inside it (Phase 3)',
+      from: 'headerCreate', slot: 'action', holds: 'New template — from the first item on; two ways inside it when a past season has one (Practice plans Stage 1, ruling 11, 2026-12-30)',
       phoneHidden: '!canWrite', phoneInTitleRow: 'true',
     },
   },
@@ -460,7 +460,7 @@ const SITES: Site[] = [
     screen: 'Practice plans → Drills',
     variant: 'standard', helpHost: 'masthead',
     actions: {
-      from: 'inline', slot: 'action', holds: 'New drill — one create with two ways inside it (Phase 3)',
+      from: 'headerCreate', slot: 'action', holds: 'New drill — from the first item on; two ways inside it when a past season has one (Practice plans Stage 1, ruling 11, 2026-12-30)',
       phoneHidden: '!canWrite', phoneInTitleRow: 'true',
     },
   },
@@ -471,7 +471,7 @@ const SITES: Site[] = [
     screen: 'Practice plans → Circuits',
     variant: 'standard', helpHost: 'masthead',
     actions: {
-      from: 'headerCreate', slot: 'action', holds: 'New circuit — one create with two ways inside it (stage 4, L9)',
+      from: 'headerCreate', slot: 'action', holds: 'New circuit — from the first item on; two ways inside it when a past season has one (Practice plans Stage 1, ruling 11, 2026-12-30)',
       phoneHidden: '!canWrite', phoneInTitleRow: 'true',
     },
   },

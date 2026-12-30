@@ -4,6 +4,7 @@ import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coac
 import TagPicker, { type PickableTag } from '@/components/coaches/TagPicker';
 import { FieldLabel, TeachingFields } from '@/components/coaches/PracticeFields';
 import type { TagManageConfig } from '@/components/coaches/TagSearchCombobox';
+import { usePracticeTagHints } from '@/components/coaches/use-practice-tag-hints';
 import {
   MAX_DRILL_MINUTES, MAX_DRILL_NAME_LEN, MAX_DRILL_POINTS, MAX_DRILL_POINT_LEN, MAX_DRILL_TEXT_LEN,
   type DrillInput,
@@ -68,6 +69,7 @@ export default function DrillSheet({
    */
   saveNote?: string | null;
 }) {
+  const tagHints = usePracticeTagHints();
   const retired = !isActive;
   const locked = retired || readOnly;
   const lifecycle = !isNew && (retired ? onRestore : onRetire);
@@ -102,7 +104,7 @@ export default function DrillSheet({
             onCreate={locked ? undefined : onCreateTag}
             manage={focusManage} onManageChanged={onFocusTagsChanged}
             disabled={locked}
-            emptyHint="No tags yet — type a word to make your first one."
+            emptyHint={tagHints.focus}
           />
           <div className={styles.ppField}>
             <FieldLabel>Usually</FieldLabel>

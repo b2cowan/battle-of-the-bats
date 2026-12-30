@@ -25,7 +25,7 @@ import { linkCurrentId, linkPriorId } from '@/lib/continuity-match';
 import {
   summarizePlanCoverage, uncoveredFocusTags,
 } from '@/lib/rep-practice-coverage';
-import { summarizePracticePlan } from '@/lib/rep-practice-plan';
+import { planHasContent, summarizePracticePlan } from '@/lib/rep-practice-plan';
 import { practiceTruth } from '@/lib/practice-truth';
 import { sectionUsable, toSectionRead } from '@/lib/report-section-state';
 import { groupBySession, latestSessionResult } from '@/lib/measurable-series';
@@ -364,11 +364,11 @@ export const GET = withObservability(async (req: Request,
       startsAt: e.startsAt,
       tags: practiceTags[e.id] ?? [],
       recap: e.practiceRecap,
-      hasPlan: !!e.practicePlan,
+      hasPlan: planHasContent(e.practicePlan),
       // ONE clock — the server's — for every row, so the labels cannot disagree with each other.
       truth: practiceTruth(e, now),
       // "6 blocks · 90 min planned" — the vocabulary is "planned", never "done".
-      planSummary: e.practicePlan ? summarizePracticePlan(e.practicePlan) : null,
+      planSummary: planHasContent(e.practicePlan) ? summarizePracticePlan(e.practicePlan) : null,
     })),
   });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/development/board' });

@@ -3,6 +3,7 @@ import { resolveCoachTeamAssignment } from '@/lib/coach-route-context';
 import { getPastSeasonPracticePlans, getRepProgramYears } from '@/lib/db';
 import { withObservability } from '@/lib/observability';
 import { denyUnless, canReadPastPracticePlans } from '@/lib/coach-capabilities';
+import { planHasContent } from '@/lib/rep-practice-plan';
 
 /**
  * "A past season" — the THIRD source in `Start this plan from…` (P3 C2, owner-approved
@@ -71,12 +72,12 @@ export const GET = withObservability(async (_req: Request,
    * a coach reaching for a particular night — "the one where we finally fixed cut-offs" — so each
    * practice stays its own row, carrying the season it belongs to and its date.
    *
-   * ⚠ A plan with no BLOCKS is not a plan (the hub's own rule): the builder saves once a goal or an
+   * ⚠ A plan with nothing in its blocks is not a plan (the hub's own rule, `planHasContent`): the builder saves once a goal or an
    * equipment note exists, so a coach who typed "work on cut-offs" and got called away leaves a
    * real, blockless row behind. Copying one forward would hand them a blank practice.
    */
   const practices = pastPlans
-    .filter(p => p.plan && p.plan.blocks.length > 0)
+    .filter(p => planHasContent(p.plan))
     .map(p => ({
       eventId: p.eventId,
       name: p.name?.trim() || 'Practice',

@@ -28,9 +28,8 @@ import path from 'path';
 /**
  * Open a page header's create and pick one of its ways in (Phase 3, 2026-08-25).
  *
- * ⚠ THE CREATE IS A MENU NOW, and that is the point of the change rather than an inconvenience to
- * work around: two buttons that made the same thing two ways folded into one button with the
- * choice inside it (house rule 6). `.first()` takes the HEADER's create over an empty state's own,
+ * ⚠ THE CREATE IS A MENU ONLY WHEN A PAST SEASON HAS SOMETHING TO BRING (Practice plans Stage 1, ruling 11,
+ * 2026-12-30); otherwise the button opens the blank form at once, and there is no choice to pick (house rule 6). `.first()` takes the HEADER's create over an empty state's own,
  * which is deliberate — these probes are about the room's permanent flow.
  *
  * It also proves house rule 3 in passing: at ≤640 the trigger's words are hidden and only its
@@ -38,7 +37,8 @@ import path from 'path';
  */
 async function openHeaderCreate(page: Page, create: RegExp | string, choice: string): Promise<void> {
   await page.getByRole('button', { name: create }).first().click();
-  await page.getByRole('menuitem', { name: choice }).click();
+  const item = page.getByRole('menuitem', { name: choice });
+  if (await item.waitFor({ timeout: 2_000 }).then(() => true, () => false)) await item.click();
 }
 
 /**
@@ -151,7 +151,7 @@ test.describe('plan templates — the room', () => {
     expect(await shortPhase3ControlHeights(page)).toEqual([]);
   });
 
-  test('the empty state offers all three routes in (owner ruling, frame 03)', async ({ page }) => {
+  test('the empty state offers the one create (owner ruling, frame 03; ruling 11, 2026-12-30)', async ({ page }) => {
     await page.goto(templatesUrl());
     await expect(page.getByRole('heading', { name: 'Practice plans' })).toBeVisible();
     // The header paints before the library loads: wait for the list OR the empty state before
@@ -168,7 +168,8 @@ test.describe('plan templates — the room', () => {
     // EMPTY STATE's own doors, so it asks the empty state.
     const emptyState = page.locator('[class*="state"]').filter({ hasText: 'template' }).first();
     await expect(emptyState.getByRole('button', { name: /New template/i })).toBeVisible();
-    await expect(emptyState.getByRole('button', { name: /Add from a past season/i })).toBeVisible();
+    // "Add from a past season" is a choice inside it only when a past season has something to bring (ruling 11, 2026-12-30), so a
+    // team with no past season is offered the one button that works.
   });
 });
 
@@ -188,7 +189,7 @@ async function ensureTemplate(page: Page): Promise<void> {
   if (await page.locator('table[aria-label="Templates"] tbody tr').count() > 0) return;
   // "New template" is offered at ZERO as well as at one, and lands straight in the editor.
   // ⚠ TWO TAPS SINCE PHASE 3 (2026-08-25): the header's create opens a MENU — "Start from blank" or
-  // "Bring one forward from a past season" — because the two ways to make a template folded into
+  // "Add from a past season" — because the two ways to make a template folded into
   // one button. `.first()` picks the header's create over the empty state's, which is what we want:
   // this helper is the probe of the room's own flow.
   await openHeaderCreate(page, /New template/i, 'Start from blank');

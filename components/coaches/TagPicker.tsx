@@ -86,7 +86,7 @@ export default function TagPicker({
       />
       {!disabled && all.length === 0 && (
         <span className={styles.formHint}>
-          {emptyHint ?? 'No tags yet — type a word to make your first one.'}
+          {emptyHint ?? 'No tags yet. Type a word to make your first one.'}
         </span>
       )}
     </div>

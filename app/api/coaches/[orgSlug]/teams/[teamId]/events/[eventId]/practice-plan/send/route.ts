@@ -18,6 +18,7 @@ import {
   practicePlanLevels, resolvePracticePlanTagNames, soleStationOf,
 } from '@/lib/rep-practice-plan';
 import { practiceLengthMinutes } from '@/lib/practice-state';
+import { planHasContent } from '@/lib/rep-practice-plan';
 
 /**
  * "Send to staff" (COACH_PRACTICE_WHO_RUNS_IT_PLAN.md §5.3; owner rulings A–K, 2026-09-17).
@@ -61,8 +62,8 @@ export const POST = withObservability(async (req: Request,
   const withEmail = body.email === true;
 
   const plan = event.practicePlan;
-  if (!plan || plan.blocks.length === 0) {
-    return NextResponse.json({ error: 'There’s nothing to send yet — add a block first.' }, { status: 400 });
+  if (!planHasContent(plan)) {
+    return NextResponse.json({ error: 'There’s nothing to send yet — put something in a block first.' }, { status: 400 });
   }
 
   const [staffTags, roster] = await Promise.all([

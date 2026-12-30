@@ -1,9 +1,9 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { History, Library, NotebookPen, Plus } from 'lucide-react';
+import { Library, NotebookPen } from 'lucide-react';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
-import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
+import LibraryCreate from '@/components/coaches/LibraryCreate';
 import { formatInOrgZone } from '@/lib/timezone';
 import {
   emptyDrillDraft, filterTagged, sortDrillsForPicker,
@@ -118,7 +118,7 @@ export default function DrillsView({ orgSlug, teamId }: { orgSlug: string; teamI
     }
   }, [apiBase]);
   useEffect(() => { load(); }, [load]);
-  /* "Bring one forward from a past season" — the shared dialog; since stage 4 (L1) the read offers
+  /* "Add from a past season" — the shared dialog; since stage 4 (L1) the read offers
      last year's bare written BLOCKS beside its written stations, each with its minutes. */
   const importer = usePastSeasonImport<ImportRow>({
     readUrl: `${apiBase}/past-seasons`, rowsKey: 'drills', createUrl: apiBase, bodyOf: row => row.drill, onAdded: load, noun: 'drill',
@@ -253,36 +253,23 @@ export default function DrillsView({ orgSlug, teamId }: { orgSlug: string; teamI
   };
   const head = <LibrarySortHead columns={DRILL_COLUMNS} sort={sort} onSort={choose} />;
 
+  const newDrill = () => { setFormError(''); setEditing({ id: null, draft: emptyDrillDraft(), isActive: true, shared: false }); };
+  const create = {
+    label: 'New drill', blankHint: 'Write a new drill yourself', pastHint: 'Copy a drill you already use',
+    onBlank: newDrill, onPast: importer.openImport, available: !!importer.available,
+  };
+  /* The header's create comes with the FIRST item (ruling 11, 2026-12-30): an empty library has one button, in its box. It
+     waits for the past-season answer, so it never changes shape under a coach's hand. */
+  const headerCreate = canWrite && drills.length > 0 && importer.available !== null && (
+    <LibraryCreate {...create} inHeader />
+  );
+
   const header = (
     <>
-      {/* ⚠ THE CREATE MOVED TO THE HEADER AND THE TWO CREATES BECAME ONE (Phase 3, 2026-08-25) —
-          the same fold as Plan templates, for the same reason: "New drill" and "Add from a past
-          season" make the same thing two ways. House rule 6 folds them into one; house rule 4 puts
-          it in the header, where a phone collapses it to the bare "+" in the title-line corner. */}
       <CoachPageHeader
         icon={NotebookPen}
         title="Practice plans"
-        actions={canWrite ? (
-          <CoachToolbarMenu
-            label="New drill"
-            icon={<Plus size={15} aria-hidden />}
-            variant="primary"
-            collapseOnPhone
-          >
-            <CoachToolbarMenuItem
-              icon={<Plus size={15} aria-hidden />}
-              label="Start from blank"
-              hint="Write a new drill yourself"
-              onSelect={() => { setFormError(''); setEditing({ id: null, draft: emptyDrillDraft(), isActive: true, shared: false }); }}
-            />
-            <CoachToolbarMenuItem
-              icon={<History size={15} aria-hidden />}
-              label="Bring one forward from a past season"
-              hint="Copy a drill you already use"
-              onSelect={importer.openImport}
-            />
-          </CoachToolbarMenu>
-        ) : undefined}
+        actions={headerCreate || undefined}
         actionsPhoneInTitleRow
         actionsPhoneHidden={!canWrite}
         helpLabel="Drills"
@@ -298,23 +285,17 @@ export default function DrillsView({ orgSlug, teamId }: { orgSlug: string; teamI
 
       {loadError && <p className={styles.errorText} role="alert">{loadError}</p>}
 
-      {loading ? (
+      {loading || (canWrite && drills.length === 0 && importer.available === null) ? (
         <div className={styles.loadingState}>Loading your drills…</div>
       ) : drills.length === 0 ? (
-        /* The empty state keeps its shape and loses "four taps" (stage 4 — the promise was the
-           problem; the shape that made it untrue is the fix). */
         <CoachEmptyState
           icon={<Library size={22} />}
           headline="No drills yet"
-          description="Write one here, or save a block you like from a plan — it's there next time."
+          description="A drill is one activity you run more than once, written here or saved from a plan."
           blocker={canWrite ? undefined : 'Managing drills comes with Schedule: View + edit — ask your head coach.'}
-          secondaryAction={canWrite ? { label: 'Add from a past season', onClick: importer.openImport } : undefined}
         >
           {canWrite && (
-            <button type="button" className={styles.btnPrimary}
-              onClick={() => { setFormError(''); setEditing({ id: null, draft: emptyDrillDraft(), isActive: true, shared: false }); }}>
-              <Plus size={14} aria-hidden /> New drill
-            </button>
+            <LibraryCreate {...create} />
           )}
         </CoachEmptyState>
       ) : (

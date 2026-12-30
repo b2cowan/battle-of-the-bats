@@ -404,9 +404,41 @@ export async function resolveUatContext() {
     );
   }
 
+  /**
+   * ⚠ THE TEAM WITH NOTHING TO START FROM (Practice plans Stage 1, 2026-12-30): one upcoming practice, and no players,
+   * plan, templates, circuits, drills or tags. Its empty screens exist on no other team, so a populated one would be
+   * measured green in their place: anything a walk left on it refuses the run instead. A practice that has passed is
+   * moved a week at a time until it is ahead again (the probe game's re-anchoring, above).
+   */
+  const FIRST_PLAN = 'node --env-file=.env.local scripts/seed-first-plan-team.mjs';
+  const firstTeam = await db.from('rep_teams').select('id').eq('org_id', org.data.id).eq('slug', 'uat-first-plan').maybeSingle();
+  if (firstTeam.error) throw new FixtureError(`first-plan team lookup failed: ${firstTeam.error.message}`);
+  if (!firstTeam.data) throw new FixtureError('No "UAT First Plan" team, so the empty Practice plans screens cannot be swept.', FIRST_PLAN);
+  for (const table of ['rep_team_plan_templates', 'rep_team_circuits', 'rep_team_drills', 'rep_roster_players']) {
+    const rows = await db.from(table).select('id').eq('team_id', firstTeam.data.id).limit(1);
+    if (rows.error) throw new FixtureError(`first-plan ${table} lookup failed: ${rows.error.message}`);
+    if (rows.data.length) throw new FixtureError('"UAT First Plan" is no longer empty, so its empty screens cannot be swept.', FIRST_PLAN);
+  }
+  const firstPractices = await db.from('rep_team_events').select('id, starts_at, ends_at, practice_plan').eq('team_id', firstTeam.data.id);
+  if (firstPractices.error) throw new FixtureError(`first-plan practice lookup failed: ${firstPractices.error.message}`);
+  if (firstPractices.data.length !== 1 || firstPractices.data[0].practice_plan?.blocks?.length) {
+    throw new FixtureError('"UAT First Plan" should hold one practice with no plan.', FIRST_PLAN);
+  }
+  const firstPractice = firstPractices.data[0];
+  const weeksLate = Math.ceil((Date.now() + 86_400_000 - Date.parse(firstPractice.starts_at)) / (7 * 86_400_000));
+  if (weeksLate > 0) {
+    const later = (iso) => new Date(Date.parse(iso) + weeksLate * 7 * 86_400_000).toISOString();
+    const moved = await db.from('rep_team_events')
+      .update({ starts_at: later(firstPractice.starts_at), ends_at: later(firstPractice.ends_at) }).eq('id', firstPractice.id);
+    if (moved.error) throw new FixtureError(`could not move the first-plan practice ahead: ${moved.error.message}`);
+  }
+
   return {
     orgSlug: org.data.slug,
     orgId: org.data.id,
+    /** The team with nothing to start from, and its one unplanned practice. */
+    firstPlanTeamId: firstTeam.data.id,
+    firstPlanEventId: firstPractice.id,
     teamId: team.data.id,
     programYearId: py.data.id,
     practiceEventId: ev.data.id,

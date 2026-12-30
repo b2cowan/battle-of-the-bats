@@ -45,7 +45,7 @@ import { collectImportableDrills } from '@/lib/rep-drill-usage';
  * survives a season rollover untouched. What genuinely needed rescuing was the PLANS, which live on
  * season-keyed events. That is exactly and only what this reads.
  */
-export const GET = withObservability(async (_req: Request,
+export const GET = withObservability(async (req: Request,
   { params }: { params: Promise<{ orgSlug: string; teamId: string }> },) => {
   const { orgSlug, teamId } = await params;
 
@@ -83,5 +83,9 @@ export const GET = withObservability(async (_req: Request,
     drills.map(d => d.name),
   );
 
+  // `?any=1` — only whether there is anything left to bring, for the tab's create (Practice plans Stage 1, ruling 11).
+  if (new URL(req.url).searchParams.get('any') === '1') {
+    return NextResponse.json({ any: importable.some(row => !row.alreadyInLibrary) });
+  }
   return NextResponse.json({ drills: importable });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/development/drills/past-seasons' });

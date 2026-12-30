@@ -83,7 +83,7 @@ describe('3b · M5 — on a phone, Run practice is a full screen of its own', ()
     assert.doesNotMatch(phoneBar, /\.ppRunHandedOff/);
     assert.ok(RUN.includes('actions={actionRow}'), 'the station takes the stop\'s own — on a phone, the helper\'s line alone');
   });
-  it('"Who\'s here tonight" stays after the buttons — a computer never finds them under an opened roster', () => {
+  it('"Who\'s here" stays after the buttons — a computer never finds them under an opened roster', () => {
     const stop = RUN.slice(RUN.lastIndexOf('className={styles.ppRunNext}'));
     assert.ok(stop.indexOf('{actionRow}') < stop.indexOf('{attendanceFold}'));
     assert.ok(STATION.indexOf('{props.actions}') > STATION.indexOf('Coming to you'), 'the station\'s moves are its last child');
@@ -163,9 +163,10 @@ describe('M3 · no swipe — closed, so nothing on the field listens for one', (
   });
 });
 
-describe('M4 · "Just for tonight" first', () => {
+// The label moved 2026-12-30 (Practice plans Stage 1, ruling 14); its place did not.
+describe('M4 · "Just for this practice" first', () => {
   it('first in the shared piece — before the teaching, on a station and a drill block\'s stop alike', () => {
-    assert.ok(LINES.indexOf('>Just for tonight</p>') < LINES.indexOf('label="What you’re doing"'), 'tonight → the teaching');
+    assert.ok(LINES.includes('>Just for this practice</p>') && LINES.indexOf('>Just for this practice</p>') < LINES.indexOf('label="What you’re doing"'), 'the note → the teaching');
   });
   it('on a station, the shared piece comes straight after "With you now"', () => {
     const view = STATION.slice(STATION.indexOf('export default function PracticeStationView('));

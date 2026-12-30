@@ -19,8 +19,8 @@ import { formatStoredClock } from '@/lib/utils';
 import { useMinuteClock } from '@/lib/use-minute-clock';
 import { practiceHasPlan, practiceIsRecord, practicePlanState, practiceStarted } from '@/lib/practice-state';
 import {
-  computeBlockClocks, copyPracticePlanForReuse, emptyPracticePlan, groupingsFromPractices, isPracticePlanEmpty, levelsForStaffTags,
-  newPracticePlanId, practicePlanLevels, tagNamesById,
+  computeBlockClocks, copyPracticePlanForReuse, dropUntouchedBlocks, emptyPracticePlan, groupingsFromPractices, isPracticePlanEmpty, isUntouchedNewBlock, levelsForStaffTags,
+  newPracticePlanId, planHasContent, practicePlanLevels, tagNamesById,
   type PracticePlan,
 } from '@/lib/rep-practice-plan';
 import { HowItWent, NoPlanRecord, PracticeScheduleLink, PracticeWhenDoor, PracticeWhenLine } from '@/components/coaches/PracticeSheetChrome';
@@ -147,17 +147,17 @@ const COPY_SOURCES: ReadonlyArray<{ id: CopySource; label: string; hint: string 
   {
     id: 'template',
     label: 'A template',
-    hint: 'This copies the template onto tonight. The template is left exactly as it is, and anything you change here stays here.',
+    hint: 'This copies the template onto this practice. The template is left exactly as it is, and anything you change here stays here.',
   },
   {
     id: 'previous',
     label: 'A previous practice',
-    hint: 'This copies the plan onto tonight. The practice you copy from is left exactly as it is, and anything you change here stays here.',
+    hint: 'This copies the plan onto this practice. The practice you copy from is left exactly as it is, and anything you change here stays here.',
   },
   {
     id: 'past',
     label: 'A past season',
-    hint: 'This copies what you wrote onto tonight. The finished season is left exactly as it is, nothing is added to your templates, and the groups come across empty — last year’s players aren’t on this year’s roster.',
+    hint: 'This copies what you wrote onto this practice. The finished season is left exactly as it is, nothing is added to your templates, and the groups come across empty — last year’s players aren’t on this year’s roster.',
   },
 ];
 
@@ -273,7 +273,48 @@ export default function CoachPracticePlanPage({
   /** Whether this visit has been into editing at all — a RECORD keeps the save pill mounted after
    *  Done editing so the save it started can still say "Saved" (or fail out loud). See the pill. */
   const [editedThisVisit, setEditedThisVisit] = useState(false);
-  const startEditing = () => { setEditing(true); setEditedThisVisit(true); };
+  /**
+   * The plan as of the last change, readable inside the SAME event that made it: the station screen's "Done editing"
+   * drops an empty station and then calls `doneEditing`, before any render.
+   */
+  const planRef = useRef<PracticePlan>(plan);
+  useEffect(() => { planRef.current = plan; }, [plan]);
+  // Read by "Send to staff" at press time — a dirty plan is saved before it goes — and by the tidy below.
+  const dirtyRef = useRef(dirty);
+  useEffect(() => { dirtyRef.current = dirty; }, [dirty]);
+  /** The one door that writes the plan. */
+  const putPlan = useCallback((body: { plan: PracticePlan | null } | { dropUntouchedBlockIds: string[] }, init: RequestInit) => fetch(
+    `/api/coaches/${orgSlug}/teams/${teamId}/events/${eventId}/practice-plan`,
+    { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), ...init },
+  ), [orgSlug, teamId, eventId]);
+  /**
+   * Take the blocks nobody typed in out of the STORED plan, by name. ⚠ Never by sending this page's copy: the coach made
+   * no change here, and a copy an hour old would undo what another coach wrote since (/review, 2026-12-30).
+   */
+  const dropStoredBlocks = useCallback((from: PracticePlan) => {
+    const ids = from.blocks.filter(isUntouchedNewBlock).map(b => b.id);
+    if (ids.length > 0) void putPlan({ dropUntouchedBlockIds: ids }, { keepalive: true }).catch(() => {});
+  }, [putPlan]);
+  /**
+   * THE BLOCK NOBODY TYPED IN GOES (Practice plans Stage 1, ruling 2, 2026-12-30): when the coach presses Done editing, when
+   * they leave while writing (the effect beside the autosave), and when a plan is next opened to write (here and `load`,
+   * which covers a closed tab). Never while they are still editing — three blocks can be added and then filled in.
+   */
+  const tidyPlan = () => {
+    const before = planRef.current;
+    const kept = dropUntouchedBlocks(before);
+    if (kept === before) return kept;
+    // A change still waiting for its autosave takes the empty block out with it; otherwise the block is named to the
+    // server and the plan is not sent at all (see `dropStoredBlocks`).
+    if (dirtyRef.current) updatePlan(kept);
+    else { planRef.current = kept; setPlan(kept); dropStoredBlocks(before); }
+    return kept;
+  };
+  const startEditing = () => { tidyPlan(); setEditing(true); setEditedThisVisit(true); };
+  /** ⚠ A plan left with no block at all is blank again, and a blank plan is one the coach is writing — it stays open. */
+  const doneEditing = () => {
+    if (tidyPlan().blocks.length > 0 || practiceIsRecord(data?.event?.startsAt, nowMs, data?.event?.endsAt)) setEditing(false);
+  };
   /* ⚰ `useOverlayOpen(copyOpen || saveTemplateOpen || sendOpen)` STOOD HERE (nav-hide + body-scroll lock): Start this
      plan from…, Save as template and Send to staff are the one window now (One Window 2d), which registers each with
      the portal's counter itself. */
@@ -420,19 +461,21 @@ export default function CoachPracticePlanPage({
       const body: LoadState = await res.json();
       if (seq !== loadSeqRef.current) return;
       setData(body);
-      setPlan(body.plan ?? emptyPracticePlan());
+      const stored = body.plan ?? emptyPracticePlan();
+      const opensToWrite = !practiceIsRecord(body.event?.startsAt, Date.now(), body.event?.endsAt)
+        && !practiceHasPlan({ practicePlan: stored });
+      const opened = opensToWrite && body.canWrite ? dropUntouchedBlocks(stored) : stored;
+      setPlan(opened);
       setRecap(body.recap ?? '');
       // A fresh load is a fresh visit: it opens to read (stage 1b, R1) — except an upcoming plan
       // with nothing in it, which opens to write. A record opens as a record (stage 6), empty or not.
-      setEditing(
-        !practiceIsRecord(body.event?.startsAt, Date.now(), body.event?.endsAt)
-        && !practiceHasPlan({ practicePlan: body.plan ?? null }),
-      );
+      setEditing(opensToWrite);
       setPlanTagIds(body.planTagIds ?? []);
       setFocusTags(body.focusTags ?? []);
       setStaffTags(body.staffTags ?? []);
       setEquipmentTags(body.equipmentTags ?? []);
       setDirty(false);
+      if (opened !== stored) dropStoredBlocks(stored);
     } catch (e: unknown) {
       if (seq !== loadSeqRef.current) return;
       setLoadError(errorMessage(e, 'Could not load this practice'));
@@ -442,7 +485,7 @@ export default function CoachPracticePlanPage({
     // `setFocusTags`/`setStaffTags`/`setEquipmentTags` come from the shared vocabulary hook rather
     // than a local `useState`, so the linter can't see they're stable setters — they are, and
     // listing them re-runs nothing.
-  }, [orgSlug, teamId, eventId, setFocusTags, setStaffTags, setEquipmentTags]);
+  }, [orgSlug, teamId, eventId, dropStoredBlocks, setFocusTags, setStaffTags, setEquipmentTags]);
 
   useEffect(() => {
     if (!ctxLoading && canSchedule) void Promise.resolve().then(load);
@@ -451,9 +494,6 @@ export default function CoachPracticePlanPage({
   const planSig = JSON.stringify(plan);
   const planSigRef = useRef(planSig);
   useEffect(() => { planSigRef.current = planSig; }, [planSig]);
-  // Read by "Send to staff" at press time — a dirty plan is saved before it goes.
-  const dirtyRef = useRef(dirty);
-  useEffect(() => { dirtyRef.current = dirty; }, [dirty]);
 
   const handleSave = useCallback(async (): Promise<boolean> => {
     if (!data?.canWrite) return true;
@@ -466,12 +506,8 @@ export default function CoachPracticePlanPage({
     const abort = new AbortController();
     const timeout = setTimeout(() => abort.abort(), SAVE_TIMEOUT_MS);
     try {
-      const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events/${eventId}/practice-plan`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: isPracticePlanEmpty(plan) ? null : plan }),
-        signal: abort.signal,
-      });
+      // An empty plan is stored as none.
+      const res = await putPlan({ plan: isPracticePlanEmpty(plan) ? null : plan }, { signal: abort.signal });
       if (!res.ok) {
         const d = await res.json().catch(() => ({ error: res.statusText }));
         throw new Error(d.error ?? 'Could not save the plan');
@@ -491,7 +527,7 @@ export default function CoachPracticePlanPage({
       clearTimeout(timeout);
       setSaving(false);
     }
-  }, [data?.canWrite, orgSlug, teamId, eventId, plan]);
+  }, [data?.canWrite, putPlan, plan]);
 
   /**
    * "Send to staff" — one POST; the route decides the recipients with the same rule the sheet
@@ -532,7 +568,21 @@ export default function CoachPracticePlanPage({
     return () => clearTimeout(t);
   }, [dirty, saving, loading, saveError, data?.canWrite, planSig, handleSave]);
 
+  /**
+   * Leaving while writing (ruling 2): autosave has already stored the empty block, so it is taken out by name. Nothing
+   * goes while a change is still unsaved — `UnsavedChangesGuard` owns that, and the next visit tidies.
+   */
+  const leavingRef = useRef<PracticePlan | null>(null);
+  useEffect(() => { leavingRef.current = data?.canWrite && editing && !dirty && !saving ? plan : null; });
+  useEffect(() => () => {
+    const last = leavingRef.current;
+    leavingRef.current = null;
+    if (last) dropStoredBlocks(last);
+  }, [dropStoredBlocks]);
+
   function updatePlan(next: PracticePlan) {
+    planRef.current = next;
+    dirtyRef.current = true;
     setPlan(next);
     setDirty(true);
     setSaveError('');
@@ -898,9 +948,10 @@ export default function CoachPracticePlanPage({
 
   const canWrite = data?.canWrite ?? false;
   // ONE definition of "is there a plan here", shared with the save path — otherwise a
-  // whitespace-only goal reads as a plan on screen while the save path nulls the column.
-  const hasPlan = !isPracticePlanEmpty(plan);
-  // The toolbar (stage 1, D5) reads the hub's definition of "has a plan" — at least one block. A
+  // whitespace-only goal reads as a plan on screen while the save path nulls the column. A block nobody typed in is
+  // stored but is nothing to read (Practice plans Stage 1, ruling 2), so it does not count here either.
+  const hasPlan = !isPracticePlanEmpty({ ...plan, blocks: [] }) || planHasContent(plan);
+  // The toolbar (stage 1, D5) reads the hub's definition of "has a plan" — at least one block with something in it. A
   // goal typed and nothing else is a savable row (`hasPlan` above), not something to run or print.
   const hasBlocks = practiceHasPlan({ practicePlan: plan });
 
@@ -931,7 +982,7 @@ export default function CoachPracticePlanPage({
   // The pair renders only when the width allows AND the coach chose it — the blank page docks
   // through its ghost row, which sets `docked` first. Never while reading: the library is a writing tool.
   const isDocked = canWrite && canDock && docked && !reading;
-  const previousWithPlans = (data?.previousPlans ?? []).filter(p => p.plan);
+  const previousWithPlans = (data?.previousPlans ?? []).filter(p => planHasContent(p.plan));
   /* "From another practice…" (groups at every level, G6, 2026-09-28): every set with anyone in it
      that another practice THIS season holds, newest first — the same season's plans the copy
      picker already has, so it costs no second read. (A plain walk, not a memo: this sits past the
@@ -1120,7 +1171,7 @@ export default function CoachPracticePlanPage({
       // ⚠ Only a template that HOLDS A BLOCK is offered as a start (stage 4, L4): an empty one is
       // listed on its tab reading "Nothing in it yet", one click from the editor that finishes it,
       // and never here. "Start from blank" stays where it was.
-      const startable = filterTagged(templates.filter(t => t.plan.blocks.length > 0), copyQuery, new Set());
+      const startable = filterTagged(templates.filter(t => planHasContent(t.plan)), copyQuery, new Set());
       if (startable.length === 0) return <p className={styles.formHint}>No template with a block in it matches that.</p>;
       return startable.map(template => (
         <button key={template.id} type="button" className={styles.ppPickRow}
@@ -1271,18 +1322,13 @@ export default function CoachPracticePlanPage({
             />
           )}
 
-          {/* A nudge, not the page's action: the sheet under it carries the one lime (stage 1,
-              D5), so the roster door is the quiet variant with a secondary button — two limes on
-              a new team's first practice was the /review catch (2026-09-14). */}
+          {/* One quiet line, never a gate (Practice plans Stage 1, ruling 13, 2026-12-30): it was a box headed "Add your
+              roster first", over a page that can be planned without one. */}
           {!recordMode && !hasPlan && canWrite && data.roster.length === 0 && (
-            <CoachEmptyState
-              quiet
-              icon={<ClipboardList size={22} />}
-              headline="Add your roster first"
-              description="A practice plan puts your players into blocks, stations and groups."
-              payoff="With a roster in place you can draw groups at random and print a sheet for whoever's running each station."
-              secondaryAction={{ href: `${base}/roster`, label: 'Go to the roster' }}
-            />
+            <p className={styles.ppRosterLine}>
+              You can plan this practice now. Add players to put them into groups.{' '}
+              <Link href={`${base}/roster`}>Add players</Link>
+            </p>
           )}
 
           {sheetShown && (
@@ -1310,11 +1356,13 @@ export default function CoachPracticePlanPage({
                   gates, the same order — but they are drawn as rows in a drawer rather than as
                   buttons across three lines. The list is `deskActions`, built above with its
                   reasoning; do not add a member HERE. Measured: 148px → 44px. */}
-              {hasBlocks && (
+              {/* A block still empty is nothing to run, print or save yet: only the way out of writing shows until
+                  something is typed in one (Practice plans Stage 1, ruling 2). */}
+              {(hasBlocks || (editDoor && plan.blocks.length > 0)) && (
                 <div className={`${styles.ppToolbar} ${styles.ppToolbarFlush}`}>
-                  <Link href={`${base}/practice/${eventId}/run`} className={runState === 'run' ? styles.btnPrimary : styles.btnSecondary} data-testid="run-practice">
+                  {hasBlocks && <Link href={`${base}/practice/${eventId}/run`} className={runState === 'run' ? styles.btnPrimary : styles.btnSecondary} data-testid="run-practice">
                     <Play size={14} aria-hidden /> Run practice
-                  </Link>
+                  </Link>}
                   {/* ── Edit / Done editing (stage 1b, R3 = A) — ONE button whose word flips, beside
                       Run practice at every width: the one way into writing is never behind "⋯".
                       Its neighbours' border in both states (owner, 2026-09-28): ✓ and the words say
@@ -1323,7 +1371,7 @@ export default function CoachPracticePlanPage({
                   {editDoor && (
                     <button type="button" className={`${styles.btnSecondary} ${styles.ppEditDoor}`} data-testid="edit-the-plan"
                       aria-pressed={editDoor === 'done'}
-                      onClick={() => (editDoor === 'edit' ? startEditing() : setEditing(false))}>
+                      onClick={() => (editDoor === 'edit' ? startEditing() : doneEditing())}>
                       {editDoor === 'edit'
                         ? <><Pencil size={13} aria-hidden /> Edit</>
                         : <><Check size={14} aria-hidden /> Done editing</>}
@@ -1335,7 +1383,7 @@ export default function CoachPracticePlanPage({
                       phone panel on 2026-09-22. `deskActions` above is the single list both
                       presentations read, so no label is written twice. */}
                   {isPhone ? (
-                    deskActions.length > 0 && (
+                    hasBlocks && deskActions.length > 0 && (
                       <span className={styles.ppToolbarEnd}>
                         <CoachToolbarMenu
                           variant="glyph"
@@ -1351,7 +1399,7 @@ export default function CoachPracticePlanPage({
                       </span>
                     )
                   ) : (
-                    deskActions.map(a => (
+                    hasBlocks && deskActions.map(a => (
                       /* Above 640 the secondaries in order, as they have always been. */
                       <button
                         key={a.key}
@@ -1492,12 +1540,11 @@ export default function CoachPracticePlanPage({
                   eventStartsAt={event?.startsAt ?? ''}
                   eventEndsAt={event?.endsAt ?? null}
                   // READ for a viewer, and for everyone on a record (stage 6, R2) — the same face,
-                  // one prop; `record` is the word ("Goal:" for "Tonight:").
+                  // one prop.
                   readOnly={!writing}
                   /* ✎ on a block and a station (stage 1b, R3): a reader who may write edits from where they are. */
                   onEdit={canWrite && reading ? startEditing : undefined}
-                  onDoneEditing={canWrite && !reading && (hasBlocks || isPracticeRecord) ? () => setEditing(false) : undefined}
-                  record={recordMode}
+                  onDoneEditing={canWrite && !reading && (plan.blocks.length > 0 || isPracticeRecord) ? doneEditing : undefined}
                   goalInputId={PLAN_GOAL_INPUT_ID}
                   // ⚠ ONE control, THREE sources (frame 05; P3 C2 added the third) — never a
                   // second door. Offered on the blank page when there is anything at all to
@@ -1764,10 +1811,10 @@ function SaveAsTemplateDialog({
             {atLimit && <SaveOverMatchLine>{libraryLimitLine(MAX_TEMPLATES_PER_TEAM, 'templates', 'Replace', 'Templates')}</SaveOverMatchLine>}
 
             {/* ⚠ Says what does NOT happen, on purpose. A coach saving a template mid-plan needs to
-                know tonight is untouched and that later edits won't leak either way. */}
+                know this practice is untouched and that later edits won't leak either way. */}
             <p className={styles.formHint}>
               Saves the blocks, stations, timings and what this practice is about, as they are now.{' '}
-              <strong>It does not change tonight&apos;s practice</strong>, and editing this plan later
+              <strong>It does not change this practice</strong>, and editing this plan later
               won&apos;t change the template. Players and staff aren&apos;t saved — the practice
               supplies those. You can change the template&apos;s name and tags on the Templates tab.
             </p>

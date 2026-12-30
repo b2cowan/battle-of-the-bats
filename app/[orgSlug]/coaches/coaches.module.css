@@ -1855,6 +1855,14 @@
   border-radius: 4px;
 }
 .setupPopClose:hover { color: var(--text-secondary); background: var(--white-5); }
+/* Where the bottom bar shows, the list stops above it (the measured height reaches the window's foot, and the bar is
+   drawn over that), and the close is a whole tap wide. The sixth step made both matter (2026-12-30). */
+@media (max-width: 900px) {
+  .setupPop {
+    max-height: max(240px, calc(var(--panel-max-h, 100vh - 12rem) - var(--bottom-nav-height, 72px) - env(safe-area-inset-bottom, 0px)));
+  }
+  .setupPopClose { min-width: var(--tap-min, 44px); display: inline-grid; place-items: center end; }
+}
 
 /* Progress only — unlabelled, because the labelled steps are the rows underneath. */
 .setupPopTrail { display: flex; gap: 0.25rem; margin: 0.6rem 0 0.2rem; }
@@ -2178,6 +2186,18 @@
 /* ⚰ `.lineupFilterChipActive` (the chosen scope chip's lime wash) had its last wearer in Insights › Results' tag row,
    which is one Tag pill now (Toolbar Rules census C6, 2026-10-19). The amber toggles below keep `.lineupFilterChip`. */
 .lineupFilterNeeds { margin-left: auto; }
+/* The Practices tab's row: the filter, then the way to add one (Practice plans Stage 1, ruling 1). On a phone the filter
+   leads and the plus stands alone at the right end (PH16: no word, no border, no fill). */
+.practiceBar { justify-content: flex-end; gap: 0.6rem; }
+.practiceBarFilter { display: contents; }
+@media (max-width: 768px) { .practiceBar .practiceBarAdd { min-height: var(--tap-min, 44px); } }
+.practiceBar .lineupFilterNeeds { margin-left: 0; }
+@media (max-width: 640px) {
+  .practiceBar .practiceBarAdd {
+    margin-left: auto; width: var(--tap-min, 44px); height: var(--tap-min, 44px); min-height: var(--tap-min, 44px);
+    padding: 0; justify-content: center; border: 0; background: none; box-shadow: none;
+  }
+}
 .lineupFilterNeeds svg { color: var(--warning); }
 .lineupFilterNeedsActive, .lineupFilterNeedsActive:hover {
   background: rgba(var(--warning-rgb), 0.16);
@@ -2676,6 +2696,15 @@ a.oneChip:hover { border-color: currentColor; }
 /* The base meta in its own span: the element the first fact's dot rule counts from (a fact that is
    the meta's first ELEMENT child draws no dot). Inline so the line reads as one sentence. */
 .oneMetaBase { display: inline; }
+/* One quiet line with one link — under the home card with no players yet, and above a blank plan (Practice plans Stage 1,
+   ruling 13). The link's box grows to a full tap on a phone without spreading the line. */
+.oneQuietLine, .ppRosterLine { margin: 0; font-size: var(--type-body); color: var(--text-secondary); }
+.oneQuietLine { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--home-line, var(--border-2)); }
+.ppRosterLine { margin-bottom: 0.8rem; }
+.oneQuietLine a, .ppRosterLine a { color: var(--blueprint-light); font-weight: 600; white-space: nowrap; }
+@media (max-width: 768px) {
+  .oneQuietLine a, .ppRosterLine a { display: inline-block; padding: 0.75rem 0; margin: -0.75rem 0; }
+}
 .oneMetaPhoneFact { display: none; }
 .oneMetaFactText { white-space: nowrap; }
 .oneDoors { display: none; }
@@ -12523,6 +12552,24 @@ ul.rowListInset { border: 0; border-radius: 0; background: none; }
 .rowListChevron[data-phone] { display: none; }
 /* The two hubs' list sits a breath under the next-practice card / the filter bar. */
 .hubRowList { margin-top: 1.1rem; }
+/* One EVENT's row on the two hubs (`CoachEventListRow`; Practice plans Stage 1, 2026-12-30). The caption and the facts are
+   each drawn twice, once for a width: a computer has the date in its own column and stacks the facts in another; a phone
+   has neither column, so the caption says the whole date and the facts take one quiet line under it. */
+.eventRowPhone { display: none; }
+.eventRowFacts .rowListCount { width: 7rem; }
+.eventRowFacts .rowListCount .eventRowDesk { display: flex; flex-direction: column; gap: 0.1rem; }
+.eventRowFit { font-size: var(--type-body); color: var(--text-primary); }
+@media (min-width: 1101px) {
+  /* The chip and the door each keep an edge down the list, whatever a row's words are. */
+  .eventRowFacts .rowListTrail { min-width: 18rem; justify-content: flex-end; }
+  .eventRowFacts .rowListGo { min-width: 10rem; justify-content: flex-end; }
+}
+@media (min-width: 641px) and (max-width: 1100px) {
+  /* Beside the sidebar there is no room for four columns: the chip stands over the door, as it does on the next-practice
+     card, and the name keeps the width. A row with Run practice beside it gives up the facts as well. */
+  .eventRowFacts .rowListTrail { min-width: 9.5rem; flex-direction: column; align-items: flex-end; gap: 0.3rem; }
+  .rowListItem:has(> .rowListBeside) .eventRowFacts .rowListCount { display: none; }
+}
 /* The notes stack under a framed list (§3.5): a door in words, never inside the frame. */
 .rowListFoot { margin: 0.6rem 0.25rem 0; font-size: var(--type-support); color: var(--text-tertiary); }
 /* The door in the foot is a real target on a phone ("Every practice this season ›" measured 19px). */
@@ -12611,6 +12658,10 @@ ul.rowListInset { border: 0; border-radius: 0; background: none; }
      3F, 2026-12-18: with no slot it took order 0 and led the row). The Schedule's rows keep their own: the month's chosen day
      is `.schedRow`, and a season list's rows are the dated grid ("THE STACKED DATE" below). */
   .rowListCount { order: 6; margin-left: auto; }
+  .eventRowDesk, .eventRowFacts .rowListCount .eventRowDesk { display: none; }
+  .eventRowPhone { display: inline; }
+  .eventRow .rowListLead[data-lead] { display: none; }
+  .eventRowFacts .rowListCount { flex-basis: 100%; width: auto; margin-left: 0; }
   /* The worded door leaves the SCREEN, not the accessibility tree: a screen reader on a phone
      still hears "Open the plan" on the row. `display: none` would silence it. */
   .rowListGo {

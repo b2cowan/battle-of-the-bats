@@ -24,7 +24,7 @@ import {
   canViewDevelopmentGoals, canViewMeasurables, redactRoster,
 } from '@/lib/coach-capabilities';
 import {
-  MAX_RECAP_LEN, sanitizePracticePlan,
+  MAX_RECAP_LEN, dropUntouchedBlocks, isPracticePlanEmpty, sanitizePracticePlan,
 } from '@/lib/rep-practice-plan';
 import { staffPeopleFromMembers, stripStaffPersonForWire } from '@/lib/practice-plan-staff';
 import { getTeamStaffPanelList } from '@/lib/coach-membership';
@@ -289,11 +289,26 @@ export const PUT = withObservability(async (req: Request,
   const denied = denyUnless(canWritePracticePlans(assignment.capabilities), 'Writing the plan needs Schedule: View + edit. Ask your head coach.');
   if (denied) return denied;
 
-  let body: { plan?: unknown };
+  let body: { plan?: unknown; dropUntouchedBlockIds?: unknown };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  // THE BLOCK NOBODY TYPED IN (Practice plans Stage 1, ruling 2, 2026-12-30). A coach who stops writing sends the ids of
+  // the empty blocks they added, NEVER the plan: their page may have been open for an hour, and its copy would undo what
+  // another coach wrote since. Each one goes only if it is still empty in the plan stored now, and the write lands only
+  // on the event just read. One that misses is left for the next visit.
+  if (Array.isArray(body.dropUntouchedBlockIds)) {
+    const stored = resolved.event.practicePlan;
+    const kept = stored && dropUntouchedBlocks(stored, new Set(body.dropUntouchedBlockIds.map(String)));
+    if (stored && kept && kept !== stored) {
+      await updateRepTeamEventPracticePlan(
+        eventId, teamId, programYear.id, isPracticePlanEmpty(kept) ? null : kept, resolved.event.updatedAt,
+      );
+    }
+    return NextResponse.json({ ok: true });
   }
 
   // A MISSING `plan` key is refused, not treated as "clear it". Without this, a truncated body, a

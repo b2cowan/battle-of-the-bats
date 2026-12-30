@@ -27,6 +27,16 @@ binding — weight them accordingly, and say so when citing one.
 **Decided by:** owner, before the build session.
 **Applies to:** the Inbox, the coach's Notifications (Premium and free) and the club admin's Notifications. Held by `tests/unit/one-app-c3d.test.ts`.
 
+### 2026-12-30 — PRACTICE PLANS SESSION 1A: THE FOUR ASKS (owner, all as recommended)
+**Decision (as ruled):**
+1. **A phone's list row says the whole date:** "Sun, Jan 10 · 9:30 a.m." The Practices tab and Lineups share the row, so both read this way.
+2. **The next-practice card's line holds two facts at most.** No plan: "Lakeshore Dome · 90 min". Planned: "Lakeshore Dome · 60 of 90 min planned". A practice with a name of its own: "Pitchers and catchers · Lakeshore Dome". The heading stays the date and time, and the chip says only "Plan set" or "No plan yet".
+3. **The words that replace "tonight":** "This practice: {note}" on a station, "This practice" on the printed sheet, "From the drills in this practice", "Who's here" in Run practice, "Today's practice" on a helper's home.
+4. **The example words in an empty tag box** are the brief's table, with "Pinnies" in place of "Bibs".
+**Built on a default, to be ruled in the walk (ledger §740):** a nameless block whose length was changed stays but doesn't count as a plan; the row above the sheet shows only Done editing until something is written; the home card carries the tab's line and chip; no attendance on that card while there are no players; a library's create button waits for the past-season answer; "A previous practice" lists only real plans; testing sessions and Game day keep "tonight".
+**Decided by:** owner.
+**Applies to:** the Coaches Portal's Practice plans area, Lineups' phone rows, the team home. Held by `tests/unit/practice-state.test.ts`, `practice-tag-examples.test.ts` and `practice-vocabulary-guard.test.ts`.
+
 ### 2026-12-30 — PRACTICE PLANS STAGE 1, A FIRST PLAN IN FIVE MINUTES: THE EIGHTEEN ASKS (owner, all as recommended; drawing https://claude.ai/artifact/2bMis4PXZsyuw39JUSjKF2, saved copy docs/projects/active/PRACTICE_PLANS_STAGE1_DRAWINGS.html)
 **Decision (as ruled; the same eighteen rows are in `PRACTICE_PLANS_LIBRARIES_SHARING_PLAN.md` §5.2):**
 1. **"Add a practice" is always on the Practices tab**, on the row with the "Needs a plan" filter: white there (the card's "Plan this practice" is the screen's lime), lime on an empty tab, the plus sign alone on a phone. It opens the Add practice window over the tab, and the coach is still on the tab after Save.
@@ -50,7 +60,7 @@ binding — weight them accordingly, and say so when citing one.
 **Riding along, no ask:** the Practices tab's rows lose their dot-joined caption (a column for minutes and blocks on a computer; date and time on a phone, plus "90 of 90 min planned" on a planned row); the next-practice card's line keeps the venue and length; the small line under each time in a plan goes from 11 to 12px on a phone (PH20).
 **Rationale:** a new coach met a blank sheet with one button and words nobody had explained; the roster stood in the way of a plan that does not need one; an empty block read as a plan. Rows 2 and 3 differ from the wording agreed in the review (a name only; an example and a separate outline): a block with text and no name is still a plan, and a made-up example with drills in it would be content written by us, which the owner ruled out on 2026-08-01. Row 18's earlier objection (one sport's words reaching every team) no longer applies now each team's sport is known.
 **Decided by:** owner, on the drawing's asks page, all as recommended ("i agree with all recommendations").
-**Applies to:** the Coaches Portal's Practice plans area, the team home's setup list and home card, the tag box. Not built; brief `docs/projects/active/PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md`.
+**Applies to:** the Coaches Portal's Practice plans area, the team home's setup list and home card, the tag box. Brief `docs/projects/active/PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md`.
 
 ### 2026-12-25 — ASK FOR THIS TIME: WHO ASKS, AND ON WHICH LINES (owner, amending Club seats Stage 4 ruling 14 of 2026-12-23; both as recommended)
 **Decision (as ruled):**

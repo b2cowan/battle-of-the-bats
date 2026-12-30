@@ -1,11 +1,11 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { History, NotebookPen, Plus, Repeat } from 'lucide-react';
+import { NotebookPen, Repeat } from 'lucide-react';
 import { useOverlayOpen } from '@/lib/coaches-overlay';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
-import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
+import LibraryCreate from '@/components/coaches/LibraryCreate';
 import { filterTagged } from '@/lib/rep-drills';
 import { templateUseLabel } from '@/lib/rep-plan-templates';
 import { circuitLine, type RepTeamCircuitWithUsage } from '@/lib/rep-circuits';
@@ -30,9 +30,8 @@ import styles from '../../../coaches.module.css';
  * rulings T1–T4, 2026-09-17). **The row is the door** to the circuit's editor — the block alone
  * on a sheet, no clock, no people, Retire in its header.
  *
- * "New circuit ▾" holds the two creates its siblings do: Start from blank (the block alone on a
- * sheet, ready to type into) · Bring one forward from a past season (last year's multi-station
- * blocks, by title). Most circuits are made from a block's own door on the plan — *Save to my
+ * "New circuit" opens the block alone on a sheet, ready to type into; when a past season has a circuit to bring it opens
+ * the two choices its siblings do, with "Add from a past season" (last year's multi-station blocks, by title). Most circuits are made from a block's own door on the plan — *Save to my
  * circuits…* — which is why this tab's empty state says so.
  *
  * ⚠ A VIEW, not a page — the hub resolves the team and the gates; absent for a coach the read
@@ -134,27 +133,14 @@ export default function CircuitsView({ orgSlug, teamId }: { orgSlug: string; tea
     fullGuideHref: `/${orgSlug}/coaches/help#premium-circuit-library`,
   };
 
-  const headerCreate = canWrite && (
-    <CoachToolbarMenu
-      label="New circuit"
-      icon={<Plus size={15} aria-hidden />}
-      variant="primary"
-      collapseOnPhone
-    >
-      <CoachToolbarMenuItem
-        icon={<Plus size={15} aria-hidden />}
-        label={creating ? 'Starting…' : 'Start from blank'}
-        hint="A block with stations you build up yourself"
-        disabled={creating}
-        onSelect={newCircuit}
-      />
-      <CoachToolbarMenuItem
-        icon={<History size={15} aria-hidden />}
-        label="Bring one forward from a past season"
-        hint="Copy a circuit you already ran"
-        onSelect={importer.openImport}
-      />
-    </CoachToolbarMenu>
+  const create = {
+    label: 'New circuit', blankHint: 'A block with stations you build up yourself', pastHint: 'Copy a circuit you already ran',
+    onBlank: newCircuit, onPast: importer.openImport, available: !!importer.available, busy: creating,
+  };
+  /* The header's create comes with the FIRST item (ruling 11, 2026-12-30): an empty library has one button, in its box. It
+     waits for the past-season answer, so it never changes shape under a coach's hand. */
+  const headerCreate = canWrite && circuits.length > 0 && importer.available !== null && (
+    <LibraryCreate {...create} inHeader />
   );
 
   const row = (circuit: RepTeamCircuitWithUsage) => {
@@ -201,20 +187,17 @@ export default function CircuitsView({ orgSlug, teamId }: { orgSlug: string; tea
 
       {loadError && <p className={styles.errorText} role="alert">{loadError}</p>}
 
-      {loading ? (
+      {loading || (canWrite && circuits.length === 0 && importer.available === null) ? (
         <div className={styles.loadingState}>Loading your circuits…</div>
       ) : circuits.length === 0 ? (
         <CoachEmptyState
           icon={<Repeat size={22} />}
           headline="No circuits yet"
-          description="A circuit is a block with stations. Save one from a plan — open the block and choose Save to my circuits… — or build one here; then it drops onto any practice as a whole block."
+          description="A circuit is one part of a practice where groups move between stations, built here or saved from a plan."
           blocker={canWrite ? undefined : 'Managing circuits comes with Schedule: View + edit — ask your head coach.'}
-          secondaryAction={canWrite ? { label: 'Add from a past season', onClick: importer.openImport } : undefined}
         >
           {canWrite && (
-            <button type="button" className={styles.btnPrimary} disabled={creating} onClick={newCircuit}>
-              <Plus size={14} aria-hidden /> {creating ? 'Starting…' : 'New circuit'}
-            </button>
+            <LibraryCreate {...create} />
           )}
         </CoachEmptyState>
       ) : (

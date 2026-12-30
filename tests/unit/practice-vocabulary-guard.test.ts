@@ -161,8 +161,11 @@ describe('the field screen has NO CLOCK (stage 5, P10) and never claims the prac
 describe('the station view\'s one-off note takes the editor\'s own label (stage 5)', () => {
   // Comments stripped: the one explaining why the old label went names it.
   const src = read(STATION_VIEW).replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
-  it('says "Just for tonight" — the field, the editor and the paper\'s "Tonight" are one field', () => {
-    assert.ok(src.includes('>Just for tonight</p>'));
+  // Moved 2026-12-30 (Practice plans Stage 1, ruling 14): "this practice" wherever "tonight" stood for the practice.
+  it('says "Just for this practice" — the field, the editor and the paper\'s "This practice" are one field', () => {
+    assert.ok(src.includes('>Just for this practice</p>'));
+    assert.ok(read(EDITOR).includes("note: 'Just for this practice'"));
+    assert.ok(read(SHEET).includes("['This practice', s.note ?? '']"));
     assert.ok(!src.includes('Note for tonight'));
   });
 });
@@ -186,7 +189,8 @@ describe('the record is ONE document (stage 6, R5) — the reader mounts the she
   const reader = prose(READER);
   it('mounts the sheet in read mode with the recap first, fed by its own GET-only route', () => {
     assert.ok(reader.includes('<PracticePlanEditor'), 'the reader renders the sheet, not a document of its own');
-    assert.match(reader, /readOnly\s+record/, 'read-only AND the record\'s word');
+    // Moved 2026-12-30 (Practice plans Stage 1, ruling 14): the record's own word was "Goal:", and every face says it now.
+    assert.match(reader, /\breadOnly\s*\/>/, 'read-only');
     assert.ok(reader.includes('<HowItWent first'), '"How it went" first');
     assert.ok(reader.includes("practice-plan/read"), 'the route it always called');
     assert.ok(reader.includes("searchParams.get('year')"), 'it keeps its year — HISTORY_PAGES is unchanged');
@@ -220,8 +224,12 @@ describe('the record\'s face on the plan page (stage 6, R1 · R2 · R3)', () => 
     assert.ok(chrome.includes('!record && scheduleHref'), '"Set it on the schedule ›" is gated on the live face');
     assert.ok(chrome.includes("practicePlannedLabel(fit, { record })"), '"Nothing planned", never "yet", on a record');
   });
-  it('"Goal:" is the record\'s word, "Tonight:" the live page\'s (the paper prints GOAL)', () => {
-    assert.ok(editor.includes("withoutPeople || record ? 'Goal:' : 'Tonight:'"));
+  // Moved 2026-12-30 (Practice plans Stage 1, ruling 14): it was "Tonight:" on the live page and "Goal:" on a record.
+  it('"Goal:" is the one word for a practice\'s aim, on every face (the paper prints GOAL)', () => {
+    assert.ok(editor.includes('<span className={styles.ppGoalKicker}>Goal:</span>'));
+    for (const label of ['Just for tonight', "'Tonight", '>Tonight', 'Groups for tonight', 'for tonight.', 'replied yes for tonight']) {
+      assert.ok(!editor.replace(/\/\*[\s\S]*?\*\//g, "").includes(label), `no label of the plan says "${label}"`);
+    }
     assert.ok(editor.includes("'Nothing written for this one.'"), 'an unwritten goal is silence in the muted ink');
     assert.ok(!editor.includes("'No goal written'"));
   });
@@ -311,9 +319,9 @@ describe('who sees what (stage 6, R8 · R9) — one grant, one definition of "ha
     assert.ok(schedule.includes('No plan yet. Writing the plan comes with Schedule: View + edit — ask your head coach.'));
     // The sheet renders from a non-null parameter since the phone re-evaluation's stage 2 (C3,
     // 2026-09-21): `renderEventSheet(ev)`. The definition it reads is what this pins.
-    assert.ok(schedule.includes('practiceHasPlan(ev)'), 'the hub\'s one definition — at least one block');
+    assert.ok(schedule.includes('practiceHasPlan(ev)'), 'the hub\'s one definition — at least one block with something in it');
   });
-  it('the helper\'s "Open my station" waits for a BLOCK, not a bare plan row', () => {
+  it('the helper\'s "Open my station" waits for something PLANNED, not a bare plan row', () => {
     const helper = prose(HELPER);
     assert.ok(helper.includes('hasPlan: practiceHasPlan(e),'));
     assert.ok(!helper.includes('Boolean(e.practicePlan)'));

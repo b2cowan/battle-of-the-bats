@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { resolveCoachHistoryReadFromRequest } from '@/lib/coach-team-read';
 import { getRepTeamPracticesWithPlanOrRecap, getRepTeamEventTagsByKind } from '@/lib/db';
 import { denyUnless, canReadPastPracticePlans } from '@/lib/coach-capabilities';
-import { summarizePracticePlan } from '@/lib/rep-practice-plan';
+import { planHasContent, summarizePracticePlan } from '@/lib/rep-practice-plan';
 import { withObservability } from '@/lib/observability';
 
 /**
@@ -96,7 +96,7 @@ export const GET = withObservability(async (req: Request,
    * it overflowed would let a couple of dropped empty rows pull the count back under the cap and
    * silently retract a truncation notice the season had genuinely earned.
    */
-  const events = all.filter(e => (e.practicePlan?.blocks.length ?? 0) > 0 || !!e.practiceRecap);
+  const events = all.filter(e => planHasContent(e.practicePlan) || !!e.practiceRecap);
   const shown = events.slice(0, MAX_ROWS);
 
   /**
@@ -153,7 +153,7 @@ export const GET = withObservability(async (req: Request,
      */
     summary: {
       total: events.length,
-      withPlan: events.filter(e => (e.practicePlan?.blocks.length ?? 0) > 0).length,
+      withPlan: events.filter(e => planHasContent(e.practicePlan)).length,
       withRecap: events.filter(e => !!e.practiceRecap).length,
       /** Most-used first, then alphabetical so a tie is stable between visits. */
       tags: [...tagCounts.entries()]
@@ -166,8 +166,8 @@ export const GET = withObservability(async (req: Request,
       startsAt: e.startsAt,
       // ⚠ The row's own honesty flag. A practice with a recap and no plan is a legitimate row here,
       // and the page must not offer it under a label that promises a plan.
-      hasPlan: (e.practicePlan?.blocks.length ?? 0) > 0,
-      planSummary: e.practicePlan ? summarizePracticePlan(e.practicePlan) : null,
+      hasPlan: planHasContent(e.practicePlan),
+      planSummary: planHasContent(e.practicePlan) ? summarizePracticePlan(e.practicePlan) : null,
       hasRecap: !!e.practiceRecap,
       tags: tagsByEvent[e.id] ?? [],
     })),

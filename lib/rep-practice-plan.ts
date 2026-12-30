@@ -286,7 +286,62 @@ export function isPracticePlanEmpty(plan: PracticePlan | null | undefined): bool
     plan.equipment?.length, plan.equipmentTagIds?.length, plan.includeFocusAreas,
     plan.groupings?.length,
   ].some(Boolean);
+  // ⚠ A stored block counts HERE even with nothing in it: this is the SAVE's question ("does the column go back to
+  // NULL?"), and the coach may be about to type in it. "Is anything planned?" is `planHasContent` below.
   return !hasContent && plan.blocks.length === 0;
+}
+
+/** The length a new block opens with, until the coach or a drill says otherwise. */
+export const DEFAULT_BLOCK_MINUTES = 15;
+
+/**
+ * Has anything been put IN this block — a name, a line of text, a coaching point, a station, a drill, equipment, or
+ * people (Practice plans Stage 1, ruling 2, 2026-12-30)? Its length alone is not content: a nameless block set to
+ * 20 minutes says how long, never what. ⚠ The ONE test behind "Plan set"; no surface counts blocks for itself.
+ */
+export function practiceBlockHasContent(block: PracticePlanBlock): boolean {
+  return !!(
+    block.title?.trim() || block.description?.trim() || block.goal?.trim() || block.groupingId || block.circuitId
+    || block.coachingPoints?.some(p => p.trim())
+    || block.stations?.length || block.equipmentTagIds?.length
+    || block.staff?.length || block.staffTagIds?.length || block.playerIds?.length
+    || block.rotation?.groupingId
+  );
+}
+
+/** Is anything PLANNED — at least one block with something in it? A goal alone is not a plan, and neither is a row of
+ *  empty blocks. `practiceHasPlan` (lib/practice-state.ts) is this for an event. */
+export function planHasContent(plan: PracticePlan | null | undefined): plan is PracticePlan {
+  return !!plan && plan.blocks.some(practiceBlockHasContent);
+}
+
+/** True while a block is exactly what "Add a block" made — an id, an empty title, the default length, and nothing else
+ *  set (an empty list or empty string counts as unset). ⚠ Stricter than "no content" on purpose, and field by field, so
+ *  a field the block type grows later counts as work by default: this is the test that DELETES. */
+export function isUntouchedNewBlock(block: PracticePlanBlock): boolean {
+  return Object.entries(block).every(([key, value]) => {
+    if (key === 'id') return true;
+    if (key === 'title') return !String(value ?? '').trim();
+    if (key === 'duration') {
+      const d = value as PracticePlanBlock['duration'];
+      return !d.restOfPractice && d.minutes === DEFAULT_BLOCK_MINUTES;
+    }
+    return value == null || value === '' || (Array.isArray(value) && value.length === 0);
+  });
+}
+
+/**
+ * The plan without the blocks nobody typed in (ruling 2) — the SAME plan back when there are none, so a caller can tell
+ * "nothing to do" by identity. ⚠ Only when the coach stops writing (Done editing, leaving) or starts again (opening to
+ * write): never while they are still editing, so three blocks can be added and then filled in. The sanitiser keeps an
+ * untyped block for the same reason — autosave fires a second after it is added.
+ *
+ * `only` names the blocks to consider: the plan route takes them out of the plan AS STORED, so a page left open for an
+ * hour can clear its own empty block and nothing that was written since.
+ */
+export function dropUntouchedBlocks(plan: PracticePlan, only?: ReadonlySet<string>): PracticePlan {
+  const blocks = plan.blocks.filter(b => !isUntouchedNewBlock(b) || (only && !only.has(b.id)));
+  return blocks.length === plan.blocks.length ? plan : { ...plan, blocks };
 }
 
 // ── Sanitiser ────────────────────────────────────────────────────────────────
@@ -1290,27 +1345,20 @@ export function formatDuration(duration: PracticeDuration): string {
  * an event that may already be in the past, which is exactly where a word like "completed" would
  * slip in and start describing something the product does not know.
  *
- * `fit` (practices re-evaluation stage 0, D4): the Practice plans room reads the plan AGAINST
- * the practice — "6 blocks · 60 of 90 min · 1 rotation" when the practice's length is known,
- * "6 blocks · 60 min · 1 rotation" when it is not ("of 90" says what "planned" said, better; the
- * frame reads "60 min" without it). One builder for the parts, so the two readings cannot drift.
- * With zero timed minutes the fit is unknowable and the line falls back to the count.
+ * The Practice plans room no longer reads this line: its rows and card take the plan's facts as values
+ * (`practiceRowFacts`, lib/practice-state.ts — Practice plans Stage 1, owner 2026-12-30). This is the
+ * sentence for the places that want one: the Schedule's sheet, a template's row, the practice review.
  *
  * ⚠ Deliberately says nothing about a "rest of practice" block — a row is one line. The SHEET's
  * own line (`practicePlanFit` in lib/practice-state.ts) has the room to name the remainder ("30
  * of 90 min planned · 60 rest of practice"); both count the same timed minutes, so the figures
  * agree even where the phrasing differs.
  */
-export function summarizePracticePlan(
-  plan: PracticePlan,
-  fit?: { length: number | null },
-): string {
+export function summarizePracticePlan(plan: PracticePlan): string {
   const blocks = plan.blocks.length;
   const parts = [`${blocks} block${blocks === 1 ? '' : 's'}`];
   const minutes = totalPlannedMinutes(plan);
-  if (minutes > 0) {
-    parts.push(!fit ? `${minutes} min planned` : fit.length != null ? `${minutes} of ${fit.length} min` : `${minutes} min`);
-  }
+  if (minutes > 0) parts.push(`${minutes} min planned`);
   const rotations = plan.blocks.filter(blockRotates).length;
   if (rotations > 0) parts.push(`${rotations} rotation${rotations === 1 ? '' : 's'}`);
   return parts.join(' · ');

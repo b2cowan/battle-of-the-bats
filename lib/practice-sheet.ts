@@ -169,7 +169,7 @@ export function buildPracticeSheet(input: PracticeSheetInput): PracticeSheetOpti
           ['Players', setPlayers
             || (s.playerIds ?? []).map(nameOf).filter(Boolean).join(', ')
             || (soleStationOf(block) === s && !(s.playerIds ?? []).length ? 'Whole team' : '')],
-          ['Tonight', s.note ?? ''],
+          ['This practice', s.note ?? ''],
           ['Rotation', s.rotationNote ?? ''],
         ],
         // Read from the STATION, not the resolver: the block's own points are already printed

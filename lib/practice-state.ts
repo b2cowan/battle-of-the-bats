@@ -3,10 +3,11 @@
  * rows and by the Overview's next-event card (practices re-evaluation stage 0 · Arrive, owner
  * rulings D1 · D3 · D4 · D7, 2026-09-14).
  *
- * ⚠ ONE definition of "has a plan": at least one BLOCK. The builder autosaves once a goal alone
- * exists, so a goal typed and abandoned is a real, blockless plan row — keying off the row's
- * existence made the hub say "Plan set · 0 blocks" and drop that practice out of the very filter
- * built to catch it (2026-08-15). Every surface that answers "planned?" answers it here.
+ * ⚠ ONE definition of "has a plan": at least one block WITH SOMETHING IN IT (Practice plans Stage 1, ruling 2,
+ * 2026-12-30; it was "at least one block" from 2026-08-15). The builder autosaves a goal typed and abandoned, and it
+ * autosaves an empty block a second after "Add the first block" — neither is a plan, and both used to drop the
+ * practice out of the very filter built to catch it. Every surface that answers "planned?" answers it here, through
+ * `planHasContent` (lib/rep-practice-plan.ts).
  *
  * ⚠ ONE run window. "Run practice" is offered for three hours either side of the start — clock
  * arithmetic on absolute instants, so there is no date boundary and no timezone to get wrong. The
@@ -24,21 +25,23 @@
  * A "record" is a plan the clock has passed, and the recap the coach wrote — never a claim that
  * the practice took place as planned.
  */
-import { summarizePracticePlan, totalPlannedMinutes } from './rep-practice-plan';
+import { isAutoShapedName } from './coach-schedule-vocab';
+import { planHasContent, totalPlannedMinutes } from './rep-practice-plan';
+import { pluralize } from './utils';
 import type { PracticePlan, RepTeamEvent } from './types';
 
 /** Three hours either side of the start. The only run window in the product. */
 export const RUN_WINDOW_MS = 3 * 60 * 60 * 1000;
 
 /**
- * `none` — no plan (or a blockless one) · `planned` — at least one block · `run` — planned AND
+ * `none` — no plan (or one with nothing in its blocks) · `planned` — something is planned · `run` — planned AND
  * inside the run window. The card's lime follows this: Plan this practice · Open the plan · Run
  * practice.
  */
 export type PracticePlanState = 'none' | 'planned' | 'run';
 
 export function practiceHasPlan(e: Pick<RepTeamEvent, 'practicePlan'>): boolean {
-  return (e.practicePlan?.blocks.length ?? 0) > 0;
+  return planHasContent(e.practicePlan);
 }
 
 /**
@@ -104,19 +107,43 @@ export function practicePlanState(
 }
 
 /**
- * How the plan FITS the practice (D4): "3 blocks · 60 of 90 min · 1 rotation" when the practice
- * has an end time; "3 blocks · 60 min · 1 rotation" when it does not. The word "planned" is gone
- * from the hub's rows on purpose — the frame reads "60 min", and "of 90" says the same thing
- * better where an end exists. Other surfaces (the Schedule's panel, the closed-season shelf) keep
- * the plain "60 min planned" reading; they are not this room. ONE builder for both readings —
- * `summarizePracticePlan`'s `fit` option — so the two cannot drift.
+ * What a practice ROW says about its plan, as VALUES (Practice plans Stage 1, 2026-12-30: facts in a list get places of
+ * their own, never a dot-joined caption). A computer stacks `top` over `bottom` in one column; a phone says `phone` on
+ * its own quiet line. How the plan fits the practice is stage 0's D4: "60 of 90 min" with an end time, "60 min" without.
  *
- * ⚠ A plan may OVERRUN its practice — "75 of 60 min" is honest and is the reason the line exists.
- * ⚠ With zero timed minutes (every block "rest of practice") the fit is unknowable, and the line
- * falls back to the count.
+ * ⚠ A plan may OVERRUN its practice — "75 of 60 min" is honest and is the reason the figure exists.
+ * ⚠ With zero timed minutes (every block "rest of practice") the fit is unknowable: `top` is null and both read the count.
  */
-export function practiceFitLabel(plan: PracticePlan, startsAt: string, endsAt: string | null): string {
-  return summarizePracticePlan(plan, { length: practiceLengthMinutes(startsAt, endsAt) });
+export function practiceRowFacts(
+  plan: PracticePlan, startsAt: string, endsAt: string | null,
+): { top: string | null; bottom: string; phone: string } {
+  const fit = practicePlanFit(plan, practiceLengthMinutes(startsAt, endsAt));
+  const blocks = pluralize(plan.blocks.length, 'block');
+  if (fit.planned === 0) return { top: null, bottom: blocks, phone: blocks };
+  return {
+    top: fit.length != null ? `${fit.planned} of ${fit.length} min` : `${fit.planned} min`,
+    bottom: blocks,
+    phone: practicePlannedLabel(fit),
+  };
+}
+
+/**
+ * The next-practice card's one line, on the Practices tab and the home screen (Practice plans Stage 1, ask 2,
+ * 2026-12-30): "Lakeshore Dome · 90 min" with no plan · "Lakeshore Dome · 60 of 90 min planned" with one · "Pitchers and
+ * catchers · Lakeshore Dome" when the practice has a name of its own. TWO facts at most, the first two there are: the
+ * heading already says the day and the time, the chip says "Plan set", and blocks and rotations are inside the plan.
+ */
+export function practiceCardLine(
+  e: Pick<RepTeamEvent, 'name' | 'practicePlan' | 'startsAt' | 'endsAt'>, place: string | null | undefined,
+): string {
+  const name = e.name?.trim() ?? '';
+  const length = practiceLengthMinutes(e.startsAt, e.endsAt);
+  const fit = planHasContent(e.practicePlan) ? practicePlanFit(e.practicePlan, length) : null;
+  return [
+    isAutoShapedName(name, 'practice', null) ? null : name,
+    place?.trim() || null,
+    fit && fit.planned > 0 ? practicePlannedLabel(fit) : length ? `${length} min` : null,
+  ].filter(Boolean).slice(0, 2).join(' · '); // dot-join-ok: the card's quiet line, two items at most (ask 2, 2026-12-30)
 }
 
 /**

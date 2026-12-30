@@ -464,8 +464,9 @@ describe('the look-back layer', () => {
       join(process.cwd(), 'app', 'api', 'coaches', '[orgSlug]', 'teams', '[teamId]', 'season-practices', 'route.ts'),
       'utf8',
     );
+    // Moved 2026-12-30 (Practice plans Stage 1, ruling 2): "a real plan" is a block with something in it, not any block.
     assert.match(
-      code(route), /\.filter\(e => \(e\.practicePlan\?\.blocks\.length \?\? 0\) > 0 \|\| !!e\.practiceRecap\)/,
+      code(route), /\.filter\(e => planHasContent\(e\.practicePlan\) \|\| !!e\.practiceRecap\)/,
       'the route must drop practices that carry neither a real plan nor a recap. A plan row is '
       + 'written the moment a coach types a GOAL — blockless — so "practice_plan IS NOT NULL" is '
       + 'not the same question as "there is something to read here".',

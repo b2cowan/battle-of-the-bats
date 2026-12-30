@@ -1162,11 +1162,11 @@ describe('the practice run sheet', () => {
   });
 
   /** P8: a station is a labelled block — its lines in the modal's order, never a " · " prose run. */
-  it('prints each station as a labelled block: name · Run by, then Setup · Equipment · Tonight as lines, then the points', () => {
+  it('prints each station as a labelled block: name · Run by, then Setup · Equipment · This practice as lines, then the points', () => {
     const doc: MockDoc = buildPracticeRunSheetDoc(MockDoc, sheet({
       blocks: [block({ title: 'Circuit', stations: [
         { name: 'Tee work', runBy: 'Coach Dana', words: ['Watch for: Contact out front.'],
-          facts: [['Setup', 'Two tees at the fence.'], ['Equipment', 'Tees (2)'], ['Tonight', 'Inside pitch only.']],
+          facts: [['Setup', 'Two tees at the fence.'], ['Equipment', 'Tees (2)'], ['This practice', 'Inside pitch only.']],
           points: ['Hands inside the ball', 'Finish high'] },
         { name: 'Live BP', runBy: '', words: [], facts: [], points: [] },
       ] })],
@@ -1178,7 +1178,7 @@ describe('the practice run sheet', () => {
       '– Hands inside the ball', '– Finish high'].map(s => oneRun(doc, s));
     for (let i = 1; i < order.length; i++) assert.ok(order[i].y! > order[i - 1].y!, `line ${i} follows line ${i - 1}`);
     assert.ok(order.every(l => l.x! > name.x!), 'the lines are indented under the name');
-    for (const [i, label] of ['Setup', 'Equipment', 'Tonight'].entries()) {
+    for (const [i, label] of ['Setup', 'Equipment', 'This practice'].entries()) {
       const l = oneRun(doc, label);
       assert.ok(Math.abs(l.x! - order[0].x!) < 0.01, `"${label}" is a label at the indent`);
       assert.ok(Math.abs(l.y! - order[i + 1].y!) < 0.01 && order[i + 1].x! > l.x!, 'its value follows it on the same line');
@@ -1278,7 +1278,7 @@ describe('the practice run sheet', () => {
           ...Array.from({ length: fillers }, (_, i) => block({ title: `Filler ${i + 1}` })),
           block({ title: 'Circuit', stations: [
             { name: 'Tee', runBy: 'Coach Dana', words: ['Watch for: Contact out front.'],
-              facts: [['Setup', 'Two tees at the fence.'], ['Equipment', 'Tees (2)'], ['Tonight', 'Inside pitch only.']],
+              facts: [['Setup', 'Two tees at the fence.'], ['Equipment', 'Tees (2)'], ['This practice', 'Inside pitch only.']],
               points: ['Hands inside the ball', 'Finish high'] },
           ], rotation: {
             stationNames: six,

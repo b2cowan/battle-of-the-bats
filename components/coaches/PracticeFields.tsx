@@ -2,6 +2,7 @@
 import { X } from 'lucide-react';
 import PracticeTagPicker from '@/components/coaches/PracticeTagPicker';
 import { mergedTagNames } from '@/lib/rep-practice-plan';
+import { usePracticeTagHints } from '@/components/coaches/use-practice-tag-hints';
 import type { PickableTag } from '@/components/coaches/TagPicker';
 import type { TagManageConfig } from '@/components/coaches/TagSearchCombobox';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
@@ -223,6 +224,7 @@ export function TeachingFields({
   onEquipmentTagsChanged?: () => void;
   onPatch: (patch: Partial<TeachingValues>) => void;
 }) {
+  const tagHints = usePracticeTagHints();
   const door = (id: 'points' | 'setup' | 'equipment'): TeachingDoor => (doors ? doors(id) : OPEN_DOOR);
   const points = door('points'), setup = door('setup'), equipment = door('equipment');
   // Read mode is the FACE above, not this form with its boxes greyed (stage 6, R2): the doors do
@@ -267,7 +269,7 @@ export function TeachingFields({
             legacyNames={values.equipment ?? undefined} disabled={readOnly} onCreate={onCreateEquipmentTag}
             manage={equipmentManage} onManageChanged={onEquipmentTagsChanged}
             onChange={next => onPatch({ equipmentTagIds: next })}
-            emptyHint="No equipment yet — type an item to add your first one."
+            emptyHint={tagHints.equipment}
             autoFocus={equipment.autoFocus} />
         </div>
       )}

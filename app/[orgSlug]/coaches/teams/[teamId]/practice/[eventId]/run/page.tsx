@@ -12,7 +12,7 @@ import HelpButton from '@/components/help/HelpButton';
 import { playerDisplayName } from '@/lib/coach-roster-name';
 import {
   blockOwnGroupingId, blockOwnPeople, blockRotates, buildRunOutline, buildRunSteps, computeRotation, formatDuration,
-  groupingById, groupingWords, levelsForStaffTags, namesWholeTeam, resolvePracticePlanTagNames,
+  groupingById, groupingWords, levelsForStaffTags, namesWholeTeam, planHasContent, resolvePracticePlanTagNames,
   rotationByStation, rotationInput, runStepLengthLabel, soleStationOf, stationLabel, unplacedInSet,
   type PracticePlan, type PracticePlanBlock, type PracticeStation, type RotationGrid, type RunStep,
 } from '@/lib/rep-practice-plan';
@@ -470,7 +470,8 @@ export default function CoachPracticeRunPage({
   if (loading) return frame(<>{backToPlan}<div className={styles.loadingState}>Loading practice…</div></>);
   if (loadError) return <div className={styles.page}>{backToPlan}<p className={styles.errorText}>{loadError}</p></div>;
 
-  if (blocks.length === 0) {
+  // The room's one definition (Practice plans Stage 1, ruling 2): blocks nobody typed in are nothing to run.
+  if (!planHasContent(plan)) {
     return (
       <div className={styles.page}>
         {backToPlan}
@@ -478,7 +479,7 @@ export default function CoachPracticeRunPage({
           quiet
           icon={<ClipboardList size={22} />}
           headline="There’s no plan to run yet"
-          description="The field screen lists the blocks of a practice and walks through them one at a time. This practice doesn’t have any yet."
+          description="The field screen lists the blocks of a practice and walks through them one at a time. This practice has nothing planned yet."
           secondaryAction={{ href: planHref, label: 'Open the plan' }}
         />
       </div>
@@ -492,7 +493,7 @@ export default function CoachPracticeRunPage({
   const attendanceFold = data?.canViewAttendance && (data?.roster.length ?? 0) > 0 ? (
     <details className={styles.ppRunFold}>
       <summary className={styles.ppRunFoldHead}>
-        <span>Who’s here tonight</span>
+        <span>Who’s here</span>
         <span className={styles.ppRunFoldCount}>{attendingCount} of {data.roster.length}</span>
       </summary>
       <div className={styles.ppRunFoldBody}>

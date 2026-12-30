@@ -1,7 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { formatOrgDayMonth } from '@/lib/timezone';
+import { formatInOrgZone, formatOrgDayMonth } from '@/lib/timezone';
 import { CoachRow } from '@/components/coaches/CoachRowList';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
@@ -45,7 +45,7 @@ export default function CoachEventListRow({
   href,
   startsAt,
   title,
-  meta,
+  facts,
   chip,
   action,
   quietAction,
@@ -62,8 +62,13 @@ export default function CoachEventListRow({
    */
   startsAt: string;
   title: string;
-  /** The one-line "when" (and anything the hub wants to add to it), formatted by the caller. */
-  meta: string;
+  /**
+   * What the row says about the thing the page is about, as VALUES (Practice plans Stage 1, 2026-12-30 — never a
+   * dot-joined caption): a computer stacks `top` over `bottom` in a column of its own, a phone reads `phone` on one
+   * quiet line. `null` keeps the columns lined up on a row with nothing to say; leave it off for a page with no such
+   * column (Lineups).
+   */
+  facts?: { top: string | null; bottom: string; phone: string } | null;
   /** `null` for no chip — required rather than optional, so a caller has to say which it means. */
   chip: CoachEventRowChip | null;
   /** Quiet trailing action, used unless this row carries the page's lime action. */
@@ -83,6 +88,7 @@ export default function CoachEventListRow({
   /** A control BESIDE the row (the Game day / Run practice pill inside a live window) — a sibling, never nested. */
   beside?: ReactNode;
 }) {
+  const time = formatInOrgZone(startsAt, { hour: 'numeric', minute: '2-digit' });
   return (
     <CoachRow
       as="link"
@@ -90,7 +96,23 @@ export default function CoachEventListRow({
       lead={formatOrgDayMonth(startsAt)}
       leadKind="date"
       title={title}
-      caption={meta}
+      className={facts !== undefined ? `${styles.eventRow} ${styles.eventRowFacts}` : styles.eventRow}
+      /* The day and the time, two items at every width (Practice plans Stage 1, ask 1, 2026-12-30). A computer has the date
+         in a column of its own, so the caption says the weekday; a phone has no such column and says the whole date —
+         "Sun, Jan 10 · 9:30 a.m.", where it used to read "10 Jan · Sun · 9:30 a.m.". */
+      caption={<>
+        {/* dot-join-ok: the row's quiet caption, a day and its time */}
+        <span className={styles.eventRowDesk}>{formatInOrgZone(startsAt, { weekday: 'short' })} · {time}</span>
+        {/* dot-join-ok: the same caption on a phone, which has no date column */}
+        <span className={styles.eventRowPhone}>{formatInOrgZone(startsAt, { weekday: 'short', month: 'short', day: 'numeric' })} · {time}</span>
+      </>}
+      count={facts ? <>
+        <span className={styles.eventRowDesk}>
+          {facts.top && <span className={styles.eventRowFit}>{facts.top}</span>}
+          <span>{facts.bottom}</span>
+        </span>
+        <span className={styles.eventRowPhone}>{facts.phone}</span>
+      </> : undefined}
       note={note ? `“${note}”` : undefined}
       trail={
         <>

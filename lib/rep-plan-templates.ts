@@ -93,7 +93,7 @@ export function stationForTemplate(station: PracticeStation): PracticeStation {
   // real tag id, still resolvable to a name) into every practice this template is loaded onto.
   delete next.staffTagIds;
   delete next.playerIds;
-  delete next.note;         // "just for tonight" — the one field that must never travel either way
+  delete next.note;         // "just for this practice" — the one field that must never travel either way
   delete next.rotationNote;
   // ⚠ `drillId` and `drillTags` deliberately SURVIVE. A template's stations keep pointing at the
   // drills they came from, so loading one hands the coach the same read-only, still-counted drill

@@ -21,7 +21,7 @@ import { blockToCircuitShape, circuitLine } from '@/lib/rep-circuits';
  * wins; older ones are counted, never merged). A one-station or bare block is a drill's import,
  * offered on the Drills tab — the same activity is never offered in two sizes.
  */
-export const GET = withObservability(async (_req: Request,
+export const GET = withObservability(async (req: Request,
   { params }: { params: Promise<{ orgSlug: string; teamId: string }> },) => {
   const { orgSlug, teamId } = await params;
 
@@ -81,5 +81,9 @@ export const GET = withObservability(async (_req: Request,
   const importable = [...byName.values()]
     .sort((a, b) => b.planCount - a.planCount || a.name.localeCompare(b.name));
 
+  // `?any=1` — only whether there is anything left to bring, for the tab's create (Practice plans Stage 1, ruling 11).
+  if (new URL(req.url).searchParams.get('any') === '1') {
+    return NextResponse.json({ any: importable.some(row => !row.alreadyInLibrary) });
+  }
   return NextResponse.json({ circuits: importable });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/development/circuits/past-seasons' });

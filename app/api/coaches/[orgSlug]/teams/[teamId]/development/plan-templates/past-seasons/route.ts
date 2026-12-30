@@ -3,6 +3,7 @@ import { resolveCoachTeamAssignment } from '@/lib/coach-route-context';
 import { getPastSeasonPracticePlans, getRepTeamPlanTemplates } from '@/lib/db';
 import { withObservability } from '@/lib/observability';
 import { denyUnless, canWritePracticePlans, canReadPastPracticePlans } from '@/lib/coach-capabilities';
+import { planHasContent } from '@/lib/rep-practice-plan';
 import { planToTemplateShape, templateShapeLabel } from '@/lib/rep-plan-templates';
 
 /**
@@ -28,7 +29,7 @@ import { planToTemplateShape, templateShapeLabel } from '@/lib/rep-plan-template
  * survives a rollover untouched; what was genuinely season-locked is the plans, which is exactly
  * and only what this reads.
  */
-export const GET = withObservability(async (_req: Request,
+export const GET = withObservability(async (req: Request,
   { params }: { params: Promise<{ orgSlug: string; teamId: string }> },) => {
   const { orgSlug, teamId } = await params;
 
@@ -76,7 +77,7 @@ export const GET = withObservability(async (_req: Request,
   // Newest first, so the FIRST time a name is seen carries the shape worth keeping.
   const ordered = [...pastPlans].sort((a, b) => (b.startsAt ?? '').localeCompare(a.startsAt ?? ''));
   for (const row of ordered) {
-    if (!row.plan || row.plan.blocks.length === 0) continue;
+    if (!planHasContent(row.plan)) continue;
     const name = row.name.trim();
     if (!name) continue;
     const key = name.toLowerCase();
@@ -104,5 +105,9 @@ export const GET = withObservability(async (_req: Request,
   const importable = [...byName.values()]
     .sort((a, b) => b.planCount - a.planCount || a.name.localeCompare(b.name));
 
+  // `?any=1` — only whether there is anything left to bring, for the tab's create (Practice plans Stage 1, ruling 11).
+  if (new URL(req.url).searchParams.get('any') === '1') {
+    return NextResponse.json({ any: importable.some(row => !row.alreadyInLibrary) });
+  }
   return NextResponse.json({ templates: importable });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/development/plan-templates/past-seasons' });

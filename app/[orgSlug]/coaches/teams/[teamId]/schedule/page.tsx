@@ -64,7 +64,7 @@ import TeamListWindow from '@/components/coaches/TeamListWindow';
 import { clubEventDayRows, type TeamClubEvent } from '@/lib/club-event-team-row';
 import { sheetViewFromTab, type SheetView } from '@/lib/coach-schedule-sheet';
 import ScheduleEventForm, {
-  addHoursLocal, DEFAULT_EVENT_HOUR, seedAddForm, seedEditForm,
+  addHoursLocal, DEFAULT_EVENT_HOUR, scheduleFormData, seedAddForm, seedEditForm,
   type EventForm, type ScheduleFormInit,
 } from '@/components/coaches/ScheduleEventForm';
 import { seriesReach, type SeriesScope } from '@/lib/coach-series-scope';
@@ -419,7 +419,8 @@ export default function CoachesSchedulePage({
       writeSeenTimes(teamId, nextSeen);
       setDismissedDupes(readDismissedDuplicates(teamId));
       setMismatchIds(new Set<string>(data.lineupMismatchEventIds ?? []));
-      setTeamTags(data.tags ?? []);
+      const forForm = scheduleFormData(data);
+      setTeamTags(forForm.tags);
       setTagsByEventId(data.tagsByEventId ?? {});
       setClubSources(data.clubSources ?? {});
       setClubTrades(data.clubTrades ?? {});
@@ -427,10 +428,10 @@ export default function CoachesSchedulePage({
       setClosureMarks(data.closureMarks ?? {});
       setTrophyQuestions(data.trophyQuestions ?? {});
       setClubEvents(Array.isArray(data.clubEvents) ? data.clubEvents : []);
-      setPlaces(Array.isArray(data.places) ? data.places : []);
-      setClubVenues(data.clubVenues?.inClub ? { inClub: true, venues: data.clubVenues.venues ?? [] } : { inClub: false, venues: [] });
-      setUsualFacilityByVenue(data.usualFacilityByVenue ?? {});
-      if (data.arrivalDefaults) setArrivalDefaults({ game: data.arrivalDefaults.game ?? null, practice: data.arrivalDefaults.practice ?? null });
+      setPlaces(forForm.places);
+      setClubVenues(forForm.clubVenues);
+      setUsualFacilityByVenue(forForm.usualFacilityByVenue);
+      if (data.arrivalDefaults) setArrivalDefaults(forForm.arrivalDefaults);
       setFamiliesSeeSchedule(data.familiesSeeSchedule !== false);
       setConnectedFamilies(data.connectedFamilies);
       setFamilyHeadcounts(data.familyHeadcounts ?? null);

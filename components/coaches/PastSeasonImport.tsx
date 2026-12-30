@@ -1,11 +1,11 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { LibraryCard } from '@/components/coaches/LibraryRow';
 import QuestionShell, { QuestionCancel } from '@/components/coaches/QuestionShell';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
 /**
- * "Bring one forward from a past season" — the owner's 2026-08-01 archive ruling made concrete,
+ * "Add from a past season" — the owner's 2026-08-01 archive ruling made concrete,
  * ONCE, for the three libraries (drills · templates · circuits; practices re-evaluation stage 4,
  * 2026-09-16 — the third copy of this dialog was the one that earned the extraction).
  *
@@ -25,7 +25,14 @@ export interface PastSeasonRow {
 
 const errorMessage = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
-/** The dialog's state and its two acts — open (read the past seasons) and add (one row). */
+/**
+ * The dialog's state and its two acts — open (read the past seasons) and add (one row).
+ *
+ * `available` — has a past season anything to bring that this library does not already hold (Practice plans Stage 1,
+ * ruling 11, 2026-12-30)? Null until the answer is in, and a read that fails answers no: a create that opens the blank
+ * form is always right, one that leads to an empty list is not. The same route answers it (`?any=1`), so the look-back
+ * list gains no door.
+ */
 export function usePastSeasonImport<Row extends PastSeasonRow>({ readUrl, rowsKey, createUrl, bodyOf, onAdded, noun }: {
   readUrl: string;
   /** The key the read answers under — `drills` · `templates` · `circuits`. */
@@ -41,6 +48,17 @@ export function usePastSeasonImport<Row extends PastSeasonRow>({ readUrl, rowsKe
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState('');
   const [importingKey, setImportingKey] = useState<string | null>(null);
+  const [available, setAvailable] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    // org-slug-ok: every reader is a coach route, /api/coaches/{orgSlug}/…, with the club in its path and no query of its own
+    void fetch(`${readUrl}?any=1`)
+      .then(res => (res.ok ? res.json() : { any: false }))
+      .catch(() => ({ any: false }))
+      .then((json: { any?: boolean }) => { if (!cancelled) setAvailable(!!json.any); });
+    return () => { cancelled = true; };
+  }, [readUrl]);
 
   async function openImport() {
     setOpen(true); setError(''); setRows(null);
@@ -70,7 +88,9 @@ export function usePastSeasonImport<Row extends PastSeasonRow>({ readUrl, rowsKe
     }
   }
 
-  return { open, rows, error, importingKey, openImport, add, close: () => setOpen(false) };
+  // Once the list has been read it answers for itself, so the last item added takes the choice away with it.
+  const offered = rows ? rows.some(r => !r.alreadyInLibrary) : available;
+  return { open, rows, error, importingKey, available: offered, openImport, add, close: () => setOpen(false) };
 }
 
 /** The dialog — one card per row, described by the caller (name · facts · line). */

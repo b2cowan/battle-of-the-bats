@@ -269,6 +269,7 @@ function eventActions(
  *
  * Order (design log 2026-07-30, rule 1; welcome added by Chunk B):
  *   0. welcome         — first visit, never toured  ← STRICT SUPERSET of (5); tested FIRST
+ *   0b. next practice  — no players yet, and the next event is a practice this coach can plan
  *   1. game day        — a game is today
  *   2. next event      — something is scheduled ahead
  *   3. season check    — winding down  ← STRICT SUPERSET of (4); must be tested FIRST
@@ -310,6 +311,15 @@ export function resolveOverviewAnchor(input: AnchorInput): AnchorDecision | null
       primary: 'take_tour',
       answers: hasOpenSetupStep ? ['setup_step'] : [],
     };
+  }
+
+  // (0b) A PRACTICE NEXT AND NO PLAYERS YET (Practice plans Stage 1, ruling 13, 2026-12-30). A practice can be planned
+  // before there is a roster, so the roster card no longer stands in front of it. The phase stays `preseason` — it also
+  // orders the board — and only the card changes. A game next, or nothing scheduled, keeps the roster card. Attendance
+  // is not offered: there is nobody to mark.
+  if (phase === 'preseason' && canSchedule && hasNextEvent && practicePlan !== null && canWritePracticePlans(caps)) {
+    const actions = eventActions(nextIsGame, caps, prep);
+    return { kind: 'next_event', shape: 'working', ...actions, answers: actions.answers.filter(a => a !== 'take_attendance') };
   }
 
   // Every event-shaped candidate reads from the events fetch, which a coach without schedule

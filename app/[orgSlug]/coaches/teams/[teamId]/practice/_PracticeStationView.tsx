@@ -52,7 +52,7 @@ export function StationLines({ station, block }: { station: PracticeStation | nu
            inventing an author would be a fabrication on the one line a coach is most likely to act
            on. The label is the editor's own name for the field (stage 5 — one label, not three). */
         <div className={styles.ppStNote}>
-          <p className={styles.ppStLbl}>Just for tonight</p>
+          <p className={styles.ppStLbl}>Just for this practice</p>
           <p className={styles.ppStNoteTxt}>{station.note}</p>
         </div>
       )}

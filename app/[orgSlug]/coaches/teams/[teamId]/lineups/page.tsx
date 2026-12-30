@@ -54,18 +54,11 @@ import type { RepTeamEvent } from '@/lib/types';
  */
 
 
-// Weekday + time only — the row's date tile already carries the day number and month directly
-// beside this line, so repeating them spent the card's scarcest resource on something already on
-// screen (and on a phone it pushed the time onto a second line).
-//
-// ⚠ Both format in the ORG's zone (corrected 2026-08-15). These were bare `toLocaleDateString` /
+// ⚠ Formats in the ORG's zone (corrected 2026-08-15). These were bare `toLocaleDateString` /
 // `toLocaleTimeString` calls — the reader's clock, not the field's — which is precisely what
 // `lib/timezone.ts` was written to stop. A coach reading this from another province was being told
 // the wrong start time.
 const clock = (iso: string) => formatInOrgZone(iso, { hour: 'numeric', minute: '2-digit' });
-function rowMeta(startsAt: string) {
-  return `${formatInOrgZone(startsAt, { weekday: 'short' })} · ${clock(startsAt)}`;
-}
 
 export default function CoachesLineupsPage({
   params: paramsPromise,
@@ -300,7 +293,6 @@ export default function CoachesLineupsPage({
         href={`${base}/lineups/${e.id}`}
         startsAt={e.startsAt}
         title={gameTitle(e)}
-        meta={rowMeta(e.startsAt)}
         // A past game that never had a lineup is a record: "No lineup", never "Not started".
         chip={chipFor(e, past)}
         action={action}

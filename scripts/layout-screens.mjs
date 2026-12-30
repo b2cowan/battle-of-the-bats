@@ -72,6 +72,8 @@ const supabaseActionLink = (type) =>
 const team = (c) => `/${c.orgSlug}/coaches/teams/${c.teamId}`;
 /** The team whose WORKING season has finished — see the block above `coach-season-end`. */
 const finished = (c) => `/${c.orgSlug}/coaches/teams/${c.finishedTeamId}`;
+/** The team with nothing to start from (Practice plans Stage 1) — see the block after `coach-practice-circuits`. */
+const firstPlan = (c) => `/${c.orgSlug}/coaches/teams/${c.firstPlanTeamId}`;
 /** The FREE coach's team (no organization in the address) — see the free-coach block above the admin side. */
 const freeTeam = (c) => `/coaches/team/${c.freeTeamId}`;
 
@@ -499,6 +501,13 @@ async function openPayeesWindow(page, { firstPayee = false } = {}) {
 async function openTeamsImport(page) {
   await openScheduleTool(page, 'Import teams from a spreadsheet', '[role="dialog"]');
   await page.locator('[role="dialog"]:visible', { hasText: 'Import teams' }).first().waitFor({ state: 'visible', timeout: 15_000 });
+}
+
+/** The home screen's Season setup list, opened from its chip (Practice plans Stage 1: the list gained a sixth step). */
+async function openSetupList(page) {
+  await page.getByRole('button', { name: /^Season setup/ }).first().click();
+  await page.locator('[role="group"][aria-label="Season setup"]').waitFor({ state: 'attached', timeout: 15_000 });
+  await page.waitForTimeout(300);
 }
 
 // The team sheet, open (stage 1 · B1): the switcher's rows, reached from the team name in the
@@ -1312,6 +1321,17 @@ const FOLLOWER_SCORES = (() => {
   { id: 'coach-practice-drills', session: 'coach', path: (c) => `${team(c)}/practice?section=drills`, ready: 'h1' },
   { id: 'coach-practice-templates', session: 'coach', path: (c) => `${team(c)}/practice?section=templates`, ready: 'h1' },
   { id: 'coach-practice-circuits', session: 'coach', path: (c) => `${team(c)}/practice?section=circuits`, ready: 'h1' },
+  // A TEAM WITH NOTHING TO START FROM (Practice plans Stage 1, Session 1A, 2026-12-30): one unplanned practice and nothing
+  // else, so these are the EMPTY faces of screens every other entry measures full. Seeded by seed-first-plan-team.mjs.
+  { id: 'coach-first-plan-practices', session: 'coach', path: (c) => `${firstPlan(c)}/practice`, ready: 'h1' },
+  { id: 'coach-first-plan-templates', session: 'coach', path: (c) => `${firstPlan(c)}/practice?section=templates`, ready: 'h1' },
+  { id: 'coach-first-plan-circuits', session: 'coach', path: (c) => `${firstPlan(c)}/practice?section=circuits`, ready: 'h1' },
+  { id: 'coach-first-plan-drills', session: 'coach', path: (c) => `${firstPlan(c)}/practice?section=drills`, ready: 'h1' },
+  { id: 'coach-first-plan-blank-plan', session: 'coach', path: (c) => `${firstPlan(c)}/practice/${c.firstPlanEventId}`,
+    ready: '[data-room="practice-plan"][data-room-state="loaded"]' },
+  { id: 'coach-first-plan-home', session: 'coach', path: firstPlan, ready: 'h1' },
+  { id: 'coach-first-plan-setup', session: 'coach', path: firstPlan, ready: 'h1', interact: openSetupList,
+    scope: '[role="group"][aria-label="Season setup"]' },
   {
     ...RUN_SCREEN,
     id: 'coach-practice-run',
