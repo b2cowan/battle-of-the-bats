@@ -6,7 +6,7 @@
 
 Practice planning already does the hard part well: a coach builds a practice, sets groups and rotations, runs it from a phone at the field, prints it and sends it to staff. This project builds what surrounds that.
 
-1. **A first plan in five minutes.** A new coach sees a worked example, can start from a simple outline or paste a list, and meets each library with one plain sentence about what it is.
+1. **A first plan in five minutes.** A new coach sees a worked example, can start from a simple outline or paste a list, and meets each library with one plain sentence about what it is. *Drawn and ruled 2026-12-30 (all eighteen questions as recommended):* the example is the outline itself, sized to the practice, and one press makes it real; "Add a practice" is always on the Practices tab; a practice reads "Plan set" only when something is planned; "Plan your first practice" joins the setup list; a team with a practice coming and no players is led to the practice, not stopped at the roster; the plan says "Goal" at any hour. Seven small defects found in the review are fixed alongside. Built in three sessions, each ending with a walk.
 2. **Libraries that scale.** Search finds a word anywhere in an item. Coaches filter by length, equipment and source, keep their place, copy an item, select several at once, star their go-to items, and group their tags.
 3. **A drill that holds more.** A drill carries its variations (front toss, with changeups, with bounced balls) and a link to a video. The coach ticks the variations in play for a practice.
 4. **The club's practice library.** A club writes full drills, circuits and plans with tags, in a place of its own that a house-league-only club can open, and chooses who writes there.

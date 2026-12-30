@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice plans stage 1 drawings</title>
+<meta name="claude:search" content="Product drawings for the first stage of a sports team practice-planning project: a new coach gets a first practice plan in five minutes. Each tab pairs a capture of today's screen with a true-size drawing of the screen afterwards, on a computer and on a phone: the practice list, a blank plan with a simple outline, pasting a list, empty libraries, the setup list, wording and the tag box. The reader clicks tags and numbers for explanations, ticks an answer on eighteen questions, adds notes and copies a plain-text summary. Also called a design mockup or an end-state drawing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky numbered tabs. Each tab = today's capture, then the drawn end state at true size (1280 desk, 390 phone),
+   then what changed and the questions it raises. The last tab holds every question with tick boxes and a copy button.
+   The page's own type is Instrument Sans; anything inside a product frame is the product's (Inter, warm theme, fixed). */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --on-accent: #ffffff;
+  --mk: #3558c8; --mk-soft: rgba(53,88,200,0.12); --flag: #a3261b; --flag-soft: rgba(163,38,27,0.10);
+  --t-new: #2e6b2f; --t-new-bg: rgba(46,107,47,0.14); --t-re: #8a5a0b; --t-re-bg: rgba(138,90,11,0.14); --t-same: #56616b; --t-same-bg: rgba(86,97,107,0.13);
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --on-accent: #0e1a15;
+  --mk: #9db4ff; --mk-soft: rgba(157,180,255,0.16); --flag: #f19a8f; --flag-soft: rgba(241,154,143,0.14);
+  --t-new: #8fd18f; --t-new-bg: rgba(143,209,143,0.15); --t-re: #e3b465; --t-re-bg: rgba(227,180,101,0.15); --t-same: #a9b2bc; --t-same-bg: rgba(169,178,188,0.14);
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --on-accent: #0e1a15;
+  --mk: #9db4ff; --mk-soft: rgba(157,180,255,0.16); --flag: #f19a8f; --flag-soft: rgba(241,154,143,0.14);
+  --t-new: #8fd18f; --t-new-bg: rgba(143,209,143,0.15); --t-re: #e3b465; --t-re-bg: rgba(227,180,101,0.15); --t-same: #a9b2bc; --t-same-bg: rgba(169,178,188,0.14);
+  color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); overflow-x: clip; }
+.wrap { max-width: 1360px; margin: 0 auto; padding: 24px 16px 70px; display: grid; gap: 16px; }
+h1 { font-size: 28px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 21px; line-height: 1.25; margin: 0; text-wrap: balance; }
+h3 { font-size: 15px; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); max-width: 96ch; }
+header.top { display: grid; gap: 8px; }
+nav.tabs { position: sticky; top: 0; z-index: 6; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; display: flex; gap: 4px; padding: 5px; overflow-x: auto; }
+nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: var(--muted); font: 600 14px/1 var(--font-body); padding: 0 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; min-height: 40px; }
+nav.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+section.pane { display: grid; gap: 16px; }
+.pane > p { color: var(--muted); max-width: 96ch; }
+.cap { font: 600 12px/1 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.scroll { overflow-x: auto; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.spec { display: grid; gap: 8px; }
+.phones { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+.phones > .explain { flex: 1 1 320px; }
+.phones > .spec { max-width: 100%; overflow-x: auto; }
+.explain { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.explain p, .explain li { color: var(--muted); max-width: 84ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.explain b { color: var(--ink); font-weight: 600; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: start; }
+.tag { display: inline-flex; align-items: center; font: 700 10px/1 var(--font-body); letter-spacing: 0.05em; padding: 6px 7px; border-radius: 4px; cursor: pointer; border: 0; white-space: nowrap; }
+.tag.new { color: var(--t-new); background: var(--t-new-bg); }
+.tag.re { color: var(--t-re); background: var(--t-re-bg); }
+.tag.same { color: var(--t-same); background: var(--t-same-bg); }
+.mk { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #3558c8; color: #fff; font: 700 11px/1 var(--font-body); border: 0; cursor: pointer; vertical-align: middle; }
+.fl { display: inline-flex; align-items: center; font: 700 10px/1 var(--font-body); letter-spacing: 0.03em; padding: 6px 7px; border-radius: 4px; cursor: pointer; border: 0; color: var(--flag); background: var(--flag-soft); vertical-align: middle; white-space: nowrap; }
+.pf .tag.new { color: #2e6b2f; background: #dcebd9; } .pf .tag.re { color: #7a4f08; background: #f3e6c8; } .pf .tag.same { color: #56616b; background: #e6e8ea; }
+.docTbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.docTbl th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); }
+.docTbl td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.docTbl td.s { color: var(--muted); }
+.docTbl td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tblWrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 14px; }
+.tblWrap table { min-width: 620px; }
+.go { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+
+/* ── product frames: the Coaches Portal's warm theme, fixed values, true size ── */
+.pf { --paper: #F8F4ED; --ink2: #241E15; --soft: #4A4235; --dim: #615A54; --ln: rgba(70,55,30,0.12); --ln2: rgba(70,55,30,0.20); --olive: #57651E; --olived: #3E4815; --lime: #D9F99D;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink2); font-size: 14px; line-height: 1.45; text-align: left; }
+.pf i[data-i] { display: inline-flex; flex: none; }
+.grid { background-color: var(--paper); background-image: linear-gradient(rgba(87,101,30,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(87,101,30,0.07) 1px, transparent 1px); background-size: 40px 40px; }
+.desk { width: 1280px; height: var(--h, 640px); display: grid; grid-template-columns: 240px minmax(0, 1fr); border: 1px solid var(--ln2); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.side { background: #fff; border-right: 1px solid var(--ln); overflow: hidden; }
+.sLogo { height: 47px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--ln); font-size: 15px; font-weight: 700; }
+.sLogo small { font-size: 10px; letter-spacing: 0.12em; font-weight: 700; color: var(--dim); border-left: 1px solid var(--ln2); padding-left: 12px; }
+.sTeam { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--ln); font-size: 15px; font-weight: 700; }
+.sTeam .cr { width: 24px; height: 24px; border: 1px solid var(--ln2); border-radius: 6px; display: grid; place-items: center; font-size: 10px; }
+.sTeam i { margin-left: auto; }
+.sNav { padding: 14px 0; }
+.sNav h6 { margin: 14px 20px 6px; font-size: 11px; letter-spacing: 0.1em; font-weight: 700; color: var(--soft); text-transform: uppercase; }
+.sNav span { display: flex; gap: 9px; align-items: center; padding: 0 20px; height: 38px; font-size: 14px; color: var(--soft); }
+.sNav span.on { background: rgba(87,101,30,0.09); color: var(--olived); font-weight: 700; }
+.main { display: flex; flex-direction: column; }
+.strip { height: 48px; flex: none; background: #fff; border-bottom: 1px solid var(--ln); display: flex; align-items: center; gap: 14px; padding: 0 16px 0 32px; white-space: nowrap; }
+.strip .ttl { font-size: 16px; font-weight: 700; }
+.strip .bk { font-size: 14px; font-weight: 600; color: var(--soft); display: inline-flex; gap: 6px; align-items: center; padding-right: 16px; border-right: 1px solid var(--ln2); height: 22px; }
+.strip .ctx { margin-left: auto; font-size: 13px; color: var(--soft); display: flex; gap: 12px; align-items: center; }
+.strip .ctx b { font: 700 10px/1 Inter; letter-spacing: 0.1em; color: var(--dim); }
+.strip .ws { border: 1px solid var(--olive); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: var(--olived); display: inline-flex; gap: 6px; align-items: center; }
+.tabband { height: 45px; flex: none; background: #fff; border-bottom: 1px solid var(--ln); display: flex; padding-left: 18px; }
+.tabband span, .pTabs span { padding: 0 14px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--soft); border-bottom: 2px solid transparent; }
+.tabband span.on, .pTabs span.on { color: var(--olived); border-bottom-color: var(--olive); }
+.page { flex: 1; padding: 32px 40px 30px; display: grid; align-content: start; }
+.paperf { border: 1px solid var(--ln2); border-radius: 10px; padding: 26px 40px; display: grid; gap: 18px; align-content: start; }
+.bL, .bW, .bG { border-radius: 6px; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 0 14px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+.bL { background: var(--lime); color: var(--ink2); font-weight: 700; }
+.bW { background: #fff; color: var(--soft); font-weight: 600; border: 1px solid var(--ln2); }
+.bG { background: rgba(70,55,30,0.08); border: 1px solid var(--ln2); color: var(--ink2); font-weight: 700; }
+.big { font-size: 16px; font-weight: 700; padding: 0 20px; min-height: 46px; }
+.t44 { min-height: 44px; } .t38 { min-height: 38px; } .full { display: flex; width: 100%; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.chip.amb { color: #835006; background: rgba(131,80,6,0.12); }
+.chip.ok { color: #34662A; background: rgba(52,102,42,0.12); }
+.fchip { border: 1px solid var(--ln2); border-radius: 999px; padding: 0 13px; min-height: 34px; font-size: 13px; font-weight: 600; color: var(--soft); display: inline-flex; gap: 6px; align-items: center; background: rgba(255,255,255,0.55); }
+.otc { background: #fff; border: 1px solid var(--ln); border-left: 3px solid var(--olive); border-radius: 8px; padding: 17px 20px; display: grid; gap: 8px; box-shadow: 0 1px 2px rgba(36,30,21,0.05); }
+.otcTop { display: flex; justify-content: space-between; gap: 12px; }
+.otc .k { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--soft); }
+.otcMain { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.otc h4 { font-size: 20px; font-weight: 800; margin: 2px 0 14px; line-height: 1.2; }
+.otc .meta { font-size: 14px; color: var(--soft); margin: 0; }
+.otcAct { display: grid; justify-items: end; gap: 10px; }
+.otc .ql { font-size: 13px; color: var(--soft); border-top: 1px solid var(--ln); padding-top: 10px; margin: 4px 0 0; }
+.pf u { text-decoration: none; color: var(--olived); font-weight: 600; }
+.tools { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin: 22px 0 12px; }
+.rl { background: #fff; border: 1px solid var(--ln); border-radius: 8px; overflow: hidden; }
+.band { font: 700 12px/1.3 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 16px; border-bottom: 1px solid var(--ln); background: #FBF9F5; color: var(--soft); }
+.row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 120px 118px 170px; gap: 14px; align-items: center; padding: 11px 16px; min-height: 66px; }
+.row + .row { border-top: 1px solid var(--ln); }
+.row .d { font-size: 14px; color: var(--soft); }
+.row .t b { display: block; font-size: 14px; font-weight: 600; }
+.row .t span, .prow .t span { font-size: 12px; color: var(--dim); display: block; }
+.row .f { font-size: 13px; } .row .f span { display: block; font-size: 12px; color: var(--dim); }
+.row .c { justify-self: end; }
+.row .a { font-size: 14px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; justify-self: end; white-space: nowrap; }
+.sheet { background: #fff; border: 1px solid var(--ln); border-radius: 6px; padding: 30px 40px 26px; box-shadow: 0 1px 3px rgba(36,30,21,0.07); }
+.shead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 11px; border-bottom: 2px solid var(--ink2); }
+.shead .t { font: 600 13px/1.4 "IBM Plex Mono", ui-monospace, monospace; }
+.shead .s { font: 400 12px/1.5 "IBM Plex Mono", ui-monospace, monospace; color: var(--soft); margin-top: 2px; }
+.shead .s em { color: #835006; font-style: normal; }
+.shead .v { font-size: 12px; font-weight: 600; color: var(--olived); display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; padding-top: 8px; }
+.goal { font-size: 16px; padding: 24px 0 9px; border-bottom: 1px dashed var(--ln2); display: flex; gap: 8px; align-items: baseline; }
+.goal b { font-weight: 700; } .goal em { color: var(--dim); }
+.fold { display: flex; gap: 9px; align-items: center; font-size: 14px; font-weight: 700; color: var(--olived); padding: 20px 0; border-bottom: 1px solid var(--ln); }
+.fold.nb { border-bottom: 0; } .fold.bt { border-top: 1px solid var(--ln); border-bottom: 0; padding-bottom: 4px; margin-top: 12px; }
+.teach { font-size: 14px; color: var(--soft); margin: 0 0 10px; max-width: 70ch; }
+.tl { display: grid; grid-template-columns: 88px minmax(0, 1fr); }
+.gut { font: 400 12px/1.4 "IBM Plex Mono", ui-monospace, monospace; color: var(--soft); text-align: right; padding: 13px 10px 13px 0; border-right: 2px solid var(--ink2); white-space: nowrap; }
+.gut small { display: block; font-size: 11px; color: var(--dim); }
+.blk { padding: 11px 8px 12px 18px; border-bottom: 1px dotted var(--ln2); display: grid; gap: 2px; align-content: center; }
+.blk b { font-size: 14px; font-weight: 700; } .blk > span { font-size: 12px; color: var(--dim); }
+/* The example rows: not yet on the plan. Told apart by a dashed rail, a lighter weight and the EXAMPLE label, at a contrast that still reads (5.8 to 1). */
+.tl.ex .gut.e { color: #6b6459; border-right: 2px dashed rgba(70,55,30,0.42); } .tl.ex .gut.e small { color: #6b6459; }
+.tl.ex .blk { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom-style: dashed; }
+.tl.ex .blk b { color: #6b6459; font-weight: 500; }
+.exw { display: inline-flex; align-items: center; gap: 6px; }
+.exl { font: 700 12px/1 Inter, system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6459; border: 1px solid var(--ln2); border-radius: 4px; padding: 4px 6px; }
+.ghost { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 0 14px 18px; }
+.quiet { font-size: 12px; font-weight: 600; color: var(--soft); }
+.tbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+.rline { font-size: 13px; color: var(--soft); background: #fff; border: 1px solid var(--ln); border-left: 3px solid var(--ln2); border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.es { width: 560px; max-width: 100%; margin: 14px auto 0; background: #fff; border: 1px solid var(--ln); border-radius: 12px; padding: 30px 40px 30px; display: grid; justify-items: center; gap: 10px; text-align: center; box-shadow: 0 1px 3px rgba(36,30,21,0.05); }
+.es .med { width: 52px; height: 52px; border-radius: 12px; border: 1px solid rgba(87,101,30,0.3); background: rgba(87,101,30,0.09); display: grid; place-items: center; color: var(--olive); }
+.es h4 { font-size: 16px; font-weight: 700; margin: 6px 0 0; }
+.es p { font-size: 14px; color: var(--soft); margin: 0; max-width: 380px; }
+.es .acts { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+.es.l { justify-items: start; text-align: left; padding: 24px; margin: 0; width: auto; }
+.pcap { font-size: 12px; font-weight: 600; color: var(--soft); }
+.menu { width: 320px; background: #fff; border: 1px solid var(--ln2); border-radius: 8px; box-shadow: 0 8px 26px rgba(36,30,21,0.14); padding: 6px; display: grid; }
+.menu div { padding: 9px 10px; border-radius: 6px; display: grid; gap: 1px; }
+.menu div b { font-size: 14px; font-weight: 600; } .menu div span { font-size: 12px; color: var(--dim); }
+.dimf { width: 1280px; background: rgba(36,30,21,0.34); border-radius: 10px; padding: 44px 0; display: grid; place-items: center; }
+.win { background: #fff; border-radius: 12px; box-shadow: 0 10px 40px rgba(36,30,21,0.20); display: flex; flex-direction: column; }
+.wh { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px 6px; }
+.wh b { font-size: 16px; font-weight: 700; } .wh .x { width: 28px; height: 28px; display: grid; place-items: center; color: var(--soft); }
+.wb { padding: 10px 24px 18px; display: grid; gap: 18px; }
+.wb.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.fld { display: grid; gap: 6px; align-content: start; }
+.lbl { font-size: 13px; font-weight: 700; }
+.ta { background: var(--paper); border: 1px solid var(--ln2); border-radius: 6px; padding: 10px 12px; font-size: 14px; line-height: 1.75; min-height: 176px; white-space: pre; overflow: hidden; }
+.inp { background: var(--paper); border: 1px solid var(--ln2); border-radius: 6px; padding: 0 12px; min-height: 36px; display: flex; align-items: center; font-size: 14px; color: #7a7268; }
+.hint { font-size: 12px; color: var(--soft); }
+.pv { width: 100%; border-collapse: collapse; font-size: 13px; border: 1px solid var(--ln); border-radius: 6px; }
+.pv th { text-align: left; font: 700 12px/1.3 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); padding: 7px 10px; border-bottom: 1px solid var(--ln); background: #FBF9F5; }
+.pv td { padding: 8px 10px; border-bottom: 1px solid var(--ln); vertical-align: top; }
+.pv tr:last-child td { border-bottom: 0; }
+.pv td.m { font: 400 12px/1.6 "IBM Plex Mono", ui-monospace, monospace; white-space: nowrap; color: var(--soft); }
+.pv td.r, .pv th.r { text-align: right; }
+.wf { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-top: 1px solid var(--ln); }
+.wf .s { margin-right: auto; font-size: 13px; color: var(--soft); }
+.wf .cx { font-size: 14px; font-weight: 600; color: var(--soft); padding: 0 8px; }
+.pop { width: 360px; background: #fff; border: 1px solid var(--ln); border-radius: 8px; box-shadow: 0 10px 34px rgba(36,30,21,0.16); padding: 14px; display: grid; gap: 8px; }
+.popH { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--soft); }
+.dots { display: flex; gap: 5px; } .dots span { width: 22px; height: 4px; border-radius: 2px; background: var(--ln2); } .dots span.on { background: #7da22a; }
+.gl { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--dim); margin: 6px 0 0; }
+.si { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 9px; align-items: center; min-height: 54px; padding: 9px 12px; border: 1px solid var(--ln2); border-radius: 8px; }
+.si .ic { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #a39c92; } .si .ic.dn { border-color: #34662A; background: #34662A; }
+.si b { display: block; font-size: 14px; font-weight: 700; } .si span { display: block; font-size: 12px; color: var(--dim); }
+.si .ac { font-size: 12px; font-weight: 700; color: var(--olived); white-space: nowrap; }
+.popF { display: grid; gap: 4px; font-size: 12px; color: var(--dim); border-top: 1px solid var(--ln); padding-top: 9px; margin-top: 4px; }
+.popF b { color: var(--olived); font-weight: 700; }
+.pinwrap { position: relative; display: inline-flex; }
+.pin { position: absolute; top: -15px; right: -8px; display: inline-flex; gap: 4px; z-index: 3; }
+.pin.l { right: auto; left: -8px; }
+.il { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: middle; }
+
+/* phone frames, 390 wide */
+.ph { width: 390px; height: 844px; flex: none; border: 1px solid var(--ln2); border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; }
+.pTop { min-height: 53px; flex: none; background: #fff; border-bottom: 1px solid var(--ln); display: flex; align-items: center; gap: 12px; padding: 6px 16px; }
+.pTop .bk { padding-right: 12px; border-right: 1px solid var(--ln2); height: 34px; display: grid; place-items: center; }
+.pTop .tt b { display: block; font-size: 16px; font-weight: 700; line-height: 1.25; }
+.pTop .tt span { font: 400 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: var(--dim); }
+.pTop .q { margin-left: auto; width: 44px; height: 44px; display: grid; place-items: center; margin-right: -10px; }
+.pTabs { height: 45px; flex: none; background: #fff; border-bottom: 1px solid var(--ln); display: flex; padding: 0 5px; }
+.pTabs span { padding: 0 11px; }
+.pBody { flex: 1; overflow: hidden; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.pBar { height: 72px; flex: none; background: var(--paper); border-top: 1px solid var(--ln); display: grid; grid-template-columns: repeat(5, 1fr); }
+.pBar span { display: grid; justify-items: center; align-content: center; gap: 5px; font-size: 10px; font-weight: 700; color: var(--soft); }
+.pBar span i { width: 44px; height: 26px; border-radius: 13px; display: grid; place-items: center; }
+.pBar span.on { color: var(--olived); } .pBar span.on i { background: rgba(87,101,30,0.13); }
+.ph .otc { padding: 16px 17px; } .ph .otc h4 { margin: 0; } .ph .otcMain { display: grid; gap: 10px; justify-content: stretch; }
+.ph .tools { margin: 6px 0 2px; justify-content: space-between; }
+.icoBtn { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink2); }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; gap: 10px; align-items: center; padding: 11px 14px; min-height: 70px; }
+.prow + .prow { border-top: 1px solid var(--ln); }
+.prow .t b { display: block; font-size: 14px; font-weight: 600; }
+.psheet { background: #fff; margin: 16px -16px 0; padding: 16px 16px 14px; border-top: 1px solid var(--ln); border-bottom: 1px solid var(--ln); }
+.psheet .shead { padding-bottom: 10px; } .psheet .shead .s { font-size: 12px; }
+.psheet .goal { padding-top: 18px; } .psheet .fold { padding: 15px 0; } .psheet .tl { grid-template-columns: 86px minmax(0, 1fr); }
+.psheet .gut small { font-size: 12px; }
+.psheet .ghost { flex-direction: column; align-items: stretch; padding: 12px 0 10px 12px; gap: 9px; }
+.psheet .ghost .quiet { text-align: center; }
+.psheet .blk { padding-left: 12px; }
+.pForm { background: #fff; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.pForm .wb { padding: 14px 16px; gap: 12px; flex: 1; align-content: start; overflow: hidden; }
+.pForm .ta { font-size: 16px; min-height: 0; line-height: 1.6; white-space: pre-wrap; }
+.pFoot { border-top: 1px solid var(--ln); padding: 10px 16px 14px; display: grid; gap: 8px; background: #fff; flex: none; }
+.pFoot .s { font-size: 13px; color: var(--soft); }
+.shot { width: 1280px; height: var(--h, 620px); overflow: hidden; border: 1px solid rgba(70,55,30,0.2); border-radius: 10px; }
+.shot img { display: block; width: 1280px; height: auto; }
+.pshot { width: 390px; height: 844px; flex: none; border: 1px solid rgba(70,55,30,0.2); border-radius: 26px; overflow: hidden; }
+.pshot img { display: block; width: 390px; height: 844px; }
+
+/* asks */
+.ask { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.ask h3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ask .why { color: var(--muted); max-width: 96ch; }
+.ask .on-tab { font-size: 13px; color: var(--muted); }
+.answers { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; }
+.answers legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.answers label { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: 14px; background: var(--bg); }
+.answers label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.answers input { width: 16px; height: 16px; accent-color: var(--accent); margin: 3px 0 0; flex: none; }
+.rec { font: 700 11px/1 var(--font-body); color: var(--accent); margin-left: 6px; white-space: nowrap; }
+textarea { width: 100%; min-height: 40px; font: inherit; font-size: 16px; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+.bar { position: sticky; bottom: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; z-index: 5; }
+.bar-count { font: 600 13px/1.3 var(--font-mono); color: var(--muted); flex: 1 1 180px; font-variant-numeric: tabular-nums; }
+.bar-msg { font-size: 13px; color: var(--muted); }
+.btn { font: 600 14px/1 var(--font-body); padding: 0 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; min-height: 40px; }
+.btn.q { background: transparent; color: var(--accent); }
+#summary-out { min-height: 170px; font: 12px/1.5 var(--font-mono); }
+dialog.note { max-width: min(620px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 18px 20px; }
+dialog.note::backdrop { background: rgba(0,0,0,0.38); }
+dialog.note h3 { margin: 0 0 8px; }
+dialog.note p { margin: 0 0 10px; color: var(--muted); }
+.dlgBtns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+@media (max-width: 560px) { h1 { font-size: 23px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Coaches portal · Stage 1 drawing · 30 Dec 2026</span>
+    <h1>Practice plans, Stage 1: a first plan in five minutes</h1>
+    <p class="lead">The end state of Stage 1, drawn before anything is built. Each tab shows today’s screen as a capture and the screen after Stage 1 as a drawing at true size: 1,280 wide for a computer, 390 for a phone, so a wide drawing scrolls sideways inside its own box. A tag says whether a part is new, restyled or unchanged. A blue number opens the question it raises. A red flag says what the product does today. <b>Eighteen questions wait on the last tab, each with my recommendation.</b></p>
+    <p class="lead">Captures are of the test team on the development copy, so names read “UAT” and “Probe”. The round mark at the bottom left of a capture belongs to the development tool, not the product.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-pane="p1" aria-selected="true">1 · The path</button>
+    <button type="button" role="tab" data-pane="p2" aria-selected="false">2 · Practices tab</button>
+    <button type="button" role="tab" data-pane="p3" aria-selected="false">3 · A blank plan</button>
+    <button type="button" role="tab" data-pane="p4" aria-selected="false">4 · The outline</button>
+    <button type="button" role="tab" data-pane="p5" aria-selected="false">5 · Paste a list</button>
+    <button type="button" role="tab" data-pane="p6" aria-selected="false">6 · Empty libraries</button>
+    <button type="button" role="tab" data-pane="p7" aria-selected="false">7 · Getting started</button>
+    <button type="button" role="tab" data-pane="p8" aria-selected="false">8 · Words and tags</button>
+    <button type="button" role="tab" data-pane="p9" aria-selected="false">9 · Fixes</button>
+    <button type="button" role="tab" data-pane="p10" aria-selected="false">10 · Asks</button>
+  </nav>
+
+  <!-- 1 · the path -->
+  <section class="pane" id="p1" role="tabpanel">
+    <h2>From a new team to a plan on the bench</h2>
+    <p>A coach has just made a team and has practice on Sunday. This is the road to a first plan, as the product walks it today and as Stage 1 would. Every step on the right is drawn on a later tab.</p>
+    <div class="cols">
+      <div class="explain">
+        <h3>Today</h3>
+        <ol>
+          <li><b>Home says “Start by building your roster”,</b> even with a practice already on the schedule. Nothing on the setup list mentions planning a practice.</li>
+          <li><b>The Practices tab can add a practice only while it is empty.</b> The button sends the coach to the Schedule and leaves them there once they save.</li>
+          <li><b>Back on the tab, they open the practice.</b> Above the blank plan: “Add your roster first”.</li>
+          <li><b>The blank plan offers one lime button,</b> “Add the first block”, and three folds named in words nobody has explained. No sentence says what a block is.</li>
+          <li><b>Blocks are added one at a time,</b> each at 15 minutes, and the coach does the arithmetic to fill the practice.</li>
+          <li><b>Press “Add the first block” and leave,</b> and the practice reads “Plan set” with nothing in it.</li>
+        </ol>
+      </div>
+      <div class="explain">
+        <h3>After Stage 1</h3>
+        <ol>
+          <li><b>The setup list has “Plan your first practice”,</b> and with a practice scheduled the home card says “Plan this practice”, roster or not. <button class="go" type="button" data-go="p7">Tab 7</button></li>
+          <li><b>“Add a practice” is always on the Practices tab,</b> and the coach stays on the tab. <button class="go" type="button" data-go="p2">Tab 2</button></li>
+          <li><b>The blank plan shows a simple outline in faint rows,</b> sized to the practice, under one sentence that says what a plan is. One press makes it real. <button class="go" type="button" data-go="p3">Tab 3</button> and <button class="go" type="button" data-go="p4">Tab 4</button></li>
+          <li><b>Or the coach pastes the list they already keep</b> in their notes, one line for each part. <button class="go" type="button" data-go="p5">Tab 5</button></li>
+          <li><b>“Plan set” means something is planned.</b> A block nobody typed in is gone when the coach leaves. <button class="go" type="button" data-go="p2">Tab 2</button></li>
+        </ol>
+      </div>
+    </div>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>Idea from the review</th><th>What it becomes</th><th>Drawn on</th></tr></thead>
+      <tbody>
+        <tr><td><b>A1</b> A worked example on the blank plan</td><td class="s">The outline itself, shown faintly, under one sentence</td><td class="n">Tab 3</td></tr>
+        <tr><td><b>A2</b> Start from a simple outline</td><td class="s">Four named blocks sized to the practice, one press</td><td class="n">Tabs 3, 4</td></tr>
+        <tr><td><b>A3</b> Type or paste the whole practice</td><td class="s">One window, one line for each part, shown as blocks before anything is added</td><td class="n">Tab 5</td></tr>
+        <tr><td><b>A4</b> Empty libraries that explain themselves</td><td class="s">One sentence and one button on each</td><td class="n">Tab 6</td></tr>
+        <tr><td><b>A5</b> One word for one thing</td><td class="s">Five word pairs settled</td><td class="n">Tab 8</td></tr>
+        <tr><td><b>A6</b> Planning on the getting-started list</td><td class="s">A step on the setup list; the roster stops standing in the way</td><td class="n">Tab 7</td></tr>
+        <tr><td><b>A7</b> “Plan set” only when something is planned</td><td class="s">An untouched block is removed on leaving</td><td class="n">Tab 2</td></tr>
+        <tr><td><b>A8</b> Add a practice from the Practices tab</td><td class="s">A button above the list at all times</td><td class="n">Tab 2</td></tr>
+        <tr><td><b>C6</b> Example words in an empty tag box</td><td class="s">Three plain words in the hint under the box</td><td class="n">Tab 8</td></tr>
+        <tr><td><b>Found on the way</b></td><td class="s">Seven small defects and stale records, checked and fixed</td><td class="n">Tab 9</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 2 · practices tab -->
+  <section class="pane" id="p2" role="tabpanel" hidden>
+    <h2>The Practices tab</h2>
+    <p>The first tab of Practice plans. Three things change: a way to add a practice that is always there, what “Plan set” means, and the facts on a row.</p>
+    <div class="spec">
+      <span class="cap">Today · capture <button class="fl" type="button" data-f="F1">TODAY: NO WAY TO ADD A PRACTICE</button> <button class="fl" type="button" data-f="F3">TODAY: FACTS JOINED WITH DOTS</button></span>
+      <div class="scroll"><div class="shot" style="--h:600px"><img src="practice-plans-stage1-before/practices-tab-desk.png" width="1280" height="900" alt="Today's Practices tab on a computer: a Next practice card, a Needs a plan chip and a list of upcoming practices, each marked No plan."></div></div>
+    </div>
+    <div class="spec">
+      <span class="cap">After Stage 1 · drawn. The 10 Jan practice is shown planned so that row can be seen.</span>
+      <div class="scroll"><div class="pf desk" style="--h:640px" data-title="Practice plans" data-tabs="Practices|Templates|Circuits|Drills" data-on="Practices">
+        <div class="otc">
+          <div class="otcTop"><span class="k">Next practice</span><span class="k">In 4 days</span></div>
+          <div class="otcMain">
+            <div><h4>Sun, Jan 3 · 9:30 a.m.</h4><p class="meta">Lakeshore Dome · 90 min <span class="il"><button class="tag re" type="button" data-note="Today this line reads “Practice · Lakeshore Dome · 9:30 a.m.–11:00 a.m. · 90 min”: four facts joined with dots, two of them already in the heading above. It keeps the two the heading does not have. A practice with a name of its own shows the name in the heading’s place.">RESTYLED</button></span></p></div>
+            <div class="otcAct"><span class="bL big">Plan this practice <i data-i="arrow" data-s="16"></i></span><span class="chip amb"><i data-i="warn" data-s="12"></i>No plan yet</span></div>
+          </div>
+        </div>
+        <div class="tools">
+          <span class="fchip"><i data-i="warn" data-s="13"></i>Needs a plan <b>12</b></span>
+          <span class="pinwrap"><span class="bW"><i data-i="plus" data-s="14"></i>Add a practice</span><span class="pin"><button class="tag new" type="button" data-note="New. A white button on the row above the list, at all times. It is white because the card’s “Plan this practice” is the one lime button on this screen. On an empty tab it stays lime, as today. The navigation and table standards put a create button on the tab’s own row, never in the page header.">NEW</button><button class="mk" type="button" data-ask="1">1</button></span></span>
+        </div>
+        <div class="rl">
+          <div class="band">Coming up</div>
+          <div class="row"><span class="d">10 Jan</span><span class="t"><b>Practice</b><span>Sun · 9:30 a.m.</span></span><span class="f">90 of 90 min<span>4 blocks</span></span><span class="c pinwrap"><span class="chip ok"><i data-i="check" data-s="12"></i>Plan set</span><span class="pin"><button class="mk" type="button" data-ask="2">2</button></span></span><span class="a">Open the plan <i data-i="arrow" data-s="14"></i></span></div>
+          <div class="row"><span class="d">17 Jan</span><span class="t"><b>Practice</b><span>Sun · 9:30 a.m.</span></span><span class="f"></span><span class="c pinwrap"><span class="chip amb"><i data-i="warn" data-s="12"></i>No plan yet</span><span class="pin"><button class="mk" type="button" data-ask="17">17</button></span></span><span class="a">Plan this practice <i data-i="arrow" data-s="14"></i></span></div>
+          <div class="row"><span class="d">24 Jan</span><span class="t"><b>Practice</b><span>Sun · 9:30 a.m.</span></span><span class="f"></span><span class="c"><span class="chip amb"><i data-i="warn" data-s="12"></i>No plan yet</span></span><span class="a">Plan this practice <i data-i="arrow" data-s="14"></i></span></div>
+          <div class="row"><span class="d">31 Jan</span><span class="t"><b>Practice</b><span>Sun · 9:30 a.m.</span></span><span class="f"></span><span class="c"><span class="chip amb"><i data-i="warn" data-s="12"></i>No plan yet</span></span><span class="a">Plan this practice <i data-i="arrow" data-s="14"></i></span></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="cols">
+      <div class="explain">
+        <h3>What changes</h3>
+        <ul>
+          <li><b>Add a practice.</b> <button class="tag new" type="button" data-note="A white button above the list, at all times. On a phone it is the plus sign alone, which is the phone standard’s rule for an action that is not the screen’s main one.">NEW</button> The same Add practice window the Schedule uses. Question 1 asks where the coach is when it closes.</li>
+          <li><b>Plan set.</b> <button class="tag re" type="button" data-note="The pill looks the same. What changes is when it shows: only when a block has something in it. A block nobody typed in is removed when the coach leaves the plan, which you ruled on 25 Sept and is still owed.">RESTYLED</button> The pill looks the same. The rule behind it changes. Question 2.</li>
+          <li><b>A row’s facts get columns.</b> <button class="tag re" type="button" data-note="Today a planned row’s second line reads “Sun · 9:30 a.m. · 3 blocks · 60 of 90 min”. Your 26 Nov rule says a list never joins facts with dots, and that a drawing must not carry one forward. Minutes and blocks get a column; the day and time stay as a two-item caption.">RESTYLED</button> Minutes and blocks move out of the dotted line into a column of their own.</li>
+          <li><b>The card, the “Needs a plan” filter, the bands and the row’s door</b> <button class="tag same" type="button" data-note="Unchanged: the Next practice card and its lime button, the Needs a plan filter, the Coming up and Recent practices bands, and a row that opens the plan.">UNCHANGED</button></li>
+        </ul>
+      </div>
+      <div class="explain">
+        <h3>Questions on this tab</h3>
+        <ul>
+          <li><button class="mk" type="button" data-ask="1">1</button> Where the coach is after adding a practice</li>
+          <li><button class="mk" type="button" data-ask="2">2</button> What makes a practice read “Plan set”</li>
+          <li><button class="mk" type="button" data-ask="17">17</button> “No plan” or “No plan yet”</li>
+        </ul>
+        <p><button class="fl" type="button" data-f="F2">TODAY: ANY BLOCK COUNTS AS A PLAN</button></p>
+      </div>
+    </div>
+    <div class="phones">
+      <div class="spec"><span class="cap">Today · phone capture</span><div class="pshot"><img src="practice-plans-stage1-before/practices-tab-phone.png" width="390" height="844" alt="Today's Practices tab on a phone."></div></div>
+      <div class="spec"><span class="cap">After · phone, drawn</span>
+        <div class="pf ph grid" data-title="Practice plans" data-tabs="Practices|Templates|Circuits|Drills" data-on="Practices">
+          <div class="otc">
+            <div class="otcTop"><span class="k">Next practice</span><span class="k">In 4 days</span></div>
+            <div class="otcMain"><h4>Sun, Jan 3 · 9:30 a.m.</h4><span class="bL big full">Plan this practice <i data-i="arrow" data-s="16"></i></span><p class="meta">Lakeshore Dome · 90 min</p><span><span class="chip amb"><i data-i="warn" data-s="12"></i>No plan yet</span></span></div>
+          </div>
+          <div class="tools">
+            <span class="fchip t44"><i data-i="warn" data-s="13"></i>Needs a plan <b>12</b></span>
+            <span class="pinwrap"><span class="icoBtn"><i data-i="plus" data-s="22"></i></span><span class="pin"><button class="tag new" type="button" data-note="On a phone, Add a practice is the plus sign alone: 44 pixels square, no border, no fill, with “Add a practice” as its spoken name. That is the phone standard’s rule for an action that is not the screen’s main one (owner, 20 Oct).">NEW</button></span></span>
+          </div>
+          <div class="rl">
+            <div class="band">Coming up</div>
+            <div class="prow"><span class="t"><b>Practice</b><span>Sun, Jan 10 · 9:30 a.m.</span><span>90 of 90 min planned</span></span><span class="chip ok"><i data-i="check" data-s="12"></i>Plan set</span><i data-i="chev" data-s="16"></i></div>
+            <div class="prow"><span class="t"><b>Practice</b><span>Sun, Jan 17 · 9:30 a.m.</span></span><span class="chip amb"><i data-i="warn" data-s="12"></i>No plan yet</span><i data-i="chev" data-s="16"></i></div>
+            <div class="prow"><span class="t"><b>Practice</b><span>Sun, Jan 24 · 9:30 a.m.</span></span><span class="chip amb"><i data-i="warn" data-s="12"></i>No plan yet</span><i data-i="chev" data-s="16"></i></div>
+            <div class="prow"><span class="t"><b>Practice</b><span>Sun, Jan 31 · 9:30 a.m.</span></span><span class="chip amb"><i data-i="warn" data-s="12"></i>No plan yet</span><i data-i="chev" data-s="16"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="explain">
+        <h3>On a phone</h3>
+        <ul>
+          <li>The plus sign sits on the filter’s row, so there is still one row of controls above the list.</li>
+          <li>A row’s caption drops from three dotted items (“10 Jan · Sun · 9:30 a.m.”) to two: the date and the time. A planned row adds one quiet line saying how much of the practice is planned; the number of blocks is one tap away, inside the plan.</li>
+          <li>The whole row is still the door, with its chevron last.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · blank plan -->
+  <section class="pane" id="p3" role="tabpanel" hidden>
+    <h2>A blank plan</h2>
+    <p>The screen a coach lands on when they open a practice with no plan. Today it assumes they know what a block is. After Stage 1 a team that has never written a plan sees a simple outline, sized to this practice, that one press makes real.</p>
+    <div class="spec">
+      <span class="cap">Today · capture <button class="fl" type="button" data-f="F4">TODAY: NOTHING SAYS WHAT A BLOCK IS</button> <button class="fl" type="button" data-f="F5">TODAY: A NEW TEAM HAS ONE WAY TO START</button></span>
+      <div class="scroll"><div class="shot" style="--h:540px"><img src="practice-plans-stage1-before/plan-blank-desk.png" width="1280" height="900" alt="Today's blank practice plan on a computer: Tonight, About this practice, Groups for tonight, and a lime Add the first block button beside Start this plan from."></div></div>
+    </div>
+    <div class="spec">
+      <span class="cap">After · a team that has never written a plan · drawn</span>
+      <div class="scroll"><div class="pf desk" style="--h:840px" data-title="Practice" data-back="Practice plans">
+        <p class="rline"><span>You can plan this practice now. Add players to put them into groups.</span><u>Add players</u><button class="tag re" type="button" data-note="Today a team with no players sees a box above the plan headed “Add your roster first”, which reads as a stop sign. It becomes this one quiet line. Drawn in full on tab 7.">RESTYLED</button></p>
+        <div class="sheet">
+          <div class="shead"><div><div class="t">Sun, Jan 3 · 9:30 a.m.–11:00 a.m. · 90 min</div><div class="s">0 of 90 min planned · <em>90 unplanned</em></div></div><span class="v"><i data-i="cal" data-s="12"></i>View on schedule</span></div>
+          <div class="goal"><b>Goal:</b><em>What the whole practice is for</em><span class="il"><button class="tag re" type="button" data-note="Today this label is “Tonight:” on a live plan, at any hour, and “Goal:” on a past practice, a template and the printed sheet.">RESTYLED</button><button class="mk" type="button" data-ask="14">14</button></span></div>
+          <div class="fold"><i data-i="chev" data-s="14"></i>About this practice</div>
+          <div class="fold nb"><i data-i="plus" data-s="14"></i>Groups for this practice<span class="il"><button class="mk" type="button" data-ask="14">14</button></span></div>
+          <p class="teach">A plan is a list of blocks: what you’re doing, for how long, and who’s running it. Here is a simple outline for your 90 minutes. <span class="il"><button class="tag new" type="button" data-note="New: one sentence that says what a plan is. The product already has this explanation, but shows it only to a coach who is not allowed to write the plan.">NEW</button></span></p>
+          <div class="tl ex">
+            <div class="gut e">9:30 a.m.<small>15 min</small></div><div class="blk"><b>Warm-up</b><span class="exw"><button class="tag new" type="button" data-note="New: the outline, shown as an example. These four rows are not on the plan yet. They are a picture of what “Use this outline” adds, with the times worked out for this practice. A dashed rail, lighter type and the word Example set them apart from real blocks. They go away when the first block is added, by any road.">NEW</button><button class="mk" type="button" data-ask="3">3</button><button class="mk" type="button" data-ask="4">4</button><span class="exl">Example</span></span></div>
+            <div class="gut e">9:45 a.m.<small>35 min</small></div><div class="blk"><b>Skill work</b></div>
+            <div class="gut e">10:20 a.m.<small>30 min</small></div><div class="blk"><b>Game play</b></div>
+            <div class="gut e">10:50 a.m.<small>10 min</small></div><div class="blk"><b>Wrap-up</b></div>
+            <div class="gut"></div>
+            <div class="ghost">
+              <span class="pinwrap"><span class="bL t44"><i data-i="check" data-s="14"></i>Use this outline</span><span class="pin"><button class="tag new" type="button" data-note="New, and the one lime button on this screen while the example shows. One press adds the four blocks above, named and timed, with nothing else in them.">NEW</button><button class="mk" type="button" data-ask="5">5</button></span></span>
+              <span class="bW t44"><i data-i="plus" data-s="14"></i>Add the first block</span>
+              <span class="pinwrap"><span class="bW t44"><i data-i="list" data-s="14"></i>Type or paste a list</span><span class="pin"><button class="tag new" type="button" data-note="New. Opens one window where the coach types or pastes the practice, one line for each part. Drawn on tab 5.">NEW</button><button class="mk" type="button" data-ask="8">8</button></span></span>
+            </div>
+          </div>
+          <div class="fold bt"><i data-i="plus" data-s="14"></i>What everyone’s working on</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <span class="cap">After · a team with a template, an earlier plan or a past season · drawn, the plan only</span>
+      <div class="scroll"><div class="pf paperf grid" style="width:1040px">
+        <div class="sheet">
+          <div class="shead"><div><div class="t">Sun, Jan 3 · 9:30 a.m.–11:00 a.m. · 90 min</div><div class="s">0 of 90 min planned · <em>90 unplanned</em></div></div><span class="v"><i data-i="cal" data-s="12"></i>View on schedule</span></div>
+          <div class="goal"><b>Goal:</b><em>What the whole practice is for</em></div>
+          <div class="fold"><i data-i="chev" data-s="14"></i>About this practice</div>
+          <div class="fold nb"><i data-i="plus" data-s="14"></i>Groups for this practice</div>
+          <div class="tl">
+            <div class="gut">9:30 a.m.<small>start</small></div>
+            <div class="ghost">
+              <span class="pinwrap"><span class="bL t44"><i data-i="plus" data-s="14"></i>Add the first block</span><span class="pin"><button class="tag same" type="button" data-note="Unchanged: for a team that has planned before, the lime button is still Add the first block.">UNCHANGED</button></span></span>
+              <span class="pinwrap"><span class="bW t44"><i data-i="copy" data-s="14"></i>Start this plan from…</span><span class="pin"><button class="tag re" type="button" data-note="The button is unchanged. Its window gains a fourth source after A template, A previous practice and A past season: An outline, the same four blocks. The window still opens on the source with the most in it.">RESTYLED</button></span></span>
+              <span class="pinwrap"><span class="bW t44"><i data-i="list" data-s="14"></i>Type or paste a list</span><span class="pin"><button class="tag new" type="button" data-note="New, the same button as on a new team’s plan.">NEW</button></span></span>
+              <span class="quiet">15 min · <u>a drill from your library</u></span>
+            </div>
+          </div>
+          <div class="fold bt"><i data-i="plus" data-s="14"></i>What everyone’s working on</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="cols">
+      <div class="explain">
+        <h3>What changes</h3>
+        <ul>
+          <li><b>The example is the outline.</b> The review asked for a faint example (A1) and an outline (A2). I have drawn them as one thing: an example the coach can use. A made-up example with drills in it would be content written by us, which you ruled out. Question 3.</li>
+          <li><b>Only a team with nothing to start from sees it.</b> That is the same test that hides “Start this plan from…” today. A coach planning their twentieth practice sees today’s row, plus the paste button. Question 4.</li>
+          <li><b>One lime button either way.</b> “Use this outline” while the example shows; “Add the first block” otherwise. Question 5.</li>
+          <li><b>“Goal” and “this practice”</b> replace “Tonight”. Question 14.</li>
+        </ul>
+      </div>
+      <div class="explain">
+        <h3>Questions on this tab</h3>
+        <ul>
+          <li><button class="mk" type="button" data-ask="3">3</button> What the faint example is</li>
+          <li><button class="mk" type="button" data-ask="4">4</button> Who sees it</li>
+          <li><button class="mk" type="button" data-ask="5">5</button> Which button is lime for a new coach</li>
+          <li><button class="mk" type="button" data-ask="8">8</button> Where “Type or paste a list” lives</li>
+          <li><button class="mk" type="button" data-ask="14">14</button> “Tonight” on a morning practice</li>
+        </ul>
+      </div>
+    </div>
+    <div class="phones">
+      <div class="spec"><span class="cap">Today · phone capture</span><div class="pshot"><img src="practice-plans-stage1-before/plan-blank-phone.png" width="390" height="844" alt="Today's blank practice plan on a phone."></div></div>
+      <div class="spec"><span class="cap">After · phone, a new team, drawn</span>
+        <div class="pf ph grid" data-title="Practice" data-back="1">
+          <div class="psheet">
+            <div class="shead"><div><div class="t">Sun, Jan 3 · 9:30 a.m.–11:00 a.m.</div><div class="s">Lakeshore Dome, Field 4</div><div class="s">0 of 90 min planned · <em>90 unplanned</em></div></div><span class="v"><i data-i="chev" data-s="16"></i></span></div>
+            <div class="goal"><b>Goal:</b><em>What the whole practice is for</em></div>
+            <div class="fold nb"><i data-i="plus" data-s="14"></i>Groups for this practice</div>
+            <p class="teach">A plan is a list of blocks: what you’re doing, for how long, and who’s running it. Here is a simple outline for your 90 minutes.</p>
+            <div class="tl ex">
+              <div class="gut e">9:30 a.m.<small>15 min</small></div><div class="blk"><b>Warm-up</b><span class="exl">Example</span></div>
+              <div class="gut e">9:45 a.m.<small>35 min</small></div><div class="blk"><b>Skill work</b></div>
+              <div class="gut e">10:20 a.m.<small>30 min</small></div><div class="blk"><b>Game play</b></div>
+              <div class="gut e">10:50 a.m.<small>10 min</small></div><div class="blk"><b>Wrap-up</b></div>
+              <div class="gut"></div>
+              <div class="ghost">
+                <span class="bL t44"><i data-i="check" data-s="14"></i>Use this outline</span>
+                <span class="bW t44"><i data-i="plus" data-s="14"></i>Add the first block</span>
+                <span class="bW t44"><i data-i="list" data-s="14"></i>Type or paste a list</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="explain">
+        <h3>On a phone</h3>
+        <ul>
+          <li>The three buttons stack full width, each 44 pixels tall, lime first: the layout the blank plan already uses for its two.</li>
+          <li>“About this practice” and “What everyone’s working on” sit under the buttons, as they do today, below the edge of this drawing.</li>
+          <li>Inside a plan the bar shows the arrow and the practice’s name and no tab row, unchanged.</li>
+          <li>The small line under each time (“15 min”) goes from 11 to 12 pixels on a phone. The phone standard’s floor for words someone reads was ruled for every staff screen on 24 Dec, and each stage fixes what it finds.</li>
+          <li>This team has players, so the roster line is not shown.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · outline -->
+  <section class="pane" id="p4" role="tabpanel" hidden>
+    <h2>The outline</h2>
+    <p>What one press of “Use this outline” gives: four blocks with a name and a length each, adding up to the practice. Nothing in them is written by us. The coach opens any block to fill it in, renames it, or deletes it.</p>
+    <div class="spec">
+      <span class="cap">After pressing “Use this outline” · drawn</span>
+      <div class="scroll"><div class="pf desk" style="--h:720px" data-title="Practice" data-back="Practice plans">
+        <div class="tbar"><span class="bW t38"><i data-i="play" data-s="14"></i>Run practice</span><span class="bW t38"><i data-i="pen" data-s="14"></i>Done editing</span><span class="bW t38"><i data-i="note" data-s="14"></i>Save as template…</span><span class="bW t38"><i data-i="print" data-s="14"></i>Print the sheet</span><span class="il"><button class="tag same" type="button" data-note="Unchanged: a plan’s toolbar appears as soon as it has a block, as it does today.">UNCHANGED</button></span></div>
+        <div class="sheet">
+          <div class="shead"><div><div class="t">Sun, Jan 3 · 9:30 a.m.–11:00 a.m. · 90 min</div><div class="s">90 of 90 min planned</div></div><span class="v"><i data-i="cal" data-s="12"></i>View on schedule</span></div>
+          <div class="goal"><b>Goal:</b><em>What the whole practice is for</em></div>
+          <div class="fold"><i data-i="chev" data-s="14"></i>About this practice</div>
+          <div class="fold nb"><i data-i="plus" data-s="14"></i>Groups for this practice</div>
+          <div class="tl">
+            <div class="gut">9:30 a.m.<small>15 min</small></div><div class="blk"><b>Warm-up <span class="il"><button class="tag new" type="button" data-note="New: a block made by the outline. It is an ordinary block with a name and a length and nothing else. It reads “Whole team”, as any new block does.">NEW</button><button class="mk" type="button" data-ask="6">6</button></span></b><span>Whole team</span></div>
+            <div class="gut">9:45 a.m.<small>35 min</small></div><div class="blk"><b>Skill work <span class="il"><button class="mk" type="button" data-ask="7">7</button></span></b><span>Whole team</span></div>
+            <div class="gut">10:20 a.m.<small>30 min</small></div><div class="blk"><b>Game play</b><span>Whole team</span></div>
+            <div class="gut">10:50 a.m.<small>10 min</small></div><div class="blk"><b>Wrap-up</b><span>Whole team</span></div>
+            <div class="gut">11:00 a.m.<small>next</small></div>
+            <div class="ghost"><span class="bW t44"><i data-i="plus" data-s="14"></i>Add a block</span><span class="quiet">15 min · <u>a drill from your library</u> or <u>a list you paste</u></span><span class="il"><button class="tag new" type="button" data-note="New: once a plan has blocks, the quiet line beside Add a block gains a second link, “a list you paste”, which adds pasted lines after the last block. “15 min” and “a drill from your library” are there today.">NEW</button><button class="mk" type="button" data-ask="8">8</button></span></div>
+          </div>
+          <div class="fold bt"><i data-i="plus" data-s="14"></i>What everyone’s working on</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="cols">
+      <div class="explain">
+        <h3>How the minutes split (recommended)</h3>
+        <div style="overflow-x:auto"><table class="docTbl" style="min-width:420px">
+          <thead><tr><th>Practice</th><th>Warm-up</th><th>Skill work</th><th>Game play</th><th>Wrap-up</th></tr></thead>
+          <tbody>
+            <tr><td class="n">45 min</td><td class="n">5</td><td class="n">20</td><td class="n">15</td><td class="n">5</td></tr>
+            <tr><td class="n">60 min</td><td class="n">10</td><td class="n">25</td><td class="n">20</td><td class="n">5</td></tr>
+            <tr><td class="n">75 min</td><td class="n">10</td><td class="n">30</td><td class="n">25</td><td class="n">10</td></tr>
+            <tr><td class="n">90 min</td><td class="n">15</td><td class="n">35</td><td class="n">30</td><td class="n">10</td></tr>
+            <tr><td class="n">120 min</td><td class="n">20</td><td class="n">50</td><td class="n">40</td><td class="n">10</td></tr>
+            <tr><td>No end time set</td><td class="n">10</td><td class="n">25</td><td class="n">20</td><td class="n">5</td></tr>
+          </tbody>
+        </table></div>
+        <p>About 15% to warm up, 35% to play and 10% to wrap up, each rounded to 5 minutes; skill work takes the rest, so the four always add up to the practice.</p>
+      </div>
+      <div class="explain">
+        <h3>Notes</h3>
+        <ul>
+          <li><b>The names have no sport in them,</b> so one outline suits every team. Question 6.</li>
+          <li><b>The practice reads “Plan set”</b> once the outline is used: four named blocks is a plan a coach can print. Question 2 offers the stricter reading.</li>
+          <li><b>Every team can reach it:</b> “Start this plan from…” lists “An outline” as a fourth source.</li>
+          <li><b>On a phone</b> the four blocks are the rows a plan already shows, each with one quiet line: “15 min · Whole team”.</li>
+        </ul>
+        <h3>Questions on this tab</h3>
+        <ul>
+          <li><button class="mk" type="button" data-ask="6">6</button> The outline’s block names</li>
+          <li><button class="mk" type="button" data-ask="7">7</button> How the minutes split</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · paste -->
+  <section class="pane" id="p5" role="tabpanel" hidden>
+    <h2>Type or paste a list</h2>
+    <p>Many coaches already keep a practice as a few lines in their notes. This window turns those lines into blocks. The right-hand side shows exactly what will be added, and changes as the coach types, so nothing is a surprise.</p>
+    <div class="spec">
+      <span class="cap">After · the window over the plan, on a computer · drawn <button class="tag new" type="button" data-note="New: the whole window. It is the portal’s shared window, with the sentence at the left of its foot and the buttons at the right.">NEW</button></span>
+      <div class="scroll"><div class="pf dimf">
+        <div class="win" style="width:840px">
+          <div class="wh"><b>Type or paste a list</b><span class="x"><i data-i="x" data-s="16"></i></span></div>
+          <div class="wb two">
+            <div class="fld">
+              <span class="lbl">One line for each part of the practice</span>
+              <div class="ta">Warm-up 10
+Throwing progression
+Stations: hitting, bunting, infield
+   rotate every 7 min
+Baserunning 15 min
+Scrimmage</div>
+              <span class="hint">Put the minutes at the end of a line. Lines with no minutes share the time that is left. <span class="il"><button class="mk" type="button" data-ask="9">9</button></span></span>
+            </div>
+            <div class="fld">
+              <span class="lbl">What will be added</span>
+              <table class="pv">
+                <thead><tr><th>Starts</th><th>Block</th><th class="r">Minutes</th></tr></thead>
+                <tbody>
+                  <tr><td class="m">9:30 a.m.</td><td>Warm-up</td><td class="m r">10</td></tr>
+                  <tr><td class="m">9:40 a.m.</td><td>Throwing progression</td><td class="m r">20</td></tr>
+                  <tr><td class="m">10:00 a.m.</td><td>Stations: hitting, bunting, infield</td><td class="m r">20</td></tr>
+                  <tr><td class="m">10:20 a.m.</td><td>Baserunning</td><td class="m r">15</td></tr>
+                  <tr><td class="m">10:35 a.m.</td><td>Scrimmage</td><td class="m r">25</td></tr>
+                </tbody>
+              </table>
+              <span class="hint">“rotate every 7 min” goes under Stations as its text. <span class="il"><button class="mk" type="button" data-ask="10">10</button></span></span>
+            </div>
+          </div>
+          <div class="wf"><span class="s">5 blocks, 90 of 90 minutes.</span><span class="cx">Cancel</span><span class="bL t38">Add 5 blocks</span></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="phones">
+      <div class="spec"><span class="cap">After · phone, drawn</span>
+        <div class="pf ph" data-form="Type or paste a list">
+          <div class="wb">
+            <div class="fld"><span class="lbl">One line for each part of the practice</span>
+              <div class="ta">Warm-up 10
+Throwing progression
+Stations: hitting, bunting, infield
+   rotate every 7 min
+Baserunning 15 min
+Scrimmage</div>
+              <span class="hint">Put the minutes at the end of a line. Lines with no minutes share the time that is left.</span></div>
+            <div class="fld"><span class="lbl">What will be added</span>
+              <table class="pv">
+                <thead><tr><th>Starts</th><th>Block</th><th class="r">Min</th></tr></thead>
+                <tbody>
+                  <tr><td class="m">9:30</td><td>Warm-up</td><td class="m r">10</td></tr>
+                  <tr><td class="m">9:40</td><td>Throwing progression</td><td class="m r">20</td></tr>
+                  <tr><td class="m">10:00</td><td>Stations: hitting, bunting, infield</td><td class="m r">20</td></tr>
+                  <tr><td class="m">10:20</td><td>Baserunning</td><td class="m r">15</td></tr>
+                  <tr><td class="m">10:35</td><td>Scrimmage</td><td class="m r">25</td></tr>
+                </tbody>
+              </table>
+              <span class="hint">“rotate every 7 min” goes under Stations as its text.</span></div>
+          </div>
+          <div class="pFoot"><span class="s">5 blocks, 90 of 90 minutes.</span><span class="bL big full">Add 5 blocks</span></div>
+        </div>
+      </div>
+      <div class="explain">
+        <h3>How a line is read (recommended)</h3>
+        <div style="overflow-x:auto"><table class="docTbl" style="min-width:440px">
+          <thead><tr><th>The coach types</th><th>Block</th><th>Minutes</th></tr></thead>
+          <tbody>
+            <tr><td>Warm-up 10</td><td class="s">Warm-up</td><td class="n">10</td></tr>
+            <tr><td>10 min warm-up</td><td class="s">Warm-up</td><td class="n">10</td></tr>
+            <tr><td>Warm-up - 10 minutes</td><td class="s">Warm-up</td><td class="n">10</td></tr>
+            <tr><td>6:15 Stations<br>7:00 Scrimmage</td><td class="s">Stations<br>Scrimmage</td><td class="n">45<br>the rest</td></tr>
+            <tr><td>3v3 scrimmage</td><td class="s">3v3 scrimmage</td><td class="s">a share of what is left</td></tr>
+            <tr><td>4 corners</td><td class="s">4 corners</td><td class="s">a share of what is left</td></tr>
+            <tr><td>- cones in a square<br>(under another line)</td><td class="s" colspan="2">Text of the block above</td></tr>
+            <tr><td>(an empty line)</td><td class="s" colspan="2">Skipped</td></tr>
+          </tbody>
+        </table></div>
+        <p>A number inside a name stays in the name. Nothing is refused: a line the window cannot read as minutes is still a block, and the list on the right shows it before anything is added.</p>
+        <h3>On a phone</h3>
+        <p>The window is a form that fills the screen, with its own close mark, 16-pixel type in the box so an iPhone does not zoom, and one lime button pinned at the foot.</p>
+        <h3>Questions on this tab</h3>
+        <ul>
+          <li><button class="mk" type="button" data-ask="8">8</button> Where “Type or paste a list” lives</li>
+          <li><button class="mk" type="button" data-ask="9">9</button> How a line’s minutes are read</li>
+          <li><button class="mk" type="button" data-ask="10">10</button> A line it cannot place</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · empty libraries -->
+  <section class="pane" id="p6" role="tabpanel" hidden>
+    <h2>Empty libraries</h2>
+    <p>Templates, Circuits and Drills each start empty. Today an empty tab shows its create button twice in lime, a second button that can lead nowhere, and a sentence that leans on words the coach has not been given.</p>
+    <div class="spec">
+      <span class="cap">Today · capture, the Circuits tab <button class="fl" type="button" data-f="F6">TODAY: TWO LIME BUTTONS, AND ONE THAT LEADS NOWHERE</button></span>
+      <div class="scroll"><div class="shot" style="--h:520px"><img src="practice-plans-stage1-before/circuits-tab-desk.png" width="1280" height="900" alt="Today's empty Circuits tab on a computer: a lime New circuit button at the top right, and a box with Add from a past season and a second lime New circuit button."></div></div>
+    </div>
+    <div class="spec">
+      <span class="cap">After · drawn</span>
+      <div class="scroll"><div class="pf desk" style="--h:500px" data-title="Practice plans" data-tabs="Practices|Templates|Circuits|Drills" data-on="Circuits">
+        <div class="es">
+          <span class="med"><i data-i="loop" data-s="22"></i></span>
+          <h4>No circuits yet</h4>
+          <p>A circuit is one part of a practice where groups move between stations, built here or saved from a plan. <span class="il"><button class="tag re" type="button" data-note="Today: “A circuit is a block with stations. Save one from a plan — open the block and choose Save to my circuits… — or build one here; then it drops onto any practice as a whole block.” That is three ideas and two words the coach has not met. It becomes one sentence. How to save one is explained in the window where the coach saves it.">RESTYLED</button></span></p>
+          <div class="acts"><span class="bL t38"><i data-i="plus" data-s="14"></i>New circuit</span><span class="il"><button class="tag re" type="button" data-note="One button. The lime New circuit at the top right is not drawn while the tab is empty, and neither is the search row; both come back with the first circuit. “Add from a past season” is offered only when a past season has something to bring: then this button opens two choices.">RESTYLED</button><button class="mk" type="button" data-ask="11">11</button></span></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <span class="cap">After · three more pieces, each from a different screen · drawn</span>
+      <div class="scroll"><div class="pf paperf grid" style="width:1280px; grid-template-columns: 1fr 1fr 340px; align-items: start; gap: 12px 18px">
+        <span class="pcap">The Templates tab, empty</span><span class="pcap">The Drills tab, empty</span><span class="pcap">The button, for a team with a past season</span>
+        <div class="es" style="margin:0; width:auto">
+          <span class="med"><i data-i="note" data-s="22"></i></span>
+          <h4>No templates yet</h4>
+          <p>A template is a whole practice you can use again, built here or saved from a plan that went well.</p>
+          <div class="acts"><span class="bL t38"><i data-i="plus" data-s="14"></i>New template</span></div>
+        </div>
+        <div class="es" style="margin:0; width:auto">
+          <span class="med"><i data-i="clip" data-s="22"></i></span>
+          <h4>No drills yet</h4>
+          <p>A drill is one activity you run more than once, written here or saved from a plan.</p>
+          <div class="acts"><span class="bL t38"><i data-i="plus" data-s="14"></i>New drill</span></div>
+        </div>
+        <div style="display:grid; gap:8px; justify-items:start">
+          <span class="bL t38"><i data-i="plus" data-s="14"></i>New drill <i data-i="chevd" data-s="14"></i></span>
+          <div class="menu">
+            <div><b>Start from blank</b><span>Write a new drill yourself</span></div>
+            <div><b>Add from a past season <span class="il"><button class="tag re" type="button" data-note="Today this choice reads “Bring one forward from a past season” in the menu and “Add from a past season” on the box and on the window it opens. One wording. It shows only when a past season has something to bring; today it always shows, and for a new team it opens a window that says “Nothing to bring forward”.">RESTYLED</button><button class="mk" type="button" data-ask="16">16</button></span></b><span>Copy a drill you already use</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="phones">
+      <div class="spec"><span class="cap">Today · phone capture</span><div class="pshot"><img src="practice-plans-stage1-before/circuits-tab-phone.png" width="390" height="844" alt="Today's empty Circuits tab on a phone."></div></div>
+      <div class="spec"><span class="cap">After · phone, drawn</span>
+        <div class="pf ph grid" data-title="Practice plans" data-tabs="Practices|Templates|Circuits|Drills" data-on="Circuits">
+          <div class="es l">
+            <span class="med"><i data-i="loop" data-s="22"></i></span>
+            <h4>No circuits yet</h4>
+            <p>A circuit is one part of a practice where groups move between stations, built here or saved from a plan.</p>
+            <div class="acts"><span class="bL t44"><i data-i="plus" data-s="14"></i>New circuit</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="explain">
+        <h3>What changes</h3>
+        <ul>
+          <li><b>One sentence each,</b> in words a new coach already has: a whole practice, one part of a practice, one activity.</li>
+          <li><b>One button each.</b> Question 11 asks which of today’s two places keeps it.</li>
+          <li><b>“Add from a past season” only when there is one,</b> and under one name. Question 16.</li>
+          <li><b>“Circuit” is explained where it is made.</b> The window that saves a block as a circuit gains one line: a circuit is this block and its stations, kept to use again.</li>
+          <li><b>A coach who can read but not write the library</b> keeps today’s line that says who to ask. <button class="tag same" type="button" data-note="Unchanged: without edit access to the schedule, the box has no button and says to ask the head coach.">UNCHANGED</button></li>
+        </ul>
+        <h3>Questions on this tab</h3>
+        <ul>
+          <li><button class="mk" type="button" data-ask="11">11</button> An empty library’s one button</li>
+          <li><button class="mk" type="button" data-ask="16">16</button> The past-season button’s words</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · getting started -->
+  <section class="pane" id="p7" role="tabpanel" hidden>
+    <h2>Getting started</h2>
+    <p>Three places meet a new coach before they ever reach a plan: the setup list on the team’s home screen, the home screen’s one card, and a notice above the blank plan. None of them is captured here, because the test team is long past its first week; today’s words are quoted from the product instead.</p>
+    <div class="cols">
+      <div class="spec">
+        <span class="cap">After · the setup list, opened from “Season setup” · drawn</span>
+        <div class="scroll"><div class="pf paperf grid" style="width:440px; padding:26px 40px; justify-items:start">
+          <div class="pop">
+            <div class="popH"><span>Season setup · 1 of 6</span><i data-i="x" data-s="15"></i></div>
+            <div class="dots"><span></span><span class="on"></span><span></span><span></span><span></span><span></span></div>
+            <p class="gl">Essentials</p>
+            <div class="si"><span class="ic"></span><div><b>Add your roster</b><span>No players yet</span></div><span class="ac">Add players</span></div>
+            <div class="si"><span class="ic dn"></span><div><b>Build your schedule</b><span>13 events scheduled</span></div><span class="ac"></span></div>
+            <div class="si" style="outline:2px solid #3558c8; outline-offset:2px"><span class="ic"></span><div><b>Plan your first practice <span class="il"><button class="tag new" type="button" data-note="New: a step on the setup list. It is done when any practice has a plan. Its door is the next practice’s plan, or the Practices tab when no practice is scheduled. It can be skipped, like every step but the roster.">NEW</button><button class="mk" type="button" data-ask="12">12</button></span></b><span>No practice has a plan yet</span></div><span class="ac">Plan it</span></div>
+            <div class="si"><span class="ic"></span><div><b>Prepare game lineups</b><span>No lineup saved</span></div><span class="ac">Open</span></div>
+            <div class="si"><span class="ic"></span><div><b>Tell your families</b><span>Nothing sent yet</span></div><span class="ac">Open</span></div>
+            <div class="si"><span class="ic"></span><div><b>Set a budget</b><span>Not started</span></div><span class="ac">Open</span></div>
+            <p class="gl">When you’re ready</p>
+            <div class="si"><span class="ic"></span><div><b>Add jerseys &amp; positions</b></div><span class="ac"></span></div>
+            <div class="popF"><b>Take the 2-minute portal tour →</b><span>Open the full guide</span><span>Turn off setup hints</span></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="explain">
+        <h3>The setup list</h3>
+        <ul>
+          <li><b>Today</b> its steps are roster, schedule, lineups, families and a budget, then jerseys, staff and documents. No step is about planning a practice.</li>
+          <li><b>After,</b> “Plan your first practice” follows “Build your schedule”, because a plan sits on a scheduled practice.</li>
+          <li>The other rows are drawn in outline only: their small lines and links are today’s, not redrawn.</li>
+        </ul>
+        <h3>Question</h3>
+        <ul><li><button class="mk" type="button" data-ask="12">12</button> Where the step sits on the list</li></ul>
+      </div>
+    </div>
+    <div class="spec">
+      <span class="cap">After · the home card for a team with a practice scheduled and no players · drawn <button class="fl" type="button" data-f="F7">TODAY: THE ROSTER STANDS IN THE WAY, TWICE</button></span>
+      <div class="scroll"><div class="pf paperf grid" style="width:1040px">
+        <div class="otc">
+          <div class="otcTop"><span class="k">Next event · practice</span><span class="k">In 4 days</span></div>
+          <div class="otcMain">
+            <div><h4>Sun, Jan 3 · 9:30 a.m.</h4><p class="meta">Lakeshore Dome · 90 min</p></div>
+            <div class="otcAct"><span class="bL big">Plan this practice <i data-i="arrow" data-s="16"></i></span><span class="chip amb"><i data-i="warn" data-s="12"></i>No plan yet</span></div>
+          </div>
+          <p class="ql">No players yet. <u>Add your roster</u> <span class="il"><button class="tag new" type="button" data-note="New: one quiet line. The roster is still the first step on the setup list and is still required there. It no longer replaces the card for a practice that is four days away.">NEW</button><button class="mk" type="button" data-ask="13">13</button></span></p>
+        </div>
+        <p class="rline" style="margin:0"><span>You can plan this practice now. Add players to put them into groups.</span><u>Add players</u><button class="tag re" type="button" data-note="This line sits above a blank plan for a team with no players. Today that place holds a box: “Add your roster first. A practice plan puts your players into blocks, stations and groups. With a roster in place you can draw groups at random and print a sheet for whoever’s running each station. Go to the roster.”">RESTYLED</button></p>
+      </div></div>
+    </div>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>Place</th><th>Today it says</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td><b>Home card,</b> no players, a practice scheduled</td><td class="s">“Start by building your roster. Add your players first — your schedule, dues, lineups, and announcements all build on the roster. Jersey numbers and parent contacts can come now or later.” Button: Add players. The practice is not mentioned.</td><td class="s">The Next practice card, with “Plan this practice” and one quiet line about the roster.</td></tr>
+        <tr><td><b>Home card,</b> no players, nothing scheduled</td><td class="s">The same roster card.</td><td class="s">Unchanged.</td></tr>
+        <tr><td><b>Above a blank plan,</b> no players</td><td class="s">A box headed “Add your roster first”, with two sentences and “Go to the roster”.</td><td class="s">One line: “You can plan this practice now. Add players to put them into groups.”</td></tr>
+      </tbody>
+    </table></div>
+    <div class="explain">
+      <h3>Question</h3>
+      <ul><li><button class="mk" type="button" data-ask="13">13</button> The home card before a roster exists</li></ul>
+    </div>
+  </section>
+
+  <!-- 8 · words and tags -->
+  <section class="pane" id="p8" role="tabpanel" hidden>
+    <h2>Words, and the empty tag box</h2>
+    <p>Your one-spelling rule, applied to five pairs of words in this area. Each row is a question, because each has a real choice in it.</p>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>The thing</th><th>Today</th><th>Recommended</th><th>Ask</th></tr></thead>
+      <tbody>
+        <tr><td><b>A practice’s aim</b></td><td class="s">“Tonight:” on a live plan, at any hour. “Goal:” on a past practice and on a template. “GOAL” on the printed sheet.</td><td class="s">“Goal:” everywhere.</td><td><button class="mk" type="button" data-ask="14">14</button></td></tr>
+        <tr><td><b>“Tonight” standing for the practice</b></td><td class="s">“Groups for tonight”, “Just for tonight”, “This copies the template onto tonight”.</td><td class="s">“This practice”: “Groups for this practice”, “Just for this practice”.</td><td><button class="mk" type="button" data-ask="14">14</button></td></tr>
+        <tr><td><b>The door’s name</b></td><td class="s">“Practice plans” in the sidebar and as the page title on every screen. “Practices” on the phone’s bottom bar, because the longer name is cut off at the bar’s width.</td><td class="s">Leave both. The reason still holds.</td><td><button class="mk" type="button" data-ask="15">15</button></td></tr>
+        <tr><td><b>Bringing items from a past season</b></td><td class="s">“Bring one forward from a past season” in the New menu. “Add from a past season” on the empty box and as the window’s title.</td><td class="s">“Add from a past season”.</td><td><button class="mk" type="button" data-ask="16">16</button></td></tr>
+        <tr><td><b>A practice with no plan</b></td><td class="s">“No plan” on a row. “No plan yet” on the card and the home screen. “No plan written” on a past practice.</td><td class="s">“No plan yet” for a practice still to come. “No plan written” stays for a past one.</td><td><button class="mk" type="button" data-ask="17">17</button></td></tr>
+      </tbody>
+    </table></div>
+    <div class="spec">
+      <span class="cap">Today · capture, a new drill for a team with no tags</span>
+      <div class="scroll"><div class="shot" style="--h:300px"><img src="practice-plans-stage1-before/tag-picker-empty-desk.png" width="1280" height="900" alt="Today's New drill window: an empty Tags box with the line No tags yet, type a word to make your first one."></div></div>
+    </div>
+    <div class="cols">
+      <div class="spec">
+        <span class="cap">After · the same box, for a softball team · drawn</span>
+        <div class="scroll"><div class="pf dimf" style="width:600px; padding:26px 0">
+          <div class="win" style="width:540px"><div class="wb" style="padding-top:20px">
+            <div class="fld"><span class="lbl">Tags</span><div class="inp">Search your tags…</div>
+              <span class="hint">No tags yet. Type a word to make your first one, for example Hitting, Fielding or Baserunning. <span class="il"><button class="tag re" type="button" data-note="Today: “No tags yet — type a word to make your first one.” After: the same line with three example words. They are plain text. Nothing is created until the coach types, and tapping a word does nothing.">RESTYLED</button><button class="mk" type="button" data-ask="18">18</button></span></span></div>
+          </div></div>
+        </div></div>
+      </div>
+      <div class="explain">
+        <h3>The tag box</h3>
+        <ul>
+          <li><b>The words are examples, not tags.</b> They are in the hint under the box, never in the box and never a button, so a coach cannot end up with a tag they did not choose.</li>
+          <li><b>They go away with the team’s first tag,</b> when the hint itself goes.</li>
+          <li><b>The same hint serves the Equipment box</b> (“for example Cones, Bibs or Tees”), which has the same empty start.</li>
+          <li><b>This brushes against an earlier position:</b> nothing suggested from a fixed list, because one sport’s words would reach every team. The product now knows each team’s sport. Question 18 is that call.</li>
+        </ul>
+        <h3>Questions on this tab</h3>
+        <ul>
+          <li><button class="mk" type="button" data-ask="14">14</button> “Tonight” on a morning practice</li>
+          <li><button class="mk" type="button" data-ask="15">15</button> “Practice plans” and “Practices”</li>
+          <li><button class="mk" type="button" data-ask="16">16</button> The past-season button’s words</li>
+          <li><button class="mk" type="button" data-ask="17">17</button> “No plan” or “No plan yet”</li>
+          <li><button class="mk" type="button" data-ask="18">18</button> Where the example words come from</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · fixes -->
+  <section class="pane" id="p9" role="tabpanel" hidden>
+    <h2>Fixes that ride with Stage 1</h2>
+    <p>Seven things the review found by reading the code. You ruled that they are checked and fixed with this stage. Each is reproduced first; a fix is made only where the check confirms it. None needs a drawing or a question.</p>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>#</th><th>What looks wrong today</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td>The help article says a plan started from a template “keeps a line saying where it started”, and that any coach who can see the schedule can see the library.</td><td class="s">The article says what the product does: no such line, and the library needs edit access to the schedule.</td></tr>
+        <tr><td class="n">2</td><td>Bringing back a retired drill whose name is now in use looks likely to show an error in place of the usual message, and does not check the library’s ceiling.</td><td class="s">The usual plain message, and the ceiling is checked.</td></tr>
+        <tr><td class="n">3</td><td>Deleting a tag can say it “isn’t used on anything yet” when a circuit uses it.</td><td class="s">The message counts circuits too.</td></tr>
+        <tr><td class="n">4</td><td>Renaming or merging a tag does not change the tag words already copied onto upcoming practices.</td><td class="s">Upcoming practices take the new word. Past practices keep theirs, on purpose.</td></tr>
+        <tr><td class="n">5</td><td>In “Start this plan from…”, the list of previous practices can include practices that have not happened, and stops at 40.</td><td class="s">Only practices that have happened, newest first, and search reaches all of them.</td></tr>
+        <tr><td class="n">6</td><td>Equipment written on a block does not show when the coach runs the practice.</td><td class="s">It shows on the run screen, as a drill’s equipment does.</td></tr>
+        <tr><td class="n">7</td><td>Two records are out of date: the equipment and staff tags brief, and the practices re-evaluation plan’s stage ladder.</td><td class="s">Both corrected to what is built.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="explain">
+      <h3>Also part of the build</h3>
+      <ul>
+        <li>The help articles for practice plans are brought up to date with every change on tabs 2 to 8.</li>
+        <li>The layout check runs on every screen this stage changes, at computer and phone widths, before it is committed.</li>
+        <li>Nothing here changes what the product collects, emails or charges, so there is no legal or accounting review for this stage.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10 · asks -->
+  <section class="pane" id="p10" role="tabpanel" hidden>
+    <h2>Your asks</h2>
+    <p>Eighteen questions. The first answer on each is my recommendation. Tick one answer on each, add a note where you have one, then press Copy summary and paste it into the chat. “Tick every recommendation” fills all eighteen, and you change the ones you disagree with. Your ticks are kept in this browser only.</p>
+    <div id="asks" style="display:grid; gap:12px"></div>
+    <div class="bar" role="region" aria-label="Your answers">
+      <span class="bar-count" id="bar-count">Answered 0 of 18</span>
+      <span class="bar-msg" id="bar-msg" role="status"></span>
+      <button type="button" class="btn q" id="btn-clear">Clear answers</button>
+      <button type="button" class="btn q" id="btn-rec">Tick every recommendation</button>
+      <button type="button" class="btn" id="btn-copy">Copy summary</button>
+    </div>
+    <textarea id="summary-out" readonly hidden aria-label="Summary text to copy"></textarea>
+  </section>
+</div>
+
+<dialog class="note" id="note"><h3 id="noteT"></h3><div id="noteB"></div><div class="dlgBtns"><button class="btn q" id="noteGo" type="button" hidden>Go to the question</button><button class="btn" id="noteX" type="button">Close</button></div></dialog>
+
+<script>
+(function () {
+  var KEY = "practice-plans-stage1-drawings-2026-12-30";
+  var TITLE = "Practice plans Stage 1 drawing, 30 Dec 2026";
+  var LAST = "p10";
+  var SETTLED = "Already settled in another chat";
+
+  var ASKS = [
+    { n: 1, tab: 2, t: "Where the coach is after adding a practice",
+      why: "Today the button exists only while the team has no practices. It sends the coach to the Schedule with the form open and leaves them there once they save, so they have to find their way back to plan it.",
+      o: ["The Add practice window opens over the Practices tab. On Save the coach is still on the tab, and the new practice is in the list with “Plan this practice”.",
+          "Go to the Schedule with the form open and stay there after saving, as the empty tab’s button does today.",
+          "On Save, open the new practice’s blank plan straight away."] },
+    { n: 2, tab: 2, t: "What makes a practice read “Plan set”",
+      why: "Today any block counts, so pressing “Add the first block” and leaving marks the practice as planned. You ruled on 25 Sept that a mistaken empty block is removed when the coach leaves; that is still owed and is built here.",
+      o: ["A block with anything in it counts: a name, a line of text, a station or a drill. A block nobody typed in is removed when the coach leaves, so no empty block is left behind. The outline’s four named blocks count.",
+          "Only a block with a name counts. A block with text in it but no name still reads “No plan yet”.",
+          "As the first answer, but the outline’s blocks do not count until the coach changes one of them."] },
+    { n: 3, tab: 3, t: "What the faint example on a blank plan is",
+      why: "The review asked for a faint three-row example (A1) and for an outline (A2). A made-up example with drills in it would be content written by us, which you ruled out, and a picture a coach cannot use is a tease.",
+      o: ["The outline itself: four faint rows sized to this practice, under one sentence. One press makes it real.",
+          "A made-up worked example of three rows that only teaches. The outline is offered separately, inside “Start this plan from…”."] },
+    { n: 4, tab: 3, t: "Who sees the example",
+      why: "A coach planning their twentieth practice does not need a lesson on every blank plan.",
+      o: ["Only a team with nothing to start from: no template, no other planned practice, no past season’s plan. That is the test that hides “Start this plan from…” today. Every other team gets today’s row, with the outline as a fourth source in that window.",
+          "Every blank plan shows it, for every team."] },
+    { n: 5, tab: 3, t: "The lime button on a new coach’s blank plan",
+      why: "One lime button on a screen. Today it is “Add the first block”, which gives a new coach one empty block and a cursor.",
+      o: ["“Use this outline” is lime while the example shows, with “Add the first block” white beside it. Once the team has something to start from, “Add the first block” is lime again, as today.",
+          "“Add the first block” stays lime on every blank plan, and “Use this outline” is white."] },
+    { n: 6, tab: 4, t: "The outline’s block names",
+      why: "The names have no sport in them, so the same outline suits every team. The coach renames any of them with one tap.",
+      o: ["Warm-up, Skill work, Game play, Wrap-up.",
+          "Warm-up, Skills, Scrimmage, Cool-down.",
+          "Three blocks: Warm-up, Main part, Wrap-up."] },
+    { n: 7, tab: 4, t: "How the outline splits the minutes",
+      why: "The table on tab 4 shows the recommended split for each length of practice.",
+      o: ["Sized to the practice in 5-minute steps: about 15% warm-up, 35% game play and 10% wrap-up, with skill work taking the rest. 90 minutes gives 15, 35, 30 and 10. With no end time set, the 60-minute split.",
+          "Four equal blocks.",
+          "15 minutes each, like any new block, and the plan shows what is left unplanned."] },
+    { n: 8, tab: 5, t: "Where “Type or paste a list” lives",
+      why: "A coach may paste a whole practice at the start, or a few more lines later.",
+      o: ["A white button on the blank plan. Once the plan has blocks, a quiet link beside “Add a block” adds pasted lines after the last block.",
+          "On the blank plan only.",
+          "As another source inside “Start this plan from…”, with no button of its own."] },
+    { n: 9, tab: 5, t: "How a line’s minutes are read",
+      why: "Coaches write plans both ways: “Warm-up 10”, and “6:15 Stations”. A number inside a name (“3v3”, “4 corners”) is always left in the name.",
+      o: ["A number at the end of a line, or a number followed by “min”, is the minutes. A clock time at the start of a line sets the block to run until the next line’s time. Lines with no minutes share what is left of the practice equally, in 5-minute steps.",
+          "Minutes only: a number at the end, or with “min”. A clock time stays part of the name. Lines with no minutes get 15 each."] },
+    { n: 10, tab: 5, t: "A line it cannot place",
+      why: "Four cases: a line indented or dashed under another; more lines than a plan’s ceiling of 30 blocks; a very long line; minutes that add up to more than the practice.",
+      o: ["Nothing is dropped without saying so. An indented or dashed line under a block becomes that block’s “What you’re doing” text. A line too long for a name keeps what fits as the name and the rest as text. Past 30 blocks, the extra lines are listed as not added. Minutes over the practice’s length are allowed, and the plan says how far over, as it does today.",
+          "Every line is its own block, whatever its indent. The rest as the first answer."] },
+    { n: 11, tab: 6, t: "An empty library’s one button",
+      why: "Today an empty tab shows its create button twice in lime, at the top right and in the box, plus “Add from a past season” even when the team has no past season. The phone standard and the button standard both say one next step.",
+      o: ["The box carries the one button. The top-right button and the search row come back with the first item. When a past season has something to bring, the button opens two choices; when it has not, it opens the blank form.",
+          "Keep the top-right button on an empty tab, and give the box its sentence and no button."] },
+    { n: 12, tab: 7, t: "Where “Plan your first practice” sits on the setup list",
+      why: "The list has Essentials, which the ring counts, and “When you’re ready”, which it does not. The step is done when any practice has a plan.",
+      o: ["Under Essentials, after “Build your schedule”. It can be skipped, like every step but the roster. The count becomes 6.",
+          "Under “When you’re ready”, outside the count."] },
+    { n: 13, tab: 7, t: "The home card before a roster exists",
+      why: "Today a team with no players always sees “Start by building your roster”, even with a practice four days away. A plan does not need a roster.",
+      o: ["When the next event is a practice, the Next practice card leads with “Plan this practice”, and one quiet line under it points at the roster. With nothing scheduled, the roster card stays.",
+          "The roster card always leads, and gains a quiet link, “Plan this practice”."] },
+    { n: 14, tab: 8, t: "“Tonight” on a morning practice",
+      why: "The plan says “Tonight:”, “Groups for tonight” and “Just for tonight” whatever the hour. A past practice, a template and the printed sheet already say “Goal”.",
+      o: ["“Goal:” for the aim, everywhere. “This practice” wherever “tonight” stands for the practice.",
+          "Keep “Tonight” on a live plan. It is warmer, and wrong at 9:30 a.m.",
+          "The word follows the clock: “This morning”, “Today”, “Tonight”."] },
+    { n: 15, tab: 8, t: "“Practice plans” and “Practices”",
+      why: "The sidebar and every page title say “Practice plans”. The phone’s bottom bar says “Practices”, because the longer name is cut off at the bar’s width, and the navigation standard allows a bar label to be shorter.",
+      o: ["Leave both. The reason still holds, and the phone’s page title already says “Practice plans”.",
+          "“Practices” everywhere: sidebar, page title and bar. The first tab then needs a new name."] },
+    { n: 16, tab: 8, t: "The past-season button’s words",
+      why: "One button has two names on one screen.",
+      o: ["“Add from a past season” everywhere. It is already the title of the window it opens.",
+          "“Bring one forward from a past season” everywhere."] },
+    { n: 17, tab: 8, t: "“No plan” or “No plan yet”",
+      why: "A row says “No plan”; the card and the home screen say “No plan yet”.",
+      o: ["“No plan yet” on the row, the card and the home screen, for a practice still to come. “No plan written” stays for a past one.",
+          "Leave as it is: the shorter “No plan” on a row."] },
+    { n: 18, tab: 8, t: "Where the tag box’s example words come from",
+      why: "The first answer means we keep three example words for each sport. Your earlier reason against a fixed list was one sport’s words reaching every team; with each team’s sport known, that no longer happens. A club’s own focus tags arrive with Stage 4.",
+      o: ["The club’s own focus tags when the team’s club has some. Otherwise three words for the team’s sport. Otherwise three general words. Always plain text in the hint.",
+          "Three general words for every team, whatever the sport, for example Passing, Defence, Conditioning.",
+          "The club’s tags, or no examples at all."] }
+  ];
+
+  var FINDINGS = {
+    F1: ["Today · no way to add a practice here", "“Add a practice” shows only while the team has no practices at all, and it goes to the Schedule. After the first practice, a coach has to know that the next one is added from the Schedule.", "Stage 1: a button above the list, at all times."],
+    F2: ["Today · any block counts as a plan", "Pressing “Add the first block” and leaving marks the practice “Plan set”. A block the coach never typed in stays on the plan.", "Stage 1: a block nobody typed in is removed on leaving, so “Plan set” means something is planned."],
+    F3: ["Today · facts joined with dots", "A planned row’s second line reads “Sun · 9:30 a.m. · 3 blocks · 60 of 90 min”, and the card’s line joins four facts the same way. Both predate your 26 Nov rule that a list never joins facts with dots. The rule records them; it does not approve them.", "Stage 1 changes these rows, so it brings them to the rule: columns on a computer, a two-item caption on a phone."],
+    F4: ["Today · nothing says what a block is", "The product has the sentence (“A practice plan is the blocks of this practice — how long each runs, who’s running it, and who’s where.”) but shows it only to a coach who is not allowed to write the plan.", "Stage 1: one sentence on a new team’s blank plan."],
+    F5: ["Today · a new team has one way to start", "“Start this plan from…” is hidden until the team has a template, another planned practice or a past season’s plan. The capture shows it because the test team has a template. A brand-new team sees only “Add the first block”.", "Stage 1: the outline, and a paste box."],
+    F6: ["Today · two lime buttons, and one that leads nowhere", "An empty library shows “New circuit” twice in lime, and “Add from a past season” even when the team has no past season. For that team the button opens a window that says “Nothing to bring forward”.", "Stage 1: one button, and the past-season choice only when there is something to bring."],
+    F7: ["Today · the roster stands in the way, twice", "With no players, the home screen shows “Start by building your roster” even when a practice is scheduled, and the blank plan has a box above it headed “Add your roster first”. A plan does not need a roster.", "Stage 1: the practice card leads, and the box becomes one quiet line."]
+  };
+
+  var ICON = {
+    plus: '<path d="M5 12h14M12 5v14"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', chev: '<path d="M9 6l6 6-6 6"/>', chevd: '<path d="M6 9l6 6 6-6"/>',
+    back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', warn: '<path d="M12 4 2.500 20h19L12 4zM12 10v4M12 17.200v.100"/>', check: '<path d="M5 12.500l4.500 4.500L19 7"/>',
+    copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>', cal: '<rect x="3.500" y="5" width="17" height="15" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.400-1 .900-1 1.700M12 17v.100"/>', list: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.100M4.500 12h.100M4.500 18h.100"/>',
+    loop: '<path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/>', grid: '<rect x="4" y="4" width="6.500" height="6.500" rx="1"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1"/>',
+    note: '<path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7zM7 3v18M4 7h3M4 12h3M4 17h3M11 9h4"/>', users: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500a6 6 0 0 1 3.500 5.500"/>',
+    more: '<path d="M5 12h.100M12 12h.100M19 12h.100"/>', bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500a2 2 0 0 0 4 0"/>', user: '<circle cx="12" cy="8" r="3.500"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>', clip: '<rect x="5" y="4.500" width="14" height="16.500" rx="2"/><path d="M9 3h6v3H9zM9 12h6M9 16h4"/>', trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.500 20h7"/>',
+    dollar: '<path d="M12 3v18M16.500 7.500C15.500 6.300 14 5.500 12 5.500c-2.500 0-4 1.300-4 3s1.500 2.700 4 3.200 4.500 1.300 4.500 3.300-1.800 3.300-4.500 3.300c-2 0-3.700-.800-4.700-2.200"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.500 7l8.500 6 8.500-6"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>',
+    trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', bars: '<path d="M5 20V10M12 20V4M19 20v-7"/>', lineup: '<path d="M10 6h10M10 12h10M10 18h10M4 5h2v2H4zM4 11h2v2H4zM4 17h2v2H4z"/>',
+    doc: '<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>', play: '<path d="M7 5l12 7-12 7z"/>', pen: '<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>', print: '<path d="M7 8V4h10v4M7 17H5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/>'
+  };
+  function svg(name, size) {
+    var s = size || 15;
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[name] || "") + "</svg>";
+  }
+
+  var NAV = [["Overview", "grid"], "Season", ["Schedule", "cal"], ["Practice plans", "note"], ["Lineups", "lineup"], ["Tournaments", "trophy"], "Progress", ["Skills & goals", "trend"], ["Insights", "bars"], "Money", ["Money", "dollar"], "Communication", ["Email families", "mail"], "Team", ["Roster", "users"], ["Tryouts", "clip"], ["Staff", "user"], ["Documents", "doc"], ["Settings", "gear"]];
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function tabsHtml(list, on) { return list.split("|").map(function (t) { return '<span' + (t === on ? ' class="on"' : "") + ">" + esc(t) + "</span>"; }).join(""); }
+
+  // The portal's frame around each computer drawing: sidebar, top strip and (on a tabbed place) the tab band. Unchanged by this stage.
+  Array.prototype.forEach.call(document.querySelectorAll(".desk"), function (el) {
+    var page = document.createElement("div"); page.className = "page grid";
+    while (el.firstChild) page.appendChild(el.firstChild);
+    var side = '<div class="side"><div class="sLogo">FieldLogicHQ<small>COACH</small></div><div class="sTeam"><span class="cr">UT</span>UAT Test Team<i data-i="chevd" data-s="14"></i></div><div class="sNav">' +
+      NAV.map(function (n) { return typeof n === "string" ? "<h6>" + esc(n) + "</h6>" : '<span' + (n[0] === "Practice plans" ? ' class="on"' : "") + '><i data-i="' + n[1] + '" data-s="15"></i>' + esc(n[0]) + "</span>"; }).join("") + "</div></div>";
+    var strip = '<div class="strip">' + (el.dataset.back ? '<span class="bk"><i data-i="back" data-s="15"></i>' + esc(el.dataset.back) + "</span>" : "") + '<span class="ttl">' + esc(el.dataset.title) + '</span><span class="ctx">UAT Rep Club · 2026 Season · 3-2-1 <b>NEXT</b> Sun 9:30 a.m. practice <i data-i="bell" data-s="17"></i><i data-i="help" data-s="19"></i><i data-i="user" data-s="17"></i><span class="ws">Workspaces <i data-i="chevd" data-s="12"></i></span></span></div>';
+    var band = el.dataset.tabs ? '<div class="tabband">' + tabsHtml(el.dataset.tabs, el.dataset.on) + "</div>" : "";
+    el.innerHTML = side + '<div class="main">' + strip + band + "</div>";
+    el.querySelector(".main").appendChild(page);
+  });
+
+  // The phone's frame: top bar, tab row on a tabbed place, bottom bar. A form covers the bar.
+  Array.prototype.forEach.call(document.querySelectorAll(".ph"), function (el) {
+    var body = document.createElement("div");
+    while (el.firstChild) body.appendChild(el.firstChild);
+    if (el.dataset.form) {
+      body.className = "pForm";
+      el.innerHTML = '<div class="pTop"><span class="tt"><b>' + esc(el.dataset.form) + '</b></span><span class="q"><i data-i="x" data-s="20"></i></span></div>';
+      el.appendChild(body);
+      return;
+    }
+    body.className = "pBody";
+    var top = '<div class="pTop">' + (el.dataset.back ? '<span class="bk"><i data-i="back" data-s="18"></i></span>' : "") + '<span class="tt"><b>' + esc(el.dataset.title) + '</b><span>UAT Test Team · 3-2-1</span></span><span class="q"><i data-i="help" data-s="20"></i></span></div>';
+    var band = el.dataset.tabs ? '<div class="pTabs">' + tabsHtml(el.dataset.tabs, el.dataset.on) + "</div>" : "";
+    var bar = '<div class="pBar">' + [["Overview", "grid"], ["Schedule", "cal"], ["Practices", "note"], ["Roster", "users"], ["More", "more"]].map(function (b) { return '<span' + (b[0] === "Practices" ? ' class="on"' : "") + '><i data-i="' + b[1] + '" data-s="20"></i>' + b[0] + "</span>"; }).join("") + "</div>";
+    el.innerHTML = top + band;
+    el.appendChild(body);
+    el.insertAdjacentHTML("beforeend", bar);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("i[data-i]"), function (i) { i.innerHTML = svg(i.dataset.i, Number(i.dataset.s) || 15); });
+
+  // ── answers ──
+  var state = { tab: "p1" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); if (got && typeof got === "object") state = got; } } catch (e) { state = { tab: "p1" }; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage may be off */ } }
+  var L = function (i) { return String.fromCharCode(65 + i); };
+  var host = document.getElementById("asks");
+
+  ASKS.forEach(function (a) {
+    var box = document.createElement("article"); box.className = "ask"; box.id = "ask" + a.n;
+    var h = '<h3><span class="mk" aria-hidden="true" style="cursor:default">' + a.n + "</span>" + esc(a.t) + '</h3><p class="why">' + esc(a.why) + '</p><p class="on-tab">Drawn on <button class="go" type="button" data-go="p' + a.tab + '">tab ' + a.tab + '</button>.</p><fieldset class="answers"><legend>Your answer for question ' + a.n + "</legend>";
+    a.o.forEach(function (o, i) {
+      var id = "q" + a.n + "-o" + i;
+      h += '<label for="' + id + '"><input type="checkbox" id="' + id + '"><span><b>' + L(i) + ".</b> " + esc(o) + (i === 0 ? '<span class="rec">RECOMMENDED</span>' : "") + "</span></label>";
+    });
+    h += '<label for="q' + a.n + '-settled"><input type="checkbox" id="q' + a.n + '-settled"><span>' + SETTLED + '</span></label></fieldset><textarea id="q' + a.n + '-note" rows="1" placeholder="Notes (optional)" aria-label="Notes for question ' + a.n + '"></textarea>';
+    box.innerHTML = h; host.appendChild(box);
+  });
+
+  Object.keys(state).forEach(function (id) {
+    if (id === "tab") return;
+    var el = document.getElementById(id); if (!el) return;
+    if (el.type === "checkbox") el.checked = state[id] === true; else el.value = String(state[id] || "");
+  });
+
+  function chosen(a) { return document.querySelector("#ask" + a.n + " .answers input:checked"); }
+  function refresh() {
+    var done = 0; ASKS.forEach(function (a) { if (chosen(a)) done++; });
+    document.getElementById("bar-count").textContent = "Answered " + done + " of " + ASKS.length;
+    return done;
+  }
+  document.addEventListener("change", function (e) {
+    var t = e.target; if (!t || t.type !== "checkbox" || !t.closest(".answers")) return;
+    if (t.checked) {
+      Array.prototype.forEach.call(t.closest(".answers").querySelectorAll("input"), function (other) { if (other !== t && other.checked) { other.checked = false; delete state[other.id]; } });
+      state[t.id] = true;
+    } else { delete state[t.id]; }
+    save(); refresh();
+  });
+  document.addEventListener("input", function (e) {
+    var t = e.target; if (!t || t.tagName !== "TEXTAREA" || t.id === "summary-out") return;
+    if (t.value.trim()) state[t.id] = t.value; else delete state[t.id];
+    save();
+  });
+
+  function buildSummary() {
+    var done = refresh(), out = [TITLE, "Answered: " + done + " of " + ASKS.length + ".", ""], short = [];
+    ASKS.forEach(function (a) {
+      var cb = chosen(a), line, code = "?";
+      if (!cb) line = "NOT ANSWERED";
+      else if (/-settled$/.test(cb.id)) { line = SETTLED; code = "settled"; }
+      else { var i = Number(cb.id.split("-o")[1]); code = L(i); line = L(i) + (i === 0 ? " (recommended)" : "") + ": " + a.o[i]; }
+      out.push(a.n + " · " + a.t + " -> " + line);
+      var note = (document.getElementById("q" + a.n + "-note").value || "").trim();
+      if (note) out.push("    note: " + note);
+      short.push(a.n + (code === "settled" ? " settled" : code));
+    });
+    out.push(""); out.push("Short form: " + short.join(" · "));
+    return out.join("\n");
+  }
+  var msg = document.getElementById("bar-msg"), outBox = document.getElementById("summary-out");
+  function showFallback(text) { outBox.hidden = false; outBox.value = text; outBox.focus(); outBox.select(); msg.textContent = "Copy did not work here. The text is selected below: press Ctrl+C."; }
+  document.getElementById("btn-copy").addEventListener("click", function () {
+    var text = buildSummary();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied. Paste it into the chat."; outBox.hidden = true; }, function () { showFallback(text); });
+    } else { showFallback(text); }
+  });
+  document.getElementById("btn-rec").addEventListener("click", function () {
+    var n = 0;
+    ASKS.forEach(function (a) {
+      if (chosen(a)) return;
+      var cb = document.getElementById("q" + a.n + "-o0"); cb.checked = true; state[cb.id] = true; n++;
+    });
+    save(); refresh();
+    msg.textContent = n ? "Ticked " + n + ". Questions you had already answered were left alone." : "Every question already has an answer.";
+  });
+  var armed = false;
+  document.getElementById("btn-clear").addEventListener("click", function () {
+    if (!armed) { armed = true; msg.textContent = "Press Clear answers again to remove every tick and note."; setTimeout(function () { armed = false; }, 5000); return; }
+    armed = false; state = { tab: state.tab }; save();
+    Array.prototype.forEach.call(document.querySelectorAll(".answers input"), function (cb) { cb.checked = false; });
+    Array.prototype.forEach.call(document.querySelectorAll(".ask textarea"), function (ta) { ta.value = ""; });
+    outBox.hidden = true; msg.textContent = "Cleared."; refresh();
+  });
+
+  // ── tabs ──
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
+  function show(id, keepScroll) {
+    tabs.forEach(function (b) { var on = b.getAttribute("data-pane") === id; b.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(b.getAttribute("data-pane")).hidden = !on; });
+    state.tab = id; save();
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-pane")); }); });
+  show(state.tab && document.getElementById(state.tab) ? state.tab : "p1", true);
+
+  // ── notes: a tag, a number or a flag opens its explanation ──
+  var dlg = document.getElementById("note"), goBtn = document.getElementById("noteGo"), goTo = null;
+  function openNote(title, paras, ask) {
+    document.getElementById("noteT").textContent = title;
+    var b = document.getElementById("noteB"); b.textContent = "";
+    paras.forEach(function (t) { var p = document.createElement("p"); p.textContent = t; b.appendChild(p); });
+    goTo = ask || null; goBtn.hidden = !ask;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  function closeNote() { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); }
+  document.getElementById("noteX").addEventListener("click", closeNote);
+  goBtn.addEventListener("click", function () {
+    closeNote(); show(LAST, true);
+    var el = document.getElementById("ask" + goTo); if (el) el.scrollIntoView({ block: "start" });
+  });
+  document.addEventListener("click", function (ev) {
+    var g = ev.target.closest("[data-go]");
+    if (g) { show(g.getAttribute("data-go")); return; }
+    var m = ev.target.closest(".mk[data-ask]");
+    if (m) { var n = Number(m.getAttribute("data-ask")); var a = ASKS.filter(function (x) { return x.n === n; })[0]; if (a) openNote("Question " + n + " · " + a.t, [a.why, "Recommended: " + a.o[0]], n); return; }
+    var f = ev.target.closest(".fl[data-f]");
+    if (f) { var F = FINDINGS[f.getAttribute("data-f")]; if (F) openNote(F[0], [F[1], F[2]], null); return; }
+    var t = ev.target.closest("[data-note]");
+    if (t) openNote(t.textContent.trim(), [t.getAttribute("data-note")], null);
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

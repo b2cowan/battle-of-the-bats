@@ -7,6 +7,31 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-30 — PRACTICE PLANS STAGE 1, A FIRST PLAN IN FIVE MINUTES: THE EIGHTEEN ASKS (owner, all as recommended; drawing https://claude.ai/artifact/2bMis4PXZsyuw39JUSjKF2, saved copy docs/projects/active/PRACTICE_PLANS_STAGE1_DRAWINGS.html)
+**Decision (as ruled; the same eighteen rows are in `PRACTICE_PLANS_LIBRARIES_SHARING_PLAN.md` §5.2):**
+1. **"Add a practice" is always on the Practices tab**, on the row with the "Needs a plan" filter: white there (the card's "Plan this practice" is the screen's lime), lime on an empty tab, the plus sign alone on a phone. It opens the Add practice window over the tab, and the coach is still on the tab after Save.
+2. **"Plan set" means something is planned:** a block with anything in it counts (a name, a line of text, a station, a drill). A block nobody typed in is removed when the coach leaves the plan. The outline's four named blocks count.
+3. **The example on a blank plan is the outline itself:** four example rows sized to the practice, under one sentence that says what a plan is ("A plan is a list of blocks: what you're doing, for how long, and who's running it. Here is a simple outline for your 90 minutes."). One press ("Use this outline") makes it real. Told apart by a dashed rail, lighter type and the word Example, never by low contrast.
+4. **Only a team with nothing to start from sees the example** (no template, no other planned practice, no past season's plan: the test that hides "Start this plan from…" today). Every other team gets "An outline" as a fourth source in that window.
+5. **One lime:** "Use this outline" while the example shows; "Add the first block" otherwise.
+6. **The outline's blocks are Warm-up, Skill work, Game play, Wrap-up**, a name and a length each, nothing written by us inside them.
+7. **Minutes split in 5-minute steps:** about 15% warm-up, 35% game play, 10% wrap-up, skill work takes the rest (90 minutes = 15, 35, 30, 10). No end time set = the 60-minute split.
+8. **"Type or paste a list"** is a white button on a blank plan and a quiet link beside "Add a block" once the plan has blocks. One window: the lines on the left, "What will be added" (Starts, Block, Minutes) on the right, one sentence and one lime button at the foot. On a phone it is a full-screen form.
+9. **A line's minutes:** a number at the end, or a number with "min", is the minutes; a clock time at the start runs the block to the next line's time; lines with no minutes share what is left in 5-minute steps; a number inside a name stays in the name.
+10. **Nothing is dropped silently:** an indented or dashed line becomes the text of the block above; an over-long line splits into name and text; past the 30-block ceiling the extra lines are listed as not added; minutes over the practice's length are allowed.
+11. **An empty library has one sentence and one button, in the box.** The header button and the search row come back with the first item. "Add from a past season" is offered only when a past season has something to bring.
+12. **"Plan your first practice" joins the setup list's Essentials** after "Build your schedule", skippable; the count becomes 6. Done when any practice has a plan.
+13. **With a practice scheduled and no players, the home card is the Next practice card** ("Plan this practice") with one quiet roster line. With nothing scheduled the roster card stays. The "Add your roster first" box above a blank plan becomes one quiet line.
+14. **"Goal:" everywhere for a practice's aim; "this practice" wherever "tonight" stood for the practice.**
+15. **"Practice plans" (sidebar, page title) and "Practices" (phone bar) both stay.**
+16. **"Add from a past season"** is the one wording.
+17. **"No plan yet"** for a practice still to come, on the row, the card and the home screen; "No plan written" stays for a past one.
+18. **An empty tag box's hint gives three example words as plain text:** the club's own focus tags when it has some, otherwise three words for the team's sport, otherwise three general words. Never a button, never created until the coach types.
+**Riding along, no ask:** the Practices tab's rows lose their dot-joined caption (a column for minutes and blocks on a computer; date and time on a phone, plus "90 of 90 min planned" on a planned row); the next-practice card's line keeps the venue and length; the small line under each time in a plan goes from 11 to 12px on a phone (PH20).
+**Rationale:** a new coach met a blank sheet with one button and words nobody had explained; the roster stood in the way of a plan that does not need one; an empty block read as a plan. Rows 2 and 3 differ from the wording agreed in the review (a name only; an example and a separate outline): a block with text and no name is still a plan, and a made-up example with drills in it would be content written by us, which the owner ruled out on 2026-08-01. Row 18's earlier objection (one sport's words reaching every team) no longer applies now each team's sport is known.
+**Decided by:** owner, on the drawing's asks page, all as recommended ("i agree with all recommendations").
+**Applies to:** the Coaches Portal's Practice plans area, the team home's setup list and home card, the tag box. Not built; brief `docs/projects/active/PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md`.
+
 ### 2026-12-25 — ASK FOR THIS TIME: WHO ASKS, AND ON WHICH LINES (owner, amending Club seats Stage 4 ruling 14 of 2026-12-23; both as recommended)
 **Decision (as ruled):**
 1. **Who can ask:** the team's own coaches too. Anyone who can add to that team's schedule and can't give field time, not only the club's level heads. Once per 7 days for the TEAM, whoever asks. The Schedules page's wall sentence for a level head says the same.

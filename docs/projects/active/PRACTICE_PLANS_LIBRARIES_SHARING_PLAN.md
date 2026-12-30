@@ -144,7 +144,7 @@ Every stage runs the same way: **drawn at its end state** (true size, desk and p
 
 | Stage | A coach or club notices | Ideas | Sessions | Must come after | Reviews owed before drawing |
 |---|---|---|---|---|---|
-| **1 · A first plan in five minutes** | A new coach writes a plan without reading help | A1–A8, C6, §8 | 1A words, empty states, Plan set, Add a practice, getting-started, the §8 fixes · 1B outline and paste-a-list | — | — |
+| **1 · A first plan in five minutes** | A new coach writes a plan without reading help | A1–A8, C6, §8 | 1A Add a practice, Plan set, words, empty libraries, the tag box, getting-started · 1B outline and paste-a-list · 1C the §8 fixes (split from 1A when the brief was written, 2026-12-30) | — | — |
 | **2 · Libraries that scale** | Finding, copying and tidying work at 150 items | B1–B10, C1, C2, C3, C5 | 2A find · 2B act · 2C the picker · 2D tag groups and the shape row | — | — |
 | **3 · A drill that holds more** | Front toss is one drill with its variations and a video link | B12, B13, B14, E1 | 3A variations, end to end · 3B save-as-variation, order, the link | — | `/legal` (an outbound link a coach typed) |
 | **4 · The club's practice library** | A club writes real drills, circuits and plans, with tags, in a place of its own | D1, G1, C4, A9 | 4A the place, access, full drill form, club tags · 4B club circuits and templates, the coach's side · 4C club edits reach upcoming practices | 3 | Logged 2026-12-30 (house league or rep teams opens it; its own access). `/billing` at build (the module) |
@@ -165,6 +165,37 @@ Every stage runs the same way: **drawn at its end state** (true size, desk and p
 - **S5:** how the club aims a plan (season, age groups, optionally a week); how the shelf and an opened practice read on the coach's page (web and app); the notice's words; what "adjust" allows.
 - **S6:** one Share window for three destinations; the "Shared in your club" shelf; the club switch; name clashes; what arrives with a circuit or template (its drills, tags by name); expiry and switching a share off. **Open:** copying out of a team whose season is closed (the library is live-season only today).
 - **S7 to S9:** at their drawings.
+
+### 5.2 Stage 1 drawing and its rulings (drawn and ruled 2026-12-30: all eighteen as recommended)
+
+Drawing: saved copy [PRACTICE_PLANS_STAGE1_DRAWINGS.html](PRACTICE_PLANS_STAGE1_DRAWINGS.html) (captures of today's screens in `practice-plans-stage1-before/`) · artifact <https://claude.ai/artifact/2bMis4PXZsyuw39JUSjKF2>. Ten tabs: the path, the Practices tab, a blank plan, the outline, paste a list, empty libraries, getting started, words and the tag box, the §8 fixes, the asks. Checked in a browser at 1440 and 390 wide and against the design standards before hand-off.
+
+**Ruled by the owner 2026-12-30, all eighteen as recommended** ("i agree with all recommendations"). Each row is the ruling in words; where a row and the picture differ, the row wins. The build brief is [PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md](PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md) (three sessions: 1A, 1B, 1C). Decision entry: `memory/design_decisions.md`, 2026-12-30. Mapping the code for the brief turned up six things the drawing did not settle; each is an ask at the start of its session, with a recommendation: the phone row's date (the row is shared with Lineups), the next-practice card when planned or named, four "tonight" lines that are not a straight swap, the example words for each sport, where pasting lives on a phone once a plan has blocks, and a practice shorter than 20 minutes. It also found three more fixes of the §8 kind (brief, Session 1C: 2b, 3b and a third wrong help sentence).
+
+Two rows differ from the wording agreed in the review, and the owner ruled them knowing it: row 2 ("Plan set" is anything written in a block, not only a name) and row 3 (the faint example and the outline are one thing, not two).
+
+| # | Ask | Ruled |
+|---|---|---|
+| 1 | Where the coach is after "Add a practice" | The Add practice window opens over the Practices tab; on Save the coach is still on the tab |
+| 2 | What makes a practice read "Plan set" | A block with anything in it counts; a block nobody typed in is removed on leaving (the 2026-09-25 ruling, still owed); the outline's named blocks count |
+| 3 | What the example on a blank plan is | The outline itself, shown as example rows sized to this practice, under one sentence; one press makes it real |
+| 4 | Who sees the example | Only a team with nothing to start from (the test that hides "Start this plan from…" today); every other team gets "An outline" as a fourth source in that window |
+| 5 | The lime button on a new coach's blank plan | "Use this outline" while the example shows; "Add the first block" otherwise, as today |
+| 6 | The outline's block names | Warm-up, Skill work, Game play, Wrap-up |
+| 7 | How the outline splits the minutes | 5-minute steps: about 15% warm-up, 35% game play, 10% wrap-up, skill work takes the rest (45: 5/20/15/5 · 60: 10/25/20/5 · 75: 10/30/25/10 · 90: 15/35/30/10 · 120: 20/50/40/10); no end time set = the 60-minute split |
+| 8 | Where "Type or paste a list" lives | A white button on the blank plan; once the plan has blocks, a quiet link beside "Add a block" |
+| 9 | How a line's minutes are read | A number at the end of a line, or a number with "min", is the minutes; a clock time at the start runs the block to the next line's time; lines with no minutes share what is left in 5-minute steps; a number inside a name stays in the name |
+| 10 | A line it cannot place | Nothing dropped silently: an indented or dashed line becomes the text of the block above; an over-long line splits into name and text; past 30 blocks the extra lines are listed as not added; minutes over the practice's length are allowed |
+| 11 | An empty library's one button | The box carries it; the header button and search row return with the first item; the past-season choice only when a past season has something to bring |
+| 12 | Where "Plan your first practice" sits on the setup list | Essentials, after "Build your schedule"; skippable; the count becomes 6 |
+| 13 | The home card before a roster exists | When the next event is a practice, the Next practice card leads with "Plan this practice" and one quiet roster line; with nothing scheduled the roster card stays |
+| 14 | "Tonight" on a morning practice | "Goal:" for the aim everywhere; "this practice" wherever "tonight" stands for the practice |
+| 15 | "Practice plans" and "Practices" | Leave both (the bar-width reason still holds) |
+| 16 | The past-season button's words | "Add from a past season" everywhere |
+| 17 | "No plan" or "No plan yet" | "No plan yet" for a practice still to come; "No plan written" stays for a past one |
+| 18 | Where the tag box's example words come from | The club's own focus tags when it has some; otherwise three words for the team's sport; otherwise three general words; always plain text in the hint |
+
+Riding along, with no ask (each follows a standing rule): the Practices tab's rows lose their dot-joined caption (minutes and blocks get a column on a computer; a phone row shows the date and time, and a planned row adds "90 of 90 min planned"); the next-practice card's line keeps the venue and the length only; on a phone the small line under each time in a plan goes from 11 to 12 pixels (the phone standard's floor, ruled for every staff screen 2026-12-24); the no-roster notice above a blank plan becomes one quiet line.
 
 ### 5.2 Migrations and records, expected (confirm at each build)
 
