@@ -36,8 +36,8 @@ const houseLeagueHelp: HelpPageContent = {
       group: 'Getting started',
       heading: 'The House league page and moving between seasons',
       summary: 'Seasons are grouped by what is happening; inside a season, its tabs list its pages and the arrow beside its name switches seasons.',
-      keywords: ['seasons page', 'running now', 'getting ready', 'past seasons', 'switch season', 'season tabs', 'season name arrow', 'registrations to review', 'amber count', 'find a child or a parent'],
-      searchText: 'house league home seasons page running now getting ready past seasons shelf row opens the season amber number registrations to review switch season switcher change season finished marked season tabs tab row overview registrations teams and draft schedule standings money email families back to seasons arrow beside the season name pick a season same tab phone tabs scroll sideways sheet create season',
+      keywords: ['tell families it’s open', 'seasons page', 'running now', 'getting ready', 'past seasons', 'switch season', 'season tabs', 'season name arrow', 'registrations to review', 'amber count', 'find a child or a parent'],
+      searchText: 'tell families it’s open card house league home seasons page running now getting ready past seasons shelf row opens the season amber number registrations to review switch season switcher change season finished marked season tabs tab row overview registrations teams and draft schedule standings money email families back to seasons arrow beside the season name pick a season same tab phone tabs scroll sideways sheet create season',
       content: (
         <>
           <p>The <strong>House league</strong> page groups your seasons by what is happening, not by when they were made.</p>
@@ -47,6 +47,7 @@ const houseLeagueHelp: HelpPageContent = {
             <li><strong>Past seasons</strong> — finished seasons, on a closed shelf with a count. Open it to see them.</li>
           </ul>
           <p>A whole row is one link to that season. An amber number on a row is the registrations waiting for your review. Status buttons are not on this page; they live on the season itself.</p>
+          <p>While registration is open, a season&apos;s Overview also shows <strong>Tell families it&rsquo;s open</strong> (see <a href="#recipe-open-close-registration">opening registration</a>).</p>
           <p>Every page of a season has one header: <strong>&larr; Seasons</strong>, the season&apos;s name and its status pill. Under it are the season&apos;s tabs: <strong>Overview</strong>, <strong>Registrations</strong> (with its waiting count), <strong>Teams &amp; draft</strong>, <strong>Schedule</strong>, <strong>Standings</strong>, <strong>Money</strong> and <strong>Email families</strong>. On a phone the tabs scroll sideways.</p>
           <p>To switch seasons, click the arrow beside the season&apos;s name. It opens a list of your seasons (a sheet on a phone), with finished ones marked <strong>Finished</strong>, and keeps you on the same tab. The arrow shows once the club has two or more seasons.</p>
         </>
@@ -501,23 +502,47 @@ const houseLeagueHelp: HelpPageContent = {
       group: 'How-to recipes',
       heading: 'How to open, pause, or close registration',
       summary: 'Open registration, let the dates run the form, close it early, reopen it until a new date, and start the season when you are ready.',
-      keywords: ['open registration', 'close registration', 'close registration early', 'reopen registration', 'reopen until', 'pause registration', 'new close date', 'registration dates', 'opens', 'closed', 'you closed registration', 'start season', 'public form', 'season status'],
-      searchText: 'open registration close registration close early reopen registration reopen until new close date pause public form season status registration open closed getting ready the dates run the form opens jun 1 closed aug 1 closes by itself close date passed you closed registration on form opens form closes start season activate season waitlist keeps its place capacity registration block window what changes families not emailed warns waiting registrations',
+      keywords: ['tell families it’s open', 'write the email', 'announce registration', 'email families registration is open', 'every family', 'open registration', 'close registration', 'close registration early', 'reopen registration', 'reopen until', 'pause registration', 'new close date', 'registration dates', 'opens', 'closed', 'you closed registration', 'start season', 'public form', 'season status'],
+      searchText: 'tell families it’s open on your public site email the club’s families write the email every family finished season not included poster and picture website and announcements registration is open card public site off open registration close registration close early reopen registration reopen until new close date pause public form season status registration open closed getting ready the dates run the form opens jun 1 closed aug 1 closes by itself close date passed you closed registration on form opens form closes start season activate season waitlist keeps its place capacity registration block window what changes families not emailed warns waiting registrations',
       links: [
         { label: 'House league', href: '../house-league' },
       ],
       content: (
-        <>
-          <p>Registration follows the season&apos;s state and its registration dates together, and the Registration block always says whether the date or you closed it. Every change you make asks first, in a window that says what changes for families.</p>
-          <ol>
-            <li>Open the season&apos;s page. When the checklist is done, click <strong>Open registration</strong> to put the form live. If the form&apos;s open date is still ahead, the page says <strong>Opens</strong> and the date, and families can sign up from that day.</li>
-            <li>To stop new sign-ups now, click <strong>Close registration</strong> on the <strong>Registration</strong> block. The window warns, but doesn&apos;t block, if registrations are waiting for review or families are on the waitlist. Families already on the waitlist keep their place, and you can still approve, waitlist and add registrations by hand. The block then reads <strong>You closed registration on</strong> the day you did.</li>
-            <li>To take sign-ups again, click <strong>Reopen until&hellip;</strong> on the same block and pick a new close date. The form opens again now and runs to the end of that day. Families are not emailed. It is offered until the season is under way; add late players by hand after that.</li>
-            <li>When teams and the schedule are ready, click <strong>Start season</strong> at the top of the page. Teams and the schedule can still change while it is running.</li>
-          </ol>
-          <p><strong>The close date closes the form by itself.</strong> Once the date passes, the block reads <strong>Closed</strong> and the date, for example <em>Closed Aug 1</em>, and the form takes no more sign-ups. You don&apos;t have to press anything: you can go straight to <strong>Start season</strong>, or choose <strong>Reopen until&hellip;</strong> to take late sign-ups. The season&apos;s public page shows the same state to families.</p>
-        </>
+        <p>Open registration, let the dates run the form, close or reopen it, then tell the club&rsquo;s families it&rsquo;s open.</p>
       ),
+      subtopics: [
+        {
+          id: 'recipe-open-close-registration-t-form',
+          title: 'Open, close and reopen the form',
+          content: (
+            <>
+              <p>Registration follows the season&apos;s state and its registration dates together, and the Registration block always says whether the date or you closed it. Every change you make asks first, in a window that says what changes for families.</p>
+              <ol>
+                <li>Open the season&apos;s page. When the checklist is done, click <strong>Open registration</strong> to put the form live. If the form&apos;s open date is still ahead, the page says <strong>Opens</strong> and the date, and families can sign up from that day.</li>
+                <li>To stop new sign-ups now, click <strong>Close registration</strong> on the <strong>Registration</strong> block. The window warns, but doesn&apos;t block, if registrations are waiting for review or families are on the waitlist. Families already on the waitlist keep their place, and you can still approve, waitlist and add registrations by hand. The block then reads <strong>You closed registration on</strong> the day you did.</li>
+                <li>To take sign-ups again, click <strong>Reopen until&hellip;</strong> on the same block and pick a new close date. The form opens again now and runs to the end of that day. Families are not emailed. It is offered until the season is under way; add late players by hand after that.</li>
+                <li>When teams and the schedule are ready, click <strong>Start season</strong> at the top of the page. Teams and the schedule can still change while it is running.</li>
+              </ol>
+              <p><strong>The close date closes the form by itself.</strong> Once the date passes, the block reads <strong>Closed</strong> and the date, for example <em>Closed Aug 1</em>, and the form takes no more sign-ups. You don&apos;t have to press anything: you can go straight to <strong>Start season</strong>, or choose <strong>Reopen until&hellip;</strong> to take late sign-ups. The season&apos;s public page shows the same state to families.</p>
+            </>
+          ),
+        },
+        {
+          id: 'recipe-open-close-registration-t-tell',
+          title: 'Tell families it’s open',
+          content: (
+            <>
+              <p>From the moment you open registration (also ahead of its date) until it closes, the season&rsquo;s Overview shows this card. Only families who asked are emailed when registration opens.</p>
+              <ul>
+                <li><strong>On your public site:</strong> done by itself. If the club&rsquo;s public site is off, the row says so.</li>
+                <li><strong>Email the club&rsquo;s families:</strong> the owner, admins and anyone with Website and announcements press <strong>Write the email</strong>, which opens the usual blank email with <strong>Every family</strong> picked; everyone else reads who can. Every family means families with a child on a rep team this year or in a house league season that is open or running. Families from a finished season aren&rsquo;t included. The row ticks once any email to every family has gone out since registration was last opened, whatever it was about. Reopening registration starts it again.</li>
+                <li><strong>Poster and picture:</strong> for the owner, admins and league admins. It never ticks.</li>
+              </ul>
+              <p>Someone with Website and announcements who can&rsquo;t open house league sees <em>{'{season}'} registration is open</em> on their own Overview, with <strong>Write the email</strong>. It goes once an email to every family has gone out, or registration closes.</p>
+            </>
+          ),
+        },
+      ],
       faqs: [
         {
           id: 'faq-house-league-registration-closed-itself',
@@ -535,7 +560,7 @@ const houseLeagueHelp: HelpPageContent = {
       group: 'How-to recipes',
       heading: 'How to make a poster and a picture for registration',
       summary: 'Press Poster and picture on the season page for a letter poster with a scan code and a picture for social media, both made from what your season page says right now.',
-      keywords: ['poster and picture', 'poster', 'picture', 'download poster', 'save picture', 'scan code', 'qr code', 'fence poster', 'flyer', 'print a poster', 'picture for instagram', 'social media picture', 'share sheet', 'registration poster', 'sign-up poster', 'poster for the fence', 'poster for the rink', 'poster for the school', 'instagram', 'facebook', 'made with fieldlogichq', 'sponsors on the poster', 'nothing to print', 'no poster', 'registration opens poster', 'download again', 'choose what goes on the poster', 'a line of your own', 'own words on the poster', 'untick sponsors', 'price on the poster', 'season dates on the poster', 'divisions on the poster', 'birth years', 'description on the poster', 'poster too full', 'smaller code', 'choices kept'],
+      keywords: ['tell families it’s open', 'poster and picture', 'poster', 'picture', 'download poster', 'save picture', 'scan code', 'qr code', 'fence poster', 'flyer', 'print a poster', 'picture for instagram', 'social media picture', 'share sheet', 'registration poster', 'sign-up poster', 'poster for the fence', 'poster for the rink', 'poster for the school', 'instagram', 'facebook', 'made with fieldlogichq', 'sponsors on the poster', 'nothing to print', 'no poster', 'registration opens poster', 'download again', 'choose what goes on the poster', 'a line of your own', 'own words on the poster', 'untick sponsors', 'price on the poster', 'season dates on the poster', 'divisions on the poster', 'birth years', 'description on the poster', 'poster too full', 'smaller code', 'choices kept'],
       searchText: 'poster and picture button beside view season page picture icon on a phone letter poster pdf scan code opens the season page picture 1080 x 1350 instagram facebook share sheet save picture download poster club colours logo club name season name registration dates early bird sponsors at the foot first three age groups no sponsors no foot made with fieldlogichq plain credit no photo no player name no tracking tag nothing counts scans address under the code own web address connected club home site offline preview site draft season closed registration your site is offline this page isn’t on your public site open registration first registration has closed twenty posters a minute made from the page as it reads now download again after the page changes choose what goes on the poster poster picture switch price season dates divisions each with its birth years the season’s description early bird a line of your own 90 characters printed as written under the facts untick sponsors always on it headline sign-up line code choices kept for next time picture does not change with the choices too much to fit the code prints smaller gaps tighter words smaller divisions share one line description cut to one line untick something to give them room back opens on picture on a phone we post nothing you post it yourself',
       links: [
         { label: 'House league', href: '../house-league' },
@@ -543,6 +568,7 @@ const houseLeagueHelp: HelpPageContent = {
       content: (
         <>
           <p>Press <strong>Poster and picture</strong> at the top of the season&apos;s page, beside <strong>View season page</strong> (it is a picture icon on a phone), to make two things from what the season page says right now.</p>
+          <p>While registration is open, both buttons sit in the <a href="#recipe-open-close-registration">Tell families it&rsquo;s open</a> card on the season&apos;s Overview, not at the top of the page.</p>
           <ul>
             <li><strong>A letter poster (PDF).</strong> It has a large scan code that opens the season page, for a fence, a rink board or the school office. Press <strong>Download poster</strong>.</li>
             <li><strong>A picture (1080 &times; 1350)</strong> for Instagram or Facebook. Press <strong>Save picture</strong>. On a phone it opens the share sheet, so it can go straight to Instagram from there.</li>
@@ -2458,6 +2484,7 @@ const houseLeagueHelp: HelpPageContent = {
               {/* dot-join-ok: quotes the Every line cost words as the book prints them (the cost, then its kind) */}
               <p>A processing fee the club pays, including one refunded with a child&apos;s payment, is a cost on <strong>Every line</strong> named <strong>Payment processing</strong> and the child. Anything more Stripe takes on a payment is a cost there too, whoever paid the fee: <em>Payment processing &middot; Stripe&rsquo;s extra</em> (a card issued outside your country, a currency conversion), <em>&middot; dispute fee</em> and <em>&middot; returned debit fee</em>. When a family paid the fee and a dispute is lost, or their bank takes back a debit after it cleared, the fee they paid becomes the club&apos;s cost, as <strong>Payment processing</strong>. While online payments aren&apos;t turned on, the owner sees a quiet line, <em>Let them pay online</em>, that opens the Online payments window; the treasurer sees where online payments stand. A registrar, or anyone else who takes fees here but can&apos;t turn them on, sees one line in the same words, only while online payments are off.</p>
               <p>The season&apos;s Overview shows <strong>Owed</strong> and <strong>Still owing</strong> tiles that open this page; the Still owing tile opens it on the <strong>Still owing</strong> tab. Everyone who opens house league can read Money, and so can the club&apos;s treasurer.</p>
+              <p>If you can&rsquo;t open Registrations (a treasurer, for example), the foot of the page says who refunds: <em>Refunds are made from the child&rsquo;s registration by the registration desk: {'{owner}'} (owner), the club&rsquo;s admins, league admins and league registrars.</em></p>
               <p>On League Plus this page is the season&apos;s book. On the Club plan the fees also file on the club&apos;s Budget vs. Actual (see <em>Budget vs. Actual and house league fees</em>). The club&apos;s Cash on hand counts the book either way.</p>
             </>
           ),
@@ -2522,11 +2549,11 @@ const houseLeagueHelp: HelpPageContent = {
       group: 'Running the season',
       heading: 'Sharing the public season page',
       summary: 'Once a season leaves Getting ready it gets a public page: a sign-up page while registration is open, and a season page with dates and standings once it closes.',
-      keywords: ['public page', 'public url', 'share', 'registration link', 'opens', 'closed', 'price range', 'early bird', 'early bird discount', 'early bird ends', 'save', 'discount', 'running now', 'playing now', 'ended', 'final standings', 'past seasons', 'season has concluded', 'standings', 'full table', 'season dates', 'taking sign-ups', 'newer season', 'old season link', 'bookmark'],
-      searchText: 'public season page url share registration link schedule standings view season page getting ready no public page league page running now registration open registration closed starts playing now ended final standings only once completed this season has concluded past seasons club home open now every live season early bird shown to families save $20 discount line on the season row ends in days countdown last week price today regular price after the early-bird date save up to registration closes price spots age groups gone season dates line runs ran it ran first three teams each age group first place bold full table standings start with the first score no scores yet schedule button standings off schedule not published not listed taking sign-ups at this club newer season card see the house league last season bookmark already signed up email me my link',
+      keywords: ['who refunds', 'refunds are made from', 'treasurer refund', 'registration desk', 'public page', 'public url', 'share', 'registration link', 'opens', 'closed', 'price range', 'early bird', 'early bird discount', 'early bird ends', 'save', 'discount', 'running now', 'playing now', 'ended', 'final standings', 'past seasons', 'season has concluded', 'standings', 'full table', 'season dates', 'taking sign-ups', 'newer season', 'old season link', 'bookmark'],
+      searchText: 'who can refund treasurer can’t open registrations refunds are made from the child’s registration by the registration desk public season page url share registration link schedule standings view season page getting ready no public page league page running now registration open registration closed starts playing now ended final standings only once completed this season has concluded past seasons club home open now every live season early bird shown to families save $20 discount line on the season row ends in days countdown last week price today regular price after the early-bird date save up to registration closes price spots age groups gone season dates line runs ran it ran first three teams each age group first place bold full table standings start with the first score no scores yet schedule button standings off schedule not published not listed taking sign-ups at this club newer season card see the house league last season bookmark already signed up email me my link',
       content: (
         <>
-          <p>A season has no public page while it&apos;s <strong>Getting ready</strong>. Once you open registration, a <strong>View season page</strong> button appears at the top of the season&apos;s page; share its link directly. The page changes shape when registration closes: before, it sells the season; after, it follows it.</p>
+          <p>A season has no public page while it&apos;s <strong>Getting ready</strong>. Once you open registration, a <strong>View season page</strong> button appears on the season&apos;s Overview: under <strong>Tell families it&apos;s open</strong> while registration is open, and at the top of the page after that. Share its link directly. The page changes shape when registration closes: before, it sells the season; after, it follows it.</p>
         </>
       ),
       subtopics: [

@@ -38,6 +38,8 @@ import AddAgeGroupsWindow from '@/components/admin/kit/club/league/AddAgeGroupsW
 import { RegistrationBlock, SeasonBlock } from '@/components/admin/kit/club/league/SeasonRecordBlocks';
 import s from '@/components/admin/kit/club/league/LeagueSeason.module.css';
 import { announceSeasonsChanged, useHouseLeagueAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
+import TellFamiliesCard from '@/components/admin/kit/club/league/TellFamiliesCard';
+import type { TellFamilies } from '@/lib/league-tell-families';
 import LeagueMorning from '@/components/admin/kit/club/league/LeagueMorning';
 import { checklistFoot, checklistLeft, isPastItsEnd, seasonChecklist, seasonDates } from '@/lib/house-league-season';
 import { registrationState } from '@/lib/league-registration-state';
@@ -86,6 +88,8 @@ interface SeasonDetail {
   form?: FormFacts | null;
   /** Scheduling end to end Stage 6 (S6·12): the season's own time the Complete window says it ends (absent: none). */
   ownTimeEnds?: { venueName: string; practices: number }[];
+  /** Club seats Session 4C: "Tell families it's open", present only while registration is open. */
+  tellFamilies?: TellFamilies;
 }
 
 export default function SeasonOverviewPage() {
@@ -133,7 +137,9 @@ export default function SeasonOverviewPage() {
   // so the Overview tab keeps only its own action, View season page — on the dates line, not a row of its own.
   // Club Website Stage 9, Session 9C (drawing tab 3): "Poster and picture" beside it, exactly its button — outline, an icon,
   // icon-only on a phone, absent while the season is a draft — for whoever can change the season.
-  const seasonPage = season && season.status !== 'draft' && orgSlug ? (
+  // While "Tell families it's open" shows, its rows hold both, and they step aside here (Club seats Stage 4, ruling 10).
+  const tell = detail?.tellFamilies;
+  const seasonPage = season && season.status !== 'draft' && orgSlug && !tell ? (
     <span className={s.subActions}>
       <a
         href={`/${orgSlug}/league/${season.slug}`}
@@ -276,6 +282,13 @@ export default function SeasonOverviewPage() {
           <span className={s.deskOnly}>{startedLine(startedFrom, false)}</span>
           <span className={s.phoneOnly}>{startedLine(startedFrom, true)}</span>
         </p>
+      )}
+
+      {tell && (
+        <TellFamiliesCard
+          tell={tell} seasonName={season.name} pageHref={`/${orgSlug}/league/${season.slug}`} orgSlug={orgSlug}
+          canPoster={canRun} onPoster={() => setKitOpen(true)} onChanged={() => void load()}
+        />
       )}
 
       {/* The next step: a getting-ready season's checklist, with Open registration once it is done (9a·4). */}

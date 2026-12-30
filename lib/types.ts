@@ -974,6 +974,8 @@ export interface LeagueSeason {
   registrationCloseAt: string | null;
   /** When the convenor pressed Close registration (mig 363); null while open, and on seasons closed before it. */
   registrationClosedAt: string | null;
+  /** When registration last opened, a real moment (mig 682); null on seasons opened before it. Not `registrationOpenAt`, the plan. */
+  registrationOpenedAt?: string | null;
   seasonStartDate: string | null;
   seasonEndDate: string | null;
   waiverText: string | null;

@@ -24,6 +24,9 @@
  *   Finalize and send is always there to press). 15U AA has no time there until it is sent: Sam Whitford (uat-club-coach-15aa@)
  *   reads "hasn't given" on a Tuesday. The club's "who can book the club's time" switch is put back ON (told, the default).
  *   Any open asks for field time in the club are cleared.
+ *   Session 4C — the walk league opens for sign-ups again at the moment of the run and closes Apr 30, 2027, so no email has followed it.
+ *   Every OTHER open season is put as opened Dec 1, 2026, and one every-family email dated Dec 2 stands in the log for them (subject
+ *   "Winter sign-ups are open (walk fixture)", a record only: nothing is sent), so the website volunteer's card names the walk league alone.
  *
  * ⚠ DEV ONLY: refuses to run unless the Supabase URL is the DEV project (and always refuses the production one).
  */
@@ -110,6 +113,25 @@ head('A season with registration open and no field time');
     die('season status', (await db.from('league_seasons').update({ status: 'registration_open' }).eq('id', season.id)).error);
     ok(`season "${NAME}" already there (${season.id}) — registration left open`);
   }
+  // Session 4C: registration opened now, so nothing has told families yet; the club's other open seasons were told on Dec 2.
+  die('opened now', (await db.from('league_seasons').update({
+    registration_open_at: '2026-12-20T08:00:00Z', registration_close_at: '2027-04-30T23:59:00Z', registration_opened_at: new Date().toISOString(),
+  }).eq('id', season.id)).error);
+  // Birth years, so registration can be closed and reopened (the checklist Reopen meets).
+  die('birth years', (await db.from('league_divisions').update({ born_from_year: 2017, born_to_year: 2018 }).eq('season_id', season.id).eq('name', 'U10')).error);
+  die('others opened', (await db.from('league_seasons').update({ registration_opened_at: '2026-12-01T14:00:00Z' })
+    .eq('org_id', orgId).eq('status', 'registration_open').neq('id', season.id)).error);
+  const SUBJECT = 'Winter sign-ups are open (walk fixture)';
+  const told = await one('fixture email', db.from('family_email_sends').select('id').eq('org_id', orgId).eq('subject', SUBJECT).limit(1));
+  if (!told.length) {
+    const sender = await one('sender', db.from('organization_members').select('user_id').eq('organization_id', orgId).eq('role', 'owner').order('invited_at').limit(1));
+    die('insert fixture email', (await db.from('family_email_sends').insert({
+      org_id: orgId, sent_by: sender[0].user_id, audience_kind: 'every', audience_label: 'Every family', subject: SUBJECT, body: 'A walk fixture: nothing was sent.',
+      status: 'done', sent_at: '2026-12-02T14:00:00Z', family_count: 1, reached_count: 1,
+    })).error);
+  }
+  ok('registration opened just now, closes Apr 30, 2027; the other open seasons were told on Dec 2');
+  // parts-ok: only none vs some matters, and an added part has a sent parent.
   const blocks = await one('time blocks', db.from('club_schedules').select('id').eq('org_id', orgId).eq('league_season_id', season.id));
   if (blocks?.length) console.warn(`  ⚠ ${blocks.length} schedule(s) already hand this season time; a walk made them. Delete them for a clean "no time" start.`);
 }

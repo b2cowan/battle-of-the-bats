@@ -287,5 +287,5 @@ each; the website volunteer learns it from their own Overview; the help tells th
 ## Progress (tick as you go)
 
 - [x] 4A built, committed; 4A walk passed — built 2026-12-23 (migrations 675, 676 on dev); walk passed 36 of 36, 0 issues, 2026-12-25 (ledger §725)
-- [ ] 4B built, committed; 4B walk passed — built 2026-12-25 (migration 681 on dev; walk CLUB_SEATS_S4B_WALK.html, ledger §730). ⚖ Ruling 14 re-ruled by the owner 2026-12-25: the ask is the team's coaches' too, on both booking lines (plan §6)
-- [ ] 4C built, committed; combined Stage 4 walk passed; Stage 4 closed on the board
+- [x] 4B built, committed; 4B walk passed — built 2026-12-25, committed `89cad821a` (migration 681 on dev); walk passed 37 of 37, 0 issues, all four calls kept as built, 2026-12-30 (ledger §730). ⚖ Ruling 14 re-ruled by the owner 2026-12-25: the ask is the team's coaches' too, on both booking lines (plan §6)
+- [ ] 4C built 2026-12-30 (migration 682 on dev; it goes to production before the code); combined Stage 4 walk ready, 38 steps (ledger §739). Left: the walk passed, then Stage 4 closed on the board. (Kestrel Bay does have a house league season; the club with none is `uat-rep-only`, UAT Lakeshore Lynx.)

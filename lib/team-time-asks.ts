@@ -15,7 +15,7 @@
  */
 import { ACCESS_ASK_WORDS } from './access-asks';
 import { formatStoredDate, utcToZonedInputs } from './timezone';
-import { formatTimeRange, pluralize, possessive } from './utils';
+import { endSentence, formatTimeRange, pluralize, possessive } from './utils';
 
 /** The coach's own reading of their team's ask, beside the booking line. Null from the server: this person isn't offered it. */
 export interface MyTeamAsk { askedAt: string | null; waiting: boolean }
@@ -62,13 +62,13 @@ export const TEAM_TIME_ASK_WORDS = {
   bell: {
     title: (name: string | null, team: string) => `${name ?? team} asks for field time`,
     body: (name: string | null, team: string, a: AskedTime) => {
-      if (!name) return `Someone on ${team} asked for ${askedWhat(a)}. ${WAITS}`;
+      if (!name) return `${endSentence(`Someone on ${team} asked for ${askedWhat(a)}`)} ${WAITS}`;
       return `${name} asked for ${askedWhat(a)}${a.dates > 1 ? ',' : ''} for ${team}. ${WAITS}`;
     },
   },
   list: {
     heading: 'Teams ask for field time',
-    line: (a: TeamTimeAsk) => `${a.askedBy ?? 'A coach'} asked on ${day(a.askedAt)} for ${askedWhat(a)}.`,
+    line: (a: TeamTimeAsk) => endSentence(`${a.askedBy ?? 'A coach'} asked on ${day(a.askedAt)} for ${askedWhat(a)}`),
     leave: 'Leave it',
     leaveLabel: (team: string) => `Leave ${possessive(team)} ask`,
     hint: 'An ask clears once the club sends the team time. Leave it clears it without telling the team.',

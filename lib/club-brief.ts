@@ -21,6 +21,8 @@ import { readTimeAsksCard } from '@/lib/league-time-handoff-server';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
 import { answersAsks, readOpenAsks } from '@/lib/access-asks-server';
 import type { AccessAsksCard } from '@/lib/access-asks';
+import { readTellFamiliesCard, tellsFamiliesFromOverview } from '@/lib/league-tell-families-server';
+import type { TellFamiliesCardFacts } from '@/lib/league-tell-families';
 import { readTeamTimeAsks } from '@/lib/team-time-asks-server';
 import type { TeamTimeAsksCard } from '@/lib/team-time-asks';
 import { clubPhotosOn } from '@/lib/club-photos-switch';
@@ -116,7 +118,7 @@ type ClubBriefDetail = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type ClubBriefRead = { brief: { hub?: true; asOf: string; counts: ClubBriefCounts; shape: Awaited<ReturnType<typeof readClubShape>>['shape']; sitePhotos?: boolean; camps?: boolean; teams?: { active: number; groups: number }; detail: ClubBriefDetail; timeAsks?: TimeAsksCard; teamTimeAsks?: TeamTimeAsksCard; accessAsks?: AccessAsksCard } } | { error: unknown };
+export type ClubBriefRead = { brief: { hub?: true; asOf: string; counts: ClubBriefCounts; shape: Awaited<ReturnType<typeof readClubShape>>['shape']; sitePhotos?: boolean; camps?: boolean; teams?: { active: number; groups: number }; detail: ClubBriefDetail; timeAsks?: TimeAsksCard; teamTimeAsks?: TeamTimeAsksCard; accessAsks?: AccessAsksCard; tellFamilies?: TellFamiliesCardFacts } } | { error: unknown };
 
 /** The brief for the person in `ctx` (their role, capabilities and rep-group scope decide every count). Never throws for
  *  a failed count: it answers `{ error }`, because a count that failed is not a zero. */
@@ -336,6 +338,15 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
     })());
   }
 
+  // ── Registration is open (Club seats Stage 4, ruling 10): the website's volunteer, who can't open a season, hears it here. Present
+  // only while a season takes sign-ups and no every-family email has followed; a failed read leaves it ABSENT.
+  let tellFamilies: TellFamiliesCardFacts | null = null;
+  if (readHubParts && tellsFamiliesFromOverview(ctx)) {
+    reads.push((async () => {
+      try { tellFamilies = await readTellFamiliesCard(ctx.org); } catch (e) { console.error('[club-brief] the tell-families read failed:', e); }
+    })());
+  }
+
   const [shape] = await Promise.all([shapeRead, ...reads]);
   // A count that failed is not a zero — say so rather than print a calm 0 (the brief is a to-do list).
   if (fail.error) return { error: fail.error };
@@ -354,5 +365,6 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
     ...(timeAsks ? { timeAsks } : {}),
     ...(teamTimeAsks ? { teamTimeAsks } : {}),
     ...(accessAsks ? { accessAsks } : {}),
+    ...(tellFamilies ? { tellFamilies } : {}),
   } };
 }

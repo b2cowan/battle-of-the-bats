@@ -12,14 +12,15 @@
  * button names it and opens it, no menu (ask 10). The coach and board choices appear only to a seat the server would let
  * write to them (`facts.seat`), and the board only when someone else is on it (the options read says so).
  */
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { PLACE, type ColleagueKind } from '@/lib/club-group-email-words';
 import { clubWindowKinds, familyDoor } from '@/lib/club-communications-place';
+import { WRITE_TO_FAMILIES_PARAM, WRITE_TO_FAMILIES_VALUE } from '@/lib/league-tell-families';
 import { useCommunicationsFacts } from '../../useCommunicationsFacts';
 import { FINISHED_LEAGUE_SEASON_STATUSES } from '@/lib/house-league-access';
 import type { CommsPage, CommsRow } from '@/lib/club-communications-log';
@@ -94,6 +95,19 @@ export default function CommunicationsScreen() {
   const [open, setOpen] = useState<CommsRow | null>(null);
   const [writing, setWriting] = useState<Writing | null>(null);
   const [said, setSaid] = useState<string | null>(null);
+
+  // A door on another screen opens New email on every family (`?new=families`: the website volunteer's "registration is open" card, Club
+  // seats Session 4C), for whoever this place already offers that window. The address is cleaned, so a refresh opens nothing.
+  const wantsFamilies = useSearchParams().get(WRITE_TO_FAMILIES_PARAM) === WRITE_TO_FAMILIES_VALUE;
+  const offersFamilies = !!facts && clubWindowKinds(facts) !== null;
+  const familiesDoorRef = useRef(false);
+  useEffect(() => {
+    if (!wantsFamilies) { familiesDoorRef.current = false; return; }
+    if (!slug || !offersFamilies || familiesDoorRef.current) return;
+    familiesDoorRef.current = true;
+    setWriting({ door: 'club' });
+    router.replace(`/${slug}/admin/club-emails`, { scroll: false });
+  }, [wantsFamilies, offersFamilies, slug, router]);
 
   const filtered = who.size > 0 || seasonPicks.size > 0;
   const list = `/api/admin/club-emails/log?${q}`

@@ -158,3 +158,19 @@ sends time reach the asker (that is why there is no "given" notice).
 **SHOULD 1 above, restated for the next dated Privacy version:** "When you ask your club for access to a page, or for field time
 for a team, we keep who asked, what was asked for and when, until it is answered or cleared. The people at your club who can answer
 it see your name. We may keep the date of the ask a little longer, so the same ask isn’t sent again right away." No notice email.
+
+## Addendum 2026-12-30 — Tell families it's open (4C), as built
+
+**Read:** the card, its rules and server reads, the Overview card, the `?new=families` door, migration 682 and the help additions.
+**Verdict: pass.** MUSTs 8 and 11 to 14 hold, as do the words check's four conditions (finished seasons said as not included; the email
+row and the volunteer's card decided on the server from the Communications switch and the plan; no volunteer's card with the public site
+off; no invented closing date). The email row opens the existing window blank; sender, unsubscribe, suppression and allowance are
+unchanged. Nothing new is stored about a person (one timestamp on the season). No published sentence is made false; no new Privacy,
+Data Terms or Terms version.
+
+**Finding for the owner (predates 4C):** a club can email a finished season's families, from that season's screens or by picking the
+season, and the send does not read the "may email me about future seasons" tick (`lib/families-audience.ts:31`; the form's line is at
+`app/api/league/[orgSlug]/[seasonSlug]/register/route.ts:74`). Unsubscribes are still honoured. The card does not point there, and
+"Every family" leaves finished seasons out. Whether a given email has a CASL consent basis is the club's question, but the product
+records an answer and does not use it at send time. Owner call in the Stage 4 walk (ledger §739), not a 4C blocker. CASL
+implied-consent periods were not re-researched.

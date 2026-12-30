@@ -73,6 +73,8 @@ import { permitDoor } from '@/lib/permit-dates-off-view';
 import { NEW_SCHEDULE_ON_A_COMPUTER, TIME_HANDOFF_WORDS, timeAskHref } from '@/lib/league-time-handoff';
 import { ACCESS_ASK_WORDS, accessAskHref } from '@/lib/access-asks';
 import { TEAM_TIME_ASK_WORDS } from '@/lib/team-time-asks';
+import { TELL_FAMILIES_WORDS, writeToFamiliesHref } from '@/lib/league-tell-families';
+import { Callout } from './RepKit';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import LevelOrientation from './LevelOrientation';
 import { finishedCampsCount, type FinishedCampsToSettle } from '@/lib/club-camp-money';
@@ -361,7 +363,11 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
       sub: <>{CW.overviewSub(parks)[0]}<br />{CW.overviewSub(parks)[1]}</>, href: `${base}/permits/venues`,
     });
   }
-  const anythingWaits = briefCards.some(c => (brief?.counts[c.key] ?? 0) > 0) || extraCards.length > 0;
+  // "… registration is open" (Club seats Stage 4, ruling 10): the website volunteer's half of telling families. Not a count, so it is
+  // the kit's note with its one button, above the cards.
+  const tell = brief?.tellFamilies;
+  const cardsWait = briefCards.some(c => (brief?.counts[c.key] ?? 0) > 0) || extraCards.length > 0;
+  const anythingWaits = cardsWait || !!tell;
   const hasBand = club && (isOwner || isAdmin);
   const closeButton = closesPlaces ? (
     <button type="button" className={`btn btn-outline ${styles.headAction}`} onClick={() => setClosing(true)}>
@@ -370,7 +376,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   ) : null;
   // With no band, the button lives in this section's head, so the section shows for them even when nothing else waits (a
   // house league admin, a League Plus club with no rep teams).
-  const hasBriefSection = briefCards.length > 0 || extraCards.length > 0 || (closesPlaces && !hasBand) || status === 'error' || (status === 'loading' && !brief);
+  const hasBriefSection = briefCards.length > 0 || extraCards.length > 0 || !!tell || (closesPlaces && !hasBand) || status === 'error' || (status === 'loading' && !brief);
 
   // ── Around your club (Club seats Stage 1, ask 13) ─────────────────────────────────────────────
   const teams = brief?.teams;
@@ -455,8 +461,15 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
             <LoadingState inline label="Loading this morning’s brief…" />
           ) : !anythingWaits ? (
             <p className={styles.calm}>Nothing is waiting on you this morning.</p>
-          ) : (
-            <div className={styles.brief}>
+          ) : (<>
+            {tell && brief && (
+              <Callout role="note" flush={!cardsWait}
+                action={<Link href={writeToFamiliesHref(base)} className="btn btn-outline">{TELL_FAMILIES_WORDS.email.door}</Link>}>
+                <b>{TELL_FAMILIES_WORDS.card.title(tell.seasons)}</b>
+                <br />{TELL_FAMILIES_WORDS.card.until(tell.seasons, brief.asOf)} {TELL_FAMILIES_WORDS.card.email} {TELL_FAMILIES_WORDS.card.poster(tell.ownerName)}
+              </Callout>
+            )}
+            {cardsWait && <div className={styles.brief}>
               {briefCards.map(c => {
                 const n = brief.counts[c.key] ?? 0;
                 const href = c.href(base, brief.detail, { repTeams: canOpenRepTeams, accounting: canOpen('module_accounting') });
@@ -484,8 +497,8 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
                   <p className={kit.sub}>{c.sub}</p>
                 </CoachCard>
               ))}
-            </div>
-          )}
+            </div>}
+          </>)}
         </section>
       )}
 

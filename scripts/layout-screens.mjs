@@ -1791,6 +1791,8 @@ const FOLLOWER_SCORES = (() => {
   // ── Club Tier Stage 1's screens and windows (the club setup checklist for a club that finished setup,
   // the open kit windows, the treasurer's hub and board).
   { id: 'admin-hub-treasurer',         area: 'hub', session: 'repClubTreasurer', ready: '[data-club-hub]', path: (c) => `/${c.clubSlug}/admin` },
+  // Club seats Session 4C: the website volunteer's Overview, with "… registration is open" while a season takes sign-ups (seed-club-seats-stage4).
+  { id: 'admin-hub-website',           area: 'hub', session: 'clubWebsite', ready: '[data-club-hub]', path: (c) => `/${c.clubSlug}/admin` },
   { id: 'admin-club-setup',            area: 'hub', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/onboarding?plan=club` },
   { id: 'admin-org-members-treasurer', area: 'org', session: 'repClubTreasurer', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members` },
   // Club seats Stage 4A: the page wall with Ask for access beside Back (a treasurer holds no tournament control, so every tournament

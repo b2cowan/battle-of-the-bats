@@ -101,6 +101,9 @@ describe('Ask for this time · the words', () => {
   it('the bell promises what the rule does (any time sent answers it), and never prints an email for a name', () => {
     assert.equal(W.bell.body('Sam Lee', '15U AAA', ONE), 'Sam Lee asked for Field 1 at Riverside Park on Jan 12, 6:00–7:30 p.m. for 15U AAA. It waits on your Overview until the club sends the team time or someone leaves it.');
     assert.match(W.bell.body(null, '15U AAA', WEEKLY), /^Someone on 15U AAA asked for Field 1/);
+    // A line that ends in a clock time takes no second period.
+    assert.match(W.bell.body(null, '15U AAA', ONE), /7:30 p\.m\. It waits/);
+    assert.equal(W.list.line({ ...ONE, teamId: 't', team: '15U AAA', askedBy: 'Sam Lee', askedAt: '2026-12-30T17:00:00.000Z' }).endsWith('–7:30 p.m.'), true);
     assert.equal(W.bell.title(null, '15U AAA'), '15U AAA asks for field time');
     assert.match(readCode('lib/team-time-asks-server.ts'), /displayName\?\.trim\(\) \|\| null/);
     assert.doesNotMatch(readCode('lib/team-time-asks-server.ts'), /\.email\b/);

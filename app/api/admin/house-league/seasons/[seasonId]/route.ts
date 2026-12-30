@@ -20,8 +20,8 @@ import { newerSeasons, openRegistrationRefusal } from '@/lib/house-league-season
 import { isFinishedLeagueSeason } from '@/lib/house-league-access';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { registrationOwes, seasonCharges } from '@/lib/league-price';
-import { isCalendarDate } from '@/lib/timezone';
-import { clubWallClock, registrationState } from '@/lib/league-registration-state';
+import { isCalendarDate, orgTimeZone } from '@/lib/timezone';
+import { clubWallClock, registrationJustOpened, registrationState } from '@/lib/league-registration-state';
 import { loadSeasonMoneyLines } from '@/lib/league-money-read';
 import { seasonMoney } from '@/lib/league-money';
 import { clearingCentsByReg } from '@/lib/league-debits';
@@ -30,6 +30,7 @@ import { clubSchedulerOn } from '@/lib/club-schedule-gate';
 import { seasonTimeFacts } from '@/lib/league-time-server';
 import { readTimeAsk } from '@/lib/league-time-handoff-server';
 import { removeSeasonFormFiles, seasonFormFacts } from '@/lib/club-form-server';
+import { readTellFamilies } from '@/lib/league-tell-families-server';
 import { seasonScheduleSummary } from '@/lib/league-schedule-summary-server';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { endOwnTimeForFinish, ownTimeFinishing } from '@/lib/league-own-time-server';
@@ -141,7 +142,7 @@ export const GET = withObservability(async (_req: Request,
   // (`schedules=1`, the Overview: every season tab reads this route) and not while the season is getting ready (the
   // section is hidden then); a failed read is null and the section says it couldn't load.
   const wantsSchedules = new URL(_req.url).searchParams.get('schedules') === '1';
-  const [form, schedules, ownTimeEnds] = await Promise.all([
+  const [form, schedules, ownTimeEnds, tellFamilies] = await Promise.all([
     seasonFormFacts(season.id).catch(() => null),
     !wantsSchedules || season.status === 'draft' ? Promise.resolve(null)
       : seasonScheduleSummary(ctx!.org.id, season, divisions.map(d => d.id), teams.map(t => ({ id: t.id, divisionId: t.divisionId })),
@@ -151,6 +152,11 @@ export const GET = withObservability(async (_req: Request,
     // anything after today. The Overview only, a running season, someone who can complete it. A failed read is no line.
     wantsSchedules && season.status === 'active' && !houseLeagueRefusal(ctx, 'changeStatus')
       ? ownTimeFinishing(ctx!, season).catch(e => { console.error('[league-season] own time at the finish could not be read:', e); return null; })
+      : Promise.resolve(null),
+    // Club seats Session 4C (ruling 10): "Tell families it's open", the Overview only and only while registration is open. A failed
+    // read is no card, and the header keeps its own two buttons.
+    wantsSchedules
+      ? readTellFamilies(ctx!, season).catch(e => { console.error('[league-season] the tell-families card could not be read:', e); return null; })
       : Promise.resolve(null),
   ]);
   return NextResponse.json({
@@ -182,6 +188,7 @@ export const GET = withObservability(async (_req: Request,
     clubTime: timeUses,
     schedules,
     ...(ownTimeEnds?.length ? { ownTimeEnds } : {}),
+    ...(tellFamilies ? { tellFamilies } : {}),
   });
 }, { route: '/api/admin/house-league/seasons/[seasonId]' });
 
@@ -328,6 +335,11 @@ export const PATCH = withObservability(async (req: Request,
     if (seasonCharges(divisions, { registrationFee: patch.registrationFee !== undefined ? patch.registrationFee : season.registrationFee })) {
       return NextResponse.json({ error: 'Registration is open and a division has a price, so how to pay can’t be empty.' }, { status: 400 });
     }
+  }
+
+  // Club seats Session 4C (mig 682): the moment registration opened, which "Tell families it's open" counts an email from.
+  if (registrationJustOpened(season, { ...season, ...patch }, clubWallClock(undefined, orgTimeZone(ctx!.org)))) {
+    patch.registrationOpenedAt = new Date().toISOString();
   }
 
   // Scheduling end to end Stage 6 (S6·12): completing the season ends its own time from tomorrow, the way Remove does —

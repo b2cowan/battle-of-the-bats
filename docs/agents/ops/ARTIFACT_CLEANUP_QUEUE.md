@@ -77,6 +77,8 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 ## Queue
 
+(2026-12-30, Club seats Stage 4 walk: on the owner’s yes, deleted Account Sheet Walk (saved copy `docs/projects/active/ACCOUNT_SHEET_PHONE_WALK.html`; its links in ledger §441 and the account sheet build prompt go dead). The Queue holds no entry: refill next, starting with 9e-1 Standings Walk (P7Sd78n2t6Jc49HPoQmwv1).)
+
 (2026-12-30, Practice plans stage 1 drawings: on the owner’s yes, deleted Tournament Registration Drawings (saved copy `docs/projects/active/SIGNED_IN_FAMILY_STAGE2_DRAWINGS.html`; its links elsewhere go dead). Two delete-recommended entries remain below, oldest first.)
 
 (2026-12-30, Practice plans review page: on the owner’s yes, deleted House League 9e Drawings (saved copy `docs/projects/active/HOUSE_LEAGUE_STAGE9E_DRAWINGS.html`; its links elsewhere go dead). Three delete-recommended entries remain below, oldest first.)
@@ -85,7 +87,6 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 (2026-12-25, refilled for the Club seats Stage 4B walk: the Queue held no entry (the one the note below counts, 9d-3 Walk B, was deleted on the owner’s yes in `6da366b23`). The next five in the order of the 2026-12-24 note, each confirmed live in the account and ordered by its last publish, then checked against the ledger (§440 to §443, §445, §447), the plans and build prompts, `memory/design_decisions.md`, the repo and the Claude memory folder, by short id, long uuid and title; the uuids appear nowhere in the repo or memory. All five delete. Next in line, not yet checked: 9e-1 Standings Walk (P7Sd78n2t6Jc49HPoQmwv1), then the rest of the 11-02 entries in the order of the note further down.)
 
-- 2026-11-02 [Account Sheet Walk](https://claude.ai/artifact/24JTb4uvhDmFJd3hce8wNM) (uuid `088f210c-3e5f-4f7d-8d77-4c95a4b6deb6`) — **delete**: §441 recorded complete on the owner’s word on 2026-11-01 (no per-part counts came back, so any ticks live only on the page). Saved copy `docs/projects/active/ACCOUNT_SHEET_PHONE_WALK.html`. Its links in §441 and the account sheet build prompt go dead.
 
 (2026-12-30, One app C3-D walk: on the owner’s yes, deleted Account Sheet Drawings (saved copy `docs/projects/active/ACCOUNT_SHEET_PHONE_DRAWINGS.html`; its links elsewhere go dead). One delete-recommended entry remains above.)
 

@@ -64,6 +64,17 @@ export function takesSignups(season: RegDated, nowWall: string = clubWallClock()
   return registrationState(season, nowWall) === 'open';
 }
 
+/** Registration is open, or opened ahead of its date: the convenor has opened it and nothing has closed it. */
+export const isRegistrationOpened = (state: RegState): boolean => state === 'open' || state === 'opensAhead';
+
+/**
+ * Did this save OPEN registration (mig 682 stamps the moment)? Open registration, Reopen registration, or a new close date on a
+ * season whose close date had passed. The form's own clock reaching its open time is not a save, and stamps nothing.
+ */
+export function registrationJustOpened(before: RegDated, after: RegDated, nowWall: string = clubWallClock()): boolean {
+  return !isRegistrationOpened(registrationState(before, nowWall)) && isRegistrationOpened(registrationState(after, nowWall));
+}
+
 /**
  * Which page the season's public address shows (House league §0k P1, owner 2026-11-04): the sign-up page while the form
  * opens soon or takes sign-ups, and the season's own page — its dates, its standings, its schedule — from the day

@@ -2380,6 +2380,7 @@ function mapLeagueSeason(row: any): LeagueSeason {
     registrationOpenAt:        row.registration_open_at ?? null,
     registrationCloseAt:       row.registration_close_at ?? null,
     registrationClosedAt:      row.registration_closed_at ?? null,
+    registrationOpenedAt:      row.registration_opened_at ?? null,
     seasonStartDate:           row.season_start_date ?? null,
     seasonEndDate:             row.season_end_date ?? null,
     waiverText:                row.waiver_text ?? null,
@@ -2533,7 +2534,7 @@ export async function getLeagueSeasonById(seasonId: string, orgId: string): Prom
 export async function updateLeagueSeason(
   seasonId: string,
   orgId: string,
-  input: Partial<LeagueSeasonInput> & { status?: LeagueSeasonStatus; registrationClosedAt?: string | null }
+  input: Partial<LeagueSeasonInput> & { status?: LeagueSeasonStatus; registrationClosedAt?: string | null; registrationOpenedAt?: string }
 ): Promise<void> {
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (input.name                      !== undefined) patch.name                        = input.name;
@@ -2555,6 +2556,7 @@ export async function updateLeagueSeason(
   if (input.friendRequestsMax         !== undefined) patch.friend_requests_max         = input.friendRequestsMax;
   if (input.owingAmberDays            !== undefined) patch.owing_amber_days            = input.owingAmberDays;
   if (input.registrationClosedAt      !== undefined) patch.registration_closed_at      = input.registrationClosedAt;
+  if (input.registrationOpenedAt      !== undefined) patch.registration_opened_at      = input.registrationOpenedAt;
   if (input.status                    !== undefined) patch.status                      = input.status;
   // A failed write throws (Scheduling end to end S6·12 /review 2026-11-30): it used to be ignored, so the season's route
   // answered "done" for a season whose status never moved — after the finish had already ended its own time.

@@ -250,8 +250,14 @@ describe('5. the doors', () => {
   });
   it('the season door is exactly View season page\'s button, absent on a draft, for whoever can run the season', () => {
     const src = read('app/[orgSlug]/admin/house-league/seasons/[seasonId]/page.tsx');
-    assert.match(src, /season\.status !== 'draft' && orgSlug \? \(\s*<span className=\{s\.subActions\}>/);
+    assert.match(src, /season\.status !== 'draft' && orgSlug && !tell \? \(\s*<span className=\{s\.subActions\}>/);
     assert.match(src, /access\?\.run \? \(\s*<button[\s\S]{0,120}className=\{`btn btn-outline \$\{ck\.iconOnlyPhone\}`\}/);
+  });
+  it('while "Tell families it’s open" shows, the card carries the same two doors by the same gate (Club seats Session 4C)', () => {
+    assert.match(read('app/[orgSlug]/admin/house-league/seasons/[seasonId]/page.tsx'), /<TellFamiliesCard[\s\S]{0,400}canPoster=\{canRun\} onPoster=/);
+    const card = read('components/admin/kit/club/league/TellFamiliesCard.tsx');
+    assert.match(card, /tell\.siteOn && <a href=\{pageHref\}/);
+    assert.match(card, /canPoster && <button[^>]*onClick=\{onPoster\}/);
   });
 });
 

@@ -298,3 +298,10 @@ has a date or a go.
 
 - **Give it the same per-game blocks as the house league coach's schedule-change email.** Today it still runs each game
   on one dotted line. The owner agreed on the dotted lines walk (ledger §733), for a later session.
+
+## Field time asks: the notice's switch (2026-12-30)
+
+- **Show the switch to the people who get the notice.** When a team, or house league, asks the club for field time, the
+  owners and the Fields and permits holders get the notice, but its switch in Notification settings shows to owners and
+  admins only. A Fields and permits holder can't turn it off, and an admin sees a switch for a notice they never get.
+  Fix both asks in one go. The owner kept it as built for now on the Club seats 4B walk (ledger §730, call 3).

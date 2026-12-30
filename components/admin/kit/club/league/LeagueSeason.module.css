@@ -203,6 +203,16 @@ td .amberText { display: inline; font-size: inherit; }
 .stepTitle { font-weight: 650; color: var(--text-primary); }
 .stepLine { font-size: var(--type-support); color: var(--text-secondary); overflow-wrap: anywhere; }
 .tickOptional { border-style: dashed; color: var(--text-tertiary); }
+/* "Tell families it's open" (Club seats Session 4C): a longer line and a button on most rows, so on a phone the button goes under
+   the words, level with them. */
+.stepWraps { align-items: flex-start; }
+.stepWraps > a, .stepWraps > button { flex: none; align-self: center; }
+@media (max-width: 640px) {
+  .stepWraps { flex-wrap: wrap; }
+  .stepWraps + .stepWraps { margin-top: 0.45rem; }
+  .stepWraps > .stepText { flex-basis: calc(100% - 1.85rem); }
+  .stepWraps > a, .stepWraps > button { align-self: flex-start; margin-left: 1.85rem; }
+}
 
 /* The owing threshold's box and its "days" (9b-2, the Registration block). */
 .daysField { display: inline-flex; align-items: center; gap: 0.5rem; }

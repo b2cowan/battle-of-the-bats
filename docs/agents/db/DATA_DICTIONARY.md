@@ -10413,6 +10413,9 @@ The **intra-org recreational house-league** module (`league_*`) — sign-ups, di
 <!-- dict:col:league_seasons.registration_closed_at -->
 **`registration_closed_at`** (timestamptz, nullable; mig 363, Club Tier 9b-1 Part 4) — **when the convenor pressed Close registration**, a real moment (`now()` by the season route when the status moves to `registration_closed`; cleared on reopen). The page says "You closed registration on Oct 3" (read as the club's day via `orgDayKey`), as distinct from a close date passing ("Closed Aug 1"). NULL on seasons closed before mig 363 (the page then says "You closed registration.").
 
+<!-- dict:col:league_seasons.registration_opened_at -->
+**`registration_opened_at`** (timestamptz, nullable; mig 682, Club seats Stage 4 Session 4C) — **when registration last opened**, a real moment (`now()` by the season route when a season that was not open becomes open: Open registration, Reopen registration, or a new close date on a season whose close date had passed; [lib/league-registration-state.ts](../../../lib/league-registration-state.ts) `registrationJustOpened`). NOT `registration_open_at`, the form's planned date. It exists for one thing: "Tell families it’s open" ticks its email row by an every-family email sent after it. Never cleared. Names nobody. NULL on seasons opened before mig 682 (the card reads their planned open date).
+
 <!-- dict:col:league_seasons.season_start_date -->
 <!-- dict:col:league_seasons.season_end_date -->
 **`season_start_date` / `season_end_date`** (date, nullable) — informational season dates.
