@@ -227,6 +227,7 @@ export default function CoachLinkOrgPage({ params }: { params: Promise<{ orgSlug
         <HelpCallout
           variant="info"
           title="Already part of a club"
+          keepTextOnPhone
           body="This team already belongs to its club, so there is nothing to join. Joining a club is for a coach who runs a team on their own Coaches Portal."
         />
       </div>

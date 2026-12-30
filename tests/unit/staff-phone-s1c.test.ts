@@ -63,6 +63,14 @@ describe('P4: these four pages draw the bar', () => {
   });
 });
 
+describe('Join a club, for a coach whose team is in one (owner 2026-12-30, walk §741 call 3)', () => {
+  it('the sentence that explains it shows on a phone, where other callouts keep only their title', () => {
+    assert.match(readCode('app/[orgSlug]/coaches/link-org/page.tsx'), /title="Already part of a club"\s+keepTextOnPhone\s+body="This team already belongs to its club, so there is nothing to join\./);
+    assert.match(readCode('components/help/HelpCallout.tsx'), /keepTextOnPhone \? `\$\{styles\.calloutText\} \$\{styles\.calloutTextKept\}` : styles\.calloutText/);
+    assert.match(readCode('components/help/help.module.css'), /\.calloutText:not\(\.calloutTextKept\) \{\s*display: none;/);
+  });
+});
+
 describe('P4: the settings gear is in the page\'s one row of controls at 900 and under', () => {
   it('it comes before Mark all read, in the same button\'s look, and says its name', () => {
     const row = PAGE.slice(PAGE.indexOf('<CoachListToolbar'));

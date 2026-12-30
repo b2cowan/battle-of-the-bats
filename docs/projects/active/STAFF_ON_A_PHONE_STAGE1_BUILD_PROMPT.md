@@ -349,7 +349,7 @@ settings button in it before building.
 - The moved tests name P4. The walk covers a head coach, an assistant coach (the wall over Plan & billing) and the free
   coach, in a browser and the Android app.
 
-**Built 2026-12-30 (status: the board; walk: ledger §741).** What a later session needs to know:
+**Built and walked 2026-12-30, passed (status: the board; walk: ledger §741).** What a later session needs to know:
 - **The Premium bar is `CoachOffTeamBar`**, mounted by `CoachesChrome` as the first child of `<main>`, on the team bar's ground
   (`.teamHeader`), so the pin and the 53px come with it. S1-E: it already draws through `PageBar`; `CoachTeamHeader` is what is left.
 - **`helpPhoneOnly` stayed.** A team address whose layout finds no team has no bar, and its "?" would be lost (help host `strip`).
@@ -357,6 +357,8 @@ settings button in it before building.
 - **The free portal's bar draws the "?" on Notifications only.** S1-E's ask 1 decides the other pages; `barAction` in
   `CoachPortalShell` is the one place. The no-team "Get started" row stays off Notifications, as before.
 - **A cancelled portal's billing page** (the owner's way back in) is drawn outside the portal's frame, so it keeps its own title.
+- **Join a club's "Already part of a club" keeps its sentence on a phone** (walk call 3). `HelpCallout` hides a note's text at 640 and under unless
+  it is given `keepTextOnPhone`; two admin notes whose sentence is the answer still lose it (the workspace home's "nothing open", the Schedule's "No games scheduled yet").
 - **Left for the floor:** the club admin's "Needs attention" number is still 10.5px on a phone (T1); this session raised the coach's.
 
 ---

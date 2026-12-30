@@ -31489,8 +31489,12 @@ Built 2026-12-30; no migration. Brief `PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md` Se
 **For 1B:** the plan page's "has a past season's plan" answer counts a plan with only a goal, so the outline's "nothing to start from" test should not rest on it alone.
 <!-- /§740 -->
 
-## §741 · Staff on a phone · Stage 1 · Session S1-C · The coach pages with no top bar — **On a phone (900 wide and under) the coach's Notifications, Plan & billing and Join a club, and the free coach's Notifications, have the same top bar as every other coach page: the page's name, and the ? at the right end. On Notifications the settings gear is in the row above the list, beside Mark all read. A computer is unchanged.** — walk owed
+## §741 · Staff on a phone · Stage 1 · Session S1-C · The coach pages with no top bar — **On a phone (900 wide and under) the coach's Notifications, Plan & billing and Join a club, and the free coach's Notifications, have the same top bar as every other coach page: the page's name, and the ? at the right end. On Notifications the settings gear is in the row above the list, beside Mark all read. A computer is unchanged.** ✅ **Walked, passed, 2026-12-30**
 <!-- §741 -->
+**Result (owner in chat, 2026-12-30): passed, the Android app part included (staging job 526, `b732ca7f2`).** **All three owner calls answered in chat the same day, as recommended:** (1) the gear moves into the right-hand place once everything is read; (2) the gear and Mark all read keep their borders; (3) on a phone, Join a club shows a club coach the sentence that explains why there is nothing to join.
+
+**Call 3, built the same day (no migration):** the note's sentence was hidden at 640 wide and under, as every such note's is; this one keeps it (`keepTextOnPhone`). Seen in a browser at 361 and 641, the layout check clean at three widths; not walked by the owner.
+
 **Walk:** [STAFF_ON_A_PHONE_S1C_WALK.html](STAFF_ON_A_PHONE_S1C_WALK.html), artifact https://claude.ai/artifact/P66y5ts1BoKnLaxU4VSTb7 (34 steps in eight parts; 3 owner calls). Parts 1 to 7 on the dev server, Part 8 in the FLHQ Dev · WebView app against staging, after a push. Password `UATPassword2026!`: `uat-club-coach-15aaa@uat-rep-club.local`, `uat-club-assistant-15aaa@uat-rep-club.local`, `uat-coach@uat-test-org.local` (owns `uat-standalone`), `uat-free-coach@uat-free-coach.local`.
 
 Built 2026-12-30; no migration. Ruling P4 (owner 2026-12-24); brief `STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md` Session S1-C. Held by `staff-phone-s1c` and ten moved tests that name P4.

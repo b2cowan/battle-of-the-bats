@@ -94,8 +94,8 @@
     border-radius: 0 4px 4px 0;
   }
 
-  /* Hide the body text; title + CTA are enough on narrow screens */
-  .calloutText {
+  /* Hide the body text; title + CTA are enough on narrow screens — unless the callout keeps it (`keepTextOnPhone`) */
+  .calloutText:not(.calloutTextKept) {
     display: none;
   }
 

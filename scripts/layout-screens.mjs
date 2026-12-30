@@ -136,7 +136,8 @@ async function openMoreSheet(page) {
   const more = page.getByRole('button', { name: /^More\b/ }).first();
   if (await more.count() === 0 || !(await more.isVisible())) return;
   await more.click();
-  await page.locator('nav[aria-label="Coaches mobile navigation"] [role="menu"]').waitFor({ state: 'attached', timeout: 15_000 });
+  const menu = page.locator('nav[aria-label="Coaches mobile navigation"] [role="menu"]');
+  await menu.waitFor({ state: 'attached', timeout: 15_000 });
   await page.waitForTimeout(300);
   await holdWhatsNewLine(menu);
 }
@@ -914,7 +915,6 @@ async function openCircuitGroups(page) {
   await page.waitForTimeout(300);
 }
 
-export const SCREENS = [
 /** A follower's Scores answer (`ScoresPayload`), one game in each state, for `one-app-scores-follower`. */
 const FOLLOWER_SCORES = (() => {
   const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -942,6 +942,7 @@ const FOLLOWER_SCORES = (() => {
 })();
 
 
+export const SCREENS = [
   // ── The portal's own front doors ────────────────────────────────────────────
   {
     id: 'coach-overview',
@@ -991,6 +992,9 @@ const FOLLOWER_SCORES = (() => {
     ready: 'h1',
     note: 'Existing club-coach session measures the locked billing host. The standalone owner body needs its own owner walk; this fixture must not claim to measure it.',
   },
+  // The third off-team page with a phone bar (Staff on a phone P4, 2026-12-24). A club coach reads "Already part of a club"; the
+  // standalone head coach's form and request cards need the owner walk.
+  { id: 'coach-join-a-club', session: 'coach', path: (c) => `/${c.orgSlug}/coaches/link-org`, ready: 'h1' },
   {
     id: 'coach-help',
     session: 'coach',
@@ -1001,9 +1005,6 @@ const FOLLOWER_SCORES = (() => {
   // the Admin Design Continuity release (2026-09-28; it portals outside the shell and was always dark
   // before), so it is measured in its own right, scoped to the panel.
   {
-  // The third off-team page with a phone bar (Staff on a phone P4, 2026-12-24). A club coach reads "Already part of a club"; the
-  // standalone head coach's form and request cards need the owner walk.
-  { id: 'coach-join-a-club', session: 'coach', path: (c) => `/${c.orgSlug}/coaches/link-org`, ready: 'h1' },
     id: 'coach-help-drawer',
     session: 'coach',
     path: (c) => `${team(c)}/schedule`,
@@ -1979,10 +1980,10 @@ const FOLLOWER_SCORES = (() => {
   { id: 'admin-accounting',            area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting` },
   // The treasurer's own view — the role this area is for, and a frame the owner's does not draw.
   { id: 'admin-accounting-treasurer',  area: 'accounting', session: 'repClubTreasurer', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting` },
-  { id: 'admin-accounting-budget',     area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget` },
   // Club seats Stage 4: the list behind the "Owed to the club" tile, one level down, for both people who open the tile.
   { id: 'admin-accounting-owed',       area: 'accounting', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/accounting/owed` },
   { id: 'admin-accounting-owed-treasurer', area: 'accounting', session: 'repClubTreasurer', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/accounting/owed` },
+  { id: 'admin-accounting-budget',     area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget` },
   { id: 'admin-accounting-bva',        area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget-vs-actual` },
   { id: 'admin-accounting-allocate',   area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget?line=${c.clubBudgetLineId}` },
   // Club Tier Stage 3a: Accounting is one page with tabs. The Ledger tab IS the book (the Book pill
@@ -2699,9 +2700,6 @@ const FOLLOWER_SCORES = (() => {
     route: 'app/(consumer)/today/page' },
   { id: 'one-app-inbox', session: 'coach', path: () => '/inbox', ready: 'h1:has-text("Inbox")', widths: ['320'],
     route: 'app/(consumer)/inbox/page' },
-  // Session 3 (2026-12-18): Schedule. The coach fixture's live season draws day bands, booking rows with attendance at the
-  // row's end, and the four-week window's Show earlier / Show later. Every width: the computer keeps Today's 720 column.
-  { id: 'one-app-schedule', session: 'coach', path: () => '/schedule', ready: 'h1:has-text("Schedule")',
   // C3-D (2026-12-30): the club owner's Inbox, whose long Needs attention list is what the phone's fold is for — as it
   // lands (three rows and "Show all N"), then opened.
   { id: 'one-app-inbox-owner', session: 'repClubOwner', path: () => '/inbox', ready: '[role="button"][aria-haspopup="dialog"]', widths: ['320'],
@@ -2714,6 +2712,9 @@ const FOLLOWER_SCORES = (() => {
       await more.click();
       await more.waitFor({ state: 'detached', timeout: 10_000 });
     } },
+  // Session 3 (2026-12-18): Schedule. The coach fixture's live season draws day bands, booking rows with attendance at the
+  // row's end, and the four-week window's Show earlier / Show later. Every width: the computer keeps Today's 720 column.
+  { id: 'one-app-schedule', session: 'coach', path: () => '/schedule', ready: 'h1:has-text("Schedule")',
     route: 'app/(consumer)/schedule/page' },
   // C3-A (2026-12-23): the rest of the app's own pages, so the tap floor and the app-floor rule (12px at phone width) reach
   // them. A visitor's Discover, signed-out Scores (the live board and its one "Find a team to follow" door) and an empty
@@ -2723,10 +2724,6 @@ const FOLLOWER_SCORES = (() => {
     route: 'app/(consumer)/discover/page' },
   { id: 'one-app-scores-signed-out', session: 'anon', path: () => '/scores', ready: '[data-find-team]',
     route: 'app/(consumer)/scores/page' },
-  { id: 'one-app-following-empty', session: 'anon', path: () => '/following', ready: '[data-find-team]',
-    route: 'app/(consumer)/following/page' },
-  { id: 'one-app-notifications', session: 'coach', path: () => '/account/notifications', ready: 'h2:has-text("Notification settings")',
-    route: 'app/(consumer)/account/notifications/page' },
   // C3-B (2026-12-25): a FOLLOWER's Scores — the switch, "Your events" and the games under all four headings. Every fixture's
   // games are dated, and Scores drops a game four weeks on, so the feed's answer is stood in here and never goes stale.
   { id: 'one-app-scores-follower', session: 'anon', path: () => '/scores', ready: '[data-app-floor]',
@@ -2736,6 +2733,10 @@ const FOLLOWER_SCORES = (() => {
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.getByRole('heading', { name: 'Your events' }).waitFor({ timeout: 30_000 });
     } },
+  { id: 'one-app-following-empty', session: 'anon', path: () => '/following', ready: '[data-find-team]',
+    route: 'app/(consumer)/following/page' },
+  { id: 'one-app-notifications', session: 'coach', path: () => '/account/notifications', ready: 'h2:has-text("Notification settings")',
+    route: 'app/(consumer)/account/notifications/page' },
 
   // ── ACCOUNT › CLOSE MY ACCOUNT (Stage 4, 2026-12-15). The coach fixture is a head coach on a paid team, so the page draws
   // the paid-team block, What ends and What stays. Nothing is clicked: the Close button would close the fixture's account.

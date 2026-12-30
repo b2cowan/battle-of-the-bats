@@ -155,8 +155,8 @@ More sheets; S1-E one build of the top bar). Each session is its own go: the own
 header has one Today link, with the sun, left of Sign out.
 **S1-D was built 2026-12-25** (findings G-6, G-9, G-10 and G-11 closed; walked 2026-12-30, 42 of 42, ledger §731). Its one ask, ruled the same day: a coach who can
 open fewer than three of the tiles sees none. Its last piece, the way back from Account for a club and a tournament (G-7), was built 2026-12-30, after Club seats 4B, and walked the same day, 10 of 10 (ledger §736).
+**S1-C was built 2026-12-30** (P4; the "three pages have no top bar" half of finding G-1 closed, on four pages) and walked the same day, passed (ledger §741).
 
-**S1-C was built 2026-12-30** (P4; the "three pages have no top bar" half of finding G-1 closed, on four pages; the walk is ledger §741).
 **Where Stage 1's fixes sit.** L2 as ruled puts "Stage 1's fixes" (the §6 findings that needed no ruling: G-1, G-7,
 G-9, G-10, G-11) in the floor. An earlier line here said they ride with Stage 1's build; the ruling is the record. They
 are written into Stage 1's brief all the same, as S1-D's fixes and S1-E, because they touch the same bars and sheets

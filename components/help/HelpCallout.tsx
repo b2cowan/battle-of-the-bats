@@ -15,6 +15,8 @@ interface HelpCalloutProps {
   cta?: { label: string; href: string };
   dismissible?: boolean;
   localStorageKey?: string;
+  /** Keep the sentence on a phone, where a callout is otherwise its title and link alone: for one whose sentence IS the answer. */
+  keepTextOnPhone?: boolean;
 }
 
 const ICONS: Record<Variant, React.ElementType> = {
@@ -33,7 +35,7 @@ function defaultStorageKey(title: string) {
   return `flhq-help-dismissed-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 }
 
-export default function HelpCallout({ variant, title, body, cta, dismissible, localStorageKey }: HelpCalloutProps) {
+export default function HelpCallout({ variant, title, body, cta, dismissible, localStorageKey, keepTextOnPhone }: HelpCalloutProps) {
   const [dismissed, setDismissed] = useState(false);
 
   const resolvedKey = localStorageKey ?? defaultStorageKey(title);
@@ -65,7 +67,7 @@ export default function HelpCallout({ variant, title, body, cta, dismissible, lo
       <Icon size={16} className={styles.calloutIcon} />
       <div className={styles.calloutBody}>
         <p className={styles.calloutTitle}>{title}</p>
-        <div className={styles.calloutText}>{body}</div>
+        <div className={keepTextOnPhone ? `${styles.calloutText} ${styles.calloutTextKept}` : styles.calloutText}>{body}</div>
         {cta && (
           <Link
             href={ctaHref}
