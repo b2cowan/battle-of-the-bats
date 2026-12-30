@@ -202,7 +202,7 @@ const S = [
   "steps": [
    [
     "Press the ⋯ beside Ava, then <q>Move to another session</q>.",
-    "Goalie days says <q>Full · waitlist</q>. Below: <q>The family is charged the new session’s price, or its early-bird price if they signed up in time.</q> <q>Email the family</q> is ticked."
+    "Each session shows its price. Goalie days is greyed out and says <q>Full</q>, because Ava has paid. <q>Email the family</q> is ticked."
    ],
    [
     "Choose <q>Long days</q> and press <q>Move</q>.",
@@ -221,12 +221,29 @@ const S = [
     "<div class=\"mail\"><b>A change to your sign-up for Answers walk moving camp</b><p>UAT Rep Club moved a child on your sign-up from Full days to Half days of Answers walk moving camp, Mon to Fri, Jan 18–22.</p><p>Your child is accepted in Half days.</p><p>Half days costs $200.00, $50.00 less than you paid. UAT Rep Club owes you the difference. We’ll email you when it’s refunded.</p></div>"
    ],
    [
-    "Move Dev to <q>Goalie days</q>.",
-    "Refused, in the window: <q>That session is full, and money was received for this child. Choose a session with a spot.</q>"
+    "Reload the page, press the ⋯ beside Dev, then <q>Move to another session</q>.",
+    "Prices on the right: Goalie days <q>$250.00</q>, Half days <q>$200.00</q>, Long days <q>$300.00</q>. Goalie days is greyed out: <q>Money was received for Dev, so choose a session with a spot.</q> Half days is picked.",
+    "m1"
    ],
    [
-    "Press <q>Cancel</q>, then move Cam to <q>Goalie days</q>.",
-    "<q>Saved.</q> Cam leaves Accepted. In the <q>Waitlist</q> view, Cam is waiting for Goalie days."
+    "Read the line above <q>Email the family</q>.",
+    "<q>$50.00 less than Dev’s family paid. You’ll owe them $50.00 back.</q>",
+    "m2"
+   ],
+   [
+    "Choose <q>Long days</q>.",
+    "The line changes: <q>$50.00 more. Dev’s family will owe $50.00.</q>",
+    "m3"
+   ],
+   [
+    "Press <q>Cancel</q>, then open the same window for Cam, who hasn’t paid.",
+    "Goalie days can be picked, and is: <q>Full · waitlist</q>. The line: <q>Cam goes to the back of its waitlist. $250.00 is owed only if Cam gets a spot.</q>",
+    "m4"
+   ],
+   [
+    "Press <q>Move</q>.",
+    "<q>Saved.</q> Cam leaves Accepted. In the <q>Waitlist</q> view, Cam is waiting for Goalie days.",
+    "s27"
    ],
    [
     "Read the email Cam’s family gets.",
@@ -308,10 +325,10 @@ const KEY = 'camps-a1-walk-d0796f6a';
 let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
-let n = 0;
+let n = 0, m = 0; // A step added later carries its own key, so the ticks already saved stay on their steps.
 const all = [];
-document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
-  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h, call: !!sec.calls });
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see, key]) => {
+  n++; if (/^s\d+$/.test(key || '')) m = Number(key.slice(1)); const id = key || 's' + (++m); all.push({ id, n, d, sec: sec.h, call: !!sec.calls });
   return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button>${sec.calls ? `<button type="button" class="el" data-id="${id}">Settled elsewhere</button>` : ''}<button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
 }).join('')}</ol></section>`).join('');
 const paint = () => {

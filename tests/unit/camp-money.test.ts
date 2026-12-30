@@ -128,9 +128,9 @@ describe('the club marks a payment, and gives one back', () => {
 
 describe('what a row of the list can do once it has a price', () => {
   const s = { spots: 24, held: 10, waiting: 0, cancelled: false, started: false };
-  const camp = { autoAccept: false, cancelled: false, ended: false, sessions: [{ id: 's1', name: 'Week 1', when: '', spots: 24, held: 10, waiting: 0, cancelled: false, started: false, firstDay: '2027-07-05' }] };
+  const camp = { autoAccept: false, cancelled: false, ended: false, sessions: [{ id: 's1', name: 'Week 1', when: '', spots: 24, held: 10, waiting: 0, cancelled: false, started: false, firstDay: '2027-07-05', priceCents: PLAIN, earlyPriceCents: null }] };
   const money = (o: Partial<CampAdminMoney> = {}): CampAdminMoney =>
-    ({ priceCents: PLAIN, heldCents: 0, owedCents: PLAIN, clearingCents: 0, paying: false, giveBackCents: 0, lateSince: null, asks: false, toSend: 0, ...o });
+    ({ priceCents: PLAIN, heldCents: 0, owedCents: PLAIN, clearingCents: 0, countedCents: 0, paying: false, giveBackCents: 0, lateSince: null, asks: false, toSend: 0, ...o });
   const acts = (state: 'accepted' | 'offered' | 'review' | 'withdrawn' | 'declined', o: Partial<CampAdminMoney>, extra = {}) =>
     campRowActs({ state, waitlistPosition: null, money: money(o) }, { ...s, ...extra }, camp);
   it('an accepted child who owes: Mark received', () => {

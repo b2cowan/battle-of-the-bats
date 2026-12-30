@@ -39,7 +39,7 @@ const cents = (n: unknown): number => Number(n) || 0;
 
 // ─── What is owed and paid ──────────────────────────────────────────────────────────────────────────────────────────
 
-export type CampMoneyRow = CampRowMoney & { signupId: string; state: CampChildState };
+export type CampMoneyRow = CampRowMoney & { signupId: string; state: CampChildState; /** Given back, and owed again. */ backOwedCents: number };
 
 /** Every child-and-session's money, for one sign-up or the whole camp, by its row. */
 export async function readCampMoney(eventId: string, signupId: string | null): Promise<Map<string, CampMoneyRow>> {
@@ -49,7 +49,7 @@ export async function readCampMoney(eventId: string, signupId: string | null): P
     row: r.row_id as string, line: (r.line_id as string | null) ?? null, signupId: r.signup_id as string, state: r.state as CampChildState,
     priceCents: cents(r.price_cents), depositCents: r.deposit_cents == null ? null : Number(r.deposit_cents),
     paidCents: cents(r.paid_cents), clearingCents: cents(r.clearing_cents), openingCents: cents(r.opening_cents),
-    backCents: cents(r.back_cents), goingCents: cents(r.going_cents), heldCents: cents(r.held_cents), owedCents: cents(r.owed_cents),
+    backCents: cents(r.back_cents), backOwedCents: cents(r.back_owed_cents), goingCents: cents(r.going_cents), heldCents: cents(r.held_cents), owedCents: cents(r.owed_cents),
   }]));
 }
 

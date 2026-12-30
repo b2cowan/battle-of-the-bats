@@ -57,7 +57,8 @@ describe('mig 678: money to give back (owner 2026-12-24)', () => {
   });
   it('Sign-ups points to it, a free session included, and Refund starts on the difference for a child still in', () => {
     assert.match(read('components/admin/kit/club/events/CampSignupsScreen.tsx'), /key: 'back', head: MW\.list\.giveBackHead/);
-    assert.match(read('lib/club-camp-money-club-server.ts'), /m\.priceCents <= 0 && m\.heldCents <= 0 && !asks && !toSend/);
+    // What counts is never less than what is held (only a cancel's refund leaves it), so a free session with money held still shows.
+    assert.match(read('lib/club-camp-money-club-server.ts'), /m\.priceCents <= 0 && counted <= 0 && !asks && !toSend/);
     assert.match(read('components/admin/kit/club/events/CampMoneyWindows.tsx'), /howPicked \?\? \(over > 0 \? 'over' : 'all'\)/);
   });
 });

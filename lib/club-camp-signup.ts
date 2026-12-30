@@ -14,7 +14,7 @@ import { isValidEmail } from './auth-errors';
 import { ordinal } from './league-signup';
 import { bornMeta, JAN_1 } from './born-years';
 import { money } from './club-event-price';
-import type { CampSettings } from './club-event-camp';
+import { sessionPriceFor, type CampSettings } from './club-event-camp';
 import type { CampAdminMoney } from './club-camp-money';
 import type { RecordDocument } from './club-form-staff-words';
 
@@ -199,13 +199,13 @@ export type CampAdminRow = {
 };
 export type CampAdminSession = {
   id: string; name: string; when: string; spots: number; held: number; waiting: number; cancelled: boolean; started: boolean;
-  firstDay: string;
+  firstDay: string; priceCents: number | null; earlyPriceCents: number | null;
 };
 export type CampAdminCamp = {
   id: string; name: string; kind: 'camp' | 'clinic'; endsOn: string; cancelled: boolean;
   /** Its last day has passed: nothing is left to approve or decline. */
   ended: boolean;
-  signupsOn: boolean; closesOn: string | null; autoAccept: boolean; offerDays: number;
+  signupsOn: boolean; closesOn: string | null; autoAccept: boolean; offerDays: number; earlyBirdUntil: string | null;
   sessions: CampAdminSession[];
 };
 export type CampSignupsRead = { camps: CampAdminCamp[]; rows: CampAdminRow[]; today: string };
@@ -232,6 +232,38 @@ export function campViewCounts(rows: readonly Pick<CampAdminRow, 'state'>[]): Re
   const out: Record<CampSignupView, number> = { review: 0, accepted: 0, waitlist: 0, ended: 0 };
   for (const r of rows) out[viewOfState(r.state)] += 1;
   return out;
+}
+
+/** One session as Move to another session offers it to one child: what it would cost them, and what the move would do. */
+export type CampMoveChoice = {
+  session: CampAdminSession; cents: number; early: boolean; full: boolean;
+  /** Full, and the club holds money for this child: the database refuses it (mig 668 ES096), so it can't be picked. */
+  blocked: boolean;
+  /** Where the child would land (mig 668 `club_camp_move_child`: change both). */
+  lands: 'accepted' | 'review' | 'waitlist';
+};
+export function campMoveChoice(r: Pick<CampAdminRow, 'state' | 'signedUpOn' | 'money'>, s: CampAdminSession, camp: Pick<CampAdminCamp, 'autoAccept' | 'earlyBirdUntil'>): CampMoveChoice {
+  const { cents, early } = sessionPriceFor(s, camp, r.signedUpOn);
+  const full = s.waiting > 0 || s.held >= s.spots;
+  return {
+    session: s, cents, early, full, blocked: full && (r.money?.heldCents ?? 0) > 0,
+    lands: full ? 'waitlist' : r.state === 'accepted' || r.state === 'offered' || camp.autoAccept ? 'accepted' : 'review',
+  };
+}
+
+/** What picking that session does to the family's money, said before the press; its email says the same after
+ *  (`campChangeMoneyLine`). Null: nothing to say (no price on either side, and no line to join). */
+export function campMoveLine(r: Pick<CampAdminRow, 'priceCents' | 'money'>, c: Pick<CampMoveChoice, 'cents' | 'lands'>, child: string): string | null {
+  const M = CAMP_SIGNUP_WORDS.move, was = r.priceCents ?? 0;
+  if (c.lands === 'waitlist') return M.toLine(child, c.cents);
+  const held = r.money?.heldCents ?? 0, counted = r.money?.countedCents ?? 0;
+  if (!was && !c.cents && !held) return null;
+  if (c.lands === 'review') return c.cents ? M.ifAccepted(child, c.cents) : M.free;
+  if (held > c.cents) return M.back(child, held - c.cents, (r.money?.clearingCents ?? 0) > 0);
+  const owed = Math.max(0, c.cents - counted);
+  if (!c.cents) return M.free;
+  if (c.cents === was) return owed ? M.sameOwes(child, owed) : M.same;
+  return M.differs(child, c.cents - was, owed);
 }
 
 /** Can a child waiting for review here still be approved or declined? A session under way is no bar (owner 2026-12-25: a child is
@@ -616,7 +648,16 @@ export const CAMP_SIGNUP_WORDS = {
     from: (session: string) => `Now in ${session}.`, // (not drawn)
     to: 'Move to', // (not drawn)
     full: 'Full · waitlist', // (not drawn) dot-join-ok: the form's chip shape
-    hint: 'A full session puts them at the back of its waitlist. The family is charged the new session’s price, or its early-bird price if they signed up in time.', // (not drawn)
+    fullOnly: 'Full', // (not drawn)
+    paidFull: (child: string) => `Money was received for ${child}, so choose a session with a spot.`, // (not drawn)
+    // What the picked session does to the family's money (owner yes 2026-12-30; `campMoveLine` picks one). (not drawn)
+    same: 'Same price. Nothing more is owed.',
+    sameOwes: (child: string, owed: number) => `Same price. ${possessive(child)} family will owe ${money(owed)}.`,
+    differs: (child: string, by: number, owed: number) => `${money(Math.abs(by))} ${by > 0 ? 'more' : 'less'}. ${owed ? `${possessive(child)} family will owe ${money(owed)}.` : 'What you received covers it.'}`,
+    back: (child: string, cents: number, clearing: boolean) => `${money(cents)} less than ${possessive(child)} family paid. You’ll owe them ${money(cents)} back${clearing ? ' once their bank payment clears' : ''}.`,
+    free: 'This session is free. Nothing is owed for it.',
+    ifAccepted: (child: string, cents: number) => `${money(cents)} is owed only if ${child} is accepted.`,
+    toLine: (child: string, cents: number) => `${child} goes to the back of its waitlist.${cents ? ` ${money(cents)} is owed only if ${child} gets a spot.` : ''}`,
     go: 'Move', // (not drawn)
     busy: 'Moving…', // (not drawn)
     none: 'There’s no other session to move to.', // (not drawn)

@@ -455,7 +455,7 @@ export default function CampSignupsScreen() {
         </ConfirmWindow>;
       })()}
       {moving && campOf.get(moving.eventId) && (
-        <CampMoveWindow slug={slug} row={moving} camp={campOf.get(moving.eventId)!} onClose={() => setMoving(null)} onRefused={() => void reload()}
+        <CampMoveWindow slug={slug} row={data.rows.find(x => x.id === moving.id) ?? moving} camp={campOf.get(moving.eventId)!} onClose={() => setMoving(null)} onRefused={() => void reload()}
           taken={new Set(data.rows.filter(x => x.child.id === moving.child.id && CAMP_LIVE.includes(x.state)).map(x => x.sessionId))}
           onMoved={said => { setMoving(null); setNotice(said); void reload(); }} />
       )}

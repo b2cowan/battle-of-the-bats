@@ -14,7 +14,7 @@ import {
 import { CAMP_PART_COLUMNS, CAMP_REFUND_COLUMNS, readCampRequests, type CampRefund, type CampRefundPart } from './club-camp-refund-server';
 import { readCampReceiptRows } from './club-camp-receipt-server';
 import {
-  NOTHING_TO_SETTLE, campLateFrom, campRestLate, campToGiveBack, finishedCampsToSettle, sumCents,
+  NOTHING_TO_SETTLE, campCounted, campLateFrom, campRestLate, campToGiveBack, finishedCampsToSettle, sumCents,
   type CampAdminMoney, type CampClubMoney, type CampClubPayment, type FinishedCampRow, type FinishedCampsToSettle,
 } from './club-camp-money';
 import { disputedPayments } from './refund-guard';
@@ -60,10 +60,13 @@ export async function readCampListMoney(orgId: string, camps: readonly { id: str
     if (!m) continue;
     const line = m.line ? lineOf.get(m.line) : undefined;
     const asks = !!m.line && asked.has(m.line), toSend = line ? sends.get(line.record_id) ?? 0 : 0;
-    if (m.priceCents <= 0 && m.heldCents <= 0 && !asks && !toSend) continue; // a free session, unless the child came to it with money paid
+    const counted = campCounted(m);
+    // A free session, unless the child came to it with money paid (given back since or not: a move to a priced one still counts it).
+    if (m.priceCents <= 0 && counted <= 0 && !asks && !toSend) continue;
     const due = campLateFrom(dueOf.get(r.event_id) ?? null, r.decided_at);
     out.set(r.id, {
       priceCents: m.priceCents, heldCents: m.heldCents, owedCents: r.state === 'accepted' ? m.owedCents : 0, clearingCents: m.clearingCents, paying: m.openingCents > 0,
+      countedCents: counted,
       giveBackCents: campToGiveBack(r.state, m, !!line?.closed_at), lateSince: campRestLate(r.state, m.owedCents, due, today) ? due : null,
       asks, toSend,
     });

@@ -585,14 +585,39 @@ is drafted. Build order: 3, 4, 5, then 1, 2, 6.
 
 **For the policy version:** 1, 2, 5 (two new emails) and 7 each need words.
 
+**Built since:** 3, 4 and 5 (Camps answers, Session 1, below).
+
+## The four calls of walk §735, all ruled (owner 2026-12-30, all as recommended)
+
+**Ruled, not built; the owner has not yet said go.** All are wanted before camps open.
+
+1. **A free-only sign-up moved to a session with a price can pay.** Today the family can't pay online and the club can't mark the
+   money received; an offer on a full priced session runs out unpaid. Fix both, with a database change. Until then the email says
+   the club will tell them how to pay; that line goes when this is built.
+2. **Take off for an unpaid child in a started session.** A child approved after the start who never comes can be taken off, so the
+   fee is no longer owed.
+3. **The email always goes when a move means the family will owe more.** The club can't clear "Email the family" in that case.
+4. **A full refund is promised in one case:** the club moves a paid child to a dearer session the family didn't ask for, and the
+   family wants out. The email says so, and what the club can give back must match the promise.
+
+`/accounting` (1, 2, 4) and `/legal` (3, 4) run before hand-off.
+
+**Found by /review 2026-12-30, owner question (older than the Move window; migration 668 `club_camp_money`):** money the club gave
+back still counts as paid when the child later moves to a dearer session. Paid $100, moved to an $80 session, $20 given back, moved
+back to a $100 session: the club holds $80 and nothing more is owed. Only a cancelled session's refund is owed again
+(`owed_again`). That is right for a goodwill refund in the same session, and wrong for a refund of the difference after a move.
+Recommended: a refund of a move's difference is owed again if the child moves back up; build it with call 1's database change. The
+Move window's figure and the family's email both follow the database, so both change with it. Same root, smaller: for a child whose
+money was given back, the waitlist and waiting-for-review lines (window and email) quote the full price, though less would be owed.
+
 ---
 
 ## Camps answers, Session 1: a family's spot and money (written 2026-12-25; starts on the owner's word)
 
 Builds answers **3, 4 and 5** above. Answers 1, 2 and 6 are Session 2: do not build them here.
 
-**Built on dev 2026-12-25** (migration 679 on dev; walk §735, 39 steps). Four calls raised for the owner are in the walk's last part;
-the first (a free-only sign-up moved to a session with a price can't pay) needs its own small build before camps open.
+**Built on dev 2026-12-25** (migration 679 on dev; walk §735 passed 42 of 42, 2026-12-30). Its four owner calls are ruled, above;
+they are not part of this session's build.
 
 **Read first:** the rulings above; CLAUDE.md, AGENTS.md and AGENCY_RULES.md; walk §727 in the ledger. Line numbers below were read
 on 2026-12-25 and other sessions are changing this branch: **the code beats this prompt.** Camps stay switched off on production.

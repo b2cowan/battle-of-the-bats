@@ -65,11 +65,13 @@ function campOf(e: ClubEvent, live: ReadonlyMap<string, CampSessionLive>, now: s
   return {
     id: e.id, name: e.name, kind: e.kind as 'camp' | 'clinic', endsOn: e.endsOn, cancelled: !!e.cancelledAt, ended: eventDayPassed(e.endsOn, today),
     signupsOn: e.signup.on, closesOn: e.signup.closesOn, autoAccept: e.camp.settings.autoAccept, offerDays: e.camp.settings.offerDays,
+    earlyBirdUntil: e.camp.settings.earlyBirdUntil,
     sessions: sortSessions(e.camp.sessions).map(s => {
       const l = live.get(s.id);
       return {
         id: s.id, name: s.name, when: sessionDaysLine(s), spots: s.spots, held: l?.held ?? 0, waiting: l?.waiting ?? 0,
         cancelled: !!s.cancelled, started: sessionStarted(s, now), firstDay: sessionFirstDay(s),
+        priceCents: s.priceCents, earlyPriceCents: s.earlyPriceCents,
       };
     }),
   };

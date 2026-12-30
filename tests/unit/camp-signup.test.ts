@@ -149,10 +149,10 @@ import {
 } from '../../lib/club-camp-signup.ts';
 
 const session = (o: Partial<CampAdminSession> = {}): CampAdminSession =>
-  ({ id: 's1', name: 'Week 1', when: 'Mon, Jul 5 – Fri, Jul 9', spots: 24, held: 10, waiting: 0, cancelled: false, started: false, firstDay: '2027-07-05', ...o });
+  ({ id: 's1', name: 'Week 1', when: 'Mon, Jul 5 – Fri, Jul 9', spots: 24, held: 10, waiting: 0, cancelled: false, started: false, firstDay: '2027-07-05', priceCents: null, earlyPriceCents: null, ...o });
 const campOf = (o: Partial<CampAdminCamp> = {}): CampAdminCamp => ({
   id: 'e1', name: 'Summer skills camp', kind: 'camp', endsOn: '2027-07-16', cancelled: false, ended: false, signupsOn: true, closesOn: null,
-  autoAccept: false, offerDays: 3, sessions: [session(), session({ id: 's2', name: 'Week 2' })], ...o,
+  autoAccept: false, offerDays: 3, earlyBirdUntil: null, sessions: [session(), session({ id: 's2', name: 'Week 2' })], ...o,
 });
 const row = (o: Partial<CampAdminRow> = {}): CampAdminRow => ({
   id: 'r1', eventId: 'e1', sessionId: 's1', state: 'review', waitlistPosition: null, waitlistSince: null, offerLastDay: null,

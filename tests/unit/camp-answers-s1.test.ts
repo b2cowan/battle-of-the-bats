@@ -13,9 +13,9 @@ import { CAMP_WORDS } from '../../lib/club-event-camp-words.ts';
 import { FREE_PRICE_DRAFT, checkEventDraft, type ClubEvent, type ClubEventDraft } from '../../lib/club-events.ts';
 import { signupByDay, signupClosesAt, signupTakesChanges } from '../../lib/club-event-signup.ts';
 import {
-  CAMP_SIGNUP_WORDS as W, campPressOpen, campRowActs, campWaitingCount, type CampAdminCamp, type CampAdminSession, type CampChildState,
+  CAMP_SIGNUP_WORDS as W, campMoveChoice, campMoveLine, campPressOpen, campRowActs, campWaitingCount, type CampAdminRow, type CampAdminCamp, type CampAdminSession, type CampChildState,
 } from '../../lib/club-camp-signup.ts';
-import { campLateFrom, campRestLate } from '../../lib/club-camp-money.ts';
+import { campCounted, campLateFrom, campRestLate } from '../../lib/club-camp-money.ts';
 import { campChangeMoneyLine } from '../../lib/club-camp-money-words.ts';
 import { billingTestLoader } from './_billing-test-loader.ts';
 
@@ -98,10 +98,10 @@ describe('3 · sign-ups stay open until the last session still on starts', () =>
 });
 
 const listSession = (o: Partial<CampAdminSession> = {}): CampAdminSession =>
-  ({ id: ID1, name: 'Week 1', when: '', spots: 24, held: 10, waiting: 0, cancelled: false, started: true, firstDay: '2027-07-05', ...o });
+  ({ id: ID1, name: 'Week 1', when: '', spots: 24, held: 10, waiting: 0, cancelled: false, started: true, firstDay: '2027-07-05', priceCents: null, earlyPriceCents: null, ...o });
 const listCamp = (o: Partial<CampAdminCamp> = {}): CampAdminCamp => ({
   id: 'e1', name: 'Summer skills camp', kind: 'camp', endsOn: '2027-07-20', cancelled: false, ended: false, signupsOn: true, closesOn: null,
-  autoAccept: false, offerDays: 3, sessions: [listSession(), listSession({ id: ID2, name: 'Week 2', started: false })], ...o,
+  autoAccept: false, offerDays: 3, earlyBirdUntil: null, sessions: [listSession(), listSession({ id: ID2, name: 'Week 2', started: false })], ...o,
 });
 
 describe('4 · a child still waiting on a session that has started', () => {
@@ -195,10 +195,77 @@ describe('5 · what the family is told after a move or a place on the waitlist',
     assert.match(src, /sessionStarted\(s\) \? \[W\.email\.accepted\.started\(/);
     assert.match(src, /\(r\.price_cents \?\? 0\) > change\.fromPriceCents \? E\.dearer\(/);
   });
-  it('the Move window says what the family is charged: the new session\'s price', () => {
-    assert.match(W.move.hint, /charged the new session’s price, or its early-bird price if they signed up in time\./);
-    assert.doesNotMatch(W.move.hint, /stays as it was/);
+  it('Move and Put on the waitlist start with Email the family ticked', () => {
     for (const f of ['CampMoveWindow', 'CampSignupsScreen']) assert.match(read(`components/admin/kit/club/events/${f}.tsx`), /useState\(true\)|setTell\(true\)/, `${f}: ticked to start`);
+  });
+});
+
+describe('the Move window says the money before the press (owner yes 2026-12-30)', () => {
+  type Who = Pick<CampAdminRow, 'state' | 'signedUpOn' | 'priceCents' | 'money'>;
+  /** Dev, accepted in a $250.00 session. `paid` counts toward the price and is held, unless a case says otherwise. */
+  const dev = (paid: number, o: Partial<Who> = {}, m: object = {}): Who => ({ state: 'accepted', signedUpOn: '2027-05-20', priceCents: 25000,
+    money: { priceCents: 25000, heldCents: paid, countedCents: paid, owedCents: Math.max(0, 25000 - paid), clearingCents: 0, paying: false, giveBackCents: 0, lateSince: null, asks: false, toSend: 0, ...m }, ...o });
+  const to = (o: Partial<CampAdminSession> = {}) => listSession({ started: false, priceCents: 25000, ...o });
+  const camp = (o: Partial<CampAdminCamp> = {}) => listCamp(o);
+  const line = (w: Who, s: CampAdminSession, c = camp()) => campMoveLine(w, campMoveChoice(w, s, c), 'Dev');
+  const full = { held: 24 };
+
+  it('paid: a cheaper session owes the family back, a dearer one is owed, the same price owes nothing', () => {
+    assert.equal(line(dev(25000), to({ priceCents: 20000 })), '$50.00 less than Dev’s family paid. You’ll owe them $50.00 back.');
+    assert.equal(line(dev(25000), to({ priceCents: 30000 })), '$50.00 more. Dev’s family will owe $50.00.');
+    assert.equal(line(dev(25000), to()), 'Same price. Nothing more is owed.');
+    assert.equal(line(dev(25000), to({ priceCents: null })), '$250.00 less than Dev’s family paid. You’ll owe them $250.00 back.');
+    assert.equal(line(dev(25000, {}, { clearingCents: 25000 }), to({ priceCents: 20000 })), '$50.00 less than Dev’s family paid. You’ll owe them $50.00 back once their bank payment clears.');
+  });
+  it('a deposit paid, or nothing paid: what will be owed in all', () => {
+    assert.equal(line(dev(10000), to({ priceCents: 30000 })), '$50.00 more. Dev’s family will owe $200.00.');
+    assert.equal(line(dev(20000), to({ priceCents: 20000 })), '$50.00 less. What you received covers it.');
+    assert.equal(line(dev(0), to()), 'Same price. Dev’s family will owe $250.00.');
+    assert.equal(line(dev(0), to({ priceCents: null })), 'This session is free. Nothing is owed for it.');
+  });
+  it('money given back for good isn\'t owed again: the figure is the database\'s, not price less held', () => {
+    assert.equal(line(dev(20000, {}, { countedCents: 25000, owedCents: 0 }), to({ priceCents: 30000 })), '$50.00 more. Dev’s family will owe $50.00.');
+  });
+  it('a child in a free session whose money went back keeps what counts, so a priced session bills only the rest', () => {
+    // Paid $100.00, moved to a free session, given $100.00 back for good: the database counts $100.00 of the next price.
+    const counted = campCounted({ paidCents: 10000, clearingCents: 0, backOwedCents: 0 });
+    assert.equal(line(dev(0, { priceCents: null }, { priceCents: 0, countedCents: counted, owedCents: 0 }), to({ priceCents: 15000 })), '$150.00 more. Dev’s family will owe $50.00.');
+    assert.equal(campCounted({ paidCents: 10000, clearingCents: 5000, backOwedCents: 10000 }), 5000, 'a cancel\'s refund is owed again');
+    const src = read('lib/club-camp-money-club-server.ts');
+    assert.match(src, /m\.priceCents <= 0 && counted <= 0 && !asks && !toSend\) continue;/);
+    assert.match(src, /countedCents: counted,/);
+    assert.match(read('lib/club-camp-money-server.ts'), /backOwedCents: cents\(r\.back_owed_cents\)/);
+  });
+  it('a child not accepted there owes nothing yet; a camp that accepts by itself takes them in', () => {
+    const waiting = dev(0, { state: 'review' });
+    assert.equal(line(waiting, to({ priceCents: 30000 })), '$300.00 is owed only if Dev is accepted.');
+    assert.equal(line(waiting, to({ priceCents: 30000 }), camp({ autoAccept: true })), '$50.00 more. Dev’s family will owe $300.00.');
+    assert.equal(line(dev(0), to(full)), 'Dev goes to the back of its waitlist. $250.00 is owed only if Dev gets a spot.');
+  });
+  it('a full session, or one with a line, can\'t be picked once money was received', () => {
+    for (const s of [to(full), to({ waiting: 1 })]) {
+      assert.equal(campMoveChoice(dev(25000), s, camp()).blocked, true);
+      assert.equal(campMoveChoice(dev(0), s, camp()).blocked, false);
+    }
+    assert.equal(campMoveChoice(dev(25000), to(), camp()).blocked, false);
+  });
+  it('the price is the one this child would be charged: early bird by their own sign-up day, its last day included', () => {
+    const s = to({ priceCents: 30000, earlyPriceCents: 22500 });
+    const price = (until: string | null) => { const c = campMoveChoice(dev(0), s, camp({ earlyBirdUntil: until })); return [c.cents, c.early]; };
+    assert.deepEqual([price('2027-05-20'), price('2027-05-19'), price(null)], [[22500, true], [30000, false], [30000, false]]);
+  });
+  it('a camp with no prices says nothing about money, and still says the waitlist', () => {
+    const free: Who = { state: 'accepted', signedUpOn: '2027-05-20', priceCents: null, money: null };
+    assert.equal(line(free, to({ priceCents: null })), null);
+    assert.equal(line(free, to({ priceCents: null, ...full })), 'Dev goes to the back of its waitlist.');
+  });
+  it('the database still charges and lands a move by the rules copied here', () => {
+    const sql = read('supabase/migrations/668_a_camp_is_paid.sql');
+    const fn = sql.slice(sql.indexOf('FUNCTION public.club_camp_move_child('));
+    assert.match(fn, /v_r\.signed_up_on <= v_e\.early_bird_until/);
+    assert.match(fn, /coalesce\(v_held, 0\) > 0 and \(club_camp_session_held\(p_session\) >= v_s\.spots\s+or exists \([^;]+w\.state = 'waitlist'\)\)\) then\s+raise exception using errcode = 'ES096'/);
+    assert.match(fn, /when v_r\.state in \('accepted', 'offered'\) or v_e\.camp_auto_accept then 'accepted' else 'review'/);
+    assert.match(sql, /r\.price - coalesce\(g\.paid, 0\) - coalesce\(g\.clearing, 0\) \+ coalesce\(b\.back_owed, 0\)/);
   });
 });
 

@@ -206,9 +206,15 @@ export type CampFamilyMoney = {
 
 // ─── What the club sees of a camp's money (lib/club-camp-money-club-server.ts reads it; drawing tabs 2, 5, 6) ──────────
 
-/** One row's money on Events › Sign-ups (null: a session with no price). */
+/** What counts toward a session's price: paid and clearing, less what was given back to be owed again (mig 668's `owed_cents` reads the
+ *  same: change both). Money given back for good still counts. */
+export const campCounted = (m: { paidCents: number; clearingCents: number; backOwedCents: number }): number => m.paidCents + m.clearingCents - m.backOwedCents;
+
+/** One row's money on Events › Sign-ups (null: a session with no price, and no money ever counted for the child). */
 export type CampAdminMoney = {
   priceCents: number; heldCents: number; owedCents: number; clearingCents: number;
+  /** `campCounted`. */
+  countedCents: number;
   /** The family is on the payment page now. */
   paying: boolean;
   /** Held for a child no longer in the session, and not settled: the club still has to answer for it. */
