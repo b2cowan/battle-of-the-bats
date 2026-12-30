@@ -656,33 +656,36 @@ one component, and `tests/unit/public-face-s4-identity.test.ts` fails on a hand-
 ### The order of what is left, with Staff on a phone (accepted by the owner 2026-12-30)
 
 One order for both projects; this table is its only full copy. It is an order, not a go: each row still starts on the
-owner's word, and each new screen is drawn and ruled before it is built. Status stays on the board. The store steps block
-only rows 9 to 11 and what follows a public Android app, never the other rows.
+owner's word, and each new screen is drawn and ruled before it is built. **Status stays on the board**, in its `mobile` list: a
+session that moves a row sets that row's state there in the same commit, and the Mobile tab of the Owner Morning Brief shows
+it (owner, 2026-12-30). The tab reads this table, so keep the stage names and the "Starts after" words as they are: `Nothing`,
+`Row n`, `Rows n, n`, `Best after rows n`, `You`, `Other work`, split by semicolons. The store steps block only
+rows 9 to 11 and what follows a public Android app, never the other rows.
 
-| # | Stage | Project | Depends on |
-|---|---|---|---|
-| 1 | One build of the phone top bar (S1-E) | Staff | S1-C (walked 2026-12-30) |
-| 2 | Fan pages (C4) | One app | Nothing open (C1 is done) |
-| 3 | Scoring and the gate with no signal (C7): the design session | One app | Nothing open (C2 and Stage 1's rulings are done) |
-| 4 | The floor | Staff | Nothing open; one small drawing of "Best on a computer" |
-| 5 | House league (S2) | Staff | Its drawing may start once row 4 is ruled |
-| 6 | Scoring and the gate with no signal (C7): the build | One app | Row 3 |
-| 7 | The volunteers' own screens (S8) | Staff | Row 3; best built with row 6 |
-| 8 | What only an app can do, the small ones (C6) | One app | Nothing open (C2 is done). The icon's count and the shortcuts need a new shell build, so they go in before the first store upload |
-| 9 | Store-ready Session A, the app itself (A2) | One app | The owner's app ID, name, icon and store alert project. Its loose ends and untried phone checks may be split off and run earlier |
-| 10 | Store-ready Session B, the store front (A2) | One app | Row 9; the owner's Play account |
-| 11 | The release train (A3) | One app | Row 10 |
-| 12 | Coaches (S9) | Staff | Row 4 |
-| 13 | My child's team (R2) | One app | One Guardians section and where a parent lands (family accounts 4c and 4d, both to be drawn); the consent wording; the owner's switch-on |
-| 14 | The iPhone half | One app | Row 1; Android public; the Apple account; a Mac or a build service |
-| 15 | Families and people (S3) | Staff | Row 4 |
-| 16 | The club's day (S4) | Staff | Row 4 |
-| 17 | Club money (S5) | Staff | Row 4 |
-| 18 | The club on a phone (R5) | One app | R1 (done); best after rows 5 and 15 to 17, whose screens an alert opens |
-| 19 | Rep teams for the club (S6), then tournament staff (S7) | Staff | Row 4 |
-| 20 | Messages (R3), then Money in the app (R4) | One app | Row 13; R3 also needs `/legal` and a new decision entry |
-| 21 | Team life (R6), then only an app can (R7) | One app | R6 needs row 13; R7 needs R1 and the shell |
-| 22 | Help, Setup and first run (S10), then the close-out (S11) | Staff | Every other Staff on a phone stage |
+| # | Stage | Project | Starts after | Depends on |
+|---|---|---|---|---|
+| 1 | One build of the phone top bar (S1-E) | Staff | Nothing | S1-C (walked 2026-12-30) |
+| 2 | Fan pages (C4) | One app | Nothing | Nothing open (C1 is done) |
+| 3 | Scoring and the gate with no signal (C7): the design session | One app | Nothing | Nothing open (C2 and Stage 1's rulings are done) |
+| 4 | The floor | Staff | Nothing | Nothing open; one small drawing of "Best on a computer" |
+| 5 | House league (S2) | Staff | Row 4 | Its drawing may start once row 4 is ruled |
+| 6 | Scoring and the gate with no signal (C7): the build | One app | Row 3 | Row 3 |
+| 7 | The volunteers' own screens (S8) | Staff | Row 3 | Row 3; best built with row 6 |
+| 8 | What only an app can do, the small ones (C6) | One app | Nothing | Nothing open (C2 is done). The icon's count and the shortcuts need a new shell build, so they go in before the first store upload |
+| 9 | Store-ready Session A, the app itself (A2) | One app | You | The owner's app ID, name, icon and store alert project. Its loose ends and untried phone checks may be split off and run earlier |
+| 10 | Store-ready Session B, the store front (A2) | One app | Row 9; you | Row 9; the owner's Play account |
+| 11 | The release train (A3) | One app | Row 10 | Row 10 |
+| 12 | Coaches (S9) | Staff | Row 4 | Row 4 |
+| 13 | My child's team (R2) | One app | Other work; you | One Guardians section and where a parent lands (family accounts 4c and 4d, both to be drawn); the consent wording; the owner's switch-on |
+| 14 | The iPhone half | One app | Rows 1, 10; you | Row 1; Android public; the Apple account; a Mac or a build service |
+| 15 | Families and people (S3) | Staff | Row 4 | Row 4 |
+| 16 | The club's day (S4) | Staff | Row 4 | Row 4 |
+| 17 | Club money (S5) | Staff | Row 4 | Row 4 |
+| 18 | The club on a phone (R5) | One app | Best after rows 5, 15, 16, 17 | R1 (done); best after rows 5 and 15 to 17, whose screens an alert opens |
+| 19 | Rep teams for the club (S6), then tournament staff (S7) | Staff | Row 4 | Row 4 |
+| 20 | Messages (R3), then Money in the app (R4) | One app | Row 13 | Row 13; R3 also needs `/legal` and a new decision entry |
+| 21 | Team life (R6), then only an app can (R7) | One app | Row 13 | R6 needs row 13; R7 needs R1 and the shell |
+| 22 | Help, Setup and first run (S10), then the close-out (S11) | Staff | Rows 1, 4, 5, 7, 12, 15, 16, 17, 19 | Every other Staff on a phone stage |
 
 **Side by side:** one Staff on a phone stage and one One app stage at a time. Rows 1, 6 and 7 are the exception: they touch
 the same bars or the same two screens. Rows 9 and 10 may move up whenever the owner's store steps are done.

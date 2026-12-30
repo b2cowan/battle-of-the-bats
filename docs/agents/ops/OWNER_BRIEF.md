@@ -56,6 +56,8 @@ owed opens the walk. If the browser refuses the clipboard, the line appears sele
 | Parked on purpose, closed | `docs/agents/strategy/OWNER_BRIEF_PROJECTS.json` | Only on the owner's word: `state` + `parked: { since, reason }` |
 | A project's name, grouping, "what remains" line | The same registry | Edit the registry |
 | Roadmap items and their status | The tables in `docs/agents/strategy/PRODUCT_ROADMAP.md` §2 | Change the row's Status in the unit of work that changes the fact. A board project's `roadmap` field names the rows that cover its whole scope, and the script prints ⚠ when a row's Status does not fit the project's phase |
+| The Mobile tab: the stages of One app and Staff on a phone, their order, what each starts after | The table in `docs/projects/active/ONE_APP_PLAN.md` §9, "The order of what is left" | Edit the table; the order changes only on the owner's word |
+| The Mobile tab: how far each stage has got, and what finished earlier | The board file's `mobile` list (inside `board.json` on the page) | The session that moves a stage adds or changes its line, in the same commit; the script prints ⚠ when a line matches no row |
 | Goals, lanes, phase, next step, dependencies, steps waiting on him | The board file `OWNER_BRIEF_PROJECTS.json` | The session doing the work, in the same commit; lanes and Now order only on the owner's word |
 
 ## Rules the script applies

@@ -8,6 +8,7 @@
 //   - walks owed            -> docs/projects/active/OWNER_QA_LEDGER.md
 //   - not yet live          -> origin/master..dev, the release tags, MANUAL_PROD_STEPS.json
 //   - roadmap items         -> the tables in docs/agents/strategy/PRODUCT_ROADMAP.md §2
+//   - the Mobile tab's rows -> the order table in docs/projects/active/ONE_APP_PLAN.md §9 (their state is on the board)
 // The registry (OWNER_BRIEF_PROJECTS.json) is THE BOARD (owner ruling 2026-11-17, ONE_BOARD_PLAN.md): the
 // only place a project's status is written — goals, lane, phase, now → next, the next action, what it waits on
 // and the owner's own steps. Activity, walks owed and production state are still derived, never typed.
@@ -82,7 +83,7 @@ function readWalks() {
   // The ledger writes a result several ways: "WALKED 2026-11-07 · PASSED 44 of 44", "Walked 2026-11-08, pasted
   // back…", "Result 2026-11-13 — PASSED 38/38", "SUPERSEDED", "Not owed", "accepted it UNWALKED",
   // "Walked ✅ 2026-11-05", "✅ COMPLETE 2026-11-05".
-  const DONE = /\b(?:WALKED|Walked) (?:✅ )?\d{4}-\d{2}-\d{2}|✅ COMPLETE \d{4}-\d{2}-\d{2}|PASSED|passed \d+ of \d+|SUPERSEDED|Not owed|closed unwalked|UNWALKED on \d{4}/;
+  const DONE = /\b(?:WALKED|Walked) (?:✅ )?\d{4}-\d{2}-\d{2}|✅ COMPLETE \d{4}-\d{2}-\d{2}|PASSED|passed \d+ of \d+|SUPERSEDED|Not owed|closed unwalked|UNWALKED on \d{4}|Walked, passed, \d{4}/;
   const walks = [];
   recent.forEach((h, k) => {
     const end = k + 1 < recent.length ? recent[k + 1].i : lines.length;
@@ -279,12 +280,55 @@ function buildBoard(projects, roadmapRows = []) {
   return { lanes, goals, youOwe, warnings, cards, unchecked, maxNow: MAX_NOW };
 }
 
+// ---- the mobile order ----------------------------------------------------------------------------
+// One app and Staff on a phone run in one order (owner, 2026-12-30). The rows come from the plan's table; how far
+// each has got comes from the board's `mobile` list, matched on the stage's exact words, so a renamed or dropped
+// row prints a warning instead of quietly reading "Not started".
+const MOBILE_PLAN = `${ACTIVE}/ONE_APP_PLAN.md`;
+const MOBILE_STATES = ['Not started', 'Drawing', 'Asks to rule', 'Building', 'Walk owed', 'Done'];
+function readMobile(warnings) {
+  const reg = JSON.parse(read(REGISTRY)).mobile || {};
+  const text = read(MOBILE_PLAN);
+  const start = text.indexOf('\n### The order of what is left');
+  const section = start < 0 ? '' : text.slice(start + 1).split(/\n#{2,3} /)[0];
+  const warn = (s) => warnings.push(`Mobile order: ${s}`);
+  // the page speaks to the owner, the plan speaks about him
+  const words = (s) => s.replace(/`/g, '').replace(/\bthe owner's\b/g, 'your').replace(/\bThe owner's\b/g, 'Your').replace(/\s+/g, ' ').trim().replace(/^[a-z]/, (c) => c.toUpperCase());
+  const rows = [];
+  for (const raw of section.split(/\r?\n/)) {
+    if (!/^\| \d+ \|/.test(raw)) continue;
+    const [n, stage, project, startsAfter, depends] = raw.split('|').slice(1, -1).map((c) => c.trim());
+    const row = { n: Number(n), stage, project, projectId: (reg.projects || {})[project] || null, depends: depends && depends !== startsAfter ? words(depends) : '', after: [], best: [], you: false, other: false, state: 'Not started', date: null };
+    for (const part of (startsAfter || '').split(';').map((s) => s.trim())) {
+      const nums = (part.match(/\d+/g) || []).map(Number);
+      if (/^best after rows? /i.test(part) && nums.length) row.best.push(...nums);
+      else if (/^rows? /i.test(part) && nums.length) row.after.push(...nums);
+      else if (/^you$/i.test(part)) row.you = true;
+      else if (/^other work$/i.test(part)) row.other = true;
+      else if (!/^nothing$/i.test(part)) warn(`row ${n} has a "Starts after" the brief cannot read: "${part}".`);
+    }
+    if (!row.projectId) warn(`row ${n} names a project the board does not know: "${project}".`);
+    rows.push(row);
+  }
+  if (!rows.length) warn('the table in the One app plan could not be read.');
+  for (const r of rows) for (const k of [...r.after, ...r.best]) if (!rows.some((x) => x.n === k)) warn(`row ${r.n} starts after row ${k}, which does not exist.`);
+  for (const s of reg.states || []) {
+    const row = rows.find((r) => r.stage === s.stage);
+    if (!row) { warn(`the board has a state for a stage the table does not have: "${s.stage}".`); continue; }
+    if (!MOBILE_STATES.includes(s.state)) { warn(`"${s.stage}" has a state the brief does not know: "${s.state}".`); continue; }
+    row.state = s.state; row.date = s.date || null;
+  }
+  const side = section.match(/\*\*Side by side:\*\*\s*([\s\S]*?)(?:\n\s*\n|$)/);
+  return { rows, finished: reg.finished || [], sideBySide: side ? words(side[1]) : '' };
+}
+
 // ---- run ----------------------------------------------------------------------------------------
 const walks = readWalks();
 const production = readProduction();
 const roadmap = readRoadmap();
 const projects = readProjects(walks);
 const board = buildBoard(projects, roadmap);
+board.mobile = readMobile(board.warnings);
 const count = (list, key) => list.reduce((m, x) => { m[x[key]] = (m[x[key]] || 0) + 1; return m; }, {});
 const DONE_STATUS = /^(live|done)$/i;
 const horizons = [...new Set(roadmap.map((r) => r.horizon))].map((name) => {
@@ -318,6 +362,7 @@ for (const p of projects) {
 for (const h of horizons) line(`roadmap ${h.name}: product ${h.product.live}/${h.product.total} live (${h.product.built} built, ${h.product.inProgress} in progress) · tech ${h.tech.live}/${h.tech.total} live (${h.tech.built} built, ${h.tech.inProgress} in progress)`);
 for (const lane of ['now', 'next', 'later', 'after']) line(`board ${lane}: ${board.lanes[lane].join(', ') || '—'}`);
 for (const g of board.goals) line(`goal ${g.name}: ${g.done} of ${g.total} done`);
+line(`mobile order: ${board.mobile.rows.filter((r) => r.state === 'Done').length} of ${board.mobile.rows.length} stages done${board.mobile.rows.filter((r) => !['Done', 'Not started'].includes(r.state)).map((r) => ` · ${r.n} ${r.state}`).join('')}`);
 line(`waiting on you: ${board.youOwe.length} owner steps, ${walks.length} walks`);
 if (board.unchecked.length) line(`not yet truth-checked: ${board.unchecked.join(', ')}`);
 for (const w of board.warnings) line(`  ⚠ ${w}`);

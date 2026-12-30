@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Layout: the board. Today = figures band, goals, Now (at most three, in order) beside Waiting on you,
-   then Next and After launch. Tabs: Goals, Projects, Product, Technology. Every figure and status comes from the
+   then Next and After launch. Tabs: Goals, Projects, Mobile (the one order for One app and Staff on a phone), Product, Technology. Every figure and status comes from the
    five files in data/ published beside this page, which a script writes from the board file in the repo; nothing is
    typed into this page. */
 /* page reset, so the page looks the same however it is served */
@@ -169,6 +169,26 @@ th button.sort { font: inherit; letter-spacing: inherit; text-transform: inherit
 th button.sort:hover { color: var(--ink); }
 th button.sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
+/* the Mobile tab: one numbered table; on a phone each row stacks instead of scrolling sideways */
+table.mob td.i .s { font-weight: 400; font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+table.mob td:nth-child(2) { width: 46%; }
+table.mob tr.isdone td.i { color: var(--muted); }
+table.mob td .k { display: none; }
+details.fold summary { cursor: pointer; font-family: var(--display); font-weight: 600; padding: 6px 0; }
+details.fold summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 640px) {
+  table.mob { min-width: 0; display: block; }
+  table.mob thead { display: none; }
+  table.mob tbody { display: block; }
+  table.mob tr { display: grid; grid-template-columns: 2rem max-content minmax(0, 1fr); gap: 3px 6px; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+  table.mob tr:last-child { border-bottom: 0; }
+  table.mob td { padding: 0; border: 0; grid-column: 2 / -1; font-size: 0.85rem; overflow-wrap: anywhere; }
+  table.mob td:nth-child(1) { grid-column: 1; grid-row: 1; }
+  table.mob td:nth-child(2) { width: auto; font-size: 0.95rem; }
+  table.mob td:nth-child(3) { grid-column: 2; }
+  table.mob td:nth-child(4) { grid-column: 3; }
+  table.mob td .k { display: inline; color: var(--muted); }
+}
 </style>
 
 <div class="wrap">
@@ -183,6 +203,7 @@ th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
     <a href="#today">Today</a>
     <a href="#goals">Goals</a>
     <a href="#projects">Projects</a>
+    <a href="#mobile">Mobile</a>
     <a href="#product">Product</a>
     <a href="#technology">Technology</a>
   </nav></div>
@@ -563,6 +584,66 @@ th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
     return add(v, projectTable("All projects (" + all.length + ")", all), momentum());
   }
 
+  // ---- the Mobile tab ----
+  // The rows, their order and what each starts after come from the plan's table; how far each has got comes from the board.
+  function mobileRow(n) { var r = board().mobile.rows; for (var i = 0; i < r.length; i++) if (r[i].n === n) return r[i]; return null; }
+  function openRows(list) { return (list || []).filter(function (n) { var r = mobileRow(n); return r && r.state !== "Done"; }); }
+  function canStart(r) { return r.state === "Not started" && !r.you && !r.other && !openRows(r.after).length && !openRows(r.best).length; }
+  function mobilePip(r) { return r.state === "Done" ? "live" : r.state === "Not started" ? "" : "prog"; }
+  function mobileTag(r) {
+    if (r.state === "Done") return tag("ok", "Done" + (r.date ? " " + day(r.date) : ""));
+    if (r.state === "Not started") return canStart(r) ? tag("tech", "Ready to start") : tag("idle", "Not started");
+    return tag(PHASE[r.state] || "idle", r.state);
+  }
+  function waitingOn(r) {
+    if (r.state !== "Not started") return "–";
+    var bits = [];
+    openRows(r.after).forEach(function (n) { bits.push("#" + n); });
+    var out = bits.length ? [bits.join(", ")] : [], best = openRows(r.best);
+    if (best.length) out.push("best after " + best.map(function (n) { return "#" + n; }).join(", "));
+    if (r.other) out.push("other work");
+    if (r.you) out.push("you");
+    var s = out.join(" · ") || "nothing"; return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function viewMobile() {
+    var v = h("div", "view"), m = board().mobile;
+    if (!m || !m.rows || !m.rows.length) return add(v, h("div", "empty", "The mobile order is not on the board yet. Ask for a refresh."));
+    add(v, h("p", "muted", "One app and Staff on a phone, in the one order you set. Done means its walk passed or you closed it, not that it is live. Each stage starts on your word."));
+    var g = h("div", "goals"), names = [];
+    m.rows.forEach(function (r) { if (names.indexOf(r.project) < 0) names.push(r.project); });
+    names.sort().forEach(function (name) {
+      var rows = m.rows.filter(function (r) { return r.project === name; }), p = proj(rows[0].projectId);
+      var active = rows.filter(function (r) { return r.state !== "Done" && r.state !== "Not started"; }), ready = rows.filter(canStart);
+      var c = h("div", "gcard"), cap = h("div", "gc"), pp = h("div", "pips");
+      add(c, add(h("div", "gh"), h("b", "", p ? p.name : name)));
+      add(cap, h("strong", "", rows.filter(function (r) { return r.state === "Done"; }).length + " of " + rows.length)); var before = (m.finished || []).filter(function (f) { return f.project === name; }).length;
+      cap.appendChild(document.createTextNode(" stages done" + (before ? " · " + before + " more finished before this order" : "")));
+      rows.forEach(function (r) { var s = h("span", "pip " + mobilePip(r)); s.title = r.n + ". " + r.stage + " · " + r.state; add(pp, s); });
+      add(c, cap, pp);
+      active.forEach(function (r) { add(c, h("p", "small", "Now: " + r.stage + " · " + r.state)); });
+      if (ready.length) add(c, h("p", "small", "Next: " + ready[0].stage));
+      else if (!active.length) add(c, h("p", "small", "Nothing can start until something it waits on is done."));
+      add(g, c);
+    });
+    add(v, g);
+    var b = section("The order (" + plural(m.rows.length, "stage", "stages") + ")", m.sideBySide || null);
+    var sc = h("div", "scroll"), tb = h("table", "mob"), th = h("thead"), tr = h("tr"), body = h("tbody");
+    ["#", "Stage", "Project", "State", "Waiting on"].forEach(function (c) { add(tr, h("th", "", c)); });
+    m.rows.forEach(function (r) {
+      var row = h("tr", r.state === "Done" ? "isdone" : ""), w = h("td");
+      add(w, h("span", "k", "Waiting on: ")); w.appendChild(document.createTextNode(waitingOn(r)));
+      add(body, add(row, h("td", "n", r.n), add(h("td", "i"), h("div", "", r.stage), r.depends ? h("div", "s", r.depends) : null), h("td", "", r.project), add(h("td"), mobileTag(r)), w));
+    });
+    add(v, add(b, add(sc, add(tb, add(th, tr), body))));
+    if ((m.finished || []).length) {
+      var d = h("details", "fold"), ul = h("ul", "rows");
+      add(d, h("summary", "", "Finished before this order was set (" + m.finished.length + ")"));
+      m.finished.forEach(function (f) { add(ul, add(h("li"), add(h("div", "t"), h("span", "", f.stage)), h("div", "s", f.project + " · " + day(f.date)))); });
+      add(v, add(d, ul));
+    }
+    return v;
+  }
+
   function viewTrack(track, intro) {
     var v = h("div", "view"), road = items("roadmap").filter(function (r) { return r.track.toLowerCase() === track; });
     add(v, h("p", "muted", intro));
@@ -590,7 +671,7 @@ th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
     if (age >= 1) stale.textContent = "This brief is " + plural(age, "day", "days") + " old. Ask for a refresh before acting on it.";
   }
 
-  var VIEWS = ["today", "goals", "projects", "product", "technology"];
+  var VIEWS = ["today", "goals", "projects", "mobile", "product", "technology"];
   var links = document.querySelectorAll(".tabs a");
   function render() {
     var want = (location.hash || "#today").slice(1);
@@ -602,6 +683,7 @@ th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
     if (want === "today") add(main, viewToday());
     else if (want === "goals") add(main, viewGoals());
     else if (want === "projects") add(main, viewProjects());
+    else if (want === "mobile") add(main, viewMobile());
     else if (want === "product") add(main, viewTrack("product", "What a club, a coach or a family can do that they could not do before."));
     else add(main, viewTrack("technology", "Security, uptime, infrastructure and the promises about data."));
   }

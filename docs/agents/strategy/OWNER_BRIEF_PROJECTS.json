@@ -18,6 +18,10 @@
     "checked  = false until the project's line has been truth-checked against its plan body, the ledger and git.",
     "files    = plan-file basenames whose history is the project's activity. ledger = words in its QA ledger section titles.",
     "roadmap  = optional: the PRODUCT_ROADMAP.md §2 item texts that cover this project's WHOLE scope. The script warns when a row's Status disagrees with the phase.",
+    "mobile   = the Mobile tab: how far each row of the One app and Staff on a phone order has got. The rows, their order and what each starts after",
+    "           are the table in ONE_APP_PLAN.md §9, never copied here. states = one line per row that has started: { stage (the table's exact words),",
+    "           state (Drawing | Asks to rule | Building | Walk owed | Done), date }. A row with no line is Not started. Done = its walk passed, or",
+    "           the owner closed it; not that it is live. finished = the stages done before the order was set on 2026-12-30.",
     "state    = open | parked | closed. Parked needs parked: { since, reason } in the owner's words. Only the owner parks or closes.",
     "Words on the board are product-owner English: no file paths, hashes or internal codes beyond a § walk number."
   ],
@@ -35,6 +39,20 @@
     { "id": "us", "name": "US launch", "after": true,
       "doneWhen": "Done when US clubs can buy every plan in US dollars and take online payments. Starts after the Canadian launch." }
   ],
+  "mobile": {
+    "projects": { "One app": "one-app", "Staff": "staff-on-a-phone" },
+    "states": [],
+    "finished": [
+      { "project": "One app", "stage": "The app proved on a real Android phone (A1, Android half)", "date": "2026-12-12" },
+      { "project": "One app", "stage": "The Android test app: behaves like an app, alerts, paying, files, no connection", "date": "2026-12-16" },
+      { "project": "One app", "stage": "Today, the Inbox and Schedule (R1)", "date": "2026-12-19" },
+      { "project": "One app", "stage": "One frame on every screen (C1)", "date": "2026-12-21" },
+      { "project": "One app", "stage": "Behaves like an app: taps, fields, Back, the buzz (C2)", "date": "2026-12-23" },
+      { "project": "One app", "stage": "The app's own pages (C3)", "date": "2026-12-30" },
+      { "project": "Staff", "stage": "Every staff screen sorted, the phone standard and the order of stages (S0)", "date": "2026-12-24" },
+      { "project": "Staff", "stage": "Getting around: bars, More sheets, the way back to Today (S1-A to S1-D)", "date": "2026-12-30" }
+    ]
+  },
   "projects": [
     { "id": "gst-hst", "name": "Our own GST/HST and the terms", "track": "product", "state": "closed", "checked": true,
       "files": ["GST_HST_COLLECTION_PLAN.md","GST_HST_STAGE6_TERMS_PLAN.md"], "ledger": ["GST/HST"],
