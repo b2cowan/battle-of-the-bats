@@ -343,7 +343,8 @@ its subtitle goes.
 4. **A computer keeps its layout with the words corrected:** no "View tournament" on its cards either, "Your events" for
    "My Events", played games never under "Next up".
 
-**Built on dev 2026-12-25; walk §732** ([ONE_APP_C3B_WALK.html](ONE_APP_C3B_WALK.html), ten owner calls). Held by
+**Built on dev 2026-12-25; walk §732** ([ONE_APP_C3B_WALK.html](ONE_APP_C3B_WALK.html), ten owner calls), **walked 36/36 on 2026-12-30**, all ten calls
+keep as built (search results stay "Organizations"; Schedule keeps its long dash in a place). Held by
 `tests/unit/one-app-c3b.test.ts` and the sweep's `one-control-row` rule.
 - **Shared pieces:** `DatedRow` (Schedule's row, now Scores' too), `TileRow` (picture, whole name, lines, state, chevron),
   `MoreRow` and `Rows` in `components/consumer/`; `lib/discover-view.ts` (address and view); `titleWhole` on `CoachRow`.

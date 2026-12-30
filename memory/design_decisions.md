@@ -22,7 +22,11 @@ binding — weight them accordingly, and say so when citing one.
 2. **A game row on Scores opens the game's page**, with no chevron.
 3. **Scores' headings are Live now, Today, Coming up, Earlier**, in that order, each only over games. A played game is never under "Next up".
 4. **A computer keeps its cards, tiles and grid switch**; only the words change ("View tournament" goes, "Your events").
-**As built, not ruled (owner calls in walk §732):** a row in another month stands under the month's name, as on Schedule; a row names your team only when the games are for more than one; the app's initials tiles are a shade deeper so white reads on every colour.
+**Ruled in the walk (owner 2026-12-30, ledger §732; all ten calls keep what was built):**
+- *Scores:* a row in another month stands under the month's name, as on Schedule; a row names your team only when the games are for more than one; "Coming up" shows the nearest day with a game, however far off, when the next three days are empty, and "Earlier" does the same past seven days. A row under "Your events" says Coach, Staff or Volunteer when that is why it is there, never "Following".
+- *Schedule:* names are never cut there either; a place keeps its long dash ("Bronte Park — Field 1") while Scores uses a comma. The comma was recommended and declined.
+- *Home and Discover:* the button says "Filter"; the search box says "club" and its results stay headed "Organizations" ("Clubs" was recommended and declined); the lapsed-workspace card keeps "Reactivate →", an exception to no link-looking line on a tappable card, because it is the only word saying what a tap does.
+- *The app's initials tiles* are a shade deeper so white reads on every colour.
 **Rationale:** the whole card already opened the tournament, so the line on it was a second door to the same place; one line of controls puts the first tournament 137px higher at 390 wide.
 **Decided by:** owner, in the build session, by the question window.
 **Applies to:** Discover (Home, signed out) and Scores. Held by `tests/unit/one-app-c3b.test.ts`.
