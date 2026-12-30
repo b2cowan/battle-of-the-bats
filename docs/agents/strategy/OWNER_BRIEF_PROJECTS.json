@@ -41,7 +41,9 @@
   ],
   "mobile": {
     "projects": { "One app": "one-app", "Staff": "staff-on-a-phone" },
-    "states": [],
+    "states": [
+      { "stage": "Fan pages (C4)", "state": "Drawing", "date": "2026-12-30" }
+    ],
     "finished": [
       { "project": "One app", "stage": "The app proved on a real Android phone (A1, Android half)", "date": "2026-12-12" },
       { "project": "One app", "stage": "The Android test app: behaves like an app, alerts, paying, files, no connection", "date": "2026-12-16" },
@@ -536,7 +538,7 @@
       "files": ["ONE_APP_PLAN.md","ONE_APP_PM_BRIEF.md","ONE_APP_C3C_WALK.html","ONE_APP_STRATEGY_PAGE.html","ONE_APP_A1_ANDROID_BUILD_PROMPT.md","ONE_APP_A1_ANDROID_WALK.html","ONE_APP_A1_IPHONE_BUILD_PROMPT.md","ONE_APP_ANDROID_S1_BUILD_PROMPT.md","ONE_APP_ANDROID_S1_WALK.html","ONE_APP_ANDROID_S2_BUILD_PROMPT.md","ONE_APP_ANDROID_S3_BUILD_PROMPT.md","ONE_APP_ANDROID_S3_WALK.html","ONE_APP_A2_ACCOUNT_AND_PLANS_PROMPT.md","ONE_APP_A2_PLANS_OUT_WALK.html","ONE_APP_A2_CLEANUP_AND_STAGING_PROMPT.md","ONE_APP_ANDROID_STORE_READY_BUILD_PROMPT.md","ONE_APP_STORE_OWNER_STEPS.html","ONE_APP_R1_TODAY_INBOX_DRAWING.html","ONE_APP_R1_BUILD_PROMPT.md","ONE_APP_R1_S1_WALK.html","ONE_APP_R1_S2_WALK.html","ONE_APP_R1_SCHEDULE_DRAWING.html","ONE_APP_R1_S3_WALK.html","ONE_APP_C1_C2_BUILD_PROMPT.md","ONE_APP_C3_BUILD_PROMPT.md","ONE_APP_C1A_WALK.html","ONE_APP_C1B_WALK.html","ONE_APP_C1C_WALK.html","ONE_APP_C2A_WALK.html","ONE_APP_C2B_WALK.html","ONE_APP_C2C_WALK.html","ONE_APP_C3A_WALK.html","ONE_APP_C3B_WALK.html","ONE_APP_C3D_WALK.html"], "ledger": ["Android session 1","Android session 3","Session C1-A","Session C1-B","Session C1-C","Session C2-A","Session C2-B","Session C2-C","Session C3-A","Session C3-C","Session C3-B","Session C3-D"],
       "goals": ["product"], "lane": "now", "order": 1, "phase": "Building",
       "stage": "Now: Android app built and walked (behaves like an app, alerts, paying, files, offline). It is still a test build: test name, icon and ID → Next: your store steps, then the store-ready session",
-      "next": "Fan pages, starting with a drawing, on your go (order set 30 Dec, plan §9). Your store steps and the five store questions are open; they hold up only the launch.",
+      "next": "Fan pages are drawn and ruled (30 Dec, all 18). Four build sessions, the game page first, start on your go. Your store steps and the five store questions are open; they hold up only the launch.",
       "remains": "Store-ready: real name, icon, ID and signing; live address; test switches off; live alerts; listing, Google forms, reviewer logins; privacy and Data Terms words (30-day notice if live has real organizations). Then the 14-day Google test, iPhone half (after Staff on a phone's top bar), later releases. Before the launch: fan pages, no-signal scoring, small phone tools. Schedule look (§699).",
       "waitsOn": [], "finishesAfter": ["family-accounts","staff-on-a-phone"],
       "youOwe": ["Open the Google Play developer account (US$25 and an identity check)","Create the store version of the alert service in Google Firebase and accept its terms","Pick 12 testers with Android phones for the 14-day test","Rule the app’s permanent ID, store name, icon and the new privacy and Data Terms sentences","Answer the five store questions on the evaluation page (ads label, iPad, Apple account, update switch, crash reports)"] },
