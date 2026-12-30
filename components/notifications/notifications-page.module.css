@@ -3,8 +3,8 @@
 
    ⚠ TWO SHELLS, ONE BODY (coach-notifications review R1/R2, 2026-09-03). The FEED BODY
    (toolbar · list · load more · states — NotificationFeedBody) is shared by the admin page and the
-   coach page; each shell owns its own FRAME. The admin frame is AdminPageHeader, whose actions wear
-   `.markAllBtn` below; the coach frame is CoachPageHeader. So nothing in this file styles a title.
+   coach page; each shell owns its own FRAME. The admin frame is AdminPageHeader (its Mark all read, `.markAllBtn`,
+   stands in the toolbar below); the coach frame is CoachPageHeader. So nothing in this file styles a title.
 
    ⚠ TEXT READS THE SEMANTIC INKS, NEVER THE --white-N ALPHA LADDER. In the warm coach portal
    --white-30/25/20 remap to the HAIRLINE token — correct for a border, 1.43:1 for a word. The
@@ -20,8 +20,8 @@
   padding: 1.25rem 1rem 3rem;
 }
 
-/* ── The ADMIN frame's header actions ("Notification settings" + Mark all read) — the portal's secondary
-   button. Admin-only: the coach page's actions are CoachPageHeader's own. ⚠ Tokens only. ─────────── */
+/* ── The admin's Mark all read, at the end of the toolbar row — the portal's secondary button. Admin-only: the coach
+   page's and the Inbox's are their own. ⚠ Tokens only. ─────────── */
 .markAllBtn {
   display: inline-flex;
   align-items: center;
@@ -80,11 +80,13 @@
 .toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.6rem;
   margin-bottom: 0.75rem;
 }
+/* The gap falls after the zones: the switch and Mark all read stand together at the right. On a phone the zones are gone,
+   so the switch leads and Mark all read takes the right (below). */
+.toolbar .zones { margin-right: auto; }
 
 /* The zones are the one view pill (components/shared/ViewPills — Toolbar Rules census C5); their `.zones` box only
    takes them off a phone (below). ⚰ `.chips` / `.chip` / `.chipActive` / `.chipCount` — the feed's own blue chips in
@@ -265,7 +267,7 @@
 /* ── The act row's meta line: timestamp + Clear ───────────────────────────────── */
 /* Clear sits BESIDE the timestamp rather than at the row's right edge, so it costs the title and
    body no width and a two-line body never squeezes to make room for it (owner mockup 9427bc24,
-   plate 04-C). A computer's only: on a phone Done stands beside the chevron (the phone's row, below). */
+   plate 04-C). A computer's only: on a phone Done stands at the row's end (the phone's row, below). */
 .meta {
   display: flex;
   align-items: center;
@@ -413,10 +415,11 @@
 }
 
 /* ── The phone's row (900 and under, where the bottom bar shows; One app C3-D, owner rulings 9 and 10, 2026-12-23) ──
-   NotificationFeedBody draws these parts only there: the olive tile, Done beside the chevron, the fold. The message stops
+   NotificationFeedBody draws these parts only there: the olive tile, Done at the row's end, the fold. The message stops
    at two lines whatever its kind: every row on all three pages opens the whole of it. (From 2026-09-24 only the week in
    review was clamped, because a cut message once had nowhere on a phone to be read.) The title is never cut. */
 .tile {
+  position: relative;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -427,20 +430,17 @@
   color: var(--home-olive);
 }
 
-/* The chevron, level with the row's middle, and the unread dot above it where it has always been: the row's top right. */
-.go {
-  position: relative;
-  align-self: stretch;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  color: var(--text-tertiary);
-}
-.go .dot {
+/* The unread dot on the tile's corner, ringed in the list's ground so it reads as a mark on the tile (owner 2026-12-30: no
+   chevron on a phone's row, so the dot has no end of the row to stand at, and here it takes no width from the title). */
+.tile .dot {
   position: absolute;
-  top: 0;
-  right: 4px;
+  top: 0; /* inside the tile's box: hanging past it reads as content that overflows */
+  right: 0;
+  width: 9px;
+  height: 9px;
   margin: 0;
+  background: var(--home-olive); /* the icon's ink: the shared dot's blue is lost on dark's navy */
+  box-shadow: 0 0 0 2px var(--surface);
 }
 
 .showAll {
@@ -476,6 +476,24 @@
   .clearBtn { align-self: center; flex-shrink: 0; }
 }
 
+/* ── Edge to edge (640 and under; owner 2026-12-30, K-35) ── A list of messages is the whole page, as in a mail app, so the
+   box and its margins go and the words take the width; a tablet and a computer keep the box. The headings, the rows and
+   the toolbar above share one 1rem edge. ⚠ EACH LEVEL CANCELS ONLY ITS OWN PARENT'S PADDING: `.pageInGutter` the shell's
+   1rem (the Premium coach portal and the admin have one; the app and the free portal have none), `.list` the page's 1rem.
+   One larger margin on the list would spill past the page, and make the admin's content column scroll sideways. */
+@media (max-width: 640px) {
+  .pageInGutter { margin-inline: -1rem; }
+  .list {
+    margin-inline: -1rem;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .sectionHeader,
+  .dateHeader,
+  .item,
+  .empty { padding-inline: 1rem; }
+}
+
 /* ── Phone width (≤900 since One app C3-D; it was 768): the 44px floor on every control in the body ── */
 /* The frame's controls get theirs from CoachPageHeader's own phone rule; these are the body's.
    Heights only — the read toggle keeps its square corners (a narrowing, Toolbar Rules Rule 4; it rounded
@@ -503,7 +521,13 @@
      stays: "everything, or only what I haven't read" is a question the list cannot answer itself.
      ⚠ DESKTOP KEEPS THEM — there the row fits on one line and the list is long enough to filter.
      Display-only, so the zone filter state survives a rotation back to a wide viewport. */
+  .toolbar .markAllBtn { margin-left: auto; }
   .zones { display: none; }
+}
+
+/* The admin's column already gives 0.5rem above the page here, so the page adds the rest of the Inbox's 1rem. */
+@media (max-width: 900px) {
+  .adminPage { padding-top: 0.5rem; }
 }
 
 /* ── Phone width (One app C3-A, owner ruling 12): the Inbox's section counts read at 12px. A computer keeps them.

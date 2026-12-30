@@ -7,6 +7,17 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-30 — NOTIFICATION ROWS ON A PHONE: NO ARROW, EDGE TO EDGE (owner, from the built Inbox; replaces the arrow in ruling 9 of 2026-12-23)
+**Decision (as ruled):**
+1. **No arrow on a notification row** where the phone's bar shows (900 wide and under). Every row opens, so an arrow on each says nothing. A screen where only some rows open keeps its arrows.
+2. **At 640 and under the list runs edge to edge:** no side margin, no box, square corners; hairlines, day bands and the amber edge stay. A tablet and a computer keep the box.
+3. **Message lists only** (the Inbox and both portals' Notifications). Rosters, money and settings keep the one frame (§3.10.8); the exception is K-35 in the table register.
+4. **The club admin's page has one row above the list**, as the Inbox and the coach's page have: Mark all read stands beside Unread and All at every width, not in a header row of its own.
+**As built on a default, for the owner in the walk (ledger §737):** the unread dot moved from above the arrow to the corner of the icon tile, where it takes no width from the title.
+**Rationale:** the owner compared it with WhatsApp and Gmail. The box, the page's margin and the arrow together took about a quarter of the words' width at 390.
+**Decided by:** owner.
+**Applies to:** the Inbox, the coach's Notifications (Premium and free) and the club admin's Notifications. Held by `tests/unit/one-app-c3d.test.ts`.
+
 ### 2026-12-30 — NOTIFICATION ROWS ON A PHONE: THE TWO ASKS (owner, both as recommended, before One app C3-D was built)
 **Decision (as ruled):**
 1. **A computer's notification pages keep today's rows**, emoji included. Only the phone layout (900 wide and under) of the shared list changes.

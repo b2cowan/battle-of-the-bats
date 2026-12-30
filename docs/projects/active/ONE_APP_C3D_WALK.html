@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One app · Track C · Session C3-D walk</title>
-<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks at phone width that notification rows carry a line icon, an arrow and at most two lines of message, and that a long Needs attention list shows three, then Show all. Each step has a box to tick and a note, a list shows every icon, owner calls have answer choices, and a button copies the summary to paste back.">
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks at phone width that the notification list runs edge to edge, that its rows carry a line icon and at most two lines of message with no arrow, and that a long Needs attention list shows three, then Show all. Each step has a box to tick and a note, a list shows every icon, owner calls have answer choices, and a button copies the summary to paste back.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -67,7 +67,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 <div class="wrap">
   <header class="card key">
     <h1>Session C3-D walk: Inbox rows</h1>
-    <p class="lead">On a phone, every notification row has a line icon, an arrow and at most two lines of its message. Needs attention shows the newest three, then Show all. A computer keeps the rows it had.</p>
+    <p class="lead">On a phone, the list runs the full width of the screen. Every row has a line icon and at most two lines of its message, with no arrow. Needs attention shows the newest three, then Show all. A computer keeps the rows it had.</p>
     <dl>
       <dt>Where</dt><dd>Parts 1 to 7: your computer's Chrome at <code>http://localhost:3000</code>, phone width (press F12, then the phone icon, and set 390 wide; Part 5 says 834). Part 8: the same Chrome at full width. Part 9: the <b>FLHQ Dev · WebView</b> test app on your Pixel, after I say staging has this work.</dd>
       <dt>Password</dt><dd><code>UATPassword2026!</code> for every login below.</dd>
@@ -146,8 +146,12 @@ const PARTS = [
     "A line icon in a pale olive tile. No emoji anywhere."
    ],
    [
+    "Look at the two sides of the list.",
+    "The rows touch both edges of the screen: no side margin, no rounded box. <b>Unread</b>, <b>All</b> and <b>Mark all read</b> above it keep their margin."
+   ],
+   [
     "Look at the right end of each row.",
-    "An arrow on every one."
+    "<b>Done</b> on the rows that need you, nothing on the others. No arrows."
    ],
    [
     "Count the rows under Needs attention.",
@@ -159,7 +163,7 @@ const PARTS = [
    ],
    [
     "Find a row you haven’t opened.",
-    "Its dot sits at the top right, above the arrow."
+    "Its dot sits on the top right corner of the olive tile."
    ],
    [
     "Tap Done on the first row.",
@@ -203,7 +207,7 @@ const PARTS = [
    ],
    [
     "Tap Inbox.",
-    "The tiles, arrows, Done and <b>Show all</b> all read clearly. It is folded to three again, because you left the page."
+    "The tiles, dots, Done and <b>Show all</b> all read clearly, and the list still reaches both edges. It is folded to three again, because you left the page."
    ],
    [
     "Go back to Account and tap Warm.",
@@ -217,7 +221,7 @@ const PARTS = [
   "steps": [
    [
     "Open http://localhost:3000/uat-rep-club/admin/notifications.",
-    "The same rows: olive tiles, arrows, two lines of message."
+    "The same list, edge to edge: olive tiles, two lines of message, no arrows. <b>Unread</b>, <b>All</b> and <b>Mark all read</b> share one row above it."
    ],
    [
     "Look at Needs attention.",
@@ -235,7 +239,7 @@ const PARTS = [
   "steps": [
    [
     "Set the width to 834 and reload the Inbox.",
-    "The phone’s rows, wider. Three, then <b>Show all</b>."
+    "The phone’s rows, back in a rounded box with a margin on each side. No arrows. Three, then <b>Show all</b>."
    ],
    [
     "Tap the Needs attention pill at the top.",
@@ -249,7 +253,7 @@ const PARTS = [
   "steps": [
    [
     "Sign out, sign in as the coach, and open http://localhost:3000/uat-rep-club/coaches/notifications.",
-    "The same rows under the coach page’s own heading, gear and “?”."
+    "The same list, edge to edge, under the coach page’s own heading, gear and “?”."
    ],
    [
     "Look at Needs attention.",
@@ -275,7 +279,7 @@ const PARTS = [
   "steps": [
    [
     "Sign in as the free coach and open http://localhost:3000/coaches/notifications.",
-    "Two rows: a check for “accepted”, a calendar for the schedule. An arrow on each."
+    "Two rows: a check for “accepted”, a calendar for the schedule. Edge to edge, no arrows."
    ],
    [
     "Sign in as the fan and open http://localhost:3000/inbox.",
@@ -293,7 +297,7 @@ const PARTS = [
   "steps": [
    [
     "Open http://localhost:3000/inbox.",
-    "The rows as they were: emoji, Done beside the date, no arrow, every row that needs you showing."
+    "The list as it was: in its rounded box, emoji, Done beside the date, every row that needs you showing."
    ],
    [
     "Open http://localhost:3000/uat-rep-club/admin and click the bell.",
@@ -311,7 +315,7 @@ const PARTS = [
   "steps": [
    [
     "Open Inbox.",
-    "Three rows under Needs attention, then <b>Show all</b>. Line icons and arrows."
+    "Three rows under Needs attention, then <b>Show all</b>. Edge to edge, line icons, no arrows."
    ],
    [
     "Tap Show all, then tap a row.",
@@ -347,10 +351,10 @@ const CALLS = [
   ]
  ],
  [
-  "The unread dot sits above the arrow. Beside Done it would take room from the title on a small phone.",
+  "The unread dot sits on the corner of the olive tile, now that the arrow is gone. There it takes no room from the title.",
   [
    "Keep as built (recommended)",
-   "Put it beside the title instead"
+   "Put it at the right end of the row instead"
   ]
  ],
  [
@@ -389,7 +393,7 @@ $('#calls').innerHTML = CALLS.map(([q, opts], ci) => `
     <textarea id="calln${ci}" placeholder="Note (optional)" aria-label="Note for call ${ci + 1}"></textarea>
   </div>`).join('');
 
-const KEY = 'c3d-walk-v1';
+const KEY = 'c3d-walk-v2';
 let issues = {};
 function save() {
   const d = { issues, f: {} };

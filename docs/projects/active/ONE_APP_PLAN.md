@@ -622,7 +622,7 @@ ruled here: Today contradicted Schedule and Scores about a game whose time had p
 | 6 | Scores for a follower | **Reshape as drawn.** One 44px switch, Your events as rows, the Schedule's row under Today and Earlier |
 | 7 | One wording for the next step | **"Find a team to follow", everywhere.** One main button (ruled ink; lime since the owner's 2026-12-24 ruling); Scores drops its second button |
 | 8 | Score alerts on All following | **A Score alerts row** opening Notification settings |
-| 9 | Inbox rows | **Reshape as drawn.** Line icons in one tile, a chevron on every row, two lines of body, Done as the one worded action |
+| 9 | Inbox rows | **Reshape as drawn.** Line icons in one tile, a chevron on every row, two lines of body, Done as the one worded action. *Changed 2026-12-30: no chevron, and edge to edge at 640 and under* |
 | 10 | The long Needs attention list | **Three, then Show all** |
 | 11 | Sign in and Create account headings | **The name once, in the bar** |
 | 12 | A 12px floor on the app's own pages | **12px floor; the bar's line stays 11px** (the shared bar is not touched) |

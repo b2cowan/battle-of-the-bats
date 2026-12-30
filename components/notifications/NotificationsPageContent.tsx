@@ -1,7 +1,5 @@
 'use client';
 import { useRef, useState } from 'react';
-import Link from 'next/link';
-import { CheckCheck, Settings } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { entryMembers, type ActivityEntry } from '@/lib/notification-view';
@@ -32,8 +30,12 @@ import styles from './notifications-page.module.css';
  * (with "Notification deleted · Undo" at the column's foot) work as on the coach's page. On a computer
  * the bell's drawer holds this same list, and nothing links here any more (D6); an old link or a help
  * article still can.
+ *
+ * ⚖ ONE ROW ABOVE THE LIST (owner 2026-12-30), as on the Inbox and the coach's page: Mark all read acts on the list, so it
+ * stands in the feed's own toolbar, not in a header row of its own over the switch. (The header's "Notification settings"
+ * link went with that row: no page ever passed it.)
  */
-export default function NotificationsPageContent({ settingsHref }: { settingsHref?: string } = {}) {
+export default function NotificationsPageContent() {
   const { currentOrg } = useOrg();
   usePageTitle('Notifications');
   const feed = useNotificationFeed(orgBell(currentOrg?.id));
@@ -47,33 +49,13 @@ export default function NotificationsPageContent({ settingsHref }: { settingsHre
     void feed.markSeen(entryMembers(entry));
   }
 
-  // Nothing to act on draws no action row (the header names the page; `TabActions` renders only what is there).
-  const headerActions = !settingsHref && !feed.anyUnread ? undefined : (
-    <>
-      {settingsHref && (
-        <Link href={settingsHref} className={styles.markAllBtn}>
-          <Settings size={14} /> Notification settings
-        </Link>
-      )}
-      {feed.anyUnread && (
-        <button type="button" className={styles.markAllBtn} onClick={feed.markAllRead}>
-          <CheckCheck size={15} /> Mark all read
-        </button>
-      )}
-    </>
-  );
-
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.pageInGutter} ${styles.adminPage}`}>
       {/* The header (F3): the old line "Everything from this organization, newest first." was not
           re-homed — it described the list rather than stating a fact on it, and the eyebrow names the
           organization's scope. ⚖ Admin header Phase 3 (round 5): the admin's header names Notifications,
-          so the paper title and its eyebrow go and Mark all read keeps the page's top right. */}
-      <TabPageHeader
-        eyebrow="Organization"
-        title="Notifications"
-        actions={headerActions}
-      />
+          so the paper title and its eyebrow go and this draws nothing there. */}
+      <TabPageHeader eyebrow="Organization" title="Notifications" />
 
       <NotificationFeedBody feed={feed} onOpen={openEntry} />
       {reading && (

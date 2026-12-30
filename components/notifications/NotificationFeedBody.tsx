@@ -28,10 +28,12 @@ import styles from './notifications-page.module.css';
  * surfaces cannot drift.
  *
  * ⚖ TWO ROW LAYOUTS, ONE LIST (One app C3-D, owner rulings 9 and 10 of 2026-12-23, asks of 2026-12-30). Where the phone's
- * bar shows (900 and under) a row is a line icon in the olive tile, the whole title, at most two lines of the message,
- * "Done" where it can be cleared, and a chevron, because every row opens; Needs attention shows its newest three, then
- * "Show all N" opens the rest in place. A computer keeps its rows, emoji included. The width is read by the hook, not
- * two hidden copies: the rows only exist once the first read has landed, so the page never paints the other layout.
+ * bar shows (900 and under) a row is a line icon in the olive tile, the unread dot on the tile's corner, the whole title,
+ * at most two lines of the message, and "Done" where it can be cleared. No chevron: every row opens, so one on each said
+ * nothing and took room from the words (owner 2026-12-30, replacing ruling 9's). Needs attention shows its newest three,
+ * then "Show all N" opens the rest in place. At phone width (640 and under) the list runs edge to edge, as a message list
+ * does; a tablet keeps the card. A computer keeps its rows, emoji included. The width is read by the hook, not two hidden
+ * copies: the rows only exist once the first read has landed, so the page never paints the other layout.
  */
 
 const DEFAULT_EMPTY: FeedEmptyCopy = FEED_EMPTY_COPY.admin;
@@ -85,7 +87,7 @@ export default function NotificationFeedBody({
    * The row above the list, when the frame draws its own. The coach page does (one-row ruling,
    * owner 2026-09-25): it puts the read switch and "Mark all read" in the portal's list toolbar,
    * so a phone carries one row there instead of a gear row plus a switch row. Omitted → the admin
-   * frame's default row (pills + the admin toggle), unchanged.
+   * frame's default row: pills, the toggle, "Mark all read" (one row since 2026-12-30, owner).
    */
   toolbar?: ReactNode;
   /**
@@ -126,17 +128,12 @@ export default function NotificationFeedBody({
   const from = (n: AppNotification, time: string) => (senders && n.senderName ? `${n.senderName}, ${time}` : time);
 
   // ── Row renderers ─────────────────────────────────────────────────────────────
-  /** What leads a row: the line icon in its olive tile on a phone, the kind's emoji on a computer. */
-  const mark = (eventType: string) => phone
-    ? <span className={styles.tile}><NoticeLineIcon eventType={eventType} /></span>
+  const unreadDot = <span className={styles.dot} aria-label="Unread" />;
+  /** What leads a row: on a phone the line icon in its olive tile, the unread dot on the tile's corner (where it takes no
+   *  width from the title); on a computer the kind's emoji, its dot at the row's end. */
+  const mark = (eventType: string, unread: boolean) => phone
+    ? <span className={styles.tile}><NoticeLineIcon eventType={eventType} />{unread && unreadDot}</span>
     : <span className={styles.icon}>{iconFor(eventType)}</span>;
-  /** What ends a phone's row: the chevron, and the unread dot above it (so the dot takes no width from a long title). */
-  const phoneEnd = (unread: boolean) => (
-    <span className={styles.go}>
-      {unread && <span className={styles.dot} aria-label="Unread" />}
-      <ChevronRight size={16} aria-hidden />
-    </span>
-  );
 
   function row(n: AppNotification, isAct: boolean, firstRevealed = false) {
     const isUnread = !n.readAt;
@@ -165,7 +162,7 @@ export default function NotificationFeedBody({
         tabIndex={0}
         onKeyDown={e => e.key === 'Enter' && openOne(n, e.currentTarget)}
       >
-        {mark(n.eventType)}
+        {mark(n.eventType, isUnread)}
         <div className={styles.content}>
           <p className={styles.itemTitle}>{phone ? phoneNoticeTitle(n) : n.title}</p>
           {n.body && <p className={styles.itemBody}>{n.body}</p>}
@@ -180,7 +177,7 @@ export default function NotificationFeedBody({
             <p className={styles.itemTime}>{time}</p>
           )}
         </div>
-        {phone ? <>{done}{phoneEnd(isUnread)}</> : isUnread && <span className={styles.dot} aria-label="Unread" />}
+        {phone ? done : isUnread && unreadDot}
       </div>
     );
   }
@@ -198,15 +195,15 @@ export default function NotificationFeedBody({
         tabIndex={0}
         onKeyDown={e => e.key === 'Enter' && openBundle(eventType, members, e.currentTarget)}
       >
-        {mark(eventType)}
+        {mark(eventType, anyMemberUnread)}
         <div className={styles.content}>
           <p className={styles.itemTitle}>{members.length} {BUNDLE_NOUN[eventType] ?? 'notifications'}</p>
           <p className={styles.itemTime}>{from(newest, notificationTime(newest.createdAt, groupedAt))}</p>
         </div>
-        {phone ? phoneEnd(anyMemberUnread) : (
+        {!phone && (
           <>
             <ChevronRight size={16} className={styles.bundleChevron} aria-hidden />
-            {anyMemberUnread && <span className={styles.dot} aria-label="Unread" />}
+            {anyMemberUnread && unreadDot}
           </>
         )}
       </div>
@@ -273,6 +270,11 @@ export default function NotificationFeedBody({
             All
           </button>
         </div>
+        {feed.anyUnread && (
+          <button type="button" className={styles.markAllBtn} onClick={feed.markAllRead}>
+            <CheckCheck size={15} aria-hidden /> Mark all read
+          </button>
+        )}
       </div>}
 
       <div ref={listRef} tabIndex={-1} className={styles.list}>

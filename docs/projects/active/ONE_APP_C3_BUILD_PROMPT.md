@@ -37,7 +37,7 @@ decision: `memory/design_decisions.md`, 2026-12-23 "THE APP'S OWN PAGES (C3)". D
 | 6 | Scores: one 44px All or Live switch; "Your events" as rows with the whole name; games in the Schedule's dated row (no chevron) under "Today" and "Earlier"; the subtitle goes | C3-B |
 | 7 | The next step is "Find a team to follow" everywhere: one ink button with the search icon, opening Discover; signed-out Scores drops its Sign in button | C3-A |
 | 8 | All following: a "Score alerts" row (says what is on, opens Notification settings) replaces the footnote | C3-C |
-| 9 | Inbox rows: a line icon in the olive tile (no emoji), a chevron on every row, two lines of body, "Done" beside the chevron as the one worded action | C3-D |
+| 9 | Inbox rows: a line icon in the olive tile (no emoji), two lines of body, "Done" as the one worded action. *The chevron on every row was dropped by the owner on 2026-12-30; at 640 and under the list runs edge to edge* | C3-D |
 | 10 | Needs attention shows three, then "Show all N", which opens the rest in place | C3-D |
 | 11 | Sign in and Create account name themselves once, in the bar; the welcome line leads the form, left-aligned; the lit Sign in tab stays | C3-A |
 | 12 | A 12px floor on every word of the app's own pages; the shared top bar's 11px line is not touched | C3-A |
@@ -413,4 +413,5 @@ these rows. Never both in flight: check both board lines before starting.
 **Built on dev 2026-12-30; walk owed, §737** ([ONE_APP_C3D_WALK.html](ONE_APP_C3D_WALK.html), five owner calls). Held by `tests/unit/one-app-c3d.test.ts`.
 - **Pieces:** `components/notifications/NoticeLineIcon.tsx` (the icon table, typed over every kind, and `phoneNoticeTitle`); the list picks its layout with `useIsPhoneNav`, since rows exist only after the first read.
 - **Found while building:** FieldLogicHQ's own playoffs and champions titles open with a trophy, which would have put an emoji back on the phone's row. A phone drops it; a computer and the phone's alert keep it.
-- **The unread dot** stands above the chevron, not before it: beside Done it left a long title about 110px at 361 wide.
+- **The unread dot** stood above the chevron, not before it: beside Done it left a long title about 110px at 361 wide.
+- **Changed the same day (owner, from the built Inbox): no chevron on any phone row, and at 640 and under the list runs edge to edge.** The dot moved to the tile's corner. A tablet keeps the box. Message lists only: K-35 in `docs/agents/design/TABLE_EXCEPTION_REGISTER.md`. This wins over every chevron line above.

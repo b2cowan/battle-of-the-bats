@@ -98,7 +98,8 @@ export default function CoachNotificationsPage(props: { orgSlug: string; free?: 
       };
 
   return (
-    <div className={feedStyles.page}>
+    // The Premium portal pads its pages at the sides and the free one does not; the list runs edge to edge in both.
+    <div className={free ? feedStyles.page : `${feedStyles.page} ${feedStyles.pageInGutter}`}>
       <CoachPageHeader
         icon={Bell}
         title={COACH_NOTIFICATIONS_TITLE}

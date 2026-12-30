@@ -475,7 +475,8 @@ them (staff, the feed, the shelves, tags, notes) and wrong where nothing does (O
    chose the frame every time the two were side by side; the card form and the prop are gone.
    **A row that opens a FORM opens it full-screen** (the portal's modal: back arrow, the phone's back
    closes it — the depth chart's player, D1); **a row that opens a SHORT READ folds in place**, its
-   detail on the paper tone (Player Dues, M1). A separate card on a phone is kept only for a record
+   detail on the paper tone (Player Dues, M1). **One exception: the notification list runs edge to
+   edge with no chevron (K-35, owner 2026-12-30); message lists only.** A separate card on a phone is kept only for a record
    that carries labelled lines (K-25 Ledger, K-26 Club).
 9. **The unit is a component, not a class** (owner ruling): every bin-B list renders through ONE
    row-list component (`CoachRowList` / `CoachRow` — the plan names it), whose classes

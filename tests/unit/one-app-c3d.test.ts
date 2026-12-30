@@ -5,7 +5,8 @@ import { filesUnder, readCode, readSource } from './_source-code.ts';
 
 /**
  * One app C3, Session C3-D: the notification list's rows on a phone (owner rulings 9 and 10 of 2026-12-23; the asks of
- * 2026-12-30: a computer keeps its rows and emoji, and each kind of row has one line icon). One list, drawn by the Inbox,
+ * 2026-12-30: a computer keeps its rows and emoji, and each kind of row has one line icon; and, the same day, no chevron and
+ * edge to edge at phone width). One list, drawn by the Inbox,
  * the coach's Notifications (Premium and free) and the club admin's. On screen, the layout sweep's `one-app-inbox-owner`
  * and `one-app-inbox-owner-open` hold the folded and the opened list.
  */
@@ -36,7 +37,7 @@ describe('every kind of row has a line icon', () => {
 describe('a phone draws no emoji, and a computer keeps its own', () => {
   it('the list and the opened notice pick by width', () => {
     assert.match(BODY, /const phone = useIsPhoneNav\(\);/);
-    assert.match(BODY, /=> phone\s*\? <span className=\{styles\.tile\}><NoticeLineIcon eventType=\{eventType\} \/><\/span>\s*: <span className=\{styles\.icon\}>\{iconFor\(eventType\)\}<\/span>;/);
+    assert.match(BODY, /=> phone\s*\? <span className=\{styles\.tile\}><NoticeLineIcon eventType=\{eventType\} \/>\{unread && unreadDot\}<\/span>\s*: <span className=\{styles\.icon\}>\{iconFor\(eventType\)\}<\/span>;/);
     assert.equal(BODY.match(/iconFor\(/g)?.length, 1, 'the emoji is drawn in one place, on a computer');
     assert.match(MESSAGE, /\{phone\s*\? <span className=\{styles\.lineIcon\}>/);
     assert.equal(MESSAGE.match(/iconFor\(/g)?.length, 1);
@@ -66,11 +67,36 @@ describe('a phone draws no emoji, and a computer keeps its own', () => {
 });
 
 describe('the phone\'s row', () => {
-  it('a chevron ends every row and every bundle, and Done stands beside it', () => {
-    assert.match(BODY, /\{phone \? <>\{done\}\{phoneEnd\(isUnread\)\}<\/> : isUnread && /);
-    assert.match(BODY, /\{phone \? phoneEnd\(anyMemberUnread\) : \(/);
+  it('no chevron ends a row, since every row opens; Done does, where there is one (owner 2026-12-30)', () => {
+    assert.match(BODY, /\{phone \? done : isUnread && unreadDot\}/);
+    assert.equal(BODY.match(/<ChevronRight/g)?.length, 1, 'the bundle\'s, on a computer');
+    assert.match(BODY, /\{!phone && \(\s*<>\s*<ChevronRight/);
     assert.match(BODY, /\{isAct && !phone \? \(/, 'Done rides the time\'s line on a computer only');
     assert.match(at900('.clearBtn'), /align-self: center/);
+  });
+
+  it('the unread dot sits on the tile\'s corner, for a row and a bundle', () => {
+    assert.match(BODY, /<NoticeLineIcon eventType=\{eventType\} \/>\{unread && unreadDot\}<\/span>/);
+    assert.match(BODY, /\{mark\(n\.eventType, isUnread\)\}/);
+    assert.match(BODY, /\{mark\(eventType, anyMemberUnread\)\}/);
+    assert.match(CSS, /\.tile \.dot \{\s*position: absolute;/);
+  });
+
+  it('at 640 and under the list runs edge to edge, each level cancelling only its own parent\'s padding (K-35)', () => {
+    const at640 = CSS.split('@media (max-width: 640px) {')[1]?.split(/\n\}/)[0] ?? '';
+    assert.match(at640, /\.list \{\s*margin-inline: -1rem;\s*border-inline: 0;\s*border-radius: 0;/);
+    assert.match(at640, /\.pageInGutter \{ margin-inline: -1rem; \}/);
+    // Only the two shells that pad their pages wear it; on the app and the free portal it would push the page off the glass.
+    assert.match(readCode('components/notifications/NotificationsPageContent.tsx'), /styles\.pageInGutter/);
+    assert.match(readCode('components/coaches/CoachNotificationsPage.tsx'), /free \? feedStyles\.page : /);
+    assert.doesNotMatch(readCode('components/consumer/InboxClient.tsx'), /pageInGutter/);
+  });
+
+  it('the club admin\'s page has one row above the list: Mark all read stands beside the switch (owner 2026-12-30)', () => {
+    const page = readCode('components/notifications/NotificationsPageContent.tsx');
+    assert.doesNotMatch(page, /markAllRead|actions=/, 'nothing in a header row of its own');
+    const row = BODY.slice(BODY.indexOf('{toolbar ?? <div'), BODY.indexOf('ref={listRef}'));
+    assert.match(row, /feed\.anyUnread && \(\s*<button type="button" className=\{styles\.markAllBtn\} onClick=\{feed\.markAllRead\}>/);
   });
 
   it('two lines of the message for every kind; the title is never cut', () => {
