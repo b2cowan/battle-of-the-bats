@@ -106,6 +106,13 @@ plan's §9.
   - **Against the recommendation:** scoring and the gate keep working with no signal now, not later. It is the largest
     single piece and gets its own design session first, because two volunteers can score one game while both are
     offline.
+- **The fan pages (ruled 2026-12-30, all 18 as recommended; four build sessions, brief
+  [ONE_APP_C4_BUILD_PROMPT.md](ONE_APP_C4_BUILD_PROMPT.md)).** For a parent in the stands, on any phone, in the app or a
+  browser. A game's page leads with when and where until there is a score, then with the score, and offers Add to calendar,
+  Follow and Share in words. The schedule has one row of controls and opens on the game being played. The bracket is read one
+  round at a time, each game saying who the winner plays next, with the whole bracket one tap away. A finished event shows how
+  it was won. A club team's page starts with its next game. **Success:** the live or next game is on the first screen of the
+  schedule, every bracket game can be reached from the rounds, and a computer looks the same as before.
 - **Still the owner's.** The five store questions: Google's "Contains ads" answer, iPhone only or iPad too, when to open
   the Apple account, a "you must update" switch, and crash reports.
 
