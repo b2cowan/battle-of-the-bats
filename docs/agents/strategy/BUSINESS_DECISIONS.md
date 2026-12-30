@@ -8,6 +8,82 @@
 
 ---
 
+### 2026-12-30 — Practice plans reach house league coaches on every plan with house league; the club's practice library gets a place of its own, opened by house league OR rep teams; coaches may share library items with each other; the no-shareable-link rule is narrowed to its reason (Decided, one point Proposed; Practice plans: libraries, sharing and house league)
+**Status:** **Decided** (owner, 2026-12-30, on the practice plans review's 52 ideas and eleven questions: *"i want you to
+pursue all of the items and i agree with all recommendations"*). **Point 6 is Proposed, not Decided.** Nothing is built.
+**Decision:**
+1. **Practice plans for house league coaches ride house league as a whole: League Plus, Club and Club · Association,
+   identically. Never an upgrade lever** (the 2026-11-02 game-day rule). A house league coach may **read, print, run and
+   adjust a copy** of the club's plan on their own team page. They get **no blank-page planner** (that would turn the team
+   page into the paid portal) and **no Coaches Portal** (House League ruling 9c·1, 2026-10-26, unchanged).
+2. **The club's practice library (drills, circuits, plan templates, focus tags) leaves the Rep teams admin area for a place
+   of its own, opened by house league OR rep teams** (so League Plus, Club, Club · Association), **with its own per-member
+   access** so a club can hand it to a coaching director. ⚠ **Honest consequence:** the 2026-08-01 entry called a club-wide
+   drill library *"a genuine reason Club sits above League on the ladder"*. That no longer holds as written: a League Plus
+   club can now write club practice content for its house league coaches. What stays Club-only is the rep-team side: each
+   rep team's own library and planner, the Coaches Portal, and club items in a rep coach's picker.
+3. **Sharing practice content between coaches carries no gate, key or price.** Inside a club, coach to coach is **on by
+   default, with a club switch to turn it off** (a club setting, not a plan gate). Between clubs and standalone coaches,
+   **any coach whose team has the practice planner** (a Premium Coaches Portal team or a club's own team) **can send and
+   receive**. What travels is a **library item only** (a drill, circuit or template), as **a copy with credit**; the
+   sender sees exactly what will go; the receiver **signs in first and sees nothing before sign-in**. **No export or
+   import file.**
+4. **The no-shareable-link rule (2026-08-03, "permanent") is narrowed to its reason.** Its reason: a link to a practice is
+   a page naming children beside a date, a start time and a street address. It **still holds, unchanged, for a dated
+   practice and for anything a family could open.** It does **not** cover a library item, which has no people, date or
+   place in it, and which opens only after sign-in under point 3.
+5. **No starter drills written by us: reaffirmed** (2026-08-01). Recorded honestly: the sport-neutrality reason is weaker
+   now that the product knows each team's sport; the ruling stands anyway (a new coach's library fills from the outline,
+   the club's kit and items other coaches share). Allowed, each by its own reason: **a video link a coach types onto a
+   drill** (we host nothing); **a drawn diagram, later** (uploads stay out, because a photo of a practice shows children);
+   **pasting lines** into a plan (no file import); **example words in an empty tag box** (nothing is created until the
+   coach types).
+6. **PROPOSED, not Decided: a share link that brings a new coach in.** The owner said pursue it. What a coach with no
+   account is offered when they open a share link (a trial? which plan? anything at all?) is **not ruled**, and is decided
+   here before Stage 6 is drawn.
+7. **A library stays the TEAM's, not the coach's,** with ways to copy between teams. It outlasts a coach who leaves; the
+   coach takes a copy.
+**Rationale:** "Plan choice follows what an organization runs, never a feature an upgrade unlocks" (2026-10-08), a rule the
+2026-08-01 ladder argument predates. House league has no plan below League Plus, so a practice plan held back from a house
+league coach would be held back from every house league customer. The lean-flexible ruling (2026-12-07): no legal, money or
+data reason restricts sharing a people-free item between signed-in coaches, and the club keeps the one switch a club might
+want. The link rule keeps its whole safety reason and loses only the cases that reason never reached.
+⚠ **Pre-revenue hypothesis:** League Plus and Club have not been sold; no customer has asked for any of this.
+**Affects:** `PLAN_PRICING_FACTS.md` (two inclusion lines, one change-log line, the reconcile note; updated the same day).
+**No price, band, limit or SKU.** `lib/plan-config.ts` and `lib/plan-features.ts` are untouched today (verified 2026-12-30:
+`module_house_league` on `league`, `club`, `club_large`; `module_rep_teams` on `club`, `club_large`). At build: Stage 4 moves
+the library's door off the rep-teams module (today `app/[orgSlug]/admin/rep-teams/shared-library/page.tsx` needs
+`module_rep_teams`, and holds drills only). A per-member access has so far needed a module of its own (the Sponsorships,
+Events and People precedent), so **one new module entitlement on the same three plans is likely, with no price**.
+Positioning: the club practice library is something League Plus and Club both carry, never a reason to move between them.
+**Where the record lives:** `docs/projects/active/PRACTICE_PLANS_LIBRARIES_SHARING_PLAN.md` §2 (the eleven rulings), §2.1
+(the earlier positions these change, each with its reason), §5 (the nine stages); the review page
+https://claude.ai/artifact/1otoqYbzhaEEdD4kFjtnXe.
+**Handoff:**
+```
+HANDOFF → /marketing
+- Nothing to claim until each stage is on production. Then: the club practice library is on League Plus and both Club
+  bands, never presented as a reason to move up (this replaces the 2026-08-01 note that the Club story may add "a shared
+  drill library"). Never imply drills, drill videos or diagrams supplied or hosted by FieldLogicHQ. Never imply a dated
+  practice can be sent by link, or that families or players see drills.
+HANDOFF → /billing
+- Stage 4: the gate for the club practice library's own place (house league OR rep teams) and its per-member access;
+  expect one module entitlement on league, club, club_large, no price. Stage 5: a house league coach's plan rides
+  module_house_league, no key. Stage 6: no sharing key; the club's off-switch is a club setting.
+HANDOFF → /legal
+- Before Stages 3, 5 and 6 are drawn: a coach-typed link on a drill; what a house league coach reads; items and a
+  sender's credit travelling between clubs.
+HANDOFF → /strategy (owner)
+- Point 6's offer, before Stage 6 is drawn.
+HANDOFF → /plan
+- Nothing: the plan and brief are written.
+```
+**Supersedes:** nothing in full. **Narrows:** "2026-08-01 — The drill library ships PER-TEAM and CLUB-WIDE together" (its
+ladder argument and its "rides the existing org rep-teams admin area" line; both scopes, live-season only, pull-forward and
+no seeded drills all stand) and the standing no-shareable-link item in "2026-08-03 — A HELPER is a non-coach adult on the
+coaching staff" (scope only). Both carry a dated note. **Relates to:** 2026-11-02 (house league game day), 2026-10-08 and
+2026-10-11 (plan choice follows what an organization runs), 2026-12-07 (lean flexible).
+
 ### 2026-12-16 — The share kit is part of the club website as sold: no new key, never an upgrade lever; club-made posters and pictures carry the plain "Made with FieldLogicHQ" credit and never a link, address, code or offer (Decided; Club website Stage 9, asks q2 and q6)
 **Status:** **Decided** (owner, 2026-12-16: Stage 9's ten asks all A, *"yes log them"* for q2 and q6).
 **Decision:**
@@ -4454,6 +4530,7 @@ HANDOFF → owner — **one standing item.** The `roster` capability is retired 
 
 ### 2026-08-03 — A HELPER is a non-coach adult on the coaching staff: full roster basics, no first-names-only tier, and the "preset not a role" premise is made TRUE by two additive capability changes rather than assumed
 **Status:** Decided (owner, 2026-08-03 — the **privacy sign-off (Gate 1)** and the **family-layer reconcile (Gate 2)** that D30/§8.1 of `COACH_PRACTICE_PLANS_PLAN.md` made blocking preconditions on the Phase 4 build. Ruled from three scope options presented alongside the verified findings below; the narrower "first names and a jersey number only" scope was **offered and declined**.) **Gates CLEARED — Phase 4 may build.**
+**Partly superseded 2026-12-30:** the scope of the standing item "the no-shareable-link rule is permanent". It holds, unchanged, for a dated practice and for anything a family could open. A library item (a drill, circuit or template) has no people, date or place in it and may be shared by a link that shows nothing before sign-in — see "2026-12-30 — Practice plans reach house league coaches on every plan with house league…", point 4. The rest stands.
 
 **Decision:** Four rulings that together unblock the closing phase of Practice Plans.
 
@@ -4544,6 +4621,7 @@ HANDOFF → owner — **two future entries owed here:** one when the production 
 
 ### 2026-08-01 — The drill library ships PER-TEAM **and** CLUB-WIDE together; the library is an instrument (live-season only), and a coach pulls their own history forward into it
 **Status:** Decided (owner, 2026-08-01 — GATE 2 of the Practice Plans Phase 2 build prompt, put to the owner before the table was designed)
+**Partly superseded 2026-12-30:** the commercial point that a club-wide drill library is "a genuine reason Club sits above League", and the line that the shared set rides the org rep-teams admin area. The club's practice library gets a place of its own, opened by house league OR rep teams — see "2026-12-30 — Practice plans reach house league coaches on every plan with house league…". The rest stands (both scopes, live-season only, pull-forward, no seeded drills).
 
 **Decision:** Two rulings that together settle the shape of the Practice Plans **drill library** (Phase 2).
 

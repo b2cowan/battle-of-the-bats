@@ -28,11 +28,11 @@ The owner's words: *"i want you to pursue all of the items and i agree with all 
 | 1 | Whose library is it? | **The team's**, with ways to copy between teams. A team's library outlasts a coach who leaves; the coach takes a copy. |
 | 2 | What does a share link show before sign-in? | **Nothing. Sign in first.** |
 | 3 | Coach-to-coach sharing inside a club | **On, and the club can turn it off.** |
-| 4 | Sharing between clubs and standalone coaches | **Any coach with the portal can send and receive.** Recorded through `/strategy` before Stage 6 is drawn. |
+| 4 | Sharing between clubs and standalone coaches | **Any coach with the portal can send and receive.** Logged 2026-12-30 (`BUSINESS_DECISIONS.md`, point 3; the Facts doc). |
 | 5 | Starter drills written by us | **None.** The outline (A2), the club's kit and shared packs fill a new coach's library. |
 | 6 | Pictures on a drill | **A link now, a drawn sketch pad later.** No uploaded images. |
 | 7 | The word for the first library | **Keep "Templates".** |
-| 8 | Which plans carry practice plans for house league coaches? | **Every plan with house league** (League Plus and both Club bands), matching the 2026-11-02 ruling that house league features are never an upgrade lever. Recorded through `/strategy` (and the Facts doc) before Stage 5 is drawn. |
+| 8 | Which plans carry practice plans for house league coaches? | **Every plan with house league** (League Plus and both Club bands), matching the 2026-11-02 ruling that house league features are never an upgrade lever. Logged 2026-12-30 (`BUSINESS_DECISIONS.md`, point 1; the Facts doc). |
 | 9 | How far can a house league coach go with a plan? | **Read, print, run, and adjust a copy for their own practice.** Not a blank page: that would turn their team page into the paid portal. |
 | 10 | The items in §8 (found on the way) | **Check and fix them with Stage 1.** |
 | 11 | What next? | **Make this a project:** this plan, the brief, and Stage 1 drawn at its end state. |
@@ -117,7 +117,7 @@ Positions taken with the rulings (from the review's "where I would change the qu
 - D4 Make it a club standard — S6
 - D5 Share by link or code — S6
 - D6 Credit, and copies that stand alone — S6
-- D7 A link that brings a coach in — S6 (after `/strategy`)
+- D7 A link that brings a coach in — S6 (the offer is **Proposed** in `BUSINESS_DECISIONS.md` 2026-12-30, point 6; ruled before Stage 6 is drawn)
 
 **E · The plan itself**
 - E1 A link on a drill — S3
@@ -147,9 +147,9 @@ Every stage runs the same way: **drawn at its end state** (true size, desk and p
 | **1 · A first plan in five minutes** | A new coach writes a plan without reading help | A1–A8, C6, §8 | 1A words, empty states, Plan set, Add a practice, getting-started, the §8 fixes · 1B outline and paste-a-list | — | — |
 | **2 · Libraries that scale** | Finding, copying and tidying work at 150 items | B1–B10, C1, C2, C3, C5 | 2A find · 2B act · 2C the picker · 2D tag groups and the shape row | — | — |
 | **3 · A drill that holds more** | Front toss is one drill with its variations and a video link | B12, B13, B14, E1 | 3A variations, end to end · 3B save-as-variation, order, the link | — | `/legal` (an outbound link a coach typed) |
-| **4 · The club's practice library** | A club writes real drills, circuits and plans, with tags, in a place of its own | D1, G1, C4, A9 | 4A the place, access, full drill form, club tags · 4B club circuits and templates, the coach's side · 4C club edits reach upcoming practices | 3 | `/strategy` (what opens the place; its access) |
-| **5 · House league coaches get the club's plan** | The plan for their age group is on their team page | G2, G3, G6, G4, G8 | 5A aim by age group, read, print · 5B the practice opens, the week's plan, Run practice, tell the coach · 5C adjust a copy, tell the club | 4 | `/strategy` (question 8 into the Facts doc) · `/legal` (the new email; what the page shows) |
-| **6 · Copy and share** | My other team, then my club, then anyone by link | D2, D6, D3, D4, G7, D5, D7 | 6A copy to my other team · 6B share with my club, the club switch, club standard, aim at house league · 6C link or code · 6D a link that brings a coach in | 3; 6B after 4 | `/legal` (words crossing teams and clubs; a child's name in free text; pasted text) · `/strategy` (questions 4 and D7) |
+| **4 · The club's practice library** | A club writes real drills, circuits and plans, with tags, in a place of its own | D1, G1, C4, A9 | 4A the place, access, full drill form, club tags · 4B club circuits and templates, the coach's side · 4C club edits reach upcoming practices | 3 | Logged 2026-12-30 (house league or rep teams opens it; its own access). `/billing` at build (the module) |
+| **5 · House league coaches get the club's plan** | The plan for their age group is on their team page | G2, G3, G6, G4, G8 | 5A aim by age group, read, print · 5B the practice opens, the week's plan, Run practice, tell the coach · 5C adjust a copy, tell the club | 4 | Question 8 logged 2026-12-30 (the Facts doc) · `/legal` (the new email; what the page shows) |
+| **6 · Copy and share** | My other team, then my club, then anyone by link | D2, D6, D3, D4, G7, D5, D7 | 6A copy to my other team · 6B share with my club, the club switch, club standard, aim at house league · 6C link or code · 6D a link that brings a coach in | 3; 6B after 4 | `/legal` (words crossing teams and clubs; a child's name in free text; pasted text) · question 4 logged 2026-12-30; `/strategy` still owed for D7 (the offer) |
 | **7 · Practice-day helpers** | A rain plan, fit to time, a screen that stays awake, a notice when a co-coach edits, minutes by tag, printed drill cards | E3, E4, E5, E6, C7, B11 | 7A swap, fit, awake, two coaches · 7B what did we work on · 7C printing | — (can be pulled forward) | — |
 | **8 · Programs** | "U9, weeks 1 to 10" laid over the season; a coach's own run of plans | E7, G5 | To be split when drawn | 4, 5 | `/strategy` if it changes what a plan includes |
 | **9 · Drawn diagrams** | A sketch on a field outline that prints and shows at the field | E2 | To be split when drawn | 3 | `/legal` (privacy review; no uploads) |
@@ -187,7 +187,7 @@ S1 none expected. S2 a star, tag groups. S3 variations and a link on a drill; ch
 - **Club seats and navigation** (open): Stage 4's new club place follows its admin nav and access rules.
 - **Staff on a phone** (open): every new staff screen meets the phone standard; its house league stage and this project's Stage 5 should be drawn knowing of each other.
 - **One app** (open): the house league coach's page is in the app; Stage 5 and E6 (screen awake) land there too.
-- **Plan and pricing facts:** questions 4 and 8 become Facts doc lines through `/strategy`; no price moves.
+- **Plan and pricing facts:** questions 4 and 8 are Facts doc lines since 2026-12-30 (`BUSINESS_DECISIONS.md` "Practice plans reach house league coaches on every plan with house league…"); no price moved. The 2026-08-01 "reason Club sits above League" point is recorded there as narrowed.
 
 ## 8. Found on the way (read in the code, not reproduced; check and fix with Stage 1)
 
