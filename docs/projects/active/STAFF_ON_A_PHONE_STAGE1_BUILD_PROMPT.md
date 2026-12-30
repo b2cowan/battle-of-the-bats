@@ -358,7 +358,8 @@ settings button in it before building.
   `CoachPortalShell` is the one place. The no-team "Get started" row stays off Notifications, as before.
 - **A cancelled portal's billing page** (the owner's way back in) is drawn outside the portal's frame, so it keeps its own title.
 - **Join a club's "Already part of a club" keeps its sentence on a phone** (walk call 3). `HelpCallout` hides a note's text at 640 and under unless
-  it is given `keepTextOnPhone`; two admin notes whose sentence is the answer still lose it (the workspace home's "nothing open", the Schedule's "No games scheduled yet").
+  it is given `keepTextOnPhone`. Two admin notes whose sentence is the answer have it too, 2026-12-30: the admin home's "Nothing here is open to you yet" and
+  the tournament Schedule's "No games scheduled yet".
 - **Left for the floor:** the club admin's "Needs attention" number is still 10.5px on a phone (T1); this session raised the coach's.
 
 ---

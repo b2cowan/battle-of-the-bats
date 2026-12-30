@@ -69,6 +69,11 @@ describe('Join a club, for a coach whose team is in one (owner 2026-12-30, walk 
     assert.match(readCode('components/help/HelpCallout.tsx'), /keepTextOnPhone \? `\$\{styles\.calloutText\} \$\{styles\.calloutTextKept\}` : styles\.calloutText/);
     assert.match(readCode('components/help/help.module.css'), /\.calloutText:not\(\.calloutTextKept\) \{\s*display: none;/);
   });
+
+  it('so do the two admin notes whose sentence says what to do next (owner 2026-12-30)', () => {
+    assert.match(readCode('app/[orgSlug]/admin/AdminHubClient.tsx'), /title=\{NOT_YOURS_WORDS\.nothingOpenTitle\}\s+keepTextOnPhone\s+body=/);
+    assert.match(readCode('app/[orgSlug]/admin/tournaments/schedule/page.tsx'), /title="No games scheduled yet" keepTextOnPhone body=\{noGamesYet\}/);
+  });
 });
 
 describe('P4: the settings gear is in the page\'s one row of controls at 900 and under', () => {

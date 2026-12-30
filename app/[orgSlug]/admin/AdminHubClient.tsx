@@ -186,6 +186,7 @@ export default function AdminHubClient() {
       <HelpCallout
         variant="warning"
         title={NOT_YOURS_WORDS.nothingOpenTitle}
+        keepTextOnPhone
         body={notYoursWhoSentence('grant', boardOwnerName(board), userRole)}
       />
     </div>

@@ -1551,7 +1551,7 @@ export default function AdminSchedulePage() {
       )}
 
       {currentTournament && !gamesLoading && games.length === 0 && !editingBracket && (
-        <HelpCallout variant="info" title="No games scheduled yet" body={noGamesYet} />
+        <HelpCallout variant="info" title="No games scheduled yet" keepTextOnPhone body={noGamesYet} />
       )}
       {/* The games import is Tools' row only (E10 ruled it there) — an empty schedule gets no second door. */}
 
