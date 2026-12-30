@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One app · Track C · Session C3-D walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks at phone width that notification rows carry a line icon, an arrow and at most two lines of message, and that a long Needs attention list shows three, then Show all. Each step has a box to tick and a note, a list shows every icon, owner calls have answer choices, and a button copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6f5, #121715); --surface: light-dark(#ffffff, #1a211e); --ink: light-dark(#18211d, #e5ece8);
+  --muted: light-dark(#5b6862, #9aa8a1); --line: light-dark(#d5ddd9, #2e3833); --accent: light-dark(#1f6b4f, #6fcca4);
+  --accent-soft: light-dark(#e2efe9, #1f3a2f); --warn: light-dark(#9a5b00, #f0b75c); --warn-soft: light-dark(#fbefd9, #3a2c14);
+  --bad: light-dark(#a3322b, #f08a80); --bad-soft: light-dark(#f8e3e1, #3d1f1c);
+}
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Instrument Sans", "Segoe UI", system-ui, sans-serif; padding: 24px 16px 72px; overflow-x: clip; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 32px; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 0; }
+p { margin: 0; max-width: 70ch; }
+code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.card.key { border-color: var(--accent); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.count { color: var(--muted); font-weight: 600; }
+.part { display: grid; gap: 10px; }
+.part > header { display: grid; gap: 4px; }
+.part > header .who { color: var(--muted); }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.issue { border-color: var(--bad); background: var(--bad-soft); }
+.step input[type=checkbox] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; }
+.step .n { font-weight: 700; }
+.step .see { color: var(--ink); }
+.step .see b { font-weight: 600; }
+.step .lab { font-size: 13px; color: var(--muted); font-weight: 600; }
+.step textarea, .call textarea { width: 100%; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); resize: vertical; }
+.issueBtn { justify-self: start; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.step.issue .issueBtn { border-color: var(--bad); color: var(--bad); }
+.call { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--warn); border-radius: 8px; background: var(--surface); }
+.call .q { font-weight: 600; }
+.call label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; }
+.call input[type=radio] { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+button.primary { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--accent); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icons { list-style: none; padding: 0; gap: 10px; }
+.icons li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: center; }
+.ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: light-dark(#e9ebdf, #2b3020); color: light-dark(#57651e, #d9f99d); }
+.copied { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card key">
+    <h1>Session C3-D walk: Inbox rows</h1>
+    <p class="lead">On a phone, every notification row has a line icon, an arrow and at most two lines of its message. Needs attention shows the newest three, then Show all. A computer keeps the rows it had.</p>
+    <dl>
+      <dt>Where</dt><dd>Parts 1 to 7: your computer's Chrome at <code>http://localhost:3000</code>, phone width (press F12, then the phone icon, and set 390 wide; Part 5 says 834). Part 8: the same Chrome at full width. Part 9: the <b>FLHQ Dev · WebView</b> test app on your Pixel, after I say staging has this work.</dd>
+      <dt>Password</dt><dd><code>UATPassword2026!</code> for every login below.</dd>
+      <dt>Logins</dt><dd><code>uat-club-owner@uat-rep-club.local</code> (a club owner with a long list)<br><code>uat-coach@uat-test-org.local</code> (a coach)<br><code>uat-free-coach@uat-free-coach.local</code> (a free coach)<br><code>uat-visitor-h@uat-walk.local</code> (a fan)</dd>
+    </dl>
+    <p class="note">On this test server, wait about five seconds after a page opens before you tap Done. It reads the list twice as it loads, and an early Done can come back. The live site reads it once.</p>
+  </header>
+
+  <div class="bar"><span class="count" id="count"></span><span><button type="button" class="primary" id="copy">Copy summary</button> <span class="copied" id="copied" hidden>Copied</span></span></div>
+
+  <div id="parts"></div>
+
+  <section class="card">
+    <h2>The icon for each kind of notice</h2>
+    <p class="lead">34 icons for 109 kinds, so the same idea always looks the same. A kind we haven’t given an icon shows a bell. Call 3 below asks about these.</p>
+    <ul class="icons">
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-undo2 lucide-undo-2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg></span><span>The club undid a payment; The club reversed an approval; A refund didn’t reach the card; A refund in Stripe needs you to say whose it was; A refunded child is still enrolled; A refund in Stripe matches no payment we recorded; A refund made in Stripe needs finishing; A sponsor was paid back twice; A late event payment was refunded; An event refund needs a look; A team handed back club time; A team asks for money back for time it hands back; A team withdrew a hand-back; Practices handed back without asking for money</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-clock" aria-hidden="true"><path d="M16 14v2.2l1.6 1"></path><path d="M16 2v4"></path><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"></path><path d="M3 10h5"></path><path d="M8 2v4"></path><circle cx="16" cy="16" r="6"></circle></svg></span><span>The club gave house league time; House league asks for time; A team asks for field time; The club changed your team’s slots; The club changed house league’s practices; Team schedule update; The club moved an event your team is going to; A game changed; A game changed for a team you follow</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span><span>Registration deadline approaching; A request is holding up a team’s payout; A hand-back ask closed; A trade or practice offer ended; A payment reminder</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-triangle-alert" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg></span><span>Payment failed; A coach says a payment never arrived; Online payments need something to stay on; An online payment isn’t in the team’s record; Online payments are about to stop</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg></span><span>Roster change requested; The club needs guardian emails; A request to bring a team into a club; A team move answered; Club answered your list change</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-list" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg></span><span>New registration; House league registration; Practice plan sent; Your team’s registration</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-banknote" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg></span><span>The club received a payment; The club received a family’s payment; A team paid more than it owed; The club owes a team for practice time it gave or traded</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>The club approved a request; The club answered your hand-back; A trade or practice offer was accepted; Your team was accepted</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ban" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span><span>The club declined a request; A trade or practice offer was declined; The club cancelled an event your team was going to; Your team was declined</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg></span><span>Season changed by your club; The club sent its schedule for review; The club invited your team to an event; Your schedule is out</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-check" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="m9 16 2 2 4-4"></path></svg></span><span>The club’s schedule is on your team’s; A team took back club time; Is your player coming?; Family answers</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left-right" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg></span><span>A team traded or gave practices; Another team offers a trade or a practice; Your team offered a trade or a practice; A trade or practice offer was withdrawn</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trophy" aria-hidden="true"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"></path><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"></path><path d="M18 9h1.5a1 1 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"></path><path d="M6 9H4.5a1 1 0 0 1 0-5H6"></path></svg></span><span>Score submitted; How did you finish?; Final results are posted; A score for a team you follow</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out" aria-hidden="true"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span><span>House league withdrawal request; Event withdrawal request; Team asks to take people off</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-key-round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg></span><span>Coach access requested; Someone asks for access; You were given access to a page</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-plus" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" x2="19" y1="8" y2="14"></line><line x1="22" x2="16" y1="11" y2="11"></line></svg></span><span>Assistant coach joined; Assistant coach awaiting approval; Coach joined from your invitation</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-x" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="17" x2="22" y1="8" y2="13"></line><line x1="22" x2="17" y1="8" y2="13"></line></svg></span><span>Coach declined your invitation; Someone declined your invitation; Team marked no-show</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-megaphone" aria-hidden="true"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"></path><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"></path><path d="M8 6v8"></path></svg></span><span>Tournament announcement; An announcement from the organizer; An announcement</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-check" aria-hidden="true"><path d="m16 11 2 2 4-4"></path><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></span><span>Tryout offer response; Your club lists you as a coach</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-credit-card" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg></span><span>Payment received; Your team’s fee was recorded</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-receipt" aria-hidden="true"><path d="M12 17V7"></path><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"></path><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"></path></svg></span><span>The club billed your team; A team filed a payment request</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-landmark" aria-hidden="true"><path d="M10 18v-7"></path><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"></path><path d="M14 18v-7"></path><path d="M18 18v-7"></path><path d="M3 22h18"></path><path d="M6 18v-7"></path></svg></span><span>A bank debit was returned; A bank payment was returned after it cleared</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-scale" aria-hidden="true"><path d="M12 3v18"></path><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"></path><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"></path><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"></path><path d="M7 21h10"></path></svg></span><span>A bank disputed or asked about a card payment; A dispute was lost</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg></span><span>A team replied to a schedule; Chat message</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-merge" aria-hidden="true"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M6 21V9a9 9 0 0 0 9 9"></path></svg></span><span>Playoff bracket set; Playoffs are set</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-crown" aria-hidden="true"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"></path><path d="M5 21h14"></path></svg></span><span>Champions crowned; Champions are crowned</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refresh-cw" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg></span><span>Registration status changed</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-check" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg></span><span>Waitlist opened</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg></span><span>A team says it sent a payment</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg></span><span>New payments terms to agree to</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flag" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"></path></svg></span><span>Score disputed</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg></span><span>Weekly team insights</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-at-sign" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"></path></svg></span><span>Chat @mention</span></li>
+<li><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg></span><span>A club invited you to coach</span></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Your calls on defaults you haven't seen</h2>
+    <p class="lead">I built these on a default. Pick one each; the summary carries your answers.</p>
+    <div id="calls"></div>
+  </section>
+
+  <div class="bar"><span></span><button type="button" class="primary" id="copy2">Copy summary</button></div>
+</div>
+
+<script>
+{
+const PARTS = [
+ {
+  "t": "Part 1 · A long list, on a phone",
+  "who": "uat-club-owner@uat-rep-club.local, Warm",
+  "steps": [
+   [
+    "Sign in at http://localhost:3000/auth/login, then open http://localhost:3000/inbox. Give it five seconds to settle.",
+    "The list, under a top bar that says <b>Inbox</b>."
+   ],
+   [
+    "Look at the picture at the left of each row.",
+    "A line icon in a pale olive tile. No emoji anywhere."
+   ],
+   [
+    "Look at the right end of each row.",
+    "An arrow on every one."
+   ],
+   [
+    "Count the rows under Needs attention.",
+    "Three, then <b>Show all</b> with a number. It is the same number as beside the heading."
+   ],
+   [
+    "Read the first row.",
+    "The whole title, at most two lines of the message ending in “…”, then the club and the day. The amber edge is still there."
+   ],
+   [
+    "Find a row you haven’t opened.",
+    "Its dot sits at the top right, above the arrow."
+   ],
+   [
+    "Tap Done on the first row.",
+    "It leaves, the next one moves up to make three again, and both numbers drop by one. Nothing opens."
+   ],
+   [
+    "Tap Show all.",
+    "The rest open in place, below the three. The button is gone."
+   ],
+   [
+    "Scroll down past Needs attention.",
+    "The day headings, then the same kind of rows, with no Done on them."
+   ]
+  ]
+ },
+ {
+  "t": "Part 2 · Opening one",
+  "who": "the same login",
+  "steps": [
+   [
+    "Tap any row with a cut message.",
+    "A sheet rises with the whole message."
+   ],
+   [
+    "Look at the top of the sheet.",
+    "The same line icon as its row, not an emoji."
+   ],
+   [
+    "Tap Close.",
+    "The list is where you left it, and still all open."
+   ]
+  ]
+ },
+ {
+  "t": "Part 3 · Dark",
+  "who": "the same login",
+  "steps": [
+   [
+    "Tap Account, then Dark.",
+    "The page turns dark."
+   ],
+   [
+    "Tap Inbox.",
+    "The tiles, arrows, Done and <b>Show all</b> all read clearly. It is folded to three again, because you left the page."
+   ],
+   [
+    "Go back to Account and tap Warm.",
+    "The page turns light."
+   ]
+  ]
+ },
+ {
+  "t": "Part 4 · The club admin’s Notifications",
+  "who": "the same login",
+  "steps": [
+   [
+    "Open http://localhost:3000/uat-rep-club/admin/notifications.",
+    "The same rows: olive tiles, arrows, two lines of message."
+   ],
+   [
+    "Look at Needs attention.",
+    "Three, then <b>Show all</b>. The number is smaller than on the Inbox (call 2 below)."
+   ],
+   [
+    "Tap Show all.",
+    "The rest open in place."
+   ]
+  ]
+ },
+ {
+  "t": "Part 5 · A tablet",
+  "who": "the same login, window 834 wide",
+  "steps": [
+   [
+    "Set the width to 834 and reload the Inbox.",
+    "The phone’s rows, wider. Three, then <b>Show all</b>."
+   ],
+   [
+    "Tap the Needs attention pill at the top.",
+    "Every row that needs you, with no <b>Show all</b>."
+   ]
+  ]
+ },
+ {
+  "t": "Part 6 · A coach",
+  "who": "uat-coach@uat-test-org.local, back to 390 wide",
+  "steps": [
+   [
+    "Sign out, sign in as the coach, and open http://localhost:3000/uat-rep-club/coaches/notifications.",
+    "The same rows under the coach page’s own heading, gear and “?”."
+   ],
+   [
+    "Look at Needs attention.",
+    "Exactly three rows, and no <b>Show all</b>."
+   ],
+   [
+    "Find “15U playoffs are set”.",
+    "A bracket icon, and no trophy in the title."
+   ],
+   [
+    "Find “Your week in review”.",
+    "A chart icon, and two lines of message."
+   ],
+   [
+    "Open http://localhost:3000/inbox.",
+    "The same rows, each with its club’s name."
+   ]
+  ]
+ },
+ {
+  "t": "Part 7 · A free coach and a fan",
+  "who": "uat-free-coach@uat-free-coach.local, then uat-visitor-h@uat-walk.local",
+  "steps": [
+   [
+    "Sign in as the free coach and open http://localhost:3000/coaches/notifications.",
+    "Two rows: a check for “accepted”, a calendar for the schedule. An arrow on each."
+   ],
+   [
+    "Sign in as the fan and open http://localhost:3000/inbox.",
+    "Four rows: a final score, playoffs, champions and a moved game. No emoji."
+   ],
+   [
+    "Tap “Game moved”.",
+    "The whole message, which the row had cut at two lines."
+   ]
+  ]
+ },
+ {
+  "t": "Part 8 · A computer hasn’t changed",
+  "who": "uat-club-owner@uat-rep-club.local, full width (phone view off)",
+  "steps": [
+   [
+    "Open http://localhost:3000/inbox.",
+    "The rows as they were: emoji, Done beside the date, no arrow, every row that needs you showing."
+   ],
+   [
+    "Open http://localhost:3000/uat-rep-club/admin and click the bell.",
+    "The drawer as it was, emoji included."
+   ],
+   [
+    "Click a notification.",
+    "It opens beside the list, with its emoji."
+   ]
+  ]
+ },
+ {
+  "t": "Part 9 · The Android app",
+  "who": "FLHQ Dev · WebView on your Pixel, on staging, after I say staging has this work; uat-club-owner",
+  "steps": [
+   [
+    "Open Inbox.",
+    "Three rows under Needs attention, then <b>Show all</b>. Line icons and arrows."
+   ],
+   [
+    "Tap Show all, then tap a row.",
+    "The sheet with the whole message."
+   ],
+   [
+    "Press the phone’s Back.",
+    "Only the sheet closes. The list is still all open."
+   ]
+  ]
+ }
+];
+const CALLS = [
+ [
+  "The opened notice wears the line icon on a phone too, so it matches the row you tapped. A computer keeps the emoji.",
+  [
+   "Keep as built (recommended)",
+   "Put the emoji back in the opened notice"
+  ]
+ ],
+ [
+  "On the coach’s and the club admin’s pages, the number counts only the notices loaded so far, as their heading always has. The Inbox counts every one. So the same person can see two numbers.",
+  [
+   "Leave it for now",
+   "Make both pages count every one, as the Inbox does (recommended, as its own small piece)"
+  ]
+ ],
+ [
+  "The icon for each kind of notice, in the list above.",
+  [
+   "Keep them all (recommended)",
+   "Change some (say which in the note)"
+  ]
+ ],
+ [
+  "The unread dot sits above the arrow. Beside Done it would take room from the title on a small phone.",
+  [
+   "Keep as built (recommended)",
+   "Put it beside the title instead"
+  ]
+ ],
+ [
+  "Our own playoffs and champions notices start with a trophy emoji. On a phone the row drops it, because the icon says it. A computer and the phone’s own alert keep it. An organizer’s emoji is never touched.",
+  [
+   "Keep as built (recommended)",
+   "Leave the trophy in the title",
+   "Take the trophy out everywhere"
+  ]
+ ]
+];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let n = 0;
+$('#parts').innerHTML = PARTS.map((p, pi) => `
+  <section class="card part">
+    <header><h2>${esc(p.t)}</h2><span class="who">${esc(p.who)}</span></header>
+    <ol class="steps">${p.steps.map(([d, s]) => { n++; return `
+      <li class="step" id="s${n}">
+        <input type="checkbox" id="c${n}" aria-label="Step ${n} passed">
+        <div class="body">
+          <span class="n">${n}. ${d}</span>
+          <span class="lab">You should see</span>
+          <span class="see">${s}</span>
+          <button type="button" class="issueBtn" data-i="${n}" aria-pressed="false">Something\u2019s off</button>
+          <textarea id="t${n}" placeholder="Note (optional)" aria-label="Note for step ${n}"></textarea>
+        </div>
+      </li>`; }).join('')}</ol>
+  </section>`).join('');
+const TOTAL = n;
+CALLS.forEach((c) => c[1].push('Settled elsewhere (say where in the note)'));
+$('#calls').innerHTML = CALLS.map(([q, opts], ci) => `
+  <div class="call"><span class="q">${ci + 1}. ${esc(q)}</span>
+    ${opts.map((o, oi) => `<label><input type="radio" name="call${ci}" id="call${ci}_${oi}" value="${oi}"> <span>${esc(o)}${oi === 0 ? ' (built)' : ''}</span></label>`).join('')}
+    <textarea id="calln${ci}" placeholder="Note (optional)" aria-label="Note for call ${ci + 1}"></textarea>
+  </div>`).join('');
+
+const KEY = 'c3d-walk-v1';
+let issues = {};
+function save() {
+  const d = { issues, f: {} };
+  document.querySelectorAll('input, textarea').forEach((e) => { d.f[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; });
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+}
+function paint() {
+  let done = 0;
+  for (let i = 1; i <= TOTAL; i++) {
+    const ok = $('#c' + i).checked; if (ok) done++;
+    const li = $('#s' + i); li.classList.toggle('done', ok && !issues[i]); li.classList.toggle('issue', !!issues[i]);
+    li.querySelector('.issueBtn').setAttribute('aria-pressed', issues[i] ? 'true' : 'false');
+  }
+  $('#count').textContent = `${done} of ${TOTAL} checked` + (Object.keys(issues).length ? ` \u00b7 ${Object.keys(issues).length} with something off` : '');
+}
+try {
+  const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (d) { issues = d.issues || {}; for (const [id, v] of Object.entries(d.f || {})) { const e = document.getElementById(id); if (!e) continue; if (e.type === 'checkbox' || e.type === 'radio') e.checked = !!v; else e.value = v; } }
+} catch (e) {}
+document.addEventListener('input', () => { save(); paint(); });
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.issueBtn'); if (!b) return;
+  const i = b.dataset.i; if (issues[i]) delete issues[i]; else issues[i] = 1;
+  save(); paint();
+});
+
+function summary() {
+  const lines = ['One app C3-D walk'];
+  let i = 0;
+  for (const p of PARTS) {
+    lines.push('', p.t + ' (' + p.who + ')');
+    for (const [d] of p.steps) {
+      i++;
+      const mark = issues[i] ? 'OFF' : $('#c' + i).checked ? 'ok' : '--';
+      const note = $('#t' + i).value.trim();
+      lines.push(`${i}. [${mark}] ${d.replace(/&amp;/g, '&')}${note ? ' | Note: ' + note : ''}`);
+    }
+  }
+  const done = Array.from({ length: TOTAL }, (_, k) => $('#c' + (k + 1)).checked).filter(Boolean).length;
+  lines.splice(1, 0, `${done} of ${TOTAL} checked, ${Object.keys(issues).length} with something off`);
+  lines.push('', 'Owner calls');
+  CALLS.forEach(([q, opts], ci) => {
+    const pick = document.querySelector(`input[name=call${ci}]:checked`);
+    lines.push(`${ci + 1}. ${q.split('. ')[0]}: ${pick ? opts[+pick.value] : 'not answered'}${$('#calln' + ci).value.trim() ? ' | Note: ' + $('#calln' + ci).value.trim() : ''}`);
+  });
+  return lines.join('\n');
+}
+async function copy() {
+  try { await navigator.clipboard.writeText(summary()); $('#copied').hidden = false; setTimeout(() => { $('#copied').hidden = true; }, 2500); }
+  catch (e) { const t = document.createElement('textarea'); t.value = summary(); document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+}
+$('#copy').addEventListener('click', copy);
+$('#copy2').addEventListener('click', copy);
+paint();
+}
+</script>
+</body>
+</html>

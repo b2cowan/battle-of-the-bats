@@ -294,7 +294,8 @@ The saved drawing shows the older version of this screen (a fan only, "No more g
 
 **Asks ruled (owner 2026-12-24):** 1, **"No score yet" everywhere**. 2 was settled in this brief.
 
-**Built on dev 2026-12-24; walk §728** ([ONE_APP_C3C_WALK.html](ONE_APP_C3C_WALK.html), seven owner calls). Held by
+**Built on dev 2026-12-24; walk §728** ([ONE_APP_C3C_WALK.html](ONE_APP_C3C_WALK.html), seven owner calls), **walked 31/31 on 2026-12-25**, all seven calls
+keep as built (Schedule with nothing ahead stays blank). Held by
 `one-app-c3c`; `one-app-today`, `one-app-schedule` and `one-app-c3a-floor` moved deliberately.
 - *The one rule* is `isOverUnscored` / `isGameOverUnscored` in `lib/game-status.ts`: a game is over when its live window ends
   (its length and the grace), so it is live or over, never both. **Cut-off:** it stays on Today and in All following's current
@@ -334,7 +335,6 @@ its subtitle goes.
   place of `gamesKicker`'s "Next up" for played games. The "No score yet" words come from C3-C's function.
 - Update the help answers for Discover and Scores (`/docs`).
 
-## Session C3-D — Inbox rows
 **Asks ruled (owner, 2026-12-25, all as recommended; they win over the text above)**
 1. **The chip's sheet:** the shared phone sheet. The chip's choice, the sport and the region all live in the address
    (`?show=`, `&sport=`, `&region=`), so Back and a shared link keep them.
@@ -352,24 +352,65 @@ keep as built (search results stay "Organizations"; Schedule keeps its long dash
   its Back.
 - **C3-D:** `TileRow` and `Rows` are the frame for the Inbox rows.
 
+## Session C3-D — Inbox rows
 
-**What a person sees.** Every Inbox row has the same line icon in an olive tile (no emoji), a chevron, at most two lines
-of body and, where it can be cleared, "Done" beside the chevron. Needs attention shows the newest three, then "Show all
-38", which opens the rest in place. The same rows serve the coach, the club staff and the family. A computer is unchanged.
+**What a person sees (900 wide and under).** Every row in the list has a line icon in the olive tile (no emoji), a chevron,
+at most two lines of body and, where it can be cleared, "Done" beside the chevron. Needs attention shows the newest three,
+then "Show all 38", which opens the rest in place. It is the same list on the Inbox, the coach's Notifications (Premium and
+free) and the club admin's Notifications. **A computer is unchanged, its emoji included.**
 
-**Order with Staff on a phone (owner 2026-12-24).** The coach's Notifications page is also getting a phone top bar
-(Session S1-C of [STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md)). This session
-runs first; S1-C builds its bar on top of these rows. Never both in flight: check the two projects' board lines before
-starting, and leave the page's title row and its "?" as they are.
+**Asks ruled (owner, 2026-12-30, both as recommended). Nothing is left to ask before building; pasting the line is the go.**
+1. **A computer's notification pages keep today's rows.** Only the phone layout of the shared list changes.
+2. **One line icon per kind of row**, from the product's existing line icons, in one table; the bell is the fallback.
 
-**Ask before building**
-1. **The same rows on a computer's notification pages?** Recommended: no (a computer is unchanged); the phone layout of
-   the shared list changes, and the computer keeps today's rows until a ruling says otherwise.
-2. **The line icon set:** recommended one icon per row kind from the product's existing line icons, mapped in one table
-   that replaces `EVENT_ICONS`; the fallback is the bell line icon.
+**Checked against the code 2026-12-30 (these win over the drawing and the map above)**
+- **The emoji table stays, for a computer.** `iconFor` / `EVENT_ICONS` (`lib/notification-view.ts`) is read in three places:
+  this list, the bell's drawer (above 900 only) and the opened notice (`NotificationMessage.tsx`, every width). Ruling 1 keeps
+  the first two as they are on a computer, so do not delete it, and leave the three tests that read it
+  (`club-schedule-give-club`, `club-scheduler-guard`, `team-coach-notices`). The line icons are a second table.
+- **Where the new table lives:** a component file (that lib is data only, no JSX), typed `Record<InboxEventType, …>` so a new
+  kind with no icon fails the build. `InboxEventType` (`lib/types.ts`) also covers the follower alerts. Name it apart from the
+  other `EVENT_ICONS`, the schedule's, in `components/coaches/eventTypeMark.tsx`.
+- **Phone means 900 and under**, as in C3-A to C3-C. The list's own stylesheet still switches at 640 (the clamp) and 768 (tap
+  floor, zone pills): move the clamp and the tap floor to 900. Check 769 to 900.
+- **Two lines for every kind is safe now.** `CLAMPED_ON_A_PHONE` holds one kind because a cut message once had nowhere to be
+  read. Every row on all three pages now opens the whole message (`onOpen` is required), so the set and its reason go.
+  `tests/unit/coach-reports-phone-guard.test.ts:150-154` pins the old rule: move it deliberately, naming ruling 9.
+- **The title is never cut**, only the body.
+- **The fold is for the All view.** From 769 to 900 the zone pills still show, and a choice outlives turning the tablet: with
+  "Needs attention" picked, show every row.
+- **The count:** the heading and "Show all N" are the same number, from the same list. Only the Inbox is sent every waiting row
+  up front (`app/api/notifications/route.ts`, `sendsPinned`); the coach and admin pages count what is loaded, as their heading
+  does today. Leave that, and say so in the walk's calls.
+- **Fold behaviour:** nothing folds at three or fewer. Done on one of the three brings the next one up. Once opened it stays
+  open through a quiet refresh, Load more and an opened notice. Focus goes to the first row revealed. No "Show fewer".
+- **Done** is a button inside a row that is itself a button, and stops its own tap. If the row moves onto `CoachRow`, Done goes
+  in `beside` (a sibling), never inside the row's button. `TileRow` is a link and has no icon mark, so it does not fit as it is.
+- **Unchanged:** the amber edge on Needs attention, the unread dot, the sender and time line, the day headings, bundles, Undo,
+  Mark all read, the Unread and All switch, and both pages' title row, "?" and gear.
+
+**Built on a default; list as owner calls in the walk**
+1. **The opened notice wears the line icon on a phone too**, so a row and the notice it opens match. A computer keeps the emoji.
+2. The count on the coach and admin pages, above.
+3. The icon chosen for each kind, shown as one list in the walk.
+
+**Order with Staff on a phone (owner 2026-12-24).** This session runs first; Session S1-C of
+[STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md) then builds the coach page's top bar above
+these rows. Never both in flight: check both board lines before starting.
 
 **Build**
-- The shared list's phone layout (`NotificationFeedBody.tsx`): icon tile, chevron on every row, two-line body for every
-  kind, Done as the one worded action at 44px. Three, then "Show all N", opening in place (no new page).
-- A guard that every row kind has a line icon (no emoji table left); the layout check on the coach's and the owner's
-  Inbox. Update `one-app-inbox` and `follower-inbox` deliberately.
+- The list's phone layout (`components/notifications/NotificationFeedBody.tsx` and `notifications-page.module.css`): tile, chevron
+  on every row and bundle, two-line body, Done at 44px beside the chevron, the fold. No flash of the computer's layout on load.
+- **Guards:** every kind has a line icon; the phone list draws no emoji; the emoji table is read only by the three files above.
+  Update `one-app-inbox`, `follower-inbox`, `one-app-c3a-floor` and `notification-open-in-place-guard` only where a rule moved.
+- **Layout check:** `one-app-inbox` (coach), `coach-notifications`, `free-coach-notifications`, `admin-notifications`, and a new
+  Inbox screen signed in as the club owner (`repClubOwner`), whose long list is what the fold is for.
+- **Help (`/docs`):** the answers on Notifications in `lib/help-content/coaches.tsx` (around lines 1513 and 2097) and the Inbox's own.
+- **Record:** the two rulings in `memory/design_decisions.md`, the ledger's next free number, and the board line, in one commit.
+- **Walk:** warm and dark; the club owner (`uat-club-owner@uat-rep-club.local`, a long list), a coach, a free coach, a follower; one part at computer width to show
+  nothing moved; the last part in the Android app after a push to staging.
+
+**Built on dev 2026-12-30; walk owed, §737** ([ONE_APP_C3D_WALK.html](ONE_APP_C3D_WALK.html), five owner calls). Held by `tests/unit/one-app-c3d.test.ts`.
+- **Pieces:** `components/notifications/NoticeLineIcon.tsx` (the icon table, typed over every kind, and `phoneNoticeTitle`); the list picks its layout with `useIsPhoneNav`, since rows exist only after the first read.
+- **Found while building:** FieldLogicHQ's own playoffs and champions titles open with a trophy, which would have put an emoji back on the phone's row. A phone drops it; a computer and the phone's alert keep it.
+- **The unread dot** stands above the chevron, not before it: beside Done it left a long title about 110px at 361 wide.

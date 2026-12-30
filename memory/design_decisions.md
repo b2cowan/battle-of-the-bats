@@ -7,6 +7,15 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-30 — NOTIFICATION ROWS ON A PHONE: THE TWO ASKS (owner, both as recommended, before One app C3-D was built)
+**Decision (as ruled):**
+1. **A computer's notification pages keep today's rows**, emoji included. Only the phone layout (900 wide and under) of the shared list changes.
+2. **One line icon per kind of row**, from the product's existing line icons, in one table; the bell is the fallback.
+**As built on a default, for the owner in the walk (ledger §737):** the opened notice wears the line icon on a phone too; the unread dot sits above the arrow, so it takes no width from the title; the trophy FieldLogicHQ writes in front of its own playoffs and champions titles is dropped on a phone; the coach and admin pages' number still counts what is loaded.
+**Rationale:** with rulings 9 and 10 of 2026-12-23 (olive tile, an arrow on every row, two lines of message, three then "Show all N"). Two lines is safe for every kind now, because every row opens the whole message; it was the week in review's alone while a cut message had nowhere on a phone to be read.
+**Decided by:** owner, before the build session.
+**Applies to:** the Inbox, the coach's Notifications (Premium and free) and the club admin's Notifications. Held by `tests/unit/one-app-c3d.test.ts`.
+
 ### 2026-12-30 — PRACTICE PLANS STAGE 1, A FIRST PLAN IN FIVE MINUTES: THE EIGHTEEN ASKS (owner, all as recommended; drawing https://claude.ai/artifact/2bMis4PXZsyuw39JUSjKF2, saved copy docs/projects/active/PRACTICE_PLANS_STAGE1_DRAWINGS.html)
 **Decision (as ruled; the same eighteen rows are in `PRACTICE_PLANS_LIBRARIES_SHARING_PLAN.md` §5.2):**
 1. **"Add a practice" is always on the Practices tab**, on the row with the "Needs a plan" filter: white there (the card's "Plan this practice" is the screen's lime), lime on an empty tab, the plus sign alone on a phone. It opens the Add practice window over the tab, and the coach is still on the tab after Save.

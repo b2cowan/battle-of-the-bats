@@ -31435,3 +31435,12 @@ Built on dev 2026-12-25 from the owner rulings of 2026-12-25 (answers 3, 4 and 5
 
 Built 2026-12-30; no migration. S1-D’s build step 2, held until Club seats 4B landed (finding G-7). Tests 25,861 passed, none failed; typecheck and lint clean.
 <!-- /§736 -->
+
+## §737 · One app · Track C · Session C3-D · Inbox rows — **On a phone (900 wide and under) every notification row has a line icon in an olive tile, an arrow and at most two lines of its message, with Done beside the arrow; Needs attention shows the newest three, then "Show all N" opens the rest in place. The same list on the Inbox, the coach's Notifications (Premium and free) and the club admin's. A computer keeps its rows and emoji.** — walk owed
+<!-- §737 -->
+**Walk:** [ONE_APP_C3D_WALK.html](ONE_APP_C3D_WALK.html), artifact https://claude.ai/artifact/JD9P4gpFbe4vM6f6zbdn3d (34 steps in nine parts; 5 owner calls). Parts 1 to 7 on the dev server in Chrome at phone width, Part 8 at computer width, Part 9 in the FLHQ Dev · WebView app against staging, after a push. Password `UATPassword2026!`: `uat-club-owner@uat-rep-club.local` (a long list), `uat-coach@uat-test-org.local`, `uat-free-coach@uat-free-coach.local`, `uat-visitor-h@uat-walk.local` (a fan; four kept alerts from `scripts/seed-one-app-c3d-walk.mjs`).
+
+Built 2026-12-30; no migration. Brief `ONE_APP_C3_BUILD_PROMPT.md` Session C3-D (rulings 9 and 10, and two asks ruled the same day). Held by `one-app-c3d`, the moved `coach-reports-phone-guard` (its two-line rule covered one kind; now every kind), and the layout sweep's two club-owner Inbox screens. Those two carry the top bar's 12px false alarm the owner accepted for the coach's Inbox on 2026-12-21.
+
+**/review (standard; correctness and regression lenses, 2026-12-30):** no Critical, High or Medium. **Fixed, Low:** a one-word sender name longer than the row could run under Done at 320 wide. **Left, Low:** open a fourth-or-later notice on a tablet held sideways, turn it upright and close it: the list has folded, so the keyboard's place is lost. **Dev server only:** the list is read twice as a page opens, so a Done tapped in the first seconds can come back; live reads it once.
+<!-- /§737 -->

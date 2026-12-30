@@ -2100,6 +2100,30 @@
     "one-app-inbox|768|content-overflow|div·FieldLogicHQInbox": {
       "reason": "Accepted (owner 2026-12-21: \"yes to all three\"). FALSE ALARM: the app page bar's icon door reaches 12px into the bar's own side padding by design (PageBar .action, negative margin, for the 44px tap area). The page does not scroll sideways.",
       "detail": "content spills 12px with overflow-x:visible — no scroller owns it"
+    },
+    "one-app-inbox-owner|320|content-overflow|div·FieldLogicHQInbox": {
+      "reason": "Accepted (owner 2026-12-21: \"yes to all three\"). FALSE ALARM: the app page bar's icon door reaches 12px into the bar's own side padding by design (PageBar .action, negative margin, for the 44px tap area). The page does not scroll sideways.",
+      "detail": "content spills 12px with overflow-x:visible — no scroller owns it"
+    },
+    "one-app-inbox-owner|361|content-overflow|div·FieldLogicHQInbox": {
+      "reason": "Accepted (owner 2026-12-21: \"yes to all three\"). FALSE ALARM: the app page bar's icon door reaches 12px into the bar's own side padding by design (PageBar .action, negative margin, for the 44px tap area). The page does not scroll sideways.",
+      "detail": "content spills 12px with overflow-x:visible — no scroller owns it"
+    },
+    "one-app-inbox-owner|768|content-overflow|div·FieldLogicHQInbox": {
+      "reason": "Accepted (owner 2026-12-21: \"yes to all three\"). FALSE ALARM: the app page bar's icon door reaches 12px into the bar's own side padding by design (PageBar .action, negative margin, for the 44px tap area). The page does not scroll sideways.",
+      "detail": "content spills 12px with overflow-x:visible — no scroller owns it"
+    },
+    "one-app-inbox-owner-open|320|content-overflow|div·FieldLogicHQInbox": {
+      "reason": "Accepted (owner 2026-12-21: \"yes to all three\"). FALSE ALARM: the app page bar's icon door reaches 12px into the bar's own side padding by design (PageBar .action, negative margin, for the 44px tap area). The page does not scroll sideways.",
+      "detail": "content spills 12px with overflow-x:visible — no scroller owns it"
+    },
+    "one-app-inbox-owner-open|361|content-overflow|div·FieldLogicHQInbox": {
+      "reason": "Accepted (owner 2026-12-21: \"yes to all three\"). FALSE ALARM: the app page bar's icon door reaches 12px into the bar's own side padding by design (PageBar .action, negative margin, for the 44px tap area). The page does not scroll sideways.",
+      "detail": "content spills 12px with overflow-x:visible — no scroller owns it"
+    },
+    "one-app-inbox-owner-open|768|content-overflow|div·FieldLogicHQInbox": {
+      "reason": "Accepted (owner 2026-12-21: \"yes to all three\"). FALSE ALARM: the app page bar's icon door reaches 12px into the bar's own side padding by design (PageBar .action, negative margin, for the 44px tap area). The page does not scroll sideways.",
+      "detail": "content spills 12px with overflow-x:visible — no scroller owns it"
     }
   }
 }

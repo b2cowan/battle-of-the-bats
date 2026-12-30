@@ -24,6 +24,8 @@
   color: var(--text-tertiary);
 }
 .icon { font-size: 1rem; letter-spacing: 0; line-height: 1; }
+/* On a phone, the row's line icon (One app C3-D). */
+.lineIcon { display: inline-flex; color: var(--home-olive, var(--text-tertiary)); }
 /* ⏰ The day and clock keep their own case — "7:00 p.m." is the house spelling, and the eyebrow's
    uppercase would paint it "P.M." (text-transform changes what the reader sees, not the source).
    Always a line of their own, under the kind (owner 2026-11-30). */

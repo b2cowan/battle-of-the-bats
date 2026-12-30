@@ -11,6 +11,8 @@ import {
 } from '@/lib/notification-view';
 import { readTimeChangeFacts } from '@/lib/league-time-notice';
 import { FACT_FOLD_WORDS, FACT_LIST_FOLD, factLineText, readNoticeFacts, type FactList, type NoticeFacts } from '@/lib/notification-facts';
+import { useIsPhoneNav } from '@/lib/hooks/useIsPhoneNav';
+import NoticeLineIcon, { phoneNoticeTitle } from './NoticeLineIcon';
 import buttons from './notification-buttons.module.css';
 import styles from './NotificationMessage.module.css';
 
@@ -73,6 +75,8 @@ export default function NotificationMessage({
 }) {
   const members = entryMembers(entry);
   const lead = members[0];
+  // The row's own icon (One app C3-D): the line icon where the phone's bar shows, the emoji on a computer.
+  const phone = useIsPhoneNav();
   // A settled one (A2/A3): what happened, and where its record lives now — a string replaces the link, null
   // means there is nothing to open, absent keeps the notification's own.
   const settled = entry.kind === 'item' ? lead.settled ?? null : null;
@@ -102,14 +106,16 @@ export default function NotificationMessage({
   const kind = NOTIFICATION_EVENT_LABELS[lead.eventType as NotificationEventType] ?? 'Notification';
   const title = entry.kind === 'bundle'
     ? `${members.length} ${BUNDLE_NOUN[entry.eventType] ?? 'notifications'}`
-    : lead.title;
+    : phone ? phoneNoticeTitle(lead) : lead.title;
   // Only a single Needs-attention row can be marked Done — the same rule as the row's own Done.
   const doneable = entry.kind === 'item' && notificationCategory(lead.eventType) === 'act' && !lead.clearedAt && !settled && canMarkDone(lead.eventType);
 
   return (
     <>
       <p className={styles.eyebrow}>
-        <span className={styles.icon} aria-hidden>{iconFor(lead.eventType)}</span>
+        {phone
+          ? <span className={styles.lineIcon}><NoticeLineIcon eventType={lead.eventType} size={16} /></span>
+          : <span className={styles.icon} aria-hidden>{iconFor(lead.eventType)}</span>}
         <span>{kind}</span>
         {/* The stamp is NOT uppercased: the eyebrow's caps would turn "7:00 p.m." into "P.M." on
             screen, a second spelling of the house clock that no source-text gate can see. It takes its own line
@@ -125,7 +131,7 @@ export default function NotificationMessage({
         <ul className={styles.members}>
           {members.map(m => (
             <li key={m.id} className={styles.member}>
-              <p className={styles.memberTitle}>{m.title}</p>
+              <p className={styles.memberTitle}>{phone ? phoneNoticeTitle(m) : m.title}</p>
               {m.body && <p className={styles.memberBody}>{m.body}</p>}
               <p className={styles.memberTime}>{notificationStamp(m.createdAt)}</p>
             </li>

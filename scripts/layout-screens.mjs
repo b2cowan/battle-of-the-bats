@@ -2677,6 +2677,18 @@ const FOLLOWER_SCORES = (() => {
   // Session 3 (2026-12-18): Schedule. The coach fixture's live season draws day bands, booking rows with attendance at the
   // row's end, and the four-week window's Show earlier / Show later. Every width: the computer keeps Today's 720 column.
   { id: 'one-app-schedule', session: 'coach', path: () => '/schedule', ready: 'h1:has-text("Schedule")',
+  // C3-D (2026-12-30): the club owner's Inbox, whose long Needs attention list is what the phone's fold is for — as it
+  // lands (three rows and "Show all N"), then opened.
+  { id: 'one-app-inbox-owner', session: 'repClubOwner', path: () => '/inbox', ready: '[role="button"][aria-haspopup="dialog"]', widths: ['320'],
+    route: 'app/(consumer)/inbox/page' },
+  { id: 'one-app-inbox-owner-open', session: 'repClubOwner', path: () => '/inbox', ready: '[role="button"][aria-haspopup="dialog"]', widths: ['320'],
+    route: 'app/(consumer)/inbox/page',
+    interact: async (page) => {
+      const more = page.getByRole('button', { name: /^Show all \d+$/ });
+      if (await more.count() === 0) return; // a computer never folds
+      await more.click();
+      await more.waitFor({ state: 'detached', timeout: 10_000 });
+    } },
     route: 'app/(consumer)/schedule/page' },
   // C3-A (2026-12-23): the rest of the app's own pages, so the tap floor and the app-floor rule (12px at phone width) reach
   // them. A visitor's Discover, signed-out Scores (the live board and its one "Find a team to follow" door) and an empty

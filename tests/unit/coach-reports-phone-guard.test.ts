@@ -143,15 +143,16 @@ describe('R3 — the tab you are on is in view; R3b — one spelling', () => {
 });
 
 describe('R4 — notification previews stop at two lines on a phone', () => {
-  it('the clamp is ≤640 only, and only for a notification whose page says the rest', () => {
-    const at = feedCss.indexOf('The preview clamp');
-    assert.ok(at > 0, 'the clamp block is gone');
-    const block = feedCss.slice(at, feedCss.indexOf('/* ── Touch widths', at));
-    assert.match(block, /@media \(max-width: 640px\) \{\s*\.itemBodyClamp \{\s*display: -webkit-box;\s*-webkit-line-clamp: 2;/);
-    assert.doesNotMatch(block, /\.itemBody \{/, 'a bare .itemBody clamp would cut an admin announcement with nowhere to read the rest');
+  // Moved deliberately (One app C3-D, owner ruling 9 of 2026-12-23): two lines for EVERY kind, at 900 and under. The clamp
+  // was the week in review's alone while a cut message had nowhere on a phone to be read; every row now opens the whole of it.
+  it('every kind stops at two lines at phone width, because every row opens the whole message', () => {
+    const at = feedCss.indexOf("/* ── The phone's row");
+    assert.ok(at > 0, 'the phone row block is gone');
+    const block = feedCss.slice(at, feedCss.indexOf('/* ── Phone width (≤900', at));
+    assert.match(block, /@media \(max-width: 900px\) \{[\s\S]*\.itemBody \{\s*display: -webkit-box;\s*-webkit-line-clamp: 2;/);
     const feed = readCode('components/notifications/NotificationFeedBody.tsx');
-    assert.match(feed, /const CLAMPED_ON_A_PHONE: ReadonlySet<AppNotification\['eventType'\]> = new Set\(\['coach_insights_digest'\]\);/);
-    assert.match(feed, /CLAMPED_ON_A_PHONE\.has\(n\.eventType\)/);
+    assert.doesNotMatch(feed, /CLAMPED_ON_A_PHONE/);
+    assert.match(feed, /onOpen: \(entry: ActivityEntry, from: HTMLElement\) => void;/, 'onOpen is required: no row is a dead end');
   });
 });
 

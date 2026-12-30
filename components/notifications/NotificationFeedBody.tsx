@@ -1,5 +1,5 @@
 'use client';
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import LoadingState, { type LoadingWords } from '@/components/shared/LoadingState';
 import { BellOff, CheckCheck, ChevronRight } from 'lucide-react';
 import type { AppNotification } from '@/lib/types';
@@ -10,7 +10,9 @@ import {
 } from '@/lib/notification-view';
 import { NEEDS_ATTENTION_HINT } from '@/lib/needs-attention-words';
 import type { NotificationFeed, ZoneFilter } from './useNotificationFeed';
+import NoticeLineIcon, { phoneNoticeTitle } from './NoticeLineIcon';
 import NotificationUndoNote from './NotificationUndoNote';
+import { useIsPhoneNav } from '@/lib/hooks/useIsPhoneNav';
 import ViewPills from '@/components/shared/ViewPills';
 import styles from './notifications-page.module.css';
 
@@ -24,24 +26,18 @@ import styles from './notifications-page.module.css';
  * day grouping and bundling come from lib/notification-view, the same functions the bell's drawer
  * uses, and the empty list's words are `FEED_EMPTY_COPY`, which the drawer says too — so the
  * surfaces cannot drift.
+ *
+ * ⚖ TWO ROW LAYOUTS, ONE LIST (One app C3-D, owner rulings 9 and 10 of 2026-12-23, asks of 2026-12-30). Where the phone's
+ * bar shows (900 and under) a row is a line icon in the olive tile, the whole title, at most two lines of the message,
+ * "Done" where it can be cleared, and a chevron, because every row opens; Needs attention shows its newest three, then
+ * "Show all N" opens the rest in place. A computer keeps its rows, emoji included. The width is read by the hook, not
+ * two hidden copies: the rows only exist once the first read has landed, so the page never paints the other layout.
  */
 
 const DEFAULT_EMPTY: FeedEmptyCopy = FEED_EMPTY_COPY.admin;
 
-/**
- * The notifications whose preview stops at two lines on a phone (coaching from a phone · stage 6 · R4,
- * owner 2026-09-24): ONLY those whose linked page says the rest. The week in review opens the Insights
- * Dashboard, whose "What stands out" states the same findings from the same engine. ⚠ Not every body
- * (/review, 2026-09-24): a tournament announcement is free text an admin typed and its public page does
- * not repeat it — clamping it would hide the message with nowhere to read it. Add a type here only when
- * its page repeats its body.
- * ⚠⚠ THAT PREMISE WAS HALF TRUE, AND THE READER IS WHAT MAKES THE CLAMP SAFE NOW (owner ruling
- * 2026-09-25, D3 option B). Insights describes the team TODAY, so it repeated only the NEWEST
- * review: an older one was cut mid pitching-cap warning with nowhere on a phone to read the rest.
- * On the coach feed a tap now opens the whole message in the reader, whatever its age. A type added
- * here still needs a surface that shows the rest — on the coach feed, the reader is that surface.
- */
-const CLAMPED_ON_A_PHONE: ReadonlySet<AppNotification['eventType']> = new Set(['coach_insights_digest']);
+/** How many Needs attention rows a phone shows before "Show all N" (ruling 10). */
+const NEEDS_FOLD = 3;
 
 const ZONES: readonly { id: ZoneFilter; label: string }[] = [
   { id: 'all',      label: 'All' },
@@ -106,10 +102,21 @@ export default function NotificationFeedBody({
     items, loading, loadingMore, hasMore, error, isEmpty,
     unreadOnly, setUnreadOnly,
     reload, loadMore, clearRow,
-    needsAttention, activityGroups, showNeeds, showActivity, groupedAt,
+    needsAttention, activityGroups, showNeeds, showActivity, groupedAt, filter,
   } = feed;
+  const phone = useIsPhoneNav();
   // Where focus lands when the Undo note leaves while holding it (a delete's row is gone).
   const listRef = useRef<HTMLDivElement>(null);
+  // Needs attention's fold, a phone's. Opened once, it stays open: a quiet refresh, Load more and an opened notice leave
+  // this component standing. It folds the All view only: with "Needs attention" picked (769 to 900 still shows the
+  // zones, and a choice outlives turning the tablet) the list IS that zone, so it is all there.
+  const [needsOpen, setNeedsOpen] = useState(false);
+  const folded = phone && !needsOpen && filter === 'all' && needsAttention.length > NEEDS_FOLD;
+  // The "Show all" button leaves as the rows arrive: the first one it revealed takes the focus it held.
+  const revealedRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (needsOpen) revealedRef.current?.focus({ preventScroll: true });
+  }, [needsOpen]);
 
   // A tap opens the frame's reader — a single notification, or a bundle as its members.
   const openOne = (n: AppNotification, from: HTMLElement) => onOpen({ kind: 'item', notification: n }, from);
@@ -119,11 +126,38 @@ export default function NotificationFeedBody({
   const from = (n: AppNotification, time: string) => (senders && n.senderName ? `${n.senderName}, ${time}` : time);
 
   // ── Row renderers ─────────────────────────────────────────────────────────────
-  function row(n: AppNotification, isAct: boolean) {
+  /** What leads a row: the line icon in its olive tile on a phone, the kind's emoji on a computer. */
+  const mark = (eventType: string) => phone
+    ? <span className={styles.tile}><NoticeLineIcon eventType={eventType} /></span>
+    : <span className={styles.icon}>{iconFor(eventType)}</span>;
+  /** What ends a phone's row: the chevron, and the unread dot above it (so the dot takes no width from a long title). */
+  const phoneEnd = (unread: boolean) => (
+    <span className={styles.go}>
+      {unread && <span className={styles.dot} aria-label="Unread" />}
+      <ChevronRight size={16} aria-hidden />
+    </span>
+  );
+
+  function row(n: AppNotification, isAct: boolean, firstRevealed = false) {
     const isUnread = !n.readAt;
+    const time = from(n, notificationTime(n.createdAt, groupedAt, isAct ? { withDay: true } : undefined));
+    /* Done (the customer's word for clear since 2026-10-05, D8). Both handlers stop propagation — the row itself is a
+       button that opens the notification, and finishing with something is not the same gesture as opening it. */
+    const done = isAct && canMarkDone(n.eventType) && (
+      <button
+        type="button"
+        className={styles.clearBtn}
+        aria-label={`Mark “${n.title}” done`}
+        onClick={e => { e.stopPropagation(); clearRow(n); }}
+        onKeyDown={e => e.stopPropagation()}
+      >
+        Done
+      </button>
+    );
     return (
       <div
         key={n.id}
+        ref={firstRevealed ? revealedRef : undefined}
         className={`${styles.item} ${isUnread ? styles.unread : styles.read}${isAct ? ` ${styles.actItem}` : ''}`}
         onClick={e => openOne(n, e.currentTarget)}
         role="button"
@@ -131,35 +165,22 @@ export default function NotificationFeedBody({
         tabIndex={0}
         onKeyDown={e => e.key === 'Enter' && openOne(n, e.currentTarget)}
       >
-        <span className={styles.icon}>{iconFor(n.eventType)}</span>
+        {mark(n.eventType)}
         <div className={styles.content}>
-          <p className={styles.itemTitle}>{n.title}</p>
-          {n.body && <p className={`${styles.itemBody}${CLAMPED_ON_A_PHONE.has(n.eventType) ? ` ${styles.itemBodyClamp}` : ''}`}>{n.body}</p>}
-          {isAct ? (
-            /* Done (the customer's word for clear since 2026-10-05, D8) rides the meta line rather
-               than the row's right edge: it costs no width, so a two-line body never squeezes to
-               make room for it (mockup 9427bc24, plate 04-C). Both
-               handlers stop propagation — the row itself is a button that opens the notification,
-               and finishing with something is not the same gesture as opening it. */
+          <p className={styles.itemTitle}>{phone ? phoneNoticeTitle(n) : n.title}</p>
+          {n.body && <p className={styles.itemBody}>{n.body}</p>}
+          {isAct && !phone ? (
+            /* On a computer Done rides the meta line rather than the row's right edge: it costs no width, so a two-line
+               body never squeezes to make room for it (mockup 9427bc24, plate 04-C). */
             <div className={styles.meta}>
-              <span className={styles.itemTime}>{from(n, notificationTime(n.createdAt, groupedAt, { withDay: true }))}</span>
-              {canMarkDone(n.eventType) && (
-              <button
-                type="button"
-                className={styles.clearBtn}
-                aria-label={`Mark “${n.title}” done`}
-                onClick={e => { e.stopPropagation(); clearRow(n); }}
-                onKeyDown={e => e.stopPropagation()}
-              >
-                Done
-              </button>
-              )}
+              <span className={styles.itemTime}>{time}</span>
+              {done}
             </div>
           ) : (
-            <p className={styles.itemTime}>{from(n, notificationTime(n.createdAt, groupedAt))}</p>
+            <p className={styles.itemTime}>{time}</p>
           )}
         </div>
-        {isUnread && <span className={styles.dot} aria-label="Unread" />}
+        {phone ? <>{done}{phoneEnd(isUnread)}</> : isUnread && <span className={styles.dot} aria-label="Unread" />}
       </div>
     );
   }
@@ -177,13 +198,17 @@ export default function NotificationFeedBody({
         tabIndex={0}
         onKeyDown={e => e.key === 'Enter' && openBundle(eventType, members, e.currentTarget)}
       >
-        <span className={styles.icon}>{iconFor(eventType)}</span>
+        {mark(eventType)}
         <div className={styles.content}>
           <p className={styles.itemTitle}>{members.length} {BUNDLE_NOUN[eventType] ?? 'notifications'}</p>
           <p className={styles.itemTime}>{from(newest, notificationTime(newest.createdAt, groupedAt))}</p>
         </div>
-        <ChevronRight size={16} className={styles.bundleChevron} aria-hidden />
-        {anyMemberUnread && <span className={styles.dot} aria-label="Unread" />}
+        {phone ? phoneEnd(anyMemberUnread) : (
+          <>
+            <ChevronRight size={16} className={styles.bundleChevron} aria-hidden />
+            {anyMemberUnread && <span className={styles.dot} aria-label="Unread" />}
+          </>
+        )}
       </div>
     );
   }
@@ -278,7 +303,13 @@ export default function NotificationFeedBody({
                       shipped together rather than as separate tidy-ups. */}
                   <span className={styles.sectionHint}>{NEEDS_ATTENTION_HINT}</span>
                 </div>
-                {needsAttention.map(n => row(n, true))}
+                {(folded ? needsAttention.slice(0, NEEDS_FOLD) : needsAttention)
+                  .map((n, i) => row(n, true, i === NEEDS_FOLD))}
+                {folded && (
+                  <button type="button" className={styles.showAll} onClick={() => setNeedsOpen(true)}>
+                    Show all {needsAttention.length}
+                  </button>
+                )}
               </>
             )}
             {showActivity && activityGroups.map(g => (
