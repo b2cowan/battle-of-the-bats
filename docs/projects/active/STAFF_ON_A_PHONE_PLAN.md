@@ -154,7 +154,7 @@ More sheets; S1-E one build of the top bar). Each session is its own go: the own
 **S1-B was built 2026-12-24** (finding G-3 closed; the walk is ledger §729). Its one ask, ruled the same day: above 900 each staff tool's
 header has one Today link, with the sun, left of Sign out.
 **S1-D was built 2026-12-25** (findings G-6, G-9, G-10 and G-11 closed; walked 2026-12-30, 42 of 42, ledger §731). Its one ask, ruled the same day: a coach who can
-open fewer than three of the tiles sees none. One piece waits for Club seats 4B: the way back from Account for a club and a tournament (G-7).
+open fewer than three of the tiles sees none. Its last piece, the way back from Account for a club and a tournament (G-7), was built 2026-12-30, after Club seats 4B.
 
 **Where Stage 1's fixes sit.** L2 as ruled puts "Stage 1's fixes" (the §6 findings that needed no ruling: G-1, G-7,
 G-9, G-10, G-11) in the floor. An earlier line here said they ride with Stage 1's build; the ruling is the record. They
@@ -333,7 +333,7 @@ Finding numbers are fixed: `PHONE_STANDARD.md` cites G-1, G-3 and G-9.
 | G-4 | The staff tools' Account sheet has no Today row and no feedback row | Today: ruled 2026-12-22. The rest: P2 |
 | G-5 | No way back to Today from a staff tool except the phone's Back | Picture 2. The arrow: P1 |
 | G-6 | The free coach's You is Today, Scores, Account, What's new; the other three sheets are Account, What's new, Today | P5. **Closed 2026-12-25 (S1-D)** |
-| G-7 | Account from the coach's sheet carries the way back (`?back=`), Premium and free; from the club's and the tournament's (one sheet component) it does not | A fix: the coach portal's pattern. Waits for Club seats 4B, which holds that sheet's files (S1-D's step 2) |
+| G-7 | Account from the coach's sheet carries the way back (`?back=`), Premium and free; from the club's and the tournament's (one sheet component) it does not | A fix: the coach portal's pattern. **Closed 2026-12-30.** It waited for Club seats 4B, which holds that sheet's files (S1-D's step 2) |
 | G-8 | "Download app" in every More sheet, "Install this app" in the staff tools' sheet | A fix: N7's word |
 | G-9 | A cancelled club: N10 says its bar is More alone; the code draws none. No cancelled fixture | Looked 2026-12-24: the code draws none on purpose. **Closed 2026-12-25 (S1-D):** N10 corrected, the code that could not run removed |
 | G-10 | An assistant coach's More sheet shows one tile (Lineups). N8: none, or three. The Premium sheet filters its tiles by what the seat can open and does not apply the rule | **Closed 2026-12-25 (S1-D; owner the same day: "No tiles"):** none or three, one rule for every sheet |

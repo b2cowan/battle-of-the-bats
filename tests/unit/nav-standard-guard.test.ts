@@ -182,13 +182,13 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
     const YOU = 'components/coaches/MoreSheetYou.tsx';
     order(readCode(YOU), ['>You</div>', '`${idPrefix}-account`', '<WhatsNewSheetRow', '<TodaySheetRow', '{children}'], YOU);
     // Account's arrow comes back to the screen the sheet was opened on.
-    assert.match(readCode(YOU), /plainAccount \? '\/account' : `\/account\?back=\$\{encodeURIComponent\(here\)\}`/);
+    assert.match(readCode(YOU), /href=\{`\/account\?back=\$\{encodeURIComponent\(here \+ backQuery\)\}`\}/);
     for (const f of [ADMIN_SHEET, COACH_SHEET, FREE_SHEET]) {
       assert.match(readCode(f), /<MoreSheetYou idPrefix="(admin|coaches|free)-mob"/, `${f} wears the one You`);
       assert.doesNotMatch(readCode(f), />You<\/div>|href="\/today"|<WhatsNewSheetRow|-mob-account"/, `${f}: no You row of its own`);
     }
-    // The two coach sheets already come back; the admin's waits for Club seats' Session 4B (S1-D step 2).
-    for (const f of [COACH_SHEET, FREE_SHEET]) assert.doesNotMatch(readCode(f), /plainAccount/, f);
+    // The club's and the tournament's sheet keeps the picked tournament in the way back.
+    assert.match(readCode(ADMIN_SHEET), /backQuery=\{tournamentId \? `\?tournamentId=/, ADMIN_SHEET);
   });
 
   // 13i (N7): the groups are the sidebar's places, drawn from one list (Programs · Also on your plan · Club).

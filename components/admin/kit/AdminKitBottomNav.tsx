@@ -62,6 +62,8 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
   const pathname = usePathname();
   // A guide opened from an event's page wears the event's bar (One app C1-C, P5): the nav reads where it was opened from.
   const nav = useAdminKitNav({ helpBack: useSearchParams()?.get('back') ?? null });
+  // Account's arrow comes back to the same tournament, where the address names one.
+  const tournamentId = useSearchParams()?.get('tournamentId');
   const {
     base, navPrograms, alsoOnPlan, placeGroups, placeCount, litPlace, tournamentOnly, onTournaments, portalDoors,
     tournamentGroups,
@@ -306,7 +308,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
               )}
 
               <div className={styles.dropDivider} />
-              <MoreSheetYou idPrefix="admin-mob" onClose={close} plainAccount>
+              <MoreSheetYou idPrefix="admin-mob" onClose={close} backQuery={tournamentId ? `?tournamentId=${encodeURIComponent(tournamentId)}` : ''}>
                 {/* The other portals, the sidebar foot's doors in its order (N4): Club · Tournaments · Coaches Portal. */}
                 {portalDoors.map(door => (
                   <IntentPrefetchLink key={door.key} className={styles.dropItem} href={door.href} role="menuitem" id={`admin-mob-${door.key}`} onClick={close}>

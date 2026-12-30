@@ -394,6 +394,7 @@ club's row (build step 2) until it lands.
 - The walk covers the free coach, a head coach, an assistant coach, a club admin and a tournament organizer.
 
 **Built 2026-12-25, all but step 2 (status: the board; walk: ledger §731).** What a later session needs to know:
+- **Step 2 was built 2026-12-30** (ledger §736); the next three lines are what it was built from.
 - **Step 2 waits for Club seats 4B.** The club's and the tournament's More sheet is one component, so neither carries the way back yet.
   To finish: take `plainAccount` out of `AdminKitBottomNav.tsx` and out of `MoreSheetYou.tsx` (the prop exists only for this wait), check
   the words `workspaceReturnLabel` gives for a club and a tournament address, and decide what a tournament's `?tournamentId=` does: the

@@ -31418,3 +31418,10 @@ Built on dev 2026-12-25 from the owner rulings of 2026-12-25 (answers 3, 4 and 5
 
 **Left, older than this session:** the other date boxes in the events windows (a session's days, early bird, the rest-due day, an event's day) still read a typed day with no year as this year.
 <!-- /§735 -->
+
+## §736 · Staff on a phone · Stage 1 · The arrow back from Account for a club and a tournament — **Account opened from the club’s or the tournament’s More menu has an arrow back to the page it was opened on, a picked tournament included.** 🔲 **Walk ready, 10 steps**
+<!-- §736 -->
+**Walk:** [STAFF_ON_A_PHONE_ARROW_WALK.html](STAFF_ON_A_PHONE_ARROW_WALK.html), artifact https://claude.ai/artifact/LGkLCuiuvB2bzArBYbDiLD, on the dev server.
+
+Built 2026-12-30; no migration. S1-D’s build step 2, held until Club seats 4B landed (finding G-7). Tests 25,861 passed, none failed; typecheck and lint clean. Not yet seen on a screen.
+<!-- /§736 -->

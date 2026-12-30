@@ -15,14 +15,13 @@ import WhatsNewSheetRow from '@/components/whats-new/WhatsNewSheetRow';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import styles from './CoachesBottomNav.module.css';
 
-export default function MoreSheetYou({ idPrefix, onClose, plainAccount = false, children }: {
+export default function MoreSheetYou({ idPrefix, onClose, backQuery = '', children }: {
   /** The bar's id family ('admin-mob', 'coaches-mob', 'free-mob') — tours and tests anchor on the rows' ids. */
   idPrefix: string;
   /** Closes the sheet. */
   onClose: () => void;
-  /** Account opens without the way back. The admin sheet only, and only until Staff on a phone S1-D's step 2, which waits for
-   *  Club seats' Session 4B (owner 2026-12-25). Then this prop goes. */
-  plainAccount?: boolean;
+  /** The part of this screen's address the way back has to keep, beyond its path: the admin sheet's picked tournament. */
+  backQuery?: string;
   children?: ReactNode;
 }) {
   const here = usePublicPathname();
@@ -32,7 +31,7 @@ export default function MoreSheetYou({ idPrefix, onClose, plainAccount = false, 
       <div className={styles.dropGrid} data-cols="2">
         {/* `?back=` is where Account's arrow returns to: this screen ("Back to your Coaches Portal", lib/consumer-page-bar.ts). */}
         <IntentPrefetchLink
-          href={plainAccount ? '/account' : `/account?back=${encodeURIComponent(here)}`}
+          href={`/account?back=${encodeURIComponent(here + backQuery)}`}
           className={styles.dropItem}
           role="menuitem"
           id={`${idPrefix}-account`}
