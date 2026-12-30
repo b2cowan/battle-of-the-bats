@@ -293,3 +293,8 @@ has a date or a go.
   sibling then has two pages and two payments for one camp. The better end state adds to the sign-up they have, so one page
   shows every child and one payment covers it. It touches spots, waitlists, offers and what is owed, so it is a project, not
   a page polish. Raised in the 2026-12-21 page review; the owner had the link made quiet and honest about being separate first.
+
+## Families' "schedule is up" email: one block per game (2026-12-30)
+
+- **Give it the same per-game blocks as the house league coach's schedule-change email.** Today it still runs each game
+  on one dotted line. The owner agreed on the dotted lines walk (ledger §733), for a later session.
