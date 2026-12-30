@@ -68,7 +68,7 @@ describe('Nothing back, for money still held for a child who left (owner 2026-12
   it('is offered only when every child chosen has left and there is money to give back', () => {
     assert.match(win, /left = !answer && chosen\.length > 0 && chosen\.every\(l => isCampEnded\(l\.state\) && l\.giveBackCents > 0\)/);
     assert.match(win, /mayKeep = left && m\.clearingCents === 0/);
-    assert.match(win, /\(off \|\| mayKeep\) && <Choice name="camp-refund" checked=\{kind === 'none'\}/);
+    assert.match(win, /mayNone = \(off \|\| mayKeep\) && promised\.length === 0;[\s\S]*\{mayNone && <Choice name="camp-refund" checked=\{kind === 'none'\}/);
   });
   it('the server asks the same, before it closes the lines, and never beside an amount, a take-off or a request', () => {
     assert.match(server, /\(keep && \(off \|\| cents !== 0 \|\| !!body\.request\)\)/);

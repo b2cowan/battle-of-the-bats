@@ -113,9 +113,14 @@ describe('the club marks a payment, and gives one back', () => {
   });
   it('a refund comes off the newest payment first, online money online and the rest by hand', () => {
     const pays = [{ method: 'cash' as const, left: [{ line: 'a', cents: 15000 }] }, { method: 'card' as const, left: [{ line: 'a', cents: DEPOSIT }, { line: 'b', cents: DEPOSIT }] }];
-    assert.deepEqual(campRefundSplit(pays, ['a'], 20000), { onlineCents: 5000, handCents: 15000 });
-    assert.deepEqual(campRefundSplit(pays, ['a'], PLAIN), { onlineCents: DEPOSIT, handCents: 15000 });
-    assert.deepEqual(campRefundSplit(pays, ['b'], DEPOSIT), { onlineCents: DEPOSIT, handCents: 0 });
+    assert.deepEqual(campRefundSplit(pays, ['a'], [], 20000), { onlineCents: 5000, handCents: 15000 });
+    assert.deepEqual(campRefundSplit(pays, ['a'], [], PLAIN), { onlineCents: DEPOSIT, handCents: 15000 });
+    assert.deepEqual(campRefundSplit(pays, ['b'], [], DEPOSIT), { onlineCents: DEPOSIT, handCents: 0 });
+  });
+  it('a child promised everything back is refunded before the other one, as the database does it', () => {
+    const pays = [{ method: 'card' as const, left: [{ line: 'b', cents: PLAIN }] }, { method: 'cash' as const, left: [{ line: 'a', cents: PLAIN }] }];
+    assert.deepEqual(campRefundSplit(pays, ['a', 'b'], ['a'], 30000), { onlineCents: 5000, handCents: PLAIN });
+    assert.deepEqual(campRefundSplit(pays, ['a', 'b'], [], 30000), { onlineCents: PLAIN, handCents: 5000 });
   });
   it('an amount to refund is never more than was received', () => {
     assert.equal(refundCents(10001, 10000, false), null);
@@ -130,7 +135,7 @@ describe('what a row of the list can do once it has a price', () => {
   const s = { spots: 24, held: 10, waiting: 0, cancelled: false, started: false };
   const camp = { autoAccept: false, cancelled: false, ended: false, sessions: [{ id: 's1', name: 'Week 1', when: '', spots: 24, held: 10, waiting: 0, cancelled: false, started: false, firstDay: '2027-07-05', priceCents: PLAIN, earlyPriceCents: null }] };
   const money = (o: Partial<CampAdminMoney> = {}): CampAdminMoney =>
-    ({ priceCents: PLAIN, heldCents: 0, owedCents: PLAIN, clearingCents: 0, countedCents: 0, paying: false, giveBackCents: 0, lateSince: null, asks: false, toSend: 0, ...o });
+    ({ priceCents: PLAIN, heldCents: 0, owedCents: PLAIN, clearingCents: 0, countedCents: 0, paying: false, giveBackCents: 0, lateSince: null, asks: false, toSend: 0, fullBack: false, ...o });
   const acts = (state: 'accepted' | 'offered' | 'review' | 'withdrawn' | 'declined', o: Partial<CampAdminMoney>, extra = {}) =>
     campRowActs({ state, waitlistPosition: null, money: money(o) }, { ...s, ...extra }, camp);
   it('an accepted child who owes: Mark received', () => {

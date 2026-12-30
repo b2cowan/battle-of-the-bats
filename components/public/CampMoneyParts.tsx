@@ -17,8 +17,12 @@ import cc from './ClubCampSignup.module.css';
  */
 const signed = (kind: string, cents: number) => (kind === 'paid' || kind === 'clearing' ? money(cents) : `−${money(cents)}`);
 
-export function CampPayBlock({ m, clubName, reference, busy, onPay }: {
-  m: CampFamilyMoney; clubName: string; reference: string; busy: boolean; onPay: (what: 'deposits' | 'all', rail: 'card' | 'bank_debit', cents: number) => void;
+/** Each child the club moved, unasked, to a dearer session, among these rows: "Maya to Week 2". One already asked for needs no telling. */
+const movedRows = (m: CampFamilyMoney, mine: MyCampSignup, rows: readonly string[]): string[] =>
+  mine.children.flatMap(c => c.sessions.filter(s => rows.includes(s.row) && m.rows[s.row]?.fullBack && !m.asked?.includes(s.row)).map(s => MW.ask.fullBackRow(c.firstName, s.name)));
+
+export function CampPayBlock({ m, mine, clubName, busy, onPay }: {
+  m: CampFamilyMoney; mine: MyCampSignup; clubName: string; busy: boolean; onPay: (what: 'deposits' | 'all', rail: 'card' | 'bank_debit', cents: number) => void;
 }) {
   const P = MW.pay;
   const [picked, setPicked] = useState<'deposits' | 'all'>(m.choices[0]?.what ?? 'all');
@@ -35,6 +39,7 @@ export function CampPayBlock({ m, clubName, reference, busy, onPay }: {
     c.restCents === 0 && !m.dueNow && m.restDueOn ? P.restDue(m.restDueOn) : '',
   ].filter(Boolean).join(' ');
   const online = m.how.kind === 'online';
+  const moved = movedRows(m, mine, choice.rows);
   // The fee and the tax belong to the button that charges them, so they sit under it (as on every family pay screen).
   const includes = (p: { feeCents: number; taxCents: number }) => P.includes(p.feeCents, p.taxCents, m.taxName);
   return (
@@ -60,6 +65,7 @@ export function CampPayBlock({ m, clubName, reference, busy, onPay }: {
         </>
       )}
       {!online && m.taxName && choice.card.taxCents > 0 && <p className={css.small}>{P.includes(0, choice.card.taxCents, m.taxName)}</p>}
+      {moved.length > 0 && <p className={cc.stateLine}>{P.fullBack(clubName, moved)}</p>}
       <Policy m={m} clubName={clubName} />
       {online && (
         <div className={css.payWays}>
@@ -87,7 +93,7 @@ export function CampPayBlock({ m, clubName, reference, busy, onPay }: {
           <p className={cc.askTitle}>{P.howTitle}</p>
           <p className={css.policyText}>{m.how.text ?? P.howAsk(clubName)}</p>
           <p className={cc.stateLine}>{P.payable(m.how.payableTo)}</p>
-          <p className={cc.stateLine}>{P.reference(reference)}</p>
+          <p className={cc.stateLine}>{P.reference(mine.ref)}</p>
         </div>
       )}
       {clearing}
@@ -140,6 +146,9 @@ export function CampAskCard({ m, mine, clubName, busy, onKeep, onAsk }: {
   const only = rows.length === 1;
   const [ticked, setTicked] = useState<string[]>([]);
   const chosen = only ? rows : rows.filter(r => ticked.includes(r.row));
+  const moved = chosen.filter(r => m.rows[r.row]?.fullBack).map(r => A.fullBackRow(r.child, r.session)), allMoved = moved.length > 0 && moved.length === chosen.length;
+  const rest = chosen.filter(r => !m.rows[r.row]?.fullBack).map(r => A.place(r.child, r.session));
+  const next = allMoved ? A.fullBackStays(clubName, A.stays(chosen)) : moved.length > 0 ? A.bodyRest(clubName, rest, A.stays(chosen)) : A.body(clubName, A.stays(chosen));
   const title = only ? A.titleOne(rows[0].child) : A.title;
   return (
     <div className={cc.ask} role="group" aria-label={title}>
@@ -155,8 +164,9 @@ export function CampAskCard({ m, mine, clubName, busy, onKeep, onAsk }: {
           </label>
         ))}
       </div>
-      <Policy m={m} clubName={clubName} />
-      <p className={cc.askBody}>{A.body(clubName, A.stays(chosen))} {chosen.length === 1 ? A.until(chosen[0].session) : ''}</p>
+      {!allMoved && <Policy m={m} clubName={clubName} />}
+      {moved.length > 0 && <p className={`${cc.askBody} ${allMoved ? cc.askFirst : ''}`}>{A.fullBack(clubName, moved)}</p>}
+      <p className={cc.askBody}>{next} {chosen.length === 1 ? A.until(chosen[0].session) : ''}</p>
       <div className={cc.askDoors}>
         <button type="button" className={`${kit.btn} ${kit.btnSecondary}`} disabled={busy} onClick={onKeep}>{A.keep}</button>
         <button type="button" className={`${kit.btn} ${kit.btnPrimary}`} disabled={busy || !chosen.length} onClick={() => onAsk(chosen.map(r => r.row))}>

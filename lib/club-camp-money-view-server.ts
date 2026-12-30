@@ -8,7 +8,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { fetchAllIn } from './supabase-paging';
 import { readEventCardClub } from './club-event-card-server';
 import {
-  CAMP_PAYMENT_COLUMNS, campRecordOfSignup, readCampDue, readCampMoney, type CampPayment,
+  CAMP_PAYMENT_COLUMNS, campRecordOfSignup, readCampDue, readCampFullBack, readCampMoney, type CampPayment,
 } from './club-camp-money-server';
 import { CAMP_PART_COLUMNS, readCampRequests, type CampRefundPart } from './club-camp-refund-server';
 import { campCharge, campPaidState, campPayChoices, sumCents, type CampFamilyLine, type CampFamilyMoney, type CampPayPrice } from './club-camp-money';
@@ -21,13 +21,14 @@ type Org = { id: string; name: string };
 export async function readCampFamilyMoney(org: Org, event: ClubEvent, mine: MyCampSignup): Promise<CampFamilyMoney | null> {
   const record = await campRecordOfSignup(org.id, mine.id);
   if (!record) return null;
-  const [money, due, club, lines, pays, requests, receipts] = await Promise.all([
+  const [money, due, club, lines, pays, requests, receipts, fullBack] = await Promise.all([
     readCampMoney(event.id, mine.id), readCampDue(mine.id), readEventCardClub(org.id),
     supabaseAdmin.from('club_camp_record_lines').select('id, child_key, child_session_id').eq('record_id', record.id),
     supabaseAdmin.from('club_camp_payments').select(`${CAMP_PAYMENT_COLUMNS}, shares:club_camp_payment_shares(line_id, amount_cents)`).eq('record_id', record.id)
       .in('state', ['paid', 'clearing']).order('paid_on').order('created_at'),
     readCampRequests(record.id),
     supabaseAdmin.from('club_camp_receipts').select('child_key').eq('record_id', record.id),
+    readCampFullBack(record.id),
   ]);
   if (lines.error) throw lines.error;
   if (receipts.error) throw receipts.error;
@@ -80,6 +81,7 @@ export async function readCampFamilyMoney(org: Org, event: ClubEvent, mine: MyCa
       return m ? [[s.row, {
         state: campPaidState(m), paidCents: Math.max(0, m.heldCents), heldCents: m.heldCents,
         canAsk: s.state === 'accepted' && m.heldCents > 0 && !s.started && !s.cancelled,
+        fullBack: !!m.line && fullBack.has(m.line),
       }]] : [];
     })),
     children, choices, dueNow: due.some(d => d.dueCents > 0), restDueOn: event.camp?.settings.restDueOn ?? null,

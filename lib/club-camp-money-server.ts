@@ -53,6 +53,13 @@ export async function readCampMoney(eventId: string, signupId: string | null): P
   }]));
 }
 
+/** The lines whose family was promised everything back (a dearer session the club moved the child to, unasked), while that stands (mig 683). */
+export async function readCampFullBack(recordId: string): Promise<Set<string>> {
+  const { data, error } = await supabaseAdmin.rpc('club_camp_full_back_lines', { p_record: recordId });
+  if (error) throw error;
+  return new Set(((data ?? []) as { line_id: string }[]).map(r => r.line_id));
+}
+
 /** What a payment made now would cover. */
 export async function readCampDue(signupId: string): Promise<CampDueRow[]> {
   const { data, error } = await supabaseAdmin.rpc('club_camp_due', { p_signup: signupId });
@@ -356,7 +363,8 @@ export function campMoneyRefusal(error: { code?: string; details?: string | null
   const C = MW.check;
   const d = Number(error.details) || 0;
   switch (error.code) {
-    case 'ES003': case 'ES092': return no(409, C.gone);
+    case 'ES003': return no(409, C.gone);
+    case 'ES092': return no(409, error.details === 'full_back' ? C.fullBack : C.gone);
     case 'ES034': return no(409, C.cancelled);
     case 'ES035': return no(409, C.already);
     case 'ES037': return no(400, C.refused);

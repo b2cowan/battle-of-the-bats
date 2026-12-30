@@ -3377,6 +3377,15 @@
         "column_default": null
       },
       {
+        "table_name": "club_camp_child_sessions",
+        "pos": 24,
+        "column_name": "taken_off",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
         "table_name": "club_camp_children",
         "pos": 1,
         "column_name": "id",
@@ -4169,6 +4178,15 @@
         "column_default": null
       },
       {
+        "table_name": "club_camp_record_lines",
+        "pos": 13,
+        "column_name": "full_back_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "club_camp_records",
         "pos": 1,
         "column_name": "id",
@@ -4649,6 +4667,15 @@
         "table_name": "club_camp_refund_shares",
         "pos": 7,
         "column_name": "fee_tax_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "club_camp_refund_shares",
+        "pos": 8,
+        "column_name": "again_cents",
         "data_type": "integer",
         "udt_name": "int4",
         "is_nullable": "NO",
@@ -65588,6 +65615,12 @@
         "table_name": "club_camp_refund_parts",
         "detail": "ENABLED",
         "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_camp_refund_shares",
+        "detail": "club_camp_refund_shares_again",
+        "check_clause": "((again_cents >= 0) AND (again_cents <= amount_cents))"
       },
       {
         "kind": "CHECK",

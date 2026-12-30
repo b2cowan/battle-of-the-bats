@@ -87,6 +87,8 @@ export const CAMP_MONEY_WORDS = {
     reference: (ref: string) => `Put your reference, ${ref}, with it.`, // (not drawn)
     keepOffer: 'Choose Keep the spot first, then pay.', // (not drawn)
     keepByPaying: 'Pay for this spot to keep it. What’s due is below.', // (not drawn)
+    /** Before a family that was moved, unasked, pays the difference: paying takes the new session. (not drawn) */
+    fullBack: (club: string, moved: string[]) => `${club} moved ${joinWithAnd(moved)}. If you don’t want that, ask to withdraw before you pay, and you get back everything you’ve paid for ${moved.length > 1 ? 'those places' : 'that place'}.`,
     clearing: (cents: number) => `${money(cents)} by bank debit is on its way. Banks take up to 5 business days.`, // (not drawn)
     elsewhere: 'A payment page is open for this sign-up. Finish there, or wait until it closes and try again.', // (not drawn)
     changed: 'What’s owed changed. Here it is as it is now.', // (not drawn)
@@ -123,7 +125,14 @@ export const CAMP_MONEY_WORDS = {
     titleOne: (child: string) => `Ask to withdraw ${child}`, // (not drawn)
     row: (child: string, session: string) => `${child}, ${session}`,
     policy: (club: string) => `${possessive(club)} refund policy`,
+    /** The club moved them to a dearer session, unasked (owner 2026-12-30): a full refund is promised. (not drawn) */
+    fullBack: (club: string, moved: string[]) => `${club} moved ${joinWithAnd(moved)}, so you get back everything you paid for ${moved.length > 1 ? 'those places' : 'that place'}, any card fee included.`,
+    fullBackRow: (child: string, session: string) => `${child} to ${session}`,
+    fullBackStays: (club: string, stays: string) => `${club} emails you when it’s done. ${stays} until then.`,
     body: (club: string, stays: string) => `${club} decides under its refund policy and emails you its answer. ${stays} until then.`,
+    place: (child: string, session: string) => `${child} in ${session}`,
+    /** Beside a promised child: whose place the club still decides. */
+    bodyRest: (club: string, rest: string[], stays: string) => `For ${joinWithAnd(rest)}, ${club} decides under its refund policy. It emails you its answer. ${stays} until then.`,
     /** "Maya stays in Week 2" */
     stays: (rows: { child: string; session: string }[]) => {
       const byChild = new Map<string, string[]>();
@@ -269,6 +278,12 @@ export const CAMP_MONEY_WORDS = {
     goesByHand: (cents: number) => `${money(cents)} was paid to you directly. Send it yourself, then mark it refunded.`,
     feeKept: 'FieldLogicHQ’s fee and the card fee aren’t returned.',
     feeBack: 'The card fee the family paid goes back too.',
+    feeBackFor: (children: string[]) => `The card fee the family paid for ${joinWithAnd([...new Set(children)])} goes back too.`,
+    /** A child moved, unasked, to a dearer session (owner 2026-12-30): the family was promised everything back. */
+    fullBack: (rows: string[]) => `You moved ${joinWithAnd(rows)}, and the family didn’t ask for it. If they leave, everything received goes back, any card fee included.`,
+    fullBackLeast: (least: number) => `At least ${money(least)} goes back.`,
+    fullBackNo: (children: string[]) => `To say no for anyone else, close this and use Refund to take ${joinWithAnd([...new Set(children)])} off first.`,
+    feeNotYours: 'FieldLogicHQ’s fee and Stripe’s fee aren’t returned to your club.',
     go: (cents: number) => `Refund ${money(cents)}`,
     goBlank: 'Refund',
     goOff: (cents: number) => (cents > 0 ? `Withdraw and refund ${money(cents)}` : 'Withdraw, nothing back'),
@@ -307,6 +322,7 @@ export const CAMP_MONEY_WORDS = {
     refundBegun: 'A refund has started on this payment, so it can’t be undone.',
     already: 'This payment is already undone.',
     notByHand: 'This refund isn’t one to send yourself.',
+    fullBack: 'You moved a child on this sign-up to a session that costs more, and the family didn’t ask for it. If they leave, everything received for them goes back.',
     childPaid: (child: string) => `Money was received for ${child}. Use Refund, so the family gets back what your policy says.`,
     childPaying: (child: string) => `${possessive(child)} family is on the payment page now. Try again in a few minutes.`,
     moveFull: 'That session is full, and money was received for this child. Choose a session with a spot.',
@@ -331,8 +347,6 @@ export const CAMP_MONEY_WORDS = {
       /** The money that covers it is a bank debit still on its way: nothing is owed back until it lands. */
       backClearing: (session: string, price: number, club: string, cents: number) => `${price > 0
         ? `${session} costs ${money(price)}, ${money(cents)} less than your payments` : `${session} is free`}. Your bank payment hasn’t cleared yet. Once it does, ${club} owes you ${money(cents)} back, and we’ll email you when it’s refunded.`,
-      /** A sign-up made for free sessions only keeps no payment record, so its page has no way to pay (/review 2026-12-25). */
-      askClub: (session: string, price: number, club: string) => `${session} costs ${money(price)}. ${club} will tell you how to pay.`,
       settled: (session: string, price: number) => `${session} costs ${money(price)}, and nothing more is owed.`,
       free: (session: string) => `${session} is free, so nothing is owed for it.`,
       ifAccepted: (session: string, price: number) => `${session} costs ${money(price)}. Nothing is owed unless your child is accepted.`,
@@ -455,16 +469,15 @@ export const CAMP_MONEY_WORDS = {
 
 /**
  * What the family owes, or is owed, for the session their child is now in, after the club moved them or put them on the waitlist
- * (owner 2026-12-25). The figures are the database's (mig 668 `club_camp_money`, `club_camp_due`), read after the press.
+ * (owner 2026-12-25). The figures are the database's (mig 683 `club_camp_money`, mig 668 `club_camp_due`), read after the press.
  */
 export function campChangeMoneyLine(state: string, m: { session: string; club: string; priceCents: number; heldCents: number; owedCents: number; dueCents: number; restDueOn: string | null;
-  /** The sign-up's page can take a payment (it has a payment record). */ payable: boolean; /** Some of what is held is a bank debit still on its way. */ clearing: boolean }): string | null {
+  /** Some of what is held is a bank debit still on its way. */ clearing: boolean }): string | null {
   const C = CAMP_MONEY_WORDS.email.change;
   if (state === 'accepted') {
     if (m.heldCents > m.priceCents) return (m.clearing ? C.backClearing : C.back)(m.session, m.priceCents, m.club, m.heldCents - m.priceCents);
     if (m.priceCents <= 0) return C.free(m.session);
     if (m.owedCents <= 0) return C.settled(m.session, m.priceCents);
-    if (!m.payable) return C.askClub(m.session, m.priceCents, m.club);
     return m.owedCents === m.priceCents ? CAMP_MONEY_WORDS.email.owes(m.session, m.owedCents, m.dueCents, m.restDueOn) : C.owes(m.session, m.priceCents, m.owedCents, m.dueCents, m.restDueOn);
   }
   if (state !== 'review' && state !== 'waitlist') return null;

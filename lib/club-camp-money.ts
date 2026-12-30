@@ -35,7 +35,7 @@ export function campShutReason(c: { policy: string | null; address: string | nul
   return c.registered && c.taxable && !c.rate ? 'tax' : null;
 }
 
-/** One child in one session, its money in cents (mig 668 `club_camp_money`). */
+/** One child in one session, its money in cents (mig 683 `club_camp_money`). */
 export type CampRowMoney = {
   row: string;
   /** Its line on the paid record, once money was ever asked of it. */
@@ -187,7 +187,7 @@ export type CampFamilyChoice = CampPayChoice & {
 export type CampFamilyLine = { kind: 'paid' | 'clearing' | 'refunded' | 'going' | 'club_sends'; day: string | null; method: CampMethod; cents: number };
 export type CampFamilyMoney = {
   /** Each row's money, and whether the family can ask to withdraw it (something paid, not started). */
-  rows: Record<string, { state: CampPaidState; paidCents: number; heldCents: number; canAsk: boolean }>;
+  rows: Record<string, { state: CampPaidState; paidCents: number; heldCents: number; canAsk: boolean; /** Everything goes back if they withdraw (mig 683). */ fullBack: boolean }>;
   children: Record<string, { lines: CampFamilyLine[]; stillCents: number; feesCents: number; receipt: string | null }>;
   choices: CampFamilyChoice[];
   /** Something is due now; false: only the rest, by its day. */
@@ -206,8 +206,9 @@ export type CampFamilyMoney = {
 
 // ─── What the club sees of a camp's money (lib/club-camp-money-club-server.ts reads it; drawing tabs 2, 5, 6) ──────────
 
-/** What counts toward a session's price: paid and clearing, less what was given back to be owed again (mig 668's `owed_cents` reads the
- *  same: change both). Money given back for good still counts. */
+/** What counts toward a session's price: paid and clearing, less what was given back to be owed again: a cancel's refund, and the
+ *  difference after a move to a cheaper session (owner 2026-12-30; mig 683's `owed_cents` reads the same: change both). Money given back
+ *  for good still counts. */
 export const campCounted = (m: { paidCents: number; clearingCents: number; backOwedCents: number }): number => m.paidCents + m.clearingCents - m.backOwedCents;
 
 /** One row's money on Events › Sign-ups (null: a session with no price, and no money ever counted for the child). */
@@ -225,10 +226,14 @@ export type CampAdminMoney = {
   asks: boolean;
   /** Refunds on this sign-up the club sends itself. */
   toSend: number;
+  /** The club moved this child, unasked, to a session the family owed more for, and the family may still leave with everything back (mig 683). */
+  fullBack: boolean;
 };
 export type CampClubLine = {
   id: string; row: string; child: string; childKey: string; session: string; state: CampChildState;
   priceCents: number; heldCents: number; owedCents: number; dueCents: number; giveBackCents: number;
+  /** The club moved this child, unasked, to a session the family owes more for: taken off, they get everything back (mig 683). */
+  fullBack: boolean;
 };
 export type CampClubPayment = {
   id: string; state: 'open' | 'clearing' | 'paid' | 'returned' | 'undone' | 'reversed'; method: CampMethod; cents: number;
@@ -259,14 +264,17 @@ export function campReceiveChoices(lines: readonly Pick<CampClubLine, 'owedCents
   return { depositsCents: now > 0 && now < all ? now : null, depositCount: due.length, allCents: all, whole: due.some(dueWhole) };
 }
 
-/** Where a refund of `cents` off these lines goes, newest payment first (mig 669 `club_camp_refund_open`; `payments` newest first):
- *  back the way it was paid online, and what the club received itself and sends itself. */
-export function campRefundSplit(payments: readonly Pick<CampClubPayment, 'method' | 'left'>[], lineIds: readonly string[], cents: number): { onlineCents: number; handCents: number } {
+/** Where a refund of `cents` off these lines goes: newest payment first (`payments` newest first), the lines promised everything back
+ *  before the rest (mig 683 `club_camp_refund_open`: change both). Back the way it was paid online, and what the club received itself
+ *  and sends itself. */
+export function campRefundSplit(payments: readonly Pick<CampClubPayment, 'method' | 'left'>[], lineIds: readonly string[], promisedIds: readonly string[], cents: number): { onlineCents: number; handCents: number } {
   let left = cents, onlineCents = 0, handCents = 0;
-  for (const p of payments) {
-    const take = Math.min(left, sumCents(p.left.filter(l => lineIds.includes(l.line)).map(l => l.cents)));
-    if (p.method === 'card' || p.method === 'bank_debit') onlineCents += take; else handCents += take;
-    left -= take;
+  for (const ids of [promisedIds, lineIds.filter(id => !promisedIds.includes(id))]) {
+    for (const p of payments) {
+      const take = Math.min(left, sumCents(p.left.filter(l => ids.includes(l.line)).map(l => l.cents)));
+      if (p.method === 'card' || p.method === 'bank_debit') onlineCents += take; else handCents += take;
+      left -= take;
+    }
   }
   return { onlineCents, handCents };
 }

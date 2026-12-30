@@ -197,7 +197,7 @@ describe('the club’s Audit log shows Sessions 3 and 4’s camp lines and the s
       assert.ok(admin.includes(`'${a}'`), `${a} written in club-camp-admin-server.ts`);
     }
     const signup = readFileSync('lib/club-camp-signup.ts', 'utf8');
-    assert.match(signup, /CAMP_DECIDE_ACTS: readonly CampDecideAct\[\] = \['approve', 'decline', 'waitlist', 'offer', 'more_time', 'take_back'\]/);
+    assert.match(signup, /CAMP_DECIDE_ACTS: readonly CampDecideAct\[\] = \['approve', 'decline', 'waitlist', 'offer', 'more_time', 'take_back', 'take_off'\]/);
     const money = readFileSync('lib/club-camp-money-server.ts', 'utf8');
     for (const a of ['camp_payment_received', 'camp_payment_undone']) assert.ok(money.includes(`'${a}'`), a);
     const refund = readFileSync('lib/club-camp-refund-server.ts', 'utf8');

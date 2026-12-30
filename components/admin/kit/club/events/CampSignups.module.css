@@ -38,6 +38,7 @@
 .tickPrice { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .tick.tickOff { cursor: not-allowed; color: var(--text-tertiary); }
 p.moveLine { margin: 1rem 0 0; font-size: 0.9375rem; font-weight: 600; color: var(--text-primary); }
+p.mustTell { margin: 0.75rem 0 0; }
 /* Empty, it keeps its place in the page: a screen reader only announces words that arrive in a region already there. */
 p.moveLine:empty { margin: 0; }
 /* The add window's "email the family" tick sits under the "Add a child" button: it is its own choice, not the button's. */
@@ -79,6 +80,7 @@ p.moveLine:empty { margin: 0; }
 .choices { margin-bottom: 0.9rem; }
 @media (min-width: 769px) { .choices .tick { min-height: 0; } .choices { gap: 0.6rem; } }
 .notice { margin-top: 1rem; }
+.onlyAmount { margin: 0; font-weight: 600; }
 
 /* Session 5, the instructor and helper window: "Add them here" is a door in the hint's sentence, and the added person's fields
    sit together under the Person label. */

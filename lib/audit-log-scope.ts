@@ -81,9 +81,9 @@ export const AUDIT_SCOPE_GROUPS: readonly AuditScopeGroup[] = [
     title: 'Camps',
     lines: [
       { text: 'An instructor or helper put on or taken off a camp, or given other sessions', actions: ['camp_staff_added', 'camp_staff_removed', 'camp_staff_sessions_changed'] },
-      { text: 'A child accepted, declined, waitlisted, offered a spot or moved; an offer given more time or taken back', actions: [
+      { text: 'A child accepted, declined, waitlisted, offered a spot, moved or taken off; an offer given more time or taken back', actions: [
         'camp_signup_approve', 'camp_signup_decline', 'camp_signup_waitlist', 'camp_signup_offer', 'camp_signup_more_time',
-        'camp_signup_take_back', 'camp_signup_move',
+        'camp_signup_take_back', 'camp_signup_take_off', 'camp_signup_move',
       ] },
       { text: 'A sign-up added by hand, or its link sent again', actions: ['camp_signup_add', 'camp_signup_send_link'] },
       { text: 'A session cancelled or put back', actions: ['camp_session_cancel', 'camp_session_put_back'] },

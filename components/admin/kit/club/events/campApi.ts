@@ -54,14 +54,14 @@ async function send(url: string, body: unknown): Promise<Sent> {
   }
 }
 
-/** Approve · Decline · Put on the waitlist · Offer the spot · Give more time · Take the offer back, on one child in one session.
+/** Approve · Decline · Put on the waitlist · Offer the spot · Give more time · Take the offer back · Take off, on one child in one session.
  *  `tell` (Put on the waitlist): "Email the family" is ticked; the answer's `told` says whether it went. */
 export const sendCampDecide = (slug: string, eventId: string, rowId: string, act: CampDecideAct, tell = false) =>
   send(eventsApi(slug, `/${eventId}/camp-signups/rows/${rowId}`), { act, tell });
 
-/** Move to another session (`tell` as above). */
-export const sendCampMove = (slug: string, eventId: string, rowId: string, sessionId: string, tell: boolean) =>
-  send(eventsApi(slug, `/${eventId}/camp-signups/rows/${rowId}`), { act: 'move', sessionId, tell });
+/** Move to another session (`tell` as above; `asked`: the family asked for it). */
+export const sendCampMove = (slug: string, eventId: string, rowId: string, sessionId: string, tell: boolean, asked: boolean) =>
+  send(eventsApi(slug, `/${eventId}/camp-signups/rows/${rowId}`), { act: 'move', sessionId, tell, asked });
 
 /** Send the link again. */
 export const sendCampLink = (slug: string, eventId: string, signupId: string) =>

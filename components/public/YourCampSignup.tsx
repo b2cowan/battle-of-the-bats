@@ -132,7 +132,7 @@ export default function YourCampSignup(p: {
         <span>{s.name}<span className={cc.stateLine} style={{ display: 'block' }}>{s.when}</span></span>
         <span className={cc.stateWords}>{words}</span>
         {s.cancelled && <p className={cc.stateLine}>{W.mine.cancelledLine(s.name)}</p>}
-        {s.state === 'declined' && <p className={cc.stateLine}>{W.mine.declinedLine(p.clubName, c.firstName, s.name)}</p>}
+        {s.state === 'declined' && <p className={cc.stateLine}>{(s.takenOff ? W.mine.takenOffLine : W.mine.declinedLine)(p.clubName, c.firstName, s.name)}</p>}
         {s.state === 'offered' && !shut && own && own.state !== 'free' && <p className={cc.stateLine}>{keepByPaying ? MW.pay.keepByPaying : W.mine.keepSpotHint(p.clubName)}</p>}
         {rejoin && <p className={cc.stateLine}>{W.mine.rejoinHint}</p>}
         {/* The session's own step forward stays on its row; every way off is in the card's row of doors below. */}
@@ -222,7 +222,7 @@ export default function YourCampSignup(p: {
           </div>
         ))}
       </div>
-      {m && <CampPayBlock m={m} clubName={p.clubName} reference={p.mine.ref} busy={busy} onPay={(what, rail, cents) => void pay(what, rail, cents)} />}
+      {m && <CampPayBlock m={m} mine={p.mine} clubName={p.clubName} busy={busy} onPay={(what, rail, cents) => void pay(what, rail, cents)} />}
       {/* Another child or session is a separate sign-up: a quiet door, never this page's next step (owner 2026-12-21). */}
       {p.signUpHref && (
         <div>

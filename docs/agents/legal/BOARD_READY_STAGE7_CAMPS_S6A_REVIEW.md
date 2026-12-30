@@ -52,3 +52,22 @@ Reviewed: the emails "A change to your sign-up" (a child moved; a child put on t
 - **For the one policy version (Privacy §5, camp emails):** "We also email you if the club moves your child to another session or puts
   them on the waitlist, unless the club chooses not to send it." Drop the last clause for price rises if question 2 is a yes.
 - Not verified: how Ontario's consumer law treats a price raised without the family's consent.
+
+## The four calls of walk §735 (2026-12-30, code read on `dev`, held off production)
+
+Closes owner questions 1 to 3 above, all ruled as recommended 2026-12-30.
+
+- **CASL: pass.** "A change to your sign-up" and the new "taken off" email are service notices about the family's own sign-up, from the
+  club. **Privacy: pass.** Neither names a child; no new information is collected (the club's tick "The family asked for this move" is
+  kept with the ids on the audit log).
+- **The promise is the club's, in the club's name** (email, family page), and the Move window says it to the club before the press. The
+  product holds to it: a "no", or less than everything, is refused. FieldLogicHQ promises nothing.
+- **Fixed from this review:** the email said "before you pay anything more", which a family could read as losing the promise by paying
+  for a sibling. It now says "before you pay more for this child's place", which is what the product does.
+- **No published text changes for this alone.** For the one camp policy version, the Privacy §5 sentence becomes: "We also email you if
+  the club moves your child to another session or puts them on the waitlist. The club can choose not to send it, except when you will
+  owe more, or when the move ends a full refund it promised you." (The second case: owner yes 2026-12-30, the email says the promise is over.) Optional line for the camp part of the Payments Terms: a club that moves a paid child to a session that costs more, unasked,
+  agrees to give back everything if the family withdraws before paying more and before the session starts.
+- **Open, for a lawyer's eye:** a family that never answers the email stays in the dearer session and is shown as owing the difference.
+  Whether Ontario's consumer law lets a club claim a raised price the family never agreed to is **not verified**: the regulation's own
+  page refused to be read on 2026-12-30 (O. Reg. 17/05, the sections on amending an agreement). The exposure is the club's.

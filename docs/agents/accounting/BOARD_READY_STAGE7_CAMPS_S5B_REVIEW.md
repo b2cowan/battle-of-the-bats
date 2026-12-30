@@ -115,3 +115,16 @@ Saskatchewan line.
   price, freezing the terms `club_camp_signup_on_terms` freezes (seller, tax class, rate and number, refund policy), refuse when a
   Taxable camp's rate or number can't be established, and show the family the refund policy before they pay (/legal). Until then the
   emails say the club will tell them how to pay.
+
+## The four calls of walk §735 and the refund rule (2026-12-30, code and migration 683 read; the PRODUCT's customer books, ours unchanged)
+
+- **Pass, no must-fix. The owner question above is closed:** a move that first puts a free-only sign-up on a price makes its payment
+  record on that day's seller, tax class, rate, number and refund policy, and is refused in words when any is missing.
+- **A full refund the move promised:** each payment's own tax comes back with it, the card fee and its tax too, and the credit note
+  carries both, as a cancelled session's does. FieldLogicHQ's fee is still not returned, so the club carries it and the card fee.
+- **The difference owed again after moving back up:** the first refund keeps its credit note; the later payment is taxed as its own
+  payment, at the rate frozen on the record. Nothing is taxed twice.
+- **Take off, unpaid:** no money moved, so no receipt, no credit note and no book entry.
+- **Fixed from this review:** a cheque the club received before the move but recorded after it no longer counts as the family paying more
+  (it would have ended the full-refund promise).
+- FieldLogicHQ's own fee, tax and Bookkeeping: untouched.

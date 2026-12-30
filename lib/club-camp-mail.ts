@@ -29,7 +29,7 @@ export type CampMailKey = 'club_camp_signup' | 'club_camp_accepted' | 'club_camp
   | 'club_camp_session_moved' | 'club_camp_session_cancelled' | 'club_camp_session_back_on' | 'club_camp_cancelled' | 'club_camp_back_on'
   | 'club_camp_signup_link'
   // Owner 2026-12-25: the club moved a child to another session, or put them on the waitlist.
-  | 'club_camp_child_moved' | 'club_camp_waitlisted'
+  | 'club_camp_child_moved' | 'club_camp_waitlisted' | 'club_camp_taken_off'
   // Session 4: the money.
   | 'club_camp_payment_received' | 'club_camp_payment_clearing' | 'club_camp_payment_returned' | 'club_camp_payment_taken_back'
   | 'club_camp_refund' | 'club_camp_refund_didnt_reach' | 'club_camp_refund_recorded' | 'club_camp_withdraw_answer' | 'club_camp_receipts_link'

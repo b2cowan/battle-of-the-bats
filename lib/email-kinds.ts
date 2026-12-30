@@ -220,6 +220,7 @@ export const EMAIL_KINDS = {
   // Owner 2026-12-25: Move to another session and Put on the waitlist, when the club leaves "Email the family" ticked.
   club_camp_child_moved:                { klass: 'family', label: 'Camp child moved to another session' },
   club_camp_waitlisted:                 { klass: 'family', label: 'Camp child put on the waitlist' },
+  club_camp_taken_off:                  { klass: 'family', label: 'Camp child taken off a session' },
   // Session 4: a camp's money.
   club_camp_payment_received:           { klass: 'family', label: 'Camp payment received' },
   club_camp_payment_clearing:           { klass: 'family', label: 'Camp bank payment clearing' },

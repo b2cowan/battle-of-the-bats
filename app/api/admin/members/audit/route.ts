@@ -48,6 +48,7 @@ const ACTION_LABELS: Record<string, string> = {
   camp_signup_offer:     'Camp spot offered',
   camp_signup_more_time: 'Camp offer given more time',
   camp_signup_take_back: 'Camp offer taken back',
+  camp_signup_take_off:  'Camp child taken off',
   camp_signup_move:      'Camp child moved',
   camp_signup_add:       'Camp sign-up added',
   camp_signup_send_link: 'Camp sign-up link sent',

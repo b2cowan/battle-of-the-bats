@@ -9,7 +9,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { campsOpen } from './camps-open';
 import {
-  CAMP_PAYMENT_COLUMNS, campRecordOfSignup, readCampDue, readCampMoney, type CampPayment,
+  CAMP_PAYMENT_COLUMNS, campRecordOfSignup, readCampDue, readCampFullBack, readCampMoney, type CampPayment,
 } from './club-camp-money-server';
 import { CAMP_PART_COLUMNS, CAMP_REFUND_COLUMNS, readCampRequests, type CampRefund, type CampRefundPart } from './club-camp-refund-server';
 import { readCampReceiptRows } from './club-camp-receipt-server';
@@ -42,8 +42,8 @@ export async function readCampListMoney(orgId: string, camps: readonly { id: str
   const money = await Promise.all(priced.map(c => readCampMoney(c.id, null)));
   const recordIds = records.map(r => r.id);
   const [lines, asks, parts] = recordIds.length ? await Promise.all([
-    fetchAllIn<{ id: string; record_id: string; closed_at: string | null }>(recordIds, (chunk, a, b) => supabaseAdmin.from('club_camp_record_lines')
-      .select('id, record_id, closed_at').in('record_id', chunk).order('id').range(a, b)),
+    fetchAllIn<{ id: string; record_id: string; closed_at: string | null; full_back_at: string | null }>(recordIds, (chunk, a, b) => supabaseAdmin.from('club_camp_record_lines')
+      .select('id, record_id, closed_at, full_back_at').in('record_id', chunk).order('id').range(a, b)),
     fetchAllIn<{ line_ids: string[] }>(recordIds, (chunk, a, b) => supabaseAdmin.from('club_camp_withdraw_requests')
       .select('id, line_ids').in('record_id', chunk).eq('state', 'open').order('id').range(a, b)),
     fetchAll<{ id: string; refund: { record_id: string } | null }>((a, b) => supabaseAdmin.from('club_camp_refund_parts')
@@ -53,6 +53,9 @@ export async function readCampListMoney(orgId: string, camps: readonly { id: str
   const lineOf = new Map(lines.map(l => [l.id, l]));
   const asked = new Set(asks.flatMap(a => a.line_ids)), sends = new Map<string, number>();
   for (const p of parts) if (p.refund) sends.set(p.refund.record_id, (sends.get(p.refund.record_id) ?? 0) + 1);
+  // The stamp alone isn't the promise (paying more, or the start, ends it): the few records that carry one are asked.
+  const stamped = [...new Set(lines.filter(l => l.full_back_at).map(l => l.record_id))];
+  const promised = new Set((await Promise.all(stamped.map(readCampFullBack))).flatMap(s => [...s]));
   const dueOf = new Map(priced.map(c => [c.id, c.restDueOn]));
   const byRow = new Map(money.flatMap(m => [...m]));
   for (const r of rows) {
@@ -68,7 +71,7 @@ export async function readCampListMoney(orgId: string, camps: readonly { id: str
       priceCents: m.priceCents, heldCents: m.heldCents, owedCents: r.state === 'accepted' ? m.owedCents : 0, clearingCents: m.clearingCents, paying: m.openingCents > 0,
       countedCents: counted,
       giveBackCents: campToGiveBack(r.state, m, !!line?.closed_at), lateSince: campRestLate(r.state, m.owedCents, due, today) ? due : null,
-      asks, toSend,
+      asks, toSend, fullBack: !!m.line && promised.has(m.line),
     });
   }
   return out;
@@ -99,7 +102,7 @@ export async function readCampClubMoney(orgId: string, event: ClubEvent, signupI
   if (!campsOpen()) return null;
   const record = await campRecordOfSignup(orgId, signupId);
   if (!record || record.event_id !== event.id) return null;
-  const [money, due, rows, lines, pays, refunds, receipts, requests] = await Promise.all([
+  const [money, due, rows, lines, pays, refunds, receipts, requests, fullBack] = await Promise.all([
     readCampMoney(event.id, signupId), readCampDue(signupId),
     fetchAll<{ id: string; state: CampChildState; session_id: string; child: { id: string; first_name: string; position: number } | null }>((a, b) => supabaseAdmin.from('club_camp_child_sessions')
       .select('id, state, session_id, child:club_camp_children(id, first_name, position)').eq('signup_id', signupId).order('id').range(a, b)
@@ -113,7 +116,7 @@ export async function readCampClubMoney(orgId: string, event: ClubEvent, signupI
     fetchAll<CampRefund & { parts: (CampRefundPart & { shares: Share[] })[] }>((a, b) => supabaseAdmin.from('club_camp_refunds')
       .select(`${CAMP_REFUND_COLUMNS}, parts:club_camp_refund_parts(${CAMP_PART_COLUMNS}, shares:club_camp_refund_shares(line_id, amount_cents))`).eq('record_id', record.id)
       .order('created_at', { ascending: false }).order('id').range(a, b).overrideTypes<(CampRefund & { parts: (CampRefundPart & { shares: Share[] })[] })[], { merge: false }>()),
-    readCampReceiptRows(record.id), readCampRequests(record.id),
+    readCampReceiptRows(record.id), readCampRequests(record.id), readCampFullBack(record.id),
   ]);
   const parts = refunds.flatMap(f => f.parts).filter(p => p.status !== 'void');
   const disputed = await disputedPayments([...new Set(pays.flatMap(p => (p.online_payment_id ? [p.online_payment_id] : [])))]);
@@ -140,6 +143,7 @@ export async function readCampClubMoney(orgId: string, event: ClubEvent, signupI
       place: r.child.position, first: session.get(r.session_id)?.first ?? '', line: {
         id: l?.id ?? '', row: r.id, child: r.child.first_name, childKey: l?.child_key ?? r.child.id, session: session.get(r.session_id)?.name ?? '', state: r.state,
         priceCents: m.priceCents, heldCents: m.heldCents, owedCents: d?.owedCents ?? 0, dueCents: d?.dueCents ?? 0, giveBackCents: campToGiveBack(r.state, m, !!l?.closed_at),
+        fullBack: !!l && fullBack.has(l.id),
       },
     }];
   }).sort((a, b) => a.place - b.place || a.first.localeCompare(b.first) || a.line.session.localeCompare(b.line.session)).map(x => x.line);

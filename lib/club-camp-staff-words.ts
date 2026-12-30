@@ -240,6 +240,7 @@ export const STAFF_WORDS = {
       offer: 'Offered a child a spot on a camp session',
       more_time: 'Gave a family more time to keep a camp spot',
       take_back: 'Took back the offer of a camp spot',
+      take_off: 'Took a child off a camp session that had started',
       move: 'Moved a child to another camp session',
       add: 'Added a camp sign-up by hand',
       sendLink: 'Sent a family their camp sign-up link again',

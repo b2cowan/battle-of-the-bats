@@ -61,7 +61,7 @@ const L = W.list;
 
 const ACT_LABELS: Record<CampRowAct, string> = {
   approve: L.approve, offer: L.offerSpot, decline: L.menu.decline, move: L.menu.move, waitlist: L.menu.waitlist,
-  send_link: L.menu.sendAgain, more_time: L.menu.moreTime, take_back: L.menu.takeBack,
+  send_link: L.menu.sendAgain, more_time: L.menu.moreTime, take_back: L.menu.takeBack, take_off: L.menu.takeOff,
   received: MW.list.markReceived, refund: MW.list.refund, answer: MW.record.answer,
 };
 
@@ -155,7 +155,7 @@ export default function CampSignupsScreen() {
     setRowError(null);
     if (a === 'move') { setMoving(r); return; }
     if (a === 'received' || a === 'refund' || a === 'answer') { setPaying({ act: a, row: r }); return; }
-    if (a === 'approve' || a === 'decline' || a === 'waitlist' || a === 'more_time' || a === 'take_back') { setTell(true); setAsk({ kind: a, row: r }); return; }
+    if (a !== 'offer' && a !== 'send_link') { setTell(true); setAsk({ kind: a, row: r }); return; }
     setBusyId(r.id);
     const res = a === 'send_link' ? await sendCampLink(slug, r.eventId, r.signup.id) : await sendCampDecide(slug, r.eventId, r.id, a);
     setBusyId(null);
@@ -228,7 +228,7 @@ export default function CampSignupsScreen() {
   const stateCell = (r: CampAdminRow): ReactNode => r.state === 'offered' && r.offerLastDay ? L.offeredUntil(day(r.offerLastDay))
     : r.state === 'waitlist' ? <span className={repKit.dim}>—</span> : null;
   const endedCell = (r: CampAdminRow) => {
-    const what = r.state === 'declined' ? L.endedWords.declined : r.state === 'withdrawn' ? L.endedWords.withdrawn
+    const what = r.state === 'declined' ? (r.takenOff ? L.endedWords.takenOff : L.endedWords.declined) : r.state === 'withdrawn' ? L.endedWords.withdrawn
       : r.endedBy === 'club' ? L.endedWords.lapsedByClub : L.endedWords.lapsed;
     return <>{what}{r.endedAt && <span className={repKit.cellSub}>{day(orgDayKey(r.endedAt))}</span>}</>;
   };
@@ -449,6 +449,7 @@ export default function CampSignupsScreen() {
               campOf.get(r.eventId)?.sessions.find(x => x.id === r.sessionId)?.firstDay))),
             body: C.moreTime.body, go: C.moreTime.go,
           }
+          : ask.kind === 'take_off' ? { title: C.takeOff.title(r.child.firstName, s), body: C.takeOff.body(r.child.firstName), go: C.takeOff.go }
           : { title: C.takeBack.title(r.child.firstName), body: C.takeBack.body(r.child.firstName, s), go: C.takeBack.go };
         return <ConfirmWindow title={words.title} body={words.body} go={words.go} onClose={() => setAsk(null)} onConfirm={() => decide(r, ask.kind)}>
           {ask.kind === 'waitlist' && <CampTellTick on={tell} onChange={setTell} />}

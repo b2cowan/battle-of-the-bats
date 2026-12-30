@@ -277,7 +277,7 @@ export const sessionWhenLine = (s: Pick<CampSession, 'mode' | 'days' | 'startTim
 const earlyBirdRunning = (settings: Pick<CampSettings, 'earlyBirdUntil'>, today: string): boolean =>
   !!settings.earlyBirdUntil && today <= settings.earlyBirdUntil;
 
-/** What a session costs a child who signed up on `signedUpOn` (mig 668 `club_camp_move_child` charges by the same rule: change both). */
+/** What a session costs a child who signed up on `signedUpOn` (mig 683 `club_camp_move_child` charges by the same rule: change both). */
 export function sessionPriceFor(s: Pick<CampSession, 'priceCents' | 'earlyPriceCents'>, settings: Pick<CampSettings, 'earlyBirdUntil'>, signedUpOn: string): { cents: number; early: boolean } {
   const early = s.earlyPriceCents != null && earlyBirdRunning(settings, signedUpOn);
   return { cents: (early ? s.earlyPriceCents : s.priceCents) ?? 0, early };

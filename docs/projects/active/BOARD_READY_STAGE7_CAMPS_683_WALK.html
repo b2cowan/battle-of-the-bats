@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camps answers walk, the four calls</title>
+<meta name="claude:search" content="A checkable walk-through for camps, the four calls of walk 735 and the refund rule: a free sign-up moved to a paid session can pay, Take off for a child who never came, the email that always goes, a full refund after a move the family did not ask for, and a difference owed again. Four choices for the owner at the end. Tick each step, note what didn't pass, and copy a summary. A QA checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#12201c,#e8f1ec);--soft:light-dark(#55635e,#a7b8b0);--line:light-dark(#dde5e1,#25352f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f5f8f6,#14211c);--ok:light-dark(#0b7a4b,#6fdca5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px}
+header p{margin:4px 0;color:var(--lime);max-width:70ch}
+.login{margin-top:16px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.login b{color:#fff}.login code{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.meter{flex:1 1 200px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{margin-top:28px}
+h2{font:700 22px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+li.done{border-color:var(--ok)}
+li.fail{border-color:var(--coral)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.n{font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;width:2.2em}
+.do{font-weight:600;overflow-wrap:anywhere}
+.see{color:var(--soft);margin-top:2px}
+q{quotes:"“" "”"}q{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button{min-height:36px;font-size:14px;padding:0 12px}
+.fail .tools .no{border-color:var(--coral);color:var(--coral)}
+textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+li.else{border-color:var(--ok)}.else .tools .el{border-color:var(--ok);color:var(--ok)}
+.fail textarea,.noted textarea{display:block}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:12px 14px;border-radius:6px;margin-top:12px}
+.proven{border-left-color:var(--ok)}
+.links{display:grid;gap:4px;margin-top:6px}.links code{overflow-wrap:anywhere;font-size:14px}
+#copied{color:var(--ok);font-weight:600}
+.note ul{margin:6px 0 0;padding-left:20px}.note li{border:0;padding:2px 0;background:none;border-radius:0}
+.mail{margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:12px 14px;color:var(--ink)}
+.mail b{display:block;margin-bottom:4px}.mail p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Camps: your four calls and the refund rule</h1>
+  <p>A child moved from a free session to a paid one can pay. A child who never came can be taken off. A family always hears when it will owe more, and can leave with everything back after a move it didn’t ask for. A refunded difference is owed again if the child moves back up.</p>
+  <p>On dev (your own computer, the dev server), in <b>UAT Rep Club</b>. Camps stay switched off on production.</p>
+  <div class="login">
+    <div><b>UAT Rep Club owner:</b> <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Sign in at:</b> <code>http://localhost:3000/auth/login</code></div>
+  </div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="count">0 of 0</span><span class="meter"><i id="fill"></i></span>
+  <button class="main" id="copy" type="button">Copy summary</button><span id="copied" aria-live="polite"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="note proven"><b>Already proven, no need to walk</b>
+    <ul>
+      <li>On test data that was undone afterwards: a goodwill refund with no move is never owed again, and a refund that is part difference and part goodwill brings back only the difference.</li>
+      <li>The promise of a full refund ends when the family pays more for that child, when the session starts, or when a later move was asked for or leaves nothing owed. A request made before it ends still counts, even if they pay after asking. Money the club received itself on or before the day of the move doesn’t end it.</li>
+      <li>When a later move the family asked for ends that promise, the family is emailed even with <q>Email the family</q> cleared.</li>
+      <li>A card fee the family paid goes back with a promised refund. A brother’s or sister’s money in the same request is not changed by it.</li>
+      <li>A page left open too long can’t give back less than was promised, or say no: the server and the database both check.</li>
+    </ul>
+  </div>
+  <div class="note"><b>Before you start</b>
+    <ul>
+      <li><q>Answers walk moving camp</q>, Jan 25 to 29: Free mornings, Half days $200, Full days $250 and Long days $300. Finn is in Free mornings. Ava, Ben and Dev paid $250 for Full days. Cam owes it.</li>
+      <li><q>Answers walk started camp</q>: Week 1, $100, started yesterday. Rui is paid. Leo owes it and never came.</li>
+      <li>Walk the parts in order. Each step works once; ask for the data to be made again to repeat it. On dev, no email is delivered. The first opening of a page is slow, and a list can take a few seconds to change after a press.</li>
+    </ul>
+    <div class="links">
+      <div>Moving camp’s accepted children: <code>http://localhost:3000/uat-rep-club/admin/events/sign-ups?camp=b57cefb6-536b-4e45-a6e1-437b05cc8048&amp;view=accepted</code></div>
+      <div>Started camp’s accepted children: <code>http://localhost:3000/uat-rep-club/admin/events/sign-ups?camp=cd3d6358-fa41-46de-8a3d-ea929914caba&amp;view=accepted</code></div>
+      <div>Finn’s family page: <code>http://localhost:3000/uat-rep-club/events/answers-walk-moving-camp-2027-9/your-sign-up/_MbTxzkFTOSHqp2CKB7RSQ._rGgNSQelHAcLBaunBZKiA</code></div>
+      <div>Ava’s family page: <code>http://localhost:3000/uat-rep-club/events/answers-walk-moving-camp-2027-9/your-sign-up/oUp_hhDMRMyuRPoNL_vurA.iRoPx63iluBwXJKyZGE1WQ</code></div>
+      <div>Ben’s family page: <code>http://localhost:3000/uat-rep-club/events/answers-walk-moving-camp-2027-9/your-sign-up/EsjGqSsgR5KAlAAzSnPnzw.sMBCkPQnhhOOLa2j5_Fvvg</code></div>
+      <div>Leo’s family page: <code>http://localhost:3000/uat-rep-club/events/answers-walk-started-camp-2027-3/your-sign-up/QDBEoGvXRVa3kIIBcOUgfQ.zlWRMzZIk8HzeovFZx7phA</code></div>
+    </div>
+  </div>
+  <div id="list"></div>
+</div></main>
+<script>
+{
+const S = [
+ {
+  "h": "Part 1 · From a free session to a paid one can pay (call 1)",
+  "lede": "Signed in as the UAT Rep Club owner. Open the moving camp’s accepted children.",
+  "steps": [
+   [
+    "Press the ⋯ beside Finn, then <q>Move to another session</q>.",
+    "Three sessions with their prices: Full days $250.00, Half days $200.00, Long days $300.00."
+   ],
+   [
+    "Choose <q>Full days</q>.",
+    "<q>$250.00 more. Finn’s family will owe $250.00.</q>"
+   ],
+   [
+    "Press <q>Move</q>.",
+    "<q>Saved.</q> Finn is in Full days, <q>$250.00 owed</q>, with <q>Mark received</q>."
+   ],
+   [
+    "Open Finn’s family page in a private window.",
+    "<q>To pay now</q>: Full days, $250.00, the club’s refund policy and <q>How to pay</q>. Before the move this page had nothing to pay."
+   ],
+   [
+    "Back in the club, press <q>Mark received</q> beside Finn.",
+    "<q>All of it, $250.00</q> is picked."
+   ],
+   [
+    "Choose <q>Cash</q> and press <q>Mark $250.00 received</q>.",
+    "Finn’s row says <q>Paid</q>."
+   ]
+  ]
+ },
+ {
+  "h": "Part 2 · The email always goes when they’ll owe more (call 3)",
+  "lede": "",
+  "steps": [
+   [
+    "Press the ⋯ beside Cam, <q>Move to another session</q>, and choose <q>Half days</q>.",
+    "<q>Email the family</q> is a tick you can clear: this move costs less."
+   ],
+   [
+    "Choose <q>Long days</q> instead.",
+    "The tick is gone. <q>The family is emailed, because they’ll owe more.</q>"
+   ],
+   [
+    "Press <q>Move</q>.",
+    "<q>Saved.</q> Cam is in Long days, <q>$300.00 owed</q>."
+   ],
+   [
+    "Read the email Cam’s family gets.",
+    "<div class=\"mail\"><b>A change to your sign-up for Answers walk moving camp</b><p>UAT Rep Club moved a child on your sign-up from Full days to Long days of Answers walk moving camp, Mon to Fri, Jan 25–29.</p><p>Your child is accepted in Long days.</p><p>Long days costs $300.00, due now. Your sign-up page shows how to pay.</p><p>If you don’t want this change, contact UAT Rep Club before you pay. You can also take your child off, or ask to withdraw, on your sign-up page.</p><p>Your sign-up page shows each child’s sessions.</p></div>"
+   ]
+  ]
+ },
+ {
+  "h": "Part 3 · A move they didn’t ask for: everything back (call 4)",
+  "lede": "",
+  "steps": [
+   [
+    "Press the ⋯ beside Ava, <q>Move to another session</q>, and choose <q>Long days</q>.",
+    "A new tick, not ticked: <q>The family asked for this move</q>. Under it: <q>If they didn’t, they can withdraw before they pay more and get back everything they paid, any card fee included.</q>"
+   ],
+   [
+    "Leave it clear and press <q>Move</q>.",
+    "<q>Saved.</q> Ava is in Long days: <q>$250.00 of $300.00</q>, <q>$50.00 owed</q>."
+   ],
+   [
+    "Read the email Ava’s family gets.",
+    "<div class=\"mail\"><b>A change to your sign-up for Answers walk moving camp</b><p>UAT Rep Club moved a child on your sign-up from Full days to Long days of Answers walk moving camp, Mon to Fri, Jan 25–29.</p><p>Your child is accepted in Long days.</p><p>Long days costs $300.00, and $50.00 of it is still owed, due now. Your sign-up page shows how to pay.</p><p>If you don’t want this change, ask to withdraw on your sign-up page before you pay more for this child’s place and before Long days starts. UAT Rep Club will give back everything you paid for it, any card fee included.</p><p>Your sign-up page shows each child’s sessions.</p></div>"
+   ],
+   [
+    "Open Ava’s family page.",
+    "Under the $50.00 to pay: <q>UAT Rep Club moved Ava to Long days. If you don’t want that, ask to withdraw before you pay, and you get back everything you’ve paid for that place.</q>"
+   ],
+   [
+    "Press <q>Ask to withdraw</q>.",
+    "<q>UAT Rep Club moved Ava to Long days, so you get back everything you paid for that place, any card fee included.</q>"
+   ],
+   [
+    "Press <q>Ask to withdraw Ava from Long days</q>.",
+    "<q>You asked to withdraw Ava from Long days. UAT Rep Club will email you its answer.</q>"
+   ],
+   [
+    "In the club, press <q>Answer the request</q> beside Ava.",
+    "<q>You moved Ava to Long days, and the family didn’t ask for it.</q> The amount is <q>Everything received, $250.00</q>, with nothing else to choose, and there is no <q>Say no</q>."
+   ],
+   [
+    "Press <q>Withdraw and refund $250.00</q>.",
+    "Ava leaves <q>Accepted</q>. Above the list: <q>1 refund to send yourself</q>, because this money came by e-transfer."
+   ]
+  ]
+ },
+ {
+  "h": "Part 4 · A move they did ask for: no promise (call 4)",
+  "lede": "",
+  "steps": [
+   [
+    "Move Ben to <q>Long days</q>, this time ticking <q>The family asked for this move</q> before you press <q>Move</q>.",
+    "<q>Saved.</q> Ben is in Long days, <q>$50.00 owed</q>."
+   ],
+   [
+    "Read the email Ben’s family gets.",
+    "<div class=\"mail\"><b>A change to your sign-up for Answers walk moving camp</b><p>UAT Rep Club moved a child on your sign-up from Full days to Long days of Answers walk moving camp, Mon to Fri, Jan 25–29.</p><p>Your child is accepted in Long days.</p><p>Long days costs $300.00, and $50.00 of it is still owed, due now. Your sign-up page shows how to pay.</p><p>If you didn’t ask for this change, contact UAT Rep Club.</p><p>Your sign-up page shows each child’s sessions.</p></div>"
+   ],
+   [
+    "Open Ben’s family page.",
+    "$50.00 to pay, and no promise of money back."
+   ],
+   [
+    "In the club, press the ⋯ beside Ben, then <q>Refund</q>, and tick <q>Take them off these sessions</q>.",
+    "You choose: <q>Everything received, $250.00</q>, <q>Another amount</q> or <q>Nothing back</q>."
+   ],
+   [
+    "Press <q>Cancel</q>.",
+    "Nothing changed. Ben is still in Long days."
+   ]
+  ]
+ },
+ {
+  "h": "Part 5 · A refunded difference is owed again (the refund rule)",
+  "lede": "",
+  "steps": [
+   [
+    "Move Dev to <q>Half days</q>.",
+    "<q>Saved.</q> Dev has <q>$50.00 to give back</q> and a <q>Refund</q> button."
+   ],
+   [
+    "Press <q>Refund</q> beside Dev.",
+    "<q>What’s over the price, $50.00</q> is picked."
+   ],
+   [
+    "Press <q>Refund $50.00</q>.",
+    "Dev no longer has money to give back. Above the list: <q>2 refunds to send yourself</q>."
+   ],
+   [
+    "Press the ⋯ beside Dev, <q>Move to another session</q>, and choose <q>Full days</q>.",
+    "<q>$50.00 more. Dev’s family will owe $50.00.</q> Before this build it said nothing more was owed."
+   ],
+   [
+    "Press <q>Move</q>.",
+    "<q>Saved.</q> Dev: <q>$200.00 of $250.00</q>, <q>$50.00 owed</q>."
+   ]
+  ]
+ },
+ {
+  "h": "Part 6 · A child who never came (call 2)",
+  "lede": "Open the started camp’s accepted children.",
+  "steps": [
+   [
+    "Press the ⋯ beside Rui, who is paid.",
+    "<q>Refund</q> and <q>Send the link again</q>. No <q>Take off</q>."
+   ],
+   [
+    "Press the ⋯ beside Leo, who isn’t.",
+    "<q>Take off</q> and <q>Send the link again</q>."
+   ],
+   [
+    "Press <q>Take off</q>.",
+    "<q>Take Leo off Week 1?</q> <q>The fee is no longer owed, and Leo’s family is emailed.</q>"
+   ],
+   [
+    "Press <q>Take off</q> in the window.",
+    "<q>Saved.</q> Leo leaves the list."
+   ],
+   [
+    "Change the view to <q>Ended</q>.",
+    "Leo, <q>Taken off</q>, with today’s date."
+   ],
+   [
+    "Open Leo’s family page.",
+    "<q>Taken off</q>. <q>UAT Rep Club took Leo off Week 1.</q> Nothing to pay."
+   ],
+   [
+    "Read the email Leo’s family gets.",
+    "<div class=\"mail\"><b>About your sign-up for Answers walk started camp</b><p>UAT Rep Club took a child on your sign-up off Week 1. Nothing is owed for it. Your sign-up page shows each child’s sessions.</p></div>"
+   ]
+  ]
+ },
+ {
+  "h": "Part 7 · Your calls",
+  "lede": "Four choices made while building. Tick to keep each one. Otherwise press Didn’t pass and say what you want, or Settled elsewhere if you already ruled it.",
+  "calls": true,
+  "steps": [
+   [
+    "The new tick, <q>The family asked for this move</q>, starts clear. A club that forgets it promises a full refund for a move the family wanted.",
+    "Recommended: keep it clear. Forgetting then favors the family, and the window says what clear means."
+   ],
+   [
+    "The card fee goes back with a promised refund, as it does when the club cancels. The club carries that cost.",
+    "Recommended: keep it. The club made the change, so the family shouldn’t be out of pocket."
+   ],
+   [
+    "The promise ends when the family pays more for that child, or when the session starts. A family that never reads the email is left owing the higher price.",
+    "Recommended: keep it. The email always goes and the pay page says it again. Whether a club can claim that extra money under Ontario law is noted for a lawyer to look at."
+   ],
+   [
+    "A refunded difference counts as given back from the moment the club starts the refund, not when the money arrives.",
+    "Recommended: keep it. Otherwise a move back up in those few days would show too little owed."
+   ]
+  ]
+ }
+];
+const KEY = 'camps-683-walk-b57cefb6';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+let n = 0;
+const all = [];
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
+  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h, call: !!sec.calls });
+  return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button>${sec.calls ? `<button type="button" class="el" data-id="${id}">Settled elsewhere</button>` : ''}<button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
+}).join('')}</ol></section>`).join('');
+const paint = () => {
+  let done = 0;
+  for (const s of all) {
+    const v = st[s.id] || {}; const li = document.getElementById(s.id);
+    document.getElementById(s.id + 'c').checked = !!v.ok;
+    const t = document.getElementById(s.id + 't'); if (document.activeElement !== t) t.value = v.note || '';
+    li.classList.toggle('done', !!v.ok); li.classList.toggle('fail', !!v.fail); li.classList.toggle('else', !!v.else); li.classList.toggle('noted', !!v.open || !!v.note);
+    if (v.ok || v.else) done++;
+  }
+  document.getElementById('count').textContent = `${done} of ${all.length}`;
+  document.getElementById('fill').style.width = (100 * done / all.length) + '%';
+};
+document.addEventListener('change', e => { const id = e.target.id; if (id.endsWith('c')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), ok: e.target.checked, fail: e.target.checked ? false : (st[k] || {}).fail, else: e.target.checked ? false : (st[k] || {}).else }; save(); paint(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id.endsWith('t')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), note: e.target.value }; save(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return; const k = b.dataset.id; const v = st[k] || {};
+  if (b.classList.contains('no')) st[k] = { ...v, fail: !v.fail, ok: false, else: false }; else if (b.classList.contains('el')) st[k] = { ...v, else: !v.else, ok: false, fail: false }; else st[k] = { ...v, open: !v.open };
+  save(); paint(); if (st[k].fail || st[k].open) document.getElementById(k + 't').focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const pass = all.filter(s => (st[s.id] || {}).ok).length;
+  const fails = all.filter(s => (st[s.id] || {}).fail);
+  const notes = all.filter(s => (st[s.id] || {}).note && !(st[s.id] || {}).fail && !(st[s.id] || {}).else);
+  const open = all.filter(s => !(st[s.id] || {}).ok && !(st[s.id] || {}).fail && !(st[s.id] || {}).else);
+  const other = all.filter(s => (st[s.id] || {}).else);
+  const line = s => `  ${s.n}. ${plain(s.d).slice(0, 90)}${(st[s.id] || {}).note ? `\n     Note: ${(st[s.id] || {}).note}` : ''}`;
+  const text = [`Camps answers walk, the four calls: ${pass} of ${all.length} passed.`,
+    fails.length ? `Didn't pass (${fails.length}):\n${fails.map(line).join('\n')}` : 'Didn\'t pass: none.',
+    other.length ? `Settled elsewhere:\n${other.map(line).join('\n')}` : '',
+    notes.length ? `Notes on passed steps:\n${notes.map(line).join('\n')}` : '',
+    open.length ? `Not walked: ${open.map(s => s.n).join(', ')}` : 'Every step walked.'].filter(Boolean).join('\n\n');
+  const say = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; } catch (e) { say.textContent = 'Copy was blocked. Select the steps by hand.'; }
+  setTimeout(() => { say.textContent = ''; }, 3000);
+});
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(s => ({ Step: s.n, Section: s.sec, Do: plain(s.d), Passed: (st[s.id] || {}).ok ? 'yes' : (st[s.id] || {}).else ? 'settled elsewhere' : (st[s.id] || {}).fail ? 'no' : '', Note: (st[s.id] || {}).note || '' }))));
+paint();
+}
+</script>
+</body>
+</html>

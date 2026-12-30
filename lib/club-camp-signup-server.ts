@@ -21,7 +21,7 @@ import { money } from './club-event-price';
 import { readClubEmailOrg, systemMailFace } from './club-email-context';
 import type { UnloggedEmailKind } from './email-kinds';
 import { readEventCardClub } from './club-event-card-server';
-import { campRecordOfSignup, leaveCampPage, readCampDue, readCampMoney } from './club-camp-money-server';
+import { leaveCampPage, readCampDue, readCampMoney } from './club-camp-money-server';
 import { CAMP_MONEY_WORDS as MW, campChangeMoneyLine } from './club-camp-money-words';
 import { eventSlugOf, sendCampBatch, sendCampMail, type CampMail, type CampMailFrom, type CampMailKey, type MailSignup } from './club-camp-mail';
 import { emptySignupFormView, eventFormId, signupFormView } from './club-form-server';
@@ -292,25 +292,25 @@ async function readOneMail(rowId: string): Promise<{ r: MailRow; c: CampOf; s: C
   return r && c && s && to ? { r, c, s, to } : null;
 }
 
-/** Accepted or declined, by the club's hand (C8): one email to the family, naming the session, never the child. */
-export async function sendCampDecision(rowId: string, kind: 'accepted' | 'declined'): Promise<boolean> {
+/** Accepted, declined, or taken off a started session with nothing paid, by the club's hand (C8; owner 2026-12-30): one email to the
+ *  family, naming the session, never the child. */
+export async function sendCampDecision(rowId: string, kind: 'accepted' | 'declined' | 'taken_off'): Promise<boolean> {
   if (!campsOpen()) return false;
   const mail = await readOneMail(rowId);
   if (!mail) return false;
   const { c, s, to } = mail;
   try {
     const due = kind === 'accepted' && (s.priceCents ?? 0) > 0 ? (await readCampDue(to.id)).find(d => d.row === rowId) : undefined;
-    // A sign-up made for free sessions only has no payment record, so its page can't take the money (a child moved to a priced one).
-    const payable = !due || !!(await campRecordOfSignup(c.org.id, to.id));
-    const owes = due && (payable ? MW.email.owes(s.name, due.owedCents, due.dueCents, c.restDueOn) : MW.email.change.askClub(s.name, due.owedCents, c.org.name));
+    const owes = due && MW.email.owes(s.name, due.owedCents, due.dueCents, c.restDueOn);
+    const off = kind === 'taken_off';
     return kind === 'accepted'
       ? await sendCampMail(c.org, c.event, 'club_camp_accepted', {
         to, subject: W.email.accepted.subject(s.name, c.event.name), heading: W.email.accepted.subject(s.name, c.event.name),
         body: W.email.accepted.body(s.name, c.event.name, sessionDaysLine(s)), more: [...(sessionStarted(s) ? [W.email.accepted.started(s.name, c.org.name, !!due)] : []), owes ?? W.email.accepted.after],
       }, c)
-      : await sendCampMail(c.org, c.event, 'club_camp_declined', {
+      : await sendCampMail(c.org, c.event, off ? 'club_camp_taken_off' : 'club_camp_declined', {
         to, subject: W.email.declined.subject(c.event.name), heading: W.email.declined.subject(c.event.name),
-        body: W.email.declined.body(c.org.name, s.name),
+        body: (off ? W.email.takenOff : W.email.declined.body)(c.org.name, s.name),
       }, c);
   } catch (e) {
     console.error('[camp-signup] a decision email did not send:', e instanceof Error ? e.message : String(e));
@@ -318,13 +318,26 @@ export async function sendCampDecision(rowId: string, kind: 'accepted' | 'declin
   }
 }
 
+type CampMoveChange = { kind: 'moved'; from: string; fromPriceCents: number; asked: boolean; fullBack: boolean; promiseEnded: boolean };
+
+/** What a move's email says to a family that would rather not take it: everything back when that is promised, that an earlier promise is
+ *  over, and how to say no to a dearer session. Null: the new session costs no more. */
+function moveWayOut(change: CampMoveChange, r: Pick<MailRow, 'state' | 'price_cents'>, club: string, session: string): string | null {
+  const E = W.email.changed;
+  if (change.fullBack) return E.fullBack(club, session);
+  if (change.promiseEnded) return E.promiseEnded(club);
+  if ((r.price_cents ?? 0) <= change.fromPriceCents) return null;
+  return change.asked ? E.asked(club) : E.dearer(club, r.state === 'accepted');
+}
+
 /**
  * The club moved a child to another session, or put them on the waitlist, with "Email the family" ticked (owner 2026-12-25): one
- * email naming the session, never the child, where the child now stands and what is owed, or owed back, for it. The row is read as
- * it is AFTER the press (`rowId`: a move's NEW row). A child the press offered a spot at once gets the offer's own email and not
- * this one. False: it didn't go.
+ * email naming the session, never the child, where the child now stands and what is owed, or owed back, for it. A family that will
+ * owe more is emailed whatever the tick says, and one that has paid is told it may leave with everything back, unless it asked for
+ * the move (owner 2026-12-30). The row is read as it is AFTER the press (`rowId`: a move's NEW row). A child the press offered a spot
+ * at once gets the offer's own email and not this one. False: it didn't go.
  */
-export async function sendCampChange(rowId: string, change: { kind: 'moved'; from: string; fromPriceCents: number } | { kind: 'waitlisted' }): Promise<boolean> {
+export async function sendCampChange(rowId: string, change: CampMoveChange | { kind: 'waitlisted' }): Promise<boolean> {
   if (!campsOpen()) return false;
   try {
     const mail = await readOneMail(rowId);
@@ -332,17 +345,18 @@ export async function sendCampChange(rowId: string, change: { kind: 'moved'; fro
     const { r, c, s, to } = mail;
     if (r.state === 'offered') return true;
     // Only an accepted child owes, or is owed, anything: the others need just the session's price as this family is charged it.
-    const [m, due, record] = r.state === 'accepted'
-      ? await Promise.all([readCampMoney(r.event_id, to.id).then(rows => rows.get(r.id)), readCampDue(to.id).then(rows => rows.find(d => d.row === r.id)), campRecordOfSignup(c.org.id, to.id)])
-      : [{ priceCents: r.price_cents ?? 0, heldCents: 0, owedCents: 0, clearingCents: 0 }, undefined, null];
+    const [m, due] = r.state === 'accepted'
+      ? await Promise.all([readCampMoney(r.event_id, to.id).then(rows => rows.get(r.id)), readCampDue(to.id).then(rows => rows.find(d => d.row === r.id))])
+      : [{ priceCents: r.price_cents ?? 0, heldCents: 0, owedCents: 0, clearingCents: 0 }, undefined];
     const E = W.email.changed;
     const place = E.place(r.state, c.org.name, s.name, r.waitlist_position);
     const line = m ? campChangeMoneyLine(r.state, { session: s.name, club: c.org.name, priceCents: m.priceCents, heldCents: m.heldCents, owedCents: m.owedCents,
-      dueCents: due?.dueCents ?? m.owedCents, restDueOn: c.restDueOn, payable: !!record, clearing: m.clearingCents > 0 }) : null;
+      dueCents: due?.dueCents ?? m.owedCents, restDueOn: c.restDueOn, clearing: m.clearingCents > 0 }) : null;
+    const wayOut = change.kind === 'moved' ? moveWayOut(change, r, c.org.name, s.name) : null;
     return await sendCampMail(c.org, c.event, change.kind === 'moved' ? 'club_camp_child_moved' : 'club_camp_waitlisted', {
       to, subject: E.subject(c.event.name), heading: E.heading,
       body: change.kind === 'moved' ? E.moved(c.org.name, change.from, s.name, c.event.name, sessionDaysLine(s)) : E.waitlisted(c.org.name, s.name, c.event.name, sessionDaysLine(s)),
-      more: [place, line, change.kind === 'moved' && (r.price_cents ?? 0) > change.fromPriceCents ? E.dearer(c.org.name, r.state === 'accepted') : null, E.page].filter((x): x is string => !!x),
+      more: [place, line, wayOut, E.page].filter((x): x is string => !!x),
     }, c);
   } catch (e) {
     console.error('[camp-signup] a change email did not send:', e instanceof Error ? e.message : String(e));
@@ -373,8 +387,8 @@ export async function openCampSignup(token: string, at: { orgId: string; event: 
   const [children, rows] = await Promise.all([
     fetchAll<{ id: string; position: number; first_name: string; answers_cleared_at: string | null }>((a, b) => supabaseAdmin
       .from('club_camp_children').select('id, position, first_name, answers_cleared_at').eq('signup_id', row.id).order('position').range(a, b)),
-    fetchAll<{ id: string; child_id: string; session_id: string; state: CampChildState; waitlist_position: number | null; offer_until: string | null; ended_by: MyCampSession['endedBy'] }>((a, b) => supabaseAdmin
-      .from('club_camp_child_sessions').select('id, child_id, session_id, state, waitlist_position, offer_until, ended_by').eq('signup_id', row.id).order('id').range(a, b)),
+    fetchAll<{ id: string; child_id: string; session_id: string; state: CampChildState; waitlist_position: number | null; offer_until: string | null; ended_by: MyCampSession['endedBy']; taken_off: boolean }>((a, b) => supabaseAdmin
+      .from('club_camp_child_sessions').select('id, child_id, session_id, state, waitlist_position, offer_until, ended_by, taken_off').eq('signup_id', row.id).order('id').range(a, b)),
   ]);
   const now = new Date().toISOString();
   const order = new Map(sortSessions(at.event.camp.sessions).map((s, i) => [s.id, i]));
@@ -393,8 +407,8 @@ export async function openCampSignup(token: string, at: { orgId: string; event: 
             const s = sessionOf.get(r.session_id)!;
             return {
               row: r.id, sessionId: s.id, name: s.name, when: sessionDaysLine(s),
-              state: r.state, waitlistPosition: r.waitlist_position, offerUntil: r.offer_until, endedBy: r.ended_by,
-              stateWords: familyStateWords({ state: r.state, waitlistPosition: r.waitlist_position, offerUntil: r.offer_until }),
+              state: r.state, waitlistPosition: r.waitlist_position, offerUntil: r.offer_until, endedBy: r.ended_by, takenOff: r.taken_off,
+              stateWords: familyStateWords({ state: r.state, waitlistPosition: r.waitlist_position, offerUntil: r.offer_until, takenOff: r.taken_off }),
               // A cancelled camp shows every session cancelled: no door on the page acts on it.
             cancelled: !!at.event.cancelledAt || !!s.cancelled, started: sessionStarted(s, now),
             };

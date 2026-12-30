@@ -3375,6 +3375,15 @@
     "ordinal_position": 23
   },
   {
+    "table_name": "club_camp_child_sessions",
+    "column_name": "taken_off",
+    "data_type": "boolean",
+    "udt_name": "bool",
+    "is_nullable": "NO",
+    "column_default": "false",
+    "ordinal_position": 24
+  },
+  {
     "table_name": "club_camp_children",
     "column_name": "id",
     "data_type": "uuid",
@@ -4167,6 +4176,15 @@
     "ordinal_position": 12
   },
   {
+    "table_name": "club_camp_record_lines",
+    "column_name": "full_back_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 13
+  },
+  {
     "table_name": "club_camp_records",
     "column_name": "id",
     "data_type": "uuid",
@@ -4651,6 +4669,15 @@
     "is_nullable": "NO",
     "column_default": "0",
     "ordinal_position": 7
+  },
+  {
+    "table_name": "club_camp_refund_shares",
+    "column_name": "again_cents",
+    "data_type": "integer",
+    "udt_name": "int4",
+    "is_nullable": "NO",
+    "column_default": "0",
+    "ordinal_position": 8
   },
   {
     "table_name": "club_camp_refunds",

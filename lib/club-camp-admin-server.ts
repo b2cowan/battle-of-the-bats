@@ -50,12 +50,12 @@ type Org = { id: string; name: string; slug: string };
 
 type RowDb = {
   id: string; event_id: string; session_id: string; state: CampChildState; waitlist_position: number | null; waitlist_since: string | null;
-  offer_until: string | null; ended_by: CampAdminRow['endedBy']; ended_at: string | null; decided_at: string | null; signed_up_on: string; price_cents: number | null;
+  offer_until: string | null; ended_by: CampAdminRow['endedBy']; ended_at: string | null; taken_off: boolean; decided_at: string | null; signed_up_on: string; price_cents: number | null;
   early_bird: boolean;
   child: { id: string; first_name: string; last_name: string; birth_year: number; added_by_club: boolean } | null;
   signup: { id: string; ref: string; contact_name: string; contact_email: string; added_by_club: boolean } | null;
 };
-const ROW_COLUMNS = 'id, event_id, session_id, state, waitlist_position, waitlist_since, offer_until, ended_by, ended_at, decided_at, signed_up_on, price_cents, early_bird, '
+const ROW_COLUMNS = 'id, event_id, session_id, state, waitlist_position, waitlist_since, offer_until, ended_by, ended_at, taken_off, decided_at, signed_up_on, price_cents, early_bird, '
   + 'child:club_camp_children(id, first_name, last_name, birth_year, added_by_club), signup:club_camp_signups(id, ref, contact_name, contact_email, added_by_club)';
 
 const thisYear = (today: string) => Number(today.slice(0, 4));
@@ -100,7 +100,7 @@ export async function readCampSignups(orgId: string, eventId?: string, today = t
       id: r.id, eventId: r.event_id, sessionId: r.session_id, state: r.state,
       waitlistPosition: r.waitlist_position, waitlistSince: r.waitlist_since,
       offerLastDay: r.offer_until ? offerLastDay(r.offer_until) : null,
-      endedBy: r.ended_by, endedAt: r.ended_at, signedUpOn: r.signed_up_on, priceCents: r.price_cents, earlyBird: r.early_bird,
+      endedBy: r.ended_by, endedAt: r.ended_at, takenOff: r.taken_off, signedUpOn: r.signed_up_on, priceCents: r.price_cents, earlyBird: r.early_bird,
       child: { id: r.child!.id, firstName: r.child!.first_name, lastName: r.child!.last_name, age: yearsThisYear(r.child!.birth_year, year), byHand: r.child!.added_by_club },
       signup: { id: r.signup!.id, ref: r.signup!.ref, name: r.signup!.contact_name, email: r.signup!.contact_email, byHand: r.signup!.added_by_club },
       money: money.get(r.id) ?? null,
@@ -263,12 +263,12 @@ export async function openCampFile(input: { orgId: string; actorId: string; even
 export type CampClubResult = { ok: true; told?: boolean } | { ok: false; status: number; error: string };
 
 /** The row is this club's, of this camp: its state and session, and its child's first name for a refusal's words. */
-async function readRowOf(orgId: string, eventId: string, rowId: string): Promise<{ sessionId: string; signupId: string; childId: string; state: CampChildState; priceCents: number; child: string } | null> {
+async function readRowOf(orgId: string, eventId: string, rowId: string): Promise<{ sessionId: string; signupId: string; state: CampChildState; priceCents: number; child: string } | null> {
   const { data, error } = await supabaseAdmin.from('club_camp_child_sessions')
-    .select('id, event_id, session_id, signup_id, child_id, state, price_cents, child:club_camp_children(first_name)').eq('id', rowId).eq('org_id', orgId).maybeSingle();
+    .select('id, event_id, session_id, signup_id, state, price_cents, child:club_camp_children(first_name)').eq('id', rowId).eq('org_id', orgId).maybeSingle();
   if (error) throw error;
-  const r = data as { event_id: string; session_id: string; signup_id: string; child_id: string; state: CampChildState; price_cents: number | null; child: { first_name: string } | null } | null;
-  return r && r.event_id === eventId ? { sessionId: r.session_id, signupId: r.signup_id, childId: r.child_id, state: r.state, priceCents: r.price_cents ?? 0, child: r.child?.first_name ?? '' } : null;
+  const r = data as { event_id: string; session_id: string; signup_id: string; state: CampChildState; price_cents: number | null; child: { first_name: string } | null } | null;
+  return r && r.event_id === eventId ? { sessionId: r.session_id, signupId: r.signup_id, state: r.state, priceCents: r.price_cents ?? 0, child: r.child?.first_name ?? '' } : null;
 }
 
 /** May this press still be made on this row (`campPressOpen`), with the camp as it is now? */
@@ -284,6 +284,7 @@ function clubRefusal(error: { code?: string; details?: string }, event: ClubEven
   if (error.code === 'ES094') return { ok: false, status: 409, error: W.check.notFirst };
   if (error.code === 'ES095') return { ok: false, status: 409, error: W.check.alreadyIn(child, sessionName(error.details)) };
   if (error.code === 'ES091') return { ok: false, status: 409, error: W.check.sessionClosed(sessionName(error.details)) };
+  if (error.code === 'ES001') return { ok: false, status: 409, error: MW.check.noTerms }; // a first priced session, and the club's terms aren't set
   // Session 4 (mig 668): a child whose money the club holds leaves by Refund, and nobody moves while the family pays.
   if (error.code === 'ES096') {
     return { ok: false, status: 409, error: error.details === 'open' ? MW.check.childPaying(child) : error.details === 'full' ? MW.check.moveFull : MW.check.childPaid(child) };
@@ -293,28 +294,35 @@ function clubRefusal(error: { code?: string; details?: string }, event: ClubEven
 
 /** Before a child comes off or moves: a payment page the family left open is closed, so it never blocks the club for half an hour.
  *  A family paying right now keeps it, and the press is refused in words (mig 668 ES096). */
-async function closeOpenCampPage(orgId: string, signupId: string): Promise<void> {
+async function closeOpenCampPage(orgId: string, signupId: string): ReturnType<typeof campRecordOfSignup> {
   const record = await campRecordOfSignup(orgId, signupId);
   if (record) await closeCampPageOf(record.id);
+  return record;
 }
+
+/** The presses whose email always goes, and the email each one sends. */
+const DECISION_MAIL: Partial<Record<CampDecideAct, Parameters<typeof sendCampDecision>[1]>> = { approve: 'accepted', decline: 'declined', take_off: 'taken_off' };
 
 /**
  * One club press on one child in one session (C8, C9, C22): Approve emails "accepted", Decline emails "not accepted", and a spot
  * any press frees is offered to the next child (by itself with the switch on; Offer the spot, Take the offer back always), whose
  * family is emailed now. Put on the waitlist emails the child's own family when `tell` (the window's tick, owner 2026-12-25).
+ * Take off (owner 2026-12-30): a child in a started session who paid nothing comes off, and the family is emailed that nothing is
+ * owed for it.
  */
 export async function campClubDecide(org: Org, event: ClubEvent, rowId: string, act: CampDecideAct, userId: string, tell = false): Promise<CampClubResult> {
   if (!campsOpen()) return { ok: false, status: 404, error: W.check.wrongState };
   const row = await readRowOf(org.id, event.id, rowId);
   if (!row) return { ok: false, status: 404, error: W.check.wrongState };
   if (!pressOpen(event, row, act)) return { ok: false, status: 409, error: W.check.wrongState };
-  if (act === 'decline' || act === 'waitlist' || act === 'take_back') await closeOpenCampPage(org.id, row.signupId);
+  if (act === 'decline' || act === 'waitlist' || act === 'take_back' || act === 'take_off') await closeOpenCampPage(org.id, row.signupId);
   const { data, error } = await supabaseAdmin.rpc('club_camp_decide', { p_org: org.id, p_row: rowId, p_act: act, p_user: userId });
   if (error) return clubRefusal(error, event, row.child);
   const offered = ((data as { offered?: string[] } | null)?.offered) ?? [];
   await writeOrgAudit(org.id, userId, null, `camp_signup_${act}`, { eventId: event.id, row: rowId });
-  if (act === 'approve' || act === 'decline') {
-    try { await sendCampDecision(rowId, act === 'approve' ? 'accepted' : 'declined'); } catch (e) {
+  const mail = DECISION_MAIL[act];
+  if (mail) {
+    try { await sendCampDecision(rowId, mail); } catch (e) {
       console.error('[camp-admin] a decision email did not send:', e instanceof Error ? e.message : String(e));
     }
   }
@@ -325,31 +333,30 @@ export async function campClubDecide(org: Org, event: ClubEvent, rowId: string, 
 
 /** "Move to another session": the child leaves this session and joins the other by the sign-up's rules (the back of its line
  *  when it is full or anyone waits), at the new session's price. The family is emailed when `tell` (the window's tick, owner
- *  2026-12-25). A spot freed here is offered on. */
-export async function campClubMove(org: Org, event: ClubEvent, rowId: string, sessionId: string, userId: string, tell = false): Promise<CampClubResult> {
+ *  2026-12-25), and always when they'll owe more or lose a full refund they were promised (owner 2026-12-30). `asked`: the family asked for this move, so no full refund is
+ *  promised for it. A sign-up that never had a priced session takes its terms now, so it can pay. A spot freed here is offered on. */
+export async function campClubMove(org: Org & EntitlementOrg, event: ClubEvent, rowId: string, sessionId: string, userId: string, tell = false, asked = false): Promise<CampClubResult> {
   if (!campsOpen()) return { ok: false, status: 404, error: W.check.wrongState };
   const row = await readRowOf(org.id, event.id, rowId);
   const to = event.camp?.sessions.find(s => s.id === sessionId);
   if (!row || !to) return { ok: false, status: 404, error: W.check.wrongState };
   if (!pressOpen(event, row, 'move')) return { ok: false, status: 409, error: W.check.wrongState };
   if (to.cancelled || sessionStarted(to)) return { ok: false, status: 409, error: W.check.sessionClosed(to.name) };
-  await closeOpenCampPage(org.id, row.signupId);
-  const { data, error } = await supabaseAdmin.rpc('club_camp_move_child', { p_org: org.id, p_row: rowId, p_session: sessionId, p_user: userId });
+  const record = await closeOpenCampPage(org.id, row.signupId);
+  // Without terms (the club's policy, address or rate is missing) the database refuses a session with a price (ES001), never a free one.
+  const terms = record ? null : await readCampTerms(org, event);
+  const { data, error } = await supabaseAdmin.rpc('club_camp_move_child', {
+    p_org: org.id, p_row: rowId, p_session: sessionId, p_user: userId, p_terms: terms === 'shut' ? null : terms, p_asked: asked,
+  });
   if (error) return clubRefusal(error, event, row.child);
-  await writeOrgAudit(org.id, userId, null, 'camp_signup_move', { eventId: event.id, row: rowId, session: sessionId });
-  const told = tell ? await tellMoved(row, sessionId, event.camp?.sessions.find(s => s.id === row.sessionId)?.name ?? '') : undefined;
-  await sendCampOffersQuietly(((data as { offered?: string[] } | null)?.offered) ?? []);
+  const out = data as { offered?: string[]; row: string; owesMore: boolean; fullBack: boolean; promiseEnded: boolean };
+  await writeOrgAudit(org.id, userId, null, 'camp_signup_move', { eventId: event.id, row: rowId, session: sessionId, asked, fullBack: out.fullBack });
+  // The move made a NEW row (one a child and session): the email is about that one.
+  const told = tell || out.owesMore || out.promiseEnded ? await sendCampChange(out.row, {
+    kind: 'moved', from: event.camp?.sessions.find(s => s.id === row.sessionId)?.name ?? '', fromPriceCents: row.priceCents, asked, fullBack: out.fullBack, promiseEnded: out.promiseEnded,
+  }) : undefined;
+  await sendCampOffersQuietly(out.offered ?? []);
   return { ok: true, told };
-}
-
-/** A move makes a NEW row (one a child and session), so it is found by those two; a read that fails is an email that didn't go. */
-async function tellMoved(was: { childId: string; priceCents: number }, sessionId: string, from: string): Promise<boolean> {
-  const { data, error } = await supabaseAdmin.from('club_camp_child_sessions').select('id').eq('child_id', was.childId).eq('session_id', sessionId).maybeSingle();
-  if (error || !data) {
-    console.error('[camp-admin] a moved child’s family was not emailed:', error?.message ?? 'the new row was not found');
-    return false;
-  }
-  return sendCampChange(data.id as string, { kind: 'moved', from, fromPriceCents: was.priceCents });
 }
 
 /**

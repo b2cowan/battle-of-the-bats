@@ -589,7 +589,8 @@ is drafted. Build order: 3, 4, 5, then 1, 2, 6.
 
 ## The four calls of walk §735, all ruled (owner 2026-12-30, all as recommended)
 
-**Ruled, not built; the owner has not yet said go.** All are wanted before camps open.
+**Built on dev 2026-12-30** on the owner's go the same day ("yes to the refund rule, and start building the four calls"); migration 683,
+applied to dev 2026-12-30; ledger §738. `/accounting` and `/legal` ran 2026-12-30, both pass (their Stage 7 files, last section).
 
 1. **A free-only sign-up moved to a session with a price can pay.** Today the family can't pay online and the club can't mark the
    money received; an offer on a full priced session runs out unpaid. Fix both, with a database change. Until then the email says
@@ -600,15 +601,25 @@ is drafted. Build order: 3, 4, 5, then 1, 2, 6.
 4. **A full refund is promised in one case:** the club moves a paid child to a dearer session the family didn't ask for, and the
    family wants out. The email says so, and what the club can give back must match the promise.
 
-`/accounting` (1, 2, 4) and `/legal` (3, 4) run before hand-off.
+**5 · The refund rule (owner yes 2026-12-30):** money given back as the *difference* after a move to a cheaper session is owed again if
+the child moves back up. A goodwill refund, in the same session, stays given. The part of a refund over the price at that moment is the
+difference; it counts from when the refund starts.
 
-**Found by /review 2026-12-30, owner question (older than the Move window; migration 668 `club_camp_money`):** money the club gave
-back still counts as paid when the child later moves to a dearer session. Paid $100, moved to an $80 session, $20 given back, moved
-back to a $100 session: the club holds $80 and nothing more is owed. Only a cancelled session's refund is owed again
-(`owed_again`). That is right for a goodwill refund in the same session, and wrong for a refund of the difference after a move.
-Recommended: a refund of a move's difference is owed again if the child moves back up; build it with call 1's database change. The
-Move window's figure and the family's email both follow the database, so both change with it. Same root, smaller: for a child whose
-money was given back, the waitlist and waiting-for-review lines (window and email) quote the full price, though less would be owed.
+**Four choices made in the build, on walk §738 for the owner to rule:**
+- **"The family asked for this move"**, a tick in the Move window for a child with money, off to start. Ticked, no refund is promised.
+- **The card fee goes back too**, as when the club cancels. The club carries it.
+- **The promise ends** when the family pays more for that child, when the session starts, or when a later move was asked for or leaves
+  nothing owed. A request to withdraw made before it ends still holds it, even if they pay after asking. Money the club received itself on
+  or before the day of the move does not end it (owner yes 2026-12-30), and a move the family asked for that ends it is always emailed,
+  saying so (owner yes 2026-12-30).
+- **A refund of the difference counts from the moment it starts**, not when it arrives.
+
+**As built:** Take off is in the ⋯ menu of an accepted, unpaid child in a started session, and stays after the camp ends while the fee is
+owed; the child reads "Taken off", not "Declined". A sign-up moved to its first priced session freezes that day's seller, tax and refund
+policy; a club missing one has the move refused in words.
+
+**Still open (small, older):** for a child whose money was given back, the waitlist and waiting-for-review lines (window and email) quote
+the full price, though less would be owed.
 
 ---
 
@@ -616,8 +627,8 @@ money was given back, the waitlist and waiting-for-review lines (window and emai
 
 Builds answers **3, 4 and 5** above. Answers 1, 2 and 6 are Session 2: do not build them here.
 
-**Built on dev 2026-12-25** (migration 679 on dev; walk §735 passed 42 of 42, 2026-12-30). Its four owner calls are ruled, above;
-they are not part of this session's build.
+**Built on dev 2026-12-25** (migration 679 on dev; walk §735 passed 42 of 42, 2026-12-30). Its four owner calls are ruled and
+built, above; they are not part of this session's build.
 
 **Read first:** the rulings above; CLAUDE.md, AGENTS.md and AGENCY_RULES.md; walk §727 in the ledger. Line numbers below were read
 on 2026-12-25 and other sessions are changing this branch: **the code beats this prompt.** Camps stay switched off on production.

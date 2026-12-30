@@ -156,7 +156,7 @@ const campOf = (o: Partial<CampAdminCamp> = {}): CampAdminCamp => ({
 });
 const row = (o: Partial<CampAdminRow> = {}): CampAdminRow => ({
   id: 'r1', eventId: 'e1', sessionId: 's1', state: 'review', waitlistPosition: null, waitlistSince: null, offerLastDay: null,
-  endedBy: null, endedAt: null, signedUpOn: '2027-05-20', priceCents: 20000, earlyBird: true, money: null,
+  endedBy: null, endedAt: null, takenOff: false, signedUpOn: '2027-05-20', priceCents: 20000, earlyBird: true, money: null,
   child: { id: 'c1', firstName: 'Maya', lastName: 'Chen', age: '10 this year', byHand: false },
   signup: { id: 'u1', ref: 'AB12CD34', name: 'Ana Chen', email: 'ana.chen@example.com', byHand: false }, ...o,
 });

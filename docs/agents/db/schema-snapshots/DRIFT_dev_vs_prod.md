@@ -2,15 +2,15 @@
 
 **Generated:** 2026-12-30 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 486 divergence(s)** across dev/prod.
+**⚠️ 490 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 16 | 0 | — |
-| Columns | 210 | 0 | 1 |
+| Columns | 213 | 0 | 1 |
 | Indexes | 77 | 0 | 2 |
 | Constraints | 89 | 0 | — |
-| RLS / CHECK | 75 | 1 | 0 (RLS state) |
+| RLS / CHECK | 76 | 1 | 0 (RLS state) |
 | Access rules | 1 | 8 | 0 |
 
 ## Tables
@@ -36,8 +36,9 @@
 _none_
 
 ## Columns
-### Only in DEV (210)
+### Only in DEV (213)
 - `club_camp_child_sessions.deposit_cents`
+- `club_camp_child_sessions.taken_off`
 - `club_camp_health_openings.child_id`
 - `club_camp_health_openings.event_id`
 - `club_camp_health_openings.id`
@@ -108,6 +109,7 @@ _none_
 - `club_camp_record_lines.child_session_id`
 - `club_camp_record_lines.closed_at`
 - `club_camp_record_lines.created_at`
+- `club_camp_record_lines.full_back_at`
 - `club_camp_record_lines.id`
 - `club_camp_record_lines.org_id`
 - `club_camp_record_lines.record_id`
@@ -161,6 +163,7 @@ _none_
 - `club_camp_refund_parts.stripe_refund_id`
 - `club_camp_refund_parts.tax_cents`
 - `club_camp_refund_parts.tax_entry_id`
+- `club_camp_refund_shares.again_cents`
 - `club_camp_refund_shares.amount_cents`
 - `club_camp_refund_shares.fee_cents`
 - `club_camp_refund_shares.fee_tax_cents`
@@ -444,7 +447,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (75)
+### CHECK only in DEV (76)
 - `club_camp_child_sessions.club_camp_child_sessions_deposit_cents_check`
 - `club_camp_health_openings.club_camp_health_openings_instructor`
 - `club_camp_health_openings.club_camp_health_openings_opened_as_check`
@@ -493,6 +496,7 @@ _none_
 - `club_camp_refund_parts.club_camp_refund_parts_settled`
 - `club_camp_refund_parts.club_camp_refund_parts_status_check`
 - `club_camp_refund_parts.club_camp_refund_parts_tax_cents_check`
+- `club_camp_refund_shares.club_camp_refund_shares_again`
 - `club_camp_refund_shares.club_camp_refund_shares_amount_cents_check`
 - `club_camp_refund_shares.club_camp_refund_shares_fee_cents_check`
 - `club_camp_refund_shares.club_camp_refund_shares_fee_tax_cents_check`

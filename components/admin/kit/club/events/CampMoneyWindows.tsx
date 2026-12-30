@@ -163,7 +163,8 @@ export function CampRefundWindow({ slug, eventId, signupId, name, row, answer, o
 
 function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onStale }: { slug: string; eventId: string; m: CampClubMoney; row: string | null; answer: boolean; title: string } & Doors & { onStale: () => void }) {
   const asked = answer ? m.request!.lines : [];
-  const own = m.lines.filter(l => l.id && (answer ? asked.includes(l.id) : l.heldCents > 0));
+  // A child on the request who already came off by Refund has nothing left to answer.
+  const own = m.lines.filter(l => l.id && (answer ? asked.includes(l.id) && CAMP_LIVE.includes(l.state) : l.heldCents > 0));
   const [picked, setPicked] = useState<Set<string>>(() => new Set(answer ? own.map(l => l.id) : own.filter(l => l.row === row).map(l => l.id)));
   const [howPicked, setHow] = useState<'over' | 'all' | 'part' | 'none' | null>(null);
   const [typed, setTyped] = useState('');
@@ -184,11 +185,18 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
   const over = !off && chosen.length === 1 && chosen[0].giveBackCents < held ? chosen[0].giveBackCents : 0;
   // Several ticked with less than their whole money to give back: nothing is picked for them, and only everything can be.
   const mixed = !off && campRefundMixed(chosen);
+  // Moved to a dearer session, unasked: taken off, they get everything back (the server and the database hold to it too).
+  const promised = off ? chosen.filter(l => l.fullBack) : [], least = sumCents(promised.map(l => l.heldCents));
+  const allPromised = promised.length > 0 && promised.length === chosen.length;
+  const mayNone = (off || mayKeep) && promised.length === 0;
   const how = howPicked ?? (over > 0 ? 'over' : 'all');
-  const kind = mixed ? (howPicked === 'all' ? 'all' : null) : held === 0 ? 'none' : (how === 'none' && !off && !mayKeep) || (how === 'over' && over === 0) ? 'all' : how;
+  const kind = mixed ? (howPicked === 'all' ? 'all' : null) : held === 0 ? 'none'
+    : allPromised || (how === 'none' && !mayNone) || (how === 'over' && over === 0) ? 'all' : how;
   const cents = kind === 'over' ? over : kind === 'all' ? held : kind === 'none' ? 0 : kind == null ? null : refundCents(parseMoney(typed), held, false);
   const keep = mayKeep && kind === 'none';
-  const split = campRefundSplit(m.payments, chosen.map(l => l.id), cents ?? 0);
+  const split = campRefundSplit(m.payments, chosen.map(l => l.id), promised.map(l => l.id), cents ?? 0);
+  // Everything at once takes a moved child's card fee with it, whether or not they come off.
+  const feeBack = (off || cents === held ? chosen.filter(l => l.fullBack) : []).filter(l => m.payments.some(p => p.feePayer === 'family' && p.feeCents > 0 && p.left.some(x => x.line === l.id)));
   const goWords = cents == null ? F.goBlank : answer ? F.goOff(cents) : off ? F.goTakeOff(cents) : keep ? F.goKeep : F.go(cents);
 
   async function post(body: Record<string, unknown>, said: string) {
@@ -201,6 +209,7 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
   function go() {
     if (!chosen.length) { setError(MW.check.pick); return; }
     if (cents == null || (cents === 0 && !off && !keep)) { setError(mixed ? F.oneAtATime : MW.check.amount); return; }
+    if (cents < least) { setError(F.fullBackLeast(least)); return; }
     void post({ act: 'refund', lines: chosen.map(l => l.id), cents, heldCents: held, off, ...(keep ? { keep } : {}), ...(answer ? { request: m.request!.id } : {}) },
       answer ? F.answered : cents > 0 ? F.done : keep ? F.kept : F.doneNone);
   }
@@ -225,7 +234,7 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
   }
   return (
     <KitDialog kind="form" size="medium" eyebrow={m.camp} title={title} identity={R.line(m.ref, m.feesCents, m.receivedCents + m.clearingCents)} onClose={onClose} busy={busy}
-      footerStart={answer ? <button type="button" className="btn btn-outline" disabled={busy} onClick={() => { setError(null); setSaying(true); }}>{F.sayNo}</button> : undefined}
+      footerStart={answer && promised.length === 0 ? <button type="button" className="btn btn-outline" disabled={busy} onClick={() => { setError(null); setSaying(true); }}>{F.sayNo}</button> : undefined}
       footer={(
         <>
           <DialogCancel>{R.cancel}</DialogCancel>
@@ -251,19 +260,26 @@ function RefundForm({ slug, eventId, m, row, answer, title, onClose, onDone, onS
           <span>{F.off}<span className={css.tickSub}>{F.offHint}</span></span>
         </label>
       )}
+      {promised.length > 0 && (
+        <p className={`${ck.hint} ${css.spaced}`}>
+          {F.fullBack(promised.map(l => MW.ask.fullBackRow(l.child, l.session)))}{answer && !allPromised && ` ${F.fullBackNo(promised.map(l => l.child))}`}
+        </p>
+      )}
       {chosen.length > 0 && held > 0 && (
         <fieldset className={`${css.ticks} ${css.choices} ${css.spaced}`}>
           <legend className={ck.label}>{F.amount}</legend>
           {over > 0 && <Choice name="camp-refund" checked={kind === 'over'} onPick={() => setHow('over')} label={F.over(over)} />}
-          <Choice name="camp-refund" checked={kind === 'all'} onPick={() => setHow('all')} label={F.all(held)} />
-          {!mixed && <Choice name="camp-refund" checked={kind === 'part'} onPick={() => setHow('part')} label={F.part} />}
-          {(off || mayKeep) && <Choice name="camp-refund" checked={kind === 'none'} onPick={() => setHow('none')} label={F.none} sub={F.noneHint} />}
+          {/* Only one answer: said, not picked. */}
+          {allPromised ? <p className={css.onlyAmount}>{F.all(held)}</p>
+            : <Choice name="camp-refund" checked={kind === 'all'} onPick={() => setHow('all')} label={F.all(held)} />}
+          {!mixed && !allPromised && <Choice name="camp-refund" checked={kind === 'part'} onPick={() => setHow('part')} label={F.part} sub={least > 0 ? F.fullBackLeast(least) : undefined} />}
+          {mayNone && <Choice name="camp-refund" checked={kind === 'none'} onPick={() => setHow('none')} label={F.none} sub={F.noneHint} />}
         </fieldset>
       )}
       {kind === 'part' && held > 0 && <AmountBox id="camp-refund-amount" label={F.amount} value={typed} onChange={setTyped} max={held} />}
       {mixed && <p className={`${ck.hint} ${css.spaced}`}>{F.oneAtATime}</p>}
       {left && !mayKeep && <p className={`${ck.hint} ${css.spaced}`}>{F.keepAfterClear}</p>}
-      {split.onlineCents > 0 && <p className={`${ck.hint} ${css.spaced}`}>{F.goesOnline(split.onlineCents)} {F.feeKept}</p>}
+      {split.onlineCents > 0 && <p className={`${ck.hint} ${css.spaced}`}>{F.goesOnline(split.onlineCents)} {feeBack.length === 0 ? F.feeKept : `${feeBack.length === chosen.length ? F.feeBack : F.feeBackFor(feeBack.map(l => l.child))} ${F.feeNotYours}`}</p>}
       {split.handCents > 0 && <p className={`${ck.hint} ${css.spaced}`}>{F.goesByHand(split.handCents)}</p>}
       {m.policy && (
         <div className={`${ck.field} ${css.spaced}`}>
