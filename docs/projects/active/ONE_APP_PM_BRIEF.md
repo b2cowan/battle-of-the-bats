@@ -36,7 +36,9 @@ in two clubs has one schedule and one inbox. A coach stops running a group chat 
 put the app on phones, and those families find their club in it later.
 
 **Priority.** High for direction now, because it decides how the family work already under way is finished. The build
-order is the owner's as the project goes; the recommended order is by dependency.
+order is the owner's as the project goes; the recommended order is by dependency. **Set 2026-12-30, together with Staff on a
+phone:** the fan pages come next, then scoring with no signal and the small phone tools, all before the Android launch. The
+owner's store steps hold up only the launch, not the building. The full order is in the plan, §9.
 
 **Trade-offs named.**
 - A store app adds a second kind of release. The plan limits it to changes in the shell itself.

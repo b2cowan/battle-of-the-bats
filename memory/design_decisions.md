@@ -13,7 +13,7 @@ binding — weight them accordingly, and say so when citing one.
 2. **At 640 and under the list runs edge to edge:** no side margin, no box, square corners; hairlines, day bands and the amber edge stay. A tablet and a computer keep the box.
 3. **Message lists only** (the Inbox and both portals' Notifications). Rosters, money and settings keep the one frame (§3.10.8); the exception is K-35 in the table register.
 4. **The club admin's page has one row above the list**, as the Inbox and the coach's page have: Mark all read stands beside Unread and All at every width, not in a header row of its own.
-**As built on a default, for the owner in the walk (ledger §737):** the unread dot moved from above the arrow to the corner of the icon tile, where it takes no width from the title.
+**Ruled in the walk (owner 2026-12-30, ledger §737):** the unread dot sits on the corner of the icon tile, where it takes no width from the title.
 **Rationale:** the owner compared it with WhatsApp and Gmail. The box, the page's margin and the arrow together took about a quarter of the words' width at 390.
 **Decided by:** owner.
 **Applies to:** the Inbox, the coach's Notifications (Premium and free) and the club admin's Notifications. Held by `tests/unit/one-app-c3d.test.ts`.
@@ -22,7 +22,7 @@ binding — weight them accordingly, and say so when citing one.
 **Decision (as ruled):**
 1. **A computer's notification pages keep today's rows**, emoji included. Only the phone layout (900 wide and under) of the shared list changes.
 2. **One line icon per kind of row**, from the product's existing line icons, in one table; the bell is the fallback.
-**As built on a default, for the owner in the walk (ledger §737):** the opened notice wears the line icon on a phone too; the unread dot sits above the arrow, so it takes no width from the title; the trophy FieldLogicHQ writes in front of its own playoffs and champions titles is dropped on a phone; the coach and admin pages' number still counts what is loaded.
+**Ruled in the walk (owner 2026-12-30, ledger §737; all keep what was built):** the opened notice wears the line icon on a phone too; every icon in the table stands; the trophy FieldLogicHQ writes in front of its own playoffs and champions titles is dropped on a phone only (a computer and the phone's own alert keep it); the coach and admin pages' number still counts what is loaded, while the Inbox counts every one (counting every one on all three was recommended, and left for now). The unread dot: the entry above.
 **Rationale:** with rulings 9 and 10 of 2026-12-23 (olive tile, an arrow on every row, two lines of message, three then "Show all N"). Two lines is safe for every kind now, because every row opens the whole message; it was the week in review's alone while a cut message had nowhere on a phone to be read.
 **Decided by:** owner, before the build session.
 **Applies to:** the Inbox, the coach's Notifications (Premium and free) and the club admin's Notifications. Held by `tests/unit/one-app-c3d.test.ts`.

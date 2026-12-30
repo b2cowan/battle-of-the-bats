@@ -13,7 +13,7 @@ Five pieces. Each is its own go and its own fresh chat. Paste one line:
 - **S1-A is first, and before camps open on production.** The camps release checklist
   (`BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 6) refuses to open camps until S1-A is built and walked.
 - **S1-C waits for One app's Session C3-D** (Inbox rows; `ONE_APP_C3_BUILD_PROMPT.md`). Both change the coach's
-  Notifications page. C3-D goes first; never both in flight. If C3-D has not landed, run S1-D and come back.
+  Notifications page. C3-D goes first; never both in flight. **C3-D was built and walked 2026-12-30 (ledger §737).**
 - **S1-D's club-sheet rows wait for Club seats' Session 4B.** That project owns what each seat's sheet lists.
 - **S1-E lands before One app's iPhone half,** so the iPhone's safe areas are fitted to one bar, once.
 

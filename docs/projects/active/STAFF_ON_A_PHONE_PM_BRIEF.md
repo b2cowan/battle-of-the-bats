@@ -81,8 +81,9 @@ ruled (owner, 24 December 2026):
 
 The first stage, getting around, comes first because every later drawing sits inside it, and because camps must not
 open on production while a camp instructor has no bar and no way back to Today. The order after that is ruled: the
-floor (sizes and "Best on a computer"), house league, coaches, then families and people, the club's day, club money,
-rep teams for the club, tournament staff, the volunteers' own screens, Help, and a close-out.
+floor (sizes and "Best on a computer"), house league, the volunteers' own screens (moved up 2026-12-30, to be built with
+One app's scoring with no signal), coaches, then families and people, the club's day, club money, rep teams for the club,
+tournament staff, Help, and a close-out.
 
 ## Success looks like
 

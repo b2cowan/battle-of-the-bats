@@ -374,6 +374,11 @@ whose message says it changes what every later review reads.
 S10 and S11. Stages are sized for drawing; each drawing produces its own build brief with sessions
 sized for one chat. The next stage's drawing may start once the one before is ruled, not built.
 
+**Order amended 2026-12-30 (owner): S8 moves up to follow S2.** What is left, in order: S1-E, the floor, S2 house league, S8
+the volunteers' own screens, S9 coaches, S3, S4, S5, S6, S7, S10, S11. S8 is best built with One app's scoring with no signal
+(C7), after C7's design session, so those two screens are redone once. How these stages sit among One app's, with every
+dependency, is one table: [ONE_APP_PLAN.md](ONE_APP_PLAN.md) §9, "The order of what is left". It is an order, not a go.
+
 | Stage | Covers | Screens (phone · fine · desk) | Measured debt |
 |---|---|---|---|
 | **S0** | Census, standard, ladder, Stage 1 drawn | | Done 2026-12-24 |

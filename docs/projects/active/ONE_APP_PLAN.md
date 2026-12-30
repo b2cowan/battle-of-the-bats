@@ -533,7 +533,7 @@ questions that carry it are in brackets, and a rule with none is still a proposa
 **How the tracks meet (by dependency, not by date). Ruled by L1: C1 and C2 come before the first public release, and can
 run while the store steps and the 14-day test are under way.** Session A of the store-ready brief; C1 and C2; Session B,
 the closed test and the production access application; C3 before or during the test; the iPhone half after Android is public (C2's
-iPhone items first); then C4 to C6 in the owner's order. Nearly all of Track C reaches phones through the live site with
+iPhone items first); then C4 to C6 in the owner's order (**set 2026-12-30: C4 and C6 now come before the Android launch, see the next section**). Nearly all of Track C reaches phones through the live site with
 no store upload; haptics, the icon badge and shortcuts are the parts that need one.
 
 **C5 and C8 left this track on 2026-12-24** (owner, Ask 1 of Staff on a phone Session 0). The split and what each project
@@ -652,6 +652,44 @@ only on its olive tile (the tab, the phone icon, the share card). The page said 
 new use of the bare mark, and he ticked one: **the bare mark may stand without the name in the app's own top bar.** That
 document carries a note of the ruling. The build draws it through `BrandLockup` (every screen draws the name with that
 one component, and `tests/unit/public-face-s4-identity.test.ts` fails on a hand-drawn copy).
+
+### The order of what is left, with Staff on a phone (accepted by the owner 2026-12-30)
+
+One order for both projects; this table is its only full copy. It is an order, not a go: each row still starts on the
+owner's word, and each new screen is drawn and ruled before it is built. Status stays on the board. The store steps block
+only rows 9 to 11 and what follows a public Android app, never the other rows.
+
+| # | Stage | Project | Depends on |
+|---|---|---|---|
+| 1 | One build of the phone top bar (S1-E) | Staff | S1-C (walked 2026-12-30) |
+| 2 | Fan pages (C4) | One app | Nothing open (C1 is done) |
+| 3 | Scoring and the gate with no signal (C7): the design session | One app | Nothing open (C2 and Stage 1's rulings are done) |
+| 4 | The floor | Staff | Nothing open; one small drawing of "Best on a computer" |
+| 5 | House league (S2) | Staff | Its drawing may start once row 4 is ruled |
+| 6 | Scoring and the gate with no signal (C7): the build | One app | Row 3 |
+| 7 | The volunteers' own screens (S8) | Staff | Row 3; best built with row 6 |
+| 8 | What only an app can do, the small ones (C6) | One app | Nothing open (C2 is done). The icon's count and the shortcuts need a new shell build, so they go in before the first store upload |
+| 9 | Store-ready Session A, the app itself (A2) | One app | The owner's app ID, name, icon and store alert project. Its loose ends and untried phone checks may be split off and run earlier |
+| 10 | Store-ready Session B, the store front (A2) | One app | Row 9; the owner's Play account |
+| 11 | The release train (A3) | One app | Row 10 |
+| 12 | Coaches (S9) | Staff | Row 4 |
+| 13 | My child's team (R2) | One app | One Guardians section and where a parent lands (family accounts 4c and 4d, both to be drawn); the consent wording; the owner's switch-on |
+| 14 | The iPhone half | One app | Row 1; Android public; the Apple account; a Mac or a build service |
+| 15 | Families and people (S3) | Staff | Row 4 |
+| 16 | The club's day (S4) | Staff | Row 4 |
+| 17 | Club money (S5) | Staff | Row 4 |
+| 18 | The club on a phone (R5) | One app | R1 (done); best after rows 5 and 15 to 17, whose screens an alert opens |
+| 19 | Rep teams for the club (S6), then tournament staff (S7) | Staff | Row 4 |
+| 20 | Messages (R3), then Money in the app (R4) | One app | Row 13; R3 also needs `/legal` and a new decision entry |
+| 21 | Team life (R6), then only an app can (R7) | One app | R6 needs row 13; R7 needs R1 and the shell |
+| 22 | Help, Setup and first run (S10), then the close-out (S11) | Staff | Every other Staff on a phone stage |
+
+**Side by side:** one Staff on a phone stage and one One app stage at a time. Rows 1, 6 and 7 are the exception: they touch
+the same bars or the same two screens. Rows 9 and 10 may move up whenever the owner's store steps are done.
+
+**What this changes in earlier rulings:** C4 and C6 come before the Android launch, not after the iPhone half (fans are who
+the first release is for, and part of C6 needs a store upload); S8 moves up from near the end, so the volunteers' screens
+are redone once. The rest of L1's order (2026-12-24) stands.
 
 ### Store path: gaps found 2026-12-19 (Path 1)
 

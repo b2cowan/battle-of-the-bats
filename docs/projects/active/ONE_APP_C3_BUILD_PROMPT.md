@@ -410,7 +410,7 @@ these rows. Never both in flight: check both board lines before starting.
 - **Walk:** warm and dark; the club owner (`uat-club-owner@uat-rep-club.local`, a long list), a coach, a free coach, a follower; one part at computer width to show
   nothing moved; the last part in the Android app after a push to staging.
 
-**Built on dev 2026-12-30; walk owed, §737** ([ONE_APP_C3D_WALK.html](ONE_APP_C3D_WALK.html), five owner calls). Held by `tests/unit/one-app-c3d.test.ts`.
+**Built on dev 2026-12-30; walk §737** ([ONE_APP_C3D_WALK.html](ONE_APP_C3D_WALK.html), five owner calls), **walked 35/35 on 2026-12-30**, all five calls keep as built, the Android app included. Held by `tests/unit/one-app-c3d.test.ts`.
 - **Pieces:** `components/notifications/NoticeLineIcon.tsx` (the icon table, typed over every kind, and `phoneNoticeTitle`); the list picks its layout with `useIsPhoneNav`, since rows exist only after the first read.
 - **Found while building:** FieldLogicHQ's own playoffs and champions titles open with a trophy, which would have put an emoji back on the phone's row. A phone drops it; a computer and the phone's alert keep it.
 - **The unread dot** stood above the chevron, not before it: beside Done it left a long title about 110px at 361 wide.
