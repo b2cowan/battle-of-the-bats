@@ -86,6 +86,7 @@ export default function CoachPageHeader({
   actionsPhoneHidden,
   actionsPhoneInTitleRow,
   actionsPhoneOnly,
+  actionsDeskOnly,
   help,
   helpLabel,
   variant = 'standard',
@@ -136,6 +137,11 @@ export default function CoachPageHeader({
    * a 0-height row and 16px of margin. Affects only the computer's row (`data-desk-*`); the phone is exactly as it was.
    */
   actionsPhoneOnly?: boolean;
+  /**
+   * The other way round: the page draws these actions elsewhere at 900 and below (Notifications: the settings gear stands in the
+   * list's row of controls there — Staff on a phone P4, owner 2026-12-24), so the header has none on a phone or a tablet.
+   */
+  actionsDeskOnly?: boolean;
   /** Help drawer request → the iconOnly "?" in its fixed corner slot. */
   help?: HelpRequest;
   /** The page name the help drawer opens under (falls back to the request's own label). */
@@ -227,14 +233,16 @@ export default function CoachPageHeader({
     ) : null;
   }
   // The strip's answer, for this page's ONE standard header (a nested header is a record inside a tab: never).
-  const deskNamed = !nested && desk?.kind === 'name';
+  // ⚖ The off-team pages (Notifications, Plan & billing, Join a club) are named by the strip AND the phone's bar like any other
+  // page (Staff on a phone P4, owner 2026-12-24; from 2026-11-23 the strip alone named them and a phone kept the paper title).
+  const deskNamed = !nested && (desk?.kind === 'name' || !!offTeam);
   const deskDrill = !nested && desk?.kind === 'back';
   const showHelp = !!help && !nested;
   // ⚖ Hosted, the "?" is NOT this row's at any width (navigation Phase 4b, owner 2026-11-12): the team bar draws it on a phone, the
   // strip above 900. So a hosted "?" alone no longer keeps a row; an unhosted page (outside the team layout) still draws its own.
   const helpOnRow = showHelp && !helpHosted;
-  // ⚖ An off-team page's "?" is the strip's above 900 and the row's at 900 and below (host `strip`, navigation Phase 6b, T6·1):
-  // the row's copy is hidden above 900 (CSS at the chrome's split, so the server's first paint is already right).
+  // ⚖ A page with no phone bar (host `strip`: a team's address with no team to head it): the "?" is the strip's above 900 and the
+  // row's at 900 and below (CSS at the chrome's split, so the server's first paint is already right).
   const helpPhoneOnly = helpOnRow && helpHost === 'strip';
   // Whether the computer's top row has any content: buttons the page shows above 900, or a "?" the strip does not draw.
   const deskRowHas = (!!actions && !actionsPhoneOnly) || (showHelp && helpHost === 'own');
@@ -243,12 +251,8 @@ export default function CoachPageHeader({
   // the phone's); `actionsPhoneHidden` drops them only at 640 and below (`.pageHeaderActionsWideOnly`), so a tablet keeps
   // them (/review 2026-11-12: a view-only coach's Money import row went missing at 768). With none, the header draws
   // nothing at that width (`data-phone-row`: 'empty' at 900 and below, 'tablet' at 640 and below).
-  // ⚖ AN OFF-TEAM PAGE IS NAMED BY THE STRIP ABOVE 900 ONLY (owner 2026-11-23; `lib/coach-off-team-pages.ts`): a phone has no bar on
-  // these pages, so the paper title stays there. Above 900 the header keeps its buttons as the page's top row, and nothing at all
-  // when it has none (CSS at 901, so the server's first paint is already right).
-  const deskOffTeam = !nested && !!offTeam;
-  const tabletRowHas = !!actions || helpOnRow;
-  const phoneRowHas = (!!actions && !actionsPhoneHidden) || helpOnRow;
+  const tabletRowHas = (!!actions && !actionsDeskOnly) || helpOnRow;
+  const phoneRowHas = (!!actions && !actionsDeskOnly && !actionsPhoneHidden) || helpOnRow;
   // ⚖ ONE TITLE, ONE HOME PER WIDTH (navigation Phase 5b, owner 2026-11-12). One level down the record's title and chips are drawn
   // in the CHROME — the strip's slot on a computer (`recordSlot`, "← Roster │ Avery Test"), the bar's on a phone and tablet
   // (`CoachBarName`; owner 2026-11-12: "the arrow is the only thing representing back and the bar always names the place you are
@@ -277,7 +281,6 @@ export default function CoachPageHeader({
     <div
       className={`${styles.pageHeader} ${styles.pageHeaderStd}${nested ? ` ${styles.pageHeaderNested}` : ''}${actionsPhoneInTitleRow ? ` ${styles.pageHeaderActionsCorner}` : ''}`}
       data-desk-named={deskNamed ? (deskRowHas ? 'actions' : 'empty') : undefined}
-      data-desk-offteam={deskOffTeam ? (deskRowHas ? 'actions' : 'empty') : undefined}
       data-desk-drill={deskDrill ? (deskRecord || untitled ? (deskRowHas ? 'record' : 'empty') : '') : undefined}
       data-phone-row={deskNamed || barNames || untitled ? (!tabletRowHas ? 'empty' : !phoneRowHas ? 'tablet' : undefined) : undefined}
       data-phone-record={barNames || untitled || undefined}
@@ -319,8 +322,8 @@ export default function CoachPageHeader({
           line under a header that already carries this screen's "?", and two of them would be two
           doors to the same drawer.
           Hosted (inside the team layout, the 2026-08-25 move), the team bar draws the "?" on a phone and the STRIP above 900
-          (owner 2026-11-12, navigation Phase 4b), so this copy hides at every width. Unhosted, it is the row's, last. Off a team's
-          pages (Phase 6b, T6·1) the strip draws it above 900 and this copy is the phone's. One "?" per width. */}
+          (owner 2026-11-12, navigation Phase 4b), so this copy hides at every width. Unhosted, it is the row's, last. On a page
+          with no phone bar (host `strip`) the strip draws it above 900 and this copy is the phone's. One "?" per width. */}
       {helpOnRow && (
         <span className={`${styles.pageHeaderHelp}${helpPhoneOnly ? ` ${styles.pageHeaderHelpPhone}` : ''}`} data-store-hidden={help.hideInApp ? '' : undefined}>
           <HelpButton iconOnly label={helpLabel} help={help} />

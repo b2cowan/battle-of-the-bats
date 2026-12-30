@@ -135,7 +135,7 @@ describe('the "?" in the strip (owner 2026-11-12)', () => {
     assert.equal((channel.match(/useState<Entry>/g) ?? []).length, 1, 'one state machine, not two');
     assert.match(channel, /prev\?\.id === id \? null : prev/, 'clearing only while the entry is still the publisher’s');
     assert.ok(slot.includes("createContext<CoachHelpHost>('own')"), 'the fallback is the default context value');
-    assert.match(slot, /export function CoachPageHelpSlot\(\{ reserve = false \}: \{ reserve\?: boolean \} = \{\}\) \{\s*return <PageHelpDoor help=\{usePublishedPageHelp\(\)\}/, 'the phone’s bar reads the same entry');
+    assert.match(slot, /export function CoachPageHelpSlot\(\{ reserve = false, holdMs \}: \{ reserve\?: boolean; holdMs\?: number \} = \{\}\) \{\s*return <PageHelpDoor help=\{usePublishedPageHelp\(\)\}/, 'the phone’s bar reads the same entry');
     assert.match(readCode('components/coaches/CoachesChrome.tsx'), /<CoachStripHelpProvider>[\s\S]*<\/CoachStripHelpProvider>/);
   });
 

@@ -84,7 +84,8 @@ describe('2. one <h1> per width', () => {
     assert.match(css, /\n\.pageHeaderStd\[data-desk-named\] \.pageHeaderLeft \{ display: none; \}\n/);
     const header = readCode('components/coaches/CoachPageHeader.tsx');
     // Each width's own buttons: a tablet keeps the ones a phone drops (`actionsPhoneHidden` is a ≤640 rule) — /review 2026-11-12.
-    assert.match(header, /const tabletRowHas = !!actions \|\| helpOnRow;\s*const phoneRowHas = \(!!actions && !actionsPhoneHidden\) \|\| helpOnRow;/);
+    // (Staff on a phone P4, owner 2026-12-24: and a computer's only — `actionsDeskOnly`, Notifications' gear — count at neither.)
+    assert.match(header, /const tabletRowHas = \(!!actions && !actionsDeskOnly\) \|\| helpOnRow;\s*const phoneRowHas = \(!!actions && !actionsDeskOnly && !actionsPhoneHidden\) \|\| helpOnRow;/);
     assert.match(header, /data-phone-row=\{deskNamed \|\| barNames \|\| untitled \? \(!tabletRowHas \? 'empty' : !phoneRowHas \? 'tablet' : undefined\) : undefined\}/);
     const tabletRule = css.indexOf(".pageHeaderStd[data-phone-row='tablet'] { display: none; }");
     assert.ok(tabletRule > 0);

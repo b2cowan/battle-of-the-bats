@@ -56,7 +56,7 @@ Each is started by the owner, one at a time ([the build brief](STAFF_ON_A_PHONE_
 2. **A tablet at the field.** On a tablet, or a phone on its side, the three tools wear the phone's bars and sheet,
    as every other workspace does. A computer gets one way back to Today.
 3. **The coach pages with no top bar.** Notifications, Plan & billing, Join a club and the free coach's Notifications
-   get the same top bar as every other coach screen.
+   get the same top bar as every other coach screen. (Built 30 Dec.)
 4. **The More sheets.** The free coach's You takes the common order; "What's new" fits on one line; Account opened
    from the club's sheet carries the way back; a seat with fewer than three tiles shows none.
 5. **One build of the top bar.** Nothing visible changes. The bar is drawn by one part in every workspace, so the next

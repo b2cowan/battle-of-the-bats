@@ -151,3 +151,6 @@ appendix A.
   Account sheet); P3 (900) stays here until Session S1-B.
 - **2026-12-24** Stage 1, Session S1-B built: the staff tools' frame starts at 900 (P3), so the widths note has no exception
   left; PH19 names the checks that hold it.
+- **2026-12-30** Stage 1, Session S1-C built: the coach's Notifications, Plan & billing and Join a club and the free coach's
+  Notifications have the phone's top bar (P4), so every coach page has one. The rule is `NAV_STANDARD.md` N12, whose section
+  "Ruled, not built yet" is gone with its last item. The coach's "Needs attention" number is 12px on a phone (PH20).

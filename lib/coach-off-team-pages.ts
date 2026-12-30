@@ -5,9 +5,11 @@
  * "Coaches Portal" strip over a team sidebar read as a half-converted screen. They now wear the team pages' split strip: "Coach"
  * over the sidebar, the PAGE's name over the page, and NO team facts (the page is the workspace's, not the team's).
  *
- * One list, one rule: the strip reads it to split and to name; the page header reads the same answer to drop its paper title above
- * 900. The words are the pages' own constants, so the strip and the page's header cannot disagree. Computer only — a phone has no
- * bar on these pages (the team bar is mounted by the team layout), so the phone keeps the page's own title.
+ * ⚖ A PHONE NAMES THEM IN ITS BAR (Staff on a phone P4, owner 2026-12-24; it was "a phone has no bar on these pages"): at 900 and
+ * under `CoachesChrome` draws `CoachOffTeamBar` on exactly these addresses, with the "?" as its last control.
+ *
+ * One list, one rule: the strip and the phone's bar read it to name the page; the page header reads the same answer to drop its
+ * paper title at every width. The words are the pages' own constants, so the three cannot disagree.
  *
  * Pure (no React), so it is unit-testable and safe on the server's first paint. The team hub is NOT on this list: it names no
  * single page and keeps today's strip.
@@ -16,6 +18,10 @@ import { PLAN_BILLING_TITLE } from './plan-billing-title.ts';
 import { JOIN_A_CLUB_TITLE } from './join-a-club-title.ts';
 
 export const COACH_NOTIFICATIONS_TITLE = 'Notifications';
+
+/** These pages publish their help topic once their data has loaded (Join a club shows "Loading…" first), so the strip and the
+ *  phone's bar hold the "?"'s width until it lands, up to a few seconds. */
+export const OFF_TEAM_HOLD_MS = 4000;
 
 const OFF_TEAM_PAGE = /\/coaches\/(billing|notifications|link-org)\/?$/;
 

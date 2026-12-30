@@ -5,12 +5,14 @@ import { useEffect, useMemo, useState } from 'react';
 import CoachTopStrip from './CoachTopStrip';
 import CoachesSidebar from './CoachesSidebar';
 import CoachesBottomNav from './CoachesBottomNav';
+import CoachOffTeamBar from './CoachOffTeamBar';
 import FocusedPageBar from '@/components/shared/FocusedPageBar';
 import { CoachDeskTitleProvider } from './CoachDeskTitle';
 import { CoachPageHelpProvider, CoachStripHelpProvider } from './CoachPageHelpSlot';
 import { HubBandContext } from '@/components/shared/HubBandSlot';
 import { coachBandAt } from '@/lib/coach-team-nav';
 import { coachTeamIdIn } from '@/lib/coach-nav-visibility';
+import { coachOffTeamPageName } from '@/lib/coach-off-team-pages';
 import { useOrg } from '@/lib/org-context';
 import { useNotificationUnread } from '@/lib/use-notification-unread';
 import { orgBell } from '@/lib/notification-bell-scope';
@@ -80,6 +82,7 @@ export default function CoachesChrome({
   // flush, just like the computer), pinned by the same `--coach-band-h` (navigation Phase 5, F4). A bar with nothing to show
   // (a row of one tab) gives the band back (`reportEmpty`) so a coach is never left an empty strip.
   const teamId = coachTeamIdIn(pathname);
+  const offTeamName = coachOffTeamPageName(pathname);
   const bandRoom = !!teamId && coachBandAt(pathname, `/${orgSlug}/coaches/teams/${teamId}`);
   const [bandEl, setBandEl] = useState<HTMLElement | null>(null);
   const [bandEmpty, setBandEmpty] = useState(false); // the bar's own cleanup clears it when it leaves
@@ -142,11 +145,15 @@ export default function CoachesChrome({
             child of this <main>: that layout returns a fragment, which the masthead's sticky
             pin + padding-cancelling negative margins depend on. */}
         <main className={styles.coachesMain}>
+          {/* ⚖ …and the off-team pages' bar IS mounted here (Staff on a phone P4, owner 2026-12-24): no team layout wraps them.
+              From the real address, never the tapped one: a team page still on screen has its own bar. */}
+          {offTeamName && <CoachOffTeamBar name={offTeamName} />}
           {bandOn && <div ref={setBandEl} className={styles.bandSlot} />}
           {/* ⚖ Every paid page's "?" is the strip's on a computer (navigation Phase 6b, T6·1, owner 2026-11-13): the off-team pages
-              (notifications, Plan & billing, Join a club) publish to it too, keeping their own on a phone (no bar there). The team
-              layout's own host, inside this one, hands a team's pages to the team bar as well. The free portal never mounts this. */}
-          <CoachPageHelpProvider host="strip">{children}</CoachPageHelpProvider>
+              (notifications, Plan & billing, Join a club) publish to it too, and to their own bar on a phone (P4, 2026-12-24). The
+              team layout's own host, inside this one, hands a team's pages to the team bar. A page with no phone bar keeps its own
+              "?" there (`strip`). The free portal never mounts this. */}
+          <CoachPageHelpProvider host={offTeamName ? 'masthead' : 'strip'}>{children}</CoachPageHelpProvider>
         </main>
       </div>
       <CoachesBottomNav notifUnread={notif.count} />

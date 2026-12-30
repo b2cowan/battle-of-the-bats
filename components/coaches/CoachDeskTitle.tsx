@@ -41,9 +41,9 @@ type DeskTitle = {
   barSlot: HTMLElement | null;
   /**
    * ⚖ THE PORTAL'S OFF-TEAM PAGES NAME THEMSELVES IN THE STRIP TOO (owner 2026-11-23; `lib/coach-off-team-pages.ts`): the page's name
-   * on Notifications, Plan & billing and Join a club, null everywhere else. Deliberately NOT a `title` — a `name` title hides the
-   * page's paper title at every width, and a phone has no bar on these pages, so this one is a computer's only (the header
-   * reads it and hides its title above 900 alone). Null outside the provider's frame, so a wall keeps the page's own title.
+   * on Notifications, Plan & billing and Join a club, null everywhere else. The phone's bar says it too (`CoachOffTeamBar`; Staff
+   * on a phone P4, owner 2026-12-24), so the header drops its title at every width. Not a `title`: the strip draws no team
+   * facts beside this one. Null outside the provider's frame, so a wall keeps the page's own title.
    */
   offTeam: string | null;
 };

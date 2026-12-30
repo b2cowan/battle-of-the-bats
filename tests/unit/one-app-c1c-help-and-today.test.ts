@@ -147,6 +147,8 @@ describe('C1-C — 4. a trip from Today: the landing screen carries the arrow, a
     assert.match(coach, /const toToday = useArrowToToday\(pathname\);/);
     assert.match(coach, /const arrow = back \?\? \(toToday \? TODAY_BACK : null\);/);
     assert.match(readCode('components/coaches/CoachPortalShell.tsx'), /back=\{phoneBarAt\?\.back \?\? \(toToday \? TODAY_BACK : null\)\}/);
+    // The paid portal's off-team pages joined with their bar (Staff on a phone P4, owner 2026-12-24).
+    assert.match(readCode('components/coaches/CoachOffTeamBar.tsx'), /back=\{toToday \? TODAY_BACK : null\}/);
     assert.match(readCode('components/volunteer/DayOfPageBar.tsx'), /back=\{toToday \? TODAY_BACK : null\}/);
     const admin = readCode('components/admin/AdminEventHeader.tsx');
     assert.match(admin, /const arrow = place\?\.back \?\? \(toToday && !suspended \? TODAY_BACK : null\);/);

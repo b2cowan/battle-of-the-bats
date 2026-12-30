@@ -119,9 +119,8 @@
   }
   /* ⚖ …until the rail is folded to its strip: the rail named the team on a team page, so then the band does
      (owner, Sidebar Strip Stage 2, 2026-10-16) — on every page whose ADDRESS names a team (`mheadTeamPage`),
-     so it is there from the first paint. Never over Notifications' `hidden` (an author `display` would beat
-     the attribute). */
-  :global(html[data-sidebar='strip']) .mheadTeamOnly.mheadTeamPage:not([hidden]) { display: block; }
+     so it is there from the first paint. */
+  :global(html[data-sidebar='strip']) .mheadTeamOnly.mheadTeamPage { display: block; }
 }
 
 .mhTop {
@@ -633,6 +632,8 @@
   }
   /* The Flip: icon-only and 44px at this width (FlipPill's own rule), overhanging the row so the bar keeps its height. */
   .barFlip { flex: none; display: grid; margin: -4px -0.75rem -4px 0; }
+  /* Notifications' "?" (P4, 2026-12-24): the paid bar's measure (`.teamHeaderHelp`), its 44px below. */
+  .barHelp { flex: none; display: inline-flex; }
   /* The pages' own headings fold under the bar so no screen names itself twice (`data-bar-named`; globals.css holds the same
      rule for the consumer shell). The record's own "← Tournaments" link goes the same way — the arrow is the way back. */
   .shell [data-bar-named] { display: none !important; }
@@ -665,4 +666,7 @@
     .barSwitch:hover svg { color: var(--text-primary); }
   }
   .phoneBar .switchMenu { left: 1rem; top: calc(100% - 0.15rem); }
+}
+@media (max-width: 768px) {
+  .barHelp button { min-width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); margin-block: -4px; }
 }

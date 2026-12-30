@@ -183,11 +183,12 @@ describe('the chrome draws the "?"; no admin page draws its own (two "?"s would 
 });
 
 describe('the Coaches Portal (T6·1): the off-team pages publish to the strip; the free portal never does', () => {
-  it('the paid shell hosts every page for the strip; the team layout hosts its pages for the bar too', () => {
-    assert.match(readCode('components/coaches/CoachesChrome.tsx'), /<CoachPageHelpProvider host="strip">\{children\}<\/CoachPageHelpProvider>/);
+  // MOVED BY STAFF ON A PHONE P4 (owner 2026-12-24): the off-team pages have a phone bar, which draws their "?" (host `masthead`).
+  it('the paid shell hosts every page for the strip, and the off-team pages for their phone bar; the team layout hosts its own', () => {
+    assert.match(readCode('components/coaches/CoachesChrome.tsx'), /<CoachPageHelpProvider host=\{offTeamName \? 'masthead' : 'strip'\}>\{children\}<\/CoachPageHelpProvider>/);
     assert.match(readCode('app/[orgSlug]/coaches/teams/[teamId]/layout.tsx'), /<CoachPageHelpProvider>/);
   });
-  it('an off-team page keeps its own "?" on a phone (no bar there) and hides it above 900', () => {
+  it('a page with no phone bar (a team address with no team to head it) keeps its own "?" on a phone and hides it above 900', () => {
     assert.match(readCode('components/coaches/CoachPageHeader.tsx'), /const helpPhoneOnly = helpOnRow && helpHost === 'strip';/);
     assert.match(readCode('app/[orgSlug]/coaches/coaches.module.css'), /@media \(min-width: 901px\) \{ \.pageHeaderHelp\.pageHeaderHelpPhone \{ display: none; \} \}/);
   });

@@ -59,7 +59,7 @@ import WorkspacesPill from '@/components/shared/WorkspacesPill';
 import AccountMenu from '@/components/shared/AccountMenu';
 import { useRoleSummary } from '@/lib/use-role-summary';
 import type { WorkspaceDoor } from '@/lib/user-contexts';
-import { coachOffTeamPageName } from '@/lib/coach-off-team-pages';
+import { coachOffTeamPageName, OFF_TEAM_HOLD_MS } from '@/lib/coach-off-team-pages';
 import { useOrg } from '@/lib/org-context';
 import { useCoachDeskTitle, useCoachRecordSlotRef } from './CoachDeskTitle';
 import { CoachStripHelp } from './CoachPageHelpSlot';
@@ -129,12 +129,6 @@ function useFactsGiveWay(placeRef: RefObject<HTMLDivElement | null>, on: boolean
   }, [placeRef, on]);
 }
 
-/** The paid portal's off-team pages (`coachOffTeamPageName`, the ONE list) publish a help topic (navigation Phase 6b, T6·1): their
- *  strip holds the "?"'s width. `admin-page-help.test.ts` keeps that list equal to the pages that publish one. They draw their
- *  header only once their data has loaded (Join a club shows "Loading…" first), so the width is held until the topic lands, up to
- *  a few seconds. */
-const OFF_TEAM_HOLD_MS = 4000;
-
 export default function CoachTopStrip({ wall = false, free = false, facts = null, workspaces, notifCount, onNotifCountChange }: {
   /** True on the portal's WALLS (billing-suspended, not-assigned): a wall keeps only the
    *  identity + exit doors it always had. Portal FUNCTION stays off — the bell (a working
@@ -166,6 +160,8 @@ export default function CoachTopStrip({ wall = false, free = false, facts = null
   // 2026-09-03 this was the one strip door that ejected a coach with no way back (coach-notifications
   // review A3/D2): the mechanism existed three rows away and this link simply never used it.
   const pathname = usePathname() ?? '';
+  // The off-team pages publish a help topic (navigation Phase 6b, T6·1): `admin-page-help.test.ts` keeps the list equal to the
+  // pages that do.
   const offTeamHelp = coachOffTeamPageName(pathname) !== null;
   const back = encodeURIComponent(pathname);
   // ⚖ SPLIT ON THE SIDEBAR'S EDGE ON A TEAM'S PAGES ONLY (navigation Phase 4, E6/E7/E9): over the 240 sidebar the wordmark and

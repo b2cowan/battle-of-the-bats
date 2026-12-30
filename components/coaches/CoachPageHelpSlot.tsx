@@ -45,8 +45,8 @@ import stripStyles from './CoachTopStrip.module.css';
  *
  * ⚖ **THE OFF-TEAM PAGES MOVED TOO (navigation Phase 6b, T6·1, owner 2026-11-13 — crossing 4b's "team pages only" line on
  * purpose):** notifications, Plan & billing and Join a club publish to the strip on a computer like a team's pages, so help's
- * place is the same on every page of all three portals. They have no phone bar, so on a phone each keeps its own "?" on its
- * title row (host `strip`, below).
+ * place is the same on every page of all three portals. ⚖ Since Staff on a phone P4 (owner 2026-12-24) they have a phone bar too
+ * (`CoachOffTeamBar`), which draws the "?" at 900 and below, so they are hosted at every width (host `masthead`).
  *
  * ⚠ **A PAGE WITHOUT A HOST KEEPS DRAWING ITS OWN "?" — the fallback is the default context value,
  * not a branch anyone has to remember.** The host is `own` everywhere the provider is not mounted
@@ -76,10 +76,10 @@ export function CoachStripHelp({ reserve = false, holdMs }: { reserve?: boolean;
 /**
  * WHO DRAWS A PAGE'S "?":
  * - `own` — the page header, at every width (the default: no host mounted — the free portal, a wall, the help guide).
- * - `masthead` — the chrome, at every width: the strip above 900, the team bar at 900 and below (a team's pages).
- * - `strip` — the strip above 900; at 900 and below the page header keeps its own (the paid portal's off-team pages —
- *   notifications, Plan & billing, Join a club: navigation Phase 6b, T6·1, owner 2026-11-13). Those pages have no phone bar to
- *   carry it, and the drawing drew none, so the phone stays as it was rather than inventing one.
+ * - `masthead` — the chrome, at every width: the strip above 900, the phone's bar at 900 and below (a team's pages, and since
+ *   2026-12-24 the off-team pages: Notifications, Plan & billing, Join a club).
+ * - `strip` — the strip above 900; at 900 and below the page header keeps its own. The paid portal's pages with no phone bar:
+ *   a team's address whose layout found no team to head (`teams/[teamId]/layout.tsx`), where the "?" would otherwise be lost.
  */
 export type CoachHelpHost = 'own' | 'masthead' | 'strip';
 
@@ -89,7 +89,7 @@ const CoachPageHelpContext = createContext<CoachHelpHost>('own');
  * The portal's host mark: it exists only to say "this page HAS a host" (`host` — so a header stops drawing its own "?" where the
  * chrome draws the published one), and to hand `publish` down. It holds no state of its own; with no shell above it (no
  * `CoachStripHelpProvider`) it reports `own` and every header keeps its own "?". Two mounts: `CoachesChrome` around the paid
- * portal's pages (`strip`), and the team layout inside it (`masthead`, the inner one wins). Never the free portal (E13).
+ * portal's pages (`masthead` on the off-team pages, else `strip`), and the team layout inside it (`masthead`, the inner one wins). Never the free portal (E13).
  */
 export function CoachPageHelpProvider({ children, host = 'masthead' }: { children: ReactNode; host?: Exclude<CoachHelpHost, 'own'> }) {
   const publish = usePageHelpPublisher();
@@ -121,6 +121,6 @@ export function useCoachPageHelp(help: HelpRequest | null, label?: string): Coac
  * corner empty rather than showing a "?" that opens the drawer at nothing. `reserve` holds the door's width meanwhile (the
  * strip's `reserve`), so the bar's two lines do not re-cut when a page's help arrives after hydration.
  */
-export function CoachPageHelpSlot({ reserve = false }: { reserve?: boolean } = {}) {
-  return <PageHelpDoor help={usePublishedPageHelp()} reserve={reserve} className={styles.teamHeaderHelp} spacerClassName={styles.teamHeaderHelpSpacer} />;
+export function CoachPageHelpSlot({ reserve = false, holdMs }: { reserve?: boolean; holdMs?: number } = {}) {
+  return <PageHelpDoor help={usePublishedPageHelp()} reserve={reserve} holdMs={holdMs} className={styles.teamHeaderHelp} spacerClassName={styles.teamHeaderHelpSpacer} />;
 }

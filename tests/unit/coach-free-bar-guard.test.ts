@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  pathNamesFreeTeam,
   freeMoreActive, freeSectionActive, freeTeamTools, resolveCurrentFreeTeam, resolveFreeBarTeam,
   type FreeNavTeam,
 } from '../../lib/coach-free-nav';
@@ -121,7 +122,7 @@ describe('the bar (CoachFreeBottomNav)', () => {
 
 // One app C1-C, ruling E1, 2026-12-19: the shell's phone HEADER is now the shared PageBar (the page's name, the team under it) in
 // place of the 89px eyebrow/title/meta header — these guards still hold unmoved (the bottom bar and its destinations, the retired
-// tab row, Notifications' hidden header, the focused-field rule); the header's own guards are one-app-c1c-free-coach-bar.test.ts.
+// tab row, the focused-field rule); the header's own guards are one-app-c1c-free-coach-bar.test.ts.
 describe('the shell at 900px and below (CoachPortalShell)', () => {
   const shell = readCode('components/coaches/CoachPortalShell.tsx');
   const css = readCode('components/coaches/CoachPortalShell.module.css');
@@ -137,8 +138,12 @@ describe('the shell at 900px and below (CoachPortalShell)', () => {
     assert.equal((shell.match(/className=\{styles\.tabRow\}/g) ?? []).length, 1, 'only the no-team "Get started" door is left');
   });
 
-  it('Notifications shows no team header (RDC1)', () => {
-    assert.ok(shell.includes('hidden={isNotifications || undefined}'));
+  // MOVED BY STAFF ON A PHONE P4 (owner 2026-12-24): the header was hidden there at every width, which took the phone's bar with it.
+  it('Notifications: a phone has the bar, with no team in it; a computer still draws no team header (RDC1)', () => {
+    assert.doesNotMatch(shell, /hidden=\{isNotifications/);
+    assert.match(shell, /\) : currentTeam && !isNotifications\s/, 'the list covers every team: the bar has no small line');
+    assert.match(css, /@media \(min-width: 901px\) \{\s*\.mhead \{[^}]*\}\s*\.mheadTeamOnly \{\s*display: none;/);
+    assert.ok(!pathNamesFreeTeam(COACHES_NOTIFICATIONS_PATH), 'so the folded sidebar\'s band never shows there either');
   });
 
   it('a focused field hides either bar, and the portal\'s sheets clear the bar', () => {

@@ -263,7 +263,8 @@ describe('4. no count, dot or door is lost in the strip', () => {
 
   it('the free portal shows its team header band in the strip on every page whose address names a team', () => {
     assert.match(readCode(FREE_SHELL), /pathNamesFreeTeam\(pathname\)[^}]*styles\.mheadTeamPage/);
-    assert.match(desktopBlocks(readCode(FREE_CSS)).join('\n'), /\.mheadTeamOnly\.mheadTeamPage:not\(\[hidden\]\) \{ display: block; \}/);
+    // Nothing hides the header with an attribute since Notifications got its phone bar (Staff on a phone P4, owner 2026-12-24).
+    assert.match(desktopBlocks(readCode(FREE_CSS)).join('\n'), /\.mheadTeamOnly\.mheadTeamPage \{ display: block; \}/);
   });
 });
 

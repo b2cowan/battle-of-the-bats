@@ -31461,3 +31461,16 @@ Built 2026-12-30; migration 682 (`league_seasons.registration_opened_at`) applie
 
 **Owner calls (in the walk):** the email row starts again when registration is reopened; the volunteer's card goes after any email to every family; what to do about a finished season's families who left "may email me about future seasons" unticked (older than this stage); whether the help front page should search topics, not only guides (older).
 <!-- /§739 -->
+
+## §741 · Staff on a phone · Stage 1 · Session S1-C · The coach pages with no top bar — **On a phone (900 wide and under) the coach's Notifications, Plan & billing and Join a club, and the free coach's Notifications, have the same top bar as every other coach page: the page's name, and the ? at the right end. On Notifications the settings gear is in the row above the list, beside Mark all read. A computer is unchanged.** — walk owed
+<!-- §741 -->
+**Walk:** [STAFF_ON_A_PHONE_S1C_WALK.html](STAFF_ON_A_PHONE_S1C_WALK.html), artifact https://claude.ai/artifact/P66y5ts1BoKnLaxU4VSTb7 (34 steps in eight parts; 3 owner calls). Parts 1 to 7 on the dev server, Part 8 in the FLHQ Dev · WebView app against staging, after a push. Password `UATPassword2026!`: `uat-club-coach-15aaa@uat-rep-club.local`, `uat-club-assistant-15aaa@uat-rep-club.local`, `uat-coach@uat-test-org.local` (owns `uat-standalone`), `uat-free-coach@uat-free-coach.local`.
+
+Built 2026-12-30; no migration. Ruling P4 (owner 2026-12-24); brief `STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md` Session S1-C. Held by `staff-phone-s1c` and ten moved tests that name P4.
+
+**Checked in a browser, not in the walk:** the arrow back to Today on all four pages (the trip was started by hand: these logins have nothing on Today that opens one of them); a computer against staging at 901, 1280 and 1440; one name, one ? and one gear from 320 to 1280; no ? on Plan & billing with the page marked as the store app; a free coach with no team (the server's answer altered in the browser).
+
+**/review (standard; correctness and blast radius, 2026-12-30):** no Critical, High or Medium. **Fixed, Low:** a free coach with no team got a "Get started" row over the notification list; one leftover style rule. **Fixed on the way, older than this build:** the free coach's Notifications ? opened a panel saying help was coming soon; it opens Getting around.
+
+**Layout:** clean on the four pages at three widths. That run skipped the sweep's check of the "UAT First Plan" team, which the Practice plans session was using; none of the four pages open it.
+<!-- /§741 -->

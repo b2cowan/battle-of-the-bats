@@ -271,12 +271,11 @@ describe('4. the chrome', () => {
     assert.match(strip, /const pageName = title\?\.kind === 'name' \? title\.name : !title \? offTeam : null;/);
     assert.match(strip, /\{pageName && <h1 className=\{`\$\{own\.name\} \$\{own\.pageName\}`\}>\{pageName\}<\/h1>\}/);
     assert.match(strip, /\{!offTeam && facts\}/);
-    // A computer's only: a phone has no bar on these pages, so the page's own title is hidden above 900 alone, and the desk title
-    // (which hides it at every width) is never set for them.
+    // ⚖ MOVED BY STAFF ON A PHONE P4 (owner 2026-12-24): it was "a computer's only, a phone has no bar on these pages". The phone's
+    // bar names them too (`staff-phone-s1c`), so the page's own title goes at every width, by the rule every named page has.
     assert.match(readCode('components/coaches/CoachDeskTitle.tsx'), /title: null, recordSlot: null, barSlot: null, offTeam: coachOffTeamPageName\(pathname\)/);
-    assert.match(readCode('components/coaches/CoachPageHeader.tsx'), /data-desk-offteam=\{deskOffTeam \? \(deskRowHas \? 'actions' : 'empty'\) : undefined\}/);
-    const css = readCode('app/[orgSlug]/coaches/coaches.module.css');
-    assert.match(css, /@media \(min-width: 901px\) \{[\s\S]*?\.pageHeaderStd\[data-desk-offteam\] \.pageHeaderLeft \{ display: none; \}[\s\S]*?\.pageHeaderStd\[data-desk-offteam='empty'\] \{ display: none; \}/);
+    assert.match(readCode('components/coaches/CoachPageHeader.tsx'), /const deskNamed = !nested && \(desk\?\.kind === 'name' \|\| !!offTeam\);/);
+    for (const f of ['components/coaches/CoachPageHeader.tsx', 'app/[orgSlug]/coaches/coaches.module.css']) assert.doesNotMatch(readCode(f), /desk-offteam/, 'one mechanism, not two');
   });
 
   it('the season gate is untouched: decided on the server, from the shared resolvers', () => {

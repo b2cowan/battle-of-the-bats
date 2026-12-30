@@ -88,7 +88,7 @@ describe('the phone\'s row', () => {
     assert.match(at640, /\.pageInGutter \{ margin-inline: -1rem; \}/);
     // Only the two shells that pad their pages wear it; on the app and the free portal it would push the page off the glass.
     assert.match(readCode('components/notifications/NotificationsPageContent.tsx'), /styles\.pageInGutter/);
-    assert.match(readCode('components/coaches/CoachNotificationsPage.tsx'), /free \? feedStyles\.page : /);
+    assert.match(readCode('components/coaches/CoachNotificationsPage.tsx'), /free \? `\$\{feedStyles\.page\} \$\{feedStyles\.freeCoachPage\}` : `\$\{feedStyles\.page\} \$\{feedStyles\.pageInGutter\} /);
     assert.doesNotMatch(readCode('components/consumer/InboxClient.tsx'), /pageInGutter/);
   });
 

@@ -232,6 +232,8 @@ describe('workspace billing stays outside the team nav and season gates', () => 
       './CoachTopStrip': { __esModule: true, default: nothing },
       './CoachesSidebar': { __esModule: true, default: nothing },
       './CoachesBottomNav': { __esModule: true, default: nothing },
+      // The off-team pages' phone bar (Staff on a phone P4, owner 2026-12-24) has its own guard: `staff-phone-s1c`.
+      './CoachOffTeamBar': { __esModule: true, default: nothing },
     });
     const Chrome = (load('components/coaches/CoachesChrome.tsx') as { default: ComponentType<{ orgSlug: string; billingOnlyHref: string | null; children?: ReactNode }> }).default;
     const markup = renderToStaticMarkup(createElement(Chrome, { orgSlug: 'falcons', billingOnlyHref: sample.billingOnlyHref }, createElement('p', null, 'Destination child')));

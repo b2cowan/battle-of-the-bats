@@ -992,6 +992,9 @@ const FOLLOWER_SCORES = (() => {
   // the Admin Design Continuity release (2026-09-28; it portals outside the shell and was always dark
   // before), so it is measured in its own right, scoped to the panel.
   {
+  // The third off-team page with a phone bar (Staff on a phone P4, 2026-12-24). A club coach reads "Already part of a club"; the
+  // standalone head coach's form and request cards need the owner walk.
+  { id: 'coach-join-a-club', session: 'coach', path: (c) => `/${c.orgSlug}/coaches/link-org`, ready: 'h1' },
     id: 'coach-help-drawer',
     session: 'coach',
     path: (c) => `${team(c)}/schedule`,

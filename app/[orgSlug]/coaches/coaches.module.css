@@ -929,6 +929,15 @@
   .teamHeaderHelp button { min-height: var(--tap-min, 44px); min-width: var(--tap-min, 44px); margin-block: -4px; }
   .teamHeaderHelpSpacer { width: var(--tap-min, 44px); }
 }
+/* The off-team pages' bar (`CoachOffTeamBar`; Staff on a phone P4, owner 2026-12-24): the shared `PageBar` on the team bar's
+   ground, in the team bar's inks. */
+.offTeamBar {
+  --page-bar-ink: var(--text-primary);
+  --page-bar-dim: var(--text-secondary);
+  --page-bar-rule: var(--home-line-strong, rgba(255, 255, 255, 0.14));
+  --page-bar-soft: var(--home-olive-soft);
+  --page-bar-focus: var(--home-olive, var(--primary-light));
+}
 
 /* The Overview's club · season strip (stage 1 · B2, kept by F5) — a phone's only: the tablet's small line carries both, so no
    width names them twice. Mono, support size, tertiary ink; the dot drawn between siblings, so a standalone team (no club)
@@ -958,7 +967,8 @@
   /* ⚖ THE FIRST PAINT KNOWS THE BAR'S HEIGHT (Phase 5): `--coach-header-h` is published by the bar's ResizeObserver after
      hydration, so the server's paint would pin every row under the bar at 0 — under it. ONE declared height (`--coach-bar-h`,
      the tournament bar's measure) is both the bar's floor and the stand-in until the observer writes the real one (inline,
-     which wins — and which follows the bar when larger text grows it). A page outside a team has no bar and keeps 0. */
+     which wins — and which follows the bar when larger text grows it). The portal's
+     off-team pages wear the same bar (`.offTeamBar`); a page with none keeps 0. */
   .coachesMain { --coach-bar-h: 53px; }
   .teamHeader { min-height: var(--coach-bar-h); }
   .coachesMain:has(> .teamHeader) { --coach-header-h: var(--coach-bar-h); }
@@ -1440,7 +1450,7 @@
   margin-left: auto;
 }
 .pageHeaderHelp { flex-shrink: 0; display: inline-flex; }
-/* ⚖ An off-team page's "?" is the strip's above 900 (navigation Phase 6b, T6·1): the row keeps its copy for the phone only. */
+/* ⚖ A page with no phone bar (help host `strip`): its "?" is the strip's above 900, and the row keeps its copy for the phone only. */
 @media (min-width: 901px) { .pageHeaderHelp.pageHeaderHelpPhone { display: none; } }
 
 /* ⚖ ON A COMPUTER THE STRIP NAMES THE PAGE (navigation Phase 4, E6, E11, C1, C4; tab 17 — `CoachPageHeader`'s note). Above
@@ -1475,11 +1485,6 @@
 }
 @media (min-width: 901px) {
   .pageHeaderStd[data-desk-named='empty'] { display: none; }
-  /* ⚖ AN OFF-TEAM PAGE (Notifications, Plan & billing, Join a club; owner 2026-11-23): the strip names it above 900, so its paper
-     title goes and its buttons stay as the top row — a computer's only, since a phone has no bar on these pages. */
-  .pageHeaderStd[data-desk-offteam] { justify-content: flex-end; }
-  .pageHeaderStd[data-desk-offteam] .pageHeaderLeft { display: none; }
-  .pageHeaderStd[data-desk-offteam='empty'] { display: none; }
   .pageHeaderStd[data-desk-drill] .headerIcon { display: none; }
   /* ⚖ ONE LEVEL DOWN THE STRIP NAMES THE RECORD TOO (owner 2026-11-11, reversing C4's "the page keeps the record's title"):
      once the header has portaled its title and chips into the strip, its own copy goes, and it keeps what the club's record

@@ -13,9 +13,10 @@ import {
 } from '@/lib/coaches-portal-routes';
 import { COACH_TEAM_TOOLS, coachTeamToolSub } from '@/lib/coach-team-tools';
 import FocusedPageBar from '@/components/shared/FocusedPageBar';
+import HelpButton from '@/components/help/HelpButton';
 import { TODAY_BACK, useArrowToToday } from '@/lib/from-today';
 import { useTap } from '@/lib/tap-answer';
-import { freeCoachBarAt, freeRecordId, freeSectionActive, pathNamesFreeTeam, resolveCurrentFreeTeam, resolveFreeBarTeam } from '@/lib/coach-free-nav';
+import { FREE_NOTIFICATIONS_HELP, freeCoachBarAt, freeRecordId, freeSectionActive, pathNamesFreeTeam, resolveCurrentFreeTeam, resolveFreeBarTeam } from '@/lib/coach-free-nav';
 import PageBar from '@/components/shared/PageBar';
 import { COACH_SETUP_SKIPPED_ATTR } from './useCoachNudgeDismiss';
 import { resolveFlip } from '@/lib/flip-twins';
@@ -167,7 +168,9 @@ export default function CoachPortalShell({
   // but it renders as a FOCUSED full-page guide — no rail / bottom-nav — matching how admin
   // help renders without the admin sidebar. (Owner feedback: help must not keep an app side nav.)
   const isHelp = pathname === COACHES_HELP_PATH;
-  // Notifications lists every team's notices, so it wears no team header (design check RDC1, 2026-10-15).
+  // Notifications lists every team's notices, so it names no team (design check RDC1, 2026-10-15): a computer draws no team header
+  // there (`.mheadTeamOnly`), and the phone's bar carries the page's name and its "?" alone (Staff on a phone P4, owner 2026-12-24;
+  // until then the whole header was hidden there, and the phone had no bar).
   const isNotifications = pathname === COACHES_NOTIFICATIONS_PATH;
 
   const [teamContexts, setTeamContexts] = useState<TeamContext[]>([]);
@@ -428,7 +431,7 @@ export default function CoachPortalShell({
       <span className={styles.barSwitchText}>{currentTeam.name}</span>
       <ChevronDown size={14} aria-hidden />
     </button>
-  ) : currentTeam
+  ) : currentTeam && !isNotifications
     // dot-join-ok: the bar's quiet small line, two items at most (the team, then the record's dates)
     ? [currentTeam.name, recordDates].filter(Boolean).join(' · ')
     : null;
@@ -436,13 +439,20 @@ export default function CoachPortalShell({
   // The Flip to the record's public page: header-right on a computer, the phone bar's action on a phone.
   const flipPill = flipCtx ? <FlipPill resolution={resolveFlip({ direction: 'to-public', hat: 'coach', ctx: flipCtx })} /> : null;
 
+  // The bar's one right-end control: the Flip on a public record; on Notifications the page's "?". The portal's other pages keep
+  // theirs in the page until the one build of the bar (Staff on a phone S1-E, an owner ask).
+  const barAction = flipPill
+    ? <div className={styles.barFlip}>{flipPill}</div>
+    : isNotifications
+      ? <span className={styles.barHelp}><HelpButton iconOnly label="Notifications" help={FREE_NOTIFICATIONS_HELP} /></span>
+      : null;
+
   const header = (
     <header
       ref={mheadRef}
       data-tap-top=""
       className={`${styles.mhead}${currentReg ? '' : ` ${styles.mheadTeamOnly}`}${pathNamesFreeTeam(pathname) ? ` ${styles.mheadTeamPage}` : ''}`}
       aria-label="Team header"
-      hidden={isNotifications || undefined}
     >
       <div className={styles.mhTop}>
         {showHeaderSkeleton ? (
@@ -486,7 +496,7 @@ export default function CoachPortalShell({
           // ⚖ Arrived from Today: the landing screen's arrow back there (One app C1-C, A2 + ask 4; lib/from-today.ts). One level
           // down the record's own way back wins.
           back={phoneBarAt?.back ?? (toToday ? TODAY_BACK : null)}
-          action={flipPill ? <div className={styles.barFlip}>{flipPill}</div> : null}
+          action={barAction}
         />
         {switchMenu}
       </div>
@@ -494,7 +504,8 @@ export default function CoachPortalShell({
       {/* The phone's section-tab row RETIRED with the team bar (owner, 2026-10-15): the bar carries
           Overview · Tournaments · Chat, and the team's tools are tiles in More. What stays is the one door a
           coach with NO team has back to the portal's front page — the fan app's bar has none (B3). */}
-      {!contextsLoading && teamContexts.length === 0 && (
+      {/* Never on Notifications: the bar's name and its "?" are all that stands over that list (P4, 2026-12-24). */}
+      {!contextsLoading && teamContexts.length === 0 && !isNotifications && (
         <nav className={styles.tabRow} aria-label="Team sections">
           <IntentPrefetchLink href={COACHES_HOME_PATH} className={styles.tabPill}>
             <Home size={15} strokeWidth={1.9} aria-hidden />

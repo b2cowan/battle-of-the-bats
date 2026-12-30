@@ -129,7 +129,9 @@ describe('the shell draws the shared bar at 900px and below', () => {
     assert.match(shell, /<PageBar[\s\S]*?name=\{phoneName\}/);
     assert.match(shell, /<PageBar[\s\S]*?line=\{phoneLine\}/);
     assert.match(shell, /const flipPill = flipCtx \? <FlipPill /);
-    assert.match(shell, /action=\{flipPill \? <div className=\{styles\.barFlip\}>\{flipPill\}<\/div> : null\}/);
+    // MOVED BY STAFF ON A PHONE P4 (owner 2026-12-24): on Notifications the one right-end control is the page's "?".
+    assert.match(shell, /const barAction = flipPill\s*\? <div className=\{styles\.barFlip\}>\{flipPill\}<\/div>\s*: isNotifications\s*\? <span className=\{styles\.barHelp\}>/);
+    assert.ok(shell.includes('action={barAction}'));
   });
 
   it('a 2+ team coach\'s small line IS the switch: one 44px button opening the same menu; the record has none', () => {
@@ -148,7 +150,6 @@ describe('the shell draws the shared bar at 900px and below', () => {
     assert.ok(shell.includes("root.style.setProperty('--coach-mhead-h', `${el.offsetHeight}px`)"));
     assert.ok(shell.includes('new ResizeObserver(set)'));
     assert.match(css, /@media \(max-width: 900px\) \{\s*\.mhTop \{ display: none; \}\s*\.mhead \{\s*min-height: 53px;/);
-    assert.ok(shell.includes('hidden={isNotifications || undefined}'), 'Notifications keeps its header hidden');
   });
 
   it('the paid bar\'s colours: the coach tokens, through the shared bar\'s five properties', () => {

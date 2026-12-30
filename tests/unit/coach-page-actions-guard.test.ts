@@ -79,6 +79,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { coachOffTeamPageName } from '../../lib/coach-off-team-pages.ts';
 import { openingTags, parseProps } from './_source-code.ts';
 
 const COACH_PAGES_ROOT = join(process.cwd(), 'app', '[orgSlug]', 'coaches');
@@ -94,6 +95,8 @@ const KNOWN_PROPS = new Set([
   'icon', 'title', 'titleChips', 'actions', 'actionsPhoneHidden', 'actionsPhoneInTitleRow',
   // Phase 4b (owner 2026-11-12): the actions are a phone's only (Schedule) — the computer's row is then empty.
   'actionsPhoneOnly',
+  // Staff on a phone P4 (owner 2026-12-24): the actions are a computer's only (Notifications) — a phone draws them in the list's row.
+  'actionsDeskOnly',
   'help', 'helpLabel', 'variant',
   /* ⚖ THE WAY UP, in the header's leading corner, mirroring the help "?" at the trailing one.
      The pilot ENDED on 2026-08-26 (owner ruled the spread after walking the commitment screen):
@@ -125,10 +128,11 @@ type Site = {
   variant: 'standard' | 'nested' | 'embedded|standard';
   /**
    * Who draws this page's help "?" — the settled TWO legal shapes (2026-08-25).
-   * `masthead` inside the team layout (the page publishes, `CoachTeamHeader` renders);
+   * `masthead` inside the team layout (the page publishes, `CoachTeamHeader` renders), and since 2026-12-24 the paid portal's
+   * off-team pages, whose own phone bar renders it (`CoachOffTeamBar`; Staff on a phone P4);
    * `own` outside it, where there is no host and the header renders its own fallback;
-   * `strip` the paid portal's off-team pages (navigation Phase 6b, T6·1, owner 2026-11-13): the strip draws it above 900 and
-   * the header keeps its own at 900 and below (there is no phone bar off a team's pages).
+   * `strip` a paid page with no phone bar: the strip draws it above 900 and the header keeps its own at 900 and below. No page
+   * listed here is one today; a new page off a team's pages is, until `coachOffTeamPageName` names it.
    * Derived from the path and asserted against this declaration, so a page moving in or out of
    * the team layout is a decision rather than a surprise.
    */
@@ -158,11 +162,11 @@ type Site = {
  *      about it" is not one of the answers, which is the point of pinning the flags.
  */
 const SITES: Site[] = [
-  // ── Outside the team layout: the page draws its own "?" ──────────────────────────────────────
+  // ── Outside the team layout: the strip and the phone's own bar draw the "?" (P4, 2026-12-24) ──
   {
     file: 'app/[orgSlug]/coaches/billing/page.tsx', occurrence: 0,
     screen: 'Plan & billing (the workspace, independent of its teams)',
-    variant: 'standard', helpHost: 'strip', actions: null,
+    variant: 'standard', helpHost: 'masthead', actions: null,
   },
   {
     // Staff access review pass 1 (2026-09-10): a coach the link API refuses (anyone but the head
@@ -171,17 +175,17 @@ const SITES: Site[] = [
     // over `CoachNotGranted`, never a header with actions.
     file: 'app/[orgSlug]/coaches/link-org/page.tsx', occurrence: 0,
     screen: 'Join a club — the "only the head coach" early return',
-    variant: 'standard', helpHost: 'strip', actions: null,
+    variant: 'standard', helpHost: 'masthead', actions: null,
   },
   {
     file: 'app/[orgSlug]/coaches/link-org/page.tsx', occurrence: 1,
     screen: 'Join a club — the "already part of a club" early return',
-    variant: 'standard', helpHost: 'strip', actions: null,
+    variant: 'standard', helpHost: 'masthead', actions: null,
   },
   {
     file: 'app/[orgSlug]/coaches/link-org/page.tsx', occurrence: 2,
     screen: 'Join a club',
-    variant: 'standard', helpHost: 'strip',
+    variant: 'standard', helpHost: 'masthead',
     actions: {
       from: 'inline', slot: 'action', holds: 'Refresh (re-reads the link list)',
       phoneHidden: null, phoneInTitleRow: null,
@@ -189,18 +193,18 @@ const SITES: Site[] = [
   },
   {
     // The coach frame around the shared notifications feed (coach-notifications review, owner
-    // D1 2026-09-03). Outside the team layout, so the header draws its own "?".
-    // ⚖ ONE ROW ABOVE THE LIST (owner ruling 2026-09-25, option A): the header now holds ONLY the
-    // settings door — a bare gear drawn like the "?" beside it — and keeps the title row's corner on
-    // a phone. "Mark all read" LEFT the header for the list toolbar, beside the read switch: it acts
-    // on the list (house rule 2's reasoning), and it took the phone's half-empty second row with it.
+    // D1 2026-09-03).
+    // ⚖ ONE ROW ABOVE THE LIST (owner ruling 2026-09-25, option A): the header holds ONLY the settings door, a bare gear drawn like
+    // the "?". "Mark all read" LEFT the header for the list toolbar, beside the read switch: it acts on the list (house rule 2's
+    // reasoning). ⚖ MOVED BY STAFF ON A PHONE P4 (owner 2026-12-24): at 900 and under the title row is gone and the gear stands
+    // in that toolbar too, so the header's gear is a computer's only (`actionsDeskOnly`).
     file: 'components/coaches/CoachNotificationsPage.tsx', occurrence: 0,
     screen: 'Notifications (the coach "See all" feed)',
-    variant: 'standard', helpHost: 'strip',
+    variant: 'standard', helpHost: 'masthead',
     actions: {
       from: 'inline', slot: 'action',
-      holds: 'Notification settings (the universal settings page, carrying the way back) — a bare gear beside the "?"',
-      phoneHidden: null, phoneInTitleRow: 'true',
+      holds: 'Notification settings (the universal settings page, carrying the way back) — a bare gear, a computer\'s only',
+      phoneHidden: null, phoneInTitleRow: null,
     },
   },
 
@@ -905,9 +909,11 @@ describe('coach page headers — what the actions slot may hold', () => {
       // hosts the "?" (CoachPageHelpProvider is mounted there); outside it the page draws its own.
       // A COMPONENT is placed by its pages, so its host is derived from where the pages that import
       // it live — every importer must agree, or the component draws two shapes and the entry lies.
-      // ⚖ Phase 6b (T6·1): the paid portal's shell hosts every page for the strip (`CoachesChrome`, host `strip`); the free
-      // portal (`app/coaches/`, E13) hosts none.
-      const hostOf = (file: string): 'masthead' | 'strip' | 'own' => (file.startsWith('app/[orgSlug]/coaches/teams/[teamId]/') ? 'masthead'
+      // ⚖ Phase 6b (T6·1): the paid portal's shell hosts every page for the strip (`CoachesChrome`, host `strip`), and the
+      // off-team pages for their own phone bar too (P4, 2026-12-24: `masthead`, read off the one list that mounts the bar); the
+      // free portal (`app/coaches/`, E13) hosts none.
+      const hostOf = (file: string): 'masthead' | 'strip' | 'own' => (file.startsWith('app/[orgSlug]/coaches/teams/[teamId]/')
+        || coachOffTeamPageName(`/${file.slice('app/'.length).replace(/\/page\.tsx$/, '')}`) !== null ? 'masthead'
         : file.startsWith('app/[orgSlug]/coaches/') ? 'strip' : 'own');
       const derived = listed.file.startsWith('components/')
         ? (() => {
@@ -919,7 +925,7 @@ describe('coach page headers — what the actions slot may hold', () => {
             const hosts = new Set(importers.map(hostOf));
             // A component mounted by the paid portal off a team's pages AND by the free portal (the notifications feed) is one
             // header shape: the host above it decides, and the free portal's copy is its own at every width (E13).
-            if (hosts.size === 2 && hosts.has('strip') && hosts.has('own')) hosts.delete('own');
+            if (hosts.size === 2 && hosts.has('masthead') && hosts.has('own')) hosts.delete('own');
             assert.equal(hosts.size, 1, `${listed.screen} is mounted both inside and outside the team layout (${importers.join(', ')}) — one entry cannot describe two help hosts`);
             return [...hosts][0];
           })()

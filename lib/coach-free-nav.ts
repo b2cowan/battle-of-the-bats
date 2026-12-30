@@ -7,6 +7,7 @@ import {
   COACHES_TOURNAMENTS_PATH,
 } from './coaches-portal-routes';
 import { COACH_TEAM_TOOLS, coachTeamToolSub } from './coach-team-tools';
+import type { HelpRequest } from '@/components/help/help-drawer-context';
 
 /**
  * Where the free Coaches Portal's navigation points and what it lights — ONE set of rules for the
@@ -143,6 +144,18 @@ export function freeCoachBarAt(pathname: string, recordTeamId: string | null = n
   }
   return null;
 }
+
+/**
+ * The free Notifications page's help topic: its header's "?" on a computer, the phone bar's last control at 900 and under (Staff on
+ * a phone P4, owner 2026-12-24). The free guide has no bell tour to open: "Getting around" says where the bell is on each screen,
+ * and the full guide opens on the free bell's own question.
+ */
+export const FREE_NOTIFICATIONS_HELP: HelpRequest = {
+  module: 'coaches',
+  sectionIds: ['overview'],
+  subtopicId: 'overview-getting-around',
+  fullGuideHref: `${COACHES_HELP_PATH}#faq-coach-free-bell`,
+};
 
 /** The team's turned-on tools, in the tools' own order (Roster · Schedule · Fees · Announcements). */
 export function freeTeamTools(team: FreeNavTeam) {
