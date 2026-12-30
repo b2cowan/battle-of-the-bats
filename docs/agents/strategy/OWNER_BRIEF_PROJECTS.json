@@ -545,6 +545,14 @@
       "next": "Walk the Account arrow (10 steps, §736). S1-C's turn comes after One app's C3-D.",
       "remains": "Stage 1's rest: the coach pages' top bar, after One app's C3-D; one top bar, before One app's iPhone half. Then the floor, house league, coaches and seven more stages, each drawn and ruled first. The volunteers' own screens follow One app's no-signal design. S1-A ships before or with camps.",
       "waitsOn": [], "finishesAfter": [],
+      "youOwe": [] },
+    { "id": "practice-libraries-sharing", "name": "Practice plans: libraries, sharing and house league", "track": "product", "state": "open", "checked": true,
+      "files": ["PRACTICE_PLANS_LIBRARIES_SHARING_PLAN.md","PRACTICE_PLANS_LIBRARIES_SHARING_PM_BRIEF.md","COACH_PRACTICE_PLANS_REVIEW.html"], "ledger": ["Practice libraries"],
+      "goals": ["product"], "lane": "later", "order": 71, "phase": "Drawing",
+      "stage": "Now: reviewed and ruled 30 Dec: all 52 ideas go ahead, all eleven questions are answered as recommended, and the nine-stage order is agreed → Next: Stage 1 (a first plan in five minutes) drawn at its end state for your rulings",
+      "next": "Stage 1 is being drawn at its end state. Then you rule its asks and it is built.",
+      "remains": "Nine stages, each drawn and ruled first: a first plan in five minutes; libraries that scale; variations and a link on a drill; the club’s practice library; house league coaches get the club’s plan; copy and share; practice-day helpers; programs; drawn diagrams.",
+      "waitsOn": [], "finishesAfter": [],
       "youOwe": [] }
   ]
 }

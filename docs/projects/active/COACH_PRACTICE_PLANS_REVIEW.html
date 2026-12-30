@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice plans review</title>
+<meta name="claude:search" content="A review of a sports team practice-planning feature: what was found, about fifty enhancement ideas in six areas (starting out, the three libraries and drill variations, tags, sharing, the plan itself, house league coaches), a suggested build order and a short list of decisions. The reader ticks an answer on each idea, adds notes and copies a plain-text summary. One reading column of cards with tick boxes. Also called an ideas review or a call list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column. Findings first, then five areas of idea cards (each with one answer row), a build order, the owner calls, and a bar that copies the answers back. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --on-accent: #ffffff; --warn: #9a5b00; --warn-soft: #fbefd9;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --on-accent: #0e1a15; --warn: #f0b75c; --warn-soft: #3a2c14; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --on-accent: #0e1a15; --warn: #f0b75c; --warn-soft: #3a2c14; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding: 24px 16px 0; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 21px; line-height: 1.25; margin: 0; text-wrap: balance; }
+h3 { font-size: 16px; line-height: 1.3; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.head { display: grid; gap: 10px; }
+.nav { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.nav a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.card.push { border-color: var(--warn); }
+ol.points, ul.points { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.points li { max-width: 68ch; }
+.points b { font-weight: 600; }
+.group { display: grid; gap: 12px; }
+.group > header { display: grid; gap: 8px; padding-top: 8px; }
+.found { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; }
+.found h3 { font: 600 12px/1 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.idea { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.idea[data-answer="pursue"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.idea[data-answer="no"] { opacity: 0.72; }
+.idea-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.idea-id { font: 600 12px/1 var(--font-mono); color: var(--accent); min-width: 26px; }
+.idea-head h3 { flex: 1 1 240px; }
+.tag { font: 600 11px/1 var(--font-body); padding: 5px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.tag.pick { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.facts { display: grid; grid-template-columns: 88px 1fr; gap: 6px 14px; margin: 0; }
+.facts dt { color: var(--muted); font-size: 13px; font-weight: 600; padding-top: 1px; }
+.facts dd { margin: 0; max-width: 64ch; min-width: 0; }
+.answers { display: flex; flex-wrap: wrap; gap: 6px 8px; border: 0; padding: 0; margin: 2px 0 0; min-width: 0; }
+.answers.stack { flex-direction: column; align-items: stretch; }
+.answers legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.answers label { display: inline-flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: 14px; min-height: 36px; background: var(--bg); }
+.answers label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.answers input { width: 16px; height: 16px; accent-color: var(--accent); margin: 3px 0 0; flex: none; }
+.rec { font: 600 11px/1 var(--font-body); color: var(--accent); margin-left: 6px; white-space: nowrap; }
+textarea { width: 100%; min-height: 38px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+a:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+td.ids { font: 13px/1.6 var(--font-mono); color: var(--muted); }
+td.size { white-space: nowrap; }
+.call { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.call .rides { color: var(--muted); font-size: 14px; }
+.call ul.opts { margin: 0; padding-left: 20px; }
+.bar { position: sticky; bottom: 0; margin: 8px -16px 0; padding: 10px 16px; background: var(--surface); border-top: 1px solid var(--line); z-index: 5; }
+.bar-in { max-width: 860px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.bar-count { font: 600 13px/1.3 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); flex: 1 1 200px; }
+.btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; min-height: 40px; }
+.btn.quiet { background: transparent; color: var(--accent); }
+.bar-msg { font-size: 13px; color: var(--muted); }
+#summary-out { margin-top: 8px; min-height: 160px; font: 12px/1.5 var(--font-mono); }
+@media (max-width: 520px) {
+  h1 { font-size: 25px; }
+  .facts { grid-template-columns: 1fr; gap: 2px; }
+  .facts dd { margin-bottom: 6px; }
+  .card, .idea, .call { padding: 14px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="head">
+  <span class="eyebrow">Coaches portal · review · 30 Dec 2026</span>
+  <h1>Practice plans review</h1>
+  <p class="lead">A read of practice planning as it is built today, from the code and from your earlier rulings, with 52 ideas to answer. Nothing here is built. Tick an answer on each idea, add a note where you have one, then press Copy summary and paste it back into the chat.</p>
+  <p class="lead"><b>Added later on 30 Dec:</b> house league coaches (area G, questions 8 and 9) and variations on a drill (B12 to B14). Earlier idea numbers are unchanged, so ticks you already made are still here.</p>
+  <p class="lead">Read from the code, not walked in a browser. There are no drawings yet: once you choose a direction, the first stage is drawn at its end state before anything is built.</p>
+  <nav class="nav" aria-label="Sections">
+    <a href="#short-version">Short version</a>
+    <a href="#first-plan">A · First plan</a>
+    <a href="#libraries">B · Libraries</a>
+    <a href="#tags">C · Tags</a>
+    <a href="#sharing">D · Sharing</a>
+    <a href="#the-plan">E · The plan</a>
+    <a href="#house-league">G · House league</a>
+    <a href="#found">F · Found on the way</a>
+    <a href="#order">Build order</a>
+    <a href="#calls">Your calls</a>
+  </nav>
+</header>
+
+<section class="card" id="short-version">
+  <h2>The short version</h2>
+  <ol class="points">
+    <li><b>The plan itself is the strong part.</b> Building a practice, groups and rotations, running it at the field, printing it and sending it to staff are deep and settled. The gaps sit around it: starting out, finding things in a big library, sharing, and how much a drill can hold.</li>
+    <li><b>A library belongs to a team, not to a coach.</b> A coach with two teams keeps two separate sets of drills, circuits and templates, with no way to copy between them. A coach who starts a new team starts empty. This is the root under the sharing question.</li>
+    <li><b>Club sharing is thinner than “club to coach”.</b> A club can share drills only, and its screen takes a drill’s name and nothing else: no description, no coaching points, no tags. There are no club circuits or club templates, and a club’s change to a drill does not reach practices already using it.</li>
+    <li><b>The tag system is well built and under-used.</b> One set of words covers drills, circuits, templates, practices and player focus areas, with no duplicate spellings, plus rename and merge. What is thin is the use of it: the only filter is tags, ticking two tags widens the list, several items cannot be tagged at once, and club drills carry no tags at all.</li>
+    <li><b>A first-time coach meets three empty libraries and five undefined words.</b> Block, station, circuit, groups and template all appear before any of them is explained. The clearest one-line explanation of a plan is shown only to staff who cannot edit it.</li>
+    <li><b>A house league coach can see when practice is, and nothing about what to do.</b> They sign in to one team page. The club has no way to put a plan in front of them, and a club with house league but no rep teams cannot reach the club’s drill screen at all.</li>
+  </ol>
+</section>
+
+<section class="card push">
+  <h2>Where I would change the question</h2>
+  <ul class="points">
+    <li><b>“Coach to coach” is really team to team, and the first coach who needs it is the same coach.</b> Because a library is a team’s, a coach’s own second team cannot see their drills. Copying to another team of your own lays the road every other kind of sharing uses, and it raises no privacy question. I would build that first.</li>
+    <li><b>Finish club to coach before adding new lanes.</b> It is the Club plan’s reason to exist in this area, and today it shares names.</li>
+    <li><b>A link, not a file.</b> Both coaches need an account to use what arrives, so a link with a short code to type does everything a file would, and the sender can switch it off afterwards. A file is a second format to keep working for years and can never be taken back. Printing covers “I want it on paper”.</li>
+    <li><b>Your no-link rule stays for practices.</b> It was written because a dated practice names children, a time and an address. A drill, circuit or template has no people in it by design, so that reason does not reach them. One caution: a coach can type a child’s name into a description, so the sender is shown exactly what will go before it goes.</li>
+    <li><b>Tags, not folders.</b> A drill belongs in two places at once (Hitting and Warm-up) and a folder allows one. The answer for a big library is better filtering and optional tag groups.</li>
+    <li><b>A house league coach needs a plan handed to them, not a library to build.</b> So the answer for them is the club’s plan arriving on the team page they already use, by age group. It is not a smaller Coaches Portal, which you ruled out for them in October.</li>
+    <li><b>A twist on a drill is not a new drill.</b> Front toss with changeups is still front toss. The drill should hold its variations and the practice should say which are in play that night.</li>
+    <li><b>The empty library.</b> The reason on record is that a supplied drill list is “one sport talking to a platform serving many”. The product now knows each team’s sport, so that reason is weaker than it was. I still would not start by writing drills ourselves: an outline to start from, the club’s kit and packs shared between coaches can fill a new coach’s library without us becoming the author. It is your call (question 5).</li>
+  </ul>
+</section>
+
+<!-- ═════════════════ A ═════════════════ -->
+<section class="group" id="first-plan">
+  <header>
+    <span class="eyebrow">Area A</span>
+    <h2>A first plan in five minutes</h2>
+  </header>
+  <div class="found">
+    <h3>What I found</h3>
+    <ul class="points">
+      <li>The first screen says a plan “sets out the blocks, stations and groups for one practice”. That is three words nobody has explained yet.</li>
+      <li>A blank plan shows “Tonight:” and “Add the first block” and no explanation. The sentence that explains a plan well is shown only to staff who cannot edit.</li>
+      <li>“Start this plan from…” is hidden from a brand-new team, because they have no template, earlier plan or past season. The coaches who most need a starting point never see the button.</li>
+      <li>Each of the three libraries is empty, and each offers “Add from a past season”, which can do nothing for a new team.</li>
+      <li>The team’s getting-started list does not mention planning, and the home screen’s nudge waits for a roster.</li>
+      <li>Typing a plan is quick once you know how: a block needs no drill and defaults to 15 minutes. The difficulty is knowing how.</li>
+    </ul>
+  </div>
+
+  <article class="idea" data-id="A1">
+    <div class="idea-head"><span class="idea-id">A1</span><h3>A worked example on the blank plan</h3><span class="tag">Small</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A blank plan shows one sentence that explains blocks and stations, and a faint three-row example that disappears when the first block is added.</dd>
+      <dt>Why</dt><dd>The explanation already exists in the product. It is shown to the wrong people.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="A2">
+    <div class="idea-head"><span class="idea-id">A2</span><h3>Start from a simple outline</h3><span class="tag">Small</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>“Start this plan from…” gains an outline: Warm-up, Skill work, Game play, Wrap-up, sized to the practice’s length, with empty blocks to fill in. The button is then always there on a blank plan.</dd>
+      <dt>Why</dt><dd>An outline has no sport in it, so it stays clear of the reason the library ships empty. The original plan recorded starter blocks as a follow-up that was never scheduled.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="A3">
+    <div class="idea-head"><span class="idea-id">A3</span><h3>Type or paste the whole practice</h3><span class="tag">Medium</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>One box, one line per activity. “Warm-up 10” becomes a 10-minute block. A coach can paste the plan they keep in Notes or a document.</dd>
+      <dt>Why</dt><dd>Blocks are added one at a time today. Importing a document was ruled out earlier; pasting lines gives most of the benefit without reading files.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="A4">
+    <div class="idea-head"><span class="idea-id">A4</span><h3>Empty libraries that explain themselves</h3><span class="tag">Small</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>Each empty library says what it is in one plain sentence and offers one button. “Add from a past season” shows only when a past season exists. “Circuit” is explained at the moment a coach saves one.</dd>
+      <dt>Why</dt><dd>“A circuit is a block with stations” leans on two words the coach has not been given yet.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="A5">
+    <div class="idea-head"><span class="idea-id">A5</span><h3>One word for one thing</h3><span class="tag">Small</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>The same names everywhere. Today the door reads “Practice plans” on a computer and “Practices” on a phone. A practice’s aim is “Tonight:” in one place and “Goal:” in another, and “Tonight” shows on a Saturday morning practice. The past-season button has two wordings on one screen.</dd>
+      <dt>Why</dt><dd>Your one-spelling rule. Question 7 asks about the word “Templates”, since you called that library “plans”.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="A6">
+    <div class="idea-head"><span class="idea-id">A6</span><h3>Planning on the getting-started list</h3><span class="tag">Small</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>“Plan your first practice” becomes a step on a new team’s list. The home screen’s nudge shows before a roster exists, and “Add your roster first” is reworded so it does not read as a blocker.</dd>
+      <dt>Why</dt><dd>A plan does not need a roster, and nothing in setup points a new coach here.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="A7">
+    <div class="idea-head"><span class="idea-id">A7</span><h3>“Plan set” only when something is planned</h3><span class="tag">Small</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A practice reads “Plan set” once a block has a name. An empty block added by mistake is removed when the coach leaves.</dd>
+      <dt>Why</dt><dd>Tapping “Add the first block” and leaving marks the practice as planned today. Removing a mistaken empty block was ruled on 25 Sept and is recorded as still owed.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="A8">
+    <div class="idea-head"><span class="idea-id">A8</span><h3>Add a practice from the Practices tab</h3><span class="tag">Small</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>An “Add a practice” button on the tab at all times.</dd>
+      <dt>Why</dt><dd>The button shows only while the team has no practices at all. After that a coach has to know to go to the Schedule.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="A9">
+    <div class="idea-head"><span class="idea-id">A9</span><h3>A new club coach starts with the club’s kit</h3><span class="tag">Small, after D1</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>On a blank plan, “From your club” is the first place to start from when the club has shared templates.</dd>
+      <dt>Why</dt><dd>Starter content that we do not have to write.</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ═════════════════ B ═════════════════ -->
+<section class="group" id="libraries">
+  <header>
+    <span class="eyebrow">Area B</span>
+    <h2>Libraries, from five items to a hundred and fifty</h2>
+  </header>
+  <div class="found">
+    <h3>What I found</h3>
+    <ul class="points">
+      <li>The three lists are good tables: search, a tag filter with counts, headings that sort, retire and restore.</li>
+      <li><b>Big library:</b> the only filter is tags. Search reads the name, the tags and a drill’s description. It does not read coaching points, setup or equipment, nor the block titles and station names shown on template and circuit rows.</li>
+      <li>Opening an item and coming back clears the search and the filter.</li>
+      <li>There is no copy, no way to select several, and no way to mark favourites.</li>
+      <li><b>A drill with a twist has no home.</b> A coach either retypes the twist as a “Just for tonight” note every time, or cuts the station loose from the drill and saves a second drill under a new name.</li>
+      <li>On a phone, the picker inside a plan closes after every drill added. It has search and tags but no sort.</li>
+      <li>Ceilings per team: 200 drills, 60 circuits, 60 templates. Retired items sit outside the count.</li>
+      <li><b>Small library:</b> search, tags and sort appear from the first item, and “New template” or “New circuit” saves an empty row the moment it is pressed. That row can only be retired.</li>
+    </ul>
+  </div>
+
+  <article class="idea" data-id="B1">
+    <div class="idea-head"><span class="idea-id">B1</span><h3>Search everything on the page</h3><span class="tag">Small</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>Search finds a word wherever the coach can see it: coaching points, setup, equipment, a template’s block titles, a circuit’s station names.</dd>
+      <dt>Why</dt><dd>A coach who remembers “the cone drill” finds nothing unless “cone” is in the name.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B2">
+    <div class="idea-head"><span class="idea-id">B2</span><h3>Narrow by length, equipment and source</h3><span class="tag">Medium</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>Filters for how long it runs, the equipment it needs, whose it is (mine, the club’s, shared with me) and “not planned this season”.</dd>
+      <dt>Why</dt><dd>Length and equipment are already recorded on every drill and cannot be filtered. “Which 10-minute drills need no equipment?” has no answer today.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B3">
+    <div class="idea-head"><span class="idea-id">B3</span><h3>Keep my place</h3><span class="tag">Small</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>Search, filters, sort and scroll position are still there after opening an item and coming back, and after saving a drill.</dd>
+      <dt>Why</dt><dd>At 100 items, losing a filter on every look is the main cost of browsing.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B4">
+    <div class="idea-head"><span class="idea-id">B4</span><h3>Make a copy</h3><span class="tag">Small</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>“Make a copy” on a drill, a circuit or a template.</dd>
+      <dt>Why</dt><dd>For a drill that is really a different drill, with its own setup or equipment. Today the only route is retyping it. The same drill with a twist is B12.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B5">
+    <div class="idea-head"><span class="idea-id">B5</span><h3>Select several</h3><span class="tag">Medium</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>Tick several items, then tag, retire, share or copy them to another team in one step.</dd>
+      <dt>Why</dt><dd>Items brought forward from a past season arrive untagged, and tagging is one item at a time. At 100 items that decides whether a library is in order or a pile.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B6">
+    <div class="idea-head"><span class="idea-id">B6</span><h3>A Go-to star</h3><span class="tag">Small</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A coach stars the items they reach for most. “Go-to” becomes a filter in the library and in the picker.</dd>
+      <dt>Why</dt><dd>The picker is one A to Z list. A star is the coach’s own choice, so it stays clear of the rule that the library never ranks a coach’s ideas unasked.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B7">
+    <div class="idea-head"><span class="idea-id">B7</span><h3>A picker that keeps up</h3><span class="tag">Medium</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>On a phone the picker stays open, so several drills go in at once (“Add 3”). It gains the sort the library already has, including “Last planned”.</dd>
+      <dt>Why</dt><dd>Adding five drills on a phone means opening the picker five times, with the search cleared each time.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B8">
+    <div class="idea-head"><span class="idea-id">B8</span><h3>Bring several forward at once</h3><span class="tag">Small</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>The past-season window gains a search box and tick boxes.</dd>
+      <dt>Why</dt><dd>It adds one item at a time today and cannot be searched.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B9">
+    <div class="idea-head"><span class="idea-id">B9</span><h3>Quiet controls for a small library</h3><span class="tag">Small</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>Search, tags and sort appear once a library holds enough to need them (about eight items). “New template” and “New circuit” save nothing until something is typed.</dd>
+      <dt>Why</dt><dd>A coach with three drills does not need three controls above them, and backing out of a new template should not leave a row behind.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B10">
+    <div class="idea-head"><span class="idea-id">B10</span><h3>Room to grow</h3><span class="tag">Small</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A library says how full it is as it nears its ceiling, and the ceilings of 60 for circuits and templates are looked at again.</dd>
+      <dt>Why</dt><dd>You expect coaches past 100 items. Two hundred drills covers that; 60 circuits or templates may not, and today the first sign is a refusal.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B11">
+    <div class="idea-head"><span class="idea-id">B11</span><h3>Print a drill, or a set</h3><span class="tag">Medium</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>Print one drill as a card, a circuit as station cards for the helpers running it, or everything a filter shows as a booklet.</dd>
+      <dt>Why</dt><dd>Only a dated practice prints today. Station cards were parked earlier, not ruled out.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B12">
+    <div class="idea-head"><span class="idea-id">B12</span><h3>Variations on a drill</h3><span class="tag">Medium</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A drill holds a short list of variations, each a name and a line on what changes (“Changeups: an off-speed toss every third ball”). The library shows one row, “Front toss · 3 variations”. In a practice the coach ticks the ones in play that night, none, one or several, and the plan, the printed sheet and the field screen show them.</dd>
+      <dt>Why</dt><dd>It keeps Front toss as one drill: one row, one count, one place to edit. Two stations in a rotation can run the same drill with different variations.</dd>
+      <dt>Watch for</dt><dd>Changing a variation follows the rule drills already have: upcoming practices pick it up, past practices keep what they showed.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B13">
+    <div class="idea-head"><span class="idea-id">B13</span><h3>Keep tonight’s tweak as a variation</h3><span class="tag">Small, with B12</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>After a coach changes a drill for one practice, “Save as a variation of Front toss” sits beside updating the drill and saving a new one.</dd>
+      <dt>Why</dt><dd>Most variations are invented at the field. This catches them without a trip to the library.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="B14">
+    <div class="idea-head"><span class="idea-id">B14</span><h3>Easier to harder</h3><span class="tag">Small, later</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A coach can put a drill’s variations in order, and the drill shows which one the team last planned.</dd>
+      <dt>Why</dt><dd>It turns a list of twists into a progression the coach can step up week by week. The word stays “planned”, never “done”.</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ═════════════════ C ═════════════════ -->
+<section class="group" id="tags">
+  <header>
+    <span class="eyebrow">Area C</span>
+    <h2>Tags and grouping</h2>
+    <p>Is the tag system the best it can be? The way it is built, close to it. The way it is used, no. I would keep it and not add folders.</p>
+  </header>
+  <div class="found">
+    <h3>What I found</h3>
+    <ul class="points">
+      <li><b>Sound:</b> one set of words across drills, circuits, templates, practices and player focus areas. Two spellings of one tag cannot exist. Tags can be renamed, merged and deleted with counts, from any tag box and from Team settings. Up to 50 tags and 6 per item.</li>
+      <li><b>Thin:</b> ticking several tags shows items with any of them, never all of them. One flat list mixes kinds of word (a skill, a part of practice, a level).</li>
+      <li>Tagging is one item at a time, inside each item.</li>
+      <li>Club drills carry no tags, by design, because the words belong to each team. A club cannot set focus tags, though it can set game and money tags.</li>
+      <li>A seventh tag is dropped on save with no message.</li>
+      <li>The practice review already lists tags that no plan has covered, but the list leads nowhere.</li>
+    </ul>
+  </div>
+
+  <article class="idea" data-id="C1">
+    <div class="idea-head"><span class="idea-id">C1</span><h3>Match all, not only any</h3><span class="tag">Small</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A switch on the tag filter: items with any of the ticked tags, or with all of them.</dd>
+      <dt>Why</dt><dd>Ticking Hitting and Warm-up shows everything with either. The more a coach ticks, the longer the list gets.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="C2">
+    <div class="idea-head"><span class="idea-id">C2</span><h3>Tag groups, for the coach who wants them</h3><span class="tag">Medium</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A coach can sort their tags into groups they name, such as Skill, Part of practice and Level. The filter then shows the groups, and choosing one tag from each narrows the list the way a shop’s filters do. A coach who makes no groups sees today’s list.</dd>
+      <dt>Why</dt><dd>It gives a big library structure without us deciding the categories, which keeps it right for any sport.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="C3">
+    <div class="idea-head"><span class="idea-id">C3</span><h3>See the shape of the library</h3><span class="tag">Medium</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>On a larger library, the tags and their counts sit above the list as a row to tap (Hitting 34, Fielding 28, No tags 12), in place of a dropdown.</dd>
+      <dt>Why</dt><dd>The counts exist but are hidden. Grouping the list under tag headings was turned down earlier because an item with two tags would print twice; this keeps one list.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="C4">
+    <div class="idea-head"><span class="idea-id">C4</span><h3>Club tags, and club drills that carry them</h3><span class="tag">Medium, with D1</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A club sets focus tags for all its teams, as it already can for game and money tags, and its shared drills carry them.</dd>
+      <dt>Why</dt><dd>The moment a coach ticks any tag today, every club drill drops out of the list.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="C5">
+    <div class="idea-head"><span class="idea-id">C5</span><h3>Say the limits out loud</h3><span class="tag">Small</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>The tag box says when an item has its six tags, and shows when more matches exist than the eight it lists.</dd>
+      <dt>Why</dt><dd>A tag that is silently dropped looks like a save that worked.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="C6">
+    <div class="idea-head"><span class="idea-id">C6</span><h3>Example words in an empty tag box</h3><span class="tag">Small</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>Faint examples in the box for a coach with no tags yet, taken from the club’s tags when it has some.</dd>
+      <dt>Why</dt><dd>A first-time coach faces an empty box. Nothing is created until the coach types a tag. This brushes against the earlier position that nothing is suggested, so it is your call.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="C7">
+    <div class="idea-head"><span class="idea-id">C7</span><h3>What did we work on?</h3><span class="tag">Medium</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A practice shows its minutes by tag (Hitting 30, Fielding 20). The practice review shows the same across the last month, and each tag that no plan covered links to the drills that carry it.</dd>
+      <dt>Why</dt><dd>It joins the library to the development side using the coach’s own words, and says nothing about any child.</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ═════════════════ D ═════════════════ -->
+<section class="group" id="sharing">
+  <header>
+    <span class="eyebrow">Area D</span>
+    <h2>Sharing</h2>
+  </header>
+  <div class="found">
+    <h3>What I found</h3>
+    <ul class="points">
+      <li><b>Club to coach:</b> drills only, name only, no tags. A coach can use a club drill in a plan but cannot add it to their own library to make their own version. A club’s later change reaches new uses only, not practices already holding the drill.</li>
+      <li><b>Nothing else exists:</b> no coach to club, no team to team, no link, no file.</li>
+      <li>Inside one team, staff who can edit the schedule share one library. “Send to staff” sends a dated practice, not a library item.</li>
+      <li>A standalone coach has their own library and nothing goes in or out.</li>
+      <li>Drills are words only, with no pictures or files, so a shared drill is a copy of words. That makes sharing cheaper to build than it sounds.</li>
+      <li>Plan and price: the library comes with the coaches portal and the club’s shared set with the Club plan. No sharing gate exists, so any gate would be a new decision.</li>
+    </ul>
+  </div>
+
+  <article class="idea" data-id="D1">
+    <div class="idea-head"><span class="idea-id">D1</span><h3>Finish the club lane</h3><span class="tag">Medium to large</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>The club writes a full drill: what you do, what to watch for, coaching points, setup, equipment, tags. The club can share circuits and templates too. A coach can add a club item to their own library to make their own version. A club’s change reaches every team’s upcoming practices.</dd>
+      <dt>Why</dt><dd>The decision that created the club set called it the reason Club sits above the plan below it. The last part is already on record as the next step after the save-over work.</dd>
+      <dt>Watch for</dt><dd>Where it lives. Today it sits inside Rep teams, which a house-league-only club cannot open. See G1.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="D2">
+    <div class="idea-head"><span class="idea-id">D2</span><h3>Copy to my other team</h3><span class="tag">Medium</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A coach on two teams, or starting a new one, copies drills, circuits and templates across. A circuit brings its drills, tags match by name, and a name already in use asks what to do.</dd>
+      <dt>Why</dt><dd>It solves the commonest case and builds the road for every other kind of sharing, with no privacy question because it is one person.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="D3">
+    <div class="idea-head"><span class="idea-id">D3</span><h3>Share with my club</h3><span class="tag">Medium</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A coach offers an item, a selection or everything under a tag to the other teams in the club. It appears on a “Shared in your club” shelf under the coach’s name, and another coach adds a copy to their own library.</dd>
+      <dt>Why</dt><dd>Coaches in one club already swap drills by text message. This needs no work from the club’s admin.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="D4">
+    <div class="idea-head"><span class="idea-id">D4</span><h3>Make it a club standard</h3><span class="tag">Small, after D1 and D3</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A club admin promotes a coach’s shared item into the club’s own library.</dd>
+      <dt>Why</dt><dd>The original decision named the weakness itself: the club’s set “has nobody to author it on day one”. Coaches become the authors and the admin the editor.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="D5">
+    <div class="idea-head"><span class="idea-id">D5</span><h3>Share by link or code</h3><span class="tag">Medium to large</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>“Share” gives a link and a short code. The other coach signs in, sees what is in it, picks a team and adds a copy. It works between clubs and for standalone coaches. The sender sees their shares and can switch one off, and links expire. Library items only, never a dated practice.</dd>
+      <dt>Why</dt><dd>Standalone coaches have no club shelf. One Share window then covers every case: my other team, my club, anyone with the link.</dd>
+      <dt>Watch for</dt><dd>A legal review before design: one club’s words landing in another’s workspace, a description that names a child, and text a coach pasted from a book.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="D6">
+    <div class="idea-head"><span class="idea-id">D6</span><h3>Credit, and copies that stand alone</h3><span class="tag">Small, part of D2 to D5</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A shared item says where it came from (“From Coach Dana, U13 Selects”). A copy is the receiver’s own: the sender’s later edits do not change it.</dd>
+      <dt>Why</dt><dd>A live link between two clubs would give one club’s coach a hand in another’s workspace. A copy with credit is simpler and matches how templates already behave.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="D7">
+    <div class="idea-head"><span class="idea-id">D7</span><h3>A link that brings a coach in</h3><span class="tag">A strategy decision</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A coach with no account who opens a share link is offered a way to start, with the shared items waiting for them.</dd>
+      <dt>Why</dt><dd>Every shared drill is an introduction to another coach. This touches price and packaging, so it goes through /strategy before anything is drawn.</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ═════════════════ E ═════════════════ -->
+<section class="group" id="the-plan">
+  <header>
+    <span class="eyebrow">Area E</span>
+    <h2>The plan itself</h2>
+  </header>
+  <div class="found">
+    <h3>What I found</h3>
+    <ul class="points">
+      <li>A drill is words only: a name, what you do, what to watch for, up to eight coaching points, setup and equipment. No picture, no drawing, no link.</li>
+      <li>“Start this plan from…” is offered only while a plan is empty.</li>
+      <li>The header tells a coach when a plan runs over or under the practice’s length, and leaves the fixing to them.</li>
+      <li>Two coaches editing one plan overwrite each other with no warning.</li>
+      <li>Afterwards there is one “How it went” note. Nothing is logged at the field, on purpose, and I have left that alone.</li>
+    </ul>
+  </div>
+
+  <article class="idea" data-id="E1">
+    <div class="idea-head"><span class="idea-id">E1</span><h3>A link on a drill</h3><span class="tag">Small</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A “Watch it” link on a drill. It shows on the plan and at the field, and opens the video.</dd>
+      <dt>Why</dt><dd>Coaches learn drills from video. Hosting videos was ruled out; a link is the coach’s own bookmark and stores nothing with us.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="E2">
+    <div class="idea-head"><span class="idea-id">E2</span><h3>Drawn diagrams</h3><span class="tag">Large</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A simple sketch pad on a field outline: players, cones, arrows. The drawing prints on the sheet and shows at the field.</dd>
+      <dt>Why</dt><dd>Pictures were cut earlier because a photo of a practice shows children. A drawing does not. This is the biggest upgrade to what a drill can hold, and the biggest build on this page.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="E3">
+    <div class="idea-head"><span class="idea-id">E3</span><h3>Swap the plan</h3><span class="tag">Small to medium</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>“Swap this plan for…” a template, with an undo.</dd>
+      <dt>Why</dt><dd>A rained-out practice that moves indoors needs a different plan in one step.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="E4">
+    <div class="idea-head"><span class="idea-id">E4</span><h3>Fit to the time</h3><span class="tag">Small</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>One tap resizes a plan to the practice’s length.</dd>
+      <dt>Why</dt><dd>Starting a 75-minute practice from a 90-minute template leaves the coach to shorten each block by hand.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="E5">
+    <div class="idea-head"><span class="idea-id">E5</span><h3>Two coaches, one plan</h3><span class="tag">Medium</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A notice when someone else has changed the plan since it was opened.</dd>
+      <dt>Why</dt><dd>The night before a practice is exactly when two coaches open the same plan.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="E6">
+    <div class="idea-head"><span class="idea-id">E6</span><h3>Keep the screen awake at the field</h3><span class="tag">Small</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>The phone stays awake while Run practice is open.</dd>
+      <dt>Why</dt><dd>It has been on record as a follow-up since the field screen was built.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="E7">
+    <div class="idea-head"><span class="idea-id">E7</span><h3>Programs</h3><span class="tag">Large, later</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>An ordered run of templates (“Pre-season, weeks 1 to 6”) that a coach, or a club, lays over the calendar.</dd>
+      <dt>Why</dt><dd>It is a club’s coaching method at full size, and a coach’s own way to reuse a good first six weeks next year.</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ═════════════════ G ═════════════════ -->
+<section class="group" id="house-league">
+  <header>
+    <span class="eyebrow">Area G</span>
+    <h2>House league coaches</h2>
+    <p>A house league coach is usually a volunteer parent, and often the least experienced coach in the club. They need a plan handed to them, not a library to build.</p>
+  </header>
+  <div class="found">
+    <h3>What I found</h3>
+    <ul class="points">
+      <li>A house league coach already signs in, by the club’s email invitation, to one team page: games and practices, their standing, score entry, and their players with parent contacts.</li>
+      <li>A practice on that page is a time and a place. It cannot be opened, and nothing says what to do.</li>
+      <li>They do not have the Coaches Portal. You ruled on 26 Oct that their team page stays its own thing, and these ideas keep to that. A later outside review asked about practice plans for them; it was closed by pointing at that ruling, with no answer of its own on plans.</li>
+      <li>The club has no way to hand them a plan. Its email to coaches carries no attachment and no link, and there is no file shelf for coaches.</li>
+      <li>The club’s drill screen lives inside Rep teams. A club on the plan with house league and no rep teams cannot open it, and only an owner or admin can write to it.</li>
+      <li>The printed practice sheet already works with no roster and no rep team, so a club-written plan can print for a house league coach with what exists.</li>
+      <li>House league is organised by season and age group, so a plan can be aimed at “U9” without naming teams.</li>
+    </ul>
+  </div>
+
+  <article class="idea" data-id="G1">
+    <div class="idea-head"><span class="idea-id">G1</span><h3>The club’s practice library gets its own place</h3><span class="tag">Medium, with D1</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Club gets</dt><dd>The club’s drills, circuits and plans move out of Rep teams into a place of their own, open to a club that runs house league, rep teams or both. The club chooses who may write there, such as a coaching director.</dd>
+      <dt>Why</dt><dd>Everything else in this area needs somewhere for the club to write, and today a house-league-only club has nowhere.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="G2">
+    <div class="idea-head"><span class="idea-id">G2</span><h3>Plans by age group, on the coach’s team page</h3><span class="tag">Medium</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>The club aims a plan at one or more age groups in a season. Each coach in those age groups sees “Practice plans from your club” on their team page, opens a plan, reads it and prints the sheet.</dd>
+      <dt>Why</dt><dd>It reuses the plan, the printed sheet and the page the coach already signs in to. A club plan has no roster and no child’s name in it.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="G3">
+    <div class="idea-head"><span class="idea-id">G3</span><h3>This week’s plan, on the practice</h3><span class="tag">Small to medium, after G2</span><span class="tag pick">My pick</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A practice on the coach’s page opens. It shows the plan the club set for that week, or the one the coach chose from the club’s shelf, with “Run practice” for the field.</dd>
+      <dt>Why</dt><dd>The coach’s question is “what am I doing on Tuesday”, and Tuesday is already on their page.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="G4">
+    <div class="idea-head"><span class="idea-id">G4</span><h3>Adjust it for my team</h3><span class="tag">Medium</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A coach can change their own copy for one practice: shorten it, drop a block, swap the order, add a note. The club’s plan stays as written.</dd>
+      <dt>Why</dt><dd>Nine players turn up in place of twelve, or the field is half the size. A plan that cannot bend gets ignored.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="G5">
+    <div class="idea-head"><span class="idea-id">G5</span><h3>A season program by age group</h3><span class="tag">Large, later</span></div>
+    <dl class="facts">
+      <dt>Club gets</dt><dd>The club lays out “U9, weeks 1 to 10” once. Each team’s practices pick up their week’s plan as the season runs. This is idea E7, with house league as its first home.</dd>
+      <dt>Why</dt><dd>It is what a club’s coaching director wants most: every U9 team running the same session in the same week.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="G6">
+    <div class="idea-head"><span class="idea-id">G6</span><h3>Tell the coach</h3><span class="tag">Small, with G2</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A coach hears when the club posts or changes a plan for their age group, by email and in the app.</dd>
+      <dt>Why</dt><dd>The club’s own email to coaches cannot carry a link, so this needs a notice of its own.</dd>
+      <dt>Watch for</dt><dd>A new email to coaches gets a legal review before it ships.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="G7">
+    <div class="idea-head"><span class="idea-id">G7</span><h3>Rep coaches write, the club hands out</h3><span class="tag">Small, after D4</span></div>
+    <dl class="facts">
+      <dt>Club gets</dt><dd>A plan a rep coach shared with the club can be made a club plan and aimed at house league age groups.</dd>
+      <dt>Why</dt><dd>The club’s experienced coaches become the authors of what its volunteers run.</dd>
+    </dl>
+  </article>
+
+  <article class="idea" data-id="G8">
+    <div class="idea-head"><span class="idea-id">G8</span><h3>Tell the club how it went</h3><span class="tag">Small, later</span></div>
+    <dl class="facts">
+      <dt>Coach gets</dt><dd>A coach leaves a short note on a club plan after running it (“too long for this age”). The club sees the notes beside the plan.</dd>
+      <dt>Why</dt><dd>A program improves only if the people running it can answer back. The note is about the plan, never about a child.</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ═════════════════ F ═════════════════ -->
+<section class="card" id="found">
+  <h2>F · Found on the way</h2>
+  <p class="lead">Read in the code, not reproduced on screen. Each needs a look before it is called a defect.</p>
+  <ul class="points">
+    <li>The help article says a plan started from a template “keeps a line saying where it started”. That line was removed. It also says any coach with schedule access can see the library; it needs View + edit.</li>
+    <li>Restoring a retired drill whose name is now in use looks likely to show an error in place of the usual message, and restoring does not check the ceiling.</li>
+    <li>Deleting a tag can say it “isn’t used on anything yet” when a circuit uses it.</li>
+    <li>Renaming or merging a tag does not update the tag words already copied onto upcoming practices. Past practices keep theirs on purpose.</li>
+    <li>The “previous practice” list can include upcoming practices, and stops at 40.</li>
+    <li>A written block’s own equipment does not show in Run practice.</li>
+    <li>Two records are out of date: the equipment and staff tags brief says there is no manage screen and no equipment on drills (both exist), and the re-evaluation plan’s ladder still says stage 6 is not built.</li>
+  </ul>
+</section>
+
+<!-- ═════════════════ ORDER ═════════════════ -->
+<section class="card" id="order">
+  <h2>A build order, if you want one</h2>
+  <p class="lead">Smallest and safest first. Each stage stands on its own and would be drawn and ruled before it is built.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Stage</th><th>What a coach notices</th><th>Ideas</th><th>Size</th></tr></thead>
+      <tbody>
+        <tr><td><b>1 · First plan in five minutes</b></td><td>A new coach writes a plan without reading help.</td><td class="ids">A1 to A8, F</td><td class="size">Small</td></tr>
+        <tr><td><b>2 · Libraries that scale</b></td><td>Finding, copying and tidying work at 150 items. A drill holds its variations.</td><td class="ids">B1 to B5, B7 to B10, B12, B13, C1, C5</td><td class="size">Medium</td></tr>
+        <tr><td><b>3 · The club lane, finished</b></td><td>A club writes real drills, circuits and plans, with tags, in a place of its own.</td><td class="ids">D1, G1, C4, A9</td><td class="size">Medium to large</td></tr>
+        <tr><td><b>4 · House league coaches get the club’s plan</b></td><td>The plan for their age group is on their team page, to read, print and run. Then they can adjust it.</td><td class="ids">G2, G3, G6, then G4</td><td class="size">Medium</td></tr>
+        <tr><td><b>5 · Copy and share</b></td><td>My other team, then my club, then anyone by link.</td><td class="ids">D2, D3, D4, G7, D5, D6</td><td class="size">Large, in three steps</td></tr>
+        <tr><td><b>6 · Richer drills and plans</b></td><td>A link on a drill, a rain plan, fit to time; diagrams last.</td><td class="ids">E1, E3, E4, E6, then E2</td><td class="size">Small, then large</td></tr>
+        <tr><td><b>Later</b></td><td>Worth doing, not urgent.</td><td class="ids">B6, B11, B14, C2, C3, C6, C7, E5, E7 with G5, G8, D7</td><td class="size">Mixed</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═════════════════ CALLS ═════════════════ -->
+<section class="group" id="calls">
+  <header>
+    <span class="eyebrow">Your calls</span>
+    <h2>Eleven questions for you</h2>
+    <p class="lead">One answer each. My recommendation is marked.</p>
+  </header>
+
+  <article class="call" data-id="Q1">
+    <h3>1 · Whose library is it?</h3>
+    <p class="rides">What rides on it: a team’s library outlasts a coach who leaves, which suits the club and the next coach. If it were the coach’s, the team would lose it when the coach goes, and an assistant’s additions would need an owner.</p>
+    <ul class="opts">
+      <li class="is-rec">The team’s, with ways to copy between teams</li>
+      <li>The coach’s, and it follows them from team to team</li>
+    </ul>
+  </article>
+
+  <article class="call" data-id="Q2">
+    <h3>2 · What does a share link show before sign-in?</h3>
+    <p class="rides">What rides on it: your standing direction is that everyone signs in. A preview is friendlier to a coach who has never heard of us, and shows a coach’s typed words to anyone holding the link.</p>
+    <ul class="opts">
+      <li class="is-rec">Nothing. Sign in first</li>
+      <li>The item’s name and what is in it; sign in to add it</li>
+      <li>No links. Sharing stays inside a club</li>
+    </ul>
+  </article>
+
+  <article class="call" data-id="Q3">
+    <h3>3 · Coach-to-coach sharing inside a club</h3>
+    <p class="rides">What rides on it: some clubs want one method and may not want coaches passing their own drills around.</p>
+    <ul class="opts">
+      <li class="is-rec">On, and the club can turn it off</li>
+      <li>Off until the club turns it on</li>
+      <li>Always on, with no club switch</li>
+    </ul>
+  </article>
+
+  <article class="call" data-id="Q4">
+    <h3>4 · Sharing between clubs and standalone coaches</h3>
+    <p class="rides">What rides on it: this is packaging, so whichever you choose is recorded through /strategy before design.</p>
+    <ul class="opts">
+      <li class="is-rec">Any coach with the portal can send and receive</li>
+      <li>Anyone can receive; sending belongs to a paid plan</li>
+      <li>Not now. Club sharing only</li>
+    </ul>
+  </article>
+
+  <article class="call" data-id="Q5">
+    <h3>5 · Starter drills written by us</h3>
+    <p class="rides">What rides on it: writing drills makes us the author, answerable for their quality in every sport we add.</p>
+    <ul class="opts">
+      <li class="is-rec">None. The outline, the club’s kit and shared packs do the job</li>
+      <li>An example pack per sport that a coach chooses to add</li>
+      <li>Decide after Stage 1 is in coaches’ hands</li>
+    </ul>
+  </article>
+
+  <article class="call" data-id="Q6">
+    <h3>6 · Pictures on a drill</h3>
+    <p class="rides">What rides on it: an uploaded image can be a photo of children, which is why pictures were cut before.</p>
+    <ul class="opts">
+      <li class="is-rec">A link now, a drawn sketch pad later</li>
+      <li>A link only</li>
+      <li>Uploaded images too, after a privacy review</li>
+      <li>Neither</li>
+    </ul>
+  </article>
+
+  <article class="call" data-id="Q7">
+    <h3>7 · The word for the first library</h3>
+    <p class="rides">What rides on it: you wrote “plans, drills, circuits”; the product says Templates. A change touches every screen, the help articles and the phone.</p>
+    <ul class="opts">
+      <li class="is-rec">Keep “Templates”</li>
+      <li>“Saved plans”</li>
+      <li>Something else (say what in the note)</li>
+    </ul>
+  </article>
+
+  <article class="call" data-id="Q10">
+    <h3>8 · Which plans carry practice plans for house league coaches?</h3>
+    <p class="rides">What rides on it: on 2 Nov you made house league game-day features the same on every plan with house league, never a reason to upgrade. The club’s drill library, though, is on record as a reason Club sits above League Plus. Whichever you choose is recorded through /strategy before design.</p>
+    <ul class="opts">
+      <li class="is-rec">Every plan with house league</li>
+      <li>Club plans only</li>
+      <li>Leave it open until /strategy has looked at it</li>
+    </ul>
+  </article>
+
+  <article class="call" data-id="Q11">
+    <h3>9 · How far can a house league coach go with a plan?</h3>
+    <p class="rides">What rides on it: the Coaches Portal is the paid tool for a team that plans its own season. The further this goes, the closer the house league team page gets to it.</p>
+    <ul class="opts">
+      <li>Read, print and run the club’s plan</li>
+      <li class="is-rec">Also adjust a copy for their own practice</li>
+      <li>Also write their own plan from a blank page</li>
+    </ul>
+  </article>
+
+  <article class="call" data-id="Q8">
+    <h3>10 · The items in section F</h3>
+    <ul class="opts">
+      <li class="is-rec">Check and fix them with Stage 1</li>
+      <li>Check and fix them now, as their own small pass</li>
+      <li>Leave them</li>
+    </ul>
+  </article>
+
+  <article class="call" data-id="Q9">
+    <h3>11 · What next?</h3>
+    <ul class="opts">
+      <li class="is-rec">Make this a project: a plan, a brief, and Stage 1 drawn at its end state</li>
+      <li>Build only what I ticked Pursue, smallest first</li>
+      <li>Park it for now</li>
+    </ul>
+  </article>
+</section>
+
+<section class="card">
+  <h2>What I did not propose, and why</h2>
+  <ul class="points">
+    <li><b>Ticking off blocks at the field, or a clock.</b> Both were ruled out for reasons that still hold: the coach is the clock, and a half-finished tick list spoils every later report.</li>
+    <li><b>Families or players seeing the plan.</b> It waits on the family work and is not reopened here.</li>
+    <li><b>A link to a dated practice.</b> Your rule stands.</li>
+    <li><b>Plans written by AI.</b> It would be the product’s first AI dependency, and your Data Terms promise clubs that their information is never given to an AI service.</li>
+    <li><b>Fixed fields such as level or players needed.</b> Tag groups let each coach define their own; a fixed list is us deciding for every sport.</li>
+    <li><b>Ordering a coach’s drills by use.</b> A coach can sort by it when they ask; the library still never does it unasked.</li>
+    <li><b>“Add to a practice” from a library row.</b> A version of this was turned down in the re-evaluation. I did not find the reason on record, so I left it out. Say if you want it reopened.</li>
+    <li><b>A file to export and import.</b> The link does that job and can be taken back.</li>
+    <li><b>The Coaches Portal for house league coaches.</b> You ruled that their team page stays its own thing. The club’s plan comes to that page.</li>
+    <li><b>Attendance or groups for house league practices.</b> House league attendance is on record as a project of its own, so a club plan there names no players.</li>
+    <li><b>A family of linked drills for variations.</b> That is still three drills to write and keep in step. A list inside one drill does the job.</li>
+  </ul>
+</section>
+
+</div>
+
+<div class="bar" role="region" aria-label="Your answers">
+  <div class="bar-in">
+    <span class="bar-count" id="bar-count">Ideas 0 of 52 · Calls 0 of 11</span>
+    <span class="bar-msg" id="bar-msg" role="status"></span>
+    <button type="button" class="btn quiet" id="btn-clear">Clear answers</button>
+    <button type="button" class="btn" id="btn-copy">Copy summary</button>
+  </div>
+  <div class="bar-in">
+    <textarea id="summary-out" readonly hidden aria-label="Summary text to copy"></textarea>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'practice-plans-review-2026-12-30';
+  var SETTLED = 'Already settled in another chat';
+  var IDEA_OPTS = [['pursue', 'Pursue'], ['later', 'Later'], ['no', 'No'], ['settled', SETTLED]];
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage may be off */ } }
+
+  function addOption(fieldset, id, label, recommended) {
+    var lab = document.createElement('label');
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.id = id;
+    cb.dataset.label = label;
+    lab.appendChild(cb);
+    var text = document.createElement('span');
+    text.textContent = label;
+    if (recommended) {
+      var rec = document.createElement('span');
+      rec.className = 'rec';
+      rec.textContent = 'Recommended';
+      text.appendChild(rec);
+    }
+    lab.appendChild(text);
+    fieldset.appendChild(lab);
+  }
+
+  function addNotes(host, id) {
+    var ta = document.createElement('textarea');
+    ta.id = id + '-note';
+    ta.rows = 1;
+    ta.placeholder = 'Notes (optional)';
+    ta.setAttribute('aria-label', 'Notes for ' + id);
+    host.appendChild(ta);
+  }
+
+  function newFieldset(id, stacked) {
+    var fs = document.createElement('fieldset');
+    fs.className = stacked ? 'answers stack' : 'answers';
+    var lg = document.createElement('legend');
+    lg.textContent = 'Your answer for ' + id;
+    fs.appendChild(lg);
+    return fs;
+  }
+
+  var ideas = Array.prototype.slice.call(document.querySelectorAll('.idea'));
+  var calls = Array.prototype.slice.call(document.querySelectorAll('.call'));
+
+  ideas.forEach(function (idea) {
+    var id = idea.dataset.id;
+    var fs = newFieldset(id, false);
+    IDEA_OPTS.forEach(function (o) { addOption(fs, id + '-' + o[0], o[1], false); });
+    idea.appendChild(fs);
+    addNotes(idea, id);
+  });
+
+  calls.forEach(function (call) {
+    var id = call.dataset.id;
+    var list = call.querySelector('ul.opts');
+    var fs = newFieldset(id, true);
+    Array.prototype.forEach.call(list.children, function (li, i) {
+      addOption(fs, id + '-o' + (i + 1), li.textContent.trim(), li.classList.contains('is-rec'));
+    });
+    addOption(fs, id + '-settled', SETTLED, false);
+    list.replaceWith(fs);
+    addNotes(call, id);
+  });
+
+  // Put back what this browser saved.
+  Object.keys(state).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = state[id] === true;
+    else el.value = String(state[id] || '');
+  });
+
+  function chosen(host) {
+    var cb = host.querySelector('.answers input:checked');
+    return cb ? cb : null;
+  }
+
+  function refresh() {
+    var ideasDone = 0, callsDone = 0;
+    ideas.forEach(function (idea) {
+      var cb = chosen(idea);
+      if (cb) { ideasDone++; idea.dataset.answer = cb.id.split('-').pop(); }
+      else idea.removeAttribute('data-answer');
+    });
+    calls.forEach(function (call) { if (chosen(call)) callsDone++; });
+    document.getElementById('bar-count').textContent =
+      'Ideas ' + ideasDone + ' of ' + ideas.length + ' · Calls ' + callsDone + ' of ' + calls.length;
+    return { ideas: ideasDone, calls: callsDone };
+  }
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type !== 'checkbox' || !t.closest('.answers')) return;
+    if (t.checked) {
+      // One answer per card: ticking one clears the others.
+      Array.prototype.forEach.call(t.closest('.answers').querySelectorAll('input'), function (other) {
+        if (other !== t && other.checked) { other.checked = false; delete state[other.id]; }
+      });
+      state[t.id] = true;
+    } else {
+      delete state[t.id];
+    }
+    save();
+    refresh();
+  });
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'TEXTAREA' || t.id === 'summary-out') return;
+    if (t.value.trim()) state[t.id] = t.value; else delete state[t.id];
+    save();
+  });
+
+  function line(host) {
+    var id = host.dataset.id;
+    var title = host.querySelector('h3').textContent.trim();
+    var cb = chosen(host);
+    var note = (document.getElementById(id + '-note').value || '').trim();
+    var isIdea = host.classList.contains('idea');
+    var answer = cb ? (isIdea ? cb.dataset.label.toUpperCase() : cb.dataset.label) : 'NOT ANSWERED';
+    var head = isIdea ? id + ' ' + title : title;
+    return head + ' -> ' + answer + (note ? '\n    note: ' + note : '');
+  }
+
+  function buildSummary() {
+    var counts = refresh();
+    var out = [];
+    out.push('Practice plans review, 30 Dec 2026');
+    out.push('Ideas answered: ' + counts.ideas + ' of ' + ideas.length + '. Calls answered: ' + counts.calls + ' of ' + calls.length + '.');
+    Array.prototype.forEach.call(document.querySelectorAll('section.group'), function (group) {
+      var cards = group.querySelectorAll('.idea, .call');
+      if (!cards.length) return;
+      out.push('');
+      out.push(group.querySelector('h2').textContent.trim().toUpperCase());
+      Array.prototype.forEach.call(cards, function (card) { out.push(line(card)); });
+    });
+    return out.join('\n');
+  }
+
+  var msg = document.getElementById('bar-msg');
+  var outBox = document.getElementById('summary-out');
+
+  function showFallback(text) {
+    outBox.hidden = false;
+    outBox.value = text;
+    outBox.focus();
+    outBox.select();
+    msg.textContent = 'Copy did not work here. The text is selected below: press Ctrl+C.';
+  }
+
+  document.getElementById('btn-copy').addEventListener('click', function () {
+    var text = buildSummary();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        msg.textContent = 'Copied. Paste it into the chat.';
+        outBox.hidden = true;
+      }, function () { showFallback(text); });
+    } else {
+      showFallback(text);
+    }
+  });
+
+  var clearArmed = false;
+  document.getElementById('btn-clear').addEventListener('click', function () {
+    if (!clearArmed) {
+      clearArmed = true;
+      msg.textContent = 'Press Clear answers again to remove every tick and note.';
+      setTimeout(function () { clearArmed = false; }, 5000);
+      return;
+    }
+    clearArmed = false;
+    state = {};
+    save();
+    Array.prototype.forEach.call(document.querySelectorAll('.answers input'), function (cb) { cb.checked = false; });
+    Array.prototype.forEach.call(document.querySelectorAll('.idea textarea, .call textarea'), function (ta) { ta.value = ''; });
+    outBox.hidden = true;
+    msg.textContent = 'Cleared.';
+    refresh();
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
