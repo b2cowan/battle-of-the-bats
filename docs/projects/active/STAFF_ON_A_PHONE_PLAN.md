@@ -153,7 +153,7 @@ More sheets; S1-E one build of the top bar). Each session is its own go: the own
 2026-12-24** (findings G-4, G-5 and G-8 closed) and walked the same day, 35 of 35, its five calls kept as built (ledger §726).
 **S1-B was built 2026-12-24** (finding G-3 closed; the walk is ledger §729). Its one ask, ruled the same day: above 900 each staff tool's
 header has one Today link, with the sun, left of Sign out.
-**S1-D was built 2026-12-25** (findings G-6, G-9, G-10 and G-11 closed; the walk is ledger §731). Its one ask, ruled the same day: a coach who can
+**S1-D was built 2026-12-25** (findings G-6, G-9, G-10 and G-11 closed; walked 2026-12-30, 42 of 42, ledger §731). Its one ask, ruled the same day: a coach who can
 open fewer than three of the tiles sees none. One piece waits for Club seats 4B: the way back from Account for a club and a tournament (G-7).
 
 **Where Stage 1's fixes sit.** L2 as ruled puts "Stage 1's fixes" (the §6 findings that needed no ruling: G-1, G-7,
