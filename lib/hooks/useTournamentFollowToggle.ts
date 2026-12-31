@@ -1,7 +1,7 @@
 'use client';
 /**
  * Following a whole tournament (Unified Home Phase 6, F1): the behaviour behind the Overview's app-only line
- * (FollowTournamentLine.tsx, Public tournament pages Stage 2). The old Overview's follow strip, its other caller, went in
+ * (FollowTournamentLine.tsx, Public tournament pages Stage 2) and a game page's Follow sheet (GameActions.tsx). The old Overview's follow strip, its other caller, went in
  * Stage 8 Part 3d.
  *
  * Free-first: the device write (lib/follow) is the source of truth and always happens first; the account mirror is
@@ -16,7 +16,9 @@ import { fireConsumerEvent } from '@/lib/consumer-events-client';
 // One global dismissal key (plan §6): the sign-in nudge shows at most once per device until cleared.
 const NUDGE_DISMISS_KEY = 'fl_follow_tourn_nudge_dismissed';
 
-export function useTournamentFollowToggle(orgSlug: string, tournamentSlug: string, tournamentName: string) {
+export function useTournamentFollowToggle(orgSlug: string, tournamentSlug: string, tournamentName: string,
+  /** Is Follow shown here? It lives in the app only, so a browser asks nothing of the account for a line it never draws. */
+  shown: boolean) {
   const { following: deviceFollowing, follow, unfollow } = useFollowedTournament(orgSlug, tournamentSlug);
   const [accountFollowing, setAccountFollowing] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
@@ -31,6 +33,7 @@ export function useTournamentFollowToggle(orgSlug: string, tournamentSlug: strin
 
   // Client-side account hydration (signed-in only — anonymous visitors never hit the network).
   useEffect(() => {
+    if (!shown) return;
     let cancelled = false;
     (async () => {
       try {
@@ -46,7 +49,7 @@ export function useTournamentFollowToggle(orgSlug: string, tournamentSlug: strin
       } catch { /* account layer is additive — the device experience stands alone */ }
     })();
     return () => { cancelled = true; };
-  }, [orgSlug, tournamentSlug]);
+  }, [orgSlug, tournamentSlug, shown]);
 
   useEffect(() => () => { if (savingTimer.current) clearTimeout(savingTimer.current); }, []);
 

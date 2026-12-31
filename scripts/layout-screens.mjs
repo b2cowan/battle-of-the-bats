@@ -775,6 +775,27 @@ async function openProgressSheet(page) {
  */
 /** The circuit OPEN while editing — on a phone its sheet with the stations as ONE list of rows
  *  (practice plans on a phone, stage 2 · S1, 2026-09-24), on a desk the card with its columns. */
+/** A tournament game's own page, reached from its bracket by the state its match is in (One app C4-A). */
+async function openBracketGame(page, state) {
+  const match = page.locator(`[data-bracket-game][data-state="${state}"] a[href*="/schedule/"]`).first();
+  await match.waitFor({ state: 'visible' });
+  await Promise.all([page.waitForURL(/\/schedule\/[0-9a-f-]{36}/), match.click()]);
+  await page.locator(`[data-public-game][data-state="${state}"]`).waitFor({ state: 'visible' });
+}
+
+/**
+ * Open the probe practice's CIRCUIT and then its first STATION (stage 3, 2026-09-15): the block
+ * with stations renders the rotation strip, the station columns and the turned grid, and a column
+ * opens the station as a modal with a stepper — an overlay this page's sweep had never measured.
+ * The column's door is a button named by its content, ending in its "Open ›" — the one thing on
+ * the page that does (a shut block row STARTS with "Open"; "+ Add a station" ends in its hint) —
+ * so the probe takes the FIRST door, whichever station it is: it first named "Footwork ladder"
+ * and expected it at station 1, and the fixture's stations were reordered under the owner's
+ * hands within the day (the reorder pair on the columns, 2026-09-15). The modal names itself
+ * "<station> — station N of M".
+ */
+/** The circuit OPEN while editing — on a phone its sheet with the stations as ONE list of rows
+ *  (practice plans on a phone, stage 2 · S1, 2026-09-24), on a desk the card with its columns. */
 async function openCircuit(page) {
   await editThePlan(page);
   const row = page.getByRole('button', { name: /^Open Skills circuit/ }).first();
@@ -2507,6 +2528,25 @@ export const SCREENS = [
       await game.waitFor({ state: 'visible' });
       await Promise.all([page.waitForURL(/\/schedule\/[0-9a-f-]{36}/), game.click()]);
       await page.locator('[data-public-game][data-state="live"]').waitFor({ state: 'visible' });
+    } },
+  // One app C4-A (2026-12-30): a game's page is drawn by moment on a phone, so each moment is measured: the live entry above
+  // (the score), then before the game, final, and the app's Follow sheet. Reached from the bracket: the fixture script
+  // re-creates its games, so no game's id is stable.
+  { id: 'pubt-game-before', session: 'anon', path: () => '/stage1-metro-sports/stage4-seeded/playoffs',
+    ready: '[data-public-playoffs="upcoming"] [data-bracket-game]', route: 'app/[orgSlug]/[tournamentSlug]/schedule/[gameId]',
+    interact: page => openBracketGame(page, 'upcoming') },
+  { id: 'pubt-game-final', session: 'anon', path: () => '/stage1-metro-sports/stage4-live/playoffs',
+    ready: '[data-public-playoffs] [data-bracket-game]', route: 'app/[orgSlug]/[tournamentSlug]/schedule/[gameId]',
+    interact: page => openBracketGame(page, 'final') },
+  { id: 'pubt-game-follow-sheet', session: 'anon', path: () => '/stage1-metro-sports/stage4-seeded/playoffs',
+    ready: '[data-public-playoffs="upcoming"] [data-bracket-game]', route: 'app/[orgSlug]/[tournamentSlug]/schedule/[gameId]',
+    interact: async page => {
+      await openBracketGame(page, 'upcoming');
+      if (page.viewportSize().width > 640) return; // the row of actions is a phone's: a wider width measures the page itself
+      // Follow lives in the app only: the store app's own mark on the page (lib/app-shell.ts) shows it.
+      await page.evaluate(() => document.documentElement.setAttribute('data-app-shell', ''));
+      await page.locator('[data-game-actions]').getByRole('button', { name: 'Follow', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Follow', exact: true }).waitFor({ state: 'visible' });
     } },
   { id: 'pubt-standings-own',     session: 'anon', path: () => '/stage1-metro-sports/spring-showcase/standings',    ready: '[data-public-frame-band]',
     route: 'app/[orgSlug]/[tournamentSlug]/standings' },

@@ -21,6 +21,8 @@ const FRAME_ONLY_USERS = ['components/public/TournamentOverview.tsx', 'component
   'components/public/PublicStandings.tsx', 'components/public/PublicPlayoffs.tsx',
   'components/public/PublicTeams.tsx', 'components/public/PublicTeamPage.tsx',
   'components/public/PublicChampionsPage.tsx', 'app/[orgSlug]/[tournamentSlug]/rules/page.tsx',
+  // One app C4-A (2026-12-30): a game's page at 640 px and under, drawn only by PublicGameDetails inside the frame.
+  'components/public/PublicGamePhone.tsx',
   // Part 3: sub-bodies of guarded pages. The bracket is drawn only by Playoffs (through TieredBracket) and draws each match
   // as the Schedule's own ScheduleMatchup; the Rules sections are only PublicRules' list of joined disclosures.
   'components/bracket/PublicBracket.tsx', 'components/public/PublicRuleSections.tsx',
@@ -166,7 +168,7 @@ describe('game day (Part 2): the new body is the Overview\'s only body', () => {
   });
   it('the old follow strip left with the old Overview; the line keeps the shared follow behaviour', () => {
     assert.ok(!sourceExists('components/public/FollowTournamentStrip.tsx'), 'the old Overview\'s strip is gone (Stage 8 Part 3d)');
-    assert.match(readCode('components/public/FollowTournamentLine.tsx'), /useTournamentFollowToggle\(orgSlug, tournamentSlug, tournamentName\)/);
+    assert.match(readCode('components/public/FollowTournamentLine.tsx'), /useTournamentFollowToggle\(orgSlug, tournamentSlug, tournamentName, useStandalonePWA\(\)\)/);
   });
 });
 

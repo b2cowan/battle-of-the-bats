@@ -54,7 +54,8 @@ export interface MatchupSide {
  *   · `form="wide"` (the default) — a wide desk list (Schedule, Playoffs): stacked on a phone, ONE line from 1,024 px on
  *     the 104 · rest · 104 grid for every state, live included.
  *   · `form="stacked"` — any column narrower than 600 px, at every width (the Overview, the bracket, a team's page, a
- *     game's page). `size` picks the compact bracket match (14 / 16 px) or a game's page (28 px scores); a live game wears
+ *     game's page). `size` picks the compact bracket match (14 / 16 px), a game's page (28 px scores), or that page on a
+ *     phone (`lead`: 36 px scores, 18 px names, its note a plain line; One app C4-A); a live game wears
  *     the 3 px green edge inside the row.
  *
  * Optional lines under the teams: `noScore` ("No score yet", or a countdown), `foot` (the stakes, gold as shipped; a
@@ -69,7 +70,7 @@ export function ScheduleMatchup({ time, division, pool, round, state, sides, hre
   time: string; division: string | null; pool?: string | null; round?: string | null; state?: GameRowState;
   sides: MatchupSide[];
   href?: string; noScore?: ReactNode; foot?: string | null; footTone?: 'gold' | 'plain'; footAction?: ReactNode;
-  form?: 'wide' | 'stacked'; size?: 'compact' | 'large'; pill?: boolean;
+  form?: 'wide' | 'stacked'; size?: 'compact' | 'large' | 'lead'; pill?: boolean;
   place?: { text: string; action?: ReactNode };
   /** A played game keeps its start time on a phone. Only for a page whose games have no page of their own (the house
    *  league's Schedule, a past tournament's record): the tournament Schedule drops it because the game's page holds it. */

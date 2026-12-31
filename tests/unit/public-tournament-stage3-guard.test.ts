@@ -100,12 +100,13 @@ describe('a game\'s page and desktop (Part 3)', () => {
     const body = readCode('components/public/PublicGameDetails.tsx');
     assert.match(body, /publicGameDetailView\(game/);
     assert.match(body, /PublicGameDetails.module.css/);
-    // Directions is the small control beside the address (symbol alone on a phone), never a full-width primary button (owner 2026-10-29).
+    // Directions is the small control beside the address, never a full-width primary button (owner 2026-10-29).
     assert.match(body, /<DirectionsLink href/);
     assert.doesNotMatch(body, /<DirectionsLink primary/);
     // Public page layout standard A12: the facts list went; the game length rides the when-and-where card.
     assert.doesNotMatch(body, /<PublicFactsList/);
     assert.match(body, /\{view\.length\}/);
+    // Follow is the phone's own row of actions (One app C4-A, GameActions); the page itself holds none.
     assert.doesNotMatch(body, /TeamFollowStar|from '@\/lib\/follow'/);
     assert.match(body, /view.hasScore \? <ShareScoreButton iconOnly/);
   });
@@ -140,8 +141,9 @@ describe('a game\'s page and desktop (Part 3)', () => {
     // one rhythm in lib/public-score-check.ts; the hidden-tab pause and the catch-up are that check's.
     assert.doesNotMatch(refresh, /intervalMs|setInterval|_000/);
     assert.match(refresh, /requireFinalization: boolean;/, 'required: there is no caller without it');
+    // One app C4-A (2026-12-30): it signs the whole page (when, where, who, and the winner's next game), not the score alone.
     // The shared refresh (lib/hooks/useRefreshOnChange.ts, the Overview's and Champions' too) on the schedule check.
-    assert.match(refresh, /useRefreshOnChange\(\{\n\s+orgSlug, tournamentSlug, enabled, initialSignature,\n\s+sign: data => publicGameRefreshSignature\(data\.games\.find\(g => g\.id === gameId\) \?\? null, requireFinalization, undefined, zone\),/);
+    assert.match(refresh, /useRefreshOnChange\(\{\n\s+orgSlug, tournamentSlug, enabled, initialSignature,\n\s+sign: data => publicGamePageSignature\(data\.games, gameId, requireFinalization, undefined, zone\),/);
     assert.doesNotMatch(refresh, /requireFinalization !== undefined|game\.homeScore/);
     const hook = readCode('lib/hooks/useRefreshOnChange.ts');
     assert.match(hook, /usePublicTournamentLive\(\{\n\s+orgSlug,\n\s+tournamentSlug,\n\s+section: 'schedule-preview',\n\s+enabled,/);

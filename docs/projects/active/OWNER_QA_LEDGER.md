@@ -31526,3 +31526,16 @@ Built 2026-12-30; no migration. Finding G-1; brief `STAFF_ON_A_PHONE_STAGE1_BUIL
 
 **Layout:** no new findings on 12 free coach screens and on the coach, club, tournament and staff tool screens the change reaches, at 361, 768 and 1440. The plain command refuses to start while the "UAT First Plan" team is not as its seed left it, so the run went round that one check.
 <!-- /§742 -->
+
+## §744 · One app · Track C · Session C4-A · The game page on a phone — **A tournament game's page at phone width leads with what a family needs at that moment: the time, day, field and Directions before the game; the score, with where the winner plays next, once there is one; "This game will not be played" first when it is cancelled. Under it: Add to calendar (until it starts), Follow (in the app only: either team, or the whole tournament) and Share, for this game. A tablet and a computer keep their page; only the game's length changed there** — ⏳ **OWNER WALK OWED, after a push**
+<!-- §744 -->
+**Walk:** [ONE_APP_C4A_WALK.html](ONE_APP_C4A_WALK.html), artifact https://claude.ai/artifact/Xf5nUX22WB4DCtMVc8rNvU (41 steps in eight parts; 8 owner calls, two of them findings). All on staging: Parts 1 to 6 in the FLHQ Dev · WebView app, Part 7 in the phone's Chrome, Part 8 on a computer. **Part 1 decides the calendar:** a file that is not one clear step in the app becomes a Google Calendar page. Login `uat-visitor-h@uat-walk.local` (`UATPassword2026!`). Fixture, dev only: `.probe/c4a-walk-fixture.mjs setup` (tournaments `game-page-walk` and `live-game-walk`; the live one runs to January 4, and a reset keeps the links).
+
+Built 2026-12-30; no migration, no plan gate moved. Rulings: the drawing's 1 to 5 and 17, and seven build asks the same day (`memory/design_decisions.md`). Held by `public-game-phone` and the PH16 exception in `phone-secondary-actions-guard`; five moved tests.
+
+**Checked in a browser, not in the walk:** every moment at 320, 412, 640, 641, 768 and 1280; the Follow sheet with Back; the calendar file's contents; the words Share sends. **Not tested:** the calendar file inside the real app (Part 1), and a club's own web address (a test holds that Follow is absent there).
+
+**/review (standard; correctness and state, blast radius; 2026-12-30):** no Critical. **Fixed, High:** after Unfollow the page could not scroll until a reload, because two stacked sheets released the page in the wrong order; fixed in the shared sheet and seen working. **Left, Low (owner call 7):** "Live now" still lasts 90 minutes plus 30 where the event's own length is shorter. **Refuted:** one, on preview clubs. **/simplify:** nine tidy-ups; a browser no longer asks the account about a follow it never shows.
+
+**Layout:** no new findings on ten public tournament screens at 361, 768 and 1440, run after the last code change (three are new: the game page before, final, and its Follow sheet).
+<!-- /§744 -->

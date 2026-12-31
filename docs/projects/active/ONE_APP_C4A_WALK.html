@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One app · Track C · Session C4-A walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks a tournament game's page on a phone, before the game, while it is on and after it, with Add to calendar, Follow and Share. It starts with the calendar in the Android app. Each step has a box to tick and a note, owner calls have answer choices, and a button copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6f5, #121715); --surface: light-dark(#ffffff, #1a211e); --ink: light-dark(#18211d, #e5ece8);
+  --muted: light-dark(#5b6862, #9aa8a1); --line: light-dark(#d5ddd9, #2e3833); --accent: light-dark(#1f6b4f, #6fcca4);
+  --accent-soft: light-dark(#e2efe9, #1f3a2f); --warn: light-dark(#9a5b00, #f0b75c); --warn-soft: light-dark(#fbefd9, #3a2c14);
+  --bad: light-dark(#a3322b, #f08a80); --bad-soft: light-dark(#f8e3e1, #3d1f1c);
+}
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Instrument Sans", "Segoe UI", system-ui, sans-serif; padding: 24px 16px 72px; overflow-x: clip; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 32px; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 0; }
+p { margin: 0; max-width: 70ch; }
+code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.card.key { border-color: var(--accent); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.count { color: var(--muted); font-weight: 600; }
+.part { display: grid; gap: 10px; }
+.part > header { display: grid; gap: 4px; }
+.part > header .who { color: var(--muted); }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.issue { border-color: var(--bad); background: var(--bad-soft); }
+.step input[type=checkbox] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; }
+.step .n { font-weight: 700; }
+.step .see { color: var(--ink); }
+.step .see b { font-weight: 600; }
+.step .lab { font-size: 13px; color: var(--muted); font-weight: 600; }
+.step textarea, .call textarea { width: 100%; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); resize: vertical; }
+.issueBtn { justify-self: start; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.step.issue .issueBtn { border-color: var(--bad); color: var(--bad); }
+.call { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--warn); border-radius: 8px; background: var(--surface); }
+.call .q { font-weight: 600; }
+.call label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; }
+.call input[type=radio] { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+button.primary { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--accent); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copied { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card key">
+    <h1>Session C4-A walk: the game page</h1>
+    <p class="lead">On a phone, a tournament game’s page now leads with what a family needs at that moment: the time and place before the game, the score once there is one. Add to calendar, Follow and Share sit under it. A computer keeps the page it had.</p>
+    <dl>
+      <dt>Where</dt><dd>Staging, after I say it has this work. Parts 1 to 6: the <b>FLHQ Dev · WebView</b> app on your Pixel. Part 7: Chrome on the same phone. Part 8: Chrome on your computer.</dd>
+      <dt>Login</dt><dd><code>uat-visitor-h@uat-walk.local</code>, password <code>UATPassword2026!</code> (a fan). Part 5 is signed out.</dd>
+      <dt>Tournaments</dt><dd><b>Game Page Walk</b> has one game at each moment. <b>Live Game Walk</b> always has two games on, whatever time you open it. Both are made up, on the test site only.</dd>
+    </dl>
+    <p class="note">The live games run until January 4. If you walk this later, tell me and I’ll reset the dates.</p>
+  </header>
+
+  <div class="bar"><span class="count" id="count"></span><span><button type="button" class="primary" id="copy">Copy summary</button> <span class="copied" id="copied" hidden>Copied</span></span></div>
+
+  <div id="parts"></div>
+
+  <section class="card">
+    <h2>Your calls on defaults you haven't seen</h2>
+    <p class="lead">The first six are choices I made while building, so the page does the first answer today. The last two are things I found and left alone.</p>
+    <div id="calls"></div>
+  </section>
+
+  <div class="bar"><span></span><button type="button" class="primary" id="copy2">Copy summary</button></div>
+</div>
+
+<script>
+{
+const PARTS = [
+ {
+  "t": "Part 1 · Add to calendar, first",
+  "who": "FLHQ Dev · WebView, signed in as uat-visitor-h@uat-walk.local",
+  "steps": [
+   [
+    "Sign in, then on Today tap the search symbol at the top.",
+    "A list of tournaments. <b>Game Page Walk</b> is near the top."
+   ],
+   [
+    "Tap Game Page Walk, then Schedule.",
+    "The schedule, on January 5."
+   ],
+   [
+    "Tap Playoffs.",
+    "Three games on January 6."
+   ],
+   [
+    "Tap the 10:00 a.m. game, Lions U11 against Bears U11.",
+    "The game’s page, with three buttons under it: <b>Add to calendar</b>, <b>Follow</b>, <b>Share</b>."
+   ],
+   [
+    "Tap Add to calendar.",
+    "Your phone asks what to open the file with. <b>Say in the note exactly what you saw.</b> This is the step that decides whether we keep the file or switch to a Google Calendar page."
+   ],
+   [
+    "Choose your calendar and save.",
+    "One clear step to a saved event. If it took more than that, tap <b>Something’s off</b>."
+   ],
+   [
+    "Open the event in your calendar.",
+    "“Lions U11 vs Bears U11”, Wednesday, January 6, 10:00 to 11:15 a.m., Lions Park with its address."
+   ],
+   [
+    "Go back to the app.",
+    "The game’s page, where you left it."
+   ]
+  ]
+ },
+ {
+  "t": "Part 2 · Before the game",
+  "who": "the same page",
+  "steps": [
+   [
+    "Read the page from the top.",
+    "The time, large. Then the day, a countdown, the field and address, who plays, and the three buttons."
+   ],
+   [
+    "Look beside the address.",
+    "A <b>Directions</b> button with its word."
+   ],
+   [
+    "Tap Directions.",
+    "The map, on 123 Main Street, Milton."
+   ],
+   [
+    "Go back and read the line under the teams.",
+    "“The winner plays in the Championship, 7:46 p.m.”"
+   ],
+   [
+    "Look at the coloured band at the top.",
+    "No share symbol there. The page has one Share, the button."
+   ],
+   [
+    "Go back to the Schedule, tap Playoffs again, then the game with no time (it says TBD).",
+    "“Time TBD” where the time goes. <b>Add to calendar</b> is still there: it saves the whole day."
+   ],
+   [
+    "Go back. The schedule opens on January 5: tap its 9:00 a.m. game.",
+    "“Location TBD”, and no Directions."
+   ],
+   [
+    "Go back and tap the 11:00 a.m. game marked Cancelled.",
+    "<b>Cancelled</b> and “This game will not be played.” come first, above a dimmed time. Share is the only button."
+   ]
+  ]
+ },
+ {
+  "t": "Part 3 · While it is on",
+  "who": "the same login",
+  "steps": [
+   [
+    "Go to Today, tap the search symbol, then Live Game Walk.",
+    "The Overview, with two games under <b>Live now</b>."
+   ],
+   [
+    "Tap the one with a score.",
+    "The score leads, with <b>Live now</b> beside it. The time, field and Directions are under it. No Add to calendar."
+   ],
+   [
+    "Read the line under the teams.",
+    "Where the winner plays next, with its day, because it is another day."
+   ],
+   [
+    "Go back and tap the live game with no score.",
+    "The time leads again, with <b>Live now</b>, and “No score yet” under the teams."
+   ]
+  ]
+ },
+ {
+  "t": "Part 4 · Follow, signed in",
+  "who": "the live game with a score",
+  "steps": [
+   [
+    "Tap Follow.",
+    "A sheet with three choices: Lions U11, Bears U11 and the whole tournament."
+   ],
+   [
+    "Press the phone’s Back.",
+    "Only the sheet closes."
+   ],
+   [
+    "Tap Follow, then Lions U11.",
+    "The sheet closes and the button reads <b>Following</b> with a filled star."
+   ],
+   [
+    "Tap Following, then Bears U11.",
+    "The sheet closes. Signed in, you keep both."
+   ],
+   [
+    "Tap Following.",
+    "Both teams have a filled star."
+   ],
+   [
+    "Tap Lions U11.",
+    "It asks “Unfollow team?” first."
+   ],
+   [
+    "Tap Unfollow, then scroll the page.",
+    "Both sheets are gone and the page scrolls."
+   ],
+   [
+    "Tap Following, tap Bears U11, then Unfollow.",
+    "The button reads <b>Follow</b> again."
+   ]
+  ]
+ },
+ {
+  "t": "Part 5 · Follow, signed out",
+  "who": "the same app, signed out",
+  "steps": [
+   [
+    "Go to Account and sign out, then open Live Game Walk from Home and tap the live game with a score.",
+    "The same page, with the same buttons."
+   ],
+   [
+    "Tap Follow, then Lions U11.",
+    "The button reads <b>Following</b>. A sheet may offer you an account: close it."
+   ],
+   [
+    "Tap Following and read the line under Bears U11.",
+    "“Their games show on Home and Scores, in place of Lions U11”. Signed out, a phone holds one team per tournament."
+   ],
+   [
+    "Tap Bears U11, then open Following again.",
+    "Bears U11 has the star. Lions U11 doesn’t."
+   ],
+   [
+    "Tap Bears U11, then Unfollow.",
+    "The button reads <b>Follow</b> again."
+   ]
+  ]
+ },
+ {
+  "t": "Part 6 · After the game",
+  "who": "the same app",
+  "steps": [
+   [
+    "Open Game Page Walk, then Schedule, then December 29. Tap the game marked Final.",
+    "<b>Final</b> and the score lead. The day, time and field are under it, with no Directions."
+   ],
+   [
+    "Go back, tap December 29 again, then the game marked Unofficial.",
+    "<b>Unofficial</b>, and “Not yet confirmed by the organizer” under the teams."
+   ],
+   [
+    "Tap Share.",
+    "Two choices: the link or a picture of the score."
+   ]
+  ]
+ },
+ {
+  "t": "Part 7 · The phone’s browser",
+  "who": "Chrome on the Pixel, nobody signed in",
+  "steps": [
+   [
+    "Open https://dev.fieldlogichq.ca/stage1-metro-sports/game-page-walk/schedule, tap Playoffs, then the 10:00 a.m. game.",
+    "The same page with two buttons, <b>Add to calendar</b> and <b>Share</b>. Following is in the app only."
+   ],
+   [
+    "Tap Share and send it to yourself.",
+    "A message with who plays, the time, the day and the place, and a link to this game."
+   ],
+   [
+    "Tap Add to calendar.",
+    "Chrome downloads the event or offers to open it. Say in the note which."
+   ]
+  ]
+ },
+ {
+  "t": "Part 8 · A computer hasn’t changed",
+  "who": "Chrome on your computer, full width",
+  "steps": [
+   [
+    "Open https://dev.fieldlogichq.ca/stage1-metro-sports/game-page-walk/schedule, choose Playoffs, then the 10:00 a.m. game.",
+    "The page as it was: the time and place in one card, the teams in the other. None of the new buttons."
+   ],
+   [
+    "Read the length.",
+    "“Game length 75 min”, this tournament’s own. It used to say 90 whenever a game had no length of its own."
+   ]
+  ]
+ }
+];
+const CALLS = [
+ [
+  "Before the game, the page also says where the winner plays next. The drawing showed that line only with a score.",
+  [
+   "Keep it before the game too (recommended)",
+   "Show it only once there is a score"
+  ]
+ ],
+ [
+  "After a final, nothing says where the winner plays next.",
+  [
+   "Keep it out (recommended: the Playoffs page has it)",
+   "Add it, naming the team that won"
+  ]
+ ],
+ [
+  "The Follow sheet closes as soon as you choose. To follow a second team you open it again.",
+  [
+   "Keep it closing (recommended)",
+   "Leave it open until I close it"
+  ]
+ ],
+ [
+  "A cancelled game offers Share and nothing else, as one wide button.",
+  [
+   "Keep it (recommended)",
+   "Take Share off a cancelled game too"
+  ]
+ ],
+ [
+  "On a phone, sharing a score as a link now sends the score in words too, with Live now, Unofficial or Final. A computer still sends only the tournament’s name.",
+  [
+   "Keep it (recommended)",
+   "Send the link without the score"
+  ]
+ ],
+ [
+  "On a club’s own web address there is no Follow, because nobody is signed in there.",
+  [
+   "Keep it out (recommended)",
+   "Point to the app from there"
+  ]
+ ],
+ [
+  "Found, not changed: “Live now” still lasts 90 minutes plus half an hour for a game with no length of its own, even where the tournament says 75.",
+  [
+   "Fix it with the list of follow-ups (recommended)",
+   "Leave it"
+  ]
+ ],
+ [
+  "Found, not changed: the account offer after you follow promises score alerts, but only Tournament Plus and up have them.",
+  [
+   "Correct the words in a later fan-pages session (recommended)",
+   "Leave it"
+  ]
+ ]
+];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let n = 0;
+$('#parts').innerHTML = PARTS.map((p, pi) => `
+  <section class="card part">
+    <header><h2>${esc(p.t)}</h2><span class="who">${esc(p.who)}</span></header>
+    <ol class="steps">${p.steps.map(([d, s]) => { n++; return `
+      <li class="step" id="s${n}">
+        <input type="checkbox" id="c${n}" aria-label="Step ${n} passed">
+        <div class="body">
+          <span class="n">${n}. ${d}</span>
+          <span class="lab">You should see</span>
+          <span class="see">${s}</span>
+          <button type="button" class="issueBtn" data-i="${n}" aria-pressed="false">Something\u2019s off</button>
+          <textarea id="t${n}" placeholder="Note (optional)" aria-label="Note for step ${n}"></textarea>
+        </div>
+      </li>`; }).join('')}</ol>
+  </section>`).join('');
+const TOTAL = n;
+CALLS.forEach((c) => c[1].push('Settled elsewhere (say where in the note)'));
+$('#calls').innerHTML = CALLS.map(([q, opts], ci) => `
+  <div class="call"><span class="q">${ci + 1}. ${esc(q)}</span>
+    ${opts.map((o, oi) => `<label><input type="radio" name="call${ci}" id="call${ci}_${oi}" value="${oi}"> <span>${esc(o)}</span></label>`).join('')}
+    <textarea id="calln${ci}" placeholder="Note (optional)" aria-label="Note for call ${ci + 1}"></textarea>
+  </div>`).join('');
+
+const KEY = 'c4a-walk-v1';
+let issues = {};
+function save() {
+  const d = { issues, f: {} };
+  document.querySelectorAll('input, textarea').forEach((e) => { d.f[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; });
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+}
+function paint() {
+  let done = 0;
+  for (let i = 1; i <= TOTAL; i++) {
+    const ok = $('#c' + i).checked; if (ok) done++;
+    const li = $('#s' + i); li.classList.toggle('done', ok && !issues[i]); li.classList.toggle('issue', !!issues[i]);
+    li.querySelector('.issueBtn').setAttribute('aria-pressed', issues[i] ? 'true' : 'false');
+  }
+  $('#count').textContent = `${done} of ${TOTAL} checked` + (Object.keys(issues).length ? ` \u00b7 ${Object.keys(issues).length} with something off` : '');
+}
+try {
+  const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (d) { issues = d.issues || {}; for (const [id, v] of Object.entries(d.f || {})) { const e = document.getElementById(id); if (!e) continue; if (e.type === 'checkbox' || e.type === 'radio') e.checked = !!v; else e.value = v; } }
+} catch (e) {}
+document.addEventListener('input', () => { save(); paint(); });
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.issueBtn'); if (!b) return;
+  const i = b.dataset.i; if (issues[i]) delete issues[i]; else issues[i] = 1;
+  save(); paint();
+});
+
+function summary() {
+  const lines = ['One app C4-A walk'];
+  let i = 0;
+  for (const p of PARTS) {
+    lines.push('', p.t + ' (' + p.who + ')');
+    for (const [d] of p.steps) {
+      i++;
+      const mark = issues[i] ? 'OFF' : $('#c' + i).checked ? 'ok' : '--';
+      const note = $('#t' + i).value.trim();
+      lines.push(`${i}. [${mark}] ${d.replace(/&amp;/g, '&')}${note ? ' | Note: ' + note : ''}`);
+    }
+  }
+  const done = Array.from({ length: TOTAL }, (_, k) => $('#c' + (k + 1)).checked).filter(Boolean).length;
+  lines.splice(1, 0, `${done} of ${TOTAL} checked, ${Object.keys(issues).length} with something off`);
+  lines.push('', 'Owner calls');
+  CALLS.forEach(([q, opts], ci) => {
+    const pick = document.querySelector(`input[name=call${ci}]:checked`);
+    lines.push(`${ci + 1}. ${q.split('. ')[0]}: ${pick ? opts[+pick.value] : 'not answered'}${$('#calln' + ci).value.trim() ? ' | Note: ' + $('#calln' + ci).value.trim() : ''}`);
+  });
+  return lines.join('\n');
+}
+async function copy() {
+  try { await navigator.clipboard.writeText(summary()); $('#copied').hidden = false; setTimeout(() => { $('#copied').hidden = true; }, 2500); }
+  catch (e) { const t = document.createElement('textarea'); t.value = summary(); document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+}
+$('#copy').addEventListener('click', copy);
+$('#copy2').addEventListener('click', copy);
+paint();
+}
+</script>
+</body>
+</html>

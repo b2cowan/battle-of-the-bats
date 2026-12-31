@@ -80,6 +80,13 @@ the line before building on it.** Each gap below is an ask in its session, with 
 
 ## Session C4-A — the game page
 
+**Built 2026-12-30** (ledger §744; walk [ONE_APP_C4A_WALK.html](ONE_APP_C4A_WALK.html), https://claude.ai/artifact/Xf5nUX22WB4DCtMVc8rNvU). The four asks below and
+three more were ruled as recommended before the build: `memory/design_decisions.md`, "THE GAME PAGE ON A PHONE". The
+calendar is a file for now; the walk's first part decides whether `addGameToCalendar` (`lib/game-calendar.ts`) changes to a
+Google Calendar page. **For C4-C:** the next game is `winnerNextGame` (`lib/public-game-detail.ts`). **For C4-D:** the follow
+row is `FollowRow`, the sign-in note `FollowSignInNote`, and the account offer (`FollowAccountNudge`) still promises score
+alerts whatever the event's plan.
+
 **What a fan sees.** Before the game: the time, the date, "Starts in 2 hours", the field and address with a worded Directions
 button, then who plays, then Add to calendar, Follow, Share. Once there is a score, the score leads in larger figures with
 where the winner goes next; the time and place move under it and the calendar button goes. After the final, Directions goes

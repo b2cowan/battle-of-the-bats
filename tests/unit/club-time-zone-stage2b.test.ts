@@ -268,7 +268,7 @@ describe('2B: the files it converted stay converted', () => {
     assert.match(readSource('components/public/TournamentScoresRefresher.tsx'), /publicScoresSignature\(data\.games \?\? \[\], requireFinalization, scope, undefined, zone\)/);
     assert.match(readSource('components/public/TournamentHomeContent.tsx'), /requireFinalization, 'all', zone\)/);
     assert.match(readSource('app/[orgSlug]/[tournamentSlug]/champions/page.tsx'), /requireFinalization, 'playoffs', orgTimeZone\(org\)\)/);
-    assert.match(readSource('components/public/GameDetailLiveRefresher.tsx'), /publicGameRefreshSignature\(data\.games\.find\(g => g\.id === gameId\) \?\? null, requireFinalization, undefined, zone\)/);
+    assert.match(readSource('components/public/GameDetailLiveRefresher.tsx'), /publicGamePageSignature\(data\.games, gameId, requireFinalization, undefined, zone\)/);
   });
   it('the live check keeps the zone it was opened with (a hidden page: no timer, no request)', () => {
     const live = componentLoader({})('lib/hooks/usePublicTournamentLive.ts') as {

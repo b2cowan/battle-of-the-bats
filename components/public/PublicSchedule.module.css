@@ -121,6 +121,16 @@ a.matchLink:hover .gameName { text-decoration: underline; }
 .stacked[data-size='large'] :is(.gameNoScore, .stakes) { margin: 10px -16px 0; padding: 12px 16px; border-top: 1px solid var(--club-line); }
 .stacked[data-size='large'] :is(.gameNoScore, .stakes) + :is(.gameNoScore, .stakes) { margin-top: 0; }
 .stacked[data-size='large'] > :is(.gameNoScore, .stakes):last-child { margin-bottom: -16px; }
+/* Lead: a game's page on a phone (One app C4-A) — the same 44 px team lines, 36 px scores, 18 px names, and its sentence a
+   plain line under the teams, not a strip. */
+.stacked[data-size='lead'] { padding: 14px 16px; }
+.stacked[data-size='lead'] .gameContext { font-size: 1rem; }
+.stacked[data-size='lead'] .gameHead { align-items: center; }
+.stacked[data-size='lead'] .gameTeams { margin-top: 4px; gap: 2px; }
+.stacked[data-size='lead'] .gameSide { align-items: center; min-height: 44px; }
+.stacked[data-size='lead'] .gameName { font-size: 1.125rem; }
+.stacked[data-size='lead'] .gameScore { font-size: 2.25rem; line-height: 1; }
+.stacked[data-size='lead'] :is(.gameNoScore, .stakes) { margin: 4px 0 0; padding: 0; border-top: 0; font-size: 0.9375rem; text-wrap: balance; }
 /* The foot line with an action at its right end (a game's page's Share): the sentence, then the 44 px button, the strip
    44 tall like a sentence alone. A foot line holding only the action is a phone's alone, as Share is (hidden at a desk). */
 .footRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

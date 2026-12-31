@@ -30,7 +30,10 @@ export async function generateMetadata({ params }: { params: GameDetailParams })
     const view = publicGameDetailView(game, { ...data, requireFinalization: data.organization.requireScoreFinalization ?? true, timeZone: orgTimeZone(club) });
     const [away, home] = view.sides;
     const title = view.hasScore ? `${away.name} ${away.score} – ${home.score} ${home.name} · ${view.stateLabel}` : `${away.name} vs ${home.name}`;
-    const description = [data.tournament.name, view.round, view.date, view.field].join(' · ');
+    const description = [data.tournament.name, view.round, view.date,
+      // Before the game the link says when; after, the score is its title (One app C4 ask 5).
+      // dot-join-ok: a shared link's one-line description, plain text outside the page.
+      ...(!view.hasScore && game.time ? [view.time] : []), view.field].join(' · ');
     if (club?.isPreview) {
       const shareTitle = previewTitle(title);
       const shareText = previewBandText(club.name);

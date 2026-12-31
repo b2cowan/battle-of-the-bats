@@ -4,6 +4,6 @@
 .directions > svg { flex: none; }
 
 @media (max-width: 640px) {
-  .directions { width: 44px; padding: 0; gap: 0; border-color: transparent; background: none; color: var(--club-ink); }
-  .directionsLabel { display: none; }
+  .directions:not(.worded) { width: 44px; padding: 0; gap: 0; border-color: transparent; background: none; color: var(--club-ink); }
+  .directions:not(.worded) .directionsLabel { display: none; }
 }

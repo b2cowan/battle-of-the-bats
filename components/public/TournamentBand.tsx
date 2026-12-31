@@ -37,7 +37,7 @@ import Link from 'next/link';
 import { User } from 'lucide-react';
 import { useOrgHref, usePublicPathname, useSignInHref } from '@/lib/use-public-pathname';
 import { useClientSignedIn } from '@/lib/use-client-signed-in';
-import { isFocusedPublicPage } from '@/lib/public-focused-page';
+import { isFocusedPublicPage, isPublicGamePage } from '@/lib/public-focused-page';
 import type { PublicPageKey } from '@/lib/public-pages';
 import type { FrameTabContent } from '@/lib/tournament-page-tabs';
 import type { PublicFrameHost } from '@/lib/public-frame';
@@ -82,6 +82,9 @@ export default function TournamentBand({
   const signInHref = useSignInHref();
   const homeHref = basePath ?? href(`/${tournamentSlug}`);
   const focused = !preview && isFocusedPublicPage(pathname, orgSlug, tournamentSlug);
+  // A game's page on a phone has one Share, its own (One app C4-A, ruled 2026-12-30), so the event's steps aside there. Not
+  // while the Schedule is hidden: that page is a notice with nothing to share.
+  const ownShare = isPublicGamePage(pathname, orgSlug, tournamentSlug) && !hiddenPages.includes('schedule');
   // The preview, and the focused page, show no visitor's door, so they ask nobody who they are.
   const signedIn = useClientSignedIn(!preview && !focused);
 
@@ -126,7 +129,7 @@ export default function TournamentBand({
             ? <span className={styles.hostLink}>Hosted by {host.name}</span>
             : <Link href={href()} className={styles.hostLink}>Hosted by {host.name} ›</Link>
         )}
-        {!preview && <SharePageButton url={homeHref} title={name} text="Live on FieldLogicHQ" compact className={styles.icon} />}
+        {!preview && <SharePageButton url={homeHref} title={name} text="Live on FieldLogicHQ" compact className={ownShare ? `${styles.icon} ${styles.iconNotOnPhone}` : styles.icon} />}
         {!preview && <BandDoors signedIn={signedIn} signInHref={signInHref(pathname)} />}
       </div>
 

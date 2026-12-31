@@ -18,6 +18,12 @@ export function tournamentPageSegments(pathname: string, orgSlug: string, tourna
   return pathname.slice(base.length + 1).split('/').filter(Boolean);
 }
 
+/** Is this one game's page (`/{org}/{tournament}/schedule/{game}`)? The band asks: on a phone that page shares its own game. */
+export function isPublicGamePage(pathname: string, orgSlug: string, tournamentSlug: string): boolean {
+  const seg = tournamentPageSegments(pathname, orgSlug, tournamentSlug);
+  return seg?.length === 2 && seg[0] === 'schedule';
+}
+
 /** The sections whose pages are focused. A section's page needs its own segment after it (the pay link's token). */
 export const FOCUSED_SECTIONS = ['pay'] as const;
 

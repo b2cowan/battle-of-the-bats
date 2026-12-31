@@ -96,7 +96,9 @@ ink; the winner bold and the loser soft only once a game is final. A bracket use
 Phone: always stacked. The all-games list carries no field; the Overview’s Live now and Up next keep the field, and Live
 now keeps Directions. A team’s page puts that team first, in bold, and its Results keep their own team-view row ("vs Bears
 U11 · W 7–2", ruled 10-30, a registered exception). A game’s own page: its score card is the stacked form, large (28 px
-scores), and its when-and-where card leads on a phone.
+scores). On a phone (640 and under) that page is drawn **by moment** (One app C4-A, owner 2026-12-30, replacing "its
+when-and-where card leads on a phone"): the time and place lead until there is a score, then the score leads with where
+the winner plays next, and a cancelled game says so first. A tablet and a computer keep the two cards in one order.
 *Keeps:* the phone recipe, the desktop one-line Schedule row and "no location on the all-games list" (10-29); the team
 being read first and bold (10-30). (A2, A3, A11, A13.)
 *Built (Part 2a, 2026-11-05):* both forms are ONE part, `ScheduleMatchup` in `components/public/PublicGameRow.tsx` —
@@ -114,6 +116,10 @@ team's page (a row that is not itself a link), and `footAction` puts Share at th
 holding only Share is a phone's alone). A team's page draws every game still to finish on the stacked form: the day
 leading the time ("Thu, Nov 5 · 6:00 p.m."), "{division} · {round or pool}", a side's `own` making that team bold in
 every state. The standalone live card is now the Schedule's and Playoffs' only.
+
+*Built (One app C4-A, 2026-12-30):* `PublicGamePhone` is a game's page at 640 and under, on the same stacked form with
+`size="lead"` (36 px scores); what each moment shows is decided once, in `publicGameDetailView`'s `moment`. Its actions are
+`GameActions` (Add to calendar, Follow in the app only, Share), each a symbol and its word: PH16's named exception.
 
 ### R7 · One link row
 One link row, the club kit’s list row: a 16 px title, an optional 12 px line under it, a drawn chevron, **60 px** tall. A
@@ -206,7 +212,7 @@ Each is a departure on ONE named axis, for the stated reason. A page follows eve
 | R10 (light hairline, row heights) | **Tables** (Standings) | the table standard's darker frame; the shipped 52 px rows | the table standard; `TABLE_EXCEPTION_REGISTER.md` K-16 |
 | R10 (type scale, corners) | **The frame chrome**: the band, the menu, the today's-games line | their own sizes (the ticker's 13 px included) | they are the frame, not a page's content |
 | R1 (one 960 column) | **A bracket of three or more rounds** | scrolls sideways inside its own box | its rounds cannot fold into 960 without losing the pairing lines |
-| R10 (type scale) | **A game's page: the time and the score** | 28 px | the one page about one game; ruled with A11 |
+| R10 (type scale) | **A game's page: the time and the score** | 28 px; on a phone, whichever leads is larger (the time 34 px, the scores 36 px) | the one page about one game; ruled with A11, the phone's sizes with One app C4 (2026-12-30) |
 | R1 (the frame and its rail) | **The team pay page** (`/pay/[token]`, a focused page) | no rail; its own 640 px column centred under the slim band | Public tournament pages Stage 7 Ask 6: one job, nothing else on the screen |
 | R1 (left-aligned) | **The register form** | its own 640 px reading column (C2, 2026-11-05: was 680; the club's forms were already 640 — they never shared the 680 sheet), placed on the page's left edge | a form reads best narrower than a list; it stays inside the 960 |
 | R5 (one list) | **The club home's team grid** | tiles in a grid inside one frame | DC-01, ruled 2026-10-19: the home's team finder |

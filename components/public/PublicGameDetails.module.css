@@ -9,7 +9,7 @@
 .timeLine .softTime { color: var(--club-dim); }
 /* Cancelled rides the card's top right, in Directions' place (a cancelled game has no Directions). */
 .timeLine .cancelled { margin-left: auto; }
-/* Directions rides the time's row at the card's top right (a desk: the small labelled button; a phone: its symbol alone). */
+/* Directions rides the time's row at the card's top right (the small labelled button). */
 .timeLine .directionsSlot { margin-left: auto; display: flex; }
 .where { margin: 8px 0 0; font: 600 1rem/1.3 var(--club-text-face); }
 .address { margin: 6px 0 0; color: var(--club-dim); font: 400 0.875rem/1.4 var(--club-text-face); overflow-wrap: anywhere; }
@@ -18,8 +18,13 @@
 @media (min-width: 1024px) {
   .share { display: none; }
 }
-/* One reading order, when and where first (a phone's Stage 3 order). Side by side, the score card takes the main column
-   and when-and-where the side one (A11) — placed here, so the order a screen reader and a phone read never changes. */
+/* A phone draws PublicGamePhone instead. Twice the class: the shared `.cols` sets a display of its own, and which sheet
+   loads last is not ours to choose. */
+@media (max-width: 640px) {
+  .cards.cards { display: none; }
+}
+/* One reading order, when and where first. Side by side, the score card takes the main column
+   and when-and-where the side one (A11) — placed here, so the order a screen reader and a tablet read never changes. */
 @media (min-width: 1200px) {
   .cards > .scoreCard { grid-column: 1; grid-row: 1; }
   .cards > .whenWhere { grid-column: 2; grid-row: 1; }

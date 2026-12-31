@@ -9,35 +9,20 @@
  * The follow itself is today's strip's (lib/hooks/useTournamentFollowToggle.ts): instant, on the device, mirrored to the
  * account; one quiet note after the first follow for a signed-out visitor.
  */
-import { Star, X } from 'lucide-react';
 import { useTournamentFollowToggle } from '@/lib/hooks/useTournamentFollowToggle';
-import { usePublicPathname, useSignInHref } from '@/lib/use-public-pathname';
+import { useStandalonePWA } from '@/lib/device';
+import FollowRow from './FollowRow';
+import FollowSignInNote from './FollowSignInNote';
 import { hideOnClubOwnHost } from './hideOnClubOwnHost';
 import styles from './PublicParts.module.css';
 
 function FollowTournamentLine({ orgSlug, tournamentSlug, tournamentName }: { orgSlug: string; tournamentSlug: string; tournamentName: string }) {
-  const { following, saving, showNudge, toggle, dismissNudge } = useTournamentFollowToggle(orgSlug, tournamentSlug, tournamentName);
-  const pathname = usePublicPathname();
-  const signInHref = useSignInHref();
+  const { following, saving, showNudge, toggle, dismissNudge } = useTournamentFollowToggle(orgSlug, tournamentSlug, tournamentName, useStandalonePWA());
   return (
     <div className={`${styles.appOnly} ${styles.followCard}`}>
-      <button type="button" className={styles.followLine} aria-pressed={following} onClick={toggle} data-saving={saving ? '' : undefined}>
-        <span className={styles.followText}>
-          <b>{following ? 'Following this tournament' : 'Follow this tournament'}</b>
-          <span>Its games show on your Home and Scores.</span>
-        </span>
-        <span className={styles.followStar} aria-hidden>
-          <Star size={22} strokeWidth={2} fill={following ? 'currentColor' : 'none'} />
-        </span>
-      </button>
-      {showNudge && (
-        <div className={styles.followNote} role="status">
-          <span>Following on this device. <a href={signInHref(pathname)}>Sign in</a> to keep it on every device.</span>
-          <button type="button" className={styles.followDismiss} onClick={dismissNudge} aria-label="Dismiss">
-            <X size={18} strokeWidth={2} aria-hidden />
-          </button>
-        </div>
-      )}
+      <FollowRow name={following ? 'Following this tournament' : 'Follow this tournament'} says="Its games show on your Home and Scores."
+        followed={following} saving={saving} onToggle={toggle} />
+      {showNudge && <FollowSignInNote onDismiss={dismissNudge} />}
     </div>
   );
 }

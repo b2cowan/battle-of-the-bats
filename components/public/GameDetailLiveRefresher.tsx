@@ -3,18 +3,18 @@
  * components/public/GameDetailLiveRefresher.tsx
  * Keeps the server-rendered game-detail page live without duplicating its UI: re-renders it (`useRefreshOnChange`, the
  * tab's one schedule check — the same check the dock and the results strip share, Club Website Stage 6C) only when this
- * game's signature changes (score, state — incl. kickoff and the end of the live window — or the game being
- * withheld/deleted). Renders nothing. (Stage 8 Part 3b deleted the old game page and, with it, the score-only mode.)
+ * game's signature changes (score, state — incl. kickoff and the end of the live window — its day, time, place or teams,
+ * the game its winner plays next, or the game being withheld/deleted). Renders nothing. (Stage 8 Part 3b deleted the old game page and, with it, the score-only mode.)
  */
 import { useRefreshOnChange } from '@/lib/hooks/useRefreshOnChange';
-import { publicGameRefreshSignature } from '@/lib/public-game-detail';
+import { publicGamePageSignature } from '@/lib/public-game-detail';
 import { useOrgTimeZone } from '@/components/shared/OrgTimeZoneContext';
 
 interface Props {
   orgSlug: string;
   tournamentSlug: string;
   gameId: string;
-  /** `publicGameRefreshSignature` of the game, computed server-side at render time. */
+  /** `publicGamePageSignature` of the game, computed server-side at render time. */
   initialSignature: string;
   /** Gate — only check while the tournament is in progress. */
   enabled: boolean;
@@ -27,7 +27,7 @@ export default function GameDetailLiveRefresher({ orgSlug, tournamentSlug, gameI
   const zone = useOrgTimeZone();
   useRefreshOnChange({
     orgSlug, tournamentSlug, enabled, initialSignature,
-    sign: data => publicGameRefreshSignature(data.games.find(g => g.id === gameId) ?? null, requireFinalization, undefined, zone),
+    sign: data => publicGamePageSignature(data.games, gameId, requireFinalization, undefined, zone),
   });
   return null;
 }

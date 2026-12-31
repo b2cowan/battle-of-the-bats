@@ -232,6 +232,9 @@ export function saveFollowedTeam(
   // Notify same-tab listeners (the native `storage` event only fires cross-tab).
   window.dispatchEvent(new CustomEvent('fl-follow-change'));
   syncFollowToAccount('follow', { teamId: team.id, orgSlug, tournamentSlug });
+  // A signed-in account keeps every team it follows here, though the device pins one: keep the hydrated set honest, so the
+  // team followed BEFORE this one still reads "Following" without a reload (One app C4-A).
+  if (resolveFollowOrigin(team.seeded) === 'account') addAccountFollow(orgSlug, tournamentSlug, team.id);
 }
 
 export function clearFollowedTeam(orgSlug: string, tournamentSlug: string): void {
@@ -692,6 +695,12 @@ function accountKey(orgSlug: string, tournamentSlug: string): string {
 function setAccountFollows(orgSlug: string, tournamentSlug: string, teamIds: Set<string>): void {
   accountFollows = { key: accountKey(orgSlug, tournamentSlug), teamIds };
   window.dispatchEvent(new CustomEvent(ACCOUNT_FOLLOWS_EVENT));
+}
+
+/** Add one team to the hydrated account set (after a signed-in follow that already mirrored server-side). */
+function addAccountFollow(orgSlug: string, tournamentSlug: string, teamId: string): void {
+  if (accountFollows?.key !== accountKey(orgSlug, tournamentSlug) || accountFollows.teamIds.has(teamId)) return;
+  setAccountFollows(orgSlug, tournamentSlug, new Set(accountFollows.teamIds).add(teamId));
 }
 
 /** Drop one team from the hydrated account set (after an unfollow that already

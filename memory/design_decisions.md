@@ -7,6 +7,19 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-30 — THE GAME PAGE ON A PHONE: THE SEVEN BUILD ASKS (owner, all as recommended, before One app C4-A was built)
+**Decision (as ruled):**
+1. **The moments the drawing left out:** started with no score keeps the time and place first and says "No score yet"; an unofficial result reads as a score and keeps "Not yet confirmed by the organizer"; a cancelled game says so first and offers Share only; a game with a day and no time goes in a calendar as an all-day entry.
+2. **Signed out, a second team can be chosen;** the sheet names the team it takes the place of. Signed in keeps both.
+3. **Share** sends the time and place before the game; once there is a score it keeps the link-or-picture choice.
+4. **A tablet and a computer** keep their order and their symbols. Only the game length changes there: the event's own length is read before 90 minutes.
+5. **The Follow sheet says "Their games show on Home and Scores"**, never score alerts, which depend on the event's plan.
+6. **No Follow once the tournament is finished.**
+7. **Add to calendar is a calendar file for now.** The owner tries it in the Android app first; if it is not one clear step there, one function changes to a Google Calendar page with the game filled in.
+**Rationale:** each keeps a moment from promising something that is not true there (a calendar for a game under way, an alert the plan does not carry, a follow for an event that is over).
+**Decided by:** owner, answering the build session's summary.
+**Applies to:** a tournament game's page at 640 and under. Held by `tests/unit/public-game-phone.test.ts` and `phone-secondary-actions-guard.test.ts`; the rules are in `PUBLIC_PAGE_LAYOUT_STANDARD.md` R6 and `PHONE_STANDARD.md` PH16.
+
 ### 2026-12-30 — ONE TOP BAR FOR EVERY WORKSPACE ON A PHONE: THE TWO ASKS (owner, both as recommended, before Staff on a phone S1-E was built)
 **Decision (as ruled):**
 1. **The free coach's "?" is in the bar on every page**, its last control, as in every other workspace. On a tournament's own page the public-page button stands before it. The four pages that had none get one. A computer is unchanged.

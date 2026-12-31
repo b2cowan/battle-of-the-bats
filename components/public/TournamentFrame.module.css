@@ -286,6 +286,10 @@
 @media (min-width: 1024px) {
   .icon { display: none; }
 }
+/* A game's page on a phone carries its own Share, for that game (One app C4-A). */
+@media (max-width: 640px) {
+  .icon.iconNotOnPhone { display: none; }
+}
 .icon:focus-visible {
   outline: 2px solid var(--club-on-fill);
   outline-offset: -2px;

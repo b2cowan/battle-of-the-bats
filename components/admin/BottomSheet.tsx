@@ -25,6 +25,19 @@ import { PortalKitRoot } from './AdminKitProvider';
 import { useBackStep } from '@/components/coaches/useBackStep';
 import styles from './BottomSheet.module.css';
 
+/** The page behind stays still while ANY sheet is open. Counted, not saved per sheet: two stacked sheets that close together
+ *  (a game page's Follow and its "Unfollow team?", 2026-12-30) each put back what they had found, and the second had found
+ *  the first one's lock, so the page could not scroll again until a reload. */
+let openSheets = 0;
+let pageOverflow = '';
+function lockPage(): () => void {
+  if (openSheets++ === 0) {
+    pageOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  }
+  return () => { if (--openSheets === 0) document.body.style.overflow = pageOverflow; };
+}
+
 export default function BottomSheet({
   open,
   onClose,
@@ -70,14 +83,13 @@ export default function BottomSheet({
       if (event.key === 'Escape') onCloseRef.current();
     }
     document.addEventListener('keydown', onKey);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockPage = lockPage();
     // Move focus into the sheet for keyboard users. Only on the open/close
     // transition — see the ref note above for why onClose isn't a dependency here.
     sheetRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = previousOverflow;
+      unlockPage();
     };
   }, [open]);
 

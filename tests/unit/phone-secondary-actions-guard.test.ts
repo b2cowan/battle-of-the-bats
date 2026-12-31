@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { readCode } from './_source-code.ts';
 
@@ -41,6 +43,27 @@ describe('the public team page — Subscribe and Directions are symbols on a pho
     assert.match(block, /background: none/);
     assert.match(block, /\.directionsLabel \{ display: none; \}/);
     assert.match(readCode(SCHEDULE_TSX), /aria-label="Directions"/);
+  });
+});
+
+describe('a tournament game’s own page keeps its words on a phone — the named exception (One app C4 ask 3, owner 2026-12-30)', () => {
+  // Directions, Add to calendar, Follow and Share are what the visitor came to do there, and a star alone does not say who it
+  // follows. ONE page: a second one asking for `worded` fails here, and is an owner ruling first.
+  const DIRECTIONS_CSS = 'components/public/DirectionsLink.module.css';
+  it('the shared Directions is its symbol on a phone unless a page asks for its word, and one page asks', () => {
+    const block = phoneBlock(readCode(DIRECTIONS_CSS), '.directions');
+    assert.match(block, /\.directions:not\(\.worded\) \{[^}]*width: 44px[^}]*border-color: transparent[^}]*background: none/);
+    assert.match(block, /\.directions:not\(\.worded\) \.directionsLabel \{ display: none; \}/);
+    assert.match(readCode('components/public/DirectionsLink.tsx'), /worded = false/);
+    const users = readdirSync(join(process.cwd(), 'components/public')).filter(f => f.endsWith('.tsx'))
+      .filter(f => /<DirectionsLink\b[^>]*\bworded\b/.test(readCode(`components/public/${f}`)));
+    assert.deepEqual(users, ['PublicGamePhone.tsx']);
+  });
+  it('its three actions carry a symbol and a word, in tiles taller than a 44px target', () => {
+    const actions = readCode('components/public/GameActions.tsx');
+    assert.match(actions, /<CalendarPlus size=\{20\} aria-hidden \/>Add to calendar/);
+    assert.match(actions, /\{following \? 'Following' : 'Follow'\}/);
+    assert.match(readCode('components/public/PublicGamePhone.module.css'), /\.tile \{[^}]*min-height: 64px/);
   });
 });
 

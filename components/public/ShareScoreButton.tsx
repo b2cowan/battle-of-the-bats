@@ -30,6 +30,8 @@ type Props = Omit<ScoreCardData, 'primary'> & {
   /** The preview game page's 44 px share symbol; old callers keep their worded trigger. */
   iconOnly?: boolean;
   label?: string;
+  /** The words sent with the link; the tournament's name when absent. */
+  linkText?: string;
 };
 
 function slugify(s: string) {
@@ -44,6 +46,7 @@ export default function ShareScoreButton({
   menuPlacement = 'down',
   iconOnly = false,
   label = 'Share this game',
+  linkText,
   ...data
 }: Props) {
   const [open, setOpen] = useState(false);
@@ -58,7 +61,7 @@ export default function ShareScoreButton({
     setLink('busy');
     const url = `${window.location.origin}${gameHref}`;
     const title = `${data.awayName} ${data.awayScore} – ${data.homeScore} ${data.homeName}`;
-    const result = await shareLink(url, title, data.tournamentName);
+    const result = await shareLink(url, title, linkText ?? data.tournamentName);
     if (result === 'idle') { setLink('idle'); setOpen(false); return; }
     setLink(result);
     window.setTimeout(() => { setLink('idle'); setOpen(false); }, 1600);

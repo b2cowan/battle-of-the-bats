@@ -1,20 +1,27 @@
 import { Calendar } from 'lucide-react';
 import type { Game } from '@/lib/types';
 import type { PublicTournamentPageData } from '@/lib/public-tournament-data';
-import { publicGameDetailView } from '@/lib/public-game-detail';
+import { publicGameDetailView, publicGamePageSignature } from '@/lib/public-game-detail';
 import { isPublicPageEnabled } from '@/lib/public-pages';
+import { tournamentFinished } from '@/lib/club-site-home';
+import { gameCalendarEntry } from '@/lib/game-calendar';
+import { orgTimeZone } from '@/lib/timezone';
 import { isWithinEventDates } from '@/lib/tournament-phase';
 import Countdown from './Countdown';
 import DirectionsLink from './DirectionsLink';
+import GameActions from './GameActions';
 import GameDetailLiveRefresher from './GameDetailLiveRefresher';
 import { GameStatusPill, ScheduleMatchup, type MatchupSide } from './PublicGameRow';
 import PublicTournamentState from './PublicTournamentState';
+import PublicGamePhone from './PublicGamePhone';
+import SharePageButton from './SharePageButton';
 import ShareScoreButton from './ShareScoreButton';
 import PublicPage from './PublicPage';
 import InAppFootRows from './InAppFootRows';
 import type { PublicFrameHost } from '@/lib/public-frame';
 import kit from './ClubKit.module.css';
 import parts from './PublicParts.module.css';
+import phone from './PublicGamePhone.module.css';
 import styles from './PublicGameDetails.module.css';
 
 /** The game page when the organizer hid the Schedule: the state card inside the page's own frame body (Stage 8 Part 3d —
@@ -54,16 +61,33 @@ export default function PublicGameDetails({ game, data, orgSlug, tournamentSlug,
       result: decided && side.score !== other.score ? (side.trailing ? 'lose' : 'win') : null,
       href: side.teamId && teamLinks ? orgHref(`/${tournamentSlug}/teams/${side.teamId}`) : undefined };
   });
-  const share = view.hasScore ? <ShareScoreButton iconOnly label={view.state === 'unofficial' ? 'Share this unofficial score' : 'Share this score'}
-    className={styles.share} tournamentName={tournament.name} awayName={away.name} homeName={home.name}
-    awayScore={away.score!} homeScore={home.score!} live={view.live} statusLabel={view.stateLabel ?? ''}
-    dateLabel={view.date} venueLabel={view.field} gameType={view.round} gameHref={gameHref} menuAlign="right" menuPlacement="up" /> : null;
-  // A GAME'S PAGE (Public page layout standard A11, A12, A14): no back link (the menu goes to the Schedule). ONE reading
-  // order, when and where first — a phone keeps the Stage 3 order, Directions near the top; from a 1,200 px window the
-  // shared columns put the score card in the main column and when-and-where beside it (placed by CSS, not re-ordered).
+  const card = { label: view.state === 'unofficial' ? 'Share this unofficial score' : 'Share this score', menuAlign: 'right' as const, menuPlacement: 'up' as const,
+    tournamentName: tournament.name, awayName: away.name, homeName: home.name, awayScore: away.score!, homeScore: home.score!,
+    live: view.live, statusLabel: view.stateLabel ?? '', dateLabel: view.date, venueLabel: view.field, gameType: view.round, gameHref };
+  const share = view.hasScore ? <ShareScoreButton iconOnly className={styles.share} {...card} /> : null;
+  // On a phone ONE Share, for this game (One app C4 ask 5): the time and place until there is a score, then the score, as a
+  // link or a picture. The event's own Share in the band steps aside there (TournamentBand).
+  const matchup = `${away.name} vs ${home.name}`;
+  const phoneShare = view.hasScore
+    ? <ShareScoreButton className={phone.tile} wrapClassName={phone.tileWrap} {...card}
+      // dot-join-ok: the one line of text a shared score sends with its link, outside the page.
+      linkText={`${away.name} ${away.score} – ${home.score} ${home.name} · ${view.stateLabel} · ${tournament.name}`} />
+    : <SharePageButton url={gameHref} title={matchup} ariaLabel="Share this game" className={phone.tile}
+      text={`${view.cancelled ? 'Cancelled: ' : ''}${matchup}. ${[game.time && view.time, game.date && view.moment.longDate, view.place].filter(Boolean).join(', ')}`} />;
+  const phoneActions = <GameActions share={phoneShare}
+    calendar={view.moment.calendar ? { gameHref, entry: gameCalendarEntry({ game, awayName: away.name, homeName: home.name, division: view.division,
+      round: view.round, minutes: view.minutes, place: view.place, tournamentName: tournament.name, timeZone: timeZone ?? orgTimeZone(null) }) } : null}
+    // A finished event has no offer to follow (as its Overview), nor has a game that was called off.
+    follow={view.cancelled || tournamentFinished(tournament, undefined, timeZone) ? null : { orgSlug, tournamentSlug, tournamentName: tournament.name,
+      teams: view.sides.flatMap(side => side.teamId ? [{ id: side.teamId, name: side.name,
+        divisionId: data.teams.find(t => t.id === side.teamId)?.divisionId ?? game.divisionId }] : []) }} />;
+  // A GAME'S PAGE (Public page layout standard A11, A12, A14): no back link (the menu goes to the Schedule). A phone (640 px
+  // and under) is drawn by moment, by PublicGamePhone; these two cards are every wider screen. There ONE reading order,
+  // when and where first; from a 1,200 px window the shared columns put the score card in the main column and when-and-where beside it (placed by CSS, not re-ordered).
   return <PublicPage data-public-game data-state={view.state}>
     <GameDetailLiveRefresher orgSlug={orgSlug} tournamentSlug={tournamentSlug} gameId={game.id}
-      initialSignature={view.refreshSignature} enabled={tournament.status === 'active' && isWithinEventDates(tournament.startDate, tournament.endDate, undefined, timeZone)} requireFinalization={requireFinalization} />
+      initialSignature={publicGamePageSignature(data.games, game.id, requireFinalization, undefined, timeZone)} enabled={tournament.status === 'active' && isWithinEventDates(tournament.startDate, tournament.endDate, undefined, timeZone)} requireFinalization={requireFinalization} />
+    <PublicGamePhone view={view} sides={sides} actions={phoneActions} />
     <div className={`${parts.cols} ${styles.cards}`}>
       <section className={styles.whenWhere} aria-label="When and where">
         <div className={styles.timeLine}><h1 className={view.cancelled ? styles.softTime : undefined}>{view.time}</h1>
