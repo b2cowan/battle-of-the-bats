@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff on a phone · The floor</title>
+<meta name="claude:search" content="Product drawings for one small line, Best on a computer, shown on desk-job screens of a sports club app when they are opened on a phone. Tabs pair a capture of each real screen today with the same screen carrying the line at true phone size, compare three positions, list which pages would carry it, summarize a re-measure of small typing fields and small tap targets, and end with four questions to tick and a Copy summary button. Tabbed review page, also called a mockup or design options sheet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root { color-scheme: light; --bg:#eef1f4; --card:#fff; --ink:#1a2027; --mut:#55606c; --line:#d3dae1; --acc:#2f55c4; --soft:#e3e9fb; --on:#fff; --veil:rgba(238,241,244,.8); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg:#14181d; --card:#1c2229; --ink:#e6ebf0; --mut:#a2adb8; --line:#323b45; --acc:#9db4ff; --soft:#26314f; --on:#101623; --veil:rgba(20,24,29,.8); } }
+:root[data-theme="dark"] { color-scheme: dark; --bg:#14181d; --card:#1c2229; --ink:#e6ebf0; --mut:#a2adb8; --line:#323b45; --acc:#9db4ff; --soft:#26314f; --on:#101623; --veil:rgba(20,24,29,.8); }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 124px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Instrument Sans", "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+.in { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+header { padding: 26px 0 16px; }
+h1 { font-size: 34px; line-height: 1.05; margin: 0 0 8px; } h2 { font-size: 22px; line-height: 1.2; margin: 0 0 6px; } h3 { font-size: 17px; margin: 0 0 4px; }
+p { margin: 0 0 10px; max-width: 74ch; } .mut { color: var(--mut); }
+.stick { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 4px; overflow-x: auto; padding: 8px 0; }
+.tabs button, .seg button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: none; color: var(--mut); font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--soft); color: var(--acc); }
+.view { display: flex; gap: 10px; align-items: center; padding: 0 0 8px; }
+.seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; } .seg button[aria-pressed="true"] { background: var(--soft); color: var(--acc); }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+section { padding: 20px 0 60px; }
+.spec { margin: 26px 0 34px; }
+.pair { display: flex; gap: 22px; overflow-x: auto; padding: 4px 4px 12px; align-items: flex-start; }
+figure { margin: 0; flex: none; } figcaption { font-weight: 600; font-size: 14px; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; min-height: 28px; }
+.fr { position: relative; overflow: hidden; border-radius: 14px; outline: 1px solid var(--line); background: #fff; } .fr img { display: block; width: 100%; }
+.hole { position: absolute; border-radius: 6px; display: none; } body[data-view="diff"] .hole { display: block; box-shadow: 0 0 0 2400px var(--veil); } body[data-view="diff"] .now { display: none; }
+.mk { position: absolute; width: 28px; height: 28px; border-radius: 14px; border: 0; background: #2f55c4; color: #fff; font: 700 13px/1 inherit; font-family: inherit; cursor: pointer; } .mk::after { content: ""; position: absolute; inset: -8px; }
+.why { flex: 0 1 330px; min-width: 240px; padding-top: 34px; }
+.pill { display: inline-block; padding: 3px 9px; border-radius: 6px; background: var(--soft); color: var(--acc); font-size: 13px; font-weight: 700; }
+table { border-collapse: collapse; width: 100%; background: var(--card); font-size: 15px; } .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin: 12px 0 22px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); } thead th { border-top: 0; font-size: 14px; color: var(--mut); } td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0 22px; } .kp div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; } .kp b { display: block; font-size: 30px; line-height: 1.1; } .kp span { color: var(--mut); font-size: 15px; }
+fieldset { border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin: 0 0 18px; padding: 16px; } legend { font-weight: 700; font-size: 18px; padding: 0 6px; }
+label.o { display: flex; gap: 12px; padding: 11px 10px; border-radius: 8px; cursor: pointer; min-height: 44px; } label.o:has(input:checked) { background: var(--soft); } label.o input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--acc); }
+textarea { width: 100%; font: 16px/1.4 inherit; font-family: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); min-height: 52px; margin-top: 8px; }
+.btn { min-height: 44px; padding: 0 18px; border-radius: 9px; border: 1px solid var(--acc); background: var(--card); color: var(--acc); font: 700 15px/1 inherit; font-family: inherit; cursor: pointer; } .btn.p { background: var(--acc); color: var(--on); }
+.acts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0; } #out { width: 100%; min-height: 170px; } a.j { color: var(--acc); font-weight: 600; }
+@media (max-width: 700px) { h1 { font-size: 28px; } .why { min-width: 78vw; } }
+</style>
+</head>
+<body data-view="all">
+<header class="in">
+  <h1>Best on a computer</h1>
+  <p>Staff on a phone, the floor. 30 December 2026. You ruled the words on 19 December: a desk job stays reachable on a phone and carries one quiet line. This page draws that line on your real screens, so you can rule how it looks and where it goes. Nothing here is built.</p>
+</header>
+<div class="stick"><div class="in">
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="line">1 · The line</button><button role="tab" data-tab="where">2 · Where it sits</button><button role="tab" data-tab="pages">3 · Which pages</button><button role="tab" data-tab="tablet">4 · Tablets</button><button role="tab" data-tab="sizes">5 · Small fields and targets</button><button role="tab" data-tab="calls">6 · Your calls</button>
+  </div>
+  <div class="view" id="view"><span class="mut">View</span><div class="seg"><button data-v="all" aria-pressed="true">Everything</button><button data-v="diff" aria-pressed="false">Only what differs</button></div></div>
+</div></div>
+<main class="in">
+
+<section id="p-line" role="tabpanel">
+  <h2>One line, first thing under the tabs</h2>
+  <p>A small computer mark and four words, 12px, in the quiet ink the product uses for notes. No box, no colour, nothing to tap or dismiss. A computer never shows it. Pictures are true phone size, 412 wide, taken from staging today with the line placed in the page.</p>
+  <div id="s-line"></div>
+</section>
+
+<section id="p-where" role="tabpanel" hidden>
+  <h2>Three places it could sit</h2>
+  <p>The same screen, the club's Budget, three ways. <a class="j" href="#calls-q1">Question 1</a></p>
+  <div class="pair" id="s-where"></div>
+</section>
+
+<section id="p-pages" role="tabpanel" hidden>
+  <h2>The line should be true wherever it shows</h2>
+  <p>Your 19 December list named jobs. Opened one by one on a phone, some of those pages read perfectly well there. If the line sits on a page that works, people learn to skip it on the pages where it matters. So I recommend a test: the line shows where a phone <b>cuts a table off</b>, <b>leaves part of the job out</b>, or <b>builds a schedule or bracket you need to see whole</b>, or where the job <b>starts from a spreadsheet file</b>. <a class="j" href="#calls-q2">Question 2</a></p>
+  <h3>Passes the test: 11 places</h3>
+  <div class="tw"><table><thead><tr><th>Place</th><th>What a phone does today</th><th>On your 19 December list</th></tr></thead><tbody id="t-yes"></tbody></table></div>
+  <h3>On your list, but works on a phone</h3>
+  <div class="tw"><table><thead><tr><th>Place</th><th>What a phone does today</th></tr></thead><tbody id="t-no"></tbody></table></div>
+  <div class="spec"><h3>Two of them, with the line, so you can judge</h3><div id="s-pages"></div></div>
+  <h3>Left out either way</h3>
+  <p><b>New schedule</b> (the club scheduler) is not offered on a phone at all, by your earlier ruling, so there is no page for the line. The bank balance check and the document rules were my own additions to the desk column in Session 0; both fit a phone, and neither is proposed here.</p>
+  <p><b>Coach Budget and Budget vs. Actual</b> become rows on a phone when the Coaches stage is built (your ruling D1). That stage takes the line off any view that then fits.</p>
+</section>
+
+<section id="p-tablet" role="tabpanel" hidden>
+  <h2>On a tablet the tables fit</h2>
+  <p>At 768 wide, every column of the club's Budget, the club's Budget vs. Actual and the coach's Budget vs. Actual is on the screen. Only the coach's two month-by-month views still run off. "Best on a computer" would not be true on most of these pages, so I recommend phones only: 640 and under, the width where tables change today. <a class="j" href="#calls-q3">Question 3</a></p>
+  <div id="s-tablet"></div>
+</section>
+
+<section id="p-sizes" role="tabpanel" hidden>
+  <h2>The small fields and targets, measured again</h2>
+  <p>Every staff screen, at phone width and at tablet width, on staging today. This time each control was tested for the area a finger really hits, not only the size it is drawn. Nothing on this tab needs a ruling except question 4: these sizes are already your rules.</p>
+  <div class="kp">
+    <div><b>19 screens</b><span>have a control under 44px on a phone. Session 0 said 38.</span></div>
+    <div><b>8 more</b><span>have one on a tablet only. Session 0 checked just 59 screens at that width.</span></div>
+    <div><b>4 screens</b><span>have a typing field under 16px on a phone. Session 0 said 7.</span></div>
+    <div><b>2 more</b><span>have one on a tablet.</span></div>
+  </div>
+  <h3>Why the numbers fell</h3>
+  <p>Mostly because Session 0 counted too much. Your rule is 44 tall, and 44 wide only for a control with no words, so "Edit" or "10" in a 44-tall button passes. The roster's player names are drawn 19px tall but already answer a finger across 44. The scorekeeper’s date looks 30px tall but sits in a 44px box that answers anywhere. And some controls counted sat behind an open window. The player page’s skills and goals fields, three of the seven screens, have been fixed since.</p>
+  <h3>What gets bigger</h3>
+  <div class="tw"><table><thead><tr><th>Where</th><th>What</th><th class="n">Today</th></tr></thead><tbody id="t-size"></tbody></table></div>
+  <p class="mut">The screens were captured as they first open, plus the windows the layout check already opens. Ten screens the first pass could not open (seats, and camps, which staging has switched off) were captured separately. Five practice-plan and camp states were not measured at one width: the practice ones belong to a session still being built.</p>
+  <p class="mut">The last row was found by reading the styles rather than by opening the screens. It is why the build fixes each part once, everywhere it is used, and not screen by screen.</p>
+  <h3>A second project covers the same ground</h3>
+  <p>"Coaches portal tap targets" has sat on your board since August. Its list was written when hundreds of controls were small. Today the coach portal has 9 such screens on a phone. What it still owns beyond this page is the buttons at the foot of a few older sheets. <a class="j" href="#calls-q4">Question 4</a></p>
+</section>
+
+<section id="p-calls" role="tabpanel" hidden>
+  <h2>Your calls</h2>
+  <p>Four questions. The first answer on each is my recommendation. Press Copy summary and paste it into the chat.</p>
+  <div class="acts"><button class="btn" id="all">Tick every recommendation</button></div>
+  <form id="qs"></form>
+  <div class="acts"><button class="btn p" id="copy">Copy summary</button><span id="said" role="status"></span></div>
+  <textarea id="out" readonly aria-label="Summary"></textarea>
+</section>
+</main>
+<script>{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// h = the line's box on the picture (left, top, width), in true pixels; q = the tab a marker opens
+const fig = (id, v, cap, w, h, q) => `<figure class="${v === 'now' ? 'now' : ''}" style="width:${w}px"><figcaption>${cap}</figcaption><div class="fr"><img src="shots/${id}-${w}-${v}.jpg" alt="${cap.replace(/<[^>]+>/g, "")}" width="${w}" height="${w === 412 ? 880 : 1024}">${h ? `<span class="hole" style="left:${h[0] - 6}px;top:${h[1] - 6}px;width:${h[2] + 12}px;height:29px"></span><button class="mk" data-go="${q}" style="left:${h[0] + h[2] + 8}px;top:${h[1] - 6}px" aria-label="Go to the question">${q}</button>` : ''}</div></figure>`;
+const spec = (t, id, h, why, w = 412, q = 1) => `<div class="spec"><h3>${t}</h3><div class="pair">${fig(id, 'now', 'Today', w)}${fig(id, 'top', '<span class="pill">New</span> With the line', w, h, q)}<div class="why">${why}</div></div></div>`;
+$('#s-line').innerHTML = [
+  spec("A treasurer opens the club's Budget", 'admin-accounting-budget', [16, 111, 124], '<p>The page opens with its figures, so the line takes a row of its own and the page starts 29px lower.</p><p>The table below still says how to swipe. That hint tells you how to read on; this line tells you there is a better place to do the work.</p>'),
+  spec('A coach opens Budget vs. Actual', 'coach-budget-vs-actual', [16, 128, 124], '<p>Where a page opens with buttons at the right and nothing at the left, the line takes the empty end. It costs no height.</p><p>Every coach Money page opens this way.</p>'),
+  spec('An organizer opens the round-robin generator', 'admin-t-schedule-generator', [20, 82, 124], '<p>A job that opens as a full-screen window carries the line first, under the window’s title, and it scrolls away with the form.</p>'),
+  spec('An organizer edits the bracket', 'admin-t-schedule-bracket-editor', [16, 75, 124], '<p>A phone hides the zoom and the lines that join the games, so this is the clearest case for the line.</p>', 412, 2),
+  spec("A season's Teams & draft", 'admin-hl-teams', [16, 114, 124], '<p>Here the page already opens with one quiet line about the season. The new line goes above it.</p><p>Rating several players at once is on a computer only.</p>', 412, 2),
+].join('');
+const W = (v, cap, h, txt) => `<div style="flex:none;width:412px">${fig('admin-accounting-budget', v, cap, 412, h, 1)}<p style="margin-top:12px">${txt}</p></div>`;
+$('#s-where').innerHTML = W('top', '<span class="pill">A · Recommended</span> Under the tabs', [16, 111, 124], '<b>Seen before the work starts.</b> Same spot on every page. Costs 29px on a page that opens with figures, nothing on a page that opens with buttons.')
+  + W('bar', '<b>B</b> In the top bar', [16, 31, 119], '<b>Costs nothing here, but it can’t go everywhere.</b> On a coach’s or a tournament’s bar that small line already says which team or event you are in, and tapping it switches. Those pages would need another spot.')
+  + W('foot', '<b>C</b> At the foot of the page', [16, 711, 124], '<b>Costs nothing, and few will see it.</b> It arrives after the whole table. On a form it would sit below the last field.');
+$('#s-pages').innerHTML = spec('The club’s Audit log', 'admin-org-members-audit', [16, 125, 124], '<p>A plain list with everything in it. Nothing is missing on a phone.</p>', 412, 2) + spec('Permits', 'admin-org-permits', [16, 125, 124], '<p>Each permit is a row that opens. Adding one is a normal form.</p>', 412, 2);
+$('#s-tablet').innerHTML = spec('The club’s Budget on a tablet', 'admin-accounting-budget', [16, 111, 124], '', 768, 3) + spec('A coach’s Budget vs. Actual on a tablet', 'coach-budget-vs-actual', [16, 128, 124], '', 768, 3);
+const row = (r) => `<tr>${r.map((c, i) => `<td${r.length === 3 && i === 2 && /^\d/.test(c) ? ' class="n"' : ''}>${c}</td>`).join('')}</tr>`;
+$('#t-yes').innerHTML = [
+  ['Club Budget', 'The table runs off the screen', 'Yes'], ['Club Budget vs. Actual', 'The table runs off the screen', 'Yes'], ['Coach Budget', 'The month-by-month table runs off the screen', 'Yes'], ['Coach Budget vs. Actual', 'The table runs off the screen in all three views', 'Yes'],
+  ['House league: Teams & draft', 'Rating several players at once is not offered', 'Yes'], ['House league: Generate games', 'Builds a schedule', 'Yes'], ['Tournament: Round-robin generator', 'Builds a schedule', 'Yes'], ['Tournament: Playoff generator', 'Builds a schedule', 'Yes'],
+  ['Tournament: Bracket editor', 'No zoom, and no lines joining the games', 'No, my addition'], ['Tournament: Import games', 'Starts from a spreadsheet file', 'No, my addition'], ['Tournament: Import teams', 'Starts from a spreadsheet file', 'No, my addition'],
+].map(row).join('');
+$('#t-no').innerHTML = [['Club Ledger and Payees', 'Fits, nothing runs off the edge'], ['Coach Ledger, the bank check', 'Fits, one short form and a list'], ['Permits: the list, one permit, adding one, setup', 'Rows that open, and ordinary forms'], ['Families: merging duplicates, splitting records', 'Cards that fit, one decision each'], ['Audit log, club and tournament', 'A plain list'], ['PDF settings, club and tournament', 'An ordinary form'], ['The public site’s look, club and tournament', 'Pick a logo and colours, with a phone preview']].map(row).join('');
+$('#t-size').innerHTML = [
+  ['Coach · a player’s page, editing', 'Every field; the position buttons; "Gold-medal starter"; a tick box; the "?"', '20 to 42px'], ['Coach · adding an event', 'The tick box row', '24px'], ['Coach · depth chart', '"Edit in Settings" and "Prepare a game lineup"; on a tablet, the names and stars', '20 to 40px'], ['Coach · Tryouts', '"Take me there" and "Add session"', '38px'], ['Coach · Budget vs. Actual by month', 'The arrow to the month before', '36px wide'], ['Coach · first practice plan', 'The "?" beside each question', '16px wide'], ['Coach · Roster, Insights, a player’s Family tab, on a tablet', 'Player names; the call-out rows; Upload', '24 to 40px'],
+  ['Coach and club · the Help drawer', 'Close, and "Open the full guide"', '22 to 30px'], ['Club · The board', '"View by team"', '16px'], ['Club · Rep teams', 'Past seasons: "Full history"; Assistant coaches: a tick box; Shared library: its fields and buttons', '20 to 40px'], ['Club · a schedule, on a tablet', '"See why"', '20px'], ['Club and tournament · PDF settings', 'The colour box and its code', '36 to 42px'], ['Tournament · site preview', '"Exit preview"', '38px'],   ['Typing fields · coach', 'Skill session attempts; the category and "who" boxes on a bill, and on the club’s bill', '14px text'], ['Typing fields · club, on a tablet', 'The Share kit’s "In your own words" box', '14px text'],
+  ['Typing fields · in windows these pictures don’t open', 'Tryouts (walk-ups, check-in, sessions, the scorecard); a coach’s Schedule import; every chat; a new chat room; asking to delete an account; the Teams bulk bar; the trophy import', '12 to 14px text'],
+].map(row).join('');
+const Q = [
+  ['Where the line sits', ['A. First thing under the tabs, sharing the row when only buttons are there; first under the title in a window', 'B. In the top bar’s small line', 'C. At the foot of the page']],
+  ['Which pages carry it', ['A. Only where it’s true: the 11 places on tab 3', 'B. Every job I named on 19 December, whether or not it fits a phone', 'C. Both: every job I named, and the bracket editor and the two imports']],
+  ['Phones only, or tablets too', ['A. Phones only (640 and under)', 'B. Phones and tablets (900 and under)']],
+  ['The older "Coaches portal tap targets" project', ['A. Fold what is left of it into the floor, and close it when the floor is walked', 'B. Keep it as its own project']],
+];
+$('#qs').innerHTML = Q.map(([t, os], i) => `<fieldset id="calls-q${i + 1}"><legend>${i + 1}. ${t}</legend>${os.map((o, j) => `<label class="o"><input type="radio" name="q${i}" id="q${i}-${j}" value="${j}"><span>${o}${j ? '' : ' <span class="pill">Recommended</span>'}</span></label>`).join('')}<textarea id="n${i}" placeholder="Add a note" aria-label="Note on question ${i + 1}"></textarea></fieldset>`).join('');
+const KEY = 'fl-floor-line-1'; const store = (f) => { try { return f(); } catch { return null; } };
+const sum = () => { const n = Q.filter((_, i) => $(`input[name=q${i}]:checked`)).length; $('#out').value = `Staff on a phone · The floor: ${n} of ${Q.length} answered\n` + Q.map(([t, os], i) => { const c = $(`input[name=q${i}]:checked`), note = $(`#n${i}`).value.trim(); return `${i + 1}. ${t}: ${c ? os[c.value] + (c.value === '0' ? ' (recommended)' : '') : 'NOT ANSWERED'}${note ? `\n   Note: ${note}` : ''}`; }).join('\n'); };
+const save = () => { sum(); store(() => localStorage.setItem(KEY, JSON.stringify(Q.map((_, i) => [$(`input[name=q${i}]:checked`)?.value ?? null, $(`#n${i}`).value])))); };
+(store(() => JSON.parse(localStorage.getItem(KEY))) ?? []).forEach(([v, n], i) => { if (!Q[i]) return; if (v != null && $(`#q${i}-${v}`)) $(`#q${i}-${v}`).checked = true; $(`#n${i}`).value = n ?? ''; });
+sum(); $('#qs').addEventListener('input', save); $('#qs').addEventListener('submit', (e) => e.preventDefault());
+$('#all').onclick = () => { Q.forEach((_, i) => { $(`#q${i}-0`).checked = true; }); save(); };
+$('#copy').onclick = async () => { save(); try { await navigator.clipboard.writeText($('#out').value); $('#said').textContent = 'Copied'; } catch { $('#out').focus(); $('#out').select(); $('#said').textContent = 'Select the text below and copy it'; } };
+const show = (t) => { $$('[role=tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === t)); $$('main section').forEach((s) => { s.hidden = s.id !== 'p-' + t; }); $('#view').hidden = ['sizes', 'calls'].includes(t); };
+const route = () => { const h = location.hash.slice(1), t = h.split('-')[0]; show($(`[data-tab="${t}"]`) ? t : 'line'); const el = /-/.test(h) && document.getElementById(h); if (el) el.scrollIntoView(); else window.scrollTo(0, 0); };
+const go = (h) => { if (location.hash === '#' + h) route(); else location.hash = h; };
+$$('[role=tab]').forEach((b) => { b.onclick = () => go(b.dataset.tab); });
+document.addEventListener('click', (e) => { const m = e.target.closest('[data-go]'); if (m) go('calls-q' + m.dataset.go); });
+$$('[data-v]').forEach((b) => { b.onclick = () => { document.body.dataset.view = b.dataset.v; $$('[data-v]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }; });
+window.addEventListener('hashchange', route); route();
+}</script>
+</body>
+</html>

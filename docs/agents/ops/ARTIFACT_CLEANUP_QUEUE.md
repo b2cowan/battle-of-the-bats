@@ -77,11 +77,15 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 ## Queue
 
+(2026-12-30, refilled for the Staff on a phone floor drawing: the next five in order, each confirmed live, then checked against the ledger, the plans, the build prompts and the Claude memory notes. Next refill starts with House League 9f Drawings (UN6Su7DsmAU8tcLyAu1d4Z), then 9f-1 Finished Walk (FZRSfkFFfX8tgL3MoHHrHP), neither checked.)
+
+- 2026-11-03 [9e-3 Coach Scores Walk](https://claude.ai/artifact/GaS5fuhi4FRjpcXCBYGd4Q) (uuid `7e2414ab-2895-4982-8fad-fb5afad2401d`) — **delete**: recorded complete on the owner’s word on 2026-11-03 (Part D’s eight steps closed by that word, so any ticks live only on the page). Saved copy `docs/projects/active/HOUSE_LEAGUE_STAGE9E3_WALK.html`. Its links in the ledger and the two 9e-3 prompts go dead.
+- 2026-11-03 [Look Ownership Walk](https://claude.ai/artifact/TvSWNwXPmJgZ7jviS5pdys) (uuid `da03be71-b2ee-471f-ac1f-7b0b72a51eea`) — **delete**: §448 passed 29 of 29 on 2026-11-03, its calls written out there. Saved copy `docs/projects/active/PUBLIC_TOURNAMENT_STAGE1A_WALK.html`. Its links in §448, the Stage 1a build prompt and the Claude memory note go dead.
+
 (2026-12-31, Practice plans Session 1B walk: on the owner’s yes, deleted Sign In Again Walk (saved copy `docs/projects/active/PLANS_PRICING_STAGE0_PART10_WALK.html`; its links in §446, the Stage 0 build prompt and the Claude memory note go dead).)
 
 (2026-12-30, refilled for the Practice plans Session 1A walk: the Queue held no entry. The next five after the 2026-12-25 refill, each confirmed live, then checked against the ledger, the plans, the build prompts, the design decisions log and the Claude memory notes. Next refill starts with Plan Ending Walk (Q2aM4nh469ja2tBR81Bv9i), not yet checked.)
 
-- 2026-11-02 [Stage 0 Billing Walk](https://claude.ai/artifact/QZ1mimtjT3xdYa7MRYEYTg) (uuid `beba7709-8823-48a7-99b1-6b187823d85f`) — **delete**: §438 recorded complete on the owner’s word on 2026-11-02 (43 of 83 boxes came back, all passes, so any other ticks live only on the page). Saved copy `docs/projects/active/PLANS_PRICING_STAGE0_WALK.html`. Its links in §438 and the Stage 0 build prompt go dead.
 (2026-12-30, Club seats Stage 5 drawing: on the owner’s yes, deleted 9e-2 Rainout Walk (saved copy `docs/projects/active/HOUSE_LEAGUE_STAGE9E2_WALK.html`; its links in §445, the 9e-2 build prompt and the Claude memory note go dead).)
 
 (2026-12-30, One app C4-A walk: on the owner’s yes, deleted Plan Ending Walk (saved copy `docs/projects/active/PLAN_ENDS_AT_RENEWAL_STAGE1_WALK.html`; its links in §444, `PLAN_ENDS_AT_RENEWAL_PLAN.md` and the Claude memory note go dead). 9e-2 Rainout Walk is next.)
@@ -91,6 +95,8 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 (2026-12-30, Staff on a phone S1-E walk: on the owner’s yes, deleted Sign In Again Drawings (saved copy `docs/projects/active/PLANS_PRICING_STAGE0_PART10_SIGN_IN_AGAIN_DRAWINGS.html`; its links in §446, the Stage 0 build prompt, `STRIPE_FROM_OUR_OWN_ADMIN_PM_BRIEF.md` and the Claude memory note go dead). Who Owns the Look is next.)
 
 (2026-12-30, One app C4 drawing: on the owner’s yes, deleted Registration Email Walk (saved copy `docs/projects/active/SIGNED_IN_FAMILY_STAGE2_WALK.html`; its links in §443, the Stage 2 build prompt and the Claude memory note go dead). Sign In Again Drawings is next.)
+
+(2026-12-30, Practice plans Session 1A walk: on the owner’s yes, deleted Stage 0 Billing Walk (saved copy `docs/projects/active/PLANS_PRICING_STAGE0_WALK.html`; its links in §438 and the Stage 0 build prompt go dead). Three delete-recommended entries remain, oldest first.)
 
 (2026-12-30, Staff on a phone S1-C walk: on the owner’s yes, deleted 9e-1 Standings Walk (saved copy `docs/projects/active/HOUSE_LEAGUE_STAGE9E1_WALK.html`; its links in §442 and the 9e-1 build prompt go dead).)
 

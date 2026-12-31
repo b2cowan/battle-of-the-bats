@@ -313,3 +313,10 @@ has a date or a go.
   at that answer, so people who left it unticked get the email too (people who unsubscribed are always skipped). The fix:
   when a finished season is picked, show how many families said yes and offer to send to only them. Needs `/legal` before
   its drawing. Found by the Club seats 4C legal check; put on this list by the owner (ledger §739, call 3).
+
+## Button words in the coach and tournament portals (2026-12-31)
+
+- **Give each portal the club's button wording, one pass per portal.** Club buttons now say "Add a permit", "New season",
+  and the window repeats the button (`BUTTON_AND_COLOUR_STANDARD.md` 1b). The coach's "Add Event", "Add Player" and "New
+  payee" and a tournament's "New venue" and "Add division" keep the older style. The owner agreed to leave them out of Club
+  seats and do each portal in a pass of its own (ledger §745, call 6).

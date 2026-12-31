@@ -127,6 +127,15 @@ describe('guards: the session\'s calls', () => {
     assert.match(code('app/api/admin/events/[eventId]/teams/route.ts'), /remindTeam\(org, event\.id, body\.teamId, ctx\.user\.id, ctx\.repGroupIds \?\? null\)/);
     assert.match(code('lib/club-event-team-list-server.ts'), /if \(team && levels && !\(team\.groupId && levels\.includes\(team\.groupId\)\)\) return \{ ok: false, status: 404/);
   });
+  it('two presses of Remind the coach at once send once: the day is claimed on the reminder just read, before anything sends', () => {
+    const src = code('lib/club-event-team-list-server.ts');
+    const body = src.slice(src.indexOf('export async function remindTeam('), src.indexOf('export type ClubTeamPerson'));
+    const claim = body.indexOf("last ? claim.eq('reminded_at', last) : claim.is('reminded_at', null)");
+    assert.ok(claim > 0 && claim < body.indexOf('await tellTeam('));
+    assert.match(body, /if \(!mine\?\.length\) return \{ ok: false, status: 409/);
+    assert.match(body, /up\?\.code === '23505'\) return \{ ok: false, status: 409/);
+    assert.doesNotMatch(body, /\.upsert\(/);
+  });
   it('the bell is an ordinary notice; the schedule row\'s "List not sent" is the standing reminder', () => {
     assert.match(code('lib/notification-labels.ts'), /club_event_team_list:\s+'know',/);
   });

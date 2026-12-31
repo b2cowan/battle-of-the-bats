@@ -694,7 +694,7 @@ Whether this project takes 13h off "Club, after launch" is the owner's call (§9
   one past season as drawn, the last with no Documents tab; (8) the two PDF switches nothing reads go, with the per-export
   line; (11) one chip and one "done" line, written into the standards; (12) two builds: names and help first, then the screens
   with names 9, 10 and 11.
-- [x] **5A, the names with their help pages.** Built 2026-12-30 on `dev` (walk §745): names 1 to 8 and 13 to 16 on every club screen, email, export and help page; the three that go back on a ruling are in `memory/design_decisions.md` 2026-12-30, the button words in `BUTTON_AND_COLOUR_STANDARD.md` 1b. One stage applies the names: screens, column headings and their phone labels, empty states, buttons, toasts, API
+- [x] **5A, the names with their help pages.** Built 2026-12-30 on `dev`, committed `39de04ff1`; walk §745 passed 34 of 34, 2026-12-31 (one sentence changed: "No team is charged until you bill it."): names 1 to 8 and 13 to 16 on every club screen, email, export and help page; the three that go back on a ruling are in `memory/design_decisions.md` 2026-12-30, the button words in `BUTTON_AND_COLOUR_STANDARD.md` 1b. One stage applies the names: screens, column headings and their phone labels, empty states, buttons, toasts, API
   errors, help articles and their keywords. Grep for the other spelling of every word first; `npm run check:spelling`.
   **Prose only:** no identifier, column, route, enum value or CSS class is renamed (that is a migration, and not this
   stage).

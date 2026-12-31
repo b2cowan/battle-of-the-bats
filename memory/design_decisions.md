@@ -15,6 +15,7 @@ binding — weight them accordingly, and say so when citing one.
 4. The other fourteen, as listed in `CLUB_SEATS_STAGE5_BUILD_PROMPT.md`: Division schedules · Venue for the park, the sport's own word for the surface · Close a place's one line · Bill, for the act · Left in the budget, both portals · Off-plan never without "nobody budgeted this" · the Export menu's first line · The board · Closed · the main button's words (`BUTTON_AND_COLOUR_STANDARD.md` 1b) · Tags, awards and drills, the waiting invite and Add a team (with the screens, Session 5B) · Web address, Books and ledgers kept.
 **Rationale:** a treasurer, a registrar and a coach read the same thing under different names on different screens; each thing now has the name the club itself would say.
 **Decided by:** owner, by the drawing's Copy summary.
+**Ruled in the walk (owner 2026-12-31, ledger §745):** an empty year's plan reads "No team is charged until you bill it.", replacing the sentence ruled in the drawing, which went in a circle. Kept as built: closing the whole club says "venues"; counts of closed places say "places"; a tournament's printed schedule says "Location"; Off-plan in the window that closes a fiscal year has no "nobody budgeted this", because its own sentence explains it; coach and tournament buttons keep their words, each portal to get one pass of its own.
 **Applies to:** every club screen, email, export and help page. Prose only: no address, column or stored value changed.
 
 ### 2026-12-30 — THE GAME PAGE ON A PHONE: THE SEVEN BUILD ASKS (owner, all as recommended, before One app C4-A was built)
@@ -56,15 +57,6 @@ binding — weight them accordingly, and say so when citing one.
 **Decided by:** owner.
 **Applies to:** the Inbox, the coach's Notifications (Premium and free) and the club admin's Notifications. Held by `tests/unit/one-app-c3d.test.ts`.
 
-### 2026-12-30 — NOTIFICATION ROWS ON A PHONE: THE TWO ASKS (owner, both as recommended, before One app C3-D was built)
-**Decision (as ruled):**
-1. **A computer's notification pages keep today's rows**, emoji included. Only the phone layout (900 wide and under) of the shared list changes.
-2. **One line icon per kind of row**, from the product's existing line icons, in one table; the bell is the fallback.
-**Ruled in the walk (owner 2026-12-30, ledger §737; all keep what was built):** the opened notice wears the line icon on a phone too; every icon in the table stands; the trophy FieldLogicHQ writes in front of its own playoffs and champions titles is dropped on a phone only (a computer and the phone's own alert keep it); the coach and admin pages' number still counts what is loaded, while the Inbox counts every one (counting every one on all three was recommended, and left for now). The unread dot: the entry above.
-**Rationale:** with rulings 9 and 10 of 2026-12-23 (olive tile, an arrow on every row, two lines of message, three then "Show all N"). Two lines is safe for every kind now, because every row opens the whole message; it was the week in review's alone while a cut message had nowhere on a phone to be read.
-**Decided by:** owner, before the build session.
-**Applies to:** the Inbox, the coach's Notifications (Premium and free) and the club admin's Notifications. Held by `tests/unit/one-app-c3d.test.ts`.
-
 ### 2026-12-30 — PRACTICE PLANS SESSION 1B: THE THREE ASKS (owner, all as recommended, before it was built)
 **Decision (as ruled):**
 1. **On a phone, once a plan has blocks, "Type or paste a list" is in the plan's "⋯" menu** while editing. A computer has the link "a list you paste" beside "Add a block".
@@ -80,7 +72,7 @@ binding — weight them accordingly, and say so when citing one.
 2. **The next-practice card's line holds two facts at most.** No plan: "Lakeshore Dome · 90 min". Planned: "Lakeshore Dome · 60 of 90 min planned". A practice with a name of its own: "Pitchers and catchers · Lakeshore Dome". The heading stays the date and time, and the chip says only "Plan set" or "No plan yet".
 3. **The words that replace "tonight":** "This practice: {note}" on a station, "This practice" on the printed sheet, "From the drills in this practice", "Who's here" in Run practice, "Today's practice" on a helper's home.
 4. **The example words in an empty tag box** are the brief's table, with "Pinnies" in place of "Bibs".
-**Built on a default, to be ruled in the walk (ledger §740):** a nameless block whose length was changed stays but doesn't count as a plan; the row above the sheet shows only Done editing until something is written; the home card carries the tab's line and chip; no attendance on that card while there are no players; a library's create button waits for the past-season answer; "A previous practice" lists only real plans; testing sessions and Game day keep "tonight".
+**Ruled in the walk (owner 2026-12-30, ledger §740; all seven keep what was built):** a nameless block whose length was changed stays but doesn't count as a plan; the row above the sheet shows only Done editing until something is written; the home card carries the tab's line and chip; no attendance on that card while there are no players; a library's create button waits for the past-season answer; "A previous practice" lists only real plans; testing sessions and Game day keep "tonight".
 **Decided by:** owner.
 **Applies to:** the Coaches Portal's Practice plans area, Lineups' phone rows, the team home. Held by `tests/unit/practice-state.test.ts`, `practice-tag-examples.test.ts` and `practice-vocabulary-guard.test.ts`.
 
@@ -109,14 +101,14 @@ binding — weight them accordingly, and say so when citing one.
 **Decided by:** owner, on the drawing's asks page, all as recommended ("i agree with all recommendations").
 **Applies to:** the Coaches Portal's Practice plans area, the team home's setup list and home card, the tag box. Brief `docs/projects/active/PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md`.
 
-### 2026-12-25 — ASK FOR THIS TIME: WHO ASKS, AND ON WHICH LINES (owner, amending Club seats Stage 4 ruling 14 of 2026-12-23; both as recommended)
+### 2026-12-30 — NOTIFICATION ROWS ON A PHONE: THE TWO ASKS (owner, both as recommended, before One app C3-D was built)
 **Decision (as ruled):**
-1. **Who can ask:** the team's own coaches too. Anyone who can add to that team's schedule and can't give field time, not only the club's level heads. Once per 7 days for the TEAM, whoever asks. The Schedules page's wall sentence for a level head says the same.
-2. **Where the button is:** on both booking lines, the amber one ("hasn't given this team") and the red one that refuses the booking.
-**As built, not drawn (told to the owner at hand-off):** the waiting asks are listed at the top of the club's Schedules page, where the Overview card and the notice open, each with Leave it. The team reads "Asked {date}", never who asked. Owed to the club carries no Year pill, because it reads the open years as its tile does. **Kept by the owner in the walk, 2026-12-30** (ledger §730), with two more: a trade between two teams doesn't end an ask, because the club hasn't answered; and the notice's switch stays with owners and admins for now, to be fixed together with house league's ask.
-**Rationale:** the coach booking the practice is the person who meets the line, and the lean-flexible ruling (2026-12-07) asks for a reason to refuse them; the refused line is where asking matters most.
-**Decided by:** owner, in the build session, by the question window.
-**Applies to:** a team's schedule form (practice, scrimmage and the other booked events), the club's Schedules page and Overview card. Held by `tests/unit/club-seats-stage4b.test.ts`.
+1. **A computer's notification pages keep today's rows**, emoji included. Only the phone layout (900 wide and under) of the shared list changes.
+2. **One line icon per kind of row**, from the product's existing line icons, in one table; the bell is the fallback.
+**Ruled in the walk (owner 2026-12-30, ledger §737; all keep what was built):** the opened notice wears the line icon on a phone too; every icon in the table stands; the trophy FieldLogicHQ writes in front of its own playoffs and champions titles is dropped on a phone only (a computer and the phone's own alert keep it); the coach and admin pages' number still counts what is loaded, while the Inbox counts every one (counting every one on all three was recommended, and left for now). The unread dot: the entry above.
+**Rationale:** with rulings 9 and 10 of 2026-12-23 (olive tile, an arrow on every row, two lines of message, three then "Show all N"). Two lines is safe for every kind now, because every row opens the whole message; it was the week in review's alone while a cut message had nowhere on a phone to be read.
+**Decided by:** owner, before the build session.
+**Applies to:** the Inbox, the coach's Notifications (Premium and free) and the club admin's Notifications. Held by `tests/unit/one-app-c3d.test.ts`.
 
 ### 2026-12-25 — HOME, DISCOVER AND SCORES AS ROWS ON A PHONE: THE FOUR ASKS (owner, all as recommended, before One app C3-B was built)
 **Decision (as ruled):**
@@ -139,6 +131,15 @@ binding — weight them accordingly, and say so when citing one.
 **Alternative considered:** keep one or two tiles and change the rule.
 **Decided by:** owner, answering the brief's one ask.
 **Applies to:** the Premium coach's More sheet. The free coach's tiles stay as ruled 2026-10-15. Held by `tests/unit/nav-standard-guard.test.ts`.
+
+### 2026-12-25 — ASK FOR THIS TIME: WHO ASKS, AND ON WHICH LINES (owner, amending Club seats Stage 4 ruling 14 of 2026-12-23; both as recommended)
+**Decision (as ruled):**
+1. **Who can ask:** the team's own coaches too. Anyone who can add to that team's schedule and can't give field time, not only the club's level heads. Once per 7 days for the TEAM, whoever asks. The Schedules page's wall sentence for a level head says the same.
+2. **Where the button is:** on both booking lines, the amber one ("hasn't given this team") and the red one that refuses the booking.
+**As built, not drawn (told to the owner at hand-off):** the waiting asks are listed at the top of the club's Schedules page, where the Overview card and the notice open, each with Leave it. The team reads "Asked {date}", never who asked. Owed to the club carries no Year pill, because it reads the open years as its tile does. **Kept by the owner in the walk, 2026-12-30** (ledger §730), with two more: a trade between two teams doesn't end an ask, because the club hasn't answered; and the notice's switch stays with owners and admins for now, to be fixed together with house league's ask.
+**Rationale:** the coach booking the practice is the person who meets the line, and the lean-flexible ruling (2026-12-07) asks for a reason to refuse them; the refused line is where asking matters most.
+**Decided by:** owner, in the build session, by the question window.
+**Applies to:** a team's schedule form (practice, scrimmage and the other booked events), the club's Schedules page and Overview card. Held by `tests/unit/club-seats-stage4b.test.ts`.
 
 ### 2026-12-25 — TEN DOTTED LINES REDRAWN (owner, all nine asks of https://claude.ai/artifact/UaWNCdTjgJf9gFoAgaeC6a as recommended; saved copy docs/projects/active/DOTTED_LINES_DRAWINGS.html)
 **Decision (as ruled):**

@@ -2,7 +2,7 @@
    shape of house league's Ask for time; on a phone a full-width 44 px control under the text, never hidden. */
 .ask { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.6rem; vertical-align: middle; }
 .button { white-space: nowrap; }
-.said { color: var(--text-secondary); }
+.said { color: var(--text-secondary); font-size: var(--type-support); line-height: 1.5; }
 .failed { color: var(--danger-text); font-size: var(--type-support); }
 
 @media (max-width: 640px) {

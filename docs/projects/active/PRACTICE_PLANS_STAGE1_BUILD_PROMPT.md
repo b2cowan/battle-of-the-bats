@@ -11,7 +11,7 @@ Three pieces. Each is its own go and its own fresh chat. Paste one line:
    review, and three found while mapping the code)
 
 **Done:** 1A, built `c862203a2`, walked 37 of 37 on 2026-12-30 with all seven calls kept as built (ledger §740).
-1B, built 2026-12-30, walk ready (ledger §743).
+1B, built `51e71752d`, walked 35 of 35 on 2026-12-31 with all ten calls kept as built (ledger §743).
 
 **Order:** 1A, 1B, 1C. 1B builds on 1A's words and on what "Plan set" means, so 1A is first. 1C needs nothing from 1B
 and may go second if the owner wants the fixes sooner. **Never two at once:** all three work in the plan page and the

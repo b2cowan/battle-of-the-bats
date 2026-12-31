@@ -297,7 +297,7 @@ addition (the ask).
   untouched (the toolbar guard passes unchanged).
 - The walk covers a phone on its side and a 768-wide window, in a browser and the Android app.
 
-**Built 2026-12-24 (status: the board; walk: ledger §729).** What a later session needs to know:
+**Built 2026-12-24, walked 35 of 35 on 2026-12-25 (status: the board; walk: ledger §729).** What a later session needs to know:
 - **Owner, 2026-12-24:** a computer's header has one Today link, the sun and the word, left of Sign out, on all three. It is
   `TodaySheetRow` (`onClose` is now optional), wearing the header's door class.
 - **Three places the brief was corrected against the code:** (1) the scorekeeper's Refresh rule (`scorekeeper.module.css`) is the twin of

@@ -86,6 +86,10 @@ floor (sizes and "Best on a computer"), house league, the volunteers' own screen
 One app's scoring with no signal), coaches, then families and people, the club's day, club money, rep teams for the club,
 tournament staff, Help, and a close-out.
 
+**The floor comes in two sessions.** The first makes the last small buttons and typing boxes finger-sized, on a phone and a
+tablet, with no change on a computer. The second adds "Best on a computer", once the owner has ruled where it sits, which
+pages carry it, and whether a tablet shows it.
+
 ## Success looks like
 
 - Every staff screen has a verdict, and every phone job has been drawn, ruled and built.

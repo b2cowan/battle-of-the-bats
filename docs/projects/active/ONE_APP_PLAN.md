@@ -748,15 +748,16 @@ One order for both projects; this table is its only full copy. It is an order, n
 owner's word, and each new screen is drawn and ruled before it is built. **Status stays on the board**, in its `mobile` list: a
 session that moves a row sets that row's state there in the same commit, and the Mobile tab of the Owner Morning Brief shows
 it (owner, 2026-12-30). The tab reads this table, so keep the stage names and the "Starts after" words as they are: `Nothing`,
-`Row n`, `Rows n, n`, `Best after rows n`, `You`, `Other work`, split by semicolons. The store steps block only
+`Row n`, `Rows n, n`, `Best after rows n`, `You`, `Other work`, split by semicolons. "Depends on" is one short line, in words he reads: the tab shows it
+whole, so what was built and what is left over go in the stage's own brief (owner, 2026-12-30). The store steps block only
 rows 9 to 11 and what follows a public Android app, never the other rows.
 
 | # | Stage | Project | Starts after | Depends on |
 |---|---|---|---|---|
-| 1 | One build of the phone top bar (S1-E) | Staff | Nothing | S1-C (walked 2026-12-30). Built and walked 2026-12-30: every workspace, the staff tools and the app's own pages draw one row (`components/shared/PageBar`), and every workspace pads it with one declaration (`--page-bar-pad`, `app/globals.css`) that already holds the safe areas (nothing today: the page does not reach under the notch yet). Left for the iPhone half: turn that on, and add the top inset to the heights declared for the first paint (`--coach-bar-h`, the free portal's `.mhead`, `--dayof-bar-h`) |
+| 1 | One build of the phone top bar (S1-E) | Staff | Nothing | Nothing open (S1-C is done) |
 | 2 | Fan pages (C4) | One app | Nothing | Nothing open (C1 is done) |
 | 3 | Scoring and the gate with no signal (C7): the design session | One app | Nothing | Nothing open (C2 and Stage 1's rulings are done) |
-| 4 | The floor | Staff | Nothing | Nothing open; one small drawing of "Best on a computer" |
+| 4 | The floor | Staff | Nothing | Sizes: nothing open. "Best on a computer": four questions, drawn 2026-12-30 |
 | 5 | House league (S2) | Staff | Row 4 | Its drawing may start once row 4 is ruled |
 | 6 | Scoring and the gate with no signal (C7): the build | One app | Row 3 | Row 3 |
 | 7 | The volunteers' own screens (S8) | Staff | Row 3 | Row 3; best built with row 6 |

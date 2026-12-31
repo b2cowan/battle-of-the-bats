@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-30 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-31 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-30
+# DB Schema Reference — 2026-12-31
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -860,7 +860,7 @@ id (uuid), child_a_id (uuid) → org_children.id NOT NULL, child_b_id (uuid) →
 - Indexes: child_match_rejections_child_b_idx, child_match_rejections_pair_uniq
 
 ### club_camp_child_sessions
-id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, session_id (uuid) → club_event_sessions.id NOT NULL, signup_id (uuid) → club_camp_signups.id NOT NULL, child_id (uuid) → club_camp_children.id NOT NULL, state NOT NULL, waitlist_position (integer), waitlist_since, offered_at, offer_until, offer_emailed_at, lapse_emailed_at, price_cents (integer), early_bird (boolean), signed_up_on NOT NULL, decided_at, decided_by (uuid), ended_at, ended_by, created_at, updated_at, deposit_cents (integer)
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, session_id (uuid) → club_event_sessions.id NOT NULL, signup_id (uuid) → club_camp_signups.id NOT NULL, child_id (uuid) → club_camp_children.id NOT NULL, state NOT NULL, waitlist_position (integer), waitlist_since, offered_at, offer_until, offer_emailed_at, lapse_emailed_at, price_cents (integer), early_bird (boolean), signed_up_on NOT NULL, decided_at, decided_by (uuid), ended_at, ended_by, created_at, updated_at, deposit_cents (integer), taken_off (boolean)
 - Indexes: club_camp_child_sessions_decided_by_idx, club_camp_child_sessions_event_idx, club_camp_child_sessions_offer_idx, club_camp_child_sessions_once, club_camp_child_sessions_org_idx, club_camp_child_sessions_session_idx, club_camp_child_sessions_signup_idx
 
 ### club_camp_children
@@ -892,7 +892,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → clu
 - Indexes: club_camp_receipts_org_idx, club_camp_receipts_version_uniq
 
 ### club_camp_record_lines
-id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → club_camp_records.id NOT NULL, child_session_id (uuid) → club_camp_child_sessions.id, child_key (uuid) NOT NULL, child_name, child_position (integer) NOT NULL, session_name NOT NULL, session_first NOT NULL, session_last NOT NULL, created_at, closed_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → club_camp_records.id NOT NULL, child_session_id (uuid) → club_camp_child_sessions.id, child_key (uuid) NOT NULL, child_name, child_position (integer) NOT NULL, session_name NOT NULL, session_first NOT NULL, session_last NOT NULL, created_at, closed_at, full_back_at
 - Indexes: club_camp_record_lines_child_session_id_key, club_camp_record_lines_org_idx, club_camp_record_lines_record_idx
 
 ### club_camp_records
@@ -904,7 +904,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, refund_id (uuid) → clu
 - Indexes: club_camp_refund_parts_online_idx, club_camp_refund_parts_org_idx, club_camp_refund_parts_payment_idx, club_camp_refund_parts_refund_idx, club_camp_refund_parts_stripe_uniq
 
 ### club_camp_refund_shares
-part_id (uuid) → club_camp_refund_parts.id NOT NULL, line_id (uuid) → club_camp_record_lines.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, amount_cents (integer) NOT NULL, tax_cents (integer), fee_cents (integer), fee_tax_cents (integer)
+part_id (uuid) → club_camp_refund_parts.id NOT NULL, line_id (uuid) → club_camp_record_lines.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, amount_cents (integer) NOT NULL, tax_cents (integer), fee_cents (integer), fee_tax_cents (integer), again_cents (integer)
 - Indexes: club_camp_refund_shares_line_idx, club_camp_refund_shares_org_idx
 
 ### club_camp_refunds
@@ -912,7 +912,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → clu
 - Indexes: club_camp_refunds_by_idx, club_camp_refunds_note_uniq, club_camp_refunds_org_idx, club_camp_refunds_record_idx, club_camp_refunds_request_idx
 
 ### club_camp_signups
-id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, submission_id (uuid) → club_form_submissions.id, ref NOT NULL, contact_name NOT NULL, contact_email NOT NULL, guardian_phone, guardian_words, guardian_version, guardian_at, added_by_club (boolean), added_by_user_id (uuid), link_version (integer), created_at, updated_at, guardian_phone_cleared_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, submission_id (uuid) → club_form_submissions.id, ref NOT NULL, contact_name NOT NULL, contact_email NOT NULL, guardian_phone, guardian_words, guardian_version, guardian_at, added_by_club (boolean), added_by_user_id (uuid), link_version (integer), created_at, updated_at, guardian_phone_cleared_at, guardian_phone_changed_at
 - Indexes: club_camp_signups_added_by_idx, club_camp_signups_event_idx, club_camp_signups_org_idx, club_camp_signups_ref_uniq, club_camp_signups_submission_idx
 
 ### club_camp_staff

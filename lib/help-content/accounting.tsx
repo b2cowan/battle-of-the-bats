@@ -754,7 +754,7 @@ const accountingHelp: HelpPageContent = {
             <>
               <p>Press <strong>Add a line</strong> to plan something new. A line opens to <strong>read</strong> first; the pencil turns the whole line into a form, and it saves as you type. A line’s total can’t be set below what is already allocated from it.</p>
               <p>A line can be removed only while it has no allocations. The <strong>Tools</strong> menu holds <strong>Categories</strong> (rename the club’s shared headings) and <strong>Words your teams use</strong> (publish a team’s word to every team).</p>
-              <HelpNote variant="info" title="A new year starts from the last one">An empty year offers <strong>Start from last year’s plan</strong> (the button names the year): last year’s lines, amounts and dates moved a year on. Nothing is billed to a team until you bill it.</HelpNote>
+              <HelpNote variant="info" title="A new year starts from the last one">An empty year offers <strong>Start from last year’s plan</strong> (the button names the year): last year’s lines, amounts and dates moved a year on. No team is charged until you bill it.</HelpNote>
             </>
           ),
         },

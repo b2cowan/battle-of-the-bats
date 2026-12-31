@@ -6,7 +6,8 @@ project's steps, rulings and evidence, never its status.
 **PM brief:** [STAFF_ON_A_PHONE_PM_BRIEF.md](STAFF_ON_A_PHONE_PM_BRIEF.md) · **Kickoff prompt:**
 [STAFF_ON_A_PHONE_KICKOFF_PROMPT.md](STAFF_ON_A_PHONE_KICKOFF_PROMPT.md) · **The standard this project writes:**
 [PHONE_STANDARD.md](../../agents/design/PHONE_STANDARD.md) · **Stage 1's build brief:**
-[STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md)
+[STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md) · **The floor's build brief:**
+[STAFF_ON_A_PHONE_FLOOR_BUILD_PROMPT.md](STAFF_ON_A_PHONE_FLOOR_BUILD_PROMPT.md) (drawing: [Staff on a phone · The floor](https://claude.ai/artifact/HhzCD2tySXTxLACjAANGeA), saved copy `staff-on-a-phone-floor/`)
 
 ---
 
@@ -151,21 +152,28 @@ flows the drawings change. What they changed on the page:
 instructor, the one Account sheet and the arrow; S1-B the frame at 900; S1-C the coach pages with no top bar; S1-D the
 More sheets; S1-E one build of the top bar). Each session is its own go: the owner pastes its line. **S1-A was built
 2026-12-24** (findings G-4, G-5 and G-8 closed) and walked the same day, 35 of 35, its five calls kept as built (ledger §726).
-**S1-B was built 2026-12-24** (finding G-3 closed; the walk is ledger §729). Its one ask, ruled the same day: above 900 each staff tool's
+**S1-B was built 2026-12-24** (finding G-3 closed) and walked 2026-12-25, 35 of 35, its three calls kept as built (ledger §729, which
+holds one check to repeat in the Android app). Its one ask, ruled the same day: above 900 each staff tool's
 header has one Today link, with the sun, left of Sign out.
 **S1-D was built 2026-12-25** (findings G-6, G-9, G-10 and G-11 closed; walked 2026-12-30, 42 of 42, ledger §731). Its one ask, ruled the same day: a coach who can
 open fewer than three of the tiles sees none. Its last piece, the way back from Account for a club and a tournament (G-7), was built 2026-12-30, after Club seats 4B, and walked the same day, 10 of 10 (ledger §736).
 **S1-C was built 2026-12-30** (P4; the "three pages have no top bar" half of finding G-1 closed, on four pages) and walked the same day, passed (ledger §741).
-
 **S1-E was built 2026-12-30** (finding G-1 closed) and walked the same day, 39 of 39, its four calls kept as built (ledger §742): one part draws the phone's top bar in every workspace. Its two
 asks, ruled the same day, both as recommended: the free coach's "?" is in the bar on every page, and the back arrow is the coach
-portal's in the club and the tournament too. **With it Stage 1 is built and walked; the floor's brief is next.** One app's iPhone half can fit
+portal's in the club and the tournament too. **With it Stage 1 is built and walked.** One app's iPhone half can fit
 its safe areas to one bar.
+
 **Where Stage 1's fixes sit.** L2 as ruled puts "Stage 1's fixes" (the §6 findings that needed no ruling: G-1, G-7,
 G-9, G-10, G-11) in the floor. An earlier line here said they ride with Stage 1's build; the ruling is the record. They
 are written into Stage 1's brief all the same, as S1-D's fixes and S1-E, because they touch the same bars and sheets
 as the ruled pieces; the floor's own brief (small fields, small targets, "Best on a computer") does not repeat them.
 The owner was told on 2026-12-24.
+
+**The floor, measured again 2026-12-30** for its brief: 356 staff screens at 412 and 768. By the ruled measure (44 tall; 44 wide
+only for a control with no words; the area a finger hits, not the drawn size) **19 screens have a small target on a phone and 27
+on a tablet**; 4 and 6 have a small typing field, and about seven more fields sit in windows no picture opens. L2's 38 and 7 are
+Session 0's counts, taken before the fixes since and with a stricter measure. Four questions about "Best on a computer" and the
+older coach sheets are drawn for the owner; the brief's table takes each ruling in words.
 
 **F-A was built 2026-12-30** (every small target and field; the brief's "Built" note has what it found). On the screens it touched,
 measured at 360, 412 and 768: no small field, and no small target but the links inside a line of text. F-A's part 4 (the older coach
@@ -402,7 +410,7 @@ dependency, is one table: [ONE_APP_PLAN.md](ONE_APP_PLAN.md) §9, "The order of 
 |---|---|---|---|
 | **S0** | Census, standard, ladder, Stage 1 drawn | | Done 2026-12-24 |
 | **S1 · Getting around** (was C8) | Every seat's bar, More sheet, back arrow, way back to Today; the staff tools' frame. **Ruled 2026-12-24; build brief [STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md)** | 12 on the list, plus the instructor and each seat's view | Findings G-1 to G-11. Camps must not open on production with the instructor stuck on My sessions (Session S1-A, first). **Built and walked: S1-A to S1-E, 2026-12-24 to 2026-12-30** |
-| **The floor** (was S1b) | What is ruled and not built across every portal (L2) | | 7 small fields, 38 small targets, 40 desk screens with no line. No walk; one small drawing of "Best on a computer" |
+| **The floor** (was S1b) | What is ruled and not built across every portal (L2) | | Measured 2026-12-30: 19 screens with a small target on a phone, 27 on a tablet; 4 and 6 with a small field. Two sessions: F-A (sizes) **built 2026-12-30**, its part 4 **2026-12-31**; F-B ("Best on a computer") ruled 2026-12-31, not built. One walk after both. [Brief](STAFF_ON_A_PHONE_FLOOR_BUILD_PROMPT.md) |
 | **S2 · House league** (C5's first piece, L2 of 12-19) | Sign-ups (P6), the schedule toolbar, the season's tab row (D2), approve from an alert | 17 (6 · 9 · 2) | 2 wide tables; six or seven rows of controls; P6 against PH18 |
 | **S3 · Families and people** | Look up a family and message them, People, members, documents | 29 (14 · 7 · 8) | The family record's Previous and Next foot replaces the bar |
 | **S4 · The club's day** | Calendar, close a place, Permits & venues, Events and camps, Communications, the public site's notices, sponsors | 52 (12 · 30 · 10) | One form opens as a small card |

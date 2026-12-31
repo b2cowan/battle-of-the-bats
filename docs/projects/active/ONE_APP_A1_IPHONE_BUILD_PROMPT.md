@@ -138,6 +138,10 @@ store-ready item). **Settle first how the app loads the product** and say plainl
 `server.url` is the only way a server-rendered product loads, and guideline 4.2 is the risk. Print the phone's alert
 address in the test build, and send it one alert from a one-off script (the Android `send-test-alert.mjs` is the model).
 Also check `ios.limitsNavigationsToAppBoundDomains` and `ios.contentInset` (default `never`: a notch trap) against the product's bars.
+**The top bar and the notch (left by Staff on a phone S1-E, 2026-12-30).** One part draws the phone's top bar
+(`components/shared/PageBar`) and one declaration pads it (`--page-bar-pad`, `app/globals.css`), with the safe areas already
+in it; they are zero today because the page does not reach under the notch. Turn that on, and add the top inset to the
+heights declared for the first paint: `--coach-bar-h`, the free portal's `.mhead` and `--dayof-bar-h`.
 
 ### Part 2 — the test list (record pass, fail or not run, with what you saw)
 

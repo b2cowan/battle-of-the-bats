@@ -823,12 +823,19 @@ the release-history memory.
 5. **The release list for /release:** production steps in order 660, 663, 666, 667, 668, 669, 670, 671, 672, 677, 678, 679, 683, 684 (each with its
    read-back in `MANUAL_PROD_STEPS.json`; 671 needs 668 to 670 first), then the code, then the switch. /accounting's review
    runs before hand-off (it touches what the product charges and records).
+   **A gate before step 6 (owner 2026-12-24; Staff on a phone plan §2.5, note 1):** camps do not open on production while
+   the camp instructor has no bar and no way back to Today from My sessions. That piece is Session S1-A of
+   [STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md) (the instructor's bottom bar, the
+   Account sheet with Today, the arrow back when they came from Today). Check that it is built, walked and in this
+   release or an earlier one. If it is not, stop and say so: S1-A runs first, on the owner's go.
 6. **The hold comes off:** `campsOpen()` on in production. The census test (`tests/unit/camps-switch-guard.test.ts`) stays as the
    record of every door; decide with the owner whether the switch itself stays (a kill switch) or goes.
 7. A last walk on staging with the policy version showing, then the promote.
 
 ### Done when
 - Every open owner question answered; the policy version frozen; the camp help unheld; plan facts and `plan-config.ts` agree.
+- A camp instructor on a phone gets from My sessions back to Today, and to Sign out, from a bar and an Account sheet
+  (Staff on a phone, Session S1-A), on production before or with the switch.
 - Production holds 660 to 672, 677 to 679, 683 and 684 with read-backs; camps open; the board line says Board Ready's product part is done.
 
 ---

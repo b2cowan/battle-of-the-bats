@@ -43,13 +43,15 @@
   letter-spacing: normal;
   color: var(--text-primary);
 }
-.accessTable { margin-bottom: 0.6rem; }
+/* The table reaches 0.75rem into the window's margin on each side and its outer cells pad that back: names and answers
+   stay level with the text above, and a shaded row (an ask, below) has room around both. */
+.accessTable { width: calc(100% + 1.5rem); margin: 0 -0.75rem 0.6rem; }
 .accessTable th,
 .accessTable td { padding: 0.5rem 0.5rem; }
 .accessTable th:first-child,
-.accessTable td:first-child { padding-left: 0; }
+.accessTable td:first-child { padding-left: 0.75rem; }
 /* The answer column hugs the right edge, so a plain "On"/"Off" ends where the dropdowns do (Stage 2 tab 4). */
-.accessTable .valueCell { text-align: right; padding-right: 0; }
+.accessTable .valueCell { text-align: right; padding-right: 0.75rem; }
 .accessSelect { height: 34px; min-height: 34px; padding: 0.3rem 0.45rem; width: auto; min-width: 5.5rem; }
 /* A row that differs from the role says so under its name (owner, 2026-10-19): the few marked, never the many. */
 .changedLine { display: block; font-size: var(--type-support); font-weight: 600; color: var(--home-olive); line-height: 1.35; }

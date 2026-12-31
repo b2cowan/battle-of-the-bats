@@ -88,7 +88,7 @@ Work one name at a time: grep, change the product, change its help, move on.
 4. **Close a place.** The one new line under the window's title, wherever that window opens. It must stay true on every door.
    Don't write that nothing is played that day: practices, events and tournaments carry on.
 5. **Bill.** `lib/club-money-words.ts` (~477, 509–510, 525, 1070, 1127) and `BudgetWindows.tsx:474`: "Bill $4,000 to teams",
-   "Bill teams from {line}", "Billed $4,000 to 5 teams", "Nothing is billed to a team until you bill it.", "the club pays it
+   "Bill teams from {line}", "Billed $4,000 to 5 teams", "No team is charged until you bill it.", "the club pays it
    unless you bill it to teams". The figure "allocated" takes off credits, so it is not the billed total: leave it.
 6. **Left in the budget.** `SUMMARY_WORDS.headroom` and `phoneYear` (`lib/club-money-words.ts:548–566`), the board report's
    row (`accounting/page.tsx:255`), and the coach's Money: `MoneyRail.tsx:223`, `OverviewDashboard.tsx:225` and `:234`,
@@ -195,5 +195,5 @@ walk:** a coach's request to bring a team in, a club at its team limit, and a to
 
 ## Progress (tick as you go)
 
-- [ ] 5A built 2026-12-30 (walk §745); walk passed
+- [x] 5A built 2026-12-30, committed `39de04ff1`; walk §745 passed 34 of 34, 2026-12-31
 - [ ] 5B built, committed; combined Stage 5 walk passed

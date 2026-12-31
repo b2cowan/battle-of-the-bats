@@ -82,17 +82,21 @@ function readWalks() {
   const OWED = /\*\*Result:?\*\*:?\s*(not walked|owed)|NOT YET WALKED/i;
   // The ledger writes a result several ways: "WALKED 2026-11-07 · PASSED 44 of 44", "Walked 2026-11-08, pasted
   // back…", "Result 2026-11-13 — PASSED 38/38", "SUPERSEDED", "Not owed", "accepted it UNWALKED",
-  // "Walked ✅ 2026-11-05", "✅ COMPLETE 2026-11-05".
-  const DONE = /\b(?:WALKED|Walked) (?:✅ )?\d{4}-\d{2}-\d{2}|✅ COMPLETE \d{4}-\d{2}-\d{2}|PASSED|passed \d+ of \d+|SUPERSEDED|Not owed|closed unwalked|UNWALKED on \d{4}|Walked, passed, \d{4}/;
+  // "Walked ✅ 2026-11-05", "✅ COMPLETE 2026-11-05", "Walked, 36 of 36", "Walked 31/31", "39 of 39 passed", "Walked by the
+  // owner 2026-12-14". A score short of its total ("Walked 10 of 42") is not a result.
+  const DONE = /\b(?:WALKED|Walked) (?:✅ )?\d{4}-\d{2}-\d{2}|✅ COMPLETE \d{4}-\d{2}-\d{2}|PASSED|passed \d+ of \d+|SUPERSEDED|Not owed|closed unwalked|UNWALKED on \d{4}|[Ww]alked,? (\d+)(?: of |\/)\1\b|\b(\d+) of \2 passed|Walked by the owner \d{4}|Walked, passed, \d{4}/;
+  // A walk exists when the section says "Walk published <date>" or carries a "**Walk:**" line with its page.
+  const WALK_LINE = /\*\*Walk:\*\*[^\n]*?(https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+)/;
   const walks = [];
   recent.forEach((h, k) => {
     const end = k + 1 < recent.length ? recent[k + 1].i : lines.length;
     const body = lines.slice(h.i, end).join('\n');
     const explicit = OWED.test(body);
     if (!explicit && DONE.test(body)) return;
-    if (!explicit && !/[Ww]alk published/.test(body)) return;
+    const walkLine = body.match(WALK_LINE);
+    if (!explicit && !walkLine && !/[Ww]alk published/.test(body)) return;
     const title = h.rest.split(' — ')[0].replace(/\*\*/g, '').trim();
-    const link = (body.match(/https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+/) || [null])[0];
+    const link = walkLine?.[1] || (body.match(/https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+/) || [null])[0];
     const published = (body.match(/[Ww]alk published[^\d]{0,12}(\d{4}-\d{2}-\d{2})/) || [null, null])[1];
     const steps = (body.match(/(\d+)\s+(?:steps|checks|boxes)/) || [null, null])[1];
     walks.push({ section: h.n, title, link, published, steps: steps ? Number(steps) : null, paused: /paused/i.test(body), recorded: explicit });

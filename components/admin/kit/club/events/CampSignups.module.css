@@ -68,9 +68,10 @@ p.moveLine:empty { margin: 0; }
   .facts dt { margin-top: 0.35rem; }
 }
 
-/* A sign-up's money (Session 4): a payment or a refund a row, its figure in one column, its one press at the end. */
+/* A sign-up's money (Session 4): a payment or a refund a row, its figure in one column, its one press at the end. All three share the first
+   line's baseline, so the press's label reads level with the words and the figure; the smaller lines run on below. */
 .moneyRows { margin: 0.25rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
-.moneyRows li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; gap: 0 0.75rem; }
+.moneyRows li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 0 0.75rem; }
 .moneyWhat { display: block; }
 .moneyFigure { font-variant-numeric: tabular-nums; }
 .spaced { margin-top: 1rem; }
@@ -79,8 +80,8 @@ p.moveLine:empty { margin: 0; }
    clear of the field that follows (Date received, or the Amount box when "Another amount" is picked). */
 .choices { margin-bottom: 0.9rem; }
 @media (min-width: 769px) { .choices .tick { min-height: 0; } .choices { gap: 0.6rem; } }
-.notice { margin-top: 1rem; }
 .onlyAmount { margin: 0; font-weight: 600; }
+.notice { margin-top: 1rem; }
 
 /* The sign-up window's photo line under a child's answers, and "Decline the whole sign-up"'s two lists: who comes off, who stays and why. */
 .photoFacts { margin-top: 0.75rem; }
