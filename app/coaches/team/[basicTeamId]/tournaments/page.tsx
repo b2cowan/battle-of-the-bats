@@ -12,6 +12,7 @@ import CoachTournamentRows from '@/components/coaches/CoachTournamentRows';
 import { attachTournamentFinishes } from '@/lib/coach-tournament-finish';
 import ScopeShelf from '@/components/coaches/ScopeShelf';
 import TeamSectionShell from '@/components/coaches/TeamSectionShell';
+import { FREE_PAGE_HELP } from '@/lib/coach-free-nav';
 import { Trophy } from 'lucide-react';
 import styles from './tournaments.module.css';
 import { tournamentToday } from '@/lib/timezone';
@@ -44,7 +45,7 @@ export default async function CoachTeamTournamentsPage({ params }: RouteParams) 
     <TeamSectionShell
       teamName={team.name}
       title="Tournaments"
-      help={{ module: 'coaches', sectionIds: ['tournaments'], fullGuideHref: '/coaches/help#tournaments' }}
+      help={FREE_PAGE_HELP.tournaments}
       meta={<span className={styles.count}>{history.length} {history.length === 1 ? 'entry' : 'entries'}</span>}
     >
       <RefreshOnReturn />

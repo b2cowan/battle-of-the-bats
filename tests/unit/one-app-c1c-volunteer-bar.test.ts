@@ -101,7 +101,8 @@ describe('One app C1-C — the measures', () => {
     assert.match(phone, /--dayof-bar-h: 53px;/);
     assert.match(cssRule(css, '.header'), /min-height: var\(--dayof-bar-h\);/);
     assert.match(readSource('app/globals.css'), /--dayof-bar-h:\s+52px;/);
-    assert.match(phone, /\.header \{[^}]*padding: 0\.45rem 1rem;/);
+    // One declaration for every bar since Staff on a phone S1-E (2026-12-30): 0.45rem × 1rem with the safe areas in it.
+    assert.match(phone, /\.header \{[^}]*padding: var\(--page-bar-pad\);/);
   });
 
   it('the bar stands down above 900px; the stacked lockup stands down at or below it', () => {

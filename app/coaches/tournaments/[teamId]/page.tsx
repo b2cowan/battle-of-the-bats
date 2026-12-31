@@ -9,8 +9,9 @@ import { findRepTeamAccessForRegistration, tournamentEntryTabTitle } from '@/lib
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { portalsInForce } from '@/lib/portal-in-force-server';
 import type { Organization } from '@/lib/types';
-import { COACHES_HELP_PATH, COACHES_TEAM_PATH, COACHES_TOURNAMENTS_PATH, portalTournamentRecordPath } from '@/lib/coaches-portal-routes';
+import { COACHES_TEAM_PATH, COACHES_TOURNAMENTS_PATH, portalTournamentRecordPath } from '@/lib/coaches-portal-routes';
 import CoachTournamentRecord from '@/components/coaches/CoachTournamentRecord';
+import { FREE_PAGE_HELP } from '@/lib/coach-free-nav';
 import { getSignedInUser } from '@/lib/two-step-session';
 
 type RouteParams = {
@@ -101,7 +102,7 @@ export default async function CoachTournamentRecordDetailPage({ params, searchPa
       /* A2: the shell's persistent header carries this page's identity + Flip. */
       hideHeader
       scheduleHref={linkedBasicTeamId ? `${COACHES_TEAM_PATH}/${linkedBasicTeamId}/schedule` : null}
-      helpGuideHref={`${COACHES_HELP_PATH}#tournaments`}
+      help={FREE_PAGE_HELP[COACHES_TOURNAMENTS_PATH]}
     />
   );
 }

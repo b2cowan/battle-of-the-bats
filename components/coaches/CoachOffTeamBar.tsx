@@ -24,8 +24,9 @@ export default function CoachOffTeamBar({ name }: { name: string }) {
   const { title, offTeam } = useCoachDeskTitle();
   const toToday = useArrowToToday(usePathname() ?? '');
   return (
-    <header data-tap-top="" role="banner" tabIndex={-1} className={`${styles.teamHeader} ${styles.offTeamBar}`}>
+    <header data-tap-top="" role="banner" tabIndex={-1} className={styles.teamHeader}>
       <PageBar
+        tone="workspace"
         marker="data-coach-off-team-bar"
         name={title?.kind === 'name' ? title.name : offTeam ?? name}
         back={toToday ? TODAY_BACK : null}

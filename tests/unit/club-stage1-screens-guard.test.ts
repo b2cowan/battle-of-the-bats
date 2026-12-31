@@ -258,7 +258,8 @@ describe('a page title carries no club name above it', () => {
     // <h1>/<span>, and each header's copy is display: none at the other's width, so the page has one <h1> at every width.
     assert.match(readCode('components/admin/useAdminPlace.tsx'), /isPageTitle: onOverview \|\| !!place,/);
     assert.match(readCode('components/admin/AdminTopStrip.tsx'), /isPageTitle \? <h1 className=\{own\.name\}>\{text\}<\/h1> : <span className=\{own\.name\}>\{text\}<\/span>/);
-    assert.match(bar, /isPageTitle\s*\n?\s*\? <h1 className=\{styles\.name\}>\{title\}<\/h1>\s*\n?\s*: <span className=\{styles\.name\}>\{title\}<\/span>/,
+    // MOVED BY STAFF ON A PHONE S1-E (owner 2026-12-30): the shared bar draws the element; this header says which.
+    assert.match(bar, /const nameAs = deskTitle \|\| isPageTitle \? 'h1' : 'span';/,
       'the bar’s name is an <h1> where it is the page’s title, a <span> where the page draws its own heading');
   });
 });

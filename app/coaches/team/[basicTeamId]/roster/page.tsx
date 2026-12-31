@@ -6,6 +6,7 @@ import { isPlatformAdminEmail } from '@/lib/platform-auth';
 import RosterEditor from '@/components/coaches/RosterEditor';
 import ScopeShelf from '@/components/coaches/ScopeShelf';
 import TeamSectionShell from '@/components/coaches/TeamSectionShell';
+import { FREE_PAGE_HELP } from '@/lib/coach-free-nav';
 import styles from '../team.module.css';
 import { getSignedInUser } from '@/lib/two-step-session';
 
@@ -30,7 +31,7 @@ export default async function CoachTeamRosterPage({ params }: RouteParams) {
       teamName={team.name}
       title="Roster"
       meta={<span className={styles.rosterCount}>{players.length} {players.length === 1 ? 'player' : 'players'}</span>}
-      help={{ module: 'coaches', sectionIds: ['recipe-add-player'], fullGuideHref: '/coaches/help#recipe-add-player' }}
+      help={FREE_PAGE_HELP.roster}
     >
       <RosterEditor basicTeamId={basicTeamId} initialPlayers={players} />
       {players.length > 0 && <ScopeShelf basicTeamId={basicTeamId} section="roster" />}

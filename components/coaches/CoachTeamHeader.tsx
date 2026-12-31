@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowLeft, ChevronDown, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useCoaches } from '@/lib/coaches-context';
 import { resolveLiveSeason, resolveClosedSeason } from '@/lib/coach-season-view';
 import { coachStripFacts, stripRecord } from '@/lib/coach-strip-facts';
@@ -15,6 +15,7 @@ import { useCoachBarSlotRef, useCoachDeskTitle } from '@/components/coaches/Coac
 import CoachTeamSwitchSheet from '@/components/coaches/CoachTeamSwitchSheet';
 import { useIsPhoneNav } from '@/lib/hooks/useIsPhoneNav';
 import { useHubBandSlot } from '@/components/shared/HubBandSlot';
+import PageBar, { PageBarDoor, PageBarName } from '@/components/shared/PageBar';
 import { TODAY_BACK, useArrowToToday } from '@/lib/from-today';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
@@ -22,15 +23,18 @@ import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
  * THE PHONE'S BAR (900px and below; above 900 it draws nothing — the strip names the page there, the sidebar's cell names
  * the team, CSS at 900/901, never a width read in script).
  *
+ * ⚖ THE ROW IS THE SHARED `PageBar` (Staff on a phone S1-E, 2026-12-30): the arrow, the name, the small line, the door and the "?" are
+ * drawn once for every workspace. This file keeps what is the team's: which name, the record's slot, the line's words, the tablet's
+ * status, the switcher's sheet, and the ground the row sits on.
+ *
  * ⚖ THE BAR NAMES THE PAGE (navigation Phase 5, E8 + F1–F8, owner 2026-11-12; the tournament phone's grammar since Phase 3).
  *   - The first line is the page's name from the ONE rule the computer's strip reads (`useCoachDeskTitle` →
  *     `coachDeskTitleAt`): the sidebar's lit row, in the sidebar's words, as the page's `<h1>`; the closed season's page
  *     names its season ("2025 Season"). The page's paper title hides at every width (`data-desk-named`), so no screen
  *     names itself twice.
- *   - ONE LEVEL DOWN (F1) a 44px arrow leads back and the line names where it goes ("← Roster"), from `coachDrillBack` —
- *     the address alone, so the server's first paint is the last. The record keeps its own name, chips and switcher at
- *     the top of the page (the player's name is a button that opens the player switcher; a record that loads late would
- *     otherwise arrive late in the bar), and that title stays the page's `<h1>`.
+ *   - ONE LEVEL DOWN (F1) a 44px arrow leads back (`coachDrillBack`, from the address alone, so the server's first paint is the last)
+ *     and the bar names the record: its title, chips and switcher are portaled in by the page (`CoachBarName`) as the page's
+ *     `<h1>`, and the kind of place ("Lineup") stands in until they arrive.
  *   - THE SMALL LINE (F2) is the team, then ONE chip when the season is not everyday — Draft, Game day, Complete — then the
  *     record. Game day and Complete replace the record (E7, the computer's rule). The words come from `coachStripFacts`,
  *     the strip's own rule, so a phone and a computer never disagree about the season. On a tablet (641–900, F6) the
@@ -175,7 +179,7 @@ function CoachTeamHeaderInner({
   const status = season?.programYearId === statusYearId ? rawStatus : null;
 
   // ── The two lines ──
-  // The name: the page's (an <h1>), the way back's (one level down), or — on an address no row lights, which today is only
+  // The name: the page's (an <h1>), the record's (one level down), or — on an address no row lights, which today is only
   // a redirect on its way — the team's own name, with the line then starting at the club.
   const back = desk?.kind === 'back' ? desk : null;
   const arrow = back ?? (toToday ? TODAY_BACK : null);
@@ -183,16 +187,14 @@ function CoachTeamHeaderInner({
   // ⚖ ONE LEVEL DOWN THE NAME IS THE RECORD'S (owner, 2026-11-12: the arrow is the only back; the bar always names the place you are
   // in): an empty slot the page's header portals its title into (`CoachBarName`), and — until a page fills it — the KIND of place
   // from the address ("Lineup", never the list you left). Not a heading: the page's portaled title is the <h1>.
-  const name = named !== null
-    ? <h1 className={styles.teamBarName}>{named}</h1>
-    : back
-      ? (
-        <>
-          <div ref={barSlotRef} className={styles.teamBarSlot} />
-          <span className={`${styles.teamBarName} ${styles.teamBarHere}`}>{back.here}</span>
-        </>
-      )
-      : <span className={styles.teamBarName}>{teamName}</span>;
+  const name = named ?? (back
+    ? (
+      <>
+        <div ref={barSlotRef} className={styles.teamBarSlot} />
+        <PageBarName className={styles.teamBarHere}>{back.here}</PageBarName>
+      </>
+    )
+    : teamName);
   // The small line's words. Every word shows on a tablet; the club and the season (and the record on game day) are a
   // tablet's only. The dot is drawn before every word but the first one a width shows — the first word on a tablet (CSS
   // `:first-child`), the first phone word on a phone (`data-lead-phone`) — so a hidden word never strands a dot.
@@ -225,7 +227,7 @@ function CoachTeamHeaderInner({
     </span>
   ));
   // Words first, then the chips (a chip never carries a dot): "14U AA · 3-2-1", "14U AA [GAME DAY]", "16U AA [COMPLETE]".
-  const line = <>{lineWords}{chips}</>;
+  const line = <span className={styles.teamBarLine}>{lineWords}{chips}</span>;
 
   return (
     <>
@@ -237,69 +239,58 @@ function CoachTeamHeaderInner({
       tabIndex={-1}
       className={`${styles.teamHeader}${onChat ? ` ${styles.teamHeaderPhoneChat}` : ''}`}
     >
-      <div className={styles.teamHeaderRow}>
-        {arrow && (
+      <PageBar
+        tone="workspace"
+        marker="data-coach-team-bar"
+        name={name}
+        nameAs={named !== null ? 'h1' : back ? 'own' : 'span'}
+        identityClassName={styles.teamBarIdentity}
+        back={arrow}
+        line={canSwitch ? (
+          /* ONE 44px target over the name and this line (R4, `PageBarDoor`): a tap anywhere on the two lines opens Your teams. */
+          <PageBarDoor
+            ref={switchButtonRef}
+            aria-expanded={switchOpen}
+            aria-controls={switchOpen ? 'coach-team-sheet' : undefined}
+            onClick={() => setSwitchOpenAt(o => (o === pathname ? null : pathname))}
+          >
+            {/* The button is named by what it shows — the team, its chip and its record — then what it does, so a screen
+                reader hears the season's facts and voice control can say the visible words (WCAG 2.5.3; /review
+                2026-11-12: an aria-label had replaced them). */}
+            {line}
+            <span className="sr-only">, switch team</span>
+          </PageBarDoor>
+        ) : line}
+        action={
           <>
-            <Link href={arrow.href} className={styles.teamBarBack} aria-label={`Back to ${arrow.label}`}>
-              <ArrowLeft size={18} aria-hidden />
-            </Link>
-            <span className={styles.teamBarBackRule} aria-hidden />
-          </>
-        )}
-        <div className={`${styles.teamBarIdentity}${canSwitch ? ` ${styles.teamBarIdentityDoor}` : ''}`}>
-          {name}
-          {canSwitch ? (
-            /* ONE 44px target over the name and this line (R4): the button's own box reaches up over the name (a top
-               padding the size of the name's line, given back by a negative margin) and 4px below the line, so the bar
-               keeps its height and a tap anywhere on the two lines opens Your teams. Positioned, so it lies over the name;
-               the <h1> stays outside the button. */
-            <button
-              ref={switchButtonRef}
-              type="button"
-              className={`${styles.teamBarLine} ${styles.teamHeaderSwitch}`}
-              aria-haspopup="menu"
-              aria-expanded={switchOpen}
-              aria-controls={switchOpen ? 'coach-team-sheet' : undefined}
-              onClick={() => setSwitchOpenAt(o => (o === pathname ? null : pathname))}
-            >
-              {/* The button is named by what it shows — the team, its chip and its record — then what it does, so a screen
-                  reader hears the season's facts and voice control can say the visible words (WCAG 2.5.3; /review
-                  2026-11-12: an aria-label had replaced them). */}
-              {line}
-              <span className="sr-only">, switch team</span>
-              <ChevronDown size={14} aria-hidden className={styles.teamHeaderSwitchChevron} />
-            </button>
-          ) : (
-            <div className={styles.teamBarLine}>{line}</div>
-          )}
-        </div>
-
-        {/* The tablet's status (641–900): game day, next up, or Complete with the final record. ⚠ NOT ON A PHONE (owner
-            ruling 2026-08-24, game day included): its game-day door cut to "6:30 p.m. · O…" at 390, and a door that ends in
-            an ellipsis is not a door. The phone's small line carries the Game day / Complete CHIP instead (F2, 2026-11-12),
-            which is a fact, not a door; the bench keeps its two phone doors (the Schedule's game row, the Overview's card). */}
-        <span className={styles.teamHeaderStatus}>
-          {s?.kind === 'complete' ? (
-            <>
-              <span className={styles.seasonChip}>Complete</span>
-              {s.finalRecord && <span className={styles.teamHeaderStat}>Final {s.finalRecord}</span>}
-            </>
-          ) : s?.kind === 'game_day' ? (
-            s.benchHref
-              ? <Link href={s.benchHref} className={styles.teamHeaderConsoleLink}>{gameDayLine}</Link>
-              : gameDayLine
-          ) : s?.kind === 'next' ? (
-            <span className={styles.teamHeaderStack}>
-              <span className={styles.teamHeaderStackKey}>Next</span>
-              <span className={styles.teamHeaderStackValue}>{s.when}</span>
+            {/* The tablet's status (641–900): game day, next up, or Complete with the final record. ⚠ NOT ON A PHONE (owner
+                ruling 2026-08-24, game day included): its game-day door cut to "6:30 p.m. · O…" at 390, and a door that ends in
+                an ellipsis is not a door. The phone's small line carries the Game day / Complete CHIP instead (F2, 2026-11-12),
+                which is a fact, not a door; the bench keeps its two phone doors (the Schedule's game row, the Overview's card). */}
+            <span className={styles.teamHeaderStatus}>
+              {s?.kind === 'complete' ? (
+                <>
+                  <span className={styles.seasonChip}>Complete</span>
+                  {s.finalRecord && <span className={styles.teamHeaderStat}>Final {s.finalRecord}</span>}
+                </>
+              ) : s?.kind === 'game_day' ? (
+                s.benchHref
+                  ? <Link href={s.benchHref} className={styles.teamHeaderConsoleLink}>{gameDayLine}</Link>
+                  : gameDayLine
+              ) : s?.kind === 'next' ? (
+                <span className={styles.teamHeaderStack}>
+                  <span className={styles.teamHeaderStackKey}>Next</span>
+                  <span className={styles.teamHeaderStackValue}>{s.when}</span>
+                </span>
+              ) : null}
             </span>
-          ) : null}
-        </span>
 
-        {/* The page's "?" — LAST, at the bar's right end, through scroll (F3 A). Its width is held while nothing is
-            published, so the line does not re-cut when a page's help arrives after hydration. */}
-        <CoachPageHelpSlot reserve />
-      </div>
+            {/* The page's "?" — LAST, at the bar's right end, through scroll (F3 A). Its width is held while nothing is
+                published, so the line does not re-cut when a page's help arrives after hydration. */}
+            <CoachPageHelpSlot reserve />
+          </>
+        }
+      />
 
       {/* Game-week book nudge (Scouting book P2): an attached row of the pinned bar, gated on the SAME status the bar renders
           from and only for the very game the status names. */}

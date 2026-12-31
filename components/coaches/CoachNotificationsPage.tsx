@@ -10,7 +10,7 @@ import NotificationReader from '@/components/notifications/NotificationReader';
 import { useNotificationFeed } from '@/components/notifications/useNotificationFeed';
 import { orgBell, TEAM_COACH_BELL } from '@/lib/notification-bell-scope';
 import { COACHES_NOTIFICATIONS_PATH } from '@/lib/coaches-portal-routes';
-import { FREE_NOTIFICATIONS_HELP } from '@/lib/coach-free-nav';
+import { FREE_PAGE_HELP } from '@/lib/coach-free-nav';
 import { COACH_NOTIFICATIONS_TITLE } from '@/lib/coach-off-team-pages';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
@@ -90,7 +90,7 @@ export default function CoachNotificationsPage(props: { orgSlug: string; free?: 
     ? `/account/notifications?back=${encodeURIComponent(here)}`
     : `/account/notifications?focus=coach-${props.orgSlug}&back=${encodeURIComponent(here)}`;
   const help = free
-    ? FREE_NOTIFICATIONS_HELP
+    ? FREE_PAGE_HELP[COACHES_NOTIFICATIONS_PATH]
     : {
         module: 'coaches' as const,
         sectionIds: ['premium-portal-tour'],

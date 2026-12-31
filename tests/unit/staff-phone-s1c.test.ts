@@ -9,7 +9,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { freeCoachBarAt, FREE_NOTIFICATIONS_HELP } from '../../lib/coach-free-nav.ts';
+import { freeCoachBarAt, freeCoachHelpAt } from '../../lib/coach-free-nav.ts';
 import { coachOffTeamPageName } from '../../lib/coach-off-team-pages.ts';
 import { COACHES_NOTIFICATIONS_PATH } from '../../lib/coaches-portal-routes.ts';
 import { readCode, readSource } from './_source-code.ts';
@@ -33,7 +33,7 @@ describe('P4: these four pages draw the bar', () => {
   });
 
   it('it is the shared bar on the team bar\'s ground, which draws nothing above 900', () => {
-    assert.match(BAR, /className=\{`\$\{styles\.teamHeader\} \$\{styles\.offTeamBar\}`\}/);
+    assert.match(BAR, /className=\{styles\.teamHeader\}/);
     assert.match(BAR, /<PageBar\s/);
     assert.match(COACH_CSS, /@media \(min-width: 901px\) \{\s*\.teamHeader \{ display: none; \}\s*\}/);
     assert.doesNotMatch(BAR, /\bline=/, 'no small line: the page is the workspace\'s, not a team\'s');
@@ -51,7 +51,10 @@ describe('P4: these four pages draw the bar', () => {
 
   it('the free coach\'s Notifications: the shell\'s bar, named, with the "?"; the page\'s own header folds under it', () => {
     assert.deepEqual(freeCoachBarAt(COACHES_NOTIFICATIONS_PATH), { name: 'Notifications', back: null, record: false });
-    assert.match(SHELL, /<HelpButton iconOnly label="Notifications" help=\{FREE_NOTIFICATIONS_HELP\} \/>/);
+    // Moved by S1-E (owner 2026-12-30): the bar draws every free page's "?" from one table.
+    assert.match(SHELL, /<PageHelpDoor help=\{freeCoachHelpAt\(/);
+    const FREE_NOTIFICATIONS_HELP = freeCoachHelpAt(COACHES_NOTIFICATIONS_PATH)!;
+    assert.equal(FREE_NOTIFICATIONS_HELP.label, 'Notifications');
     assert.equal(FREE_NOTIFICATIONS_HELP.fullGuideHref, '/coaches/help#faq-coach-free-bell');
     // The topic exists: until 2026-12-30 this asked for a sub-topic as a section, and the panel said "coming soon".
     const guide = readSource('lib/help-content/coaches.tsx');

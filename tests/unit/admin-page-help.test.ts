@@ -165,11 +165,12 @@ describe('the chrome draws the "?"; no admin page draws its own (two "?"s would 
   });
   it('the phone bar: the "?" is the row’s last control, after the globe; one per width', () => {
     const bar = readCode('components/admin/AdminEventHeader.tsx');
+    // MOVED BY STAFF ON A PHONE S1-E (owner 2026-12-30): the row and the "?"'s own look are the shared bar's.
     const row = bar.slice(bar.indexOf('className={styles.row}'), bar.indexOf('{tabbed && <HubTabBar'));
     assert.ok(row.indexOf('<FlipPill') < row.indexOf('<AdminPageHelpDoor'), 'after the globe');
-    assert.match(row, /<AdminPageHelpDoor suspended=\{suspended\} className=\{styles\.help\} spacerClassName=\{styles\.helpSpacer\} \/>\s*<\/div>\s*$/, 'last in the row');
+    assert.match(row, /<AdminPageHelpDoor suspended=\{suspended\} \{\.\.\.PAGE_BAR_HELP\} \/>\s*<\/>\s*\}\s*\/>\s*$/, 'last in the row');
     const css = readCode('components/admin/kit/AdminKitEventHeader.module.css');
-    assert.match(css, /\.help \{ flex: none;/, 'never cut or pushed off: the line’s words give way first');
+    assert.match(readCode('components/shared/PageBar.module.css'), /\.help, \.control \{ flex: none;/, 'never cut or pushed off: the line’s words give way first');
     assert.match(css, /\.header\.deskBand \.row \{ display: none; \}/, 'the bar’s row is the phone’s (the strip’s above 900)');
   });
   it('a cancelled account’s page draws none, at either end; a page’s own topic wins over the address’s', () => {

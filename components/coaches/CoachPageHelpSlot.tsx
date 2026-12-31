@@ -5,7 +5,7 @@ import type { HelpRequest } from '@/components/help/help-drawer-context';
 import {
   PageHelpChannelProvider, PageHelpDoor, usePageHelpPublisher, usePublishPageHelp, usePublishedPageHelp,
 } from '@/components/help/PageHelpChannel';
-import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
+import { PAGE_BAR_HELP } from '@/components/shared/PageBar';
 import stripStyles from './CoachTopStrip.module.css';
 
 /**
@@ -122,5 +122,5 @@ export function useCoachPageHelp(help: HelpRequest | null, label?: string): Coac
  * strip's `reserve`), so the bar's two lines do not re-cut when a page's help arrives after hydration.
  */
 export function CoachPageHelpSlot({ reserve = false, holdMs }: { reserve?: boolean; holdMs?: number } = {}) {
-  return <PageHelpDoor help={usePublishedPageHelp()} reserve={reserve} holdMs={holdMs} className={styles.teamHeaderHelp} spacerClassName={styles.teamHeaderHelpSpacer} />;
+  return <PageHelpDoor help={usePublishedPageHelp()} reserve={reserve} holdMs={holdMs} {...PAGE_BAR_HELP} />;
 }

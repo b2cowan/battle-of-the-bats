@@ -10,6 +10,7 @@ import { isPlatformAdminEmail } from '@/lib/platform-auth';
 import ScheduleEditor from '@/components/coaches/ScheduleEditor';
 import ScopeShelf from '@/components/coaches/ScopeShelf';
 import TeamSectionShell from '@/components/coaches/TeamSectionShell';
+import { FREE_PAGE_HELP } from '@/lib/coach-free-nav';
 import styles from '../team.module.css';
 import { getSignedInUser } from '@/lib/two-step-session';
 
@@ -39,7 +40,7 @@ export default async function CoachTeamSchedulePage({ params }: RouteParams) {
       teamName={team.name}
       title="Schedule"
       meta={<span className={styles.rosterCount}>{events.length} {events.length === 1 ? 'event' : 'events'}</span>}
-      help={{ module: 'coaches', sectionIds: ['recipe-build-coach-schedule'], fullGuideHref: '/coaches/help#recipe-build-coach-schedule' }}
+      help={FREE_PAGE_HELP.schedule}
     >
       <ScheduleEditor basicTeamId={basicTeamId} initialEvents={events} tournamentGames={tournamentGames} />
       {(events.length > 0 || tournamentGames.length > 0) && <ScopeShelf basicTeamId={basicTeamId} section="schedule" />}

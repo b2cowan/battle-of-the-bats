@@ -12,6 +12,8 @@ import { readCode } from './_source-code.ts';
 
 const bar = readCode('components/admin/AdminEventHeader.tsx');
 const css = readCode('components/admin/kit/AdminKitEventHeader.module.css');
+/** MOVED BY STAFF ON A PHONE S1-E (owner 2026-12-30): the row itself (the arrow, the name, the small line's face, the door, the "?") is the shared bar's. */
+const shared = readCode('components/shared/PageBar.module.css');
 /** The ONE place model both headers draw (round 4, 2026-11-08). */
 const model = readCode('components/admin/useAdminPlace.tsx');
 const strip = readCode('components/admin/AdminTopStrip.tsx');
@@ -37,9 +39,12 @@ describe('the admin bar never shrinks on scroll', () => {
   });
 
   it('the portal masthead’s padding: 0.45rem on a phone, 0.5rem on desktop; the 44px pill overhangs by 4px', () => {
-    assert.match(block(css, '.header'), /padding: calc\(0\.45rem \+ env\(safe-area-inset-top\)\) [^;]* 0\.45rem /);
+    // One declaration for every workspace's bar since Staff on a phone S1-E (2026-12-30).
+    assert.match(block(css, '.header'), /padding: var\(--page-bar-pad\);/);
+    assert.match(readCode('app/globals.css'), /--page-bar-pad: calc\(0\.45rem \+ env\(safe-area-inset-top, 0px\)\) [^;]* 0\.45rem /);
     assert.match(css, /@media \(min-width: 901px\) \{\s*\.header \{[^}]*padding: 0\.5rem 2rem;/);
-    assert.match(css, /\.pill \{ margin-block: -4px; \}/);
+    assert.match(shared, /\.help, \.control \{ flex: none; margin-block: -4px; \}/);
+    assert.ok(bar.includes('className={`${styles.pill} ${PAGE_BAR_CONTROL}`}'), 'the globe is the shared bar’s control square');
   });
 });
 
@@ -47,13 +52,14 @@ describe('the small line sits under the name (the phone’s; round 4 took it off
   // ⚖ Navigation Phase 3 (owner 2026-11-11, E5 + R1): on an event's page the small line is the event DOOR (its name, the phase
   // chip, a chevron — no dates, R1); a place keeps its line of facts (section · detail · chip). Updated deliberately.
   it('the name comes first; under it the event door (a tournament) or the line of facts (a place)', () => {
-    const identity = bar.slice(bar.indexOf('className={styles.identity}'));
-    const at = (s: string) => { const i = identity.indexOf(s); assert.ok(i >= 0, s); return i; };
-    assert.ok(at('{name}') < at('{eventDoor}') && at('{eventDoor}') < at('className={styles.meta}'), 'name, then the door or the line');
-    const meta = identity.slice(at('className={styles.meta}'));
+    // MOVED BY STAFF ON A PHONE S1-E (owner 2026-12-30): the shared bar puts the line under the name; the bar hands it the door, else the place's line.
+    assert.match(bar, /line=\{eventDoor \|\| placeLine \|\| null\}/, 'the door or the line');
+    const row = readCode('components/shared/PageBar.tsx');
+    assert.ok(row.indexOf('<PageBarName as={nameAs}') < row.indexOf('{line}</span>'), 'the name, then the line');
+    const meta = bar.slice(bar.indexOf('const placeLine = hasMeta && ('), bar.indexOf('const deskClass'));
     assert.ok(meta.indexOf('{facts.map(') < meta.indexOf('place?.chip &&'), 'section before the chip');
     const door = bar.slice(bar.indexOf('const eventDoor = onEvent && ('), bar.indexOf('const deskClass'));
-    assert.ok(door.indexOf('{title}') < door.indexOf('{phaseChip}') && door.indexOf('{phaseChip}') < door.indexOf('<ChevronDown'), 'name · chip · chevron');
+    assert.ok(door.indexOf('{title}') < door.indexOf('{phaseChip}') && door.indexOf('{phaseChip}') < door.indexOf('</PageBarDoor>'), 'name · chip · then the door’s own chevron');
     assert.doesNotMatch(door, /dates/, 'R1: the dates are the list rows’ words, not the small line’s');
     assert.doesNotMatch(bar, /eyebrow/i, 'no eyebrow above the name');
   });
@@ -68,9 +74,11 @@ describe('the small line sits under the name (the phone’s; round 4 took it off
   });
 
   it('the line is the portal meta voice: data face, label step, normal weight, no tracking, no capitals', () => {
-    const meta = block(css, '.meta');
+    const meta = block(shared, '.line');
     for (const decl of [/font-family: var\(--font-data\)/, /font-size: var\(--type-label\)/, /font-weight: 400/,
-      /letter-spacing: normal/, /text-transform: none/, /color: var\(--text-tertiary\)/]) assert.match(meta, decl);
+      /color: var\(--page-bar-faint/]) assert.match(meta, decl);
+    assert.match(block(shared, '.workspace'), /--page-bar-faint: var\(--text-tertiary\);/);
+    assert.doesNotMatch(block(css, '.meta'), /font|color/, 'the words take the shared line’s face, never a second copy');
   });
 
   it('the dot is drawn between words, never before the chip', () => {
@@ -139,15 +147,16 @@ describe('a club place names itself in the bar, and its tabs pin inside it', () 
     const at = (s: string) => { const i = bar.indexOf(s); assert.ok(i >= 0, s); return i; };
     // ⚖ Moved deliberately (One app C1-C, A2 + ask 4, owner 2026-12-19): the way up is the place's own, else the arrow back to
     // Today on the screen a trip from Today landed on (`arrow`).
-    assert.ok(at('{arrow && (') < at('className={styles.identity}'), 'the way up leads the row');
-    assert.ok(at('className={styles.switcher}') < at('className={styles.meta}'), 'the switcher sits beside the name');
+    // MOVED BY STAFF ON A PHONE S1-E (owner 2026-12-30): the shared bar draws the arrow first, in the coach portal's spacing.
+    assert.ok(at('back={arrow}') >= 0, 'the way up leads the row');
+    assert.match(bar, /<PageBarName as=\{nameAs\}>\{name\}<\/PageBarName><span className=\{styles\.switcher\}>/, 'the switcher sits beside the name');
     assert.ok(at('{facts.map(') < at('place?.chip &&'), 'the chip ends the small line');
-    assert.ok(at('<HubTabBar inBar') > at('className={styles.pill}'), 'the tab row is under the bar’s row');
+    assert.ok(at('<HubTabBar inBar') > at('<FlipPill'), 'the tab row is under the bar’s row');
     assert.match(css, /\.header\.withTabs \{ padding-bottom: 0; \}/);
     // ⚖ UPDATED IN THE OPEN (navigation Phase 6b, T6·3, owner 2026-11-13): the bar's "?" took 44px of its width, so the name
     // beside its switcher WRAPS to a second line when it must (the record bars' rule, 5b) and is cut only past two; the
     // switcher never is. (It was cut to one line, walk §486 E.)
-    assert.match(css, /\.header \.titleRow \.name \{[^}]*-webkit-line-clamp: 2;/);
+    assert.match(css, /\.titleRow > \[data-page-bar-name\] \{[^}]*-webkit-line-clamp: 2;/);
     assert.match(css, /\.switcher \{ flex: none;/);
   });
 
@@ -220,11 +229,11 @@ describe('desktop: the place in the strip, the bar is the tab band, the club cel
     assert.match(model, /isPageTitle: onOverview \|\| !!place,/);
     // ⚖ Navigation Phase 3 (2026-11-11): where the strip names the page on a computer, the bar names the SAME page on a phone,
     // as the page's `<h1>` (and the paper's is hidden at both widths). Updated deliberately.
-    assert.match(bar, /const name = deskTitle\s*\? <h1 className=\{styles\.name\}>\{deskTitle\}<\/h1>\s*: isPageTitle\s*\? <h1 className=\{styles\.name\}>\{title\}<\/h1>\s*: <span className=\{styles\.name\}>\{title\}<\/span>;/);
+    assert.match(bar, /const name = deskTitle \?\? title;\s*const nameAs = deskTitle \|\| isPageTitle \? 'h1' : 'span';/);
     // The event door is a button BESIDE the heading, never around it.
     const door = bar.slice(bar.indexOf('const eventDoor = onEvent && ('), bar.indexOf('const deskClass'));
-    assert.match(door, /<button/);
-    assert.doesNotMatch(door, /<h1|\{name\}/);
+    assert.match(door, /<PageBarDoor/);
+    assert.doesNotMatch(door, /<h1|\{name\}|PageBarName/);
     assert.match(strip, /const name = isPageTitle \? <h1 className=\{own\.name\}>\{text\}<\/h1> : <span className=\{own\.name\}>\{text\}<\/span>;/);
     // D2: Overview's strip says "Overview" (the phone's Overview bar still names the club, A3).
     assert.match(strip, /const text = onOverview \? 'Overview' : title;/);

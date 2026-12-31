@@ -31505,3 +31505,18 @@ Built 2026-12-30; no migration. Ruling P4 (owner 2026-12-24); brief `STAFF_ON_A_
 
 **Layout:** clean on the four pages at three widths. That run skipped the sweep's check of the "UAT First Plan" team, which the Practice plans session was using; none of the four pages open it.
 <!-- /§741 -->
+
+## §742 · Staff on a phone · Stage 1 · Session S1-E · One build of the phone top bar — **On a phone (900 wide and under) one part draws the top bar in every workspace: the coach's, the free coach's, the club's, a tournament's and the staff tools'. The free coach's ? is in the bar on every page, its last control. The club's and tournament's back arrow sits where the coach's does. A computer is unchanged.** 🔲 **Walk owed**
+<!-- §742 -->
+**Walk:** [STAFF_ON_A_PHONE_S1E_WALK.html](STAFF_ON_A_PHONE_S1E_WALK.html), artifact https://claude.ai/artifact/2nhJpKoF7TcZjYUFPWBdtX (35 steps in seven parts; 4 owner calls). Parts 1 to 6 on the dev server, Part 7 in the FLHQ Dev · WebView app against staging, after a push. Password `UATPassword2026!`: `uat-club-coach-15aaa@uat-rep-club.local`, `uat-free-coach@uat-free-coach.local`, `uat-club-owner@uat-rep-club.local`, `uat-plus-scorekeeper@uat-plus-org.local`.
+
+Built 2026-12-30; no migration. Finding G-1; brief `STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md` Session S1-E. **Two rulings (owner 2026-12-30, before the build):** the free coach's ? stands in the bar on every page; the back arrow is the coach portal's. Held by `staff-phone-s1e`, eleven moved tests, and a new rule in the layout check (`one-top-bar`): a staff screen at 900 wide and under has the shared bar exactly once, its exceptions named in the rule.
+
+**The four calls:** (1) from 769 to 900 wide the coach's ? is a full 44px target, so it sits 5px further in and the next practice 10px further left; (2) the club's and tournament's switch arrow sits 4px further right and the name has 4px more; (3) which topic opens on the four free pages that had no ?; (4) a free coach with several teams keeps the arrow beside the team's name.
+
+**Checked in a browser, not in the walk:** 80 screens before and after at 390 and at 768, 11 of them also at 320, 850 and in dark: the premium coach's pages are identical except for call 1; every free page's ? opens that page's help; a free coach with two teams (the server's answer altered in the browser). **Not seen on a screen:** a cancelled club's bar (that login stops at the Terms page); a test holds it.
+
+**/review (standard; correctness and blast radius, 2026-12-30):** no Critical or High. **Fixed, Medium:** the new layout rule would have failed the preview screens, which have no bar on purpose. **Fixed, Low:** the free Chat page's ? named one kind of room, not both. **Left for One app's iPhone half, Low:** the heights declared for the first paint do not count the notch yet.
+
+**Layout:** no new findings on 12 free coach screens and on the coach, club, tournament and staff tool screens the change reaches, at 361, 768 and 1440. The plain command refuses to start while the "UAT First Plan" team is not as its seed left it, so the run went round that one check.
+<!-- /§742 -->

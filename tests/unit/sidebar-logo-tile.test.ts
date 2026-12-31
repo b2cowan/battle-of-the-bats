@@ -65,7 +65,8 @@ describe('the logo tile is decided on the server and built once', () => {
   });
 
   it('the back link has ONE look: no bar hover on --white-8, no stretched --home-line rule', () => {
-    for (const f of ['components/admin/AdminTopStrip.module.css', 'components/admin/kit/AdminKitEventHeader.module.css', 'components/admin/AdminPageHeader.module.css']) {
+    // MOVED BY STAFF ON A PHONE S1-E (owner 2026-12-30): the phone bar's arrow is the shared `PageBar`'s, so it is not on this list.
+    for (const f of ['components/admin/AdminTopStrip.module.css', 'components/admin/AdminPageHeader.module.css']) {
       const css = readSource(f);
       assert.doesNotMatch(css, /\.back:hover \{[^}]*--white-8/, f);
       assert.match(css, /\.backRule \{[^}]*height: 22px;[^}]*--home-line-strong/, f);

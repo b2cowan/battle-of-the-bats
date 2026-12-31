@@ -182,7 +182,8 @@ export default function CoachChatView({ empty }: {
     // Both guides are offered together because a coach cannot tell from the nav which kind of room
     // they are about to open, and the two behave differently (staff-room history is not shared).
     const chatHelp = (
-      <HelpButton
+      // The free portal's phone bar holds the "?" (Staff on a phone S1-E): `data-bar-named` folds this one there, and only there.
+      <span data-bar-named="" style={{ display: 'contents' }}><HelpButton
         iconOnly
         label="Chat"
         help={{
@@ -197,7 +198,7 @@ export default function CoachChatView({ empty }: {
             ? `/${helpOrgSlug}/coaches/help#recipe-tournament-chat`
             : pathname.startsWith('/coaches/') ? '/coaches/help#recipe-tournament-chat' : undefined,
         }}
-      />
+      /></span>
     );
 
     const roomList = (

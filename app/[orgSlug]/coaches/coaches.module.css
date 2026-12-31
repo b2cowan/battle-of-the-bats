@@ -701,103 +701,45 @@
   .teamHeader { display: none; }
 }
 
-/* ⚖ THE BAR NAMES THE PAGE (navigation Phase 5, E8 + F1–F8, owner 2026-11-12): the tournament phone's bar, measure for measure
-   (`AdminKitEventHeader.module.css`: the page's name at 16px bold over an 11px mono small line, 0.45rem padding, about 53px
-   with its rule) — the page's name, or one level down a 44px arrow and the way back's name; then the team's small line; the
-   tablet's status (641–900); the "?" last. Two lines from the first frame, and THE BAR NEVER CHANGES SHAPE UNDER SCROLL, at
+/* ⚖ THE BAR NAMES THE PAGE (navigation Phase 5, E8 + F1–F8, owner 2026-11-12), and THE ROW IS THE SHARED `PageBar`
+   (`components/shared/PageBar.module.css`, Staff on a phone S1-E, 2026-12-30): the arrow, the name, the small line's face, the team
+   door and the "?" live there, once for every workspace. Here: the ground above, a record's slot, the line's words and the
+   tablet's status (641–900). Two lines from the first frame, and THE BAR NEVER CHANGES SHAPE UNDER SCROLL, at
    any width (2026-08-19 desktop, 2026-09-21 phone stage 1 · B2: the old bar SNAPPED 59→36 under the thumb and hid the "?";
    a collapse was rejected on sight both times — do not bring one back). The one-line name · record form B2 chose is retired
    by E8 on purpose: the team rides the small line now. The 44px controls overhang the row by 4px so it never grows. */
-.teamHeaderRow { display: flex; align-items: center; gap: 0.5rem; min-height: 36px; }
 
-/* One level down (F1): the arrow alone, a 44px square overhanging the bar 4px top and bottom (the tournament bar's `.back`
-   at 900 and below); its destination is its spoken name and the line beside it says it too. Then the hairline that says
-   "chrome, not the title" (the strip's `.backRule`), full height like the drawing's `.pbr.st`. */
-.teamBarBack {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--tap-min, 44px);
-  height: var(--tap-min, 44px);
-  margin: -4px 0 -4px -0.75rem;
-  border-radius: 6px;
-  color: var(--text-secondary);
-  text-decoration: none;
-}
-@media (hover: hover) {
-  .teamBarBack:hover { color: var(--text-primary); background: var(--home-olive-soft); }
-}
-.teamBarBack:active, .teamBarBack:focus-visible { color: var(--text-primary); background: var(--home-olive-soft); }
-.teamBarBack:focus-visible { outline: 2px solid var(--home-olive, var(--primary-light)); outline-offset: -2px; }
-.teamBarBackRule { flex: none; width: 1px; align-self: stretch; margin-block: 2px; background: var(--home-line-strong, rgba(255,255,255,0.14)); }
-
-.teamBarIdentity { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
-/* The page's name: the UI sans at 700 — a name is data (owner-picked 2026-08-02: heavy condensed type only at large sizes or
-   uppercase). It is the page's `<h1>` on a named page, so the heading's own margins are zeroed. One line, cut with "…" — except a
-   RECORD's name one level down, which wraps (`.teamBarSlot > .teamBarName`, below). */
-.teamBarName {
-  margin: 0;
-  min-width: 0;
-  font-family: var(--font-sans);
-  font-size: var(--type-heading);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: normal;
-  text-transform: none;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 /* ⚖ ONE LEVEL DOWN THE FIRST LINE IS THE RECORD'S NAME (owner, 2026-11-12: "the arrow is the only thing representing back and the
    bar always names the place you are in"). `.teamBarSlot` is where the page's header portals its title (and chips) — `CoachBarName`;
-   the page's own <h1> carries `.teamBarName`, so it looks as a named page's does. `.teamBarHere` is the stand-in until then: the KIND
+   the page's own <h1> is a `PageBarName`, so it looks as a named page's does. `.teamBarHere` is the stand-in until then: the KIND
    of place from the address ("Lineup"), gone the moment the slot has content, and an empty slot draws nothing. */
 /* It wraps (Phase 5b, A6·1): a long name takes the line and a chip beside it ("Off the roster") drops under it, rather than
    squeezing the name into a narrow column of hyphen-broken lines. */
 .teamBarSlot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.4rem; min-width: 0; }
 .teamBarSlot:empty { display: none; }
 .teamBarSlot:not(:empty) + .teamBarHere { display: none; }
-/* ⚖ A RECORD'S NAME WRAPS, NEVER CUT (navigation Phase 5b, A6·1, owner 2026-11-12; stage 4 · E5 — a name a coach typed is never
-   clipped). Every drill-in's name in the slot is typed — a player, a lineup's opponent, a plan's title — so it is one rule: the bar
-   grows a line and the band under it follows (`--coach-header-h`, measured by the bar). A page's name (`.teamBarName` outside the
-   slot) is a short sidebar word and keeps its one line. */
-.teamBarSlot > .teamBarName { flex: 0 1 auto; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+/* ⚖ A RECORD'S NAME WRAPS, NEVER CUT (navigation Phase 5b, A6·1, owner 2026-11-12; stage 4 · E5): `PageBarName`'s `wraps`. Every
+   drill-in's name in the slot is typed — a player, a lineup's opponent, a plan's title — so it is one rule: the bar grows a line and
+   the band under it follows (`--coach-header-h`, measured by the bar). */
 /* A chip the page hands over (the opponent's record) must not grow the bar: it would sit at the body's 1.6 line height and its own
    padding, ~10px taller than the 53px floor — the small line's chips (`.teamBarLine .teamBarChip`) pin theirs the same way
    (/review 2026-11-12). */
-.teamBarSlot > :not(.teamBarName) { flex: none; line-height: 1; padding-block: 0.05rem; }
+.teamBarSlot > :not([data-page-bar-name]) { flex: none; line-height: 1; padding-block: 0.05rem; }
 /* A player's name is the switcher BUTTON (the page's own element, portaled whole). Its 44px box overhangs the line by padding and an
    equal negative margin, so one line keeps the bar's 53px and each wrapped line adds exactly its own height (a fixed overhang on a
    44px floor would let a second line overlap the small line). */
-.teamBarSlot > .teamBarName > button {
+.teamBarSlot > [data-page-bar-name] > button {
   min-height: 0;
   align-items: flex-start;
   padding-block: calc((var(--tap-min, 44px) - 1.2em) / 2);
   margin-block: calc((1.2em - var(--tap-min, 44px)) / 2);
 }
-.teamBarSlot > .teamBarName > button > span { min-width: 0; }
+.teamBarSlot > [data-page-bar-name] > button > span { min-width: 0; }
 /* The ▾ rides beside the name's FIRST line, not the middle of a wrapped name (the drawing's `align-self: flex-start`; /design
    2026-11-12): a three-line name must not send the chevron floating at mid-height. A one-line name centres it as before. */
-.teamBarSlot > .teamBarName > button > svg { margin-top: calc((1.2em - 16px) / 2); }
-/* The small line (F2): the masthead's meta voice — the data face at the label step, normal weight, the 11px/1.3 line (left
-   to inherit the body's, the tournament bar stood 2px taller). The team's name gives way first; the record and the chips
-   never do. */
-.teamBarLine {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  margin-top: 0.12rem;
-  font-family: var(--font-data); /* type-ok: eyebrow */
-  font-size: var(--type-label);
-  font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: normal;
-  text-transform: none;
-  color: var(--text-tertiary);
-  white-space: nowrap;
-}
+.teamBarSlot > [data-page-bar-name] > button > svg { margin-top: calc((1.2em - 16px) / 2); }
+/* The small line's words (F2), in the shared line's face. The team's name gives way first; the record and the chips never do. */
+.teamBarLine { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .teamBarWord { flex: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .teamBarWord:first-child { flex: 0 1 auto; }
 /* ⚠ The separator is drawn before every word except the first one THIS WIDTH shows — the first word on a tablet (every word
@@ -817,38 +759,11 @@
   .teamBarWord:first-child::before { content: none; margin: 0; }
   /* The tablet's column is wide: it hugs its two lines so the chevron stays at the end of ITS line, not beside the status at
      the bar's far end (/design 2026-11-12); the status and the "?" keep the right end. */
-  .teamBarIdentity { flex: 0 1 auto; margin-right: auto; }
+  .teamHeader .teamBarIdentity { flex: 0 1 auto; margin-right: auto; }
 }
 
 /* The record is a fact worth reading, so it carries weight. */
 .teamHeaderRecord { color: var(--text-secondary); font-weight: 700; }
-
-/* ── THE TEAM DOOR (with two or more teams): ONE 44px target over the name and the line (the tournament phone's R4) ──
-   The line is the button; its OWN BOX reaches up over the name (a top padding the size of the name's 19.2px line and the
-   gap, given back by a negative margin) and 4px below the line, so the bar keeps its height and a tap anywhere on the two
-   lines opens Your teams. Positioned, so it lies over the `<h1>` for a tap; the `<h1>` stays outside the button. The chevron
-   lives at the identity column's right end, on the line's own row (the tournament bar's, owner 2026-11-11), in a lane the
-   column keeps free so neither the name nor the line runs under it. */
-.teamHeaderSwitch {
-  position: relative;
-  appearance: none;
-  width: 100%;
-  margin: calc(0.12rem - 1.65rem) 0 -4px;
-  padding: 1.65rem 0 4px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-.teamHeaderSwitch:focus-visible { outline: 2px solid var(--home-olive, var(--primary-light)); outline-offset: 2px; }
-.teamHeaderSwitch:active { background: color-mix(in srgb, var(--home-olive, var(--primary-light)) 10%, transparent); }
-.teamHeaderSwitchChevron { position: absolute; right: 0; bottom: 4px; color: var(--text-tertiary); }
-@media (hover: hover) {
-  .teamHeaderSwitch:hover .teamHeaderSwitchChevron { color: var(--text-primary); }
-}
-.teamBarIdentityDoor { padding-right: 1.25rem; }
-.teamBarIdentityDoor > .teamHeaderSwitch { width: calc(100% + 1.25rem); padding-right: 1.25rem; }
 
 /* ── The tablet's status (641–900), identity left, live status right ──────────────────────────────
    "Game day" — the portal's biggest day, so the one place in the bar that takes the accent. Olive in the warm skin, lime in
@@ -917,28 +832,6 @@
   white-space: nowrap;
 }
 
-/* ── The page's "?" — LAST at the bar's right end, through scroll (F3 A, owner 2026-11-12) ─────────────────────────────────
-   The phone's door to this page's panel, as the strip's "?" is on a computer; More → Help stays the full guide. Drawn from
-   whatever the page publishes (`CoachPageHelpSlot`); the published topic arrives after hydration, so its width is HELD while
-   nothing is published (`.teamHeaderHelpSpacer`) and the two lines never re-cut when it lands. A bare glyph at every width
-   (`.helpButtonIconOnly`, owner 2026-09-24 — no disc, no halo; grow the GLYPH if it needs presence). */
-.teamHeaderHelp { flex-shrink: 0; display: inline-flex; }
-.teamHeaderHelpSpacer { flex: none; width: 34px; }
-/* The 44px floor on a touch surface (≤768, owner 2026-10-14), overhanging the row 4px each way so the bar does not grow. */
-@media (max-width: 768px) {
-  .teamHeaderHelp button { min-height: var(--tap-min, 44px); min-width: var(--tap-min, 44px); margin-block: -4px; }
-  .teamHeaderHelpSpacer { width: var(--tap-min, 44px); }
-}
-/* The off-team pages' bar (`CoachOffTeamBar`; Staff on a phone P4, owner 2026-12-24): the shared `PageBar` on the team bar's
-   ground, in the team bar's inks. */
-.offTeamBar {
-  --page-bar-ink: var(--text-primary);
-  --page-bar-dim: var(--text-secondary);
-  --page-bar-rule: var(--home-line-strong, rgba(255, 255, 255, 0.14));
-  --page-bar-soft: var(--home-olive-soft);
-  --page-bar-focus: var(--home-olive, var(--primary-light));
-}
-
 /* The Overview's club · season strip (stage 1 · B2, kept by F5) — a phone's only: the tablet's small line carries both, so no
    width names them twice. Mono, support size, tertiary ink; the dot drawn between siblings, so a standalone team (no club)
    reads "2026 Season" with no orphan dot. */
@@ -963,12 +856,12 @@
 .teamHeaderPageLine > span + span::before { content: '·'; margin-right: 0.5rem; color: inherit; opacity: 0.45; }
 
 @media (max-width: 900px) {
-  .teamHeader { margin: -1rem -1rem 1rem; padding: 0.45rem 1rem; }
+  .teamHeader { margin: -1rem -1rem 1rem; padding: var(--page-bar-pad); }
   /* ⚖ THE FIRST PAINT KNOWS THE BAR'S HEIGHT (Phase 5): `--coach-header-h` is published by the bar's ResizeObserver after
      hydration, so the server's paint would pin every row under the bar at 0 — under it. ONE declared height (`--coach-bar-h`,
      the tournament bar's measure) is both the bar's floor and the stand-in until the observer writes the real one (inline,
      which wins — and which follows the bar when larger text grows it). The portal's
-     off-team pages wear the same bar (`.offTeamBar`); a page with none keeps 0. */
+     off-team pages wear the same bar (`CoachOffTeamBar`); a page with none keeps 0. */
   .coachesMain { --coach-bar-h: 53px; }
   .teamHeader { min-height: var(--coach-bar-h); }
   .coachesMain:has(> .teamHeader) { --coach-header-h: var(--coach-bar-h); }
@@ -1617,7 +1510,7 @@
      The figure SHOULD lead on a dashboard (the number is the content, the title is chrome), so
      the title moved to the ladder's `title` step and the figure to `figure`, opening a clean
      1.2x gap. Weight came off with it: the standing rule is "heavy condensed type only at large
-     sizes or uppercase" (see .teamBarName), and 900 was already borrowed against that at
+     sizes or uppercase" (see PageBar's .name), and 900 was already borrowed against that at
      22.4px mixed-case. */
   font-size: var(--type-title);
   font-weight: 700;
@@ -5922,9 +5815,9 @@ a.noteAbout:hover, a.noteAbout:focus-visible { color: var(--text-primary); borde
 }
 
 /* THE NAME IS THE SWITCHER (stage 5 · F2, 2026-09-23 on a phone; every width since navigation Phase 5b) — the masthead's
-   `.teamHeaderSwitch` one level down: the same 16px chevron `flex: none` OUTSIDE the name's span, and a real 44px box. These are
+   `PageBarDoor` one level down: the same 16px chevron `flex: none` OUTSIDE the name's span, and a real 44px box. These are
    its rules where the page header itself holds it (a shell with no chrome slot, or the server's paint); in the chrome it takes the
-   chrome's measure — the phone bar's (`.teamBarSlot > .teamBarName > button`, where the name wraps) or the strip's
+   chrome's measure — the phone bar's (`.teamBarSlot > [data-page-bar-name] > button`, where the name wraps) or the strip's
    (`CoachTopStrip.module.css`, one 40px line). */
 .playerNameSwitch {
   display: inline-flex;
@@ -8472,7 +8365,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 .btnDanger:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* The press (One app Track C, C2-B, owner 2026-12-21). Under a finger the portal's buttons answer at once, the way the
-   bar's back arrow does (`.teamBarBack:active`): the white and the quiet button take the soft olive, the lime and the
+   bar's back arrow does (`PageBar`'s `.back:active`): the white and the quiet button take the soft olive, the lime and the
    red darken a step (an olive tint over lime cannot be seen in Dark). `hover: none` is a phone or a tablet; a
    computer keeps its hover above and is unchanged. The shared `.btn` set has the same press in globals.css. */
 @media (hover: none) {

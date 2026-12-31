@@ -23,6 +23,7 @@ import { savedFreeTimePortalOfTeam } from '@/lib/portal-free-time-server';
 import { PREMIUM_WORK_SAVED_LINE, portalFreeTimeCopy } from '@/lib/portal-free-time';
 import FreeTimeBand from '@/components/admin/FreeTimeBand';
 import HelpButton from '@/components/help/HelpButton';
+import { FREE_PAGE_HELP } from '@/lib/coach-free-nav';
 import TeamHQ from '@/components/coaches/TeamHQ';
 import { pickFeaturedRegistration, resolveRowFanView } from '@/lib/coach-alert-registration';
 import CoachTeamSetupPanel from '@/components/coaches/CoachTeamSetupPanel';
@@ -181,14 +182,14 @@ export default async function CoachTeamHomePage({ params }: RouteParams) {
     <div className={`${shared.page} ${styles.pageWide}`}>
       <RefreshOnReturn />
       {/* A2: team identity lives in the persistent shell header now (the old identity band is
-          retired — stated once, by the chrome). This slim head keeps the page h1 + "?" help —
-          ONE row at every width (A3 QA: the stacked mobile "?" row read as wasted space). */}
-      <div className={`${shared.sectionHeader} ${styles.headRow}`}>
+          retired — stated once, by the chrome). This slim head keeps the page h1 + "?" help on a computer; on a phone
+          the bar has both (Staff on a phone S1-E, owner 2026-12-30), so the row folds under it. */}
+      <div className={shared.sectionHeader} data-bar-named="">
         <h1 className={shared.sectionTitle} data-bar-named="">Overview</h1>
         <div className={styles.sectionHeadEnd}>
           <span className={styles.sectionHelp}>
             <HelpButton
-              help={{ module: 'coaches', sectionIds: ['overview'], fullGuideHref: '/coaches/help#overview' }}
+              help={FREE_PAGE_HELP['']}
               label="Overview"
               iconOnly
             />

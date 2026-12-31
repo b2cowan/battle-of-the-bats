@@ -5,6 +5,7 @@ import { getCoachChatEvents } from '@/lib/chat-service';
 import CoachChatView from '@/components/chat/CoachChatView';
 import CoachChatWaiting from '@/app/(consumer)/chat/CoachChatWaiting';
 import TeamSectionShell from '@/components/coaches/TeamSectionShell';
+import { FREE_PAGE_HELP } from '@/lib/coach-free-nav';
 import styles from './chat.module.css';
 
 export const metadata = { title: 'Chat' };
@@ -39,7 +40,7 @@ export default async function CoachTeamChatPage({ params }: RouteParams) {
   const waiting = (
     <TeamSectionShell
       title="Chat"
-      help={{ module: 'coaches', sectionIds: ['recipe-tournament-chat'], fullGuideHref: '/coaches/help#recipe-tournament-chat' }}
+      help={FREE_PAGE_HELP.chat}
     >
       <CoachChatWaiting events={events} bare />
     </TeamSectionShell>

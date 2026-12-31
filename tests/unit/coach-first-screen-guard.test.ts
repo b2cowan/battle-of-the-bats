@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { readSource, stripComments } from './_source-code.ts';
+import { readCode, readSource, stripComments } from './_source-code.ts';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -60,7 +60,9 @@ describe('B1 — the team name is the switcher\'s door', () => {
   it('the masthead offers the button only with somewhere to switch to, and only below the nav breakpoint', () => {
     assert.match(masthead, /const canSwitch = isPhoneNav && desk\?\.kind !== 'back' && coachTeamRoster\(assignments, closedAssignments\)\.teamCount > 1;/,
       'a second TEAM (counted as the sidebar\'s cell counts them), gated on the phone nav — a one-team coach and a desktop see plain text; and never one level down, where the name is the record\'s (owner 2026-11-12)');
-    assert.match(masthead, /aria-haspopup="menu"/, 'the line is a real popup button');
+    // MOVED BY STAFF ON A PHONE S1-E (owner 2026-12-30): the door is the shared bar's.
+    assert.match(masthead, /line=\{canSwitch \? \(\s*(?:\/\*[\s\S]*?\*\/\s*)?<PageBarDoor/, 'the line is a real popup button');
+    assert.match(readCode('components/shared/PageBar.tsx'), /<button ref=\{ref\} type="button" aria-haspopup="menu"/);
     assert.ok(masthead.includes('<CoachTeamSwitchSheet'), 'the button opens the team sheet');
   });
 

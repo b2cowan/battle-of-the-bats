@@ -315,6 +315,10 @@
      shell's compact-density system shares. */
   --tap-min: 44px;
 
+  /* The phone's top bar (components/shared/PageBar, 900px and under): the ground every workspace's bar puts round the row.
+     ONE declaration with the phone's safe areas in it, so the notch is fitted here and in no portal's own header. */
+  --page-bar-pad: calc(0.45rem + env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) 0.45rem max(1rem, env(safe-area-inset-left, 0px));
+
   /* ── Table density — chosen by what a ROW HOLDS, never by which screen it is on ──────────
      (App-wide table & list standard, owner-approved 2026-09-06 —
      docs/agents/design/TABLE_AND_LIST_STANDARD.md §3.1.) A row holding one line of figures takes
@@ -1953,7 +1957,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ─── The press (One app Track C, C2-B, owner 2026-12-21: "the olive tint the bar's back arrow already uses") ───
    Under a finger a button answers at once. A see-through button (outline, ghost) takes the soft olive that the coach
-   bar's back arrow wears when pressed (`.teamBarBack:active`); a filled one darkens a step, because an olive tint over
+   bar's back arrow wears when pressed (`PageBar.module.css` `.back`); a filled one darkens a step, because an olive tint over
    lime cannot be seen in Dark. `hover: none` is a phone or a tablet, so a computer is unchanged: its mouse still has
    the hover above. A dead button does not answer. The portal's own buttons and the shared door rows carry the same
    press in their own files (`coaches.module.css` "The press", `ClubKit.module.css`, the app's own rows). */

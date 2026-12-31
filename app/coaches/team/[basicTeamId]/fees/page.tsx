@@ -7,6 +7,7 @@ import { isPlatformAdminEmail } from '@/lib/platform-auth';
 import FeeEditor from '@/components/coaches/FeeEditor';
 import ScopeShelf from '@/components/coaches/ScopeShelf';
 import TeamSectionShell from '@/components/coaches/TeamSectionShell';
+import { FREE_PAGE_HELP } from '@/lib/coach-free-nav';
 import styles from '../team.module.css';
 import { getSignedInUser } from '@/lib/two-step-session';
 
@@ -54,7 +55,7 @@ export default async function CoachTeamFeesPage({ params }: RouteParams) {
       teamName={team.name}
       title="Fees"
       meta={fees.length > 0 ? <span className={styles.rosterCount}>{unpaid} unpaid</span> : undefined}
-      help={{ module: 'coaches', sectionIds: ['recipe-track-dues'], fullGuideHref: '/coaches/help#recipe-track-dues' }}
+      help={FREE_PAGE_HELP.fees}
     >
       <FeeEditor basicTeamId={basicTeamId} initialFees={fees} players={players} />
       {fees.length > 0 && <ScopeShelf basicTeamId={basicTeamId} section="fees" lead={toilLead} />}

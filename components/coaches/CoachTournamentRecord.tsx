@@ -38,6 +38,7 @@ import { CoachRow, CoachRowList } from '@/components/coaches/CoachRowList';
 import { CoachTournamentChip } from '@/components/coaches/CoachTournamentRows';
 import { CoachShareRow } from '@/components/coaches/CoachTournamentRecordParts';
 import HelpButton from '@/components/help/HelpButton';
+import type { HelpRequest } from '@/components/help/help-drawer-context';
 import FlipPill from '@/components/shared/FlipPill';
 import { resolveFlip, primaryTarget, HAT_LABEL, publicHref, publicGamePageHref } from '@/lib/flip-twins';
 import { getTournamentViewer } from '@/lib/tournament-viewer-hats';
@@ -103,7 +104,7 @@ type RecordProps = {
    *  Absent: no door (a registration-only coach with no team to open). */
   scheduleHref?: string | null;
   /** The full coaches guide, for the help door's "open the whole guide". */
-  helpGuideHref: string;
+  help: HelpRequest;
   /** The paid shell's page header (titled by the tournament), drawn by the PAGE so its "?" is the masthead's. */
   headerSlot?: React.ReactNode;
 };
@@ -120,7 +121,7 @@ export default async function CoachTournamentRecord({
   hideHeader = false,
   allowAssignmentAccess = false,
   scheduleHref = null,
-  helpGuideHref,
+  help,
   headerSlot,
 }: RecordProps) {
   // Access and team identity are the same fact: the linked free team this user owns.
@@ -493,8 +494,6 @@ export default async function CoachTournamentRecord({
       }
     : null;
 
-  const help = { module: 'coaches' as const, sectionIds: ['tournaments'], label: 'Tournaments', fullGuideHref: helpGuideHref };
-
   // The paid header's Fan view: the public page, or a chooser for someone wearing another hat here.
   const otherRoleHats =
     !hideHeader && publicCtx && org && tournament?.org_id && tournament?.id
@@ -554,9 +553,9 @@ export default async function CoachTournamentRecord({
             {/* The tournament's public page (⇄ Fan view) — the title's companion in the paid shell; the free
                 shell's header carries its own. Navigation, so never a page-header action. */}
             {fanView && <span className={styles.fanView}>{fanView}</span>}
-            {/* The free shell has no masthead to publish a "?" to: its one help door sits here. */}
+            {/* The free shell has no masthead to publish a "?" to: a computer's help door sits here; a phone's is the bar's (S1-E). */}
             {hideHeader && (
-              <span className={styles.helpDoor}><HelpButton iconOnly label="Tournaments" help={help} /></span>
+              <span className={styles.helpDoor} data-bar-named=""><HelpButton iconOnly label="Tournaments" help={help} /></span>
             )}
           </div>
         </div>

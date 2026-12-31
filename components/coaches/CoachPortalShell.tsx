@@ -13,11 +13,11 @@ import {
 } from '@/lib/coaches-portal-routes';
 import { COACH_TEAM_TOOLS, coachTeamToolSub } from '@/lib/coach-team-tools';
 import FocusedPageBar from '@/components/shared/FocusedPageBar';
-import HelpButton from '@/components/help/HelpButton';
+import { PageHelpDoor } from '@/components/help/PageHelpChannel';
 import { TODAY_BACK, useArrowToToday } from '@/lib/from-today';
 import { useTap } from '@/lib/tap-answer';
-import { FREE_NOTIFICATIONS_HELP, freeCoachBarAt, freeRecordId, freeSectionActive, pathNamesFreeTeam, resolveCurrentFreeTeam, resolveFreeBarTeam } from '@/lib/coach-free-nav';
-import PageBar from '@/components/shared/PageBar';
+import { freeCoachBarAt, freeCoachHelpAt, freeRecordId, freeSectionActive, pathNamesFreeTeam, resolveCurrentFreeTeam, resolveFreeBarTeam } from '@/lib/coach-free-nav';
+import PageBar, { PAGE_BAR_CONTROL, PAGE_BAR_HELP, PageBarDoor } from '@/components/shared/PageBar';
 import { COACH_SETUP_SKIPPED_ATTR } from './useCoachNudgeDismiss';
 import { resolveFlip } from '@/lib/flip-twins';
 import FlipPill from '@/components/shared/FlipPill';
@@ -406,7 +406,7 @@ export default function CoachPortalShell({
 
   // ── The phone's bar (≤900px; One app C1-C, ruling E1, 2026-12-19) ──
   // The paid portal's header: THE PAGE'S NAME in the bar, THE TEAM under it, an arrow one level down (the tournament record),
-  // the Flip at the right end. The words come from one map (`freeCoachBarAt`) — the pages' own headings fold away under the bar
+  // the page's "?" at the right end. The words come from one map (`freeCoachBarAt`) — the pages' own headings fold away under the bar
   // (`data-bar-named`), so no screen names itself twice. A computer keeps the header above exactly as it was (the "Coaches
   // Portal" eyebrow, the title, the chip and next-event line live there only).
   const recordTeam = regMatchId ? teamContexts.find(t => t.registrationIds.includes(regMatchId)) ?? null : null;
@@ -419,33 +419,22 @@ export default function CoachPortalShell({
   const phoneLine = canSwitchOnPhone && currentTeam ? (
     // ONE 44px target over the name and the line (the paid bar's R4): the button's box reaches up over the name and 4px below
     // the line, so the bar keeps its height. The name stays outside the button.
-    <button
+    <PageBarDoor
+      chevron="beside"
       ref={switchBtnPhoneRef}
-      type="button"
-      className={styles.barSwitch}
       onClick={() => setSwitchOpen(o => !o)}
-      aria-haspopup="menu"
       aria-expanded={switchOpen}
       aria-label={`Switch team — current team ${currentTeam.name}`}
     >
-      <span className={styles.barSwitchText}>{currentTeam.name}</span>
-      <ChevronDown size={14} aria-hidden />
-    </button>
+      <span className={styles.switchTeamName}>{currentTeam.name}</span>
+    </PageBarDoor>
   ) : currentTeam && !isNotifications
     // dot-join-ok: the bar's quiet small line, two items at most (the team, then the record's dates)
     ? [currentTeam.name, recordDates].filter(Boolean).join(' · ')
     : null;
 
-  // The Flip to the record's public page: header-right on a computer, the phone bar's action on a phone.
-  const flipPill = flipCtx ? <FlipPill resolution={resolveFlip({ direction: 'to-public', hat: 'coach', ctx: flipCtx })} /> : null;
-
-  // The bar's one right-end control: the Flip on a public record; on Notifications the page's "?". The portal's other pages keep
-  // theirs in the page until the one build of the bar (Staff on a phone S1-E, an owner ask).
-  const barAction = flipPill
-    ? <div className={styles.barFlip}>{flipPill}</div>
-    : isNotifications
-      ? <span className={styles.barHelp}><HelpButton iconOnly label="Notifications" help={FREE_NOTIFICATIONS_HELP} /></span>
-      : null;
+  // The Flip to the record's public page: header-right on a computer, beside the "?" in the phone's bar.
+  const flip = flipCtx ? resolveFlip({ direction: 'to-public', hat: 'coach', ctx: flipCtx }) : null;
 
   const header = (
     <header
@@ -478,25 +467,31 @@ export default function CoachPortalShell({
             {switchMenu}
           </div>
         )}
-        {/* The Flip stays header-right at every width (owner-ratified 2026-07-25) — event
+        {/* The Flip stays header-right (owner-ratified 2026-07-25; the phone's is in its bar, below) — event
             context only; a basic team has no public page outside a tournament. */}
-        {flipPill && <div className={styles.mhFlip}>{flipPill}</div>}
+        {flip && <div className={styles.mhFlip}><FlipPill resolution={flip} /></div>}
       </div>
 
       {/* THE PHONE'S BAR (≤900px only — the computer's header above hides there, this hides above): the shared recipe
-          (`components/shared/PageBar`) in this portal's tokens. The Flip is its right-end action on a public record. */}
+          (`components/shared/PageBar`) in the portals' tokens. The page's "?" is its last control on every page, as in every other workspace (Staff on a
+          phone S1-E, owner 2026-12-30); a public record's Flip stands before it. */}
       <div className={`${styles.phoneBar}${canSwitchOnPhone ? ` ${styles.switchWrap}` : ''}`} ref={switchWrapPhoneRef}>
         <PageBar
+          tone="workspace"
           marker="data-free-coach-page-bar"
           name={phoneName}
           nameAs="h1"
           nameWraps={phoneNameWraps}
           line={phoneLine}
-          lineOpen={canSwitchOnPhone}
           // ⚖ Arrived from Today: the landing screen's arrow back there (One app C1-C, A2 + ask 4; lib/from-today.ts). One level
           // down the record's own way back wins.
           back={phoneBarAt?.back ?? (toToday ? TODAY_BACK : null)}
-          action={barAction}
+          action={
+            <>
+              {flip && <FlipPill resolution={flip} className={PAGE_BAR_CONTROL} />}
+              <PageHelpDoor help={freeCoachHelpAt(tap?.path ?? pathname)} {...PAGE_BAR_HELP} />
+            </>
+          }
         />
         {switchMenu}
       </div>

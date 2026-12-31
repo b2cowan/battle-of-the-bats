@@ -73,7 +73,7 @@ describe('C1-C — 2. Help\'s arrow goes back where it was opened, inside the wo
 describe('C1-C — 3. every focused page it covers wears the bar and the bottom bar, at phone width only', () => {
   it('the bar is the shared recipe — its arrow a 44px target — hidden above 900px', () => {
     const bar = readCode('components/shared/FocusedPageBar.tsx');
-    assert.match(bar, /<PageBar name=\{name\} nameAs="span" back=\{back\} \/>/);
+    assert.match(bar, /<PageBar tone="workspace" name=\{name\} nameAs="span" back=\{back\} \/>/);
     const css = readSource('components/shared/FocusedPageBar.module.css');
     assert.match(css, /^\.host \{ display: none; \}/m);
     assert.match(css, /@media \(max-width: 900px\) \{\s*\.host \{[^}]*min-height: calc\(53px/);

@@ -459,3 +459,14 @@ bar (the iPhone's safe areas) is made once, and "every staff screen has the top 
   tools; the before and after captures match, or each difference is an owner call; the new sweep rule passes on every
   staff seat.
 - Stage 1 is built: the plan's ladder row and the board line say so, and the floor's brief is next.
+
+**Built 2026-12-30.** Both asks ruled the same day, as recommended: (1) the free coach's "?" is in the bar on every page; (2) where
+the two builds differed, the back arrow's spacing is the coach portal's.
+- **`PageBar` gained** `tone="workspace"` (the portals' inks, once), `nameAs="own"` with `PageBarName` (a record's slot, a switcher
+  beside the name), `PageBarDoor` (the team and the event switch as the small line; `chevron="beside"` for the free coach's) and `PAGE_BAR_HELP` / `PAGE_BAR_CONTROL` (the "?"
+  and the globe). The hosts keep their ground, their sheets, their tab row and their words. The padding round the row is one
+  declaration too (`--page-bar-pad`, `app/globals.css`), with the phone's safe areas in it.
+- **The free portal's topics are one table** (`FREE_PAGE_HELP`). Four pages had no "?": the front page and Team workspaces open
+  Getting around, all tournaments opens Tournaments, Explore opens its own part of the guide.
+- **The free coach's team switch keeps its chevron beside the team's name** (the others hold it at the bar's right): an owner call.
+- **The sweep's rule is `one-top-bar`;** its exclusions are named in the rule.

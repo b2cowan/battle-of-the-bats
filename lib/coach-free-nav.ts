@@ -25,6 +25,9 @@ export type FreeNavTeam = {
 
 const TEAM_RE = /^\/coaches\/team\/([^/]+)/;
 const RECORD_RE = /^\/coaches\/tournaments\/([^/]+)/;
+/** A team's own page: its Overview, or one section. */
+const TEAM_PAGE_RE = /^\/coaches\/team\/[^/]+(?:\/([^/]+))?$/;
+const trimPath = (pathname: string) => (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname);
 
 /** The entry a tournament-record page shows (`/coaches/tournaments/{regId}`), or null. */
 export function freeRecordId(pathname: string): string | null {
@@ -121,7 +124,7 @@ const FREE_SECTION_NAMES: Record<string, string> = {
 };
 
 export function freeCoachBarAt(pathname: string, recordTeamId: string | null = null): FreeCoachBar | null {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const path = trimPath(pathname);
   if (path === COACHES_HOME_PATH) return { name: 'Your Coaches Portal', back: null, record: false };
   if (path === COACHES_TEAMS_PATH) return { name: 'Team workspaces', back: null, record: false };
   if (path === COACHES_NOTIFICATIONS_PATH) return { name: 'Notifications', back: null, record: false };
@@ -137,7 +140,7 @@ export function freeCoachBarAt(pathname: string, recordTeamId: string | null = n
       record: true,
     };
   }
-  const section = path.match(/^\/coaches\/team\/[^/]+(?:\/([^/]+))?$/);
+  const section = path.match(TEAM_PAGE_RE);
   if (section) {
     const key = section[1] ?? '';
     if (Object.hasOwn(FREE_SECTION_NAMES, key)) return { name: FREE_SECTION_NAMES[key], back: null, record: false };
@@ -146,16 +149,44 @@ export function freeCoachBarAt(pathname: string, recordTeamId: string | null = n
 }
 
 /**
- * The free Notifications page's help topic: its header's "?" on a computer, the phone bar's last control at 900 and under (Staff on
- * a phone P4, owner 2026-12-24). The free guide has no bell tour to open: "Getting around" says where the bell is on each screen,
- * and the full guide opens on the free bell's own question.
+ * THE FREE PORTAL'S PAGE HELP — one table, read by the phone bar's "?" (its last control on every page, as in every other workspace:
+ * Staff on a phone S1-E, owner 2026-12-30) and by each page's own "?" on a computer, so the two can never open different topics.
+ * Keys are the bar's own: a team page's address word ('' is its Overview), then the account-wide pages. A page a computer draws no
+ * "?" on (Explore, the front page, Team workspaces, all tournaments) has its topic here for the phone.
  */
-export const FREE_NOTIFICATIONS_HELP: HelpRequest = {
-  module: 'coaches',
-  sectionIds: ['overview'],
-  subtopicId: 'overview-getting-around',
-  fullGuideHref: `${COACHES_HELP_PATH}#faq-coach-free-bell`,
-};
+const topic = (sectionId: string, more: Partial<HelpRequest> = {}): HelpRequest => ({
+  module: 'coaches', sectionIds: [sectionId], fullGuideHref: `${COACHES_HELP_PATH}#${sectionId}`, ...more,
+});
+/** "Getting around" says what the front page is and where each thing sits; also where the bell is on each screen. */
+const GETTING_AROUND = topic('overview', { subtopicId: 'overview-getting-around' });
+
+export const FREE_PAGE_HELP = {
+  '': topic('overview'),
+  tournaments: topic('tournaments'),
+  // Both kinds of room, as the page's own "?" offers once a room is there (`CoachChatView`).
+  chat: { ...topic('recipe-tournament-chat'), sectionIds: ['recipe-tournament-chat', 'recipe-staff-room'] },
+  explore: topic('explore'),
+  roster: topic('recipe-add-player'),
+  schedule: topic('recipe-build-coach-schedule'),
+  fees: topic('recipe-track-dues'),
+  announcements: topic('recipe-announcements'),
+  [COACHES_HOME_PATH]: GETTING_AROUND,
+  [COACHES_TEAMS_PATH]: GETTING_AROUND,
+  [COACHES_TOURNAMENTS_PATH]: topic('tournaments'),
+  // The free guide has no bell tour to open; the full guide opens on the free bell's own question.
+  [COACHES_NOTIFICATIONS_PATH]: { ...GETTING_AROUND, fullGuideHref: `${COACHES_HELP_PATH}#faq-coach-free-bell` },
+} satisfies Record<string, HelpRequest>;
+
+/** The bar's "?" on this page, labelled with the page's name; null on an address the bar's map does not know. */
+export function freeCoachHelpAt(pathname: string): HelpRequest | null {
+  const path = trimPath(pathname);
+  const bar = freeCoachBarAt(path);
+  if (!bar) return null;
+  const section = path.match(TEAM_PAGE_RE);
+  const key = bar.record ? COACHES_TOURNAMENTS_PATH : section ? section[1] ?? '' : path;
+  const help = (FREE_PAGE_HELP as Record<string, HelpRequest>)[key];
+  return help ? { ...help, label: bar.record ? 'Tournaments' : bar.name } : null;
+}
 
 /** The team's turned-on tools, in the tools' own order (Roster · Schedule · Fees · Announcements). */
 export function freeTeamTools(team: FreeNavTeam) {

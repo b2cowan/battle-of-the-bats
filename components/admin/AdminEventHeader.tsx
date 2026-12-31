@@ -8,8 +8,7 @@
  * THE BAR NAMES WHERE YOU ARE (Admin header bar, option 4, owner 2026-11-07; plan
  * `docs/projects/active/ADMIN_HEADER_BAR_PLAN.md`). The name sits on top; a small line UNDER it carries the
  * facts, in the coaches portal's masthead meta voice (`.teamHeaderMeta`). Inside a tournament: the event's
- * name (a link to its dashboard), then the dates · the status chip, a second line in the bar (A2 = a) that
- * never folds away. On the club's Overview it is the club's name alone.
+ * name and its status chip, a second line in the bar (A2 = a) that never folds away (the event door, Phase 3, below). On the club's Overview it is the club's name alone.
  *
  * IN A CLUB PLACE (Phase 2): the place's name, its way up ("← Seasons"), the switcher beside the name, the
  * small line (the section · the status chip), and the place's TAB ROW pinned inside the bar (`HubTabBar
@@ -23,6 +22,10 @@
  * exactly the band's height (`--admin-band-h`, one variable both read), so the two bottom rules are one line. A
  * place without tabs (Overview, a tournament, every other screen) draws no desktop bar at all. The phone keeps
  * everything below exactly as it was.
+ *
+ * ⚖ THE PHONE'S ROW IS THE SHARED `PageBar` (Staff on a phone S1-E, owner 2026-12-30): the arrow, the name, the small line, the
+ * event door and the "?" are drawn once for every workspace, and the arrow stands where the coach portal's does. This file keeps
+ * what is the admin's: which name, the line's facts, the switcher, the globe, the tab row and the ground they sit on.
  *
  * ⚠ NO SCROLL COLLAPSE, anywhere (owner 2026-11-07, the portal took it out 2026-09-21): the collapse made
  * content jump under the thumb. The bar's height changes only when you navigate, never on scroll, and
@@ -47,13 +50,12 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import FlipPill from '@/components/shared/FlipPill';
 import { useAdminFlip } from '@/lib/use-admin-flip';
 import { useOrg } from '@/lib/org-context';
 import HubTabBar from '@/components/shared/HubTabBar';
+import PageBar, { PAGE_BAR_CONTROL, PAGE_BAR_HELP, PageBarDoor, PageBarName } from '@/components/shared/PageBar';
 import { useAdminPlace } from './useAdminPlace';
 import { AdminPageHelpDoor } from './AdminPageHelp';
 import { useDeskTitle } from './DeskNamedPage';
@@ -116,11 +118,8 @@ export default function AdminEventHeader({ suspended = false }: {
   // ⚖ The page's name where the strip names it (Phase 3, both widths); else the place's, the club's or the organization's, an
   // `<h1>` only where it is the page's title. An event page with no row of its own keeps the event's name here (a `<span>`:
   // its paper keeps the title), and the small line under it is still the door to the list.
-  const name = deskTitle
-    ? <h1 className={styles.name}>{deskTitle}</h1>
-    : isPageTitle
-      ? <h1 className={styles.name}>{title}</h1>
-      : <span className={styles.name}>{title}</span>;
+  const name = deskTitle ?? title;
+  const nameAs = deskTitle || isPageTitle ? 'h1' : 'span';
 
   const facts = place?.facts ?? [];
   // The phone's small line: a place's section, its detail and its chip. ⚖ Round 4 (D1, D3, 2026-11-08): the desktop has no
@@ -128,23 +127,31 @@ export default function AdminEventHeader({ suspended = false }: {
   // event door instead (below); on the organization's tournament screens there is none (R3).
   const hasMeta = Boolean(facts.length || place?.detail || place?.chip);
   // ⚖ THE EVENT DOOR (Phase 3, R1 + R4): the event's name (when the line above names the page), its phase chip and a chevron —
-  // one button, whose 44px target reaches up over the page's name (`.eventDoor::before`). Always a door while there is an
+  // one button, whose 44px target reaches up over the page's name (`PageBarDoor`). Always a door while there is an
   // event (T6, 2026-11-11): the sheet holds that event and "All tournaments" even when it is the only one.
   const eventDoor = onEvent && (
-    <button
+    <PageBarDoor
       ref={doorRef}
-      type="button"
-      className={`${styles.meta} ${styles.eventDoor}`}
-      aria-haspopup="menu"
       aria-expanded={sheetOpen}
       aria-controls={sheetOpen ? ADMIN_EVENT_SHEET_ID : undefined}
       aria-label={`${title}${phaseLabel ? ` · ${phaseLabel}` : ''} · switch tournament`}
       onClick={() => setSheetAt(at => (at === pathname ? null : pathname))}
     >
-      {deskTitle && <span className={styles.doorName}>{title}</span>}
-      {phaseChip}
-      <ChevronDown size={14} aria-hidden className={styles.doorChevron} />
-    </button>
+      <span className={styles.meta}>
+        {deskTitle && <span className={styles.doorName}>{title}</span>}
+        {phaseChip}
+      </span>
+    </PageBarDoor>
+  );
+  // A place's line. Each fact is its own span and the separator is drawn BETWEEN siblings (the portal's rule), so a missing fact
+  // never strands a dot.
+  const placeLine = hasMeta && (
+    <span className={styles.meta}>
+      {facts.map(f => <span key={f}>{f}</span>)}
+      {/* A record's own fact (round 5, Q4): "Born Mar 14, 2015", a past season's team. */}
+      {place?.detail && <span>{place.detail}</span>}
+      {place?.chip && <span className={`${styles.chip} ${styles.metaChip}`}>{place.chip}</span>}
+    </span>
   );
   // ⚖ ON DESKTOP THE BAR IS THE TAB BAND ALONE (round 4, D1): the name row is the phone's (the strip names the place
   // above 900px), and a place without tabs draws no desktop bar at all. A cancelled account's one page keeps its row:
@@ -153,39 +160,27 @@ export default function AdminEventHeader({ suspended = false }: {
   return (
     <>
     <header ref={ref} data-tap-top="" role="banner" className={`${styles.header}${tabbed ? ` ${styles.withTabs}` : ''}${deskClass}`}>
-      <div className={styles.row}>
-        {arrow && (
-          // The way up, named by where it goes (the paper header's `backTo`, moved in): the arrow alone on a phone.
+      <PageBar
+        tone="workspace"
+        marker="data-admin-page-bar"
+        className={styles.row}
+        // The way up, named by where it goes (the paper header's `backTo`, moved in): the arrow alone.
+        back={arrow}
+        // The name is cut to one line with "…" (two beside a switcher); the switcher beside it never is.
+        name={place?.switcher
+          ? <div className={styles.titleRow}><PageBarName as={nameAs}>{name}</PageBarName><span className={styles.switcher}>{place.switcher}</span></div>
+          : name}
+        nameAs={place?.switcher ? 'own' : nameAs}
+        line={eventDoor || placeLine || null}
+        action={
           <>
-            <Link href={arrow.href} className={styles.back} aria-label={`Back to ${arrow.label}`}>
-              <ArrowLeft size={15} aria-hidden />
-              <span className={styles.backLabel}>{arrow.label}</span>
-            </Link>
-            <span className={styles.backRule} aria-hidden />
+            {!suspended && <FlipPill resolution={flip} variant="inline" className={`${styles.pill} ${PAGE_BAR_CONTROL}`} />}
+            {/* ⚖ The page's "?" — the bar's LAST control, after the globe (navigation Phase 6b, T1/T3, owner 2026-11-13): the strip's
+                answer at 900 and below. Never cut or pushed off: the line's words give way first (T6·3). None on a cancelled account. */}
+            <AdminPageHelpDoor suspended={suspended} {...PAGE_BAR_HELP} />
           </>
-        )}
-        <div className={styles.identity}>
-          {place?.switcher
-            // The name is cut to one line with "…"; the switcher beside it never is.
-            ? <div className={styles.titleRow}>{name}<span className={styles.switcher}>{place.switcher}</span></div>
-            : name}
-          {eventDoor}
-          {hasMeta && (
-            // Each fact is its own span and the separator is drawn BETWEEN siblings (the portal's rule), so a
-            // missing fact never strands a dot.
-            <div className={styles.meta}>
-              {facts.map(f => <span key={f}>{f}</span>)}
-              {/* A record's own fact (round 5, Q4): "Born Mar 14, 2015", a past season's team. */}
-              {place?.detail && <span>{place.detail}</span>}
-              {place?.chip && <span className={`${styles.chip} ${styles.metaChip}`}>{place.chip}</span>}
-            </div>
-          )}
-        </div>
-        {!suspended && <FlipPill resolution={flip} variant="inline" className={styles.pill} />}
-        {/* ⚖ The page's "?" — the bar's LAST control, after the globe (navigation Phase 6b, T1/T3, owner 2026-11-13): the strip's
-            answer at 900 and below. Never cut or pushed off: the line's words give way first (T6·3). None on a cancelled account. */}
-        <AdminPageHelpDoor suspended={suspended} className={styles.help} spacerClassName={styles.helpSpacer} />
-      </div>
+        }
+      />
       {tabbed && <HubTabBar inBar tabs={tabbed.tabs} activeId={tabbed.activeId} ariaLabel={tabbed.ariaLabel} />}
     </header>
     {/* The bar's SIBLING, outside the sticky header's stacking context, inside the admin shell that defines the bottom bar's

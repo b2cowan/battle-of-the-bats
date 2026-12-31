@@ -67,14 +67,6 @@
 /* ── A2 (2026-07-25): the team-colour identity band is RETIRED — team identity lives in
    the persistent shell header now (stated once, by the chrome; approved mockups). Pages
    keep the section-header grammar: mono eyebrow h1 + a right-aligned meta/help cluster. */
-/* A3 QA: the page head stays ONE row at every width — the shared .sectionHeader
-   stacks to a column ≤700px (right for heads with long meta clusters), but here it
-   stranded the "?" help button on its own row. Double class beats the media rule. */
-.headRow.headRow {
-  flex-direction: row;
-  align-items: center;
-}
-
 /* A3 QA: the seam between the tournament group (why the coach came) and the team's
    own free tools below — so roster/schedule/fees never read as tournament homework. */
 .toolsDivider {
@@ -119,20 +111,9 @@
   flex-shrink: 0;
 }
 
-/* The page "?" holder (Free coach tap targets Q5, 2026-10-19). At touch widths the "?" is 44px — the
-   paid team header's recipe (`.teamHeaderHelp button`): the holder sizes the app-wide help button,
-   which keeps its own size everywhere else, and the 6px overhang above and below keeps the header
-   row's height. Its own holder, so nothing else in the header end is sized by it. */
+/* The page's "?" on a computer; at 900 and under the bar's own takes over (`data-bar-named`, Staff on a phone S1-E). */
 .sectionHelp {
   display: inline-flex;
-}
-
-@media (max-width: 768px) {
-  .sectionHelp button {
-    min-width: var(--tap-min, 44px);
-    min-height: var(--tap-min, 44px);
-    margin-block: -6px;
-  }
 }
 
 /* (The first-run checklist styles moved to components/coaches/CoachTeamSetupPanel.module.css —

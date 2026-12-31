@@ -42,7 +42,8 @@
   "mobile": {
     "projects": { "One app": "one-app", "Staff": "staff-on-a-phone" },
     "states": [
-      { "stage": "Fan pages (C4)", "state": "Drawing", "date": "2026-12-30" }
+      { "stage": "Fan pages (C4)", "state": "Drawing", "date": "2026-12-30" },
+      { "stage": "One build of the phone top bar (S1-E)", "state": "Walk owed", "date": "2026-12-30" }
     ],
     "finished": [
       { "project": "One app", "stage": "The app proved on a real Android phone (A1, Android half)", "date": "2026-12-12" },
@@ -559,13 +560,13 @@
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] },
     { "id": "staff-on-a-phone", "name": "Staff on a phone", "track": "product", "state": "open", "checked": true,
-      "files": ["STAFF_ON_A_PHONE_PLAN.md","STAFF_ON_A_PHONE_PM_BRIEF.md","STAFF_ON_A_PHONE_KICKOFF_PROMPT.md","STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md","STAFF_ON_A_PHONE_S1A_WALK.html","STAFF_ON_A_PHONE_S1B_WALK.html","STAFF_ON_A_PHONE_S1D_WALK.html","STAFF_ON_A_PHONE_ARROW_WALK.html","STAFF_ON_A_PHONE_S1C_WALK.html"], "ledger": ["Staff on a phone"],
+      "files": ["STAFF_ON_A_PHONE_PLAN.md","STAFF_ON_A_PHONE_PM_BRIEF.md","STAFF_ON_A_PHONE_KICKOFF_PROMPT.md","STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md","STAFF_ON_A_PHONE_S1A_WALK.html","STAFF_ON_A_PHONE_S1B_WALK.html","STAFF_ON_A_PHONE_S1D_WALK.html","STAFF_ON_A_PHONE_ARROW_WALK.html","STAFF_ON_A_PHONE_S1C_WALK.html","STAFF_ON_A_PHONE_S1E_WALK.html"], "ledger": ["Staff on a phone"],
       "goals": ["product"], "lane": "next", "order": 3, "phase": "Building",
-      "stage": "Now: S1-A to S1-D all passed; the four coach pages with no top bar have one (§726, §729, §731, §736, §741) → Next: S1-E (one build of the top bar)",
-      "next": "Nothing to walk. S1-E (one build of the phone top bar for every workspace) starts on your go; it opens with one question for you.",
-      "remains": "Stage 1's last piece: one build of the top bar, before One app's iPhone half. Then the floor, house league, the volunteers' own screens (with One app's no-signal scoring), coaches and seven more stages, each drawn and ruled first. S1-A ships before or with camps.",
+      "stage": "Now: Stage 1 (getting around) is built. S1-A to S1-D passed (§726, §729, §731, §736, §741); S1-E, one build of the phone top bar for every workspace, is ready to walk (§742) → Next: the brief for the floor (S2 follows it)",
+      "next": "Walk S1-E (39 boxes; four are your calls, four are in the app after a push). Then ask for the floor’s brief.",
+      "remains": "The floor, house league, the volunteers' own screens (with One app's no-signal scoring), coaches and seven more stages, each drawn and ruled first. One app's iPhone half can now fit the notch and home bar to one top bar. S1-A ships before or with camps.",
       "waitsOn": [], "finishesAfter": [],
-      "youOwe": [] },
+      "youOwe": [{ "text": "Walk Staff on a phone S1-E, one build of the phone top bar (39 boxes, four calls)", "url": "https://claude.ai/artifact/2nhJpKoF7TcZjYUFPWBdtX" }] },
     { "id": "practice-libraries-sharing", "name": "Practice plans: libraries, sharing and house league", "track": "product", "state": "open", "checked": true,
       "files": ["PRACTICE_PLANS_LIBRARIES_SHARING_PLAN.md","PRACTICE_PLANS_LIBRARIES_SHARING_PM_BRIEF.md","COACH_PRACTICE_PLANS_REVIEW.html","PRACTICE_PLANS_STAGE1_DRAWINGS.html","PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md","PRACTICE_PLANS_1A_WALK.html"], "ledger": ["Practice libraries"],
       "goals": ["product"], "lane": "later", "order": 71, "phase": "Building",

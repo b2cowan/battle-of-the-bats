@@ -16,7 +16,9 @@ import { eventSwitchRows } from '../../lib/admin-event-cell.ts';
 import { readCode, readSource } from './_source-code.ts';
 
 const bar = readCode('components/admin/AdminEventHeader.tsx');
-const barCss = readCode('components/admin/kit/AdminKitEventHeader.module.css');
+/** MOVED BY STAFF ON A PHONE S1-E (owner 2026-12-30): the door is the shared bar's (`PageBarDoor`), one for the Premium team switch and the tournament's event switch. */
+const shared = readCode('components/shared/PageBar.tsx');
+const sharedCss = readCode('components/shared/PageBar.module.css');
 const sheet = readCode('components/admin/kit/AdminEventSwitchSheet.tsx');
 const menu = readCode('components/admin/kit/EventSwitchMenu.tsx');
 const more = readCode('components/admin/kit/AdminKitBottomNav.tsx');
@@ -46,7 +48,8 @@ describe('Phase 3 · the small line is the event door (R1, R3, R4, T6)', () => {
   const door = bar.slice(bar.indexOf('const eventDoor = onEvent && ('), bar.indexOf('const deskClass'));
   it('only on the event’s own pages, always a door while there is an event (T6)', () => {
     assert.ok(door.length > 0);
-    assert.match(door, /aria-haspopup="menu"/);
+    assert.match(door, /<PageBarDoor/);
+    assert.match(shared, /<button ref=\{ref\} type="button" aria-haspopup="menu"/);
     assert.match(door, /aria-expanded=\{sheetOpen\}/);
     assert.match(door, /aria-controls=\{sheetOpen \? ADMIN_EVENT_SHEET_ID : undefined\}/);
     assert.doesNotMatch(door, /tournaments\.length/, 'never hidden for a single event');
@@ -55,23 +58,24 @@ describe('Phase 3 · the small line is the event door (R1, R3, R4, T6)', () => {
     assert.match(door, /\{deskTitle && <span className=\{styles\.doorName\}>\{title\}<\/span>\}/);
   });
   it('R4: one 44px target over the name and the line — the button’s own box reaches up over the name', () => {
-    const door = barCss.slice(barCss.indexOf('.eventDoor {'), barCss.indexOf('}', barCss.indexOf('.eventDoor {')));
+    const at = sharedCss.indexOf('\n.door {');
+    const door = sharedCss.slice(at, sharedCss.indexOf('}', at));
     assert.match(door, /position: relative;/, 'over the <h1> for a tap');
-    assert.match(door, /margin: calc\(0\.12rem - 1\.65rem\) 0 -4px;/);
-    assert.match(door, /padding: 1\.65rem 0 4px;/, 'the padding and the margin cancel: the bar keeps its height');
-    assert.doesNotMatch(barCss, /\.eventDoor::before/);
+    assert.match(door, /margin: calc\(0\.12rem - 1\.65rem\) 0 -4px;[^\n]*/);
+    assert.match(door, /padding: 1\.65rem 1\.25rem 4px 0;/, 'the padding and the margin cancel: the bar keeps its height');
+    assert.doesNotMatch(sharedCss, /\.door::before/);
     // Translucent: the pressed box lies OVER the page's name.
-    assert.match(barCss, /\.eventDoor:active \{ background: color-mix\(in srgb, var\(--home-olive\) 10%, transparent\); \}/);
+    assert.match(sharedCss, /\.door:active \{ background: color-mix\(in srgb, var\(--page-bar-focus, var\(--home-olive\)\) 10%, transparent\); \}/);
   });
   it('the chevron is always at the bar’s right end beside the globe, still inside the one door button (owner 2026-11-11)', () => {
-    const chev = barCss.slice(barCss.indexOf('.doorChevron {'), barCss.indexOf('}', barCss.indexOf('.doorChevron {')));
+    const chev = sharedCss.slice(sharedCss.indexOf('\n.doorChevron {'), sharedCss.indexOf('}', sharedCss.indexOf('\n.doorChevron {')));
     assert.match(chev, /position: absolute;/);
     assert.match(chev, /right: 0;/);
     assert.match(chev, /bottom: 4px;/, 'on the small line’s own row (bottom right), not floating between the two lines');
     assert.doesNotMatch(chev, /top:/);
-    assert.match(barCss, /\.identity:has\(> \.eventDoor\) \{ padding-right: 1\.25rem; \}/, 'a gutter, so no name runs under the glyph');
-    assert.match(barCss, /\.identity:has\(> \.eventDoor\) > \.eventDoor \{ width: calc\(100% \+ 1\.25rem\); padding-right: 1\.25rem; \}/, 'a tap on the glyph is a tap on the door, and the words and chip stop short of it');
-    assert.match(door, /<ChevronDown size=\{14\} aria-hidden className=\{styles\.doorChevron\} \/>/);
+    assert.match(sharedCss, /\.identity:has\(> \.line > \.door:not\(\.doorBeside\)\) \{ padding-right: 1\.25rem; \}/, 'a gutter, so no name runs under the glyph');
+    assert.match(sharedCss, /\n\.door \{[^}]*width: calc\(100% \+ 1\.25rem\);/, 'a tap on the glyph is a tap on the door, and the words and chip stop short of it');
+    assert.match(shared, /<ChevronDown size=\{14\} aria-hidden className=\{styles\.doorChevron\} \/>\s*<\/button>/);
   });
   it('R3: the organization’s screens draw no small line (no event is theirs)', () => {
     // The line is the door (event pages) or a place's facts; the dates and the chip are no longer place facts.

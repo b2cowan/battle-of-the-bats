@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import { useCoachDeskTitle } from '@/components/coaches/CoachDeskTitle';
 import { useIsPhoneNav } from '@/lib/hooks/useIsPhoneNav';
-import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
+import { PageBarName } from '@/components/shared/PageBar';
 
 /**
  * ⚖ THE PHONE'S BAR NAMES THE PLACE YOU ARE IN (owner, 2026-11-12: "the general rule for all of these screens is the arrow is the
@@ -44,7 +44,7 @@ export default function CoachBarName({ title, chips }: { title: ReactNode; chips
   if (!slot || title == null || (typeof title === 'string' && !title.trim())) return null;
   return createPortal(
     <>
-      <h1 className={styles.teamBarName}>{title}</h1>
+      <PageBarName as="h1" wraps>{title}</PageBarName>
       {chips}
     </>,
     slot,

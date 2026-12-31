@@ -124,22 +124,21 @@ describe('the shell draws the shared bar at 900px and below', () => {
   const css = readCode(CSS);
 
   it('<PageBar> with the page\'s name, the team under it, the Flip as its right-end action', () => {
-    assert.ok(shell.includes("import PageBar from '@/components/shared/PageBar';"));
+    assert.match(shell, /import PageBar, \{[^}]*\} from '@\/components\/shared\/PageBar';/);
     assert.ok(shell.includes('<PageBar'));
     assert.match(shell, /<PageBar[\s\S]*?name=\{phoneName\}/);
     assert.match(shell, /<PageBar[\s\S]*?line=\{phoneLine\}/);
-    assert.match(shell, /const flipPill = flipCtx \? <FlipPill /);
-    // MOVED BY STAFF ON A PHONE P4 (owner 2026-12-24): on Notifications the one right-end control is the page's "?".
-    assert.match(shell, /const barAction = flipPill\s*\? <div className=\{styles\.barFlip\}>\{flipPill\}<\/div>\s*: isNotifications\s*\? <span className=\{styles\.barHelp\}>/);
-    assert.ok(shell.includes('action={barAction}'));
+    // MOVED BY STAFF ON A PHONE S1-E (owner 2026-12-30): the page's "?" is the last control on EVERY free page (it was in the page, but for Notifications),
+    // a public record's Flip before it.
+    assert.match(shell, /\{flip && <FlipPill resolution=\{flip\} className=\{PAGE_BAR_CONTROL\} \/>\}\s*<PageHelpDoor help=\{freeCoachHelpAt\(tap\?\.path \?\? pathname\)\} \{\.\.\.PAGE_BAR_HELP\} \/>/);
   });
 
   it('a 2+ team coach\'s small line IS the switch: one 44px button opening the same menu; the record has none', () => {
     assert.ok(shell.includes('const canSwitchOnPhone = Boolean(currentTeam && multiTeam && !currentReg);'));
-    assert.match(shell, /className=\{styles\.barSwitch\}[\s\S]*aria-haspopup="menu"/);
-    assert.ok(shell.includes('lineOpen={canSwitchOnPhone}'));
+    // MOVED BY STAFF ON A PHONE S1-E (2026-12-30): the button is the shared bar's door, its chevron still beside the team's name.
+    assert.match(shell, /<PageBarDoor\s+chevron="beside"\s+ref=\{switchBtnPhoneRef\}/);
     assert.equal((shell.match(/\{switchMenu\}/g) ?? []).length, 2, 'ONE menu element, drawn under the computer\'s title and the phone\'s line');
-    assert.match(css, /\.barSwitch \{[^}]*margin: -1\.65rem 0 -4px;[^}]*padding: 1\.65rem 0 4px;/, 'the paid bar\'s 44px overhang');
+    assert.match(readSource('components/shared/PageBar.module.css'), /\.door \{[^}]*margin: calc\(0\.12rem - 1\.65rem\) 0 -4px;[^\n]*/, 'the 44px overhang');
   });
 
   it('the "Get started" row for a coach with no team is still the one tab row', () => {
@@ -153,9 +152,12 @@ describe('the shell draws the shared bar at 900px and below', () => {
   });
 
   it('the paid bar\'s colours: the coach tokens, through the shared bar\'s five properties', () => {
+    // MOVED BY STAFF ON A PHONE S1-E (owner 2026-12-30): the portals' inks are declared once, on the shared bar (`tone`).
+    assert.match(shell, /<PageBar\s+tone="workspace"/);
+    const sharedCss = readCode('components/shared/PageBar.module.css');
     for (const v of ['--page-bar-ink: var(--text-primary)', '--page-bar-dim: var(--text-secondary)', '--page-bar-faint: var(--text-tertiary)',
       '--page-bar-rule: var(--home-line-strong', '--page-bar-soft: var(--home-olive-soft)', '--page-bar-focus: var(--home-olive']) {
-      assert.ok(css.includes(v), v);
+      assert.ok(sharedCss.includes(v), v);
     }
     assert.match(css, /background-color: var\(--pitch-black\);\s*background-image: linear-gradient\(var\(--card-bg\), var\(--card-bg\)\);/);
   });

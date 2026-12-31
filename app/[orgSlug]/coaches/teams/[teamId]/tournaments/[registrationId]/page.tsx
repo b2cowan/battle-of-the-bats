@@ -79,7 +79,7 @@ export default async function PremiumCoachTournamentRecordPage({ params }: Route
       allowAssignmentAccess
       backHref={backHref}
       scheduleHref={`/${orgSlug}/coaches/teams/${teamId}/schedule`}
-      helpGuideHref={`/${orgSlug}/coaches/help#tournaments`}
+      help={{ module: 'coaches', sectionIds: ['tournaments'], label: 'Tournaments', fullGuideHref: `/${orgSlug}/coaches/help#tournaments` }}
     />
   );
 }

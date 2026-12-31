@@ -184,7 +184,7 @@
 @media (max-width: 900px) {
   .header {
     gap: 0.5rem;
-    padding: 0.45rem 1rem;
+    padding: var(--page-bar-pad);
   }
   .identity { display: none; }
   .doors { gap: 0; margin-block: -4px; }

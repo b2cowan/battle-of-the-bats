@@ -59,8 +59,9 @@ Each is started by the owner, one at a time ([the build brief](STAFF_ON_A_PHONE_
    get the same top bar as every other coach screen. (Built 30 Dec.)
 4. **The More sheets.** The free coach's You takes the common order; "What's new" fits on one line; Account opened
    from the club's sheet carries the way back; a seat with fewer than three tiles shows none.
-5. **One build of the top bar.** Nothing visible changes. The bar is drawn by one part in every workspace, so the next
-   change to it is made once.
+5. **One build of the top bar.** The bar is drawn by one part in every workspace, so the next change to it is made once.
+   Two small things are seen: a free coach's "?" is in the bar on every page, and the club's and the tournament's back arrow
+   sits where the coach portal's does. (Built 30 Dec.)
 
 ## How it fits with One app
 

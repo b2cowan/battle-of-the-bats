@@ -22,6 +22,9 @@ const none = new URLSearchParams();
 const liveRows = coachNavGroupsFor(resolveCoachCapabilities('head_coach'), false).flatMap(g => g.items);
 const bar = stripComments(readCode('components/coaches/CoachTeamHeader.tsx'));
 const css = readCode('app/[orgSlug]/coaches/coaches.module.css');
+/** MOVED BY STAFF ON A PHONE S1-E (owner 2026-12-30): the row itself (the arrow, the name, the line's face, the door, the "?") is the shared bar's. */
+const shared = readCode('components/shared/PageBar.tsx');
+const sharedCss = readCode('components/shared/PageBar.module.css');
 
 describe('1. one rule names the page at both widths', () => {
   it('the phone’s bar reads the strip’s own answer — never a fourth copy of the rule', () => {
@@ -35,7 +38,8 @@ describe('1. one rule names the page at both widths', () => {
     // ⚖ Moved deliberately (One app C1-C, A2 + ask 4, 2026-12-19): the same arrow also carries a trip from Today on the screen
     // it landed on; one level down the page's own way back always wins (`arrow = back ?? …`).
     assert.match(bar, /const arrow = back \?\? \(toToday \? TODAY_BACK : null\);/);
-    assert.match(bar, /<Link href=\{arrow\.href\} className=\{styles\.teamBarBack\} aria-label=\{`Back to \$\{arrow\.label\}`\}>/);
+    assert.match(bar, /back=\{arrow\}/);
+    assert.match(shared, /<Link href=\{back\.href\} className=\{styles\.back\} aria-label=\{`Back to \$\{back\.label\}`\}>/);
     const header = readCode('components/coaches/CoachPageHeader.tsx');
     assert.ok(header.includes('<h1 className={styles.pageTitle}>{title}</h1>'), 'the page’s own title is still drawn until the bar’s slot exists');
     assert.match(css, /\n\.pageHeaderStd\[data-desk-drill\] \.pageHeaderBack,\n\.pageHeaderStd\[data-desk-drill\] \.pageHeaderBackRule \{ display: none; \}\n@media \(max-width: 900px\) \{\n  \.pageHeaderStd\[data-phone-row='empty'\] \{ display: none; \}/,
@@ -50,12 +54,12 @@ describe('1. one rule names the page at both widths', () => {
     assert.match(css, /\.pageHeaderStd\[data-phone-record\] \.pageHeaderLeft \{ display: none; \}/);
     const name = readCode('components/coaches/CoachBarName.tsx');
     assert.match(name, /return phone && desk\?\.kind === 'back' \? barSlot : null;/, 'a phone, one level down, once the bar has mounted its slot');
-    assert.match(name, /createPortal\(\s*<>\s*<h1 className=\{styles\.teamBarName\}>\{title\}<\/h1>\s*\{chips\}\s*<\/>,\s*slot,/);
+    assert.match(name, /createPortal\(\s*<>\s*<PageBarName as="h1" wraps>\{title\}<\/PageBarName>\s*\{chips\}\s*<\/>,\s*slot,/);
   });
 
   it('the bar’s slot, its stand-in kind-of-place word, no arrow-destination text, and no team door over a record', () => {
     assert.match(bar, /<div ref=\{barSlotRef\} className=\{styles\.teamBarSlot\} \/>/);
-    assert.match(bar, /<span className=\{`\$\{styles\.teamBarName\} \$\{styles\.teamBarHere\}`\}>\{back\.here\}<\/span>/, 'until a page names the record: the KIND of place, never the list left behind');
+    assert.match(bar, /<PageBarName className=\{styles\.teamBarHere\}>\{back\.here\}<\/PageBarName>/, 'until a page names the record: the KIND of place, never the list left behind');
     assert.ok(!/\{back\.label\}/.test(bar.replace(/aria-label=\{`Back to \$\{back\.label\}`\}/, '')), 'the destination is the arrow’s spoken name only');
     assert.match(bar, /const canSwitch = isPhoneNav && desk\?\.kind !== 'back' && /, 'a team door laid over a player’s name button would cover it');
     assert.match(css, /\.teamBarSlot:not\(:empty\) \+ \.teamBarHere \{ display: none; \}/);
@@ -73,8 +77,8 @@ describe('1. one rule names the page at both widths', () => {
 
 describe('2. one <h1> per width', () => {
   it('the bar’s name is the <h1> on a named page only, and the bar draws nothing above 900; the strip nothing at 900 and below', () => {
-    assert.equal((bar.match(/<h1\b/g) ?? []).length, 1, 'one heading in the bar');
-    assert.match(bar, /const name = named !== null\s*\? <h1 className=\{styles\.teamBarName\}>\{named\}<\/h1>\s*: back\s*\? \(/,
+    assert.doesNotMatch(bar, /<h1\b/, 'the shared bar draws the heading');
+    assert.match(bar, /nameAs=\{named !== null \? 'h1' : back \? 'own' : 'span'\}/,
       'one level down (and on an address no row lights) the bar’s line is not a heading in this file: the record’s title, portaled into the slot, is');
     assert.match(css, /@media \(min-width: 901px\) \{\s*\.teamHeader \{ display: none; \}\s*\}/);
     assert.match(readCode('components/coaches/CoachTopStrip.module.css'), /@media \(max-width: 900px\) \{\s*\.strip \{\s*display: none;/);
@@ -112,11 +116,11 @@ describe('3. the small line', () => {
   });
 
   it('with 2+ teams the line is the door: one 44px target over both lines, opening Your teams', () => {
-    assert.match(bar, /className=\{`\$\{styles\.teamBarLine\} \$\{styles\.teamHeaderSwitch\}`\}/);
-    const door = bar.slice(bar.indexOf('ref={switchButtonRef}'), bar.indexOf('</button>', bar.indexOf('ref={switchButtonRef}')));
+    assert.match(bar, /line=\{canSwitch \? \(\s*(?:\/\*[\s\S]*?\*\/\s*)?<PageBarDoor/);
+    const door = bar.slice(bar.indexOf('ref={switchButtonRef}'), bar.indexOf('</PageBarDoor>', bar.indexOf('ref={switchButtonRef}')));
     assert.ok(!/aria-label=/.test(door), 'named by its visible words (WCAG 2.5.3) — never an aria-label that drops the season’s facts');
     assert.ok(door.includes('<span className="sr-only">, switch team</span>'), 'then what it does');
-    assert.match(css, /\.teamHeaderSwitch \{\s*position: relative;\s*appearance: none;\s*width: 100%;\s*margin: calc\(0\.12rem - 1\.65rem\) 0 -4px;\s*padding: 1\.65rem 0 4px;/,
+    assert.match(sharedCss, /\n\.door \{\s*position: relative;\s*appearance: none;[^}]*margin: calc\(0\.12rem - 1\.65rem\) 0 -4px;[^\n]*\s*padding: 1\.65rem 1\.25rem 4px 0;/,
       'the tournament phone’s R4 target, measure for measure');
   });
 

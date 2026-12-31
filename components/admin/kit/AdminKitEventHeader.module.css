@@ -4,6 +4,9 @@
    a small line of facts UNDER it (`.teamHeaderMeta`'s voice), the portal's padding recipe, and it
    NEVER shrinks on scroll. The ground and hairline are the coach masthead's (`.teamHeader`: the card
    tone over the page tone, so scrolled content never ghosts through the pinned bar).
+   ⚖ THE ROW IS THE SHARED `PageBar` (`components/shared/PageBar.module.css`; Staff on a phone S1-E, owner 2026-12-30): the arrow
+   (now the coach portal's spacing), the name, the small line's face, the event door and the "?" live there, once for every
+   workspace. Here: the ground, the line's words and chips, the switcher beside the name, the globe and the tab row.
    ⚠ TOKENS ONLY (`scripts/check-public-tokens.mjs`, `checkAdminKit` — the kit folder is held whole).
    ═══════════════════════════════════════════════════════════════════════════════════════════════ */
 
@@ -11,57 +14,18 @@
   position: sticky;
   top: var(--admin-topstrip-h, 0px);
   z-index: 40;
-  /* The portal masthead's recipe: 0.45rem block padding on a phone (0.5rem on desktop, below). The 44px
+  /* The portal masthead's recipe: every phone bar's padding (0.5rem on desktop, below). The 44px
      controls in the bar keep their tap size by overhanging it (`.pill` below), so it never grows to the
      tap floor. */
-  padding: calc(0.45rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.45rem max(1rem, env(safe-area-inset-left));
+  padding: var(--page-bar-pad);
   background-color: var(--pitch-black);
   background-image: linear-gradient(var(--card-bg), var(--card-bg));
   border-bottom: 1px solid var(--home-line);
 }
 
-.row { display: flex; align-items: center; gap: 0.75rem; }
-.identity { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
-
-/* The coach masthead's name voice (`.teamHeaderName`): the UI sans at 700 — a name is data. On the club's
-   Overview it is the page's `<h1>`, so the heading's own margins are zeroed here. */
-.header .name {
-  margin: 0;
-  min-width: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 1; /* walk §486 E (owner 2026-11-07): one line, cut with "…", as drawn */
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-family: var(--font-sans);
-  font-size: var(--type-heading);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: normal;
-  text-transform: none;
-  color: var(--text-primary);
-  text-decoration: none;
-}
-
-/* The small line UNDER the name: the portal's masthead meta voice (`.teamHeaderMeta`) — the data face at
-   the label step, normal weight, no tracking, no capitals. It is the old eyebrow moved under the name
-   (A14's allowed role). The words ellipsize; the chip never does. */
-.meta {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  margin-top: 0.12rem;
-  font-family: var(--font-data); /* type-ok: eyebrow */
-  font-size: var(--type-label);
-  font-weight: 400;
-  /* The drawing's 11px/1.3 line. Left to inherit the body's, the line stood ~2px taller and the desk bar measured 63px,
-     taller than the 61px it replaced (/design, 2026-11-07). */
-  line-height: 1.3;
-  letter-spacing: normal;
-  text-transform: none;
-  color: var(--text-tertiary);
-  white-space: nowrap;
-}
+/* The small line's words, in the shared line's face (the data face at the label step, no tracking, no capitals: the old eyebrow
+   moved under the name, A14's allowed role). The words ellipsize; the chip never does. */
+.meta { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .meta > span:not(.chip) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* The separator is drawn BETWEEN the words (never before the chip, which the gap sets apart). ⚠ It inherits
    its colour and dims with opacity — it must never name a token (`.teamHeaderMeta`'s lesson). */
@@ -73,71 +37,27 @@
 }
 
 /* ── THE EVENT DOOR (navigation Phase 3, E5 + R1–R4, owner 2026-11-11) ──
-   On an event's page the small line is a button: the event's name (cut with "…"), its phase chip and a chevron, in the
-   small line's own voice (`.meta`, which it wears). Its 44px target is the page's name and this line together (R4): the
-   BUTTON'S OWN BOX reaches up over the name (a top padding the size of the name's line and the gap, given back by a negative
-   margin) and 4px below the line, so the bar keeps its height and a tap anywhere on the two lines opens the list. Positioned,
-   so it lies over the `<h1>` for a tap; the `<h1>` stays outside the button. (A `::before` drew this target first; the layout
-   check measures boxes, and a real box is what assistive tools and the tap-floor check can see.) */
-.eventDoor {
-  position: relative;
-  appearance: none;
-  width: 100%;
-  margin: calc(0.12rem - 1.65rem) 0 -4px;
-  padding: 1.65rem 0 4px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-/* Offset past the box (the drawing's focus box), never hugging the glyphs; an outline is no overflow. */
-.eventDoor:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
-/* Pressed: the list rows' own olive tint — translucent, because the box lies OVER the name. */
-.eventDoor:active { background: color-mix(in srgb, var(--home-olive) 10%, transparent); }
-/* ⚖ THE CHEVRON LIVES AT THE BAR'S RIGHT, ON THE SMALL LINE (owner 2026-11-11, walk of Phase 3): on every event page, whatever
-   the small line holds (a long name, a chip, nothing but the chip), the arrow is in the same spot — the right end of the
-   identity column, on the small line's own row (bottom right, under the globe's column), so it reads as that line's arrow.
-   (Centred on the two lines it floated beside the page's name and looked orphaned, owner's look 2026-11-11.) It is still the
-   door button's child (one control, one tap target): the column keeps a gutter on its right (`:has`, below) so the page's name
-   and the event's name never run under the glyph, and the button's box is widened over that gutter so a tap on the glyph is
-   a tap on the door. The 4px is the box's own bottom padding, which hangs below the line. */
-.doorChevron {
-  position: absolute;
-  bottom: 4px;
-  right: 0;
-  color: inherit;
-}
-.identity:has(> .eventDoor) { padding-right: 1.25rem; }
-/* The words and the chip stop short of the glyph (the box is wider than the line by exactly the glyph's lane), so the event's
-   name gives way first and the chip never lies under the arrow. */
-.identity:has(> .eventDoor) > .eventDoor { width: calc(100% + 1.25rem); padding-right: 1.25rem; }
+   On an event's page the small line is a button (`PageBarDoor`): the event's name (cut with "…"), its phase chip and a chevron. The
+   event's name gives way first; the chip never lies under the arrow. */
 @media (hover: hover) {
-  .eventDoor:hover .doorName, .eventDoor:hover .doorChevron { color: var(--text-primary); }
+  button:hover > .meta .doorName { color: var(--text-primary); }
 }
 
-/* ── A CLUB PLACE IN THE BAR (Phase 2, 2026-11-07): the way up, the switcher, the chip and the tab row ── */
-
-/* The way up, named by where it goes: the paper header's `backTo` (`AdminPageHeader` `.back`), moved into the bar. */
-.back {
-  display: inline-flex; align-items: center; gap: 0.3rem; flex: none;
-  color: var(--text-secondary); text-decoration: none;
-  font-size: var(--type-body); font-weight: 600; line-height: 1;
-  padding: 0.4rem 0.5rem; margin-left: -0.5rem; border-radius: 6px;
-}
-/* ⚖ The strip's look, the survivor of the pair (Part B, B2): see `AdminTopStrip.module.css`. */
-@media (hover: hover) {
-  .back:hover { color: var(--text-primary); background: var(--home-olive-soft); }
-}
-.back:active, .back:focus-visible { color: var(--text-primary); background: var(--home-olive-soft); }
-.backRule { width: 1px; height: 22px; flex: none; background: var(--home-line-strong); }
+/* ── A CLUB PLACE IN THE BAR (Phase 2, 2026-11-07): the switcher, the chip and the tab row ── */
 
 /* The name beside its switcher gives way first; the switcher never does. The switcher's 44px square overhangs the name's
    line, so the line does not grow (the drawing's `.tr .chev`). ⚖ THE NAME WRAPS TO A SECOND LINE WHEN IT MUST (navigation
    Phase 6b, T6·3, owner 2026-11-13 — the record bars' rule, 5b): the bar's "?" took 44px of its width, and a season's name is
    one a person typed, so it is cut with "…" only past two lines (it was one line, walk §486 E, before the "?" came). */
 .titleRow { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
-.header .titleRow .name { flex: 0 1 auto; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.titleRow > [data-page-bar-name] {
+  flex: 0 1 auto;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .switcher { flex: none; display: inline-flex; margin-block: -12px; }
 
 /* The place's status chip, last on the small line: snug to the words' line like the tournament's (`.meta .chip`). */
@@ -176,28 +96,12 @@
 @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
 
 .pill { flex-shrink: 0; }
-/* ⚖ THE PAGE'S "?", THE BAR'S LAST CONTROL (navigation Phase 6b, T1/T3/T6·3, owner 2026-11-13): never cut or pushed off — the
-   line's words give way before it (`.meta`'s words ellipsize; the chip and the chevron stay whole). The shared door's bare glyph
-   (`HelpButton iconOnly`); the row's gap is not repeated between it and the globe, so it costs the line exactly its own 44px
-   (the drawing: the event door 302 → 258 at 390). */
-.help { flex: none; display: inline-flex; }
-.helpSpacer { flex: none; width: var(--tap-min, 44px); }
 
 /* On a touch screen the bar's doors are a thumb's targets (G1, measured 2026-09-29): the ⇄ pill takes the 44px square it
-   is drawn as, overhanging the bar by 4px top and bottom so the bar stays at the portal's height (the drawing's
-   `.hb.quiet .gl`). ⚰ The event's name was a link to its Dashboard with a grown 44px box (`.nameLink`); since Phase 3 the
-   line names the page, the event door (above) is the bar's tap target there, and Dashboard is pinned in the bottom bar. */
+   is drawn as (the drawing's `.hb.quiet .gl`), and `PAGE_BAR_CONTROL` overhangs it by 4px top and bottom so the bar keeps its height. ⚰ The event's name was a link to its Dashboard with a grown 44px box (`.nameLink`); since Phase 3 the
+   line names the page, the event door is the bar's tap target there, and Dashboard is pinned in the bottom bar. */
 @media (max-width: 900px) {
-  .row { min-height: 36px; }
   .pill :is(a, button) { min-width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); justify-content: center; }
-  .pill { margin-block: -4px; }
-  .help { margin-block: -4px; margin-left: -0.75rem; }
-  .help button { min-width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); }
-  /* A place's way up is the arrow alone, a 44px square overhanging the bar like the pill (the drawing's `.back.sq`);
-     its name stays the link's spoken label. */
-  .back { min-width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); justify-content: center; padding: 0; margin-block: -4px; }
-  .back svg { width: 18px; height: 18px; }
-  .backLabel { display: none; }
   /* The phone name's line is 19.2px (16px × 1.2): the switcher overhangs a hair more so it never grows it. */
   .switcher { margin-block: -13px; }
 }
@@ -207,7 +111,9 @@
     top: var(--admin-topstrip-h, 0px);
     padding: 0.5rem 2rem;
   }
-  .header .name { font-size: var(--type-title); }
+  /* Only a cancelled account's one page draws the row up here (below): its height is the name's own. */
+  .header .row { min-height: 0; }
+  .header [data-page-bar-name] { font-size: var(--type-title); }
 }
 
 /* ⚖ ROUND 4 (owner 2026-11-08, D1): ABOVE 900px THE BAR IS THE TAB BAND ALONE, a white band pinned under the strip. The

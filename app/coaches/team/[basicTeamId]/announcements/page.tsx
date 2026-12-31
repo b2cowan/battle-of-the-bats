@@ -9,6 +9,7 @@ import { isPlatformAdminEmail } from '@/lib/platform-auth';
 import AnnouncementEditor from '@/components/coaches/AnnouncementEditor';
 import ScopeShelf from '@/components/coaches/ScopeShelf';
 import TeamSectionShell from '@/components/coaches/TeamSectionShell';
+import { FREE_PAGE_HELP } from '@/lib/coach-free-nav';
 import { getSignedInUser } from '@/lib/two-step-session';
 
 type RouteParams = { params: Promise<{ basicTeamId: string }> };
@@ -34,7 +35,7 @@ export default async function CoachTeamAnnouncementsPage({ params }: RouteParams
     <TeamSectionShell
       teamName={team.name}
       title="Announcements"
-      help={{ module: 'coaches', sectionIds: ['recipe-announcements'], fullGuideHref: '/coaches/help#recipe-announcements' }}
+      help={FREE_PAGE_HELP.announcements}
     >
       <AnnouncementEditor
         basicTeamId={basicTeamId}

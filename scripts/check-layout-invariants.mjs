@@ -467,7 +467,7 @@ if (has('--changed') && !onlyIds) {
    */
   const WIDEN = [
     { side: 'every', pick: () => true,
-      re: /^(app\/globals\.css$|app\/layout\.tsx$|app\/\[orgSlug\]\/layout\.tsx$|components\/coaches\/|components\/admin\/|components\/help\/|app\/coaches\/coaches-portal\.module\.css$)/ },
+      re: /^(app\/globals\.css$|app\/layout\.tsx$|app\/\[orgSlug\]\/layout\.tsx$|components\/coaches\/|components\/admin\/|components\/help\/|components\/shared\/PageBar\.|app\/coaches\/coaches-portal\.module\.css$)/ },
     // The FREE portal's own shell (2026-10-19): its layout wraps only the org-less `/coaches/…` pages. (Its stylesheet,
     // `coaches-portal.module.css`, is drawn by shared coach components too, so it sweeps everything, above.)
     { side: 'free coach', pick: (s) => s.session === 'freeCoach', re: /^app\/coaches\/layout\.tsx$/ },
@@ -1243,6 +1243,29 @@ function probeInPage(opts) {
         if (!lines.some((l) => r.top < l.bottom - 1 && r.bottom > l.top + 1)) lines.push({ top: r.top, bottom: r.bottom, el });
       }
       if (lines.length > 1) add('one-control-row', sigOf(lines[1].el), `${lines.length} lines of controls above the first row (one at most, One app C3-B)`);
+    }
+  }
+
+  // ── One top bar (Staff on a phone S1-E, owner 2026-12-30) ─────────────────────────────────
+  //
+  // Every staff screen at phone width (≤ 900px, where the phone's frame starts) names itself in the ONE shared bar
+  // (`components/shared/PageBar`, `data-shared-page-bar`), exactly once: none is a page with no name and no way back (four coach
+  // pages had none until S1-C), two is a page headed twice. Staff screens are known by their address, so a new one is held the day
+  // it is listed. Two is always wrong; NONE is right only here, by address, each with its reason:
+  //   - `/coaches/start`, `/coaches/join`, `/coaches/checkout`: before the portal (signing up, claiming a team, paying), not in it.
+  //   - `/{org}/admin/tournaments/preview` and `/{org}/admin/public-site/preview`: the public page as a visitor will see it, with the
+  //     preview's own strip; `/{org}/admin/onboarding`: a first run, before the workspace (a club's checklist there does draw it).
+  //   - an open chat room at 640 and under: the room's own header names it (the coach bar stands down, `teamHeaderPhoneChat`).
+  // Signing in is `/auth`, which is no staff address.
+  if (wanted('one-top-bar') && window.innerWidth <= 900) {
+    const at = window.location.pathname;
+    const staff = /^\/(?:coaches|[^/]+\/(?:admin|coaches|scorekeeper|check-in|instructor))(?:\/|$)/.test(at);
+    const outside = /^\/coaches\/(?:start|join|checkout)(?:\/|$)/.test(at)
+      || /^\/[^/]+\/admin\/(?:(?:tournaments|public-site)\/preview|onboarding)(?:\/|$)/.test(at)
+      || (window.innerWidth <= 640 && /\/coaches\/teams\/[^/]+\/chat(?:\/|$)/.test(at));
+    if (staff) {
+      const bars = Array.from(document.querySelectorAll('[data-shared-page-bar]')).filter(visible).length;
+      if (bars > 1 || (bars === 0 && !outside)) add('one-top-bar', 'the phone top bar', `${bars === 0 ? 'no shared top bar' : `${bars} shared top bars`} on a staff screen (exactly one, Staff on a phone S1-E)`);
     }
   }
 
@@ -2382,6 +2405,7 @@ if (mode === 'report') {
   md += `| \`field-size\` | A typed-in field reads at 16px or more — at touch widths only, so an iPhone does not zoom on a tap. |\n`;
   md += `| \`app-floor\` | On the app's own pages (\`data-app-floor\`) nothing reads under 12px — at phone width (≤900px) only. |\n`;
   md += `| \`one-control-row\` | An app page with a marked control row has at most one line of controls above its first row — at phone width (≤900px) only. |\n`;
+  md += `| \`one-top-bar\` | A staff screen carries the one shared top bar, exactly once — at phone width (≤900px) only. |\n`;
   md += `| \`control-width\` | An icon-only control is ${TAP_FLOOR}px wide as well as tall — at touch widths only. |\n`;
   md += `| \`type-ladder\` | Every table cell — and every line of a row list — reads at a size on the type ladder (membership, not pixels). |\n`;
   md += `| \`list-ground\` | A row list sits on the card: the first painted ancestor behind a row IS the card token, painted by exactly one thing; at ≤ 640 each row is its own card and nothing paints a slab behind the stack. Read from the ancestor, never the row (F-24). |\n\n`;

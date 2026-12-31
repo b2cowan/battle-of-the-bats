@@ -37,7 +37,7 @@ function Bar({ name, fallback, within = [fallback.href], rawBack }: Props & { ra
   return (
     <header className={styles.host} data-focused-page-bar="" data-tap-top="">
       {/* The page keeps its own heading (the guide's title, the checklist's), so the bar's name is plain text: one <h1>. */}
-      <PageBar name={name} nameAs="span" back={back} />
+      <PageBar tone="workspace" name={name} nameAs="span" back={back} />
     </header>
   );
 }
