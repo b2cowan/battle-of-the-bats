@@ -175,7 +175,12 @@ sheets) was left until question 4 was ruled.
 page opens with a row holding only buttons, it takes that row's empty left end; in a full-screen window it is first in the body,
 under the title. (2) Only the 11 places where it is true carry it, which narrows F1's list. (3) Phones only, 640 and under; a tablet
 never shows it. (4) What is left of "Coaches portal tap targets" folds into the floor as F-A's part 4, and that project closes when
-the floor is walked. Part 4 and F-B can be built, each on the owner's go.
+the floor is walked.
+
+**F-A's part 4 was built 2026-12-31**, on the owner's go: the foot of every older coach sheet (the dues schedule, a staff member's
+access, the tag manager's ask, the lineup builder's sheets, practice groups) and the portal tour, with the small controls found
+inside them. On a computer the tour now starts below the top bar, which had covered its title and Close (owner yes the same day).
+F-B is ruled and not built; it starts on the owner's go.
 
 **Two checks the rulings left to the brief, done 2026-12-24:** "Join a club" has no phone top bar, so P4 covers four
 pages (S1-C). A cancelled club draws no bottom bar on purpose (the top strip stays, with the account menu and

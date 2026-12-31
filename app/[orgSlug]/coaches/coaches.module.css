@@ -5672,6 +5672,16 @@ a.oneChip:hover { border-color: currentColor; }
    together on the right when a section has both. */
 .pageSectionHead > .pageSectionTitle { margin-right: auto; }
 .pageSectionAction { flex: none; display: inline-flex; }
+/* One family's dues schedule, inside the player's record. It spans the window, so its foot's bleed to the window's edges
+   stays inside the form; the words keep their place. */
+.duesScheduleForm { margin-inline: -1.5rem; padding-inline: 1.5rem; }
+@media (max-width: 768px) { .duesScheduleForm .input { min-height: var(--tap-min, 44px); } }
+/* A full-screen window's sides are 0.9rem, and its foot has no space of its own above it (`margin-top: auto`, which only a
+   direct child of the window can use): the bar sat on the Notes box. */
+@media (max-width: 640px) {
+  .duesScheduleForm { margin-inline: -0.9rem; padding-inline: 0.9rem; }
+  .duesScheduleForm > :has(+ .modalFooter) { margin-bottom: 1.25rem; }
+}
 /* The touch floor (PH6a) on a section's own controls: its button, and the fields of a form that sits on the page. A window's
    fields get theirs from `.windowBody`. */
 @media (max-width: 768px) {
@@ -15298,10 +15308,12 @@ div.gdRow { cursor: default; }
 /* While a delete question is open it takes the whole footer. A COMMA LIST, not :where() —
    :where() carries zero specificity and would quietly demote this shipped rule. */
 .modalFooter .dangerConfirm { margin: 0; width: 100%; }
-/* Same 768 floor the fields above take, and for the same reason — this control moved out of a modal
-   footer onto a new surface, which is precisely where a floor gets lost. */
+/* The touch floor on every foot the one window does not draw (PH6a; Staff on a phone, the floor, part 4): the older sheets'
+   strip, the lineup builder's sheets and the tag manager's ask. */
 @media (max-width: 768px) {
-  .modalFooter .deleteRecordBtn { min-height: var(--tap-min, 44px); }
+  .modalFooter :is(button, a),
+  .lineupSheetFoot button,
+  .tagDrawerDialogActions button { min-height: var(--tap-min, 44px); }
 }
 
 /* ⚖ `.commitSaveBar` IS GONE — the save status shares the delete row now (owner, 2026-08-27).
@@ -15420,6 +15432,7 @@ div.gdRow { cursor: default; }
   font-weight: 650;
   cursor: pointer;
 }
+@media (max-width: 768px) { .convWhatField { min-height: var(--tap-min, 44px); } }
 .convWhatField:focus-visible { outline: 2px solid var(--home-olive, var(--logic-lime)); outline-offset: 1px; }
 .convWhatFieldEmpty {
   border-color: rgba(var(--blueprint-blue-rgb), 0.3);
@@ -15724,6 +15737,7 @@ div.gdRow { cursor: default; }
 @media (max-width: 768px) {
   /* Tap floor: the row trio and the close each reach 44px on touch widths. */
   .tagDrawerActions > button { min-width: 44px; min-height: 44px; }
+  .tagDrawerRename { min-height: var(--tap-min, 44px); }
   .tagDrawerClose { width: 44px; height: 44px; }
 }
 @media (max-width: 640px) {

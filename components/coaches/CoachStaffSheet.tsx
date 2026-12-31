@@ -647,10 +647,12 @@ export default function CoachStaffSheet({
         </span>
       )
       : (
-        <input type="checkbox" className={css.switch} aria-labelledby={labelId}
-          disabled={busy || readOnly || !delegateMaySet(actor, c.key, caps[c.key], !caps[c.key])}
-          checked={Boolean(caps[c.key])}
-          onChange={e => { void setGrant({ [c.key]: e.target.checked } as Partial<Caps>); }} />
+        <label className={css.tick}>
+          <input type="checkbox" className={css.switch} aria-labelledby={labelId}
+            disabled={busy || readOnly || !delegateMaySet(actor, c.key, caps[c.key], !caps[c.key])}
+            checked={Boolean(caps[c.key])}
+            onChange={e => { void setGrant({ [c.key]: e.target.checked } as Partial<Caps>); }} />
+        </label>
       );
     return (
       <div key={c.key} className={reason ? `${css.item} ${css.itemLocked}` : css.item}>

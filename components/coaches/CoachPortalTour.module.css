@@ -10,10 +10,12 @@
 .drawer {
   position: fixed;
   z-index: 60;
-  top: 0;
+  /* Under the portal's fixed top strip, which paints above this (80) and covered the title and Close.
+     The sidebar's own offset: the strip's height on a computer, 0 at 900 and under. */
+  top: var(--coach-topstrip-top, 0px);
   right: 0;
   width: min(380px, 100vw);
-  height: 100dvh;
+  height: calc(100dvh - var(--coach-topstrip-top, 0px));
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -176,4 +178,10 @@
   text-decoration: underline;
 }
 .skip:hover { color: var(--text-secondary); }
+@media (max-width: 768px) {
+  .close { width: var(--tap-min, 44px); height: var(--tap-min, 44px); }
+  .deepLink,
+  .skip,
+  .footRight button { min-height: var(--tap-min, 44px); }
+}
 .skip:focus-visible { outline: 2px solid var(--logic-lime); outline-offset: 2px; }

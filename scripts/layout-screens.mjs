@@ -647,6 +647,32 @@ async function openScheduleImport(page) {
   await page.getByRole('dialog', { name: 'Bring in a schedule' }).waitFor({ state: 'visible', timeout: 15_000 });
   await page.waitForTimeout(400);
 }
+// The older coach sheets (the floor, part 4): each foot was behind a tap that no entry made. Nothing here is saved.
+async function openStaffPerson(page) {
+  await page.locator('button[aria-label^="Edit access for"]:visible').first().click();
+  await page.locator('[role="dialog"]:visible', { hasText: 'Standard access' }).first().waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(400);
+}
+async function openDuesScheduleForm(page) {
+  // A computer and a tablet open the player from the table's name; a phone from a card with no schedule yet.
+  await page.locator('main tbody button[aria-haspopup="dialog"]:visible, main button[class*="duesCardStatic"]:visible').first().click();
+  await page.locator('button:visible', { hasText: /^(Edit schedule|Set dues schedule)$/ }).first().click();
+  await page.locator('button:visible', { hasText: 'Save schedule' }).first().waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(400);
+}
+async function openTagDeleteAsk(page) {
+  await page.locator('button[aria-expanded="false"]:visible', { hasText: / yours/ }).first().click();
+  await page.locator('button[aria-label^="Delete "]:visible').first().click();
+  await page.locator('[role="alertdialog"]:visible').waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(300);
+}
+// Opening the tour retires nothing: only Skip and Done do.
+async function openPortalTour(page) {
+  await openSetupList(page);
+  await page.locator('button:visible', { hasText: 'portal tour' }).first().click();
+  await page.locator('button:visible', { hasText: 'Skip tour' }).waitFor({ state: 'visible', timeout: 20_000 });
+  await page.waitForTimeout(400);
+}
 async function openCoachingFold(page) {
   await page.locator('details:visible', { has: page.locator('[aria-label="Coaching staff"]') }).first().locator('summary').click();
   await page.getByRole('link', { name: 'View by team' }).waitFor({ state: 'visible', timeout: 10_000 });
@@ -743,8 +769,19 @@ async function openLineupCallUpSheet(page) {
   const btn = page.getByRole('button', { name: /Call up a player/i }).first();
   if (await btn.count() === 0 || !(await btn.isVisible())) return;
   await btn.click();
-  await page.locator('[role="dialog"][aria-label="Call up a player"]').waitFor({ state: 'attached', timeout: 15_000 });
+  const sheet = page.locator('[role="dialog"][aria-label="Call up a player"]');
+  await sheet.waitFor({ state: 'attached', timeout: 15_000 });
+  // The saved list is read when the sheet opens: until 2026-12-31 this measured the loading line.
+  await sheet.locator('button:visible', { hasText: /Someone new|Call up/ }).first().waitFor({ state: 'visible', timeout: 20_000 });
   await page.waitForTimeout(400);
+}
+/** …and its "Someone new" form, the one face of the sheet with a foot. */
+async function openLineupCallUpForm(page) {
+  await openLineupCallUpSheet(page);
+  const sheet = page.locator('[role="dialog"][aria-label="Call up a player"]');
+  if (await sheet.locator('form').count() === 0) await sheet.getByRole('button', { name: /someone new/i }).click();
+  await sheet.locator('[data-sheet-foot]').waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(300);
 }
 /** Inning 2, scrolled 700 — the stepper pinned under the masthead with rows moving beneath it. */
 async function stepLineupToInningTwo(page) {
@@ -1236,6 +1273,9 @@ export const SCREENS = [
   { id: 'coach-lineup-builder-callup', session: 'coach', ready: 'h1',
     path: (c) => `${team(c)}/lineups/${c.gameEventId}`, interact: openLineupCallUpSheet,
     scope: '[role="dialog"][aria-label="Call up a player"]' },
+  { id: 'coach-lineup-builder-callup-new', session: 'coach', ready: 'h1',
+    path: (c) => `${team(c)}/lineups/${c.gameEventId}`, interact: openLineupCallUpForm,
+    scope: '[role="dialog"][aria-label="Call up a player"]' },
   { id: 'coach-lineup-template', session: 'coach', ready: 'h1',
     path: (c) => `${team(c)}/lineups/templates/${c.lineupTemplateId}` },
 
@@ -1670,6 +1710,14 @@ export const SCREENS = [
   { id: 'coach-announcements', session: 'coach', path: (c) => `${team(c)}/announcements`, ready: 'h1' },
   { id: 'coach-documents',     session: 'coach', path: (c) => `${team(c)}/documents`,     ready: 'h1' },
   { id: 'coach-staff',         session: 'coach', path: (c) => `${team(c)}/staff`,         ready: 'h1' },
+  // The older coach sheets (Staff on a phone, the floor, part 4).
+  { id: 'coach-staff-person',  session: 'coach', path: (c) => `${team(c)}/staff`,         ready: 'h1',
+    scope: '[role="dialog"][aria-modal="true"]', interact: openStaffPerson },
+  { id: 'coach-dues-schedule-form', session: 'coach', path: (c) => `${team(c)}/accounting?section=dues`, ready: 'h1',
+    scope: '[role="dialog"][aria-modal="true"]', interact: openDuesScheduleForm },
+  { id: 'coach-tag-delete-ask', session: 'coach', path: (c) => `${team(c)}/settings?section=tags`, ready: 'h1',
+    scope: '[role="alertdialog"]', interact: openTagDeleteAsk },
+  { id: 'coach-portal-tour',   session: 'coach', path: firstPlan, ready: 'h1', scope: '[role="dialog"]', interact: openPortalTour },
   { id: 'coach-settings',      session: 'coach', path: (c) => `${team(c)}/settings`,      ready: 'h1' },
   /* ⚠ TEAM SETTINGS IS SIX CLOSED GROUPS, so the entry above measures the page chrome and
      nothing else — every control lives inside a shut <details> with zero geometry, and the

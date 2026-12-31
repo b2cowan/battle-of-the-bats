@@ -5081,7 +5081,7 @@ function ScheduleForm({
     return paidC >= amtC ? `${fmt(paidC / 100)} paid` : `${fmt(paidC / 100)} of ${fmt(amtC / 100)} paid`;
   };
   return (
-    <div>
+    <div className={styles.duesScheduleForm}>
       {/* ⚠ THE HEADING SAYS WHAT THE TITLE BAR CANNOT (owner, QA §123 F3) — which form this is,
           and what it does not touch. NOT the player's name: the drawer's bar carries it in both
           states, and repeating it an inch below is the restatement the §121 walk deleted. */}

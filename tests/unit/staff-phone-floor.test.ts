@@ -168,6 +168,18 @@ describe('the floor · a control is a fingertip at 768 and under (PH6a)', () => 
     touch(COACH, /\.formCheck,\s*\.tickLine,\s*\.aSquadToggle,\s*\.positionChip \{ min-height: var\(--tap-min, 44px\); \}/);
   });
 
+  it('the foot of every older coach sheet, and what sits in the sheet with it (part 4)', () => {
+    touch(COACH, /\.modalFooter :is\(button, a\),\s*\.lineupSheetFoot button,\s*\.tagDrawerDialogActions button \{ min-height: var\(--tap-min, 44px\); \}/);
+    touch(COACH, /\.duesScheduleForm \.input \{ min-height: var\(--tap-min, 44px\); \}/);
+    touch(COACH, /(?<!\.windowBody )\.convWhatField \{ min-height: var\(--tap-min, 44px\); \}/);
+    // On a computer the tour starts under the top strip, or its title and Close cannot be reached.
+    assert.match(readSource('components/coaches/CoachPortalTour.module.css'), /top: var\(--coach-topstrip-top, 0px\);[^}]*height: calc\(100dvh - var\(--coach-topstrip-top, 0px\)\);/);
+    touch('components/coaches/CoachPortalTour.module.css', /\.close \{ width: var\(--tap-min, 44px\); height: var\(--tap-min, 44px\); \}\s*\.deepLink,\s*\.skip,\s*\.footRight button \{ min-height: var\(--tap-min, 44px\); \}/);
+    // The staff sheet's tick is a small box in a 44px label: the label must stay round it.
+    touch('components/coaches/CoachStaffPanel.module.css', /\.segBtn \{ min-height: var\(--tap-min, 44px\); \}\s*\.tick \{ min-width: var\(--tap-min, 44px\); min-height: var\(--tap-min, 44px\);/);
+    assert.match(readSource('components/coaches/CoachStaffSheet.tsx'), /<label className=\{css\.tick\}>\s*<input type="checkbox"/);
+  });
+
   it('the "?" is a 44px button round a small dot, and takes no room from its line', () => {
     touch('components/help/help.module.css', /\.tooltipTrigger \{[^}]*width: var\(--tap-min, 44px\);\s*height: var\(--tap-min, 44px\);\s*margin: var\(--over\) 0 var\(--over\)/);
     // The look sits on the dot. A ground or a ring on the button itself would paint the whole 44px box.

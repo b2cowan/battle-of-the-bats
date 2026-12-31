@@ -160,3 +160,4 @@ appendix A.
 - **2026-12-30** The floor, Session F-A built: PH6(a) and (b) reach every staff control and typed field the re-measure and the
   stylesheets found. No rule changed; the check `staff-phone-floor` is new. One reading of the rule was applied: a link inside a
   sentence ("See it by month", a help page's "Changing a playoff result") is not a control of its own and keeps its text height.
+- **2026-12-31** F-A's part 4 built: PH6(a) reaches the foot of every older coach sheet and the portal tour, at 768 and under.

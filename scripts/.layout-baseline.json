@@ -457,6 +457,14 @@
       "reason": "DEFERRED, not accepted — and NOT a Phase C regression. This is the LEDGER's own toolbar and list chrome, which the bill's room now renders BEHIND it (List · Room · Question Phase C, 2026-09-04): the `?bill=` view used to gate the whole list away with `!focusBillId`, so these controls were simply not on screen under this id. The room keeps the Ledger mounted, which IS the phase, so the same controls already accepted on coach-payables now report under this id too. Nothing about them changed. ⚠ Do NOT close these one screen at a time — the fix is the shared toolbar and it lands on every id at once, in the portal-wide touch-debt project (docs/projects/active/COACH_TOUCH_TARGET_DEBT_PLAN.md).",
       "detail": "16px tall (floor 44)"
     },
+    "coach-staff-person|361|tap-floor|input·<input>": {
+      "reason": "ACCEPTED, not deferred: the TARGET is the label round this box, not the box. Each access tick in a staff member's window sits in a <label> that is 44 by 44 at 768 and under (`.tick`, CoachStaffPanel.module.css, held by tests/unit/staff-phone-floor.test.ts); the finger-area measure at 360 and 768 found no small target. This check reads the 16px painted box. Same decision as the filter and handout checkboxes (owner, 2026-10-14). Staff on a phone, the floor, part 4, 2026-12-31.",
+      "detail": "16px tall (floor 44)"
+    },
+    "coach-staff-person|768|tap-floor|input·<input>": {
+      "reason": "ACCEPTED, not deferred: the TARGET is the label round this box, not the box. Each access tick in a staff member's window sits in a <label> that is 44 by 44 at 768 and under (`.tick`, CoachStaffPanel.module.css, held by tests/unit/staff-phone-floor.test.ts); the finger-area measure at 360 and 768 found no small target. This check reads the 16px painted box. Same decision as the filter and handout checkboxes (owner, 2026-10-14). Staff on a phone, the floor, part 4, 2026-12-31.",
+      "detail": "16px tall (floor 44)"
+    },
     "mkt-demos|361|contrast|span·HQ·rgba(148, 163, 184, 0.5)on10,10,10": {
       "reason": "The \"HQ\" of the FieldLogicHQ wordmark. WCAG 1.4.3 exempts text that is part of a logo or brand name, and this segment is deliberately the quietest of the three so the mark reads FIELD-LOGIC-hq. Accepted 2026-08-21 (QA §68 follow-up triage).",
       "detail": "2.69:1 (needs 4.5:1) — rgba(148, 163, 184, 0.5) on rgb(10, 10, 10) at 15px"
