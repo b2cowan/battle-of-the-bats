@@ -2064,10 +2064,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  background: var(--white-05);
-  border: 1px solid var(--border-2);
+  /* Amber at rest (owner 2026-12-31), the club Calendar's clash pill's colours: the page's own cream hid it on Warm. */
+  background: rgba(var(--warning-rgb), 0.11);
+  border: 1px solid rgba(var(--warning-rgb), 0.32);
   border-radius: 999px;
-  color: var(--text-tertiary);
+  color: var(--warning);
   padding: 0.26rem 0.66rem;
   min-height: 30px;
   font-size: var(--type-support);
@@ -2075,7 +2076,7 @@
   cursor: pointer;
   transition: background 0.1s, border-color 0.1s, color 0.1s;
 }
-.lineupFilterChip:hover { background: var(--home-olive-soft, rgba(255,255,255,0.09)); }
+.lineupFilterChip:hover { background: rgba(var(--warning-rgb), 0.16); }
 /* ⚰ `.lineupFilterChipActive` (the chosen scope chip's lime wash) had its last wearer in Insights › Results' tag row,
    which is one Tag pill now (Toolbar Rules census C6, 2026-10-19). The amber toggles below keep `.lineupFilterChip`. */
 .lineupFilterNeeds { margin-left: auto; }
@@ -2091,13 +2092,11 @@
     padding: 0; justify-content: center; border: 0; background: none; box-shadow: none;
   }
 }
-.lineupFilterNeeds svg { color: var(--warning); }
 .lineupFilterNeedsActive, .lineupFilterNeedsActive:hover {
-  background: rgba(var(--warning-rgb), 0.16);
+  background: rgba(var(--warning-rgb), 0.2);
   border-color: var(--warning);
-  color: var(--warning);
 }
-.lineupFilterCount { font-variant-numeric: tabular-nums; font-weight: 800; opacity: 0.85; }
+.lineupFilterCount { font-variant-numeric: tabular-nums; font-weight: 800; }
 .lineupFilterNoMatch { color: var(--text-tertiary); font-size: var(--type-body); padding: 0.5rem 0.15rem; }
 
 /* Quiet cross-links into the Insights hub (analytics consolidated there 2026-07-08).
@@ -11113,6 +11112,10 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   display: flex;
 }
 .ppToolbarEnd { margin-left: auto; }
+/* A phone toolbar's "⋯" wears its neighbours' white face (owner 2026-12-31; the practice plan and the team Budget): the
+   glyph trigger has no fill, so the page showed through it. Doubled to outrank the menu's own sheet; open keeps its
+   olive (no hover: a tap leaves one behind). */
+.toolbarMoreBox.toolbarMoreBox:not([aria-expanded='true']) { background: var(--home-card, rgba(255, 255, 255, 0.07)); }
 /* The docked Library toggle, PRESSED: a light olive fill under the toolbar's own hairline — its word
    never changes, so the fill is the only thing saying "docked". ⚠ Never `--white-45` / `--white-8`
    (owner, 2026-09-28: "why the border is different than the other buttons around it"): written for

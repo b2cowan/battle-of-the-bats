@@ -2760,6 +2760,7 @@ export function BudgetPlanPanel({
                   {isPhone && deskActions.length > 0 && (
                     <CoachToolbarMenu
                       variant="glyph"
+                      triggerClassName={shared.toolbarMoreBox}
                       drawerOnPhone
                       drawerTitle="Budget"
                       label="More for this budget"

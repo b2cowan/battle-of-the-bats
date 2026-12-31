@@ -1438,6 +1438,7 @@ export default function CoachPracticePlanPage({
                       <span className={styles.ppToolbarEnd}>
                         <CoachToolbarMenu
                           variant="glyph"
+                          triggerClassName={styles.toolbarMoreBox}
                           drawerOnPhone
                           drawerTitle="Practice plan"
                           label="More for this practice plan"
