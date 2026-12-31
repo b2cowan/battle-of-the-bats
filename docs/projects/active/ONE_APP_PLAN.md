@@ -693,7 +693,7 @@ rows 9 to 11 and what follows a public Android app, never the other rows.
 
 | # | Stage | Project | Starts after | Depends on |
 |---|---|---|---|---|
-| 1 | One build of the phone top bar (S1-E) | Staff | Nothing | S1-C (walked 2026-12-30). Built 2026-12-30: every workspace, the staff tools and the app's own pages draw one row (`components/shared/PageBar`), and every workspace pads it with one declaration (`--page-bar-pad`, `app/globals.css`) that already holds the safe areas (nothing today: the page does not reach under the notch yet). Left for the iPhone half: turn that on, and add the top inset to the heights declared for the first paint (`--coach-bar-h`, the free portal's `.mhead`, `--dayof-bar-h`) |
+| 1 | One build of the phone top bar (S1-E) | Staff | Nothing | S1-C (walked 2026-12-30). Built and walked 2026-12-30: every workspace, the staff tools and the app's own pages draw one row (`components/shared/PageBar`), and every workspace pads it with one declaration (`--page-bar-pad`, `app/globals.css`) that already holds the safe areas (nothing today: the page does not reach under the notch yet). Left for the iPhone half: turn that on, and add the top inset to the heights declared for the first paint (`--coach-bar-h`, the free portal's `.mhead`, `--dayof-bar-h`) |
 | 2 | Fan pages (C4) | One app | Nothing | Nothing open (C1 is done) |
 | 3 | Scoring and the gate with no signal (C7): the design session | One app | Nothing | Nothing open (C2 and Stage 1's rulings are done) |
 | 4 | The floor | Staff | Nothing | Nothing open; one small drawing of "Best on a computer" |

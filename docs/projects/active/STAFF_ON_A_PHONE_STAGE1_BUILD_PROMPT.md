@@ -460,7 +460,7 @@ bar (the iPhone's safe areas) is made once, and "every staff screen has the top 
   staff seat.
 - Stage 1 is built: the plan's ladder row and the board line say so, and the floor's brief is next.
 
-**Built 2026-12-30.** Both asks ruled the same day, as recommended: (1) the free coach's "?" is in the bar on every page; (2) where
+**Built 2026-12-30, walked 39 of 39 the same day (ledger §742).** Both asks ruled the same day, as recommended: (1) the free coach's "?" is in the bar on every page; (2) where
 the two builds differed, the back arrow's spacing is the coach portal's.
 - **`PageBar` gained** `tone="workspace"` (the portals' inks, once), `nameAs="own"` with `PageBarName` (a record's slot, a switcher
   beside the name), `PageBarDoor` (the team and the event switch as the small line; `chevron="beside"` for the free coach's) and `PAGE_BAR_HELP` / `PAGE_BAR_CONTROL` (the "?"

@@ -157,9 +157,9 @@ header has one Today link, with the sun, left of Sign out.
 open fewer than three of the tiles sees none. Its last piece, the way back from Account for a club and a tournament (G-7), was built 2026-12-30, after Club seats 4B, and walked the same day, 10 of 10 (ledger §736).
 **S1-C was built 2026-12-30** (P4; the "three pages have no top bar" half of finding G-1 closed, on four pages) and walked the same day, passed (ledger §741).
 
-**S1-E was built 2026-12-30** (finding G-1 closed; ledger §742): one part draws the phone's top bar in every workspace. Its two
+**S1-E was built 2026-12-30** (finding G-1 closed) and walked the same day, 39 of 39, its four calls kept as built (ledger §742): one part draws the phone's top bar in every workspace. Its two
 asks, ruled the same day, both as recommended: the free coach's "?" is in the bar on every page, and the back arrow is the coach
-portal's in the club and the tournament too. **With it Stage 1 is built; the floor's brief is next.** One app's iPhone half can fit
+portal's in the club and the tournament too. **With it Stage 1 is built and walked; the floor's brief is next.** One app's iPhone half can fit
 its safe areas to one bar.
 **Where Stage 1's fixes sit.** L2 as ruled puts "Stage 1's fixes" (the §6 findings that needed no ruling: G-1, G-7,
 G-9, G-10, G-11) in the floor. An earlier line here said they ride with Stage 1's build; the ruling is the record. They
@@ -386,7 +386,7 @@ dependency, is one table: [ONE_APP_PLAN.md](ONE_APP_PLAN.md) §9, "The order of 
 | Stage | Covers | Screens (phone · fine · desk) | Measured debt |
 |---|---|---|---|
 | **S0** | Census, standard, ladder, Stage 1 drawn | | Done 2026-12-24 |
-| **S1 · Getting around** (was C8) | Every seat's bar, More sheet, back arrow, way back to Today; the staff tools' frame. **Ruled 2026-12-24; build brief [STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md)** | 12 on the list, plus the instructor and each seat's view | Findings G-1 to G-11. Camps must not open on production with the instructor stuck on My sessions (Session S1-A, first). **Built: S1-A to S1-E, 2026-12-24 to 2026-12-30** |
+| **S1 · Getting around** (was C8) | Every seat's bar, More sheet, back arrow, way back to Today; the staff tools' frame. **Ruled 2026-12-24; build brief [STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md)** | 12 on the list, plus the instructor and each seat's view | Findings G-1 to G-11. Camps must not open on production with the instructor stuck on My sessions (Session S1-A, first). **Built and walked: S1-A to S1-E, 2026-12-24 to 2026-12-30** |
 | **The floor** (was S1b) | What is ruled and not built across every portal (L2) | | 7 small fields, 38 small targets, 40 desk screens with no line. No walk; one small drawing of "Best on a computer" |
 | **S2 · House league** (C5's first piece, L2 of 12-19) | Sign-ups (P6), the schedule toolbar, the season's tab row (D2), approve from an alert | 17 (6 · 9 · 2) | 2 wide tables; six or seven rows of controls; P6 against PH18 |
 | **S3 · Families and people** | Look up a family and message them, People, members, documents | 29 (14 · 7 · 8) | The family record's Previous and Next foot replaces the bar |
