@@ -568,7 +568,7 @@ are pending; the promote blocks on pending); the window's day boundary is the Ea
 ## The seven open camp questions, all ruled (owner 2026-12-25, "all seven as recommended")
 
 Checked against the code on 2026-12-25 (a code read, not clicked through). These replace the open items under "Still open from
-Session 3". **Ruled, not built; the owner has not yet said go.** All are wanted before camps open, and before the policy version
+Session 3". **3, 4 and 5 are built; 1, 2 and 6 have their prompt (Camps answers, Session 2) and wait for the owner's go.** All are wanted before camps open, and before the policy version
 is drafted. Build order: 3, 4, 5, then 1, 2, 6.
 
 1. **Families edit answers and the guardian phone** on Your sign-up, until the camp ends (not "while sign-ups are open").
@@ -672,6 +672,128 @@ Likely one new migration (679 if still free). **Ask the owner before applying it
 - A walk: 20 to 50 boxes, one action per step, Copy-summary button and a "Settled elsewhere" answer on each owner call. Update the
   camps walk artifact (https://claude.ai/artifact/GRaPZTKFyMcu5sjJRz3tMW), don't create a second one, and open it.
 - A ledger entry and the board line. **Commit only on the owner's yes**, your own files and lines only.
+
+---
+
+## Camps answers, Session 2: a family's own answers, the photo answer, and a sign-up nobody wants (written 2026-12-30; starts on the owner's word)
+
+Builds answers **1, 2 and 6** above, in that order. They are the last camp answers before the policy version is drafted (Session 6).
+
+Run it in a fresh `/clear` chat: *"Read and follow `docs/projects/active/BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Camps answers,
+Session 2."*
+
+**Read first:** the seven rulings and the four calls above; CLAUDE.md, AGENTS.md and AGENCY_RULES.md; `/legal` S3 review A2 and
+`CLUB_WEBSITE_E9_PHOTO_QUESTION_REVIEW.md` ("What changes for Board Ready's camp form"). Line numbers were read on 2026-12-30 and
+other sessions are changing this branch: **the code beats this prompt.** Camps stay switched off on production. Work on `dev`. Give
+the plain-language UX summary before any code.
+
+### Five questions, all ruled (owner 2026-12-30, all as recommended)
+
+1. **Who may see a camp child's photo answer?** The published Data Terms (§12) and Privacy (2026-12-21) say only owners, admins and the
+   people who manage news and photos. Ruling 2 needs more people. **Ruled:** everyone who opens Events sees it on the sign-up
+   window, and the instructor sees the mark on the camp's days; the camps policy version says so before camps open.
+2. **Does a blank answer get the "No photos" mark?** The family is told "A blank answer counts as No." **Ruled:** yes. The mark
+   shows unless the answer is Yes, and the window says which: Yes, No or No answer. A child the club added by hand has no answer, so
+   they carry the mark until one is recorded.
+3. **Who at the club may record a change?** For rep teams only owners and admins may, so whoever picks photos can't unlock them.
+   **Ruled:** anyone who opens Events records a No; only an owner or admin records a Yes.
+4. **Decline the whole sign-up when one child has paid?** Money held leaves only by Refund. **Ruled:** decline every child who can be,
+   and name in the window who stays and why, before the press.
+5. **How does the club hear that a family changed an answer?** **Ruled:** no email. The sign-up window says "Changed {date}" on
+   the answer, and the instructor sees it on a changed health answer.
+
+### 1 · Families edit their answers and the guardian phone
+
+- **Today:** a camp family can change sessions and money only. The page is sent no answers (`lib/club-camp-signup-server.ts` ~372). A
+  banquet family has "Change your answers" (`components/public/YourEventSignup.tsx` ~165; PATCH on the your-sign-up route, which opens
+  event links only, so a camp link gets 410).
+- **Wanted:** "Change your answers" on the camp's Your sign-up: the club's questions, per child and once per sign-up, files included, and
+  the guardian phone (still required, never emptied). Not the name, the year of birth, the guardian line or the document ticks.
+- **When it closes:** at the end of the camp's last day, by the same test as the club's Approve and Decline (`eventDayPassed`), so both
+  stop together. **Not** `signupClosesAt`: since mig 679 that is the last session's START. The link itself lives 30 days longer; then the
+  answers show and don't change. A cancelled camp takes no edits.
+- **Who:** only children with a live session (review, accepted, waitlist, offered). Refuse a child with `answers_cleared_at`, or answers
+  would come back on a child the clean-up has already passed.
+- **Files need their own door.** `readCampFormDoor` (`lib/club-camp-form-family.ts` ~27) shuts when sign-ups close, before the camp ends.
+  Give the edit a door keyed to the family's link; don't loosen the public one. A replaced or cleared file is removed from storage too.
+- **Health answers never go to the page.** It says one is held; the family retypes or clears it (the shipped rule: `keptAnswers`,
+  `lib/club-event-signup-server.ts` ~623). An untouched one stays.
+- **The write is a new database function.** Follow house league's `club_form_family_answers` (mig 518 ~67: one answer at a time, files,
+  clears), which is fixed to house league's table. Don't follow the event one: it replaces the whole set without files, so a camp's
+  files would be lost. It takes the camp's row lock, and checks the link's version, the close and the child inside.
+- **A cleared health answer is said on the club's record.** It is stored (`club_form_answer_clears`) but `readCampRecord` never reads
+  it, so an allergy would vanish without a word. The instructor needs the same.
+- The sign-up window and the instructor's list read live, so an edit shows on the next open. No camp email carries an answer.
+
+### 2 · The photo answer is honoured
+
+- **Today:** asked per child at sign-up (optional), stored in `photo_answers.camp_child_id`, and read by nothing.
+- **The sign-up window:** each child's line reads Yes, No or No answer, with the day and who recorded it. "Cleared" and "never answered"
+  both leave no row: check `answers_cleared_at` before saying "No answer".
+- **The instructor's list:** a "No photos" mark in words on the child's row (`InstructorPhone.tsx` ~238), beside Health and Here, whole at
+  361 wide with all three and a long name. The payload carries only whether to show it, never No against blank. No mark on anyone when
+  the club doesn't ask the photo question and holds no answer.
+- **The club records a change:** follow the rep-team flow (`recordClubPhotoAnswer`: guardian's name and the date they wrote, both
+  required by the database; a new row, never an edit), with an audit line. `appendPhotoAnswer` already takes a camp child. It stays
+  open after the camp, until the answers are cleared: photos outlive the camp.
+- **The family changes it on Your sign-up** (`/legal` E9, points 4 and 5): as its own row, not closed by the camp ending, for as long as
+  the link works. Follow house league's (`components/league/YourSignupPhotos.tsx`). Then correct the form's foot, which says "any time
+  by writing to {club}" (`photoFoot`).
+- **The guard test** (`tests/unit/club-photos-guard.test.ts`): nothing a coach screen reaches may import `lib/club-photo-answers.ts`.
+  The instructor and club-admin camp modules may (`club-camp-instructor-server.ts`, `club-camp-admin-server.ts`: no coach entry reaches
+  them). `club-camp-signup-server.ts` and `club-camp-instructor-places.ts` may not. So the family's photo read and write live in a
+  module only the public page and route import. Don't widen the guard; add a test that pins the instructor's fields.
+- **Not here:** Club Photos and News can't tag a camp child, so a recognizable camp child can't go on the site today. The Instagram tick
+  ("Nobody in this post has said no…") still relies on memory for camps. Say so at hand-off.
+
+### 6 · Eight children at once, and Decline the whole sign-up
+
+**The cap**
+- `CAMP_CHILDREN_MAX` is 20 (`lib/club-camp-signup.ts` ~47) and serves the family's form **and** the club's "+ Add a sign-up". The
+  family's drops to 8; the club's stays 20 (the cap is there for abuse, and staff are signed in). Split the constant.
+- Use house league's words: "You can sign up 8 children at once. Sign up again for more." Show them at the eighth child; today the
+  button just disappears. The database keeps 20, so this half needs no migration.
+- No captcha and no email confirmation (ruled). The rate limits stay as they are.
+
+**Decline the whole sign-up**
+- **Today:** Decline is one child in one session, always emails, and sends one email each.
+- **Wanted:** in the ⋯ menu and at the foot of the sign-up window, when the sign-up has more than one live row. The window lists each
+  child and session that will be declined, and who stays and why (question 4). "Email the family" is a tick, **on** by default ("one email
+  or none"): off, nothing is sent. One email, no child's name, no reason asked.
+- **What each row takes is its own existing rule** (`campPressOpen` and the money guard ES096): review until the camp ends; accepted and
+  unpaid, waitlisted or offered before the session starts; accepted and unpaid in a started priced session comes off as Take off does.
+  A row holding money, or with a payment clearing, stays. Close an open payment page first, as Decline does.
+- ⚠ **Don't loop the single decline.** With "accept while there are spots" on, declining one child offers the spot to the next in line,
+  who can be their own brother or sister, declined a moment later. One database function: end every row first, then free the spots, then
+  hand back the offers to email. All or nothing.
+- Settle an open request to withdraw as the single decline does. An audit line needs its label
+  (`app/api/admin/members/audit/route.ts`) and its scope (`lib/audit-log-scope.ts`). Permission: anyone who opens Events, as today.
+- A sign-up with every row declined follows the existing clean-up (30 days). Nothing new.
+
+### Database
+One new migration (684 if still free) for 1 and 6. **Ask the owner before applying it to dev.** Production order: after 683. Its
+`MANUAL_PROD_STEPS.json` entry, the data dictionary and both snapshots in the same unit of work; add it to Session 6's release list.
+
+### For the policy version (Session 6 writes it; list the exact words needed at hand-off)
+- Data Terms §12 and Privacy "Who sees the answers": camps, per question 1. **Camps can't open on the words published today.**
+- Privacy: the camp form among the places families answer, club-recorded answers for camps, and families changing their own answers.
+
+### Before handing over
+- Focused tests: an edit after sign-ups close and before the camp ends; the day after it ends; a cancelled camp; a cleared child; a file
+  replaced; a health answer untouched, retyped and cleared; the phone; a blank, a No and a Yes on the instructor's list; a No recorded by
+  each role; 8 and 9 children on each form; a whole decline with one paid child, with two siblings in one waitlist and the switch on,
+  and with the email off. The SQL rules in a rolled-back run on dev.
+- Tests that will need a look: `camps-switch-guard` (every camp door asks the hold), `camp-form-files`, `camp-signup`, `camp-staff` (the
+  act list and the instructor's select), `public-page-layout-guard`.
+- `npm run verify:changed`, typecheck, `check:layout -- --only=` its screens (the family page and the instructor's list at 361 too).
+- Then `/simplify`, `/review` (high-risk: children's health answers and a public link that now writes), `/legal` (what is collected and who
+  sees it) and `/accounting` (a decline ends a fee). `/design` on the new controls before the walk. Camp help stays held; update its
+  words (`lib/help-content/org.tsx` ~4278).
+- A walk: 20 to 50 boxes, one action per step, Copy-summary button, "Settled elsewhere" on each owner call. Search the artifacts for the
+  camps walk first (https://claude.ai/artifact/GRaPZTKFyMcu5sjJRz3tMW) and update it, don't make a second one, and open it.
+- A ledger entry and the board line. **Commit only on the owner's yes**, your own files and lines only.
+
+**Found while writing this, not in this session:** nobody, the club included, can correct a child's name or year of birth after sign-up.
 
 ---
 
