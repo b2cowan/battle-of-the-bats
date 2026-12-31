@@ -55,7 +55,7 @@ import { closedThrough, isAddressableDay, lockedIn, type FiscalSetting } from '@
 import { eventShelves } from '@/lib/club-event-shelves';
 import type { BookRowOut } from '@/lib/club-ledger-read';
 import {
-  FormError, MethodField, ReasonQuestion, TextField, day, jsonInit, money, moneyFetch, moneyKit, moneyMove, parseAmount, refusalText,
+  ChoiceField, FormError, MethodField, ReasonQuestion, TextField, day, jsonInit, money, moneyFetch, moneyKit, moneyMove, parseAmount, refusalText,
   type MoveResult,
 } from './MoneyKit';
 import LoadingState from '@/components/shared/LoadingState';
@@ -210,31 +210,23 @@ function closedDayWords(day: string, fiscal: FiscalSetting | null, canMove: bool
 /** Money In or Out — never a transfer half (C12): a transfer has its own door. */
 function DirectionField({ id, value, onChange }: { id: string; value: 'income' | 'expense'; onChange: (v: 'income' | 'expense') => void }) {
   return (
-    <label className={ck.field} htmlFor={id}>
-      <span className={ck.label}>Money<span className={repKit.req} aria-hidden>*</span></span>
-      <select id={id} className={ck.select} value={value} onChange={e => onChange(e.target.value as 'income' | 'expense')}>
-        <option value="expense">Out — the club paid</option>
-        <option value="income">In — the club received</option>
-      </select>
-    </label>
+    <ChoiceField id={id} label="Money" required value={value} onChange={onChange} options={[
+      { value: 'expense', name: 'Out', sub: 'The club paid' },
+      { value: 'income', name: 'In', sub: 'The club received' },
+    ]} />
   );
 }
 
 function StatusField({ id, value, onChange, hint }: {
   id: string; value: 'posted' | 'pending'; onChange: (v: 'posted' | 'pending') => void;
-  /** A sentence under the select (the Bank tab's: which status a bank fee takes, Bank check novice UX S1 row 19). */
+  /** A sentence under the field (the Bank tab's: which status a bank fee takes, Bank check novice UX S1 row 19). */
   hint?: string;
 }) {
   return (
-    <label className={ck.field} htmlFor={id}>
-      <span className={ck.label}>Status</span>
-      <select id={id} className={ck.select} value={value} onChange={e => onChange(e.target.value as 'posted' | 'pending')}
-        aria-describedby={hint ? `${id}-hint` : undefined}>
-        <option value="posted">Posted</option>
-        <option value="pending">Pending — a cheque written and not yet cleared</option>
-      </select>
-      {hint && <span id={`${id}-hint`} className={ck.hint}>{hint}</span>}
-    </label>
+    <ChoiceField id={id} label="Status" value={value} onChange={onChange} hint={hint} options={[
+      { value: 'posted', name: 'Posted', sub: '' },
+      { value: 'pending', name: 'Pending', sub: 'A cheque written and not yet cleared' },
+    ]} />
   );
 }
 

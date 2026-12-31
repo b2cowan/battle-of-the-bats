@@ -129,7 +129,7 @@ const accountingHelp: HelpPageContent = {
           <p>Open a book when money needs its own balance — a fund you keep apart, or a tournament.</p>
           <HelpSteps>
             <li>Press <strong>Add a ledger</strong> — on the Overview beside <strong>The club’s books</strong>, or at the foot of the <strong>Book</strong> pill on the Ledger tab.</li>
-            <li>Choose <strong>The club — a book of its own</strong> and name it the way your board will recognize it, or choose a tournament that doesn’t have a book yet.</li>
+            <li>Under <strong>A book for</strong>, choose <strong>The club</strong> and name it the way your board will recognize it, or choose a tournament that doesn’t have a book yet.</li>
             <li>Press <strong>Add ledger</strong>. The Ledger tab opens on the new book.</li>
           </HelpSteps>
           <p>Add opening entries only if you are bringing balances forward from another system.</p>
@@ -160,7 +160,7 @@ const accountingHelp: HelpPageContent = {
           <p>Every entry should make sense later without anyone needing to remember the context.</p>
           <HelpSteps>
             <li>On the <strong>Ledger</strong> tab, pick the book with the <strong>Book</strong> pill, then press <strong>Add an entry</strong>.</li>
-            <li>Choose <strong>Out — the club paid</strong> or <strong>In — the club received</strong>, and give the date.</li>
+            <li>Under <strong>Money</strong>, choose <strong>Out</strong> (the club paid) or <strong>In</strong> (the club received), and give the date.</li>
             <li>Say <strong>What</strong> it was, the <strong>Amount</strong> and what it is <strong>Filed under</strong> (required) — pick a budget word. Money out offers the money-out words, money in the money-in words, and a hint says whether the word is on this year’s plan.</li>
             <li>Optionally name who it was <strong>Paid to</strong> (or <strong>Paid by</strong>), <strong>How it was paid</strong>, and the cheque or e-transfer <strong>Reference</strong>.</li>
             <li>Leave the status on <strong>Posted</strong>, or choose <strong>Pending</strong> for a cheque written that hasn’t cleared yet. Then add it.</li>

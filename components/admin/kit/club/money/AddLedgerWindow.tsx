@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
-import { repKit } from '../RepKit';
-import { FormError, TextField, jsonInit, moneyFetch, refusalText } from './MoneyKit';
+import { ChoiceField, FormError, TextField, jsonInit, moneyFetch, refusalText } from './MoneyKit';
 import { possessive } from '@/lib/utils';
 
 /**
@@ -59,13 +58,10 @@ export default function AddLedgerWindow({ q, tournaments, onClose, onCreated, on
     >
       <FormError>{error}</FormError>
       {tournaments.length > 0 && (
-        <label className={ck.field} htmlFor="add-ledger-for">
-          <span className={ck.label}>A book for<span className={repKit.req} aria-hidden>*</span></span>
-          <select id="add-ledger-for" className={ck.select} value={forWhat} onChange={e => setForWhat(e.target.value)}>
-            <option value="club">The club — a book of its own</option>
-            {tournaments.map(t => <option key={t.id} value={t.id}>{t.name} — the tournament’s book</option>)}
-          </select>
-        </label>
+        <ChoiceField id="add-ledger-for" label="A book for" required value={forWhat} onChange={setForWhat} options={[
+          { value: 'club', name: 'The club', sub: 'A book of its own' },
+          ...tournaments.map(t => ({ value: t.id, name: t.name, sub: '', group: 'Tournaments with no book yet' })),
+        ]} />
       )}
       {tournament ? (
         <p className={ck.hint}>{possessive(tournament.name)} book keeps its own money: its fees, its costs and any float the club moves to it.</p>

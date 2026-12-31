@@ -88,6 +88,7 @@ export default function SublinedChoice<T extends string>({
   listWidth = 400,
   leading,
   caret = true,
+  describedBy,
 }: {
   /**
    * ⚠⚠ THE ACCESSIBLE NAME ONLY — THIS RENDERS NO VISIBLE TEXT. Every caller draws its own
@@ -129,6 +130,8 @@ export default function SublinedChoice<T extends string>({
    */
   leading?: ReactNode;
   caret?: boolean;
+  /** The id of a hint under the field, read with it. */
+  describedBy?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [rect, setRect] = useState<{ top?: number; bottom?: number; left: number; width: number; maxHeight?: number } | null>(null);
@@ -191,7 +194,9 @@ export default function SublinedChoice<T extends string>({
           : `${styles.convWhatField} ${chosen ? '' : styles.convWhatFieldEmpty}`)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={label}
+        // The label replaces the button's own text, so the answer is said with it, as a native select says its value.
+        aria-label={chosen ? `${label}: ${chosen.name}` : label}
+        aria-describedby={describedBy}
         disabled={disabled}
         onClick={() => {
           if (!open) {

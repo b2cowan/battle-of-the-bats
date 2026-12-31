@@ -24,9 +24,8 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, Lock, Users } from 'lucide-react';
 import KitDialog, { type KitStep } from '../KitDialog';
-import ck from '../ClubKit.module.css';
 import { kit } from '@/components/coaches/kit';
-import { Callout, RepChip, RowAction, repKit } from '../RepKit';
+import { Callout, RepChip, RowAction } from '../RepKit';
 import MoneySummaryBand from '@/components/coaches/MoneySummaryBand';
 import { UNLINKED_PAYMENT, billOutstandingLine, lockedRecordWords } from '@/lib/club-money-words';
 import { HAND_BACK_WORDS } from '@/lib/club-hand-back-words';
@@ -35,7 +34,7 @@ import { daysBetweenDateStrings, tournamentToday } from '@/lib/timezone';
 import { DUES_PAYMENT_METHODS, paymentMethodInSentence, type DuesPaymentMethod } from '@/lib/types';
 import type { ClubBillFigures, ClubInstallmentState } from '@/lib/club-money-figures';
 import {
-  DayField, Facts, FormError, LateChip, MethodField, ReasonQuestion, TextField, day, isStale, jsonInit, money, moneyFetch, moneyKit, moneyMove, refusalText,
+  ChoiceField, DayField, Facts, FormError, LateChip, MethodField, ReasonQuestion, TextField, day, isStale, jsonInit, money, moneyFetch, moneyKit, moneyMove, refusalText,
 } from './MoneyKit';
 import { possessive } from '@/lib/utils';
 
@@ -297,12 +296,9 @@ export function UndoWindow({ allocation, bill, q, onClose, onDone }: {
       title={i?.received ? `Undo the ${money(i.due)} received on ${day(i.received.on)}?` : 'Undo a payment?'}
       ready={!!i}
       extra={received.length > 1 && (
-        <label className={ck.field} htmlFor="undo-which">
-          <span className={ck.label}>Which payment?<span className={repKit.req} aria-hidden>*</span></span>
-          <select id="undo-which" className={ck.select} value={pick} onChange={e => setPick(e.target.value)}>
-            {received.map(x => <option key={x.id} value={x.id}>{ofN(x, bill)} · {money(x.due)} · received {day(x.received!.on)}</option>)}
-          </select>
-        </label>
+        <ChoiceField id="undo-which" label="Which payment?" required value={i ? pick : null} onChange={setPick} options={received.map(x => ({
+          value: x.id, name: `Payment ${ofN(x, bill)}`, sub: `${money(x.due)} received ${day(x.received!.on)}`,
+        }))} />
       )}
       lead={<>The General ledger’s line is voided: it stays, marked void, with your reason. The installment is due again. {possessive(bill.teamName)} coaches see it on their Club page and are told.</>}
       placeholder="For example: the e-transfer was returned by the bank"

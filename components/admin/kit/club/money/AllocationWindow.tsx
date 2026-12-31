@@ -52,7 +52,7 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { followShare, shareCents, spreadGroupFigure } from '@/lib/club-bill-split';
 import { toCents, toDollars } from '@/lib/coach-register';
 import { NEW_ALLOCATION_WORDS as W } from '@/lib/club-money-words';
-import { FormError, jsonInit, money, moneyFetch, moneyKit, parseAmount, refusalText } from './MoneyKit';
+import { ChoiceField, FormError, jsonInit, money, moneyFetch, moneyKit, parseAmount, refusalText } from './MoneyKit';
 import cr from './ClubReport.module.css';
 import { DraftBillNotice, FairSharesWindow, useDraftBills, type DraftBillsRead } from './DraftBills';
 import type { DraftBill } from '@/lib/club-draft-bill';
@@ -557,23 +557,17 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
     >
       <FormError>{error}</FormError>
       {!line && (
-        <label className={ck.field} htmlFor="na-from">
-          <span className={ck.label}>{W.billFrom}<span className={repKit.req} aria-hidden>*</span></span>
-          <select id="na-from" className={ck.select} value={pick} onChange={e => (e.target.value === 'off' ? setPick('off') : pickLine(e.target.value))}>
-            {/* The prompt shows in the closed box but is never a choice: picking it only un-chose the line, and
-                "none" is the off-plan row below, not this one. */}
-            <option value="" disabled>{billFrom ? W.billFromPick(billFrom.year.name) : 'Loading…'}</option>
-            {billFrom && billFrom.lines.length > 0 && (
-              <optgroup label={W.billFromLines(billFrom.year.name)}>
-                {billFrom.lines.map(l => <option key={l.id} value={l.id}>{l.description} · {W.lineLeft(money(l.left))}</option>)}
-              </optgroup>
-            )}
-            <optgroup label={W.billFromNone}>
-              <option value="off">{W.offPlan} · {W.offPlanDetail}</option>
-            </optgroup>
-          </select>
-          {billFrom && billFrom.lines.length === 0 && <span className={ck.hint}>{W.noLinesLeft(billFrom.year.name)}</span>}
-        </label>
+        // The prompt shows in the closed field but is never a choice: "none" is the off-plan row, last.
+        <ChoiceField id="na-from" label={W.billFrom} required value={pick || null}
+          onChange={v => (v === 'off' ? setPick('off') : pickLine(v))}
+          placeholder={billFrom ? W.billFromPick(billFrom.year.name) : 'Loading…'}
+          hint={billFrom && billFrom.lines.length === 0 ? W.noLinesLeft(billFrom.year.name) : undefined}
+          options={[
+            ...(billFrom?.lines ?? []).map(l => ({
+              value: l.id, name: l.description, sub: W.lineLeft(money(l.left)), group: W.billFromLines(billFrom!.year.name),
+            })),
+            { value: 'off', name: W.offPlan, sub: W.offPlanDetail, group: W.billFromNone },
+          ]} />
       )}
       <DraftBillNotice bills={lineDrafts} onOpen={setShares} />
       <div className={moneyKit.allocFields}>
