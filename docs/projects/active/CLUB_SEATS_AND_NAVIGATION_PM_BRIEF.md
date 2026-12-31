@@ -63,8 +63,8 @@ tab was something the 14 December ruling avoided). Send later and opened-email c
 on 18 December and goes back to the owner at its stage's drawing with the earlier ruling quoted beside it.
 
 **It builds on work already done or parked.** A level already has a head and a member already has a title; neither is
-offered at invite. The naming stage is the same work as Club journeys 13h, "one name per thing", parked under "Club,
-after launch". Six of the fourteen gaps already sit in the ideas backlog or an earlier ruling.
+offered at invite. The naming stage takes over Club journeys 13h, "one name per thing" (owner, 30 December); only one form
+for adding a coach stays parked under "Club, after launch". Six of the fourteen gaps already sit in the ideas backlog or an earlier ruling.
 
 **Priority:** Medium. It sits in Later on the board until the owner places it. Nothing here holds the Canadian launch.
 Stages 1 and 2 are the cheapest and answer two of the owner's three observations; Stage 3 is the most valuable and the

@@ -1088,6 +1088,9 @@ ahead of the owner's rulings.
   The drawn documents (not the table printer) were not tested for this; no literal minus was found in their words.
   **Carried forward:** 13f, 13g, 13h and drawing `CLUB_BILL_AMEND_AFTER_MADE_PLAN.md` → the board's "Club, after launch"; finding (b), F-XR-8,
   F-XR-9, and the earlier F-XR-5 / F-XR-7 → `docs/projects/IDEAS_BACKLOG.md`. These two plan files stay in `active/` (many live links).
+- 2026-12-30 — **13h moves to Club seats and navigation, Stage 5 (owner).** Its words and 13h-2 are ruled there: the Assistant
+  coaches tab goes (A). **13h-1 stays parked** under "Club, after launch". The record is `CLUB_SEATS_AND_NAVIGATION_PLAN.md` §6
+  Stage 5. 13f and 13g are unchanged.
 - 2026-12-15 — **Two asks added to 13h, raised by the owner** ("why is adding a coach in rep teams and house league so different? what is
   the point of this dedicated Assistant coaches section?"). 13h was drawn with no asks; these are its first. Both are **open, not ruled**, and
   13h stays after launch. Both widen 13h past wording: 13h-1 changes a form and 13h-2 moves a screen. That is why they are asks and not wording fixes.
