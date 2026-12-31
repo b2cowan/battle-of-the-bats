@@ -252,7 +252,7 @@ test.describe('the practice plan — the recap and the two-source picker', () =>
 
     await opener.click();
     await expect(page.getByRole('tab', { name: 'A template' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'A previous practice' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Another practice' })).toBeVisible();
     expect(await shortPhase3ControlHeights(page)).toEqual([]);
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   });

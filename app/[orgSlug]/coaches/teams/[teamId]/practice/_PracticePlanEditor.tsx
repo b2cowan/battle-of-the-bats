@@ -27,7 +27,7 @@ import {
   MAX_DRILLS_PER_TEAM, MAX_DRILL_NAME_LEN,
   blockToDrillInput, detachStationFromDrill, drillToStation, emptyDrillDraft, filterTagged, libraryLimitLine, libraryNameMatch,
   refreshBlockFromDrill, refreshStationFromDrill, sortDrillsForPicker, stationToDrillInput,
-  type DrillInput, type DrillReach, type RepTeamDrill,
+  type DrillInput, type DrillReach, type RepTeamDrill, type TagChange,
 } from '@/lib/rep-drills';
 import {
   MAX_CIRCUITS_PER_TEAM, MAX_CIRCUIT_NAME_LEN,
@@ -2068,7 +2068,7 @@ function PromoteDialog({
   onSave: (name: string, tagIds: string[], pickedStationIds: string[], update: SaveOverTarget | null) => void;
   onClose: () => void;
   manage?: TagManageConfig;
-  onManageChanged?: () => void;
+  onManageChanged?: (change?: TagChange) => void;
 }) {
   const [name, setName] = useState(defaultName);
   const tagHints = usePracticeTagHints();
@@ -3160,7 +3160,7 @@ interface Props {
   equipmentManage?: TagManageConfig;
   onEquipmentTagsChanged?: () => void;
   focusManage?: TagManageConfig;
-  onFocusTagsChanged?: () => void;
+  onFocusTagsChanged?: (change?: TagChange) => void;
   /** This team's own drills PLUS the club's shared set, already merged by the API. */
   drills: RepTeamDrill[];
   /** Saves a promoted station — or a bare written block (L1) — to the library (D18). Absent for a

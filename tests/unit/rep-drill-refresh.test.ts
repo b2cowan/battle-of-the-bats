@@ -1,13 +1,19 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   blockUsesDrill,
   detachStationFromDrill,
   drillToStation,
   libraryNameMatch,
+  followTagIds,
+  followTagged,
+  libraryRestoreCheck,
   refreshBlockFromDrill,
   refreshPlanFromDrill,
   refreshStationFromDrill,
+  rewordBlockTags,
+  rewordPlanTags,
 } from '../../lib/rep-drills.ts';
 import type { PracticePlan, PracticePlanBlock, PracticeStation, RepTeamDrill, RepTeamTag } from '../../lib/types.ts';
 
@@ -140,5 +146,104 @@ describe('the name decides — the database’s own rule', () => {
   it('an item with no active flag counts as active, and an empty name matches nothing', () => {
     assert.equal(libraryNameMatch([{ name: 'Tuesday basics' }], 'tuesday basics')?.name, 'Tuesday basics');
     assert.equal(libraryNameMatch(items, '   '), null);
+  });
+});
+
+// Practice plans Stage 1, Session 1C, fixes 2 and 2b (2026-12-31).
+describe('a retired item comes back under a create\'s two rules', () => {
+  const rule = { max: 2, noun: 'circuit' };
+  const lib = [{ id: 'a', name: 'Skills', isActive: true }, { id: 'r', name: 'skills ', isActive: false }, { id: 's', name: 'Spare', isActive: false }];
+
+  it('a taken name is refused by its name, capitals and outer spaces aside', () => {
+    assert.deepEqual(libraryRestoreCheck(lib, 'r', rule).refusal, { error: 'You already have a circuit called “skills”.', status: 409 });
+    assert.deepEqual(libraryRestoreCheck(lib, 'r', rule, 'Skills B'), { name: 'Skills B', refusal: null }, 'renamed in the same press');
+  });
+  it('a full library is refused; one with room is not', () => {
+    assert.equal(libraryRestoreCheck(lib, 's', rule).refusal, null);
+    const full = [...lib, { id: 'b', name: 'Tees', isActive: true }];
+    assert.deepEqual(libraryRestoreCheck(full, 's', rule).refusal, { error: 'You can keep up to 2 circuits. Retire one to restore this one.', status: 400 });
+  });
+  it('an item already active, or not the team\'s, is not coming back', () => {
+    const full = [...lib, { id: 'b', name: 'Tees', isActive: true }];
+    assert.equal(libraryRestoreCheck(full, 'a', rule).refusal, null);
+    assert.equal(libraryRestoreCheck(full, 'nobody', rule).refusal, null);
+  });
+  it('all three routes ask it, and none answers a clash with an empty name', () => {
+    for (const dir of ['drills/[drillId]', 'circuits/[circuitId]', 'plan-templates/[templateId]']) {
+      const src = readFileSync(`app/api/coaches/[orgSlug]/teams/[teamId]/development/${dir}/route.ts`, 'utf8');
+      assert.match(src, /libraryRestoreCheck\(/, dir);
+      assert.doesNotMatch(src, /\?\? ''\}”/, dir);
+    }
+  });
+});
+
+// Practice plans Stage 1, Session 1C, fix 4 (2026-12-31).
+describe('a renamed or merged focus tag — the word on a drill\'s station follows', () => {
+  const worn = (...drillTags: string[]) => block([{ ...linked(), drillTags }]);
+  const tagsOf = (b: PracticePlanBlock) => b.stations![0].drillTags;
+
+  it('changes that word only, capitals aside, and leaves the input alone', () => {
+    const before = worn('hitting', 'Bunting');
+    const r = rewordBlockTags(before, { from: 'Hitting', to: 'Batting' });
+    assert.equal(r.changed, true);
+    assert.deepEqual(tagsOf(r.block), ['Batting', 'Bunting']);
+    assert.deepEqual(tagsOf(before), ['hitting', 'Bunting']);
+  });
+  it('a word that only contains it is another tag', () => {
+    assert.equal(rewordBlockTags(worn('Hitting mechanics'), { from: 'Hitting', to: 'Batting' }).changed, false);
+  });
+  it('a merge of two words on one station leaves one', () => {
+    assert.deepEqual(tagsOf(rewordBlockTags(worn('Bunting', 'Hitting'), { from: 'Bunting', to: 'Hitting' }).block), ['Hitting']);
+  });
+  it('a change of capitals alone is a change', () => {
+    assert.deepEqual(tagsOf(rewordBlockTags(worn('hitting'), { from: 'hitting', to: 'Hitting' }).block), ['Hitting']);
+  });
+  it('walks every block, and hands back the SAME plan when nothing wore the word', () => {
+    const plan: PracticePlan = { version: 1, blocks: [worn('Hitting'), { id: 'b2', title: 'Talk', duration: { minutes: 5 } }, { ...worn('Hitting'), id: 'b3' }] };
+    const r = rewordPlanTags(plan, { from: 'Hitting', to: 'Batting' });
+    assert.deepEqual([tagsOf(r.plan.blocks[0]), tagsOf(r.plan.blocks[2])], [['Batting'], ['Batting']]);
+    assert.equal(rewordPlanTags(plan, { from: 'Fielding', to: 'Gloves' }).plan, plan);
+  });
+  it('a merge swaps the tag an open template or circuit has picked, once; a rename leaves its picks alone', () => {
+    const merge = { from: 'Bunting', to: 'Hitting', fromId: 'bunt', toId: 'hit' };
+    assert.deepEqual(followTagIds(['bunt', 'arm'], merge), ['hit', 'arm']);
+    assert.deepEqual(followTagIds(['bunt', 'hit'], merge), ['hit']);
+    const rename = { from: 'Bunting', to: 'Bunts', fromId: 'bunt', toId: 'bunt' };
+    assert.deepEqual(followTagIds(['bunt'], rename), ['bunt']);
+    const lib = [{ tags: [{ id: 'bunt', name: 'Bunting' }, { id: 'hit', name: 'Hitting' }] }, { tags: [{ id: 'arm', name: 'Arm care' }] }];
+    assert.deepEqual(followTagged(lib, merge), [{ tags: [{ id: 'hit', name: 'Hitting' }] }, lib[1]]);
+    assert.deepEqual(followTagged(lib, rename)[0].tags[0], { id: 'bunt', name: 'Bunts' });
+    // The field the merge was made from follows too: a drill's sheet and "Save to my drills" hold their picks themselves.
+    assert.match(readFileSync('components/coaches/TagSearchCombobox.tsx', 'utf8'), /selectedIds\.includes\(change\.fromId\)\) onChange\(followTagIds\(selectedIds, change\)\)/);
+    for (const page of ['templates/[templateId]', 'circuits/[circuitId]']) {
+      const src = readFileSync(`app/[orgSlug]/coaches/teams/[teamId]/practice/${page}/page.tsx`, 'utf8');
+      assert.match(src, /useFollowFocusTag\(\{ plan, setPlan, tagIds, setTagIds, touch,/, page);
+    }
+  });
+  it('a rename changes the plans before the tag, and refuses a taken name before either', () => {
+    const routes = readFileSync('lib/coach-tag-routes.ts', 'utf8');
+    const patch = routes.slice(routes.indexOf('const PATCH = '), routes.indexOf('const DELETE = '));
+    const [taken, walk, write] = ["tagWriteError({ code: '23505' }", 'await config.rewordForRename(', 'await renameRepTeamTag('].map(s => patch.indexOf(s));
+    assert.ok(taken > -1 && taken < walk && walk < write);
+  });
+  it('the focus library runs it on a rename and a merge, and the walk stops at practices that have started', () => {
+    const routes = readFileSync('lib/coach-tag-routes.ts', 'utf8');
+    assert.match(routes, /repointForMerge: rewordFocusTagOnMerge,\s+rewordForRename: rewordFocusTagAcrossTeam,/);
+    const walk = readFileSync('lib/rep-drill-refresh.ts', 'utf8');
+    assert.match(walk, /\.gt\('starts_at', new Date\(\)\.toISOString\(\)\)/);
+  });
+});
+
+// Practice plans Stage 1, Session 1C, fix 5 (owner ruling 2026-12-31: two groups, "Another practice").
+describe('"Another practice" — what has happened first, then what is still to come', () => {
+  it('reads the whole season, and splits the list at the start of each practice', () => {
+    const db = readFileSync('lib/db.ts', 'utf8');
+    const at = db.indexOf('export async function getRepTeamEventsWithPracticePlans(');
+    assert.ok(at > -1);
+    assert.match(db.slice(at, at + 900), /\.limit\(400\)/, 'forty hid the spring by midsummer');
+    const page = readFileSync('app/[orgSlug]/coaches/teams/[teamId]/practice/[eventId]/page.tsx', 'utf8');
+    assert.ok(page.includes("label: 'Another practice',"));
+    assert.match(page, /const happened = matching\.filter\(p => practiceStarted\(p\.startsAt, nowMs\)\);\s+const toCome = matching\.filter\(p => !practiceStarted\(p\.startsAt, nowMs\)\)\.reverse\(\);/);
+    assert.ok(page.indexOf('{happened.map(row)}') < page.indexOf('>Still to come</h3>'));
   });
 });

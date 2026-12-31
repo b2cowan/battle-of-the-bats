@@ -2,6 +2,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Pencil, Trash2, GitMerge, RotateCcw, User } from 'lucide-react';
 import type { ComboPerson, ComboTag } from '@/components/coaches/TagSearchCombobox';
+import type { TagChange } from '@/lib/rep-drills';
 import AwardIconPicker from '@/components/coaches/AwardIconPicker';
 import SublinedChoice from './SublinedChoice';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
@@ -65,7 +66,7 @@ const TagManagerList = forwardRef<TagManagerListHandle, {
   teamId: string;
   /** First-paint library — own and org-shared. The list re-fetches `basePath` itself for counts. */
   tags: readonly ComboTag[];
-  /** Singular noun for the merge sentence — "expense", "game", "plan or drill". */
+  /** Singular noun for the merge sentence — "expense", "game", "plan, circuit or drill". */
   itemNoun: string;
   basePath: string;
   /** Formats a nonzero usage count — defaults to "on N records". */
@@ -74,7 +75,9 @@ const TagManagerList = forwardRef<TagManagerListHandle, {
   showSummary?: boolean;
   /** Per-library behaviour knobs — omit for the 'orphan' tag default. */
   policy?: TagManagerPolicy;
-  onChanged: () => void;
+  /** Told WHAT changed when a word did (a rename, or a merge's loser → winner), so an open plan holding that word as text
+   *  can follow it; nothing for every other change. */
+  onChanged: (change?: TagChange) => void;
   /** Host dismissal for an Escape with nothing left to peel (the drawer closes; inline hosts omit). */
   onFullyDismiss?: () => void;
 }>(function TagManagerList({
@@ -203,7 +206,8 @@ const TagManagerList = forwardRef<TagManagerListHandle, {
     setRenameEmoji(tag.emoji ?? null);
   }
 
-  async function saveRename(tagId: string) {
+  async function saveRename(tag: ComboTag) {
+    const tagId = tag.id;
     const name = renameDraft.trim();
     if (!name || inFlightRef.current) return;
     inFlightRef.current = true;
@@ -219,9 +223,11 @@ const TagManagerList = forwardRef<TagManagerListHandle, {
         const d = await res.json().catch(() => ({ error: res.statusText }));
         throw new Error(d.error ?? 'Rename failed');
       }
+      // The word it had THEN, from the server: a second rename can be pressed before this list has read the first.
+      const { previousName } = await res.json().catch(() => ({})) as { previousName?: string };
       setRenamingId(null);
       void reload();
-      onChanged();
+      onChanged({ from: previousName ?? tag.name, to: name, fromId: tagId, toId: tagId });
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Rename failed');
     } finally {
@@ -362,7 +368,7 @@ const TagManagerList = forwardRef<TagManagerListHandle, {
       }
       setMergingId(null);
       void reload();
-      onChanged();
+      onChanged({ from: loser.name, to: winner.name, fromId: loser.id, toId: winner.id });
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Merge failed');
     } finally {
@@ -421,7 +427,8 @@ const TagManagerList = forwardRef<TagManagerListHandle, {
           // ONE render path for both delete policies (R2's altitude fix): the two policies differ
           // only in the consequence copy and in which of Retire/Merge instead/Delete apply at each
           // count state — declared here as small booleans/JSX rather than two full forked trees.
-          const tag = confirmState.tag;
+          // From the live list: the counts can arrive after the bin is pressed.
+          const tag = own.find(t => t.id === confirmState.tag.id) ?? confirmState.tag;
           const count = tag.count;
           const merge = inUseRemove === 'merge-or-retire';
           const unknownOrUsed = count == null || count > 0;
@@ -564,10 +571,10 @@ const TagManagerList = forwardRef<TagManagerListHandle, {
                     maxLength={40}
                     autoFocus
                     onChange={e => setRenameDraft(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') void saveRename(tag.id); }}
+                    onKeyDown={e => { if (e.key === 'Enter') void saveRename(tag); }}
                   />
                   <div className={styles.tagDrawerActions}>
-                    <button type="button" className={styles.btnSecondary} disabled={busyId === tag.id || !renameDraft.trim()} onClick={() => void saveRename(tag.id)}>Save</button>
+                    <button type="button" className={styles.btnSecondary} disabled={busyId === tag.id || !renameDraft.trim()} onClick={() => void saveRename(tag)}>Save</button>
                     <button type="button" className={styles.btnGhost} disabled={busyId === tag.id} onClick={() => setRenamingId(null)}>Cancel</button>
                   </div>
                   {hasIcon && iconPickerOpen && (

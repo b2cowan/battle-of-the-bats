@@ -6,7 +6,7 @@ import CoachPageHeader from '@/components/coaches/CoachPageHeader';
 import LibraryCreate from '@/components/coaches/LibraryCreate';
 import { formatInOrgZone } from '@/lib/timezone';
 import {
-  emptyDrillDraft, filterTagged, sortDrillsForPicker,
+  emptyDrillDraft, filterTagged, followTagged, sortDrillsForPicker,
   type DrillInput, type RepTeamDrillWithUsage,
 } from '@/lib/rep-drills';
 import { sortLibraryRows, type LibrarySortColumn } from '@/lib/library-sort';
@@ -335,7 +335,11 @@ export default function DrillsView({ orgSlug, teamId }: { orgSlug: string; teamI
           equipmentTags={equipmentTags}
           onCreateEquipmentTag={createEquipmentTag}
           focusManage={{ ...FOCUS_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/focus-tags` }}
-          onFocusTagsChanged={reloadFocusTags}
+          onFocusTagsChanged={change => {
+            void reloadFocusTags();
+            // The rows behind the sheet say the tag too.
+            if (change) setData(d => (d ? { ...d, drills: followTagged(d.drills, change) } : d));
+          }}
           equipmentManage={{ ...EQUIPMENT_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/equipment-tags` }}
           onEquipmentTagsChanged={reloadEquipmentTags}
           busy={formBusy}

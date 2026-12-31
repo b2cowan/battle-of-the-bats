@@ -2,6 +2,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Settings2, User, X } from 'lucide-react';
 import TagManagerDrawer, { type TagManagerPolicy } from '@/components/coaches/TagManagerDrawer';
+import { followTagIds, type TagChange } from '@/lib/rep-drills';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import pill from '@/components/shared/FilterPill.module.css';
 import { claimEscape } from './escapeOwnership';
@@ -73,9 +74,9 @@ export interface TagManageConfig {
 export const MONEY_TAG_MANAGE = { title: 'Money tags', itemNoun: 'expense' } as const;
 export const GAME_TAG_MANAGE = { title: 'Game tags', itemNoun: 'game' } as const;
 /** The practice vocabularies' manage WORDS (P3) — same one-spelling home as the money const. */
-export const FOCUS_TAG_MANAGE = { title: 'Focus tags', itemNoun: 'drill, template or focus area' } as const;
+export const FOCUS_TAG_MANAGE = { title: 'Focus tags', itemNoun: 'drill, circuit, template or focus area' } as const;
 export const STAFF_TAG_MANAGE = { title: 'Staff', itemNoun: 'plan', door: 'Manage staff…', policy: { people: true } } as const;
-export const EQUIPMENT_TAG_MANAGE = { title: 'Equipment', itemNoun: 'plan or drill', door: 'Manage equipment…' } as const;
+export const EQUIPMENT_TAG_MANAGE = { title: 'Equipment', itemNoun: 'plan, circuit or drill', door: 'Manage equipment…' } as const;
 /** Awards join the idiom (Part B) — not through this combobox (R3: the chip row stays the
  *  picker), but through the same door/drawer words every other library uses. */
 export const AWARD_TAG_MANAGE = {
@@ -151,7 +152,7 @@ export default function TagSearchCombobox({
   /** The manage door + drawer (see `TagManageConfig` above). Omit on a read-only surface. */
   manage?: TagManageConfig;
   /** The host's library refresh after a drawer act — REQUIRED with `manage` (see the doc above). */
-  onManageChanged?: () => void;
+  onManageChanged?: (change?: TagChange) => void;
   /**
    * The staff picker's FIRST group (mig 303; finishes Practice Plans D12, "team coaches offered
    * automatically"): every staff member this season with their word, ahead of the team's other
@@ -511,7 +512,11 @@ export default function TagSearchCombobox({
           countNoun={manage.countNoun}
           policy={manage.policy}
           onClose={() => setManagerOpen(false)}
-          onChanged={onManageChanged ?? (() => {})}
+          onChanged={change => {
+            // This field's own pick follows a merge: left on the tag that went, the next save would take the tag off.
+            if (change && change.fromId !== change.toId && selectedIds.includes(change.fromId)) onChange(followTagIds(selectedIds, change));
+            onManageChanged?.(change);
+          }}
         />
       )}
     </div>

@@ -23,11 +23,11 @@ going forward.
 - Nothing about a plan already saved changes on its own — old plans keep showing exactly what was
   typed into them before. The new picker only applies going forward, the next time a coach actually
   edits that plan.
-- There's no new screen to manage this list (rename, delete, merge duplicates) in this first pass —
-  just the picker itself. If that's wanted later, it's a small add-on since the underlying capability
-  already exists once the library is built.
-- This does not touch drill or template screens — they don't currently ask for staff/equipment at
-  all.
+
+**Built since (record corrected 2026-12-31).** This first pass had no screen to manage the list, and drills and templates
+asked for no equipment. Both exist now: **Manage staff…** and **Manage equipment…** at the foot of each picker, and Team
+settings → Tags, rename, merge and delete; a drill, a circuit and a template each carry equipment from the same list
+(never staff), and a merge or a delete reaches all of them.
 
 ## Why it matters
 
@@ -47,7 +47,7 @@ people who can already edit the practice plan itself).
 Meaningfully larger than it looks from the screen — it's not just a UI swap, it's a new shared list
 per team (with its own small database change) plus wiring it into four different spots on the plan.
 See the paired technical plan for the full breakdown:
-`docs/projects/active/COACH_PRACTICE_STAFF_EQUIPMENT_TAGS_PLAN.md`.
+`docs/projects/archive/COACH_PRACTICE_STAFF_EQUIPMENT_TAGS_PLAN.md`.
 
 ## Success criteria
 

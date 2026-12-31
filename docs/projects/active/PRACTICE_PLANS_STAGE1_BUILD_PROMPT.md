@@ -12,6 +12,7 @@ Three pieces. Each is its own go and its own fresh chat. Paste one line:
 
 **Done:** 1A, built `c862203a2`, walked 37 of 37 on 2026-12-30 with all seven calls kept as built (ledger §740).
 1B, built `51e71752d`, walked 35 of 35 on 2026-12-31 with all ten calls kept as built (ledger §743).
+1C, built 2026-12-31: every row was as described (ledger §748, with its walk).
 
 **Order:** 1A, 1B, 1C. 1B builds on 1A's words and on what "Plan set" means, so 1A is first. 1C needs nothing from 1B
 and may go second if the owner wants the fixes sooner. **Never two at once:** all three work in the plan page and the
@@ -449,7 +450,7 @@ schema change, stop and say so before writing it.
 | 3 | Deleting a focus tag can say "It isn't used on anything yet." when a circuit uses it | The count includes circuits | `lib/db.ts:7499-7523`; the sentence, `components/coaches/TagManagerList.tsx:455` |
 | 3b | Found while mapping: an equipment tag used inside a circuit is neither counted nor moved when the tag is deleted or merged, so a circuit can be left pointing at a tag that is gone | Circuits are the fourth home an equipment tag is counted in and moved from | `lib/rep-practice-plan-tag-repoint.ts` (plans `:35`, templates `:72`, drills `:101`, count `:199-238`); `lib/rep-circuits.ts:97-105` |
 | 4 | Renaming or merging a focus tag does not change the tag words already copied onto upcoming practices | Upcoming practices in the live season take the new word; past practices keep theirs, on purpose. Templates and circuits hold the same copied words: recommended, they update too (list it in the walk as a call) | the copy, `lib/rep-drills.ts:204`; rename and merge, `lib/coach-tag-routes.ts:314-333`, `:416-455`; the pattern to follow, `lib/rep-drill-refresh.ts:41-60` |
-| 5 | "A previous practice" lists practices that have not happened yet, and stops at 40 | Only practices that have happened, newest first, with blocks; every one of them can be reached (the way the window's other lists reach theirs) | `lib/db.ts:6342-6357`; `…/practice-plan/route.ts:107`; plan page `:934`, `:1140-1156` |
+| 5 | "A previous practice" lists practices that have not happened yet, and stops at 40 | **Ruled 2026-12-31, in place of "only practices that have happened":** two groups, practices that have happened (newest first), then "Still to come" (soonest first); the tab is "Another practice"; every one of them can be reached (the way the window's other lists reach theirs) | `lib/db.ts:6342-6357`; `…/practice-plan/route.ts:107`; plan page `:934`, `:1140-1156` |
 | 6 | Equipment written on a block that is not a drill does not show when the coach runs the practice. The code says "not ruled" | It shows on the block's stop, as a drill's equipment does. Ruled 2026-12-30 (the review's question 10) | run page `:816-818`; `_PracticeStationView.tsx:77`; names, `lib/rep-practice-plan.ts:2242`, `:2316-2328` |
 | 7 | Two records are out of date | Both say what is built | `COACH_PRACTICE_STAFF_EQUIPMENT_TAGS_PM_BRIEF.md:26-30` and its link at `:50` (that plan is in the archive); `COACH_PRACTICES_REEVALUATION_PLAN.md:33` (its own `:3` and `:1833` say stage 6 is built) |
 

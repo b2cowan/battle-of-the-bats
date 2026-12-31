@@ -31,7 +31,7 @@ import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/Coa
 import {
   MAX_TEMPLATE_NAME_LEN, MAX_TEMPLATES_PER_TEAM, templateBlocksLine, templateShapeLabel, templateToPlan,
 } from '@/lib/rep-plan-templates';
-import { filterTagged, libraryLimitLine, libraryNameMatch } from '@/lib/rep-drills';
+import { filterTagged, libraryLimitLine, libraryNameMatch, followTagIds, followTagged, rewordBlockTags, rewordPlanTags } from '@/lib/rep-drills';
 import { CoachRowList, CoachRow } from '@/components/coaches/CoachRowList';
 import SaveOverQuestion, { SaveOverFootAnswers, SaveOverList, SaveOverMatchLine } from '@/components/coaches/SaveOverQuestion';
 import { practicePlansHref } from '@/lib/practice-plans-address';
@@ -40,7 +40,7 @@ import { FOCUS_TAG_MANAGE, STAFF_TAG_MANAGE, EQUIPMENT_TAG_MANAGE } from '@/comp
 import PracticePlanEditor, {
   type PracticeFocusGoal, type PracticeRosterPlayer,
 } from '../_PracticePlanEditor';
-import type { DrillInput, DrillReach, RepTeamDrill } from '@/lib/rep-drills';
+import type { DrillInput, DrillReach, RepTeamDrill, TagChange } from '@/lib/rep-drills';
 import type { CircuitInput, RepTeamCircuit } from '@/lib/rep-circuits';
 import type { PracticeWeekScoutingBridge } from '@/lib/coach-opponent-nudge';
 import type { PickablePerson, PickableTag } from '@/components/coaches/TagPicker';
@@ -156,7 +156,7 @@ const COPY_SOURCES: ReadonlyArray<{ id: CopySource; label: string; hint: string;
   },
   {
     id: 'previous',
-    label: 'A previous practice',
+    label: 'Another practice',
     search: 'practices',
     hint: 'This copies the plan onto this practice. The practice you copy from is left exactly as it is, and anything you change here stays here.',
   },
@@ -438,6 +438,14 @@ export default function CoachPracticePlanPage({
     const tagByUser = new Map(staffTags.filter(t => t.userId).map(t => [t.userId as string, t.id]));
     return (data?.staffPeople ?? []).map(p => ({ ...p, tagId: tagByUser.get(p.userId) ?? null }));
   }, [data?.staffPeople, staffTags]);
+  /* The season's other plans, walked when they arrive and not on every keystroke: the whole season is here since Session 1C. */
+  const previousWithPlans = useMemo(() => (data?.previousPlans ?? []).filter(p => planHasContent(p.plan)), [data?.previousPlans]);
+  /* "From another practice…" (groups at every level, G6, 2026-09-28): every set with anyone in it
+     that another practice THIS season holds, newest first — the same season's plans the copy
+     picker already has, so it costs no second read. */
+  const groupingsElsewhere = useMemo(() => groupingsFromPractices(
+    (data?.previousPlans ?? []).map(p => ({ eventId: p.eventId, name: p.name, startsAt: p.startsAt, plan: p.plan })),
+  ), [data?.previousPlans]);
   /** The picker's people: the wire shape narrowed to what the dropdown prints. */
   const staffPeopleForPicker = useMemo<PickablePerson[]>(
     () => staffPeople.map(p => ({ userId: p.userId, name: p.name, kindWord: p.kindWord, tagId: p.tagId })),
@@ -600,6 +608,29 @@ export default function CoachPracticePlanPage({
     setPlan(next);
     setDirty(true);
     setSaveError('');
+  }
+
+  /**
+   * A focus tag was renamed or merged from this page (Practice plans Stage 1, Session 1C, fix 4). The server has already
+   * put the new word on what hasn't happened yet; this page still holds the OLD word, and its next autosave would write it
+   * back. So everything held here follows at once: the open plan, and the libraries and other plans the next pick comes
+   * from. A practice that has started keeps the word it was run under.
+   */
+  function focusTagsChanged(change?: TagChange) {
+    void reloadFocusTags();
+    if (!change) return;
+    if (!practiceStarted(data?.event?.startsAt, nowMs)) {
+      const reworded = rewordPlanTags(planRef.current, change);
+      if (reworded.changed) updatePlan(reworded.plan);
+    }
+    setPlanTagIds(ids => followTagIds(ids, change));
+    setData(d => (d ? {
+      ...d,
+      drills: followTagged(d.drills, change),
+      circuits: followTagged(d.circuits, change).map(c => ({ ...c, block: rewordBlockTags(c.block, change).block })),
+      templates: followTagged(d.templates, change).map(t => ({ ...t, plan: rewordPlanTags(t.plan, change).plan })),
+      previousPlans: d.previousPlans.map(o => (o.plan && !practiceStarted(o.startsAt, nowMs) ? { ...o, plan: rewordPlanTags(o.plan, change).plan } : o)),
+    } : d));
   }
 
   /**
@@ -1018,14 +1049,6 @@ export default function CoachPracticePlanPage({
   // The pair renders only when the width allows AND the coach chose it — the blank page docks
   // through its ghost row, which sets `docked` first. Never while reading: the library is a writing tool.
   const isDocked = canWrite && canDock && docked && !reading;
-  const previousWithPlans = (data?.previousPlans ?? []).filter(p => planHasContent(p.plan));
-  /* "From another practice…" (groups at every level, G6, 2026-09-28): every set with anyone in it
-     that another practice THIS season holds, newest first — the same season's plans the copy
-     picker already has, so it costs no second read. (A plain walk, not a memo: this sits past the
-     page's early returns, where no hook may run.) */
-  const groupingsElsewhere = groupingsFromPractices(
-    (data?.previousPlans ?? []).map(p => ({ eventId: p.eventId, name: p.name, startsAt: p.startsAt, plan: p.plan })),
-  );
   const hasPastSeasonPlans = data?.hasPastSeasonPlans ?? false;
   // Read once here so the picker below (which renders outside the `!data` guard) never has to
   // null-check the load state mid-JSX.
@@ -1243,7 +1266,14 @@ export default function CoachPracticePlanPage({
       if (previousWithPlans.length === 0) {
         return <p className={styles.formHint}>No other practice this season has a plan yet.</p>;
       }
-      return previousWithPlans.filter(p => matchesQuery(p.name)).map(previous => (
+      /* TWO GROUPS (owner ruling 2026-12-31, Session 1C fix 5, in place of "only practices that have happened"): last
+         Tuesday leads, newest first; a plan written ahead stays reachable under its own heading, soonest first, for the
+         coach who plans the week in one sitting. The list comes newest first, so the second group is turned round. */
+      const matching = previousWithPlans.filter(p => matchesQuery(p.name));
+      if (matching.length === 0) return <p className={styles.formHint}>No practice matches that.</p>;
+      const happened = matching.filter(p => practiceStarted(p.startsAt, nowMs));
+      const toCome = matching.filter(p => !practiceStarted(p.startsAt, nowMs)).reverse();
+      const row = (previous: PreviousPlan) => (
         <button key={previous.eventId} type="button" className={styles.ppPickRow}
           onClick={() => applyPrevious(previous)}>
           <span className={styles.ppPickBody}>
@@ -1254,7 +1284,16 @@ export default function CoachPracticePlanPage({
             </span>
           </span>
         </button>
-      ));
+      );
+      return (
+        <>
+          {happened.map(row)}
+          {toCome.length > 0 && (
+            <h3 className={styles.formSectionTitle} style={{ padding: '0.9rem 0.4rem 0.25rem' }}>Still to come</h3>
+          )}
+          {toCome.map(row)}
+        </>
+      );
     }
 
     // ── A past season: the only source that has to be fetched, so the only one with four states.
@@ -1564,7 +1603,7 @@ export default function CoachPracticePlanPage({
                   attendance={data.attendance}
                   canViewAttendance={data.canViewAttendance}
                   focusManage={{ ...FOCUS_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/focus-tags` }}
-                  onFocusTagsChanged={reloadFocusTags}
+                  onFocusTagsChanged={focusTagsChanged}
                   staffManage={{ ...STAFF_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/staff-tags` }}
                   onStaffTagsChanged={reloadStaffTags}
                   equipmentManage={{ ...EQUIPMENT_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/equipment-tags` }}
@@ -1695,7 +1734,7 @@ export default function CoachPracticePlanPage({
       )}
 
       {/* ── "Start this plan from…" — ONE picker, FOUR sources (frame 05; P3 C2; the outline 2026-12-30) ──
-          The "previous practice" half is slice 1a's control, widened rather than joined by a
+          The "another practice" half is slice 1a's control, widened rather than joined by a
           rival door: a coach reaching for last Tuesday and a coach reaching for their standard
           Tuesday are answering the same question, and two buttons would make them choose a
           filing system before they could answer it. "A past season" arrives on exactly that

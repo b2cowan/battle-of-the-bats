@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server';
 import { resolveCoachTeamAssignment } from '@/lib/coach-route-context';
 import {
+  getRepTeamCircuits,
   getRepTeamCircuitById,
   getRepTeamCircuitUsage,
   updateRepTeamCircuit,
 } from '@/lib/db';
 import { withObservability } from '@/lib/observability';
 import { denyUnless, canManageSchedule, canWritePracticePlans } from '@/lib/coach-capabilities';
-import { blockToCircuitShape, validateCircuitInput } from '@/lib/rep-circuits';
-import { MAX_TAGS_PER_ITEM, uniqueIds } from '@/lib/rep-drills';
+import { MAX_CIRCUITS_PER_TEAM, blockToCircuitShape, validateCircuitInput } from '@/lib/rep-circuits';
+import { MAX_TAGS_PER_ITEM, libraryRestoreCheck, uniqueIds } from '@/lib/rep-drills';
 
 /**
  * One circuit — read it to edit, PATCH to rename, re-tag, rewrite the block, retire or restore
@@ -79,6 +80,15 @@ export const PATCH = withObservability(async (req: Request,
     return NextResponse.json({ error: 'Nothing to change.' }, { status: 400 });
   }
 
+  // A restore meets the create's two rules: the name must be free, and the library must have room.
+  let clashName = patch.name ?? '';
+  if (patch.isActive) {
+    const library = await getRepTeamCircuits(teamId, { includeRetired: true });
+    const { name, refusal } = libraryRestoreCheck(library, circuitId, { max: MAX_CIRCUITS_PER_TEAM, noun: 'circuit' }, patch.name);
+    if (refusal) return NextResponse.json({ error: refusal.error }, { status: refusal.status });
+    clashName = name;
+  }
+
   try {
     const circuit = await updateRepTeamCircuit(circuitId, { orgId: ctx.org.id, teamId }, patch);
     if (!circuit) return NextResponse.json({ error: 'Circuit not found' }, { status: 404 });
@@ -86,7 +96,7 @@ export const PATCH = withObservability(async (req: Request,
   } catch (error: unknown) {
     if ((error as { code?: string })?.code === '23505') {
       return NextResponse.json(
-        { error: `You already have a circuit called “${patch.name ?? ''}”.` },
+        { error: `You already have a circuit called “${clashName}”.` },
         { status: 409 },
       );
     }

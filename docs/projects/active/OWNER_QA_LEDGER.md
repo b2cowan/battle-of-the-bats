@@ -31605,3 +31605,16 @@ Built 2026-12-30 and 31; migration 684, applied to dev 2026-12-31 (owner yes). I
 
 **Owed:** `check:layout` on the camp screens. It refuses to start while the shared "UAT First Plan" team holds the practice plans walk's data, and its repair would wipe that walk.
 <!-- /§747 -->
+
+## §748 · Practice libraries · Practice plans Stage 1 · Session 1C · The fixes — **Bringing back a retired drill, circuit or template that can't come back says why, by name. A renamed or merged focus tag changes on every upcoming practice, template and circuit, and a practice that has happened keeps its words. Equipment inside a circuit follows a merge and is counted. "Another practice" lists the whole season in two groups, happened and "Still to come". Equipment on a block that isn't a drill shows on Run practice.** — ⏳ **OWNER WALK OWED**
+<!-- §748 -->
+**Walk:** [PRACTICE_PLANS_1C_WALK.html](PRACTICE_PLANS_1C_WALK.html), artifact https://claude.ai/artifact/AdvLrcf2ZY8srt73e4UFnV (25 steps in seven parts, then 4 owner calls), on the dev server. Coach `uat-coach@uat-test-org.local`, `UATPassword2026!`; team UAT Practice Fixes, its own team, so "UAT First Plan" stays empty for the layout check. Reset: `node --env-file=.env.local scripts/seed-practice-fixes-walk.mjs`. The steps were pressed through before hand-over.
+
+Built 2026-12-31; no migration, no plan gate moved. Brief `PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md` Session 1C. **Every row was as described:** five were reproduced on dev first, the rest confirmed in the code. The copy list's two groups were ruled the same day (`memory/design_decisions.md`), replacing "past practices only". Held by `rep-drill-refresh`, `practice-tag-repoint`, `practice-tag-usage-count` and `coach-practice-run-phone-guard`.
+
+**Not in the walk:** the most-you-can-have limits on bringing something back (proved on dev by a script; nobody can walk 200 drills).
+
+**/simplify, then /review (high-risk; correctness, security and data, state and blast radius), 2026-12-31:** no Critical. **Fixed, High (this session's own):** merging a tag from an open template or circuit took the tag off it a second later. **Fixed, Medium:** a rename that failed partway left the tag and the plans disagreeing (plans now change first, and pressing Save again finishes it); an open drill window kept a merged-away tag; the run screen downloaded a season of plans. **Left:** another coach's save in the same moment can be overwritten by a rename, as with a drill save; a tag of another kind can be renamed by its id (older than this work). Two tidy-ups wait for Stage 4 (plan §8.1).
+
+**Checks:** typecheck clean; layout: no new findings on twelve practice screens at 361, 768 and 1440. The full unit suite has two failures and the changed-file checks have four, all in the club-side and camps work being built beside this. Found on the last press-through and fixed: the delete question kept "no count" when the bin was pressed before the counts had loaded.
+<!-- /§748 -->

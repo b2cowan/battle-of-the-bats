@@ -362,9 +362,16 @@ export function refreshPlanFromDrill(
   drill: RepTeamDrill,
   previousName?: string | null,
 ): { plan: PracticePlan; changed: boolean } {
+  return walkPlanBlocks(plan, b => refreshBlockFromDrill(b, drill, previousName));
+}
+
+/** One block's walk, over a plan. The SAME plan back when nothing changed, so a caller can skip a write. */
+export function walkPlanBlocks(
+  plan: PracticePlan, walk: (block: PracticePlanBlock) => { block: PracticePlanBlock; changed: boolean },
+): { plan: PracticePlan; changed: boolean } {
   let changed = false;
   const blocks = plan.blocks.map(b => {
-    const r = refreshBlockFromDrill(b, drill, previousName);
+    const r = walk(b);
     if (r.changed) changed = true;
     return r.block;
   });
@@ -402,6 +409,84 @@ export function libraryNameMatch<T extends { name: string; isActive?: boolean }>
   const key = name.trim().toLowerCase();
   if (!key) return null;
   return items.find(i => i.isActive !== false && i.name.trim().toLowerCase() === key) ?? null;
+}
+
+/**
+ * Why a RETIRED library item can't come back, or null when it can — one check for drills, circuits and templates
+ * (Practice plans Stage 1, Session 1C, fixes 2 and 2b, 2026-12-31). A restore makes an item active exactly as a create
+ * does, so it meets the same two rules: one active name each, and the library's limit. An item already active is not
+ * coming back, so nothing stops it.
+ *
+ * `items` is the team's own library, retired ones included. `newName` is for a restore that renames in the same press.
+ * The name it will come back with is returned too: the database can still refuse it, and that sentence needs it.
+ */
+export function libraryRestoreCheck<T extends { id: string; name: string; isActive?: boolean }>(
+  items: readonly T[], id: string, rule: { max: number; noun: string }, newName?: string,
+): { name: string; refusal: { error: string; status: 400 | 409 } | null } {
+  const item = items.find(i => i.id === id);
+  const name = (newName ?? item?.name ?? '').trim();
+  if (item?.isActive !== false) return { name, refusal: null };
+  if (libraryNameMatch(items, name)) {
+    return { name, refusal: { error: `You already have a ${rule.noun} called “${name}”.`, status: 409 } };
+  }
+  if (items.filter(i => i.isActive !== false).length >= rule.max) {
+    return { name, refusal: { error: `You can keep up to ${rule.max} ${rule.noun}s. Retire one to restore this one.`, status: 400 } };
+  }
+  return { name, refusal: null };
+}
+
+/** A focus tag's word before and after a rename, or a merge (the tag that went, the tag that stayed). */
+export interface TagWordChange { from: string; to: string }
+
+/**
+ * The same change as an open SCREEN hears it, from the tag manager: the tag too, not only its word. A rename keeps its id
+ * (`fromId === toId`); a merge's two differ. ⚠ Everything a screen holds must follow it there and then: a picked id left
+ * behind names a tag that is gone, so the next save takes the tag off (/review, 2026-12-31).
+ */
+export interface TagChange extends TagWordChange { fromId: string; toId: string }
+
+/** Picked tag ids after a change; the tag that stayed is there once. */
+export function followTagIds(tagIds: readonly string[], { fromId, toId }: TagChange): string[] {
+  return [...new Set(tagIds.map(id => (id === fromId ? toId : id)))];
+}
+
+/** A library held on screen (drills, circuits, templates) after a change: each item's own tags. */
+export function followTagged<T extends { tags: readonly { id: string; name: string }[] }>(items: readonly T[], change: TagChange): T[] {
+  return items.map(item => (item.tags.some(t => t.id === change.fromId) ? {
+    ...item,
+    tags: item.tags
+      .map(t => (t.id === change.fromId ? { ...t, id: change.toId, name: change.to } : t))
+      .filter((t, i, all) => all.findIndex(o => o.id === t.id) === i),
+  } : item));
+}
+
+/**
+ * One tag's word, changed on every drill-backed station of a block (Practice plans Stage 1, Session 1C, fix 4,
+ * 2026-12-31). A station carries its drill's tags as WORDS (`drillToStation`), so a renamed or merged tag left the old
+ * word on practices still to come. ⚠ WHICH plans are walked is the caller's decision (`rep-drill-refresh.ts`): a
+ * practice that has started keeps the word it was run under.
+ *
+ * Capitals aside, as the tag library itself compares names. A station holding both words of a merge ends with one.
+ */
+export function rewordBlockTags(
+  block: PracticePlanBlock, { from, to }: TagWordChange,
+): { block: PracticePlanBlock; changed: boolean } {
+  const norm = (word: string) => word.trim().toLowerCase();
+  let changed = false;
+  const stations = block.stations?.map(s => {
+    if (!s.drillTags?.some(t => norm(t) === norm(from) && t !== to)) return s;
+    const drillTags = s.drillTags
+      .map(t => (norm(t) === norm(from) ? to : t))
+      .filter((t, i, all) => all.findIndex(o => norm(o) === norm(t)) === i);
+    changed = true;
+    return { ...s, drillTags };
+  });
+  return changed ? { block: { ...block, stations }, changed } : { block, changed };
+}
+
+/** `rewordBlockTags` over a whole plan — a practice's or a template's. */
+export function rewordPlanTags(plan: PracticePlan, change: TagWordChange): { plan: PracticePlan; changed: boolean } {
+  return walkPlanBlocks(plan, b => rewordBlockTags(b, change));
 }
 
 /** The minimum an item must expose to be tag-filtered: drills, plan templates and tagged plans. */

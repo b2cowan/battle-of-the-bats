@@ -13,7 +13,7 @@ import { playerDisplayName } from '@/lib/coach-roster-name';
 import {
   blockOwnGroupingId, blockOwnPeople, blockRotates, buildRunOutline, buildRunSteps, computeRotation, formatDuration,
   groupingById, groupingWords, levelsForStaffTags, namesWholeTeam, planHasContent, resolvePracticePlanTagNames,
-  rotationByStation, rotationInput, runStepLengthLabel, soleStationOf, stationLabel, unplacedInSet,
+  rotationByStation, rotationInput, runStepLengthLabel, soleStationOf, stationLabel, tagNamesById, unplacedInSet,
   type PracticePlan, type PracticePlanBlock, type PracticeStation, type RotationGrid, type RunStep,
 } from '@/lib/rep-practice-plan';
 import PracticeStationView, { FieldSet, StationLines } from '../../_PracticeStationView';
@@ -214,7 +214,7 @@ export default function CoachPracticeRunPage({
       // The 1a endpoint already returns everything this screen needs and it is the ONE place the
       // capability model for a practice plan lives. A second read-only route would be a second
       // gate to keep in step with it.
-      const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events/${eventId}/practice-plan`);
+      const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events/${eventId}/practice-plan?for=run`);
       if (!res.ok) {
         const d = await res.json().catch(() => ({ error: res.statusText }));
         throw new Error(d.error ?? 'Could not load this practice');
@@ -814,9 +814,10 @@ export default function CoachPracticeRunPage({
                 alone showed a blank screen for exactly the block a coach assembled in four taps, and
                 the stop used to leave the setup, kit and note out and offer the station as a one-row
                 "Stations" list instead (below: that list now needs two). With two or more stations
-                they differ from each other, so the block keeps its own words. A written block's own
-                kit is not on the stop — as before; not ruled. */}
-            <StationLines station={sole} block={block} />
+                they differ from each other, so the block keeps its own words. A block's own kit
+                reads where a drill's does (the review's question 10, ruled 2026-12-30). */}
+            <StationLines station={sole} block={block}
+              blockKit={tagNamesById(block.equipmentTagIds, data?.equipmentTags ?? [])} />
             {/* Who runs it · who is in it (P5 · P6): "UAT Coach · Whole team", or the coach's few
                 as chips. One quiet line under the words; a block whose people live on its stations
                 says only who runs it. */}

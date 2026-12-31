@@ -135,23 +135,31 @@ describe('3b · M6 — the foot is the block stepper, with a round row in a rota
 
 describe('M2 · a stop reads like a station — ONE shared piece', () => {
   it('the station view exports the one piece, and both screens render it', () => {
-    assert.match(STATION, /export function StationLines\(\{ station, block \}/);
+    assert.match(STATION, /export function StationLines\(\{ station, block, blockKit = \[\] \}/);
     for (const label of ['What you’re doing', 'What you’re watching for']) {
       assert.ok(LINES.includes(`label="${label}"`), `"${label}" is headed`);
     }
     assert.ok(LINES.includes('>Coaching points</p>'));
-    assert.ok(RUN.includes('<StationLines station={sole} block={block} />') && RUN.includes('const sole = soleStationOf(block);'),
+    assert.ok(RUN.includes('<StationLines station={sole} block={block}\n') && RUN.includes('const sole = soleStationOf(block);'),
       'a plain stop passes its block\'s one station, or none');
     assert.ok(STATION.includes('<StationLines station={station} block={block} />'));
     assert.ok(!RUN.includes('ppRunNote') && !RUN.includes('resolveStationTeaching'), 'the unlabelled paragraph and the page\'s own resolve are gone');
   });
   it('a drill block shows its one station\'s setup and kit, and never offers that station as a one-row list', () => {
     assert.ok(LINES.includes('<StationFactLine label="Setup" text={station?.setup} />'));
-    assert.ok(LINES.includes('<StationFactLine label="Equipment" text={station?.equipment?.join'));
+    assert.ok(LINES.includes('<StationFactLine label="Equipment" text={kit.join'));
     assert.ok(RUN.includes('step.round == null && (stations.length > 1 || soleNameSaysMore) &&'),
       'the Stations list needs two — or a lone station whose name the block\'s title does not say');
     assert.ok(LINES.includes('<StationFactLine label="Rotation" text={station?.rotationNote} />'),
       'a lone station\'s rotation note reaches the field through its stop (/review 2026-09-25)');
+  });
+});
+
+// Practice plans Stage 1, Session 1C, fix 6: the review's question 10, ruled 2026-12-30. It was "as before; not ruled".
+describe('a block\'s own equipment is on its stop', () => {
+  it('the stop hands its block\'s kit over as current names, and it joins the station\'s, each once', () => {
+    assert.ok(RUN.includes('blockKit={tagNamesById(block.equipmentTagIds, data?.equipmentTags ?? [])} />'));
+    assert.ok(LINES.includes('const kit = [...new Set([...blockKit, ...(station?.equipment ?? [])])];'));
   });
 });
 

@@ -103,7 +103,7 @@ describe('the count rides the walk (source scan — reachability, not runtime)',
     );
   });
 
-  it('countTeamPlanTagUsage counts through the collector, over ALL THREE homes', () => {
+  it('countTeamPlanTagUsage counts through the collector, over ALL FOUR homes', () => {
     const src = read('lib/rep-practice-plan-tag-repoint.ts');
     const fn = src.slice(src.indexOf('export async function countTeamPlanTagUsage'));
     assert.ok(fn.includes('collectPracticePlanTagIds('), 'counts must come from the shared collector');
@@ -115,6 +115,10 @@ describe('the count rides the walk (source scan — reachability, not runtime)',
     assert.ok(
       fn.includes("'rep_team_drills'"),
       'drills are counted — the THIRD home (mig 272: a drill stores its own kit ids)',
+    );
+    assert.ok(
+      fn.includes("'rep_team_circuits'"),
+      'circuits are counted — the FOURTH home (Practice plans Stage 1, Session 1C, fix 3b, 2026-12-31)',
     );
   });
 
@@ -128,6 +132,17 @@ describe('the count rides the walk (source scan — reachability, not runtime)',
       src.slice(src.indexOf('async function repointTeamDrills')).includes("'rep_team_drills'"),
       'the drill walk reads the drills table',
     );
+  });
+
+  it('a focus tag\'s count reaches circuits (Session 1C, fix 3: "It isn\'t used on anything yet" about a circuit\'s tag)', () => {
+    const src = read('lib/db.ts');
+    const at = src.indexOf('export async function getRepTeamTagUsageCounts(');
+    assert.ok(at > -1, 'getRepTeamTagUsageCounts not found — this guard has gone blind');
+    const fn = src.slice(at, src.indexOf('\n}\n', at));
+    for (const table of ['rep_team_event_tags', 'rep_team_drill_tags', 'rep_team_plan_template_tags', 'rep_team_circuit_tags', 'rep_player_development_goals']) {
+      assert.ok(fn.includes(`'${table}'`), `${table} is counted`);
+    }
+    assert.ok(fn.includes('tally(circuits.data)'));
   });
 
   it('the library GET hands staff/equipment to the plan walk and every other kind to the join-table counts', () => {

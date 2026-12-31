@@ -64,6 +64,9 @@ export interface CircuitInput {
   block?: PracticePlanBlock | null;
 }
 
+/** A circuit is ONE block; this is it as the one-block plan the shared editor and walks read. */
+export const circuitAsPlan = (block: PracticePlanBlock): PracticePlan => ({ version: PRACTICE_PLAN_VERSION, blocks: [block] });
+
 /**
  * Validate a circuit payload from the room or from "Save to my circuits…".
  *

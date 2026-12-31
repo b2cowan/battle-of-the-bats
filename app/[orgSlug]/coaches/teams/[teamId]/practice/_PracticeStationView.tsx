@@ -42,7 +42,13 @@ import styles from '../../../coaches.module.css';
  * drill keeps its words, setup, kit and note there), or none for a written block, whose words the
  * resolver falls back to.
  */
-export function StationLines({ station, block }: { station: PracticeStation | null; block: PracticePlanBlock }) {
+export function StationLines({ station, block, blockKit = [] }: {
+  station: PracticeStation | null;
+  block: PracticePlanBlock;
+  /** The BLOCK's own equipment, as current names — a plain stop's. A station screen has only its station's. */
+  blockKit?: readonly string[];
+}) {
+  const kit = [...new Set([...blockKit, ...(station?.equipment ?? [])])];
   const { description, goal, coachingPoints: points } = resolveStationTeaching(station ?? {}, block);
   return (
     <>
@@ -74,7 +80,8 @@ export function StationLines({ station, block }: { station: PracticeStation | nu
       )}
 
       <StationFactLine label="Setup" text={station?.setup} />
-      <StationFactLine label="Equipment" text={station?.equipment?.join(' · ')} />
+      {/* dot-join-ok: one kind of thing, named under its own heading, as a station's kit always read here. */}
+      <StationFactLine label="Equipment" text={kit.join(' · ')} />
       {/* Here, not only on the station screen: a block with ONE station shows that station through
           its stop, and a rotation note is one of the words the editor keeps a lone station for
           (`collapseSoleStation`) — the paper prints it (/review, 2026-09-25). */}

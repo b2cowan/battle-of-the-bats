@@ -1,6 +1,8 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import type { PickableTag } from './TagPicker';
+import { followTagIds, rewordPlanTags, type TagChange } from '@/lib/rep-drills';
+import type { PracticePlan } from '@/lib/rep-practice-plan';
 
 /**
  * The team's shared 'focus' vocabulary, for any surface that offers a `TagPicker`.
@@ -31,6 +33,30 @@ export function useFocusTags(
   opts: { seed?: PickableTag[]; skipFetch?: boolean } = {},
 ) {
   return useTeamTagLibrary(orgSlug, teamId, 'focus-tags', opts);
+}
+
+/**
+ * A focus tag renamed or merged from an open template or circuit (Practice plans Stage 1, Session 1C, fix 4). The server
+ * has reworded every stored copy, so the one open here must follow, or its next autosave writes the old word back, or
+ * names a tag a merge removed. (A practice's page has its own: a practice that has started keeps the word it was run under.)
+ */
+export function useFollowFocusTag({ plan, setPlan, tagIds, setTagIds, touch, reload }: {
+  plan: PracticePlan;
+  setPlan: (next: (plan: PracticePlan) => PracticePlan) => void;
+  tagIds: readonly string[];
+  setTagIds: (next: (tagIds: string[]) => string[]) => void;
+  touch: () => void;
+  reload: () => unknown;
+}) {
+  return (change?: TagChange) => {
+    void reload();
+    if (!change) return;
+    const merged = change.fromId !== change.toId && tagIds.includes(change.fromId);
+    if (merged) setTagIds(ids => followTagIds(ids, change));
+    const reworded = rewordPlanTags(plan, change).changed;
+    if (reworded) setPlan(p => rewordPlanTags(p, change).plan);
+    if (merged || reworded) touch();
+  };
 }
 
 /**

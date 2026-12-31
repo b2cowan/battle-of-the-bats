@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import TagPicker, { type PickablePerson, type PickableTag } from './TagPicker';
 import type { TagManageConfig } from './TagSearchCombobox';
+import type { TagChange } from '@/lib/rep-drills';
 
 /**
  * `TagPicker` for the places a record's tag storage is mid-migration: a practice plan's staff and
@@ -42,7 +43,7 @@ export default function PracticeTagPicker({
   placeholder?: string;
   /** The manage door + drawer (One Tag Idiom Q2). */
   manage?: TagManageConfig;
-  onManageChanged?: () => void;
+  onManageChanged?: (change?: TagChange) => void;
   /** Passed straight through to `TagPicker` — focuses the search box on mount. */
   autoFocus?: boolean;
   /** The staff field's "People on this team" group (mig 303) — staff only; equipment passes none. */

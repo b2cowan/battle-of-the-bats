@@ -220,7 +220,9 @@ S1 none expected. S2 a star, tag groups. S3 variations and a link on a drill; ch
 - **One app** (open): the house league coach's page is in the app; Stage 5 and E6 (screen awake) land there too.
 - **Plan and pricing facts:** questions 4 and 8 are Facts doc lines since 2026-12-30 (`BUSINESS_DECISIONS.md` "Practice plans reach house league coaches on every plan with house league…"); no price moved. The 2026-08-01 "reason Club sits above League" point is recorded there as narrowed.
 
-## 8. Found on the way (read in the code, not reproduced; check and fix with Stage 1)
+## 8. Found on the way (read in the code; reproduced and fixed in Stage 1, Session 1C, 2026-12-31)
+
+All seven were as described, and so were the three found while mapping (brief, Session 1C). Item 5 was fixed differently from the brief, by the owner's ruling of 2026-12-31: practices still to come stay in the list, in a group of their own under the ones that have happened (`memory/design_decisions.md`).
 
 1. The help article says a plan started from a template "keeps a line saying where it started" (removed), and that any coach with schedule access can see the library (it needs View + edit).
 2. Restoring a retired drill whose name is now in use looks likely to show an error in place of the usual message; restoring does not check the ceiling.
@@ -229,6 +231,12 @@ S1 none expected. S2 a star, tag groups. S3 variations and a link on a drill; ch
 5. The "previous practice" list can include upcoming practices, and stops at 40.
 6. A written block's own equipment does not show in Run practice.
 7. Out-of-date records: the equipment and staff tags brief (says no manage screen and no equipment on drills), and the practices re-evaluation plan's ladder (says stage 6 is not built).
+
+### 8.1 Left for Stage 4 (seen while fixing these, 2026-12-31)
+
+Stage 4 adds club circuits, club templates and club focus tags, which is when these two pay for themselves:
+- **One list of the places a plan lives** (practices, templates, circuits, drills). Each is walked by name today, and two were missed when they were added.
+- **A drill's tag words on a plan are copied text.** Reading them from the drill again, in place of changing one word to another, would also cover a deleted tag and a club's own tag. A club focus tag with the same word as a team's would be changed with it today.
 
 ## 9. Not in this project
 

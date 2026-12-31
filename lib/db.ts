@@ -6365,27 +6365,30 @@ export async function updateRepTeamEventPracticeRecap(
 }
 
 /**
- * This team's past practices that HAVE a plan, newest first — the source for both
- * "copy from a previous practice" and the reusable staff-name vocabulary (D12).
+ * Every OTHER practice this season that has a plan, newest first, those still to come included — what "Another practice"
+ * and "Groups from another practice" list on the plan page.
  *
- * Season-scoped and capped: a coach picking last Tuesday's plan is looking at the recent past,
- * and an unbounded read would grow with every practice of the year.
+ * ⚠ No cap below the season (Practice plans Stage 1, Session 1C, fix 5, 2026-12-31). It stopped at 40, so by midsummer a
+ * coach could not reach the practices of April. A season bounds it; the ceiling is `getRepTeamPracticePlansAcrossSeasons`'.
+ * Only the five facts the lists show are read, never the whole event row.
  */
 export async function getRepTeamEventsWithPracticePlans(
   programYearId: string,
-  opts?: { limit?: number; excludeEventId?: string },
-): Promise<RepTeamEvent[]> {
+  opts?: { excludeEventId?: string },
+): Promise<Pick<RepTeamEvent, 'id' | 'name' | 'startsAt' | 'eventType' | 'practicePlan'>[]> {
   let q = supabaseAdmin
     .from('rep_team_events')
-    .select(REP_EVENT_SELECT)
+    .select('id, name, starts_at, event_type, practice_plan')
     .eq('program_year_id', programYearId)
     .not('practice_plan', 'is', null)
     .order('starts_at', { ascending: false })
-    .limit(opts?.limit ?? 40);
+    .limit(400);
   if (opts?.excludeEventId) q = q.neq('id', opts.excludeEventId);
   const { data, error } = await q;
   if (error) throw error;
-  return (data ?? []).map(mapRepTeamEvent);
+  return (data ?? []).map(r => ({
+    id: r.id, name: r.name, startsAt: r.starts_at, eventType: r.event_type, practicePlan: parsePracticePlan(r.practice_plan),
+  }));
 }
 
 // Bulk-edit a recurring series. scope 'all' = every occurrence; 'remaining' = this one + later
@@ -7529,7 +7532,7 @@ export async function getRepTeamTagUsageCounts(
   }
 
   if (kind === 'focus') {
-    const [drills, templates, goals] = await Promise.all([
+    const [drills, templates, circuits, goals] = await Promise.all([
       supabaseAdmin
         .from('rep_team_drill_tags')
         .select('tag_id, rep_team_drills!inner(team_id)')
@@ -7541,6 +7544,11 @@ export async function getRepTeamTagUsageCounts(
         .eq('rep_team_plan_templates.team_id', teamId)
         .in('tag_id', tagIds),
       supabaseAdmin
+        .from('rep_team_circuit_tags')
+        .select('tag_id, rep_team_circuits!inner(team_id)')
+        .eq('rep_team_circuits.team_id', teamId)
+        .in('tag_id', tagIds),
+      supabaseAdmin
         .from('rep_player_development_goals')
         .select('tag_id')
         .eq('team_id', teamId)
@@ -7548,9 +7556,11 @@ export async function getRepTeamTagUsageCounts(
     ]);
     if (drills.error) throw drills.error;
     if (templates.error) throw templates.error;
+    if (circuits.error) throw circuits.error;
     if (goals.error) throw goals.error;
     tally(drills.data);
     tally(templates.data);
+    tally(circuits.data);
     tally(goals.data as Array<{ tag_id: string }> | null);
   }
 
@@ -9111,7 +9121,7 @@ export async function hasRepTeamPastSeasonPracticePlans(
  *
  * ⚠ **The LIVE season is excluded for a product reason, not a technical one**, and every caller
  * shares it: this season's practice is already offered by its own surface ("Save as template…",
- * "Save to my drills…", the picker's *A previous practice* tab), and offering the same night twice
+ * "Save to my drills…", the picker's *Another practice* tab), and offering the same night twice
  * lets a coach copy it twice under slightly different words. A team with NO active year sees
  * everything it has ever run — the right answer for exactly the coach most likely to be looking
  * back, which is why a missing active year means "no exclusion" rather than "no rows".

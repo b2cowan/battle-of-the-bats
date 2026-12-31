@@ -8,16 +8,16 @@ import CoachPageHeader from '@/components/coaches/CoachPageHeader';
 import SaveStatusPill from '@/components/coaches/SaveStatusPill';
 import { useRecordAutosave, useRetireRestore } from '@/components/coaches/useRecordAutosave';
 import TagPicker from '@/components/coaches/TagPicker';
-import { useFocusTags, useEquipmentTags } from '@/components/coaches/use-focus-tags';
+import { useFocusTags, useFollowFocusTag, useEquipmentTags } from '@/components/coaches/use-focus-tags';
 import { usePracticeTagHints } from '@/components/coaches/use-practice-tag-hints';
 import { FOCUS_TAG_MANAGE, EQUIPMENT_TAG_MANAGE } from '@/components/coaches/TagSearchCombobox';
-import { MAX_CIRCUIT_NAME_LEN, emptyCircuitBlock } from '@/lib/rep-circuits';
+import { MAX_CIRCUIT_NAME_LEN, circuitAsPlan, emptyCircuitBlock } from '@/lib/rep-circuits';
 import { templateUseLabel } from '@/lib/rep-plan-templates';
-import { PRACTICE_PLAN_VERSION, type PracticePlan, type PracticePlanBlock } from '@/lib/rep-practice-plan';
+import type { PracticePlan, PracticePlanBlock } from '@/lib/rep-practice-plan';
 import { circuitCardFacts } from '@/components/coaches/LibraryRow';
 import PracticePlanEditor from '../../_PracticePlanEditor';
 import { practicePlansHref } from '@/lib/practice-plans-address';
-import type { RepTeamDrill } from '@/lib/rep-drills';
+import { followTagged, type RepTeamDrill, type TagChange } from '@/lib/rep-drills';
 import styles from '../../../../../coaches.module.css';
 
 /**
@@ -48,8 +48,6 @@ type LoadState = {
 const errorMessage = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
 
-const asPlan = (block: PracticePlanBlock): PracticePlan => ({ version: PRACTICE_PLAN_VERSION, blocks: [block] });
-
 export default function CoachCircuitEditorPage({
   params,
 }: { params: Promise<{ orgSlug: string; teamId: string; circuitId: string }> }) {
@@ -61,7 +59,7 @@ export default function CoachCircuitEditorPage({
   const apiBase = `/api/coaches/${orgSlug}/teams/${teamId}/development/circuits/${circuitId}`;
 
   const [data, setData] = useState<LoadState | null>(null);
-  const [plan, setPlan] = useState<PracticePlan>(asPlan(emptyCircuitBlock()));
+  const [plan, setPlan] = useState<PracticePlan>(circuitAsPlan(emptyCircuitBlock()));
   const [name, setName] = useState('');
   const [tagIds, setTagIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -94,7 +92,7 @@ export default function CoachCircuitEditorPage({
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? 'Could not load this circuit.');
       const body: LoadState = await res.json();
       setData(body);
-      setPlan(asPlan(body.circuit.block ?? emptyCircuitBlock()));
+      setPlan(circuitAsPlan(body.circuit.block ?? emptyCircuitBlock()));
       setName(body.circuit.name);
       setTagIds(body.circuit.tags.map(t => t.id));
       settle();
@@ -105,6 +103,9 @@ export default function CoachCircuitEditorPage({
     }
   }, [apiBase, settle]);
   useEffect(() => { load(); }, [load]);
+
+  const { tags: focusTags, createTag: createFocusTag, reload: reloadFocusTags } = useFocusTags(orgSlug, teamId);
+  const followFocusTag = useFollowFocusTag({ plan, setPlan, tagIds, setTagIds, touch, reload: reloadFocusTags });
 
   /** The team's drills, so a circuit's stations can be picked from the library as a practice's are. */
   const [drills, setDrills] = useState<RepTeamDrill[]>([]);
@@ -118,8 +119,12 @@ export default function CoachCircuitEditorPage({
     return () => { cancelled = true; };
   }, [orgSlug, teamId]);
 
-  const { tags: focusTags, createTag: createFocusTag, reload: reloadFocusTags } = useFocusTags(orgSlug, teamId);
   const { tags: equipmentTags, createTag: createEquipmentTag, reload: reloadEquipmentTags } = useEquipmentTags(orgSlug, teamId);
+
+  function focusTagsChanged(change?: TagChange) {
+    followFocusTag(change);
+    if (change) setDrills(d => followTagged(d, change));
+  }
 
   /** Retire / restore from the header — one tap; the page re-reads and the editor locks or unlocks. */
   const { busy: retireBusy, setActive } = useRetireRestore(apiBase, load, setLoadError, { dirty, saving, handleSave });
@@ -187,7 +192,7 @@ export default function CoachCircuitEditorPage({
                 onChange={next => { setTagIds(next); touch(); }}
                 onCreate={canWrite ? createFocusTag : undefined}
                 manage={{ ...FOCUS_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/focus-tags` }}
-                onManageChanged={reloadFocusTags}
+                onManageChanged={focusTagsChanged}
                 disabled={!canWrite}
                 emptyHint={tagHints.focus}
               />
@@ -218,7 +223,7 @@ export default function CoachCircuitEditorPage({
               equipmentManage={{ ...EQUIPMENT_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/equipment-tags` }}
               onEquipmentTagsChanged={reloadEquipmentTags}
               focusManage={{ ...FOCUS_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/focus-tags` }}
-              onFocusTagsChanged={reloadFocusTags}
+              onFocusTagsChanged={focusTagsChanged}
               drills={drills}
               focusTags={focusTags}
               eventStartsAt=""

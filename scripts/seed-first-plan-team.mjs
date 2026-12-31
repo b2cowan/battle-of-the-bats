@@ -8,6 +8,7 @@
  *
  * ⚠ A run puts the team BACK to that state: everything a walk made on it (practices, templates, circuits, drills, tags,
  * players, announcements) is deleted. It touches only the team with this slug.
+ * FIRST_PLAN_TEAM="UAT Practice Fixes" runs it on that team instead (Session 1C's walk data): the layout sweep needs "UAT First Plan" empty.
  *
  * Run:  node --env-file=.env.local scripts/seed-first-plan-team.mjs
  */
@@ -28,9 +29,11 @@ const org = ok(await db.from('organizations').select('id').eq('slug', orgSlug).s
 const user = await findUserByEmail(db, coachEmail);
 if (!user) { console.error('✗ Run scripts/seed-uat-coach-fixture.mjs first.'); process.exit(1); }
 
-const SLUG = 'uat-first-plan';
+const NAME = process.env.FIRST_PLAN_TEAM || 'UAT First Plan';
+if (!['UAT First Plan', 'UAT Practice Fixes'].includes(NAME)) { console.error('✗ Refusing to empty a team other than these two.'); process.exit(1); }
+const SLUG = NAME.toLowerCase().replaceAll(' ', '-');
 let team = ok(await db.from('rep_teams').select('id').eq('org_id', org.id).eq('slug', SLUG).maybeSingle());
-team ??= ok(await db.from('rep_teams').insert({ org_id: org.id, name: 'UAT First Plan', slug: SLUG, sport: 'softball' }).select('id').single());
+team ??= ok(await db.from('rep_teams').insert({ org_id: org.id, name: NAME, slug: SLUG, sport: 'softball' }).select('id').single());
 
 let year = ok(await db.from('rep_program_years').select('id').eq('team_id', team.id).eq('status', 'active').maybeSingle());
 if (!year) {
@@ -63,4 +66,4 @@ const practice = ok(await db.from('rep_team_events').insert({
   location: 'Lakeshore Dome',
 }).select('id').single());
 
-console.log(`UAT First Plan is empty again: one practice on ${date}.\n  /${orgSlug}/coaches/teams/${team.id}\n  /${orgSlug}/coaches/teams/${team.id}/practice/${practice.id}`);
+console.log(`${NAME} is empty again: one practice on ${date}.\n  /${orgSlug}/coaches/teams/${team.id}\n  /${orgSlug}/coaches/teams/${team.id}/practice/${practice.id}`);

@@ -7,7 +7,7 @@ import type { TagManageConfig } from '@/components/coaches/TagSearchCombobox';
 import { usePracticeTagHints } from '@/components/coaches/use-practice-tag-hints';
 import {
   MAX_DRILL_MINUTES, MAX_DRILL_NAME_LEN, MAX_DRILL_POINTS, MAX_DRILL_POINT_LEN, MAX_DRILL_TEXT_LEN,
-  type DrillInput,
+  type DrillInput, type TagChange,
 } from '@/lib/rep-drills';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
@@ -49,7 +49,7 @@ export default function DrillSheet({
   equipmentTags: PickableTag[];
   onCreateEquipmentTag?: (name: string) => Promise<PickableTag | null>;
   focusManage?: TagManageConfig;
-  onFocusTagsChanged?: () => void;
+  onFocusTagsChanged?: (change?: TagChange) => void;
   equipmentManage?: TagManageConfig;
   onEquipmentTagsChanged?: () => void;
   busy: boolean;

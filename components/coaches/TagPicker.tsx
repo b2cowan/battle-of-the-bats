@@ -1,4 +1,5 @@
 'use client';
+import type { TagChange } from '@/lib/rep-drills';
 import TagSearchCombobox, { type ComboPerson, type ComboTag, type TagManageConfig } from './TagSearchCombobox';
 import styles from '../../app/[orgSlug]/coaches/coaches.module.css';
 
@@ -57,7 +58,7 @@ export default function TagPicker({
   onAdopt?: (name: string) => void | Promise<void>;
   /** The manage door + drawer (One Tag Idiom Q2 — every picker carries one quiet door). */
   manage?: TagManageConfig;
-  onManageChanged?: () => void;
+  onManageChanged?: (change?: TagChange) => void;
   /** Passed straight through to `TagSearchCombobox` — focuses the search box on mount. */
   autoFocus?: boolean;
   /** The staff picker's "People on this team" group (mig 303) — omit on every other library. */

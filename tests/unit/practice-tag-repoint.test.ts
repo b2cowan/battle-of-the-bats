@@ -232,6 +232,8 @@ describe('the walk reaches plan templates, not only practice events', () => {
       const body = src.slice(at, at + 700);
       assert.match(body, /repointTeamPlans\(/, `${entry} must walk practice events`);
       assert.match(body, /repointTeamTemplates\(/, `${entry} must walk plan templates too`);
+      // The fourth home (Practice plans Stage 1, Session 1C, fix 3b, 2026-12-31): a circuit kept a tag that was gone.
+      assert.match(body, /repointTeamCircuits\(/, `${entry} must walk circuits too`);
     });
   }
 });

@@ -8,7 +8,7 @@ import CoachPageHeader from '@/components/coaches/CoachPageHeader';
 import SaveStatusPill from '@/components/coaches/SaveStatusPill';
 import { useRecordAutosave, useRetireRestore } from '@/components/coaches/useRecordAutosave';
 import TagPicker from '@/components/coaches/TagPicker';
-import { useFocusTags, useEquipmentTags } from '@/components/coaches/use-focus-tags';
+import { useFocusTags, useFollowFocusTag, useEquipmentTags } from '@/components/coaches/use-focus-tags';
 import { usePracticeTagHints } from '@/components/coaches/use-practice-tag-hints';
 import { FOCUS_TAG_MANAGE, EQUIPMENT_TAG_MANAGE } from '@/components/coaches/TagSearchCombobox';
 import {
@@ -17,7 +17,7 @@ import {
 import { emptyPracticePlan, type PracticePlan } from '@/lib/rep-practice-plan';
 import PracticePlanEditor from '../../_PracticePlanEditor';
 import { practicePlansHref } from '@/lib/practice-plans-address';
-import type { RepTeamDrill } from '@/lib/rep-drills';
+import { followTagged, rewordBlockTags, type RepTeamDrill, type TagChange } from '@/lib/rep-drills';
 import type { RepTeamCircuit } from '@/lib/rep-circuits';
 import styles from '../../../../../coaches.module.css';
 
@@ -112,6 +112,11 @@ export default function CoachPlanTemplateEditorPage({
   }, [apiBase, settle]);
   useEffect(() => { load(); }, [load]);
 
+  // The team's whole shared vocabulary — one hook, so the four surfaces that offer a tag picker
+  // cannot drift on how a tag is fetched, created or merged into local state.
+  const { tags: focusTags, createTag: createFocusTag, reload: reloadFocusTags } = useFocusTags(orgSlug, teamId);
+  const followFocusTag = useFollowFocusTag({ plan, setPlan, tagIds, setTagIds, touch, reload: reloadFocusTags });
+
   /**
    * The team's drills, so the template's stations can be picked from the library exactly as a
    * practice's are — which is what makes a loaded template arrive with its drill-backed stations
@@ -134,12 +139,16 @@ export default function CoachPlanTemplateEditorPage({
     return () => { cancelled = true; };
   }, [orgSlug, teamId]);
 
-  // The team's whole shared vocabulary — one hook, so the four surfaces that offer a tag picker
-  // cannot drift on how a tag is fetched, created or merged into local state.
-  const { tags: focusTags, createTag: createFocusTag, reload: reloadFocusTags } = useFocusTags(orgSlug, teamId);
   // Equipment (mig 266) — NOT staff: `withoutPeople` below excludes staff entirely, but a
   // template still carries its own kit list ("the shape and the teaching" includes what to bring).
   const { tags: equipmentTags, createTag: createEquipmentTag, reload: reloadEquipmentTags } = useEquipmentTags(orgSlug, teamId);
+
+  function focusTagsChanged(change?: TagChange) {
+    followFocusTag(change);
+    if (!change) return;
+    setDrills(d => followTagged(d, change));
+    setCircuits(c => followTagged(c, change).map(i => ({ ...i, block: rewordBlockTags(i.block, change).block })));
+  }
 
   /** Retire / restore from the header — one tap; the page re-reads and the editor locks or unlocks. */
   const { busy: retireBusy, setActive } = useRetireRestore(apiBase, load, setLoadError, { dirty, saving, handleSave });
@@ -212,7 +221,7 @@ export default function CoachPlanTemplateEditorPage({
                 onChange={next => { setTagIds(next); touch(); }}
                 onCreate={canWrite ? createFocusTag : undefined}
                 manage={{ ...FOCUS_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/focus-tags` }}
-                onManageChanged={reloadFocusTags}
+                onManageChanged={focusTagsChanged}
                 disabled={!canWrite}
                 emptyHint={tagHints.focus}
               />
@@ -243,7 +252,7 @@ export default function CoachPlanTemplateEditorPage({
               equipmentManage={{ ...EQUIPMENT_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/equipment-tags` }}
               onEquipmentTagsChanged={reloadEquipmentTags}
               focusManage={{ ...FOCUS_TAG_MANAGE, teamId, basePath: `/api/coaches/${orgSlug}/teams/${teamId}/focus-tags` }}
-              onFocusTagsChanged={reloadFocusTags}
+              onFocusTagsChanged={focusTagsChanged}
               drills={drills}
               circuits={circuits}
               focusTags={focusTags}

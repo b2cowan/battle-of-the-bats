@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import Link from 'next/link';
 import TagManagerList, { type TagManagerListHandle, type TagManagerPolicy } from '@/components/coaches/TagManagerList';
+import type { TagChange } from '@/lib/rep-drills';
 export type { TagManagerPolicy };
 import { useOverlayOpen } from '@/lib/coaches-overlay';
 import type { ComboTag } from '@/components/coaches/TagSearchCombobox';
@@ -44,7 +45,7 @@ export default function TagManagerDrawer({
   tags: readonly ComboTag[];
   /** The library's name — "Money tags", "Game tags", "Focus tags" (Q6: the manager is titled by its library). */
   title: string;
-  /** Singular noun for the merge sentence — "expense", "game", "drill, template or focus area". */
+  /** Singular noun for the merge sentence — "expense", "game", "drill, circuit, template or focus area". */
   itemNoun: string;
   basePath: string;
   /** Formats a nonzero usage count — defaults to "on N records". */
@@ -52,7 +53,7 @@ export default function TagManagerDrawer({
   /** Per-library behaviour knobs (icon, merge-or-retire) — omit for the tag default. */
   policy?: TagManagerPolicy;
   onClose: () => void;
-  onChanged: () => void;
+  onChanged: (change?: TagChange) => void;
 }) {
   // Parent conditionally mounts this component only while open — one unit for the whole mount.
   useOverlayOpen(true);

@@ -1,15 +1,15 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
-import { getActiveRepProgramYear } from './db';
+import { getActiveRepProgramYear, getRepTeamTags } from './db';
 // ⚠ The WALK itself is pure plan-shape logic in `rep-drills.ts` (unit-tested in
 // `tests/unit/rep-drill-refresh.test.ts`). Only the database round-trips live here — the
 // `rep-practice-plan-tag-repoint.ts` split, for the same reason.
-import { blockUsesDrill, refreshBlockFromDrill, refreshPlanFromDrill } from './rep-drills';
+import { blockUsesDrill, refreshBlockFromDrill, rewordBlockTags, walkPlanBlocks } from './rep-drills';
 import { sanitizePracticePlan } from './rep-practice-plan';
 import { planToTemplateShape } from './rep-plan-templates';
 import { blockToCircuitShape } from './rep-circuits';
-import type { DrillReach } from './rep-drills';
-import type { PracticePlan, RepTeamDrill } from './types';
+import type { DrillReach, TagWordChange } from './rep-drills';
+import type { PracticePlan, PracticePlanBlock, RepTeamDrill } from './types';
 
 /**
  * SAVING A DRILL REACHES WHAT HASN'T HAPPENED YET (owner ruling D3, 2026-10-02 —
@@ -84,32 +84,59 @@ export async function readTeamDrillName(drillId: string, teamId: string): Promis
 }
 
 /**
- * Re-copy a saved drill into everything of this team's that hasn't happened yet. Writes only the
- * rows that changed. Retired templates and circuits are refreshed too: restoring one must not bring
- * back words the coach replaced.
+ * Run one walk over everything of this team's that hasn't happened yet. Writes only the rows that
+ * changed. Retired templates and circuits are walked too: restoring one must not bring back words the
+ * coach replaced.
  */
-export async function refreshDrillAcrossTeam(teamId: string, drill: RepTeamDrill, previousName: string | null): Promise<void> {
+async function rewriteWhatHasNotHappened(
+  teamId: string,
+  walkBlock: (block: PracticePlanBlock) => { block: PracticePlanBlock; changed: boolean },
+): Promise<void> {
   const [practices, templates, circuits] = await Promise.all([
     upcomingPracticePlans(teamId), teamTemplates(teamId), teamCircuits(teamId),
   ]);
   for (const row of practices) {
-    const r = refreshPlanFromDrill(row.plan, drill, previousName);
+    const r = walkPlanBlocks(row.plan, walkBlock);
     if (!r.changed) continue;
     const { error } = await supabaseAdmin.from('rep_team_events').update({ practice_plan: r.plan }).eq('id', row.id);
     if (error) throw error;
   }
   for (const row of templates) {
-    const r = refreshPlanFromDrill(row.plan, drill, previousName);
+    const r = walkPlanBlocks(row.plan, walkBlock);
     if (!r.changed) continue;
     const { error } = await supabaseAdmin.from('rep_team_plan_templates').update({ plan: r.plan }).eq('id', row.id);
     if (error) throw error;
   }
   for (const row of circuits) {
-    const r = refreshBlockFromDrill(row.block, drill, previousName);
+    const r = walkBlock(row.block);
     if (!r.changed) continue;
     const { error } = await supabaseAdmin.from('rep_team_circuits').update({ block: r.block }).eq('id', row.id);
     if (error) throw error;
   }
+}
+
+/** Re-copy a saved drill into everything of this team's that hasn't happened yet. */
+export function refreshDrillAcrossTeam(teamId: string, drill: RepTeamDrill, previousName: string | null): Promise<void> {
+  return rewriteWhatHasNotHappened(teamId, block => refreshBlockFromDrill(block, drill, previousName));
+}
+
+/**
+ * A FOCUS TAG'S NEW WORD REACHES WHAT HASN'T HAPPENED YET (Practice plans Stage 1, Session 1C, fix 4, 2026-12-31). A
+ * station carries its drill's tags as words, so renaming or merging a tag reached the drill and never the practices the
+ * drill was already on. The same reach as a drill save: upcoming practices, templates and circuits; a practice that has
+ * started keeps the word it was run under.
+ */
+export function rewordFocusTagAcrossTeam(teamId: string, change: TagWordChange): Promise<void> {
+  return rewriteWhatHasNotHappened(teamId, block => rewordBlockTags(block, change));
+}
+
+/** The merge's half: the loser's word becomes the winner's. ⚠ Runs while the loser still exists (`mergeRepTeamTags`'
+ *  before-destructive slot), so a failure here loses nothing and the coach can merge again. */
+export async function rewordFocusTagOnMerge(teamId: string, winnerTagId: string, loserTagId: string): Promise<void> {
+  const tags = await getRepTeamTags(teamId, 'focus');
+  const to = tags.find(t => t.id === winnerTagId)?.name;
+  const from = tags.find(t => t.id === loserTagId)?.name;
+  if (from && to) await rewordFocusTagAcrossTeam(teamId, { from, to });
 }
 
 /** What saving this drill would reach (`DrillReach`, in `rep-drills.ts` so a client can name it).

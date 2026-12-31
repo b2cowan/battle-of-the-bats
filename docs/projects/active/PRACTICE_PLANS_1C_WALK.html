@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice plans · Stage 1 · Session 1C walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks a set of small fixes to a coach’s practice plans, covering retired library items, renamed and merged tags, starting a plan from another practice, equipment while running a practice, and help. Each step has a box to tick and a note, owner calls have answer choices, and a button copies a summary of the results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6f5, #121715); --surface: light-dark(#ffffff, #1a211e); --ink: light-dark(#18211d, #e5ece8);
+  --muted: light-dark(#5b6862, #9aa8a1); --line: light-dark(#d5ddd9, #2e3833); --accent: light-dark(#1f6b4f, #6fcca4);
+  --accent-soft: light-dark(#e2efe9, #1f3a2f); --warn: light-dark(#9a5b00, #f0b75c); --warn-soft: light-dark(#fbefd9, #3a2c14);
+  --bad: light-dark(#a3322b, #f08a80); --bad-soft: light-dark(#f8e3e1, #3d1f1c);
+}
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Instrument Sans", "Segoe UI", system-ui, sans-serif; padding: 24px 16px 72px; overflow-x: clip; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 32px; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 0; }
+p { margin: 0; max-width: 70ch; }
+code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.card.key { border-color: var(--accent); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.count { color: var(--muted); font-weight: 600; }
+.part { display: grid; gap: 10px; }
+.part > header { display: grid; gap: 4px; }
+.part > header .who { color: var(--muted); }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.issue { border-color: var(--bad); background: var(--bad-soft); }
+.step input[type=checkbox] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; }
+.step .n { font-weight: 700; }
+.step .see { color: var(--ink); }
+.step .see b { font-weight: 600; }
+.step .lab { font-size: 13px; color: var(--muted); font-weight: 600; }
+.step textarea, .call textarea { width: 100%; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); resize: vertical; }
+.issueBtn { justify-self: start; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.step.issue .issueBtn { border-color: var(--bad); color: var(--bad); }
+.call { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--warn); border-radius: 8px; background: var(--surface); }
+.call .q { font-weight: 600; }
+.call label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; }
+.call input[type=radio] { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+button.primary { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--accent); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copied { color: var(--accent); font-weight: 600; }
+.paste { margin: .5rem 0 0; padding: .6rem .8rem; border: 1px solid currentColor; border-radius: 6px; font: 14px/1.5 ui-monospace, monospace; white-space: pre-wrap; user-select: all; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card key">
+    <h1>Session 1C walk: the practice plan fixes</h1>
+    <p class="lead">Small wrong things in practice plans that stop being wrong: messages that name the problem, tags that change everywhere they should, a whole season to copy from, and equipment that shows when a coach runs the practice.</p>
+    <dl>
+      <dt>Where</dt><dd>Your computer’s Chrome at <code>http://localhost:3000</code>. Part 6 at 390 wide, the rest at full width.</dd>
+      <dt>Login</dt><dd><code>uat-coach@uat-test-org.local</code>, password <code>UATPassword2026!</code></dd>
+      <dt>Team</dt><dd><b>UAT Practice Fixes</b>, made for this walk with a season of 44 past practices and three to come.</dd>
+    </dl>
+    <p class="note">Do the parts in order: each one uses what the last one made. To start over, ask me to reset the team.</p>
+  </header>
+
+  <div class="bar"><span class="count" id="count"></span><span><button type="button" class="primary" id="copy">Copy summary</button> <span class="copied" id="copied" hidden>Copied</span></span></div>
+
+  <div id="parts"></div>
+
+  <section class="card">
+    <h2>Your calls on defaults you haven't seen</h2>
+    <p class="lead">The first choice in each is what is built today. Pick one each; the summary carries your answers.</p>
+    <div id="calls"></div>
+  </section>
+
+  <div class="bar"><span></span><button type="button" class="primary" id="copy2">Copy summary</button></div>
+</div>
+
+<script>
+{
+const PARTS = [
+ {
+  "t": "Part 1 · Bringing back something retired",
+  "who": "computer, full width",
+  "steps": [
+   [
+    "Sign in at <a href=\"http://localhost:3000/auth/login\">localhost:3000/auth/login</a> and open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/54bdb4ce-b257-4738-b759-0b747c39a746/practice?section=drills\">the Drills tab on UAT Practice Fixes</a>. Click <b>Show retired (2)</b>.",
+    "A second list opens under the first. The team has a “Ladder” in both."
+   ],
+   [
+    "Click the retired <b>Ladder</b>, then <b>Restore this drill</b>.",
+    "“You already have a drill called “Ladder”.” in red at the foot of the window. It used to say “That didn’t work.”"
+   ],
+   [
+    "Click <b>Cancel</b>. Open the <b>Circuits</b> tab, <b>Show retired</b>, the retired <b>Skills circuit</b>, then <b>Restore this circuit</b>.",
+    "“You already have a circuit called “Skills circuit”.” The name used to be blank."
+   ],
+   [
+    "Do the same on the <b>Templates</b> tab with the retired <b>Tuesday basics</b>.",
+    "“You already have a template called “Tuesday basics”.”"
+   ]
+  ]
+ },
+ {
+  "t": "Part 2 · Renaming a focus tag",
+  "who": "computer",
+  "steps": [
+   [
+    "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/54bdb4ce-b257-4738-b759-0b747c39a746/practice\">Practice plans</a>, then <b>Open the plan</b> on the next practice (January 9). Click <b>Edit</b>, then <b>Front toss</b>.",
+    "A small line reads “From your drills · Front toss · Bunting · Hitting”."
+   ],
+   [
+    "Click <b>Arm care</b>, then <b>Save to my drills…</b>. Click in the <b>Tags</b> box and choose <b>Manage tags…</b>",
+    "A panel called <b>Focus tags</b> opens at the right, with Bunting, Fielding and Hitting."
+   ],
+   [
+    "Click the bin beside <b>Fielding</b>.",
+    "“It’s on 1 record”. Only a circuit uses it, and this used to say it wasn’t used on anything."
+   ],
+   [
+    "Click <b>Cancel</b>. Click the pencil beside <b>Hitting</b>, type “Batting” and click <b>Save</b>.",
+    "The row says Batting."
+   ],
+   [
+    "Click <b>Done</b>, then <b>Cancel</b> in the window behind it. Click <b>Front toss</b>.",
+    "The line now ends “Bunting · Batting”. You did nothing to this plan."
+   ],
+   [
+    "Wait ten seconds, refresh, click <b>Edit</b> and open <b>Front toss</b> again.",
+    "Still “Bunting · Batting”: the plan’s own saving didn’t bring the old word back."
+   ],
+   [
+    "Go back to <b>Practice plans</b>. Under <b>Recent practices</b>, open December 29, click <b>Edit the plan</b>, then <b>Front toss</b>.",
+    "Still “Bunting · Hitting”. That practice has happened, so it keeps the word it was run with."
+   ],
+   [
+    "Open the <b>Templates</b> tab, then <b>Tuesday basics</b>, then <b>Front toss</b>.",
+    "“Bunting · Batting”. Templates and circuits changed too (your call 1)."
+   ]
+  ]
+ },
+ {
+  "t": "Part 3 · Merging a tag from an open template",
+  "who": "computer, still in Tuesday basics",
+  "steps": [
+   [
+    "Click in the <b>Tags</b> box near the top and choose <b>Bunting</b>. Wait for “Saved”.",
+    "The template wears a Bunting tag."
+   ],
+   [
+    "Click in the box again, choose <b>Manage tags…</b>, then the merge icon beside <b>Bunting</b>. Pick <b>Batting</b> and click <b>Merge</b>.",
+    "It asks “Merge tags?” and says every drill, circuit, template or focus area with Bunting becomes Batting."
+   ],
+   [
+    "Click <b>Merge</b>, then <b>Done</b>.",
+    "The template’s tag is Batting, and Front toss’s line says Batting once."
+   ],
+   [
+    "Wait ten seconds and refresh.",
+    "The template still has its Batting tag."
+   ]
+  ]
+ },
+ {
+  "t": "Part 4 · Equipment inside a circuit",
+  "who": "computer",
+  "steps": [
+   [
+    "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/54bdb4ce-b257-4738-b759-0b747c39a746/practice\">Practice plans</a> and the January 9 plan, click <b>Edit</b>, then <b>Arm care</b>. Click in its <b>Equipment</b> box and choose <b>Manage equipment…</b>",
+    "Old tees is counted on every plan, circuit and drill that has it."
+   ],
+   [
+    "Click the merge icon beside <b>Old tees</b>, pick <b>Tees</b>, click <b>Merge</b>, then <b>Merge</b> again.",
+    "Old tees is gone from the list."
+   ],
+   [
+    "Open the <b>Circuits</b> tab, then <b>Skills circuit</b>, then <b>Ground balls</b>.",
+    "Its equipment says Tees. Circuits used to be left out, so it would have pointed at a tag that no longer existed."
+   ]
+  ]
+ },
+ {
+  "t": "Part 5 · Starting from another practice",
+  "who": "computer",
+  "steps": [
+   [
+    "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/54bdb4ce-b257-4738-b759-0b747c39a746/practice\">Practice plans</a>, then <b>Plan this practice</b> on January 10. Click <b>Start this plan from…</b>, then <b>Another practice</b>.",
+    "Practices that have happened, newest first: December 29 is at the top."
+   ],
+   [
+    "Scroll to the bottom.",
+    "“First practice of the season”, August 22, can be reached (the list used to stop at 40). Under it, <b>Still to come</b>: January 9, then January 12."
+   ],
+   [
+    "Type “first” in the search box.",
+    "Only “First practice of the season” is left."
+   ],
+   [
+    "Clear the box and click <b>Pitchers and catchers</b>.",
+    "Its two blocks, Arm care and Front toss, are on the January 10 plan."
+   ]
+  ]
+ },
+ {
+  "t": "Part 6 · Running it from a phone",
+  "who": "press F12, then the phone icon, 390 wide",
+  "steps": [
+   [
+    "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/54bdb4ce-b257-4738-b759-0b747c39a746/practice\">Practice plans</a> and tap <b>Run practice</b> on the January 9 card, then <b>Arm care</b>.",
+    "<b>Equipment</b> with “Cones” under it. Equipment on a block that isn’t a drill used to be missing here."
+   ]
+  ]
+ },
+ {
+  "t": "Part 7 · Help",
+  "who": "computer",
+  "steps": [
+   [
+    "Open the <b>Templates</b> tab, click <b>?</b> at the top, and open <b>Who can do what</b> in the list.",
+    "It says that seeing the Templates tab and starting a plan from one take <b>View + edit</b>."
+   ]
+  ]
+ }
+];
+const CALLS = [
+ [
+  "When a focus tag is renamed or merged, templates and circuits change with the upcoming practices. You were asked only about practices; next week’s practices come from templates, so I included them (Part 2).",
+  [
+   "Keep as built (recommended)",
+   "Only upcoming practices"
+  ]
+ ],
+ [
+  "Deleting a focus tag takes it off the drill, but its word stays beside that drill on upcoming practices. The question in the delete window says they lose the label. As built, the word stays.",
+  [
+   "Leave the word there",
+   "Take the word off upcoming practices, templates and circuits too (recommended)"
+  ]
+ ],
+ [
+  "“Another practice” still lists a cancelled practice, because its plan was written and can be used.",
+  [
+   "Keep as built (recommended)",
+   "Leave cancelled practices out"
+  ]
+ ],
+ [
+  "Copying a practice that has happened brings its tag words as they were then, so an old word can come back onto an upcoming plan until that drill is next saved.",
+  [
+   "Leave it",
+   "Change the words to today’s when a plan is copied (recommended)"
+  ]
+ ]
+];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let n = 0;
+$('#parts').innerHTML = PARTS.map((p, pi) => `
+  <section class="card part">
+    <header><h2>${esc(p.t)}</h2><span class="who">${esc(p.who)}</span></header>
+    <ol class="steps">${p.steps.map(([d, s]) => { n++; return `
+      <li class="step" id="s${n}">
+        <input type="checkbox" id="c${n}" aria-label="Step ${n} passed">
+        <div class="body">
+          <span class="n">${n}. ${d}</span>
+          <span class="lab">You should see</span>
+          <span class="see">${s}</span>
+          <button type="button" class="issueBtn" data-i="${n}" aria-pressed="false">Something\u2019s off</button>
+          <textarea id="t${n}" placeholder="Note (optional)" aria-label="Note for step ${n}"></textarea>
+        </div>
+      </li>`; }).join('')}</ol>
+  </section>`).join('');
+const TOTAL = n;
+CALLS.forEach((c) => c[1].push('Settled elsewhere (say where in the note)'));
+$('#calls').innerHTML = CALLS.map(([q, opts], ci) => `
+  <div class="call"><span class="q">${ci + 1}. ${esc(q)}</span>
+    ${opts.map((o, oi) => `<label><input type="radio" name="call${ci}" id="call${ci}_${oi}" value="${oi}"> <span>${esc(o)}${oi === 0 ? ' (built)' : ''}</span></label>`).join('')}
+    <textarea id="calln${ci}" placeholder="Note (optional)" aria-label="Note for call ${ci + 1}"></textarea>
+  </div>`).join('');
+
+const KEY = 'pp1c-walk-v1';
+let issues = {};
+function save() {
+  const d = { issues, f: {} };
+  document.querySelectorAll('input, textarea').forEach((e) => { d.f[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; });
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+}
+function paint() {
+  let done = 0;
+  for (let i = 1; i <= TOTAL; i++) {
+    const ok = $('#c' + i).checked; if (ok) done++;
+    const li = $('#s' + i); li.classList.toggle('done', ok && !issues[i]); li.classList.toggle('issue', !!issues[i]);
+    li.querySelector('.issueBtn').setAttribute('aria-pressed', issues[i] ? 'true' : 'false');
+  }
+  $('#count').textContent = `${done} of ${TOTAL} checked` + (Object.keys(issues).length ? ` \u00b7 ${Object.keys(issues).length} with something off` : '');
+}
+try {
+  const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (d) { issues = d.issues || {}; for (const [id, v] of Object.entries(d.f || {})) { const e = document.getElementById(id); if (!e) continue; if (e.type === 'checkbox' || e.type === 'radio') e.checked = !!v; else e.value = v; } }
+} catch (e) {}
+document.addEventListener('input', () => { save(); paint(); });
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.issueBtn'); if (!b) return;
+  const i = b.dataset.i; if (issues[i]) delete issues[i]; else issues[i] = 1;
+  save(); paint();
+});
+
+function summary() {
+  const lines = ['Practice plans 1C walk'];
+  let i = 0;
+  for (const p of PARTS) {
+    lines.push('', p.t + ' (' + p.who + ')');
+    for (const [d] of p.steps) {
+      i++;
+      const mark = issues[i] ? 'OFF' : $('#c' + i).checked ? 'ok' : '--';
+      const note = $('#t' + i).value.trim();
+      lines.push(`${i}. [${mark}] ${d.replace(/<[^>]+>/g, '')}${note ? ' | Note: ' + note : ''}`);
+    }
+  }
+  const done = Array.from({ length: TOTAL }, (_, k) => $('#c' + (k + 1)).checked).filter(Boolean).length;
+  lines.splice(1, 0, `${done} of ${TOTAL} checked, ${Object.keys(issues).length} with something off`);
+  lines.push('', 'Owner calls');
+  CALLS.forEach(([q, opts], ci) => {
+    const pick = document.querySelector(`input[name=call${ci}]:checked`);
+    lines.push(`${ci + 1}. ${q.split('. ')[0]}: ${pick ? opts[+pick.value] : 'not answered'}${$('#calln' + ci).value.trim() ? ' | Note: ' + $('#calln' + ci).value.trim() : ''}`);
+  });
+  return lines.join('\n');
+}
+async function copy() {
+  try { await navigator.clipboard.writeText(summary()); $('#copied').hidden = false; setTimeout(() => { $('#copied').hidden = true; }, 2500); }
+  catch (e) { const t = document.createElement('textarea'); t.value = summary(); document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+}
+$('#copy').addEventListener('click', copy);
+$('#copy2').addEventListener('click', copy);
+paint();
+}
+</script>
+</body>
+</html>

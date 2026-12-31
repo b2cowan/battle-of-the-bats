@@ -1,10 +1,10 @@
 import { refuseWithoutLiveSeat } from '@/lib/coach-season-refusal';
 import { NextResponse } from 'next/server';
 import { getAuthContext, unauthorized, forbidden } from '@/lib/api-auth';
-import { getCoachingAssignmentsForUser, updateRepTeamDrill } from '@/lib/db';
+import { getCoachingAssignmentsForUser, getDrillsForTeam, updateRepTeamDrill } from '@/lib/db';
 import { captureError, withObservability } from '@/lib/observability';
 import { denyUnless, canManageSchedule, canWritePracticePlans } from '@/lib/coach-capabilities';
-import { validateDrillInput } from '@/lib/rep-drills';
+import { MAX_DRILLS_PER_TEAM, libraryRestoreCheck, validateDrillInput } from '@/lib/rep-drills';
 import { getDrillReach, readTeamDrillName, refreshDrillAcrossTeam } from '@/lib/rep-drill-refresh';
 
 /**
@@ -68,11 +68,27 @@ export const PATCH = withObservability(async (req: Request,
   }
 
   // Retire/restore travels ALONE — it is a one-tap state change, not an edit, so it deliberately
-  // skips the field validation a rename has to pass.
+  // skips the field validation a rename has to pass. A restore still meets a create's two rules (`libraryRestoreCheck`).
   if (typeof body.isActive === 'boolean' && Object.keys(body).length === 1) {
-    const drill = await updateRepTeamDrill(drillId, { orgId: ctx.org.id, teamId }, { isActive: body.isActive });
-    if (!drill) return NextResponse.json({ error: 'Drill not found' }, { status: 404 });
-    return NextResponse.json({ drill });
+    let clashName = '';
+    if (body.isActive) {
+      // The team's OWN drills, as the create counts them: the club's shared set never uses up a team's allowance.
+      const own = (await getDrillsForTeam(ctx.org.id, teamId, { includeRetired: true })).filter(d => d.teamId === teamId);
+      const { name, refusal } = libraryRestoreCheck(own, drillId, { max: MAX_DRILLS_PER_TEAM, noun: 'drill' });
+      if (refusal) return NextResponse.json({ error: refusal.error }, { status: refusal.status });
+      clashName = name;
+    }
+    try {
+      const drill = await updateRepTeamDrill(drillId, { orgId: ctx.org.id, teamId }, { isActive: body.isActive });
+      if (!drill) return NextResponse.json({ error: 'Drill not found' }, { status: 404 });
+      return NextResponse.json({ drill });
+    } catch (error: unknown) {
+      // The name was taken between the check and the write: the index still answers, so the sentence does too.
+      if ((error as { code?: string })?.code === '23505') {
+        return NextResponse.json({ error: `You already have a drill called “${clashName}”.` }, { status: 409 });
+      }
+      throw error;
+    }
   }
 
   const parsed = validateDrillInput(body);

@@ -57,6 +57,12 @@ binding — weight them accordingly, and say so when citing one.
 **Decided by:** owner.
 **Applies to:** the Inbox, the coach's Notifications (Premium and free) and the club admin's Notifications. Held by `tests/unit/one-app-c3d.test.ts`.
 
+### 2026-12-31 — PRACTICE PLANS SESSION 1C: STARTING A PLAN FROM ANOTHER PRACTICE KEEPS THE ONES STILL TO COME (owner)
+**Decision:** The list has two groups. Practices that have happened come first, newest first. Under them, "Still to come" holds the planned practices ahead, soonest first. Every practice of the season can be reached. The choice is called "Another practice" (it was "A previous practice").
+**Rationale:** The brief said only practices that have happened. A coach who plans the week in one sitting copies Tuesday's plan onto Thursday before either has been run; leaving those out would have taken that away.
+**Decided by:** owner, asked before it was built.
+**Applies to:** "Start this plan from…" on a practice plan. "Groups from another practice" reads the same list and keeps the ones ahead too.
+
 ### 2026-12-30 — PRACTICE PLANS SESSION 1B: THE THREE ASKS (owner, all as recommended, before it was built)
 **Decision (as ruled):**
 1. **On a phone, once a plan has blocks, "Type or paste a list" is in the plan's "⋯" menu** while editing. A computer has the link "a list you paste" beside "Add a block".

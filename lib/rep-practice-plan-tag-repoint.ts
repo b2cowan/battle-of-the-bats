@@ -1,10 +1,11 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
-import type { PracticePlan, RepTagKind } from './types';
+import type { PracticePlan, PracticePlanBlock, RepTagKind } from './types';
 // ⚠ The WALK itself is pure plan-shape logic and lives in `rep-practice-plan.ts`, which carries no
 // `server-only` and is therefore unit-testable — see `tests/unit/practice-tag-repoint.test.ts`.
 // Only the DB round-trips below belong in this module.
 import { collectPracticePlanTagIds, repointPracticePlanTags } from './rep-practice-plan';
+import { circuitAsPlan } from './rep-circuits';
 
 /**
  * Re-pointing 'staff'/'equipment' tag ids embedded inside `PracticePlan` jsonb.
@@ -128,6 +129,30 @@ async function repointTeamDrills(
     if (updateError) throw updateError;
   }
 }
+
+/**
+ * The same walk over CIRCUITS (mig 302), the FOURTH home (Practice plans Stage 1, Session 1C, fix 3b, 2026-12-31). A
+ * circuit's block keeps its stations' kit for the reason a template does, and this file missed it for the reason it once
+ * missed templates: the circuit kept pointing at a tag that was gone. Both kinds, as templates.
+ */
+async function repointTeamCircuits(
+  teamId: string,
+  kind: 'staff' | 'equipment',
+  transform: (id: string) => string | null,
+): Promise<void> {
+  const { data: circuits, error } = await supabaseAdmin
+    .from('rep_team_circuits').select('id, block').eq('team_id', teamId).not('block', 'is', null);
+  if (error) throw error;
+
+  for (const row of circuits ?? []) {
+    const { plan: next, changed } = repointPracticePlanTags(circuitAsPlan(row.block as PracticePlanBlock), kind, transform);
+    if (!changed) continue;
+    const { error: updateError } = await supabaseAdmin
+      .from('rep_team_circuits').update({ block: next.blocks[0] }).eq('id', row.id);
+    if (updateError) throw updateError;
+  }
+}
+
 /**
  * A staff merge carries the PERSON (mig 303, decision C): a linked loser folded into an unlinked
  * winner keeps its identity, because the coach merged "Jen O." into "Jen" meaning they are one
@@ -173,6 +198,7 @@ export async function repointTeamPlansOnMerge(
   const toWinner = (id: string) => (id === loserTagId ? winnerTagId : id);
   await repointTeamPlans(teamId, kind, toWinner);
   await repointTeamTemplates(teamId, kind, toWinner);
+  await repointTeamCircuits(teamId, kind, toWinner);
   if (kind === 'equipment') await repointTeamDrills(teamId, toWinner);
 }
 
@@ -185,15 +211,16 @@ export async function repointTeamPlansOnDelete(
   const drop = (id: string) => (id === tagId ? null : id);
   await repointTeamPlans(teamId, kind, drop);
   await repointTeamTemplates(teamId, kind, drop);
+  await repointTeamCircuits(teamId, kind, drop);
   if (kind === 'equipment') await repointTeamDrills(teamId, drop);
 }
 
 /**
- * How many of the team's practice plans and plan templates reference each staff/equipment tag
+ * How many of the team's practice plans, plan templates, circuits and drills reference each staff/equipment tag
  * (One Tag Idiom P0). Counts RECORDS, not occurrences — a tag on three stations of one plan
  * counts once, matching the join-table kinds where the unit is the tagged record.
  *
- * ⚠ Same two tables as the repoint walks above, deliberately: a count that read fewer homes than
+ * ⚠ The same homes as the repoint walks above, deliberately: a count that read fewer homes than
  * the merge rewrites would tell a coach "not used yet" about a tag a template still holds.
  */
 export async function countTeamPlanTagUsage(
@@ -204,7 +231,7 @@ export async function countTeamPlanTagUsage(
   const bump = (plan: PracticePlan) => {
     for (const id of collectPracticePlanTagIds(plan, kind)) counts[id] = (counts[id] ?? 0) + 1;
   };
-  const [events, templates] = await Promise.all([
+  const [events, templates, circuits] = await Promise.all([
     supabaseAdmin
       .from('rep_team_events')
       .select('practice_plan')
@@ -216,11 +243,18 @@ export async function countTeamPlanTagUsage(
       .select('plan')
       .eq('team_id', teamId)
       .not('plan', 'is', null),
+    supabaseAdmin
+      .from('rep_team_circuits')
+      .select('block')
+      .eq('team_id', teamId)
+      .not('block', 'is', null),
   ]);
   if (events.error) throw events.error;
   if (templates.error) throw templates.error;
+  if (circuits.error) throw circuits.error;
   for (const row of events.data ?? []) bump(row.practice_plan as PracticePlan);
   for (const row of templates.data ?? []) bump(row.plan as PracticePlan);
+  for (const row of circuits.data ?? []) bump(circuitAsPlan(row.block as PracticePlanBlock));
   // The THIRD home (mig 272): a drill's own kit ids — 'equipment' only, one count per drill.
   if (kind === 'equipment') {
     const drills = await supabaseAdmin

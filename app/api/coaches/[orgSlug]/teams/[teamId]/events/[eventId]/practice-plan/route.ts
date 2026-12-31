@@ -55,7 +55,7 @@ import { MAX_TAGS_PER_ITEM, uniqueIds } from '@/lib/rep-drills';
 /** The GET/PUT/PATCH context — shared with `…/practice-plan/send` (`lib/practice-plan-route-context.ts`). */
 const resolveContext = resolvePracticePlanRouteContext;
 
-export const GET = withObservability(async (_req: Request,
+export const GET = withObservability(async (req: Request,
   { params }: { params: Promise<{ orgSlug: string; teamId: string; eventId: string }> },) => {
   const { orgSlug, teamId, eventId } = await params;
   const resolved = await resolveContext(orgSlug, teamId, eventId);
@@ -104,7 +104,11 @@ export const GET = withObservability(async (_req: Request,
     // staff suggestions it feeds are both optional conveniences — losing them must not take the
     // whole plan screen down with them. (The migration still has to precede the code to prod;
     // this is defence in depth, not a substitute for that.)
-    getRepTeamEventsWithPracticePlans(programYear.id, { excludeEventId: eventId }).catch(() => []),
+    // Only a coach writing a plan starts one from another practice, so a helper, and a phone running practice (`?for=run`),
+    // is not sent a season of plans.
+    !canWritePracticePlans(caps) || new URL(req.url).searchParams.get('for') === 'run'
+      ? Promise.resolve([])
+      : getRepTeamEventsWithPracticePlans(programYear.id, { excludeEventId: eventId }).catch(() => []),
     // ⚠ Gated at the SOURCE on the same predicate the session page itself uses (`/review` of the
     // staff access pass, 2026-09-10): an evaluation session is development content — its note is
     // coach commentary — and the "Recorded here" list links into a page a schedule-only helper

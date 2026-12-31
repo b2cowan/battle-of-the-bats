@@ -10,7 +10,7 @@ import { planHasContent } from '@/lib/rep-practice-plan';
  * 2026-08-16, `COACH_PRACTICE_PLANS_SHELF_PLAN.md` §2 C2).
  *
  * ── What was actually missing, stated precisely ──
- * The picker's "A previous practice" list comes from `getRepTeamEventsWithPracticePlans`, which is
+ * The picker's "Another practice" list comes from `getRepTeamEventsWithPracticePlans`, which is
  * SEASON-SCOPED. So a plan stays one tap away right up to the moment the next season starts, and
  * then becomes a five-step errand: Development → Plan templates → "Add from a past season" →
  * import → back to the practice → start from the template. That route also grows a library the

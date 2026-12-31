@@ -13,13 +13,15 @@ import {
 } from './db';
 import { getPracticeStaffPeople, isOnTeamStaff, stripStaffPersonForWire } from './practice-plan-staff';
 import type { PracticeStaffPerson } from './practice-plan-send';
-import { withObservability } from './observability';
+import { captureError, withObservability } from './observability';
 import {
   denyUnless, canManageSchedule, canViewMoney, canWriteMoney, canViewDevelopmentGoals, canViewSchedule,
   type CoachCapabilities,
 } from './coach-capabilities';
 import { resolveCoachTeamRead } from './coach-team-read';
 import { countTeamPlanTagUsage, repointTeamPlansOnMerge, repointTeamPlansOnDelete } from './rep-practice-plan-tag-repoint';
+import { rewordFocusTagAcrossTeam, rewordFocusTagOnMerge } from './rep-drill-refresh';
+import type { TagWordChange } from './rep-drills';
 import type { RepTagKind } from './types';
 
 /**
@@ -66,7 +68,8 @@ export interface CoachTagRouteConfig {
   readDenied: string;
   writeDenied: string;
   /**
-   * ⚠ **'staff' and 'equipment' ONLY.** Every other kind links by a real FK (`rep_team_event_tags`,
+   * ⚠ **'staff' and 'equipment'**, whose ids nothing else moves; 'focus' uses the merge hook alone, for the WORDS its
+   * drills left on plans (below). Every other kind links by a real FK (`rep_team_event_tags`,
    * drill/template tag tables), so `merge_rep_team_tags` alone re-points history. Staff/equipment
    * picks live as ids inside `PracticePlan` jsonb — no FK, nothing for the RPC to reach. These
    * hooks run in the SAME request as the tag write, so a plan referencing the loser never survives
@@ -74,6 +77,11 @@ export interface CoachTagRouteConfig {
    */
   repointForMerge?: (teamId: string, winnerTagId: string, loserTagId: string) => Promise<void>;
   repointForDelete?: (teamId: string, tagId: string) => Promise<void>;
+  /**
+   * 'focus' ONLY (Practice plans Stage 1, Session 1C, fix 4): a drill placed on a plan leaves its tags there as WORDS, so
+   * a rename must change the word on what hasn't happened yet. Ids need nothing here: a renamed tag keeps its id.
+   */
+  rewordForRename?: (teamId: string, change: TagWordChange) => Promise<void>;
   /**
    * 'staff' ONLY (mig 303): a tag in this library can BE a person — two HOOKS, the same shape as
    * the repoint pair above, so the shared factory never learns what a person is. `list` feeds the
@@ -143,6 +151,8 @@ export const FOCUS_TAG_LIBRARY = {
   canWrite: canManageSchedule,
   readDenied: 'You do not have access to this team’s practice planning.',
   writeDenied: 'You do not have access to the schedule.',
+  repointForMerge: rewordFocusTagOnMerge,
+  rewordForRename: rewordFocusTagAcrossTeam,
 } as const satisfies Omit<CoachTagRouteConfig, 'route'>;
 
 /**
@@ -322,11 +332,33 @@ export function coachTagItemRoutes(config: CoachTagRouteConfig) {
     if ('error' in parsed) return parsed.error;
 
     try {
+      /**
+       * ⚠ THE PLANS FIRST, THE TAG LAST (the merge's order). The walk finds plans by the word they carry, so while the tag
+       * keeps its old name a failure partway is put right by pressing Save again. A taken name is refused before any plan
+       * is touched.
+       */
+      let previousName: string | undefined;
+      if (config.rewordForRename) {
+        const tags = await getRepTeamTags(teamId, config.kind);
+        previousName = tags.find(t => t.id === tagId)?.name;
+        const key = parsed.name.toLowerCase();
+        if (tags.some(t => t.id !== tagId && t.name.trim().toLowerCase() === key)) {
+          return tagWriteError({ code: '23505' }, parsed.name, '');
+        }
+        if (previousName && previousName !== parsed.name) {
+          try {
+            await config.rewordForRename(teamId, { from: previousName, to: parsed.name });
+          } catch (walkError) {
+            void captureError(walkError, { route: config.route, method: 'PATCH', statusCode: 500 });
+            return NextResponse.json({ error: 'The new name didn’t reach every upcoming practice. Press Save again to finish.' }, { status: 500 });
+          }
+        }
+      }
       // Scoped by team_id, so a coach can never rename the club's SHARED tags (team_id NULL) —
       // those belong to an org admin, and a 404 is the honest answer rather than a silent no-op.
       const updated = await renameRepTeamTag(tagId, teamId, parsed.name);
       if (!updated) return NextResponse.json({ error: 'Tag not found' }, { status: 404 });
-      return NextResponse.json({ tag: updated });
+      return NextResponse.json({ tag: updated, previousName });
     } catch (error: unknown) {
       return tagWriteError(error, parsed.name, 'Could not rename tag');
     }
