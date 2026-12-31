@@ -15,7 +15,7 @@
   border: 1px solid var(--home-line, rgba(255,255,255,0.12));
   border-radius: 6px;
   color: var(--home-ink, rgba(255,255,255,0.85));
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   padding: 0.45rem 2rem 0.45rem 0.75rem;
   outline: none;
   transition: border-color 0.15s;

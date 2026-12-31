@@ -536,6 +536,10 @@ the closed test and the production access application; C3 before or during the t
 iPhone items first); then C4 to C6 in the owner's order (**set 2026-12-30: C4 and C6 now come before the Android launch, see the next section**). Nearly all of Track C reaches phones through the live site with
 no store upload; haptics, the icon badge and shortcuts are the parts that need one.
 
+**From Staff on a phone's floor, 2026-12-30:** chat's typed fields (search, message, poll, a new room) are now 16px on a phone and a tablet, for
+families as well. Still under 16px, and this project's: the discover search, a family's answers, the follow-an-account nudge and the
+house-league coach's fallback box; the check `staff-phone-floor` names each, so drop its line there when it is fixed.
+
 **C5 and C8 left this track on 2026-12-24** (owner, Ask 1 of Staff on a phone Session 0). The split and what each project
 sequences around (camps, C3-D's notification rows against the coach Notifications bar, C7 against the staff tools' frame,
 the iPhone half against one build of the top bar) are in [STAFF_ON_A_PHONE_PLAN.md](STAFF_ON_A_PHONE_PLAN.md) §2.5,

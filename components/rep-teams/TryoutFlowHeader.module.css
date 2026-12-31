@@ -103,7 +103,7 @@
 /* Touch widths: the tab row + guide toggle honour the 44px tap floor (the desktop floor closed
    at the last touch width — owner split, touch-target debt plan). */
 @media (max-width: 768px) {
-  .tab, .howBtn { min-height: 44px; }
+  .tab, .howBtn, .nextBtn, .preBtn { min-height: 44px; }
 }
 
 .panelHidden { display: none; }

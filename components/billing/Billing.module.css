@@ -207,8 +207,9 @@
   border-radius: 6px;
   color: var(--text-primary);
   font: inherit;
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
 }
+@media (max-width: 768px) { .select { min-height: var(--tap-min, 44px); } }
 .textarea { min-height: 5rem; resize: vertical; }
 
 .hint { margin: 0; font-size: var(--type-support); color: var(--text-tertiary); line-height: 1.45; }

@@ -893,7 +893,7 @@ export default function PlayerDetailPage({
           {pitcherPos && (
             <div className={`${styles.field} ${styles.formGridFull}`}>
               <label className={styles.label}>Pitching</label>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, cursor: 'pointer', color: 'var(--home-ink, rgba(255,255,255,0.85))' }}>
+              <label className={styles.tickLine}>
                 <input type="checkbox" checked={form.pitcher.isPitcher}
                   onChange={e => { const on = e.target.checked; edit(f => ({ ...f, pitcher: { ...f.pitcher, isPitcher: on } })); }} />
                 <span>This player pitches</span>
@@ -929,9 +929,8 @@ export default function PlayerDetailPage({
           <div className={`${styles.field} ${styles.formGridFull}`}>
             <label className={styles.label}>A-squad</label>
             {/* Gold-medal star (P5) — same treatment as the Depth-chart board so the two surfaces match. */}
-            <button type="button" aria-pressed={form.aSquad}
-              onClick={() => edit(f => ({ ...f, aSquad: !f.aSquad }))}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+            <button type="button" className={styles.aSquadToggle} aria-pressed={form.aSquad}
+              onClick={() => edit(f => ({ ...f, aSquad: !f.aSquad }))}>
               <span aria-hidden style={{
                 fontSize: 26, lineHeight: 1, transition: '0.12s',
                 color: form.aSquad ? 'var(--gold)' : 'var(--home-dim, var(--text-tertiary))',
@@ -1394,7 +1393,7 @@ export default function PlayerDetailPage({
               plain tick with its words, a small dim line under. Off by default; saved with the section. */}
           <div className={`${styles.field} ${styles.formGridFull}`}>
             <span className={styles.label}>Share pictures</span>
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, cursor: 'pointer', color: 'var(--home-ink, rgba(255,255,255,0.85))' }}>
+            <label className={styles.tickLine}>
               <input type="checkbox" checked={form.leaveOutOfSharePictures}
                 onChange={e => { const on = e.target.checked; edit(f => ({ ...f, leaveOutOfSharePictures: on })); }} />
               <span>{SHARE_PICTURES_WORDS.tick}</span>

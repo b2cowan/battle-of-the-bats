@@ -129,42 +129,60 @@
   vertical-align: middle;
 }
 
-.tooltipSm .tooltipTrigger {
-  width: 16px;
-  height: 16px;
-  font-size: 0.65rem;
-}
-
-.tooltipMd .tooltipTrigger {
-  width: 20px;
-  height: 20px;
-  font-size: 0.72rem;
-}
-
+/* The button is the target, the dot inside it is what is seen. */
 .tooltipTrigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  margin: 0 0 0 0.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1;
+  cursor: pointer;
+}
+.tooltipSm { --dot: 16px; }
+.tooltipMd { --dot: 20px; }
+.tooltipSm .tooltipDot { font-size: 0.65rem; }
+.tooltipMd .tooltipDot { font-size: 0.72rem; }
+
+.tooltipDot {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dot);
+  height: var(--dot);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.15);
   /* --white-50, not 45: the ? read 4.1:1 on a dark card (staging sweep, 2026-10-13). Warm maps both to --home-dim. */
   color: var(--white-50);
   font-weight: 700;
-  cursor: pointer;
   line-height: 1;
-  flex-shrink: 0;
   transition: background 0.12s, color 0.12s;
-  margin-left: 0.3rem;
 }
-.tooltipTrigger:hover {
+.tooltipTrigger:hover .tooltipDot {
   background: rgba(79, 163, 224, 0.15);
   border-color: rgba(79, 163, 224, 0.35);
   color: #4fa3e0; /* token-exempt: help-accent blue, no central token yet */
 }
-.tooltipTrigger:focus-visible {
+.tooltipTrigger:focus-visible { outline: none; }
+.tooltipTrigger:focus-visible .tooltipDot {
   outline: 2px solid var(--primary-light);
   outline-offset: 2px;
+}
+/* A phone and a tablet: a 44px button (PH6a) whose overhang the margins take back above, below and to the left, so the dot
+   sits where it did and the line it is on keeps its height. ⚠ Not to the right: a "?" ends its label, and a box that
+   reaches past the label's end is content spilling out of it (`content-overflow`). */
+@media (max-width: 768px) {
+  .tooltipTrigger {
+    --over: calc((var(--dot) - var(--tap-min, 44px)) / 2);
+    width: var(--tap-min, 44px);
+    height: var(--tap-min, 44px);
+    margin: var(--over) 0 var(--over) calc(var(--over) + 0.3rem);
+  }
 }
 
 .tooltipPopover {
@@ -2093,18 +2111,18 @@
    hard dark-navy literal (correct only because that surface never followed the theme) for the kit's
    own popover — ground, hairline, shadow — so its ink must follow too (title/body → primary/secondary;
    the two carets repaint in the same ground/hairline pair as the box they point from). */
-:global([data-admin-kit]) .tooltipTrigger:where(:not([data-public-preview] *)) {
+:global([data-admin-kit]) .tooltipDot:where(:not([data-public-preview] *)) {
   /* The legacy resting fill is white at 8% — a wash on the dark console, nothing at all on cream. */
   background: var(--card-bg);
   color: var(--text-tertiary);
   border-color: var(--home-line-strong);
 }
-:global([data-admin-kit]) .tooltipTrigger:where(:not([data-public-preview] *)):hover {
+:global([data-admin-kit]) .tooltipTrigger:where(:not([data-public-preview] *)):hover .tooltipDot {
   background: var(--home-olive-soft);
   border-color: var(--home-olive);
   color: var(--home-olive);
 }
-:global([data-admin-kit]) .tooltipTrigger:where(:not([data-public-preview] *)):focus-visible {
+:global([data-admin-kit]) .tooltipTrigger:where(:not([data-public-preview] *)):focus-visible .tooltipDot {
   outline-color: var(--home-olive);
 }
 :global([data-admin-kit]) .tooltipPopover:where(:not([data-public-preview] *)) {
@@ -2509,4 +2527,6 @@
   .helpHubRolePathList a { display: flex; align-items: center; min-height: 44px; }
   .helpDrawerShortcut { min-height: 44px; }
   .helpSectionLink { min-height: 44px; }
+  .helpDrawerClose { width: var(--tap-min, 44px); height: var(--tap-min, 44px); margin-block: -0.35rem; }
+  .helpDrawerFullLink { min-height: var(--tap-min, 44px); }
 }

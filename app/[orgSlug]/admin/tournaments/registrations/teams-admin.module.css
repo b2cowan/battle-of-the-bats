@@ -250,7 +250,7 @@
 .bulkBtn:hover { background: var(--home-olive-soft); }
 .bulkBtn:disabled { opacity: 0.5; cursor: default; }
 .bulkQuiet { border-color: var(--home-line-strong); color: var(--text-secondary); font-weight: 650; }
-.bulkSelect { padding-right: 0.5rem; }
+.bulkSelect { padding-right: 0.5rem; font-size: max(var(--type-body), var(--field-min)); }
 .selectHead { margin: 0 0 0.75rem; }
 .selectHead > :first-child { margin-bottom: 0.5rem; }
 .bulkInline { margin: 0 0 0.25rem; }

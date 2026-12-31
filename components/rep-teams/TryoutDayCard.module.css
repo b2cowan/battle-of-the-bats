@@ -130,6 +130,7 @@
   cursor: pointer;
 }
 .addBtn:hover { border-color: var(--logic-lime); color: var(--white-90); }
+@media (max-width: 768px) { .addBtn { min-height: var(--tap-min, 44px); } }
 
 /* ⚰ THE MODAL SHAPE (→ 2026-10-19, One Window 2c): `.scrim` · `.modal` · `.modalTitle` · the sticky `.modalActions`
    bar and its phone bottom-sheet rules, with their warm twins. Add or edit a session and Add an evaluator open in the
@@ -146,7 +147,7 @@
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 8px;
   padding: 0.6rem 0.75rem;
-  color: var(--white-90); font-size: var(--type-body);
+  color: var(--white-90); font-size: max(var(--type-body), var(--field-min));
   box-sizing: border-box; font-family: inherit;
 }
 .input:focus { outline: none; border-color: var(--logic-lime); }

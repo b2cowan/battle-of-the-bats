@@ -70,7 +70,7 @@ export default function HelpTooltip({ title, body, content, size = 'sm' }: HelpT
         aria-label={title}
         aria-describedby={open ? popoverId : undefined}
       >
-        ?
+        <span className={styles.tooltipDot}>?</span>
       </button>
       {open && (
         <div id={popoverId} className={styles.tooltipPopover} role="tooltip">

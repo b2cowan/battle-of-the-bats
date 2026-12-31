@@ -289,6 +289,21 @@
 }
 .btnGhost:hover { color: var(--text-primary); }
 
+/* An On / Off tick beside a setting's words (Assistant coaches, Shared library). */
+.switchLabel { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.switchLabel:has(input:disabled) { cursor: default; }
+.switchLocked { opacity: 0.6; }
+
+/* Past seasons: the way into a team's whole history, at the end of its heading. */
+.historyLink { margin-left: auto; font-size: 0.78rem; color: var(--home-olive); text-decoration: none; }
+
+/* A phone and a tablet: 44px tall, and 44px wide where the button is a symbol alone (`.btnIcon`; PH6a). */
+@media (max-width: 768px) {
+  .input, .select, .btnPrimary, .btnSecondary, .btnGhost, .switchLabel, .historyLink { min-height: var(--tap-min, 44px); }
+  .btnIcon { min-width: var(--tap-min, 44px); justify-content: center; }
+  .historyLink { display: inline-flex; align-items: center; white-space: nowrap; }
+}
+
 /* A fact F3 moved out of a header, at the top of the body it describes. */
 .kitLede {
   margin: -0.25rem 0 1.25rem;

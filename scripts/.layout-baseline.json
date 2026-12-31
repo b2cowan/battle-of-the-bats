@@ -1,22 +1,6 @@
 {
   "generated": "2026-12-18T20:37:32.875Z",
   "entries": {
-    "coach-tryouts-share-kit|361|tap-floor|button·Take me there": {
-      "reason": "Club Website 9E (2026-12-18): a control on the Tryouts page behind the poster window, not in the window. The same findings are already recorded on coach-tryouts; the window is unchanged by 9E (the tryout windows stay as shipped).",
-      "detail": "36px tall (floor 44)"
-    },
-    "coach-tryouts-share-kit|361|tap-floor|button·Add session": {
-      "reason": "Club Website 9E (2026-12-18): a control on the Tryouts page behind the poster window, not in the window. The same findings are already recorded on coach-tryouts; the window is unchanged by 9E (the tryout windows stay as shipped).",
-      "detail": "35px tall (floor 44)"
-    },
-    "coach-tryouts-share-kit|768|tap-floor|button·Take me there": {
-      "reason": "Club Website 9E (2026-12-18): a control on the Tryouts page behind the poster window, not in the window. The same findings are already recorded on coach-tryouts; the window is unchanged by 9E (the tryout windows stay as shipped).",
-      "detail": "36px tall (floor 44)"
-    },
-    "coach-tryouts-share-kit|768|tap-floor|button·Add session": {
-      "reason": "Club Website 9E (2026-12-18): a control on the Tryouts page behind the poster window, not in the window. The same findings are already recorded on coach-tryouts; the window is unchanged by 9E (the tryout windows stay as shipped).",
-      "detail": "35px tall (floor 44)"
-    },
     "admin-hl-season-share-kit|361|control-offscreen|button·Generate walk league 2027Jul 5 – Aug 29,": {
       "reason": "Club Website 9E (2026-12-18): the season switcher on the House League season page behind the poster window, not in the window. The same findings are already recorded on admin-hl-season and its sibling screens.",
       "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
@@ -117,10 +101,6 @@
       "reason": "Club Tier Stage 3c: New allocation's teams are the shared FORM TABLE (components/shared/FormTable.tsx). The checkbox and the team's name are ONE label, and the label is the tap target — 44px tall at every touch width (measured 2026-10-07 at 390 and 768). The rule measures the input inside it, as with the shared filter pill's option checkbox.",
       "detail": "16px tall (floor 44)"
     },
-    "admin-accounting-allocation-new|361|tap-floor|input·Bill every team in Not in a group": {
-      "reason": "Club Tier Ask 11 (4f942b03): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at 361, 390 and 768 (measured 2026-10-08 by the Stage 3d sweep: 247/276/129px wide). The rule measures the input inside it, as with the per-team ticks and the shared filter pill's option checkbox.",
-      "detail": "16px tall (floor 44)"
-    },
     "admin-accounting-allocation-new|361|tap-floor|input·Bill UAT Test Team": {
       "reason": "Club Tier Stage 3c: New allocation's teams are the shared FORM TABLE (components/shared/FormTable.tsx). The checkbox and the team's name are ONE label, and the label is the tap target — 44px tall at every touch width (measured 2026-10-07 at 390 and 768). The rule measures the input inside it, as with the shared filter pill's option checkbox.",
       "detail": "16px tall (floor 44)"
@@ -161,10 +141,6 @@
       "reason": "Club Tier Stage 3c: New allocation's teams are the shared FORM TABLE (components/shared/FormTable.tsx). The checkbox and the team's name are ONE label, and the label is the tap target — 44px tall at every touch width (measured 2026-10-07 at 390 and 768). The rule measures the input inside it, as with the shared filter pill's option checkbox.",
       "detail": "16px tall (floor 44)"
     },
-    "admin-accounting-allocation-new|768|tap-floor|input·Bill every team in Not in a group": {
-      "reason": "Club Tier Ask 11 (4f942b03): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at 361, 390 and 768 (measured 2026-10-08 by the Stage 3d sweep: 247/276/129px wide). The rule measures the input inside it, as with the per-team ticks and the shared filter pill's option checkbox.",
-      "detail": "16px tall (floor 44)"
-    },
     "admin-accounting-allocation-new|768|tap-floor|input·Bill UAT Test Team": {
       "reason": "Club Tier Stage 3c: New allocation's teams are the shared FORM TABLE (components/shared/FormTable.tsx). The checkbox and the team's name are ONE label, and the label is the tap target — 44px tall at every touch width (measured 2026-10-07 at 390 and 768). The rule measures the input inside it, as with the shared filter pill's option checkbox.",
       "detail": "16px tall (floor 44)"
@@ -189,137 +165,17 @@
       "reason": null,
       "detail": "16px tall (floor 44)"
     },
-    "admin-rep-past|361|tap-floor|a·Full history →": {
-      "reason": null,
-      "detail": "20px tall (floor 44)"
-    },
     "admin-rep-shared-library|361|tap-floor|input·<input>": {
       "reason": null,
       "detail": "16px tall (floor 44)"
-    },
-    "admin-rep-shared-library|361|tap-floor|input·Add a shared game tag…": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "admin-rep-shared-library|361|tap-floor|button·Add": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "admin-rep-shared-library|361|tap-floor|button·Rename": {
-      "reason": null,
-      "detail": "24px tall (floor 44)"
-    },
-    "admin-rep-shared-library|361|control-width|button·Rename": {
-      "reason": null,
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "admin-rep-shared-library|361|tap-floor|button·Delete": {
-      "reason": null,
-      "detail": "24px tall (floor 44)"
-    },
-    "admin-rep-shared-library|361|control-width|button·Delete": {
-      "reason": null,
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "admin-rep-shared-library|361|tap-floor|button·Edit name & icon": {
-      "reason": "Accepted on the owner’s word 2026-10-19 (layout upkeep): the same 24×30 icon-only row buttons as Rename / Delete (one ghost button with a 14px icon) on the shared library’s Award types row. They appeared on the 2026-10-19 release run only because the UAT club now holds a club-wide award type (added by hand; no seed writes one) — not a code change. Their fix belongs with Rename / Delete’s, the tap-target debt on this page.",
-      "detail": "24px tall (floor 44)"
-    },
-    "admin-rep-shared-library|361|control-width|button·Edit name & icon": {
-      "reason": "Accepted on the owner’s word 2026-10-19 (layout upkeep): the same 24×30 icon-only row buttons as Rename / Delete (one ghost button with a 14px icon) on the shared library’s Award types row. They appeared on the 2026-10-19 release run only because the UAT club now holds a club-wide award type (added by hand; no seed writes one) — not a code change. Their fix belongs with Rename / Delete’s, the tap-target debt on this page.",
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "admin-rep-shared-library|361|tap-floor|button·Retire": {
-      "reason": "Accepted on the owner’s word 2026-10-19 (layout upkeep): the same 24×30 icon-only row buttons as Rename / Delete (one ghost button with a 14px icon) on the shared library’s Award types row. They appeared on the 2026-10-19 release run only because the UAT club now holds a club-wide award type (added by hand; no seed writes one) — not a code change. Their fix belongs with Rename / Delete’s, the tap-target debt on this page.",
-      "detail": "24px tall (floor 44)"
-    },
-    "admin-rep-shared-library|361|control-width|button·Retire": {
-      "reason": "Accepted on the owner’s word 2026-10-19 (layout upkeep): the same 24×30 icon-only row buttons as Rename / Delete (one ghost button with a 14px icon) on the shared library’s Award types row. They appeared on the 2026-10-19 release run only because the UAT club now holds a club-wide award type (added by hand; no seed writes one) — not a code change. Their fix belongs with Rename / Delete’s, the tap-target debt on this page.",
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "admin-rep-shared-library|361|tap-floor|input·Add a shared money tag…": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "admin-rep-shared-library|361|tap-floor|button·🏆": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "admin-rep-shared-library|361|tap-floor|input·Add a shared award type…": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "admin-rep-shared-library|361|tap-floor|input·Add a shared drill…": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
     },
     "admin-rep-assistant-coaches|768|tap-floor|input·<input>": {
       "reason": null,
       "detail": "16px tall (floor 44)"
     },
-    "admin-rep-past|768|tap-floor|a·Full history →": {
-      "reason": null,
-      "detail": "20px tall (floor 44)"
-    },
     "admin-rep-shared-library|768|tap-floor|input·<input>": {
       "reason": null,
       "detail": "16px tall (floor 44)"
-    },
-    "admin-rep-shared-library|768|tap-floor|input·Add a shared game tag…": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "admin-rep-shared-library|768|tap-floor|button·Add": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "admin-rep-shared-library|768|tap-floor|button·Rename": {
-      "reason": null,
-      "detail": "24px tall (floor 44)"
-    },
-    "admin-rep-shared-library|768|control-width|button·Rename": {
-      "reason": null,
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "admin-rep-shared-library|768|tap-floor|button·Delete": {
-      "reason": null,
-      "detail": "24px tall (floor 44)"
-    },
-    "admin-rep-shared-library|768|control-width|button·Delete": {
-      "reason": null,
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "admin-rep-shared-library|768|tap-floor|button·Edit name & icon": {
-      "reason": "Accepted on the owner’s word 2026-10-19 (layout upkeep): the same 24×30 icon-only row buttons as Rename / Delete (one ghost button with a 14px icon) on the shared library’s Award types row. They appeared on the 2026-10-19 release run only because the UAT club now holds a club-wide award type (added by hand; no seed writes one) — not a code change. Their fix belongs with Rename / Delete’s, the tap-target debt on this page.",
-      "detail": "24px tall (floor 44)"
-    },
-    "admin-rep-shared-library|768|control-width|button·Edit name & icon": {
-      "reason": "Accepted on the owner’s word 2026-10-19 (layout upkeep): the same 24×30 icon-only row buttons as Rename / Delete (one ghost button with a 14px icon) on the shared library’s Award types row. They appeared on the 2026-10-19 release run only because the UAT club now holds a club-wide award type (added by hand; no seed writes one) — not a code change. Their fix belongs with Rename / Delete’s, the tap-target debt on this page.",
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "admin-rep-shared-library|768|tap-floor|button·Retire": {
-      "reason": "Accepted on the owner’s word 2026-10-19 (layout upkeep): the same 24×30 icon-only row buttons as Rename / Delete (one ghost button with a 14px icon) on the shared library’s Award types row. They appeared on the 2026-10-19 release run only because the UAT club now holds a club-wide award type (added by hand; no seed writes one) — not a code change. Their fix belongs with Rename / Delete’s, the tap-target debt on this page.",
-      "detail": "24px tall (floor 44)"
-    },
-    "admin-rep-shared-library|768|control-width|button·Retire": {
-      "reason": "Accepted on the owner’s word 2026-10-19 (layout upkeep): the same 24×30 icon-only row buttons as Rename / Delete (one ghost button with a 14px icon) on the shared library’s Award types row. They appeared on the 2026-10-19 release run only because the UAT club now holds a club-wide award type (added by hand; no seed writes one) — not a code change. Their fix belongs with Rename / Delete’s, the tap-target debt on this page.",
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "admin-rep-shared-library|768|tap-floor|input·Add a shared money tag…": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "admin-rep-shared-library|768|tap-floor|button·🏆": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "admin-rep-shared-library|768|tap-floor|input·Add a shared award type…": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "admin-rep-shared-library|768|tap-floor|input·Add a shared drill…": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
     },
     "admin-rep-team-start-season|361|tap-floor|input·<input>": {
       "reason": "ACCEPTED, not deferred. The TARGET is the label row, not this box: each carry in the Start next season window is a <label> with a 44px min-height at touch widths, and a tap anywhere in it toggles the checkbox. Same decision as the handout and Money filter checkboxes; a 44px native checkbox is the wrong fix.",
@@ -329,77 +185,13 @@
       "reason": "ACCEPTED, not deferred. The TARGET is the label row, not this box: each carry in the Start next season window is a <label> with a 44px min-height at touch widths, and a tap anywhere in it toggles the checkbox. Same decision as the handout and Money filter checkboxes; a 44px native checkbox is the wrong fix.",
       "detail": "16px tall (floor 44)"
     },
-    "admin-org-settings-pdf|361|tap-floor|input·UAT Rep Club": {
-      "reason": null,
-      "detail": "41px tall (floor 44)"
-    },
-    "admin-org-settings-pdf|361|tap-floor|input·e.g. 2026 Tournament Season": {
-      "reason": null,
-      "detail": "41px tall (floor 44)"
-    },
     "admin-org-settings-pdf|361|tap-floor|input·<input>": {
       "reason": null,
       "detail": "16px tall (floor 44)"
     },
-    "admin-org-settings-pdf|361|tap-floor|input·#1e293b": {
-      "reason": null,
-      "detail": "39px tall (floor 44)"
-    },
-    "admin-org-settings-pdf|361|tap-floor|select·Portrait (default)Landscape": {
-      "reason": null,
-      "detail": "43px tall (floor 44)"
-    },
-    "admin-org-settings-pdf|361|tap-floor|select·Readable — more spacing, easier to scanC": {
-      "reason": null,
-      "detail": "43px tall (floor 44)"
-    },
     "admin-org-settings-pdf|361|content-overflow|select·Readable — more spacing, easier to scanC": {
       "reason": null,
       "detail": "content spills 49px with overflow-x:visible — no scroller owns it"
-    },
-    "admin-help-accounting|361|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-coaches|361|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-exports|361|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-families|361|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-house-league|361|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-org|361|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-registrations|361|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-rep-teams|361|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-tournaments|361|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-org-members|361|tap-floor|a·View by team": {
-      "reason": null,
-      "detail": "15px tall (floor 44)"
-    },
-    "admin-org-members|768|tap-floor|a·View by team": {
-      "reason": null,
-      "detail": "15px tall (floor 44)"
     },
     "admin-org-billing|361|tap-floor|a·Contact us": {
       "reason": null,
@@ -409,65 +201,9 @@
       "reason": null,
       "detail": "15px tall (floor 44)"
     },
-    "admin-org-settings-pdf|768|tap-floor|input·UAT Rep Club": {
-      "reason": null,
-      "detail": "41px tall (floor 44)"
-    },
-    "admin-org-settings-pdf|768|tap-floor|input·e.g. 2026 Tournament Season": {
-      "reason": null,
-      "detail": "41px tall (floor 44)"
-    },
     "admin-org-settings-pdf|768|tap-floor|input·<input>": {
       "reason": null,
       "detail": "16px tall (floor 44)"
-    },
-    "admin-org-settings-pdf|768|tap-floor|input·#1e293b": {
-      "reason": null,
-      "detail": "39px tall (floor 44)"
-    },
-    "admin-org-settings-pdf|768|tap-floor|select·Portrait (default)Landscape": {
-      "reason": null,
-      "detail": "43px tall (floor 44)"
-    },
-    "admin-org-settings-pdf|768|tap-floor|select·Readable — more spacing, easier to scanC": {
-      "reason": null,
-      "detail": "43px tall (floor 44)"
-    },
-    "admin-help-accounting|768|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-coaches|768|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-exports|768|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-families|768|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-house-league|768|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-org|768|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-registrations|768|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-rep-teams|768|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "admin-help-tournaments|768|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
     },
     "admin-t-settings|361|tap-floor|a·2 games to finalize": {
       "reason": null,
@@ -481,29 +217,9 @@
       "reason": null,
       "detail": "34px wide (floor 44) — icon-only control"
     },
-    "admin-t-settings-pdf|361|tap-floor|input·UAT Plus Org": {
-      "reason": null,
-      "detail": "41px tall (floor 44)"
-    },
-    "admin-t-settings-pdf|361|tap-floor|input·e.g. 2026 Tournament Season": {
-      "reason": null,
-      "detail": "41px tall (floor 44)"
-    },
     "admin-t-settings-pdf|361|tap-floor|input·<input>": {
       "reason": null,
       "detail": "16px tall (floor 44)"
-    },
-    "admin-t-settings-pdf|361|tap-floor|input·#1e293b": {
-      "reason": null,
-      "detail": "39px tall (floor 44)"
-    },
-    "admin-t-settings-pdf|361|tap-floor|select·Portrait (default)Landscape": {
-      "reason": null,
-      "detail": "43px tall (floor 44)"
-    },
-    "admin-t-settings-pdf|361|tap-floor|select·Readable — more spacing, easier to scanC": {
-      "reason": null,
-      "detail": "43px tall (floor 44)"
     },
     "admin-t-settings-pdf|361|content-overflow|select·Readable — more spacing, easier to scanC": {
       "reason": null,
@@ -525,14 +241,6 @@
       "reason": null,
       "detail": "36px wide (floor 44) — icon-only control"
     },
-    "admin-t-preview|361|tap-floor|a·Exit preview and return to the dashboard": {
-      "reason": null,
-      "detail": "38px tall (floor 44)"
-    },
-    "admin-t-preview-schedule|361|tap-floor|a·Exit preview and return to the dashboard": {
-      "reason": null,
-      "detail": "38px tall (floor 44)"
-    },
     "admin-t-settings|768|tap-floor|a·UAT Phase 2C Plus Championship 2026 — op": {
       "reason": null,
       "detail": "38px tall (floor 44)"
@@ -549,29 +257,9 @@
       "reason": null,
       "detail": "34px wide (floor 44) — icon-only control"
     },
-    "admin-t-settings-pdf|768|tap-floor|input·UAT Plus Org": {
-      "reason": null,
-      "detail": "41px tall (floor 44)"
-    },
-    "admin-t-settings-pdf|768|tap-floor|input·e.g. 2026 Tournament Season": {
-      "reason": null,
-      "detail": "41px tall (floor 44)"
-    },
     "admin-t-settings-pdf|768|tap-floor|input·<input>": {
       "reason": null,
       "detail": "16px tall (floor 44)"
-    },
-    "admin-t-settings-pdf|768|tap-floor|input·#1e293b": {
-      "reason": null,
-      "detail": "39px tall (floor 44)"
-    },
-    "admin-t-settings-pdf|768|tap-floor|select·Portrait (default)Landscape": {
-      "reason": null,
-      "detail": "43px tall (floor 44)"
-    },
-    "admin-t-settings-pdf|768|tap-floor|select·Readable — more spacing, easier to scanC": {
-      "reason": null,
-      "detail": "43px tall (floor 44)"
     },
     "admin-t-chat|768|tap-floor|a·UAT Phase 2C Plus Championship 2026 — op": {
       "reason": null,
@@ -593,26 +281,6 @@
       "reason": null,
       "detail": "36px wide (floor 44) — icon-only control"
     },
-    "admin-t-preview|768|tap-floor|a·Exit preview and return to the dashboard": {
-      "reason": null,
-      "detail": "38px tall (floor 44)"
-    },
-    "admin-t-preview-schedule|768|tap-floor|a·Exit preview and return to the dashboard": {
-      "reason": null,
-      "detail": "38px tall (floor 44)"
-    },
-    "guest-scorekeeper|361|tap-floor|input·Day to score": {
-      "reason": null,
-      "detail": "26px tall (floor 44)"
-    },
-    "guest-scorekeeper|768|tap-floor|input·Day to score": {
-      "reason": null,
-      "detail": "26px tall (floor 44)"
-    },
-    "guest-scorekeeper|768|tap-floor|input·Search team": {
-      "reason": null,
-      "detail": "16px tall (floor 44)"
-    },
     "coach-development-handout|361|tap-floor|input·<input>": {
       "reason": "ACCEPTED, not deferred. The TARGET is the label row, not this box: each choice on the handout preview (\"What we’re working on\", the observations, the results, \"Include the full dated result log\") is a <label> carrying the 44px min-height in the component’s own module, and a tap anywhere in it toggles the checkbox — which is what the touch-target rule is actually about. This check measures every element’s own height, so the 1rem painted box reports even though nobody has to hit it. Same decision as the Money hub’s filter checkboxes (coach-transactions, 2026-08-20); a 44px native checkbox is the wrong fix.",
       "detail": "16px tall (floor 44)"
@@ -629,209 +297,21 @@
       "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player-family` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when Family & paperwork stopped folding Documents: PlayerDocumentsSection's file input (35px) and Upload button (38px), styled inline in that component. Recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
       "detail": "35px tall (floor 44)"
     },
-    "coach-player-family-edit|768|tap-floor|button·Upload document": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player-family` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when Family & paperwork stopped folding Documents: PlayerDocumentsSection's file input (35px) and Upload button (38px), styled inline in that component. Recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "38px tall (floor 44)"
-    },
     "coach-player|768|tap-floor|input·<input>": {
       "reason": "PRE-EXISTING, first seen 2026-09-13 when Family & paperwork stopped folding Documents: PlayerDocumentsSection's file input (35px) and Upload button (38px), styled inline in that component. Recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "35px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|button·How positions guide the lineup": {
-      "reason": "PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "20px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|button·1B: blank — fine. Tap to change.": {
-      "reason": "PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|button·3B: blank — fine. Tap to change.": {
-      "reason": "PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|button·LF: blank — fine. Tap to change.": {
-      "reason": "PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|button·CF: blank — fine. Tap to change.": {
-      "reason": "PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|button·RF: blank — fine. Tap to change.": {
-      "reason": "PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|button·★Gold-medal starter — tap to mark": {
-      "reason": "PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "26px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|select·—LeftRightSwitch": {
-      "reason": "PRE-EXISTING, first seen 2026-09-13 when Details stopped being a fold: the portal-wide .select (37px at 768) — a shared form control, portal-wide decision (COACH_TOUCH_TARGET_DEBT_PLAN), not this pass's.",
-      "detail": "37px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|select·—LeftRight": {
-      "reason": "PRE-EXISTING, first seen 2026-09-13 when Details stopped being a fold: the portal-wide .select (37px at 768) — a shared form control, portal-wide decision (COACH_TOUCH_TARGET_DEBT_PLAN), not this pass's.",
-      "detail": "37px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|select·—Youth SYouth MYouth LAdult SAdult MAdul": {
-      "reason": "PRE-EXISTING, first seen 2026-09-13 when Details stopped being a fold: the portal-wide .select (37px at 768) — a shared form control, portal-wide decision (COACH_TOUCH_TARGET_DEBT_PLAN), not this pass's.",
-      "detail": "37px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|button·C: Never. Tap to change.": {
-      "reason": "Same control; its label changed when the fixture player was filled (stage 5, 2026-09-23). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|button·2B: Best. Tap to change.": {
-      "reason": "Same control; its label changed when the fixture player was filled (stage 5, 2026-09-23). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|button·SS: Best. Tap to change.": {
-      "reason": "Same control; its label changed when the fixture player was filled (stage 5, 2026-09-23). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|select·1 — Ace2345": {
-      "reason": null,
-      "detail": "37px tall (floor 44)"
-    },
-    "coach-player|768|tap-floor|input·No limit": {
-      "reason": null,
       "detail": "35px tall (floor 44)"
     },
     "coach-player-edit|361|tap-floor|input·<input>": {
       "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when Family & paperwork stopped folding Documents: PlayerDocumentsSection's file input (35px) and Upload button (38px), styled inline in that component. Recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
       "detail": "35px tall (floor 44)"
     },
-    "coach-player-edit|361|tap-floor|button·How positions guide the lineup": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "20px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|button·C: Never. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|button·1B: blank — fine. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|button·2B: Best. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|button·3B: blank — fine. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|button·SS: Best. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|button·LF: blank — fine. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|button·CF: blank — fine. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|button·RF: blank — fine. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|select·1 — Ace2345": {
-      "reason": null,
-      "detail": "37px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|input·No limit": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|button·★Gold-medal starter — tap to mark": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "26px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|select·—LeftRightSwitch": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when Details stopped being a fold: the portal-wide .select (37px at 768) — a shared form control, portal-wide decision (COACH_TOUCH_TARGET_DEBT_PLAN), not this pass's.",
-      "detail": "37px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|select·—LeftRight": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when Details stopped being a fold: the portal-wide .select (37px at 768) — a shared form control, portal-wide decision (COACH_TOUCH_TARGET_DEBT_PLAN), not this pass's.",
-      "detail": "37px tall (floor 44)"
-    },
-    "coach-player-edit|361|tap-floor|select·—Youth SYouth MYouth LAdult SAdult MAdul": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when Details stopped being a fold: the portal-wide .select (37px at 768) — a shared form control, portal-wide decision (COACH_TOUCH_TARGET_DEBT_PLAN), not this pass's.",
-      "detail": "37px tall (floor 44)"
-    },
     "coach-player-edit|768|tap-floor|input·<input>": {
       "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when Family & paperwork stopped folding Documents: PlayerDocumentsSection's file input (35px) and Upload button (38px), styled inline in that component. Recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
       "detail": "35px tall (floor 44)"
     },
-    "coach-player-edit|768|tap-floor|button·How positions guide the lineup": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "20px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|button·C: Never. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|button·1B: blank — fine. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|button·2B: Best. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|button·3B: blank — fine. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|button·SS: Best. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|button·LF: blank — fine. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|button·CF: blank — fine. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|button·RF: blank — fine. Tap to change.": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|select·1 — Ace2345": {
-      "reason": null,
-      "detail": "37px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|input·No limit": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|button·★Gold-medal starter — tap to mark": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when the player page stopped folding its Details tab (roster + player page review): the shared PositionProfileEditor chips (30px) and the A-squad star (26px) sit below the 44px floor at 768. Not this pass's controls — the picker is the depth-chart build's; recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "26px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|select·—LeftRightSwitch": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when Details stopped being a fold: the portal-wide .select (37px at 768) — a shared form control, portal-wide decision (COACH_TOUCH_TARGET_DEBT_PLAN), not this pass's.",
-      "detail": "37px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|select·—LeftRight": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when Details stopped being a fold: the portal-wide .select (37px at 768) — a shared form control, portal-wide decision (COACH_TOUCH_TARGET_DEBT_PLAN), not this pass's.",
-      "detail": "37px tall (floor 44)"
-    },
-    "coach-player-edit|768|tap-floor|select·—Youth SYouth MYouth LAdult SAdult MAdul": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-player` — the same control, now reached behind the section's Edit at ≤640 (swept here so it stays measured, plan §11.5a). Original: PRE-EXISTING, first seen 2026-09-13 when Details stopped being a fold: the portal-wide .select (37px at 768) — a shared form control, portal-wide decision (COACH_TOUCH_TARGET_DEBT_PLAN), not this pass's.",
-      "detail": "37px tall (floor 44)"
-    },
     "coach-player-family|768|tap-floor|input·<input>": {
       "reason": "PRE-EXISTING, first seen 2026-09-13 when Family & paperwork stopped folding Documents: PlayerDocumentsSection's file input (35px) and Upload button (38px), styled inline in that component. Recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
       "detail": "35px tall (floor 44)"
-    },
-    "coach-player-family|768|tap-floor|button·Upload document": {
-      "reason": "PRE-EXISTING, first seen 2026-09-13 when Family & paperwork stopped folding Documents: PlayerDocumentsSection's file input (35px) and Upload button (38px), styled inline in that component. Recorded for COACH_TOUCH_TARGET_DEBT_PLAN rather than fixed in passing.",
-      "detail": "38px tall (floor 44)"
     },
     "coach-roster|361|tap-floor|a·Avery Test": {
       "reason": "An INLINE TEXT LINK inside a card or a row (a player’s name, a tab link, “Take attendance”) at 19–22px on a phone — pre-existing baseline debt that sat here without a reason until 2026-09-06. Recorded as register F-23: an inline link is a control and takes the touch floor, or the card becomes the door and the link stops being one. Not a table-standard axis; COACH_TOUCH_TARGET_DEBT_PLAN.",
@@ -929,54 +409,6 @@
       "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: An INLINE TEXT LINK inside a card or a row (a player’s name, a tab link, “Take attendance”) at 19–22px on a phone — pre-existing baseline debt that sat here without a reason until 2026-09-06. Recorded as register F-23: an inline link is a control and takes the touch floor, or the card becomes the door and the link stops being one. Not a table-standard axis; COACH_TOUCH_TARGET_DEBT_PLAN.",
       "detail": "22px tall (floor 44)"
     },
-    "coach-roster-callups|768|tap-floor|a·Avery Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster-callups|768|tap-floor|a·Blake Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster-callups|768|tap-floor|a·Casey Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster-callups|768|tap-floor|a·Devon Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster-callups|768|tap-floor|a·Emerson Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster-callups|768|tap-floor|a·Frankie Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster-callups|768|tap-floor|a·Gray Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster-callups|768|tap-floor|a·Harper Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster-callups|768|tap-floor|a·Indigo Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster-callups|768|tap-floor|a·Jules Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster-callups|768|tap-floor|a·Kai Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster-callups|768|tap-floor|a·Logan Test": {
-      "reason": "RELOCATED by phone stage 5 (2026-09-23) from `coach-roster` — the same control, now reached with the Call-ups shelf open. Original: Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
     "coach-budget-vs-actual|361|tap-floor|button·See it by month": {
       "reason": "Pre-existing control at its pre-existing size. NOT a regression from the 2026-08-13 Money-hub table pass: it appears now because the layout fixture gained budget lines, dues, expenses, fundraisers and payment requests that day, and every Money screen had been sweeping an EMPTY STATE before then. Desktop widths keep the portal's compact control heights by a standing portal-wide decision; the phone breakpoint is where the 44px floor is enforced, and these clear it there.",
       "detail": "19px tall (floor 44)"
@@ -984,14 +416,6 @@
     "coach-bva-activity|361|tap-floor|button·See it by month": {
       "reason": "A text-link door under the By activity table (\"See it by month\") at 19px — pre-existing on a view the sweep first reached 2026-09-06. Register F-22: footnote doors take the touch floor. Own fix.",
       "detail": "19px tall (floor 44)"
-    },
-    "coach-bva-months|361|control-width|button·Show the previous month": {
-      "reason": "Icon-only PORTAL CHROME under 44px WIDE (tab-bar scroll arrows, the help \"?\", the month pager, a drag grip) — surfaced by the `control-width` rule, born 2026-09-06 with the app-wide table standard (§3.6). Not a table row: register F-21, COACH_TOUCH_TARGET_DEBT_PLAN. Each is its own fix; the rule stays so a new one cannot land silently.",
-      "detail": "36px wide (floor 44) — icon-only control"
-    },
-    "coach-bva-months|361|control-width|button·Show the next month": {
-      "reason": "Icon-only PORTAL CHROME under 44px WIDE (tab-bar scroll arrows, the help \"?\", the month pager, a drag grip) — surfaced by the `control-width` rule, born 2026-09-06 with the app-wide table standard (§3.6). Not a table row: register F-21, COACH_TOUCH_TARGET_DEBT_PLAN. Each is its own fix; the rule stays so a new one cannot land silently.",
-      "detail": "36px wide (floor 44) — icon-only control"
     },
     "coach-payables|361|tap-floor|a·Player dues": {
       "reason": "An INLINE TEXT LINK inside a card or a row (a player’s name, a tab link, “Take attendance”) at 19–22px on a phone — pre-existing baseline debt that sat here without a reason until 2026-09-06. Recorded as register F-23: an inline link is a control and takes the touch floor, or the card becomes the door and the link stops being one. Not a table-standard axis; COACH_TOUCH_TARGET_DEBT_PLAN.",
@@ -1001,54 +425,6 @@
       "reason": "Payables Rebuild P3, 2026-08-20. Carried from the sibling screen id: coach-payables-schedule is the SAME screen in its dated arrangement, added so the installment rows (which the folded default leaves undrawn on the other entry) are actually measured. These are the same elements already accepted there.",
       "detail": "15px tall (floor 44)"
     },
-    "coach-roster|768|tap-floor|a·Avery Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster|768|tap-floor|a·Blake Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster|768|tap-floor|a·Casey Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster|768|tap-floor|a·Devon Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster|768|tap-floor|a·Emerson Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster|768|tap-floor|a·Frankie Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster|768|tap-floor|a·Gray Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster|768|tap-floor|a·Harper Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster|768|tap-floor|a·Indigo Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster|768|tap-floor|a·Jules Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster|768|tap-floor|a·Kai Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-roster|768|tap-floor|a·Logan Test": {
-      "reason": "Portal chrome under the 44px floor in the 641–768 band (the help \"?\", Export, Add a bill / Add Line, the roster's add-a-position/contact links, the development history's filter chips) — pre-existing; the touch band moved to 768 on 2026-08-27 and these were never raised. COACH_TOUCH_TARGET_DEBT_PLAN. Not a table part.",
-      "detail": "22px tall (floor 44)"
-    },
     "coach-budget-vs-actual|768|tap-floor|button·See it by month": {
       "reason": "Pre-existing control at its pre-existing size. NOT a regression from the 2026-08-13 Money-hub table pass: it appears now because the layout fixture gained budget lines, dues, expenses, fundraisers and payment requests that day, and every Money screen had been sweeping an EMPTY STATE before then. Desktop widths keep the portal's compact control heights by a standing portal-wide decision; the phone breakpoint is where the 44px floor is enforced, and these clear it there.",
       "detail": "19px tall (floor 44)"
@@ -1056,14 +432,6 @@
     "coach-bva-activity|768|tap-floor|button·See it by month": {
       "reason": "A text-link door under the By activity table (\"See it by month\") at 19px — pre-existing on a view the sweep first reached 2026-09-06. Register F-22: footnote doors take the touch floor. Own fix.",
       "detail": "19px tall (floor 44)"
-    },
-    "coach-bva-months|768|control-width|button·Show the previous month": {
-      "reason": "Icon-only PORTAL CHROME under 44px WIDE (tab-bar scroll arrows, the help \"?\", the month pager, a drag grip) — surfaced by the `control-width` rule, born 2026-09-06 with the app-wide table standard (§3.6). Not a table row: register F-21, COACH_TOUCH_TARGET_DEBT_PLAN. Each is its own fix; the rule stays so a new one cannot land silently.",
-      "detail": "36px wide (floor 44) — icon-only control"
-    },
-    "coach-bva-months|768|control-width|button·Show the next month": {
-      "reason": "Icon-only PORTAL CHROME under 44px WIDE (tab-bar scroll arrows, the help \"?\", the month pager, a drag grip) — surfaced by the `control-width` rule, born 2026-09-06 with the app-wide table standard (§3.6). Not a table row: register F-21, COACH_TOUCH_TARGET_DEBT_PLAN. Each is its own fix; the rule stays so a new one cannot land silently.",
-      "detail": "36px wide (floor 44) — icon-only control"
     },
     "coach-transactions|768|tap-floor|input·<input>": {
       "reason": "ACCEPTED, not deferred. The TARGET is the label row, not this box: each filter option is a <label> carrying a 44px min-height as of the 2026-08-20 shared-chrome fix, and a tap anywhere in it toggles the checkbox — which is what the touch-target rule is actually about. This check measures every element's own height, so the 16px painted box reports even though nobody has to hit it. Stretching a native checkbox to 44px makes the control uglier without making it easier to press, and clipping it would silence the finding by hiding the control. Revisit only if the option rows stop being labels.",
@@ -1169,14 +537,6 @@
       "reason": null,
       "detail": "2.18:1 (needs 4.5:1) — rgba(70, 55, 30, 0.4) on rgb(255, 255, 255) at 22px"
     },
-    "coach-depth-chart|361|tap-floor|a·Edit in Settings →": {
-      "reason": null,
-      "detail": "19px tall (floor 44)"
-    },
-    "coach-depth-chart|361|tap-floor|a·Prepare a game lineup →": {
-      "reason": null,
-      "detail": "37px tall (floor 44)"
-    },
     "coach-depth-chart|768|contrast|button·Avery A-squad: no. Tap to add.·rgba(70, 55, 30, 0.4)on255,255,255": {
       "reason": null,
       "detail": "2.18:1 (needs 4.5:1) — rgba(70, 55, 30, 0.4) on rgb(255, 255, 255) at 22px"
@@ -1225,118 +585,6 @@
       "reason": null,
       "detail": "2.18:1 (needs 4.5:1) — rgba(70, 55, 30, 0.4) on rgb(255, 255, 255) at 22px"
     },
-    "coach-depth-chart|768|tap-floor|a·Avery Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Blake Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Casey Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Devon Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Edit in Settings →": {
-      "reason": null,
-      "detail": "19px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Emerson Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Frankie Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Gray Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Harper Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Indigo Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Jules Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Kai Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Logan Test": {
-      "reason": null,
-      "detail": "17px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|a·Prepare a game lineup →": {
-      "reason": null,
-      "detail": "37px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Avery A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Blake A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Casey A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Devon A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Emerson A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Frankie A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Gray A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Harper A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Indigo A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Jules A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Kai A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·Logan A-squad: no. Tap to add.": {
-      "reason": null,
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-help|361|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "coach-help|768|tap-floor|input·Search this guide": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
     "coach-payment-requests|361|tap-floor|a·Open Org Allocations": {
       "reason": "Pre-existing control at its pre-existing size. NOT a regression from the 2026-08-13 Money-hub table pass: it appears now because the layout fixture gained budget lines, dues, expenses, fundraisers and payment requests that day, and every Money screen had been sweeping an EMPTY STATE before then. Desktop widths keep the portal's compact control heights by a standing portal-wide decision; the phone breakpoint is where the 44px floor is enforced, and these clear it there.",
       "detail": "19px tall (floor 44)"
@@ -1369,38 +617,6 @@
       "reason": "Pre-existing control at its pre-existing size. NOT a regression from the 2026-08-13 Money-hub table pass: it appears now because the layout fixture gained budget lines, dues, expenses, fundraisers and payment requests that day, and every Money screen had been sweeping an EMPTY STATE before then. Desktop widths keep the portal's compact control heights by a standing portal-wide decision; the phone breakpoint is where the 44px floor is enforced, and these clear it there.",
       "detail": "24px tall (floor 44)"
     },
-    "coach-tryouts|361|tap-floor|button·Add session": {
-      "reason": null,
-      "detail": "34px tall (floor 44)"
-    },
-    "coach-tryouts|361|tap-floor|button·Take me there": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "coach-tryouts|768|tap-floor|button·Add session": {
-      "reason": null,
-      "detail": "42px tall (floor 44)"
-    },
-    "coach-tryouts|768|tap-floor|button·Take me there": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "coach-depth-chart|768|tap-floor|button·A-squad": {
-      "reason": "DEFERRED, not accepted — SHARED HELP CHROME. This is the portal-wide HelpTooltip \"?\" trigger (components/help/HelpTooltip.tsx), placed on the A-squad column header by the depth-chart three-states change (2026-09-12) so the star explains itself on tap rather than in a hover title. Its size is the shared component's, identical to the Positions picker's \"?\" on the player page and every other tooltip trigger in the portal, and it must be raised in the component, not one screen at a time. The board's OWN controls in this band (field cells, rank dropdown, cap input, Undo/Redo) were raised to 44px in the same change.",
-      "detail": "16px tall (floor 44)"
-    },
-    "coach-history|768|tap-floor|a·#1 Avery Test has sat the bench most — 1": {
-      "reason": "PRE-EXISTING DEBT surfaced 2026-09-16 (shared style kit build; not caused by it): the Insights callouts rows (.insightsCo) carry a 40px min-height in HEAD unchanged, and render only when the fixture has findings to show — the fixture now does. Same species as F-23 (an inline link inside a card under the floor): the row takes the floor or the card becomes the door. Recorded so the gate stays green on a screen the kit changed for a different reason (the band type); the fix is its own.",
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-history|768|tap-floor|a·8 players don't have a result yet this s": {
-      "reason": "PRE-EXISTING DEBT surfaced 2026-09-16 (shared style kit build; not caused by it): the Insights callouts rows (.insightsCo) carry a 40px min-height in HEAD unchanged, and render only when the fixture has findings to show — the fixture now does. Same species as F-23 (an inline link inside a card under the floor): the row takes the floor or the card becomes the door. Recorded so the gate stays green on a screen the kit changed for a different reason (the band type); the fix is its own.",
-      "detail": "40px tall (floor 44)"
-    },
-    "coach-history|768|tap-floor|a·All 2 losses have come on the road — you": {
-      "reason": "PRE-EXISTING DEBT surfaced 2026-09-16 (shared style kit build; not caused by it): the Insights callouts rows (.insightsCo) carry a 40px min-height in HEAD unchanged, and render only when the fixture has findings to show — the fixture now does. Same species as F-23 (an inline link inside a card under the floor): the row takes the floor or the card becomes the door. Recorded so the gate stays green on a screen the kit changed for a different reason (the band type); the fix is its own.",
-      "detail": "40px tall (floor 44)"
-    },
     "coach-practice-drills|361|tap-floor|input·<input>": {
       "reason": "ACCEPTED, not deferred — the same decision as the Money hub’s filter checkboxes (coach-transactions, 2026-08-20) and the handout’s. These are the Tags filter dropdown’s checkboxes (\"All\", \"No tags (N)\") inside a CLOSED <details>: Chrome keeps layout geometry for closed details content, so the sweep measures a 1rem box nobody is painted or tapped. The TARGET is the 44px <label> row each checkbox sits in, in the dropdown’s own module; a 44px native checkbox is the wrong fix. Arrived with the library tabs’ tag filter becoming a MultiSelectDropdown (practices re-evaluation follow-up, 2026-09-17), recorded by the columns follow-up session because the dropdown session had ended.",
       "detail": "16px tall (floor 44)"
@@ -1416,86 +632,6 @@
     "coach-practice-templates|768|tap-floor|input·<input>": {
       "reason": "ACCEPTED, not deferred — the same decision as the Money hub’s filter checkboxes (coach-transactions, 2026-08-20) and the handout’s. These are the Tags filter dropdown’s checkboxes (\"All\", \"No tags (N)\") inside a CLOSED <details>: Chrome keeps layout geometry for closed details content, so the sweep measures a 1rem box nobody is painted or tapped. The TARGET is the 44px <label> row each checkbox sits in, in the dropdown’s own module; a 44px native checkbox is the wrong fix. Arrived with the library tabs’ tag filter becoming a MultiSelectDropdown (practices re-evaluation follow-up, 2026-09-17), recorded by the columns follow-up session because the dropdown session had ended.",
       "detail": "16px tall (floor 44)"
-    },
-    "guest-scorekeeper-account|768|tap-floor|input·Day to score": {
-      "reason": null,
-      "detail": "26px tall (floor 44)"
-    },
-    "guest-scorekeeper-account|768|tap-floor|input·Search team": {
-      "reason": null,
-      "detail": "16px tall (floor 44)"
-    },
-    "admin-help-drawer|361|tap-floor|button·Close help": {
-      "reason": null,
-      "detail": "30px tall (floor 44)"
-    },
-    "admin-help-drawer|361|control-width|button·Close help": {
-      "reason": null,
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "admin-help-drawer|361|tap-floor|a·Open the full guide": {
-      "reason": null,
-      "detail": "22px tall (floor 44)"
-    },
-    "admin-help-drawer|768|tap-floor|button·Close help": {
-      "reason": null,
-      "detail": "30px tall (floor 44)"
-    },
-    "admin-help-drawer|768|control-width|button·Close help": {
-      "reason": null,
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "admin-help-drawer|768|tap-floor|a·Open the full guide": {
-      "reason": null,
-      "detail": "22px tall (floor 44)"
-    },
-    "admin-t-settings-subscription-panel|361|tap-floor|button·Close": {
-      "reason": null,
-      "detail": "32px tall (floor 44)"
-    },
-    "admin-t-settings-subscription-panel|361|control-width|button·Close": {
-      "reason": null,
-      "detail": "32px wide (floor 44) — icon-only control"
-    },
-    "admin-t-settings-subscription-panel|768|tap-floor|button·Close": {
-      "reason": null,
-      "detail": "32px tall (floor 44)"
-    },
-    "admin-t-settings-subscription-panel|768|control-width|button·Close": {
-      "reason": null,
-      "detail": "32px wide (floor 44) — icon-only control"
-    },
-    "coach-help-drawer|361|tap-floor|button·Close help": {
-      "reason": null,
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-help-drawer|361|control-width|button·Close help": {
-      "reason": null,
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "coach-help-drawer|361|tap-floor|a·Open the full guide": {
-      "reason": null,
-      "detail": "22px tall (floor 44)"
-    },
-    "coach-help-drawer|768|tap-floor|button·Close help": {
-      "reason": null,
-      "detail": "30px tall (floor 44)"
-    },
-    "coach-help-drawer|768|control-width|button·Close help": {
-      "reason": null,
-      "detail": "30px wide (floor 44) — icon-only control"
-    },
-    "coach-help-drawer|768|tap-floor|a·Open the full guide": {
-      "reason": null,
-      "detail": "22px tall (floor 44)"
-    },
-    "admin-org-members-treasurer|361|tap-floor|a·View by team": {
-      "reason": null,
-      "detail": "15px tall (floor 44)"
-    },
-    "admin-org-members-treasurer|768|tap-floor|a·View by team": {
-      "reason": null,
-      "detail": "15px tall (floor 44)"
     },
     "admin-accounting-ledger|768|tap-floor|input·<input>": {
       "reason": "The shared filter pill's option checkbox — the whole row is its tap target. The coach's Ledger carries the same entry (coach-transactions). Club Tier Stage 3a, 2026-10-01.",
@@ -1541,28 +677,12 @@
       "reason": "The shared filter pill's option checkbox (the Teams tab's Group filter) — the whole row is its tap target, as on Payment requests' Team filter. Club Accounting · Teams, 2026-10-16.",
       "detail": "16px tall (floor 44)"
     },
-    "free-coach-help|361|tap-floor|input·Search this guide": {
-      "reason": "Accepted on the owner’s word (Free coach tap targets Q6, 2026-10-19): the help page’s What’s New link and its Search this guide box belong to the help layout EVERY help page uses, the admin help hub included, so they are not the free portal’s to fix alone. The touch-target debt plan (COACH_TOUCH_TARGET_DEBT_PLAN.md) owns them, as it does the paid help page’s identical entries. The key carries no fixture name.",
-      "detail": "42px tall (floor 44)"
-    },
-    "free-coach-help|768|tap-floor|input·Search this guide": {
-      "reason": "Accepted on the owner’s word (Free coach tap targets Q6, 2026-10-19): the help page’s What’s New link and its Search this guide box belong to the help layout EVERY help page uses, the admin help hub included, so they are not the free portal’s to fix alone. The touch-target debt plan (COACH_TOUCH_TARGET_DEBT_PLAN.md) owns them, as it does the paid help page’s identical entries. The key carries no fixture name.",
-      "detail": "42px tall (floor 44)"
-    },
     "admin-rep-team-start-season-players|361|tap-floor|input·<input>": {
       "reason": "ACCEPTED, not deferred (Club Tier Stage 14a, the same decision as admin-rep-team-start-season). The TARGET is the label row, not this box: each choice, carry and player in the Start next season window is a <label> with a 44px min-height at touch widths, and a tap anywhere in it toggles the box. A 44px native checkbox is the wrong fix.",
       "detail": "16px tall (floor 44)"
     },
     "admin-rep-team-start-season-players|768|tap-floor|input·<input>": {
       "reason": "ACCEPTED, not deferred (Club Tier Stage 14a, the same decision as admin-rep-team-start-season). The TARGET is the label row, not this box: each choice, carry and player in the Start next season window is a <label> with a 44px min-height at touch widths, and a tap anywhere in it toggles the box. A 44px native checkbox is the wrong fix.",
-      "detail": "16px tall (floor 44)"
-    },
-    "admin-rep-team-rename|361|tap-floor|input·<input>": {
-      "reason": "ACCEPTED, not deferred (Club Website Stage 8 follow-ups · Session 5, the same decision as admin-rep-team-start-season). The TARGET is the label row, not this box: the Rename window's two choices for the running season and its spelling box are the same <label> rows (the shared carry row, 44px min-height at touch widths), and a tap anywhere in one toggles the box. A 44px native radio or checkbox is the wrong fix.",
-      "detail": "16px tall (floor 44)"
-    },
-    "admin-rep-team-rename|768|tap-floor|input·<input>": {
-      "reason": "ACCEPTED, not deferred (Club Website Stage 8 follow-ups · Session 5, the same decision as admin-rep-team-start-season). The TARGET is the label row, not this box: the Rename window's two choices for the running season and its spelling box are the same <label> rows (the shared carry row, 44px min-height at touch widths), and a tap anywhere in one toggles the box. A 44px native radio or checkbox is the wrong fix.",
       "detail": "16px tall (floor 44)"
     },
     "coach-help-drawer|361|tap-floor|a·Families say if they’re coming": {
@@ -1732,22 +852,6 @@
     "admin-calendar-empty-week|768|tap-floor|input·<input>": {
       "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: a checkbox inside a closed filter menu; its label is 44px.",
       "detail": "16px tall (floor 44)"
-    },
-    "admin-schedule|768|tap-floor|button·See why": {
-      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link at the end of a sentence. New in this release.",
-      "detail": "19px tall (floor 44)"
-    },
-    "admin-schedule-dates-off|768|tap-floor|button·See why": {
-      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link at the end of a sentence. New in this release.",
-      "detail": "19px tall (floor 44)"
-    },
-    "admin-schedule-send|768|tap-floor|input·<input>": {
-      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: a checkbox inside a closed filter menu; its label is 44px.",
-      "detail": "16px tall (floor 44)"
-    },
-    "admin-schedule-send|768|tap-floor|button·See why": {
-      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link at the end of a sentence. New in this release.",
-      "detail": "19px tall (floor 44)"
     },
     "admin-accounting-allocation-new|768|tap-floor|input·Bill UAT Free Team": {
       "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",

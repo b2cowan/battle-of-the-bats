@@ -24,7 +24,7 @@ import coach from '@/app/[orgSlug]/coaches/coaches.module.css';
 //     and only did anything in Competitive mode; a fill-in spot is now a low-ranked Best.
 // The parent owns the value ({best, never}); this component is presentational + stateless.
 //
-// Warm-theme note: this component is 100% inline-styled, so no CSS override can reach it.
+// Warm-theme note: apart from the chip's shape (`.positionChip`) this component is inline-styled, so no CSS override reaches it.
 // Colours use the role-based `var(--home-X, <exact-dark-literal>)` / `rgba(var(--home-X-rgb,
 // <dark-rgb>), a)` pattern — the --home-* tokens are undefined outside the warm coach gate, so
 // dark falls back to the original literal (byte-identical) and warms on cream under the gate.
@@ -119,12 +119,8 @@ export default function PositionProfileEditor({ positions, value, onChange, labe
               onClick={() => cycle(code)}
               disabled={disabled}
               aria-label={`${label(code)}: ${st === 'neutral' ? 'blank — fine' : STATE_WORD[st]}. Tap to change.`}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6,
-                padding: '6px 12px', borderRadius: 999, border: '1px solid',
-                fontSize: 13, fontWeight: 600, cursor: disabled ? 'default' : 'pointer',
-                transition: 'all 0.12s ease', ...CHIP_STYLE[st],
-              }}
+              className={coach.positionChip}
+              style={CHIP_STYLE[st]}
             >
               {label(code)}
             </button>

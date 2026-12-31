@@ -596,8 +596,9 @@ details.chGroup[open] .chToggle > span + span { display: inline; }
 .fairLine { display: flex; gap: 0.35rem; align-items: flex-start; }
 .fairLine svg { flex: none; margin-top: 2px; }
 /* Open slots and short teams (owner 2026-11-24, SCHEDULE_GAPS_DRAWINGS.html): the page's one line and its door. */
-.gapLine .door { min-height: 0; font-size: inherit; }
-/* On a phone the line's door keeps the tap floor. */
+.gapLine .door { font-size: inherit; }
+/* A computer's door sits in its line; a phone's and a tablet's keep the touch floor (`.door`, below). */
+@media (min-width: 769px) { .gapLine .door { min-height: 0; } }
 .gapLine .door.gapPhoneDoor { min-height: var(--tap-min, 44px); }
 /* The window: a group per reason — the callout (reason, explanation, doors), then its teams and slots unboxed under it. */
 .gapGroup { display: grid; gap: 0.9rem; }

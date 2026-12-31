@@ -167,6 +167,16 @@ are written into Stage 1's brief all the same, as S1-D's fixes and S1-E, because
 as the ruled pieces; the floor's own brief (small fields, small targets, "Best on a computer") does not repeat them.
 The owner was told on 2026-12-24.
 
+**F-A was built 2026-12-30** (every small target and field; the brief's "Built" note has what it found). On the screens it touched,
+measured at 360, 412 and 768: no small field, and no small target but the links inside a line of text. F-A's part 4 (the older coach
+sheets) was left until question 4 was ruled.
+
+**The four questions, ruled 2026-12-31, all as recommended.** (1) "Best on a computer" is the first thing under the tabs; where the
+page opens with a row holding only buttons, it takes that row's empty left end; in a full-screen window it is first in the body,
+under the title. (2) Only the 11 places where it is true carry it, which narrows F1's list. (3) Phones only, 640 and under; a tablet
+never shows it. (4) What is left of "Coaches portal tap targets" folds into the floor as F-A's part 4, and that project closes when
+the floor is walked. Part 4 and F-B can be built, each on the owner's go.
+
 **Two checks the rulings left to the brief, done 2026-12-24:** "Join a club" has no phone top bar, so P4 covers four
 pages (S1-C). A cancelled club draws no bottom bar on purpose (the top strip stays, with the account menu and
 Workspaces as the exits), so G-9 is a correction to `NAV_STANDARD.md` N10 and the removal of code that cannot run

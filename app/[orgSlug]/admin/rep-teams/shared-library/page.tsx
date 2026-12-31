@@ -131,8 +131,8 @@ function TagSection({
                   <input className={styles.input} style={{ flex: 1 }} value={renameDraft} maxLength={40} autoFocus
                     onChange={e => setRenameDraft(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') saveRename(tag.id); if (e.key === 'Escape') setRenamingId(null); }} />
-                  <button className={styles.btnSecondary} disabled={busyId === tag.id || !renameDraft.trim()} onClick={() => saveRename(tag.id)}><Check size={14} /></button>
-                  <button className={styles.btnGhost} onClick={() => setRenamingId(null)}><X size={14} /></button>
+                  <button className={`${styles.btnSecondary} ${styles.btnIcon}`} disabled={busyId === tag.id || !renameDraft.trim()} onClick={() => saveRename(tag.id)} aria-label="Save"><Check size={14} /></button>
+                  <button className={`${styles.btnGhost} ${styles.btnIcon}`} aria-label="Cancel rename" onClick={() => setRenamingId(null)}><X size={14} /></button>
                 </>
               ) : mergingId === tag.id ? (
                 <>
@@ -141,18 +141,18 @@ function TagSection({
                     {sorted.filter(t => t.id !== tag.id).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                   </select>
                   <button className={styles.btnSecondary} disabled={busyId === tag.id || !mergeTargetId} onClick={() => requestMerge(tag)}>Merge</button>
-                  <button className={styles.btnGhost} onClick={() => setMergingId(null)}><X size={14} /></button>
+                  <button className={`${styles.btnGhost} ${styles.btnIcon}`} aria-label="Cancel merge" onClick={() => setMergingId(null)}><X size={14} /></button>
                 </>
               ) : (
                 <>
                   <span style={{ flex: 1, fontSize: '0.9rem' }}>{tag.name}</span>
                   {canWrite && (
                     <>
-                      <button className={styles.btnGhost} title="Rename" disabled={!!busyId} onClick={() => { setRenamingId(tag.id); setRenameDraft(tag.name); setMergingId(null); }}><Pencil size={14} /></button>
+                      <button className={`${styles.btnGhost} ${styles.btnIcon}`} title="Rename" disabled={!!busyId} onClick={() => { setRenamingId(tag.id); setRenameDraft(tag.name); setMergingId(null); }}><Pencil size={14} /></button>
                       {sorted.length > 1 && (
-                        <button className={styles.btnGhost} title="Merge into another tag" disabled={!!busyId} onClick={() => { setMergingId(tag.id); setMergeTargetId(''); setRenamingId(null); }}><GitMerge size={14} /></button>
+                        <button className={`${styles.btnGhost} ${styles.btnIcon}`} title="Merge into another tag" disabled={!!busyId} onClick={() => { setMergingId(tag.id); setMergeTargetId(''); setRenamingId(null); }}><GitMerge size={14} /></button>
                       )}
-                      <button className={styles.btnGhost} title="Delete" disabled={!!busyId} onClick={() => setDeletingTag(tag)}><Trash2 size={14} /></button>
+                      <button className={`${styles.btnGhost} ${styles.btnIcon}`} title="Delete" disabled={!!busyId} onClick={() => setDeletingTag(tag)}><Trash2 size={14} /></button>
                     </>
                   )}
                 </>
@@ -312,8 +312,8 @@ function AwardTypeSection({ orgQuery, canWrite }: { orgQuery: string; canWrite: 
                   <input className={styles.input} style={{ flex: 1 }} value={editName} maxLength={40} autoFocus
                     onChange={e => setEditName(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') patchType(t.id, { name: editName.trim(), emoji: editEmoji }); if (e.key === 'Escape') setEditId(null); }} />
-                  <button className={styles.btnSecondary} disabled={busyId === t.id || !editName.trim()} onClick={() => patchType(t.id, { name: editName.trim(), emoji: editEmoji })}><Check size={14} /></button>
-                  <button className={styles.btnGhost} onClick={() => setEditId(null)}><X size={14} /></button>
+                  <button className={`${styles.btnSecondary} ${styles.btnIcon}`} aria-label="Save" disabled={busyId === t.id || !editName.trim()} onClick={() => patchType(t.id, { name: editName.trim(), emoji: editEmoji })}><Check size={14} /></button>
+                  <button className={`${styles.btnGhost} ${styles.btnIcon}`} aria-label="Cancel edit" onClick={() => setEditId(null)}><X size={14} /></button>
                 </>
               ) : (
                 <>
@@ -321,8 +321,8 @@ function AwardTypeSection({ orgQuery, canWrite }: { orgQuery: string; canWrite: 
                   <span style={{ flex: 1, fontSize: '0.9rem' }}>{t.name}</span>
                   {canWrite && (
                     <>
-                      <button className={styles.btnGhost} title="Edit name & icon" disabled={!!busyId} onClick={() => { setEditId(t.id); setEditName(t.name); setEditEmoji(t.emoji); }}><Pencil size={14} /></button>
-                      <button className={styles.btnGhost} title="Retire" disabled={!!busyId} onClick={() => patchType(t.id, { isActive: false })}><Archive size={14} /></button>
+                      <button className={`${styles.btnGhost} ${styles.btnIcon}`} title="Edit name & icon" disabled={!!busyId} onClick={() => { setEditId(t.id); setEditName(t.name); setEditEmoji(t.emoji); }}><Pencil size={14} /></button>
+                      <button className={`${styles.btnGhost} ${styles.btnIcon}`} title="Retire" disabled={!!busyId} onClick={() => patchType(t.id, { isActive: false })}><Archive size={14} /></button>
                     </>
                   )}
                 </>
@@ -472,22 +472,22 @@ function SharedDrillSection({ orgQuery, canWrite }: { orgQuery: string; canWrite
                       if (e.key === 'Enter') patchDrill(d.id, { name: editName.trim() });
                       if (e.key === 'Escape') setEditId(null);
                     }} />
-                  <button className={styles.btnSecondary} disabled={busyId === d.id || !editName.trim()}
+                  <button className={`${styles.btnSecondary} ${styles.btnIcon}`} aria-label="Save" disabled={busyId === d.id || !editName.trim()}
                     onClick={() => patchDrill(d.id, { name: editName.trim() })}>
                     <Check size={14} />
                   </button>
-                  <button className={styles.btnGhost} onClick={() => setEditId(null)}><X size={14} /></button>
+                  <button className={`${styles.btnGhost} ${styles.btnIcon}`} aria-label="Cancel edit" onClick={() => setEditId(null)}><X size={14} /></button>
                 </>
               ) : (
                 <>
                   <span style={{ flex: 1, fontSize: '0.9rem' }}>{d.name}</span>
                   {canWrite && (
                     <>
-                      <button className={styles.btnGhost} title="Edit" disabled={!!busyId}
+                      <button className={`${styles.btnGhost} ${styles.btnIcon}`} title="Edit" disabled={!!busyId}
                         onClick={() => { setEditId(d.id); setEditName(d.name); }}>
                         <Pencil size={14} />
                       </button>
-                      <button className={styles.btnGhost} title="Retire" disabled={!!busyId}
+                      <button className={`${styles.btnGhost} ${styles.btnIcon}`} title="Retire" disabled={!!busyId}
                         onClick={() => patchDrill(d.id, { isActive: false })}>
                         <Archive size={14} />
                       </button>
@@ -615,7 +615,7 @@ function ClubBookSharingSection({ orgQuery }: { orgQuery: string }) {
             </p>
           </div>
         </div>
-        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', cursor: canWrite ? 'pointer' : 'default', opacity: canWrite ? 1 : 0.6 }}>
+        <label className={canWrite ? styles.switchLabel : `${styles.switchLabel} ${styles.switchLocked}`}>
           <input type="checkbox" checked={enabled} disabled={!canWrite || saving}
             onChange={e => toggle(e.target.checked)} />
           <span style={{ fontSize: '0.85rem' }}>{enabled ? 'On' : 'Off'}</span>

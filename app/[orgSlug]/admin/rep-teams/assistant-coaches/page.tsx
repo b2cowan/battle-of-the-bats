@@ -170,7 +170,7 @@ export default function AdminAssistantCoachesPage() {
               </p>
             </div>
           </div>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', cursor: canChangeSetting ? 'pointer' : 'default', opacity: canChangeSetting ? 1 : 0.6 }}>
+          <label className={canChangeSetting ? styles.switchLabel : `${styles.switchLabel} ${styles.switchLocked}`}>
             <input type="checkbox" checked={requireApproval} disabled={!canChangeSetting || savingSetting}
               onChange={e => toggleApproval(e.target.checked)} />
             <span style={{ fontSize: '0.85rem' }}>{requireApproval ? 'On' : 'Off'}</span>

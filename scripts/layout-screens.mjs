@@ -624,6 +624,34 @@ async function openShareKit(page) {
   await dialog.getByText('Reading the page…').waitFor({ state: 'detached', timeout: 20_000 }).catch(() => {});
   await page.waitForTimeout(400);
 }
+// Staff on a phone, the floor (F-A, 2026-12-30): the forms no entry opened, so no check had read their fields. Each presses its
+// own door and saves nothing. ⚠ Chat's search, message box and poll are not here: chat is paused, and its pages redirect.
+const pressDoorTo = (door, title, fold) => async (page) => {
+  // A tryout setup step is folded until it is pressed, but the first one to do opens itself once the steps have loaded.
+  if (fold) {
+    const step = page.locator('button[aria-expanded]:visible', { hasText: fold }).first();
+    await step.waitFor({ state: 'visible', timeout: 20_000 });
+    await page.waitForTimeout(2_000);
+    if (await step.getAttribute('aria-expanded') === 'false') await step.click();
+  }
+  const button = page.locator('button:visible', { hasText: door }).first();
+  await button.waitFor({ state: 'visible', timeout: 40_000 });
+  await button.click();
+  await page.getByRole('dialog', { name: title }).waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(400);
+};
+async function openScheduleImport(page) {
+  await page.locator('button[aria-haspopup="menu"][aria-label="Add Event"]:visible')
+    .or(page.locator('button[aria-haspopup="menu"]:visible', { hasText: 'Add Event' })).first().click();
+  await page.locator('[role="menuitem"]:visible', { hasText: 'Import a schedule' }).first().click();
+  await page.getByRole('dialog', { name: 'Bring in a schedule' }).waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(400);
+}
+async function openCoachingFold(page) {
+  await page.locator('details:visible', { has: page.locator('[aria-label="Coaching staff"]') }).first().locator('summary').click();
+  await page.getByRole('link', { name: 'View by team' }).waitFor({ state: 'visible', timeout: 10_000 });
+  await page.waitForTimeout(300);
+}
 async function openLeagueAddGame(page) {
   const menu = page.locator('button[aria-haspopup="menu"][aria-label="Add Event"]:visible')
     .or(page.locator('button[aria-haspopup="menu"]:visible', { hasText: 'Add Event' })).first();
@@ -1089,6 +1117,8 @@ export const SCREENS = [
     path: (c) => `${team(c)}/schedule?add=practice` },
   { id: 'coach-schedule-add-venue-list', session: 'coach', ready: '[role="dialog"][aria-modal="true"]', scope: '[role="dialog"][aria-modal="true"]',
     path: (c) => `${team(c)}/schedule?add=practice`, interact: openVenueList },
+  { id: 'coach-schedule-import', session: 'coach', ready: 'h1', scope: '[role="dialog"][aria-modal="true"]',
+    path: (c) => `${team(c)}/schedule`, interact: openScheduleImport },
   /* ⚠ ATTENDANCE MOVED INTO THE INSIGHTS PORTAL (P1, 2026-08-18) — `/attendance` is now a permanent
      redirect, and this entry addresses the TAB. It stays here rather than moving down to the
      Insights block because what it measures is unchanged: the densest table in the week's work, at
@@ -1661,6 +1691,13 @@ export const SCREENS = [
   { id: 'coach-tryouts',       session: 'coach', path: (c) => `${team(c)}/tryouts`,       ready: 'h1' },
   // Club Website Stage 9C: the same window from Tryouts › Set up (q8).
   { id: 'coach-tryouts-share-kit', session: 'coach', path: (c) => `${team(c)}/tryouts?stage=setup`, ready: 'h1', interact: openShareKit },
+  // The three tryout forms (Staff on a phone, F-A).
+  { id: 'coach-tryouts-scorecard', session: 'coach', path: (c) => `${team(c)}/tryouts?stage=setup`, ready: 'h1',
+    scope: '[role="dialog"][aria-modal="true"]', interact: pressDoorTo(/(Edit|Set up) scorecard/, 'Evaluation scorecard', 'Evaluation scorecard') },
+  { id: 'coach-tryouts-session', session: 'coach', path: (c) => `${team(c)}/tryouts?stage=setup`, ready: 'h1',
+    scope: '[role="dialog"][aria-modal="true"]', interact: pressDoorTo('Add session', 'Add session', 'Tryout dates') },
+  { id: 'coach-tryouts-walk-up', session: 'coach', path: (c) => `${team(c)}/tryouts?stage=tryout-day&view=check-in`, ready: 'h1',
+    scope: '[role="dialog"][aria-modal="true"]', interact: pressDoorTo('Add player', 'Add player') },
 
   /**
    * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -1847,6 +1884,8 @@ export const SCREENS = [
   // the frame and header around it stay checked. The mask comes off with the fix.
   { id: 'admin-org-members',           area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,
     identityMask: ['[class*="tableWrap"]'] },
+  { id: 'admin-org-members-coaching',  area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,
+    interact: openCoachingFold, identityMask: ['[class*="tableWrap"]'] },
   { id: 'admin-org-members-audit',     area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members/audit` },
   { id: 'admin-org-billing',           area: 'org', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/org/billing` },
   { id: 'admin-org-settings',          area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/settings` },

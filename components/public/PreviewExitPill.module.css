@@ -36,3 +36,7 @@
 .label {
   white-space: nowrap;
 }
+
+@media (max-width: 768px) {
+  .pill { min-height: var(--tap-min, 44px); }
+}

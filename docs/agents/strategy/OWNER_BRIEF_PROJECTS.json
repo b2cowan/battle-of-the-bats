@@ -42,6 +42,7 @@
   "mobile": {
     "projects": { "One app": "one-app", "Staff": "staff-on-a-phone" },
     "states": [
+      { "stage": "The floor", "state": "Building", "date": "2026-12-31" },
       { "stage": "Fan pages (C4)", "state": "Building", "date": "2026-12-30" },
       { "stage": "Scoring and the gate with no signal (C7): the design session", "state": "Done", "date": "2026-12-30" },
       { "stage": "One build of the phone top bar (S1-E)", "state": "Done", "date": "2026-12-30" }
@@ -426,9 +427,9 @@
     { "id": "touch-targets", "name": "Coaches portal tap targets", "track": "product", "state": "open", "checked": true,
       "files": ["COACH_TOUCH_TARGET_DEBT_PLAN.md"], "ledger": ["touch-target","tap target"],
       "goals": ["quality"], "lane": "later", "order": 49, "phase": "Planning",
-      "stage": "Now: ruled 25 Nov, dialog-footer buttons are 44px on a phone and tablet (the shared window already does; a few older sheets don’t) → Next: fix those sheets, measured first (the release they waited for went out 27 Nov, job 296)",
-      "next": "Measure and fix the older sheets’ footer buttons (the 27 Nov release they waited for is out).",
-      "remains": "The older sheets’ footers, then the other small controls below the tap size across the coaches portal, a screen at a time.",
+      "stage": "Now: folded into Staff on a phone's floor (your ruling, 31 Dec). Its small controls are built on dev; the older sheets' footer buttons are the floor's part 4 → Next: part 4, on your go",
+      "next": "Nothing on its own: part 4 of the floor finishes it, and it closes on your word when the floor is walked.",
+      "remains": "The older sheets’ footer buttons, measured first.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] },
     { "id": "trusted-address", "name": "One trusted visitor address for every limit", "track": "tech", "state": "open", "checked": true,
@@ -563,9 +564,9 @@
     { "id": "staff-on-a-phone", "name": "Staff on a phone", "track": "product", "state": "open", "checked": true,
       "files": ["STAFF_ON_A_PHONE_PLAN.md","STAFF_ON_A_PHONE_PM_BRIEF.md","STAFF_ON_A_PHONE_KICKOFF_PROMPT.md","STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md","STAFF_ON_A_PHONE_S1A_WALK.html","STAFF_ON_A_PHONE_S1B_WALK.html","STAFF_ON_A_PHONE_S1D_WALK.html","STAFF_ON_A_PHONE_ARROW_WALK.html","STAFF_ON_A_PHONE_S1C_WALK.html","STAFF_ON_A_PHONE_S1E_WALK.html"], "ledger": ["Staff on a phone"],
       "goals": ["product"], "lane": "next", "order": 3, "phase": "Building",
-      "stage": "Now: Stage 1 (getting around) is built and walked, all five sessions passed (§726, §729, §731, §736, §741, §742) → Next: the brief for the floor (S2 follows it)",
-      "next": "Ask for the floor’s brief: what is ruled and not built on every staff screen, with one small drawing of \"Best on a computer\".",
-      "remains": "The floor, house league, the volunteers' own screens (with One app's no-signal scoring), coaches and seven more stages, each drawn and ruled first. One app's iPhone half can now fit the notch and home bar to one top bar. S1-A ships before or with camps.",
+      "stage": "Now: the floor's sizes session (F-A) is built on dev: the small controls grow to a fingertip and typing no longer zooms, on a phone and a tablet. The floor's four questions are ruled, all as recommended → Next: the older coach sheets (F-A, part 4) and \"Best on a computer\" (F-B)",
+      "next": "Say go for the rest of the floor: the older coach sheets (part 4), then Session F-B in a new chat from STAFF_ON_A_PHONE_FLOOR_BUILD_PROMPT.md. One walk covers it all.",
+      "remains": "The rest of the floor (\"Best on a computer\", the older coach sheets), house league, the volunteers' own screens (with One app's no-signal scoring), coaches and seven more stages, each drawn and ruled first. One app's iPhone half can now fit the notch and home bar to one top bar. S1-A ships before or with camps.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] },
     { "id": "practice-libraries-sharing", "name": "Practice plans: libraries, sharing and house league", "track": "product", "state": "open", "checked": true,

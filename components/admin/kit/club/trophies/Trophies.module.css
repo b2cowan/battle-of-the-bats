@@ -49,7 +49,7 @@
 
 /* Import past years (tab 8): the paste box, and the preview's columns; a row to look at wears the warning tint. */
 /* type-ok: code (pasted spreadsheet cells keep their columns) */
-.paste { min-height: 14rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--type-support); white-space: pre; }
+.paste { min-height: 14rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: max(var(--type-support), var(--field-min)); white-space: pre; }
 /* Year 70 · Team 180 · Event · Level and Finish 170 (their pickers) · Where 130. */
 .colYear { width: 70px; }
 .colImportTeam { width: 180px; }

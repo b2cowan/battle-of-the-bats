@@ -19,6 +19,10 @@
 /* A collapsed section's rows sit inside its frame — no second frame. */
 .collapseRows > div { border: 0; border-radius: 0; }
 .collapseFoot { margin: 0; padding: 0.6rem 0.9rem 0.8rem; }
+@media (max-width: 768px) {
+  .collapseFoot { padding-block: 0.15rem; }
+  .collapseFoot a { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+}
 
 /* ── Manage ── */
 .readValue { margin: 0; font-size: var(--type-body); color: var(--text-primary); }

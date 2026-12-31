@@ -2176,6 +2176,7 @@ a.insightsStat:focus-visible { outline-offset: -2px; }
 .insightsCoDot[data-tone="good"] { background: var(--success); }
 .insightsCoText { flex: 1; font-size: var(--type-body); color: var(--text-primary); line-height: 1.45; }
 .insightsCoChip { flex: none; font-size: var(--type-label); font-weight: 600; color: var(--blueprint-light); white-space: nowrap; margin-top: 0.3rem; }
+@media (max-width: 768px) { .insightsCo { min-height: var(--tap-min, 44px); } }
 .insightsCoQuiet { color: var(--text-tertiary); font-size: var(--type-body); padding: 0.35rem 0.4rem 0.6rem; margin: 0; }
 
 
@@ -4534,6 +4535,19 @@ a.oneChip:hover { border-color: currentColor; }
   font-weight: 700;
 }
 
+/* A tablet (641 to 768) keeps the table, and the name borrows a 44px box from its row (table standard §3.1, §3.6). At 640
+   and under the link covers the whole row instead. ⚠ `.rowTapLink`'s recipe written out, not composed: the marker's
+   last-row rule pads the table's foot at every width, a computer's too. */
+@media (min-width: 641px) and (max-width: 768px) {
+  .playerNameLink {
+    display: inline-block;
+    box-sizing: border-box;
+    min-height: var(--tap-min, 44px);
+    padding: 0.7rem 0;
+    margin: -0.7rem 0;
+  }
+}
+
 /* ⚰ `.rosterMoveControls` / `.rosterMoveBtn` — up/down reorder arrows, hidden at EVERY width since
    2026-08-26 (reordering is a desktop job) — deleted 2026-09-29. If a phone ever reorders the roster
    again it takes the portal's reorder standard, the lineup's grip (D8, 2026-09-21), not arrows. */
@@ -5429,6 +5443,45 @@ a.oneChip:hover { border-color: currentColor; }
   cursor: pointer;
 }
 .formCheck input { accent-color: var(--logic-lime); cursor: pointer; }
+/* A tick and its words in the page's own weight (the player page: This player pitches, Share pictures). */
+.tickLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--type-body);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+/* The player page's gold star and its words, one button. */
+.aSquadToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+/* A position in the Best / Never picker (PositionProfileEditor); its three states' colours are the component's. */
+.positionChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 13px; /* the picker's own size since P1; a computer does not move */
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.positionChip:disabled { cursor: default; }
+@media (max-width: 768px) {
+  .formCheck,
+  .tickLine,
+  .aSquadToggle,
+  .positionChip { min-height: var(--tap-min, 44px); }
+}
 
 /* Segmented Home / Away / Neutral choice — the chosen half is the view pill's pale olive (owner 2026-12-24, A2) */
 /* ⚰ `.listToolbar` · `.listToolbarFact` · `.listToolbarFactPhoneDrop` (page-header ruling
@@ -5620,6 +5673,13 @@ a.oneChip:hover { border-color: currentColor; }
    together on the right when a section has both. */
 .pageSectionHead > .pageSectionTitle { margin-right: auto; }
 .pageSectionAction { flex: none; display: inline-flex; }
+/* The touch floor (PH6a) on a section's own controls: its button, and the fields of a form that sits on the page. A window's
+   fields get theirs from `.windowBody`. */
+@media (max-width: 768px) {
+  .pageSectionAction :is(button, a) { min-height: var(--tap-min, 44px); }
+  .pageSectionBody .input,
+  .pageSectionBody .select { min-height: var(--tap-min, 44px); }
+}
 /* The section's Edit / Done (stage 5) — ICON-ONLY since 2026-09-23 (owner: "to save space and be consistent
    with our app"). Its box is the lineup builder's `.footerIconBtn` — 44px at ≤900, which covers the only width
    it renders at (≤640), so the sweep measures a real 44px rect. This class only keeps the section head from
@@ -15784,10 +15844,12 @@ div.gdRow { cursor: default; }
   white-space: nowrap;
 }
 .colPagerRange strong { color: var(--text-primary); font-weight: 600; }
-/* The tap floor is a touch rule — HEIGHT only, never width. These sit either side of a label in
-   a wrapping row; widening them pushes the range onto its own line on a phone. */
+/* The touch floor, both ways (PH6a: an arrow has no words). The two arrows' 16px come out of the range's own padding
+   and the gaps, so the pager is as wide as it was and the range stays on its line at 360. */
 @media (max-width: 768px) {
-  .colPagerBtn { min-height: 44px; }
+  .colPager { gap: 0.15rem; }
+  .colPagerBtn { min-width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); }
+  .colPagerRange { padding: 0; }
 }
 
 /* ── Player dues: set once, chase weekly (owner rulings 2026-09-04, mockup 6bd4c6d9) ───────── */

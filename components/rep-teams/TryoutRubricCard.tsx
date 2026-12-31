@@ -410,12 +410,14 @@ export default function TryoutRubricCard({ apiBase, canWrite = true, onError, on
                 <div className={styles.toggleRow}>
                   <button
                     type="button"
-                    className={`${styles.track} ${equal ? styles.trackOn : ''}`}
+                    className={styles.trackBtn}
                     role="switch"
                     aria-checked={equal}
                     aria-label="Count every category equally"
                     onClick={toggleEqual}
-                  />
+                  >
+                    <span className={`${styles.track} ${equal ? styles.trackOn : ''}`} />
+                  </button>
                   <span className={styles.toggleText}>
                     <span className={styles.toggleLabel}>Count every category equally</span>
                     <span className={styles.toggleHint}>
@@ -511,7 +513,7 @@ export default function TryoutRubricCard({ apiBase, canWrite = true, onError, on
 
                         <div className={styles.noteLine}>
                           {c.noteOpen ? (
-                            <input className={styles.input} style={{ fontSize: '0.82rem' }} value={c.instructions}
+                            <input className={`${styles.input} ${styles.noteInput}`} value={c.instructions}
                               maxLength={500} autoFocus
                               aria-label={`Note for evaluators on ${rowName}`}
                               placeholder="What should evaluators look for?"

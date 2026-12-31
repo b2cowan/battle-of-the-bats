@@ -184,6 +184,12 @@
   .cellbtn { height: 44px; }
   .pchip { min-height: 44px; }
   .capInput { min-height: 44px; width: 60px; } /* 16px text in the touch band (C2-B): "no cap" fits */
+  /* The board's links, its name and its star (PH6a). A row is 52px, so nothing moves. The name is a link in the table
+     alone (the phone's row wears the same class on a span), and it stays inline, so a long one still wraps beside its
+     number: its padding is the target and takes no room. */
+  .editlink, .autofill { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+  .table .pname { padding-block: 0.9rem; }
+  .star { width: var(--tap-min, 44px); height: var(--tap-min, 44px); }
 }
 
 @media (max-width: 640px) {
@@ -238,6 +244,7 @@
   color: var(--ink); font-size: max(var(--type-body), var(--field-min)); padding: 9px 10px; min-height: 40px;
 }
 .rankSelect:focus, .capNum:focus { outline: none; border-color: var(--line); }
+@media (max-width: 768px) { .checkLabel, .rankSelect, .capNum { min-height: var(--tap-min, 44px); } }
 .fieldMini { display: flex; flex-direction: column; gap: 5px; }
 .fieldMini label { font-size: var(--type-label); color: var(--ink-45); }
 .aSquadRow { display: flex; align-items: center; gap: 10px; margin-top: 6px; min-height: 44px; }

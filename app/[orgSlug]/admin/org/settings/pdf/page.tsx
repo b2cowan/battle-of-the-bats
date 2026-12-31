@@ -9,6 +9,7 @@ import { DEFAULT_PDF_SETTINGS, downloadPDF, fetchResolvedPdfSettings, type OrgPd
 import HelpCallout from '@/components/help/HelpCallout';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
 import s from '@/app/[orgSlug]/admin/admin-common.module.css';
+import pdf from './pdf-settings.module.css';
 // ⚖ Inside Organization (Club Tier Stage 13i, A5) the place names this tab, so only its actions remain (TabPageHeader).
 import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { tournamentToday } from '@/lib/timezone';
@@ -197,7 +198,7 @@ export default function PdfSettingsPage() {
         />
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', padding: '0 2rem 2rem', maxWidth: '640px' }}>
+      <div className={pdf.sections}>
 
         {/* ── Header ──────────────────────────────────────────────────────── */}
         <section>
@@ -305,11 +306,7 @@ export default function PdfSettingsPage() {
                 type="color"
                 value={form.accentColor}
                 onChange={e => set('accentColor', e.target.value)}
-                style={{
-                  width: '40px', height: '36px', padding: '2px 4px',
-                  background: 'transparent', border: '1px solid var(--home-line-strong)',
-                  borderRadius: '7px', cursor: 'pointer',
-                }}
+                className={pdf.colourBox}
               />
               <input
                 className="form-input"

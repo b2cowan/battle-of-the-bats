@@ -121,7 +121,7 @@
 .textarea {
   width: 100%; background: rgba(255,255,255,0.05);
   border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
-  padding: 0.6rem 0.75rem; color: var(--white-90); font-size: var(--type-body); box-sizing: border-box;
+  padding: 0.6rem 0.75rem; color: var(--white-90); font-size: max(var(--type-body), var(--field-min)); box-sizing: border-box;
   font-family: inherit;
 }
 .input:focus,

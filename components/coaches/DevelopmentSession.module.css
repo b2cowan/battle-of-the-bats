@@ -142,7 +142,7 @@
   padding: 0 0.6rem;
   text-align: right;
   font-family: var(--font-data);
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   font-variant-numeric: tabular-nums;
 }
 .attemptSaved {
@@ -158,7 +158,7 @@
 .attemptTap {
   font: inherit;
   font-family: var(--font-data);
-  font-size: var(--type-body);
+  font-size: max(var(--type-body), var(--field-min));
   padding: 0;
   cursor: pointer;
   box-shadow: inset 0 -2px 0 var(--home-line-strong, var(--border-2));

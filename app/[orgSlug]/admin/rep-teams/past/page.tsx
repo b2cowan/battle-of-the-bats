@@ -11,9 +11,8 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { pluralize } from '@/lib/utils';
 import { ClubRow, ClubRowList, openRowLink, repKit } from '@/components/admin/kit/club/RepKit';
 
-// Row-invariant inks: a team's division faint, the way into its history in the accent.
+// Row-invariant ink: a team's division, faint.
 const divisionInk = { fontSize: '0.75rem', color: 'var(--text-tertiary)' };
-const historyLink = { marginLeft: 'auto', fontSize: '0.78rem', color: 'var(--home-olive)', textDecoration: 'none' };
 
 type AgeGroups = Record<string, string | null> | null;
 interface SeasonsProps { teamName: string; years: RepPastProgramYear[]; ageGroups: AgeGroups; hrefOf: (id: string) => string }
@@ -166,7 +165,7 @@ export default function PastProgramYearsPage() {
                   )}
                   <Link
                     href={`${base}/rep-teams/teams/${teamId}/history`}
-                    style={historyLink}
+                    className={styles.historyLink}
                   >
                     Full history →
                   </Link>
