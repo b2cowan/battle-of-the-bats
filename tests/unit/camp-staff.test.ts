@@ -43,7 +43,7 @@ describe('the window an instructor sees a session in', () => {
     assert.equal(hereDayAllowed(WEEK, '2027-07-11', '2027-07-11'), false, 'the day before is not a session day');
     assert.equal(hereDayAllowed(WEEK, '2027-07-16', '2027-07-18'), false, 'the window has closed');
   });
-  it('orders the session pills: open first, then ahead, then ended, then cancelled', () => {
+  it('orders the Session dropdown: open first, then ahead, then ended, then cancelled', () => {
     const s = (sessionName: string, days: string[], state?: 'cancelled') => ({ sessionName, days, ...(state ? { state } : {}) });
     const out = orderStaffSessions([s('Ended', ['2027-07-01']), s('Gone', WEEK, 'cancelled'), s('Ahead', ['2027-08-02']), s('Now', WEEK)], '2027-07-13');
     assert.deepEqual(out.map(x => x.sessionName), ['Now', 'Ahead', 'Ended', 'Gone']);

@@ -217,7 +217,9 @@ export const STAFF_WORDS = {
     call: (guardian: string, phone: string) => `Call ${guardian} · ${phone}`,
     noPhone: 'No phone on the sign-up.',
     close: 'Close',
-    sessionsLabel: 'Your sessions',
+    // Which session, when they have more than one (owner 2026-12-31): the camp and its dates under each session's name.
+    sessionLabel: 'Session',
+    sessionSub: (camp: string, dates: string | null) => [camp, dates].filter(Boolean).join(' · '), // dot-join-ok: the dropdown's second line, as the owner agreed it
     readFailed: 'Your sessions couldn’t load. Check your connection and try again.',
     again: 'Try again',
   },

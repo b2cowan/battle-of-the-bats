@@ -483,6 +483,9 @@ draft `docs/agents/legal/drafts/CAMPS_S5_INSTRUCTORS_POLICY_VERSION_DRAFT.md`: M
 (words in), /ux at 390 (the must-fix and the should-fixes in). **A finding beyond the ask:** no camp audit line reached the
 club's Audit log (written, never on `AUDIT_LOG_ACTIONS`); Session 5's four are listed now (`CAMP_STAFF_AUDIT_ACTIONS`).
 
+**Changed 2026-12-31 (owner):** an instructor with more than one session picks it from one **Session** dropdown (the session, with its camp
+and dates under it), not a row of pills: a pill's words changed with the camp picked, so the row moved on every tap. One session shows no control.
+
 **The second half carries** items 6 to 10, S3 A3 and A5, and these from the first half:
 - Sessions 3 and 4's camp audit lines onto the club's log (`camp_signup_*`, `camp_session_*`, `camp_payment_*`, `camp_withdraw_*`,
   `camp_refund*`, written in `lib/club-camp-admin-server.ts`, `-money-server.ts`, `-refund-server.ts`): each with a sentence and a

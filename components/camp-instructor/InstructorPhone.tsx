@@ -13,8 +13,9 @@ import KitDialog from '@/components/shared/KitDialog';
 import UnsavedChangesGuard from '@/components/shared/UnsavedChangesGuard';
 import LoadingState from '@/components/shared/LoadingState';
 import { useDeferredLoad } from '@/components/admin/kit/club/RepKit';
+import ChoiceField from '@/components/admin/kit/club/ChoiceField';
 import { STAFF_WORDS } from '@/lib/club-camp-staff-words';
-import { formatShortWeekdayDate } from '@/lib/timezone';
+import { formatEventDateRange, formatShortWeekdayDate } from '@/lib/timezone';
 import { displayPhone } from '@/lib/phone-format';
 import { telHref } from '@/lib/coach-roster-name';
 import { asIs, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
@@ -196,14 +197,13 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
         <p className={css.caption}>{caption}</p>
       </div>
       {sessions.length > 1 && (
-        <div className={css.pills} role="group" aria-label={P.sessionsLabel}>
-          {sessions.map(s => (
-            <button key={s.sessionId} type="button" className={css.pill} aria-pressed={s.sessionId === session.sessionId}
-              onClick={() => setPicked(s.sessionId)}>
-              {s.campName === session.campName ? s.sessionName : `${s.campName}: ${s.sessionName}`}
-            </button>
-          ))}
-        </div>
+        /* One dropdown, never a row of pills: a pill's words changed with the camp picked, so the row moved on every tap (owner
+           2026-12-31). The closed field says the session only; the title above it is the camp. */
+        <ChoiceField id="instructor-session" label={P.sessionLabel} className={css.session} value={session.sessionId} onChange={setPicked}
+          options={sessions.map(s => ({
+            value: s.sessionId, name: s.sessionName,
+            sub: P.sessionSub(s.campName, formatEventDateRange(s.days[0], s.days[s.days.length - 1], false)),
+          }))} />
       )}
 
       {session.state === 'before' && <p className={css.say}>{P.before(session.sessionName, formatShortWeekdayDate(session.days[0]), formatShortWeekdayDate(session.opens))}</p>}
