@@ -25,11 +25,12 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-/** The club page's name and its rail entry (drawn; /marketing's to rule on). */
 import { possessive } from './utils.ts';
 import { JOIN_A_CLUB_TITLE } from './join-a-club-title.ts';
+import { BRING_IN_PAGE_TITLE } from './rep-teams-titles.ts';
 
-export const BRING_IN_PAGE_TITLE = 'Bring in a coach’s team';
+/** The club page's name and its rail entry (drawn; /marketing's to rule on). */
+export { BRING_IN_PAGE_TITLE };
 /** The coach's page's name (portal Settings row, billing nudge and the page itself) — spelled in its own tiny module so the strip stays light. */
 export { JOIN_A_CLUB_TITLE };
 

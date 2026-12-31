@@ -21,7 +21,7 @@
  * 2026-09-29; this file is now the only statement of those gates) — a restyle must not widen or
  * narrow who sees a door.
  * The ROWS are the drawing's, which is a different thing: ruling B12 gives Budget, Budget vs. Actual,
- * Payment requests, Assistant coaches and Shared library a rail row where today they are only tiles
+ * Payment requests and two Rep teams pages a rail row where today they are only tiles
  * on their program's first screen. Each of those pages checks the same capability as its program,
  * and the tiles show to everyone who can open it — so the rows reach the same people, sooner
  * (/review, slice 1). A page that asks MORE than its program before it gets a row gets that
@@ -45,6 +45,7 @@ import { seasonPageHref, seasonPagesFor, type SeasonPageKey } from './house-leag
 import type { HouseLeagueAccess } from './house-league-access';
 import { LEAGUE_TIME_WORDS } from './league-time';
 import { WEB_ADDRESS_WORDS } from './web-address-words';
+import { BRING_IN_PAGE_TITLE, SHARED_LIBRARY_TITLE } from './rep-teams-titles';
 
 export type AdminProgramKey =
   | 'rep-teams'
@@ -116,13 +117,13 @@ function programDef(key: AdminProgramKey, base: string): Omit<KitProgram, 'key'>
           { key: 'rt-teams', label: 'Teams', href: r, exact: true },
           // ⚖ Cost allocation and Payment requests MOVED to Accounting (Club Tier Stage 3a, Ask 2): the
           // treasurer's program holds the treasurer's work, and their old addresses forward there.
-          { key: 'rt-assistant-coaches', label: 'Assistant coaches', href: `${r}/assistant-coaches` },
+          // ⚖ FIVE TABS (Club seats Stage 5B, asks 3 and 4, owner 2026-12-30). Assistant coaches went: a coach's invite is answered
+          // on its team's Coaches page, a "Waiting on you" band on Teams leads there, and the old address opens Teams. Bring in a
+          // coach's team is a page one level down now ("← Teams"), opened from Add a team. The switches are Setup's, always last.
           { key: 'rt-docs', label: 'Document templates', href: `${r}/documents` },
-          { key: 'rt-shared-library', label: 'Shared library', href: `${r}/shared-library` },
+          { key: 'rt-shared-library', label: SHARED_LIBRARY_TITLE, href: `${r}/shared-library` },
           { key: 'rt-past', label: 'Past seasons', href: `${r}/past` },
-          // Club Tier Stage 2, specimen 9: moved here from Organization ("Coaches Portal links"), beside
-          // the teams it adds to. The name is /marketing's to rule on (drawn; `BRING_IN_PAGE_TITLE`).
-          { key: 'rt-bring-in', label: 'Bring in a coach’s team', href: `${r}/bring-in`, also: [`${base}/org/coaches-portal-links`] },
+          { key: 'rt-setup', label: 'Setup', href: `${r}/setup` },
         ],
       };
     }
@@ -995,14 +996,14 @@ export function placeTabFor(tabs: readonly PlaceTab[], pathname: string): string
   return litTab(tabs, pathname);
 }
 
-/** Rep teams' six tabs: the program's own pages, in their order (Teams · Assistant coaches · Document templates · Shared
- *  library · Past seasons · Bring in a coach's team). A team under Teams is its own place (`teamTabs`). */
+/** Rep teams' five tabs: the program's own pages, in their order (Teams · Document templates · Tags, awards and drills · Past
+ *  seasons · Setup). A team under Teams is its own place (`teamTabs`); Bring in a coach's team is a page one level down. */
 export function repTeamsTabs(base: string, opts: { clubWide?: boolean } = {}): PlaceTab[] {
-  // Team Structure Stage 2a (drawing tab 3 note 2): someone limited to some levels has no Shared library and no Bring in a
-  // coach's team tab — both are the club's (owner and admin), and a team brought in counts against the club's plan.
+  // Team Structure Stage 2a (drawing tab 3 note 2): someone limited to some levels has no Tags, awards and drills tab: it is the
+  // club's. They keep Setup and read it (whether a coach's invite waits for a yes is their business; only the owner and admins change it).
   const clubWide = opts.clubWide ?? true;
   return programDef('rep-teams', base).pages
-    .filter(p => clubWide || (p.key !== 'rt-shared-library' && p.key !== 'rt-bring-in'))
+    .filter(p => clubWide || p.key !== 'rt-shared-library')
     .map(p => ({ id: p.key, label: p.label, href: p.href }));
 }
 
@@ -1268,6 +1269,10 @@ export function clubPlaceAt(pathname: string, base: string, {
   }
   if (isAtOrUnder(pathname, `${base}/rep-teams`)) {
     if (!canUse(PROGRAM_CAPABILITY['rep-teams'])) return null;
+    // Bring in a coach's team (Club seats Stage 5B, ask 4): a page one level under Teams, opened from Add a team; no tab row.
+    if (pathname === `${base}/rep-teams/bring-in`) {
+      return namedScreen('rep-teams-bring-in', BRING_IN_PAGE_TITLE, { back: { href: `${base}/rep-teams`, label: 'Teams' }, facts: ['Rep teams'] });
+    }
     const tabs = repTeamsTabs(base, { clubWide: !limitedToLevels });
     return flatPlace('rep-teams', 'Rep teams', tabs, placeTabFor(tabs, pathname));
   }

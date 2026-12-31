@@ -28,7 +28,7 @@ import { crestFacts } from '@/lib/team-crest';
  * PUT  — replace the team's look. Head coach only, on plans that include customization
  *        (pdf_template_settings — Tournament Plus+ orgs, and the standalone Premium portal).
  *        {} returns the team to full inheritance ("Use club look").
- *        `print` (Settings in both workspaces Session 2, rulings A8/C2): the six More print options of a STANDALONE
+ *        `print` (Settings in both workspaces Session 2, rulings A8/C2): the More print options of a STANDALONE
  *        workspace, merged into the workspace's own print settings — the workspace OWNER only (A3); a request carrying
  *        them from anyone else is refused whole, before anything is saved.
  *
@@ -189,7 +189,7 @@ export const PUT = withObservability(async (req: Request,
   await updateRepTeamPdfLook(team.id, look);
 
   if (print && 'print' in print) {
-    // Merged, never replaced: the workspace's other print settings (its header lines, notes switches) stay as they are.
+    // Merged, never replaced: the workspace's other print settings (its header lines) stay as they are.
     // The look above is already saved, so a failure here says exactly that (the retry resends both, harmlessly).
     const { data: row, error: readErr } = await supabaseAdmin.from('organizations').select('pdf_settings').eq('id', ctx.org.id).single();
     if (readErr) return captureAndJson(readErr, { error: "Your look was saved, but the print options weren’t. Try again." }, 500);

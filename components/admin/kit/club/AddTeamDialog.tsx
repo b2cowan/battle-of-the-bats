@@ -1,6 +1,6 @@
 'use client';
 /**
- * Rep Teams › Add team (Club Tier Stage 2, specimen 1: "Add team keeps the team-cap window Stage 1
+ * Rep Teams › Add a team › Start a new team (Club Tier Stage 2, specimen 1: "Add team keeps the team-cap window Stage 1
  * built"). Creating ASKS (house rule 2026-09-24) — an explicit Add, in the kit's form window, which on
  * a phone fills the screen and covers the bar (the drawer-layers ruling). At the plan's team limit
  * the refusal opens the team-cap window OVER this form, so what was typed is still here to add once
@@ -24,6 +24,7 @@ import { TEAM_COLOUR_EXAMPLE } from '@/lib/club-board-view';
 import { checkBornYears, cutoffFor } from '@/lib/born-years';
 import { teamAgeGroup } from '@/lib/team-age-group';
 import { TEAM_STRUCTURE_WORDS as W } from '@/lib/team-structure-words';
+import { REP_TEAMS_WORDS } from '@/lib/rep-teams-words';
 import type { AgeSetup } from './team-structure/ageSetup';
 import s from './team-structure/TeamStructure.module.css';
 import type { OrgPlan, RepTeamGroup } from '@/lib/types';
@@ -42,6 +43,7 @@ export default function AddTeamDialog({
   orgSlug: string;
   org: { slug: string; name: string; planId: OrgPlan; subscriptionPeriod?: 'monthly' | 'annual' };
   isOwner: boolean;
+  /** May archive a team: the owner and admins. Someone who runs every level may start a team and archives none (Stage 5B, ask 5). */
   groups: RepTeamGroup[];
   /** The club's age list, labels and season year (null while it loads: the window still adds a team without them). */
   setup: AgeSetup | null;
@@ -116,14 +118,14 @@ export default function AddTeamDialog({
       <KitDialog
         kind="form"
         size="medium"
-        title="Add a team"
+        title={REP_TEAMS_WORDS.add}
         onClose={onClose}
         busy={busy}
         footer={
           <>
             <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Cancel</button>
             <button type="button" className="btn btn-lime" onClick={add} disabled={!ready || busy}>
-              {busy ? 'Adding…' : 'Add team'}
+              {busy ? 'Adding…' : REP_TEAMS_WORDS.add}
             </button>
           </>
         }
@@ -212,7 +214,7 @@ export default function AddTeamDialog({
           isOwner={isOwner}
           onClose={() => setCapRefusal(null)}
           onArchive={() => { setCapRefusal(null); onClose(); }}
-          // Moved up a band: the form is still open with what was typed — press Add team again.
+          // Moved up a band: the form is still open with what was typed — press Add a team again.
           onMoved={() => { setCapRefusal(null); setError(''); }}
         />
       )}

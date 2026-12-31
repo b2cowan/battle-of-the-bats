@@ -11,6 +11,8 @@
  *   list     — the portal's staff list, reused: a pending invitation keeps Resend and Cancel (Cancel
  *              asks); a person's row opens their window (role, what they can open, Remove — which
  *              asks). One chevron, no Remove on the row (delete is never a row action).
+ *   approve  — a head coach's invite waiting for the club's yes is answered HERE, on its row (Club seats Stage 5B, ask 3): Decline
+ *              (asks first) and Approve, for whoever may change this team; the club's Assistant coaches tab retired.
  *   footnote — staff the head coach adds from the portal's Staff page (Ask 6: today's split).
  *   phone    — white cards; an invitation's two actions are full-width 44px buttons; the invite
  *              window fills the screen and covers the bar (the drawer-layers ruling).
@@ -19,7 +21,7 @@
 import { use, useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { AlertTriangle, UserPlus } from 'lucide-react';
+import { AlertTriangle, Check, UserPlus } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { TabActions } from '@/components/admin/kit/club/PlaceFrame';
@@ -33,6 +35,9 @@ import type { ClubStaffRow } from '@/components/admin/kit/club/CoachDialogs';
 import { DocumentStatusChip, useDocumentWarnings } from '@/components/admin/kit/club/people/DocumentWarning';
 import { formatStoredDate } from '@/lib/timezone';
 import { possessive } from '@/lib/utils';
+import KitDialog from '@/components/admin/kit/club/KitDialog';
+import { useClubBrief } from '@/components/admin/kit/club/ClubBriefProvider';
+import { REP_TEAMS_WORDS as RW } from '@/lib/rep-teams-words';
 
 const InviteCoachDialog = dynamic(() => import('@/components/admin/kit/club/CoachDialogs').then(m => m.InviteCoachDialog));
 const CoachPersonDialog = dynamic(() => import('@/components/admin/kit/club/CoachDialogs').then(m => m.CoachPersonDialog));
@@ -50,12 +55,20 @@ interface CoachesRead {
   canWrite: boolean;
 }
 
-/** "the link works 7 more days" · "the link has run out" — the invitation row's clock. */
+/** The invitation row's one line. A head coach's invite waiting for the club says who is asked (Club seats Stage 5, name 10):
+ *  "Not emailed until you approve." to someone who can, "Waiting for the club’s approval." to anyone else. */
+function inviteCaption(inv: Invitation, canApprove: boolean): string {
+  const by = inv.sentBy === 'portal' && inv.invitedByName ? ` by ${inv.invitedByName}` : '';
+  const day = formatStoredDate(inv.invitedAt, { withYear: false });
+  const clock = inv.status !== 'pending_approval' ? linkClock(inv) : canApprove ? RW.notEmailedYet : RW.waitsForClub;
+  return `${inv.kindWord}. Invited ${day}${by}. ${clock}`;
+}
+
+/** "The link works 7 more days." or "The link has run out." The invitation row's clock. */
 function linkClock(inv: Invitation): string {
-  if (inv.status === 'pending_approval') return 'waiting for the club’s approval on Assistant coaches';
-  if (inv.expired) return 'the link has run out — resend it';
+  if (inv.expired) return 'The link has run out. Resend it.';
   const days = Math.max(0, Math.ceil((new Date(inv.expiresAt).getTime() - Date.now()) / 86_400_000));
-  return days <= 1 ? 'the link works until tomorrow' : `the link works ${days} more days`;
+  return days <= 1 ? 'The link works until tomorrow.' : `The link works ${days} more days.`;
 }
 
 export default function TeamCoachesPage({ params }: { params: Promise<{ orgSlug: string; teamId: string }> }) {
@@ -70,6 +83,8 @@ export default function TeamCoachesPage({ params }: { params: Promise<{ orgSlug:
   const [notice, setNotice] = useNotice();
   const [inviting, setInviting] = useState(false);
   const [cancelling, setCancelling] = useState<Invitation | null>(null);
+  const [declining, setDeclining] = useState<Invitation | null>(null);
+  const { reload: reloadBrief } = useClubBrief();
   const [busyId, setBusyId] = useState<string | null>(null);
   // The deep link is read ONCE, on arrival (the team page's Coaches rows link here with it); after
   // that the window is plain state. Opening and closing never touch the address: the window's own
@@ -116,6 +131,27 @@ export default function TeamCoachesPage({ params }: { params: Promise<{ orgSlug:
       if (!res.ok) { setNotice({ tone: 'bad', text: data.error ?? 'The invitation could not be sent again.' }); return; }
       setNotice({ tone: 'good', text: `Sent again to ${inv.email}. The new link works for 7 days; the old one has stopped.` });
       await load();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  /** The club's yes or no to a head coach's invite (Club seats Stage 5B, ask 3). Either way the count, the band and the bell
+   *  read again. */
+  async function answer(inv: Invitation, action: 'approve' | 'decline') {
+    setBusyId(inv.id);
+    try {
+      const res = await fetch(`/api/admin/rep-teams/teams/${teamId}/coaches/invites/${inv.id}?${q}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }),
+      }).catch(() => null);
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setDeclining(null);
+      setNotice(res?.ok
+        ? { tone: 'good', text: action === 'approve' ? RW.approved(inv.email) : RW.declined(inv.email) }
+        : { tone: 'bad', text: data.error ?? (action === 'approve' ? RW.approveFailed : RW.declineFailed) });
+      await load();
+      // Answered by someone else meanwhile (409) moves the count too; any other refusal moved nothing.
+      if (res?.ok || res?.status === 409) reloadBrief();
     } finally {
       setBusyId(null);
     }
@@ -188,19 +224,26 @@ export default function TeamCoachesPage({ params }: { params: Promise<{ orgSlug:
           {openInvites.map(inv => (
             <ClubRow
               key={inv.id}
-              title={<>{inv.email} <RepChip tone="warn">Invited</RepChip></>}
-              caption={`${inv.kindWord} · invited ${formatStoredDate(inv.invitedAt, { withYear: false })}${inv.sentBy === 'portal' && inv.invitedByName ? ` by ${inv.invitedByName}` : ''} · ${linkClock(inv)}`}
+              title={<>{inv.email} <RepChip tone="warn">{inv.status === 'pending_approval' ? RW.waitingChip : 'Invited'}</RepChip></>}
+              caption={inviteCaption(inv, read.canWrite)}
               trail={warnings.has(`i:${inv.id}`) ? <DocumentStatusChip w={warnings.get(`i:${inv.id}`)!} /> : undefined}
-              actions={read.canWrite ? (
+              actions={!read.canWrite ? undefined : inv.status === 'pending_approval' ? (
                 <>
-                  {inv.status !== 'pending_approval' && (
-                    <button type="button" className="btn btn-outline btn-sm" onClick={() => void resend(inv)} disabled={busyId === inv.id}>
-                      {busyId === inv.id ? 'Sending…' : 'Resend'}
-                    </button>
-                  )}
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setDeclining(inv)} disabled={busyId === inv.id}
+                    aria-haspopup="dialog" aria-label={`${RW.decline} ${inv.email}`}>{RW.decline}</button>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => void answer(inv, 'approve')} disabled={busyId === inv.id}
+                    aria-label={`${RW.approve} ${inv.email}`}>
+                    <Check size={14} aria-hidden /> {busyId === inv.id && !declining ? RW.approving : RW.approve}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => void resend(inv)} disabled={busyId === inv.id}>
+                    {busyId === inv.id ? 'Sending…' : 'Resend'}
+                  </button>
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => setCancelling(inv)} disabled={busyId === inv.id}>Cancel</button>
                 </>
-              ) : undefined}
+              )}
             />
           ))}
           {read.staff.map(s => (
@@ -254,6 +297,19 @@ export default function TeamCoachesPage({ params }: { params: Promise<{ orgSlug:
             await load();
           }}
         />
+      )}
+      {declining && (
+        <KitDialog kind="question" title={RW.declineTitle(declining.email)} onClose={() => setDeclining(null)} busy={busyId === declining.id}
+          footer={
+            <>
+              <button type="button" className="btn btn-outline" onClick={() => setDeclining(null)} disabled={busyId === declining.id}>Keep it waiting</button>
+              <button type="button" className="btn btn-danger" onClick={() => void answer(declining, 'decline')} disabled={busyId === declining.id}>
+                {busyId === declining.id ? RW.declining : RW.decline}
+              </button>
+            </>
+          }>
+          <p>{RW.declineBody(declining.invitedByName)}</p>
+        </KitDialog>
       )}
       {cancelling && (
         <CancelInviteQuestion

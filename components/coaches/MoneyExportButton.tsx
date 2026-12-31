@@ -104,7 +104,7 @@ export default function MoneyExportButton({
       /**
        * ⚠ EXCEL NEEDS THE CLUB'S SETTINGS TOO (owner ruling 2026-09-05) — they were loaded for the
        * PDF alone, so a spreadsheet could not carry a club's crest even where one had been
-       * uploaded, nor honour the branding switch they had already set.
+       * uploaded.
        *
        * ⚠ BUT ONLY WHERE THE FILE HAS SOMEWHERE TO PUT THEM. The first version fetched for every
        * format except CSV, which quietly put a network round trip in front of five Excel downloads

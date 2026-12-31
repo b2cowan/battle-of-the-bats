@@ -1,0 +1,16 @@
+/* A group's band: its name and count, then what coaches do with one — beside it on a computer, under it on a phone. */
+.band { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
+.use { font-family: var(--font-body); font-size: var(--type-support); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text-secondary); }
+@media (max-width: 640px) {
+  .use { flex-basis: 100%; }
+}
+.none { color: var(--text-tertiary); }
+/* The retired fold's band is its own button (People's "Not helping now"). */
+.fold { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+.fold:hover { text-decoration: underline; }
+.fold:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; border-radius: 3px; }
+@media (max-width: 768px) {
+  .fold { min-height: var(--tap-min, 44px); }
+}
+.iconButton { min-width: 3.25rem; justify-content: center; font-size: var(--type-title); }
+.doors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--home-line); }

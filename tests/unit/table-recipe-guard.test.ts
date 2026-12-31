@@ -49,7 +49,6 @@ const KNOWN_DEBT: Record<string, string> = {
   // F-18 — club-side admin tables; no fixture could render them, so they were not touched. (Families' left with Club Tier
   // Stage 5b: its screens wear the kit's table, and families.module.css is gone.)
   'app/[orgSlug]/admin/house-league/house-league.module.css': 'F-18',
-  'app/[orgSlug]/admin/rep-teams/rep-teams.module.css': 'F-18',
   // K-13 — the tournament admin's schedule generator preview and health tables keep the shell's
   // own cell sizes beside the flat-row list; headings were moved to the baseline in the same pass.
   'app/[orgSlug]/admin/tournaments/schedule/schedule-admin.module.css': 'K-13',

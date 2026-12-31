@@ -11,7 +11,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type Stripe from 'stripe';
-import { readCode } from './_source-code.ts';
+import { readCode, sourceExists } from './_source-code.ts';
 import {
   HANDOVER_REFUSAL, HANDOVER_STATUS, handOverTeam, handoverCallerRefusal, handoverEndsPlan, handoverTargetRefusal,
   type HandoverDeps, type HandoverTarget, type HandoverWorkspace,
@@ -304,7 +304,8 @@ describe('B · the writes: promote, move the owner column, step down, end the pl
     const guard = /listCoachPortalOwnerIds\([\s\S]{0,40}?\)\)\.has\([\s\S]{0,140}?OWNER_STAYS_HEAD_COACH/g;
     assert.equal(route.match(guard)?.length, 2);
     assert.equal(readCode('app/api/admin/rep-teams/teams/[teamId]/coaches/[membershipId]/route.ts').match(guard)?.length, 1);
-    assert.match(readCode('app/api/admin/rep-teams/assistant-coaches/route.ts'), /listCoachPortalOwnerIds\(ctx!\.org\)\)\.has\(target\.userId\)/);
+    // The club's Assistant coaches page, a third door, retired with Club seats Stage 5B: the team's Coaches page is the one.
+    assert.ok(!sourceExists('app/api/admin/rep-teams/assistant-coaches/route.ts'));
     const sheet = readCode('components/coaches/CoachStaffSheet.tsx');
     assert.match(sheet, /member\.isOwner \? \(/);
     assert.match(sheet, /actorIsHead && !\(member\.isOwner && isHeadRow\)/);

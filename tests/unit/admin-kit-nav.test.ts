@@ -96,11 +96,13 @@ describe("the admin kit nav — today's gates", () => {
     assert.deepEqual(labels('owner', true), [], 'billing is in the foot, never Organization');
   });
 
-  it('bringing in a coach’s team lives under Rep Teams, beside the teams it adds to (Club Tier Stage 2)', () => {
+  it('bringing in a coach’s team is a page one level under Teams, opened from Add a team (Club seats Stage 5B, ask 4)', () => {
     const repTeams = kitPrograms({ base: BASE, canUse: c => c === 'module_rep_teams' }).find(p => p.key === 'rep-teams')!;
-    const page = repTeams.pages.find(p => p.key === 'rt-bring-in');
-    assert.equal(page?.href, `${BASE}/rep-teams/bring-in`);
-    assert.ok(page?.also?.includes(`${BASE}/org/coaches-portal-links`), 'the old address still lights the row');
+    assert.ok(!repTeams.pages.some(p => p.href.endsWith('/bring-in')), 'no tab of its own');
+    const board = readCode('app/[orgSlug]/admin/rep-teams/page.tsx');
+    assert.match(board, /<CoachToolbarMenuItem label=\{RW\.bringIn\}[^>]*href=\{`\$\{base\}\/bring-in`\} \/>/, 'Add a team opens it');
+    assert.match(readCode('lib/admin-kit-nav.ts'), /namedScreen\('rep-teams-bring-in', BRING_IN_PAGE_TITLE, \{ back: \{ href: `\$\{base\}\/rep-teams`, label: 'Teams' \}/);
+    assert.match(readCode('app/[orgSlug]/admin/org/coaches-portal-links/page.tsx'), /rep-teams\/bring-in/, 'the old address still leads there');
   });
 
   it("the nav lists doors only — an owner's area is simply not there for anyone else (owner, 2026-10-01)", () => {
@@ -537,7 +539,7 @@ describe('13i · the club sidebar lists places only', () => {
     const billing = kitBillingLink({ orgSlug: 'demo-club', planId: 'club', role: 'owner', capabilities: null });
     const lit = (p: string) => litClubPlace(`${BASE}${p}`, BASE, billing);
     assert.equal(lit('/rep-teams/teams/t1/roster'), 'rep-teams');
-    assert.equal(lit('/rep-teams/assistant-coaches'), 'rep-teams');
+    assert.equal(lit('/rep-teams/setup'), 'rep-teams');
     assert.equal(lit('/house-league/seasons/s1/registrations'), 'house-league');
     assert.equal(lit('/org/members/audit'), 'org');
     assert.equal(lit('/org/board'), 'org');

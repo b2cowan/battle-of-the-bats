@@ -30,6 +30,7 @@ import { opensClubPhotos } from '@/lib/club-photos-access';
 import { clubPhotoInboxCount } from '@/lib/club-photos-club';
 import { readyWinCount } from '@/lib/club-news-server';
 import type { Organization } from '@/lib/types';
+import { answersInvites, answersMoves, countInvitesWaiting, countMovesWaiting } from '@/lib/rep-teams-waiting';
 
 
 import type { AuthContextWithRole } from '@/lib/api-auth';
@@ -44,7 +45,8 @@ import type { AuthContextWithRole } from '@/lib/api-auth';
  *   tryoutApplications — tryout registrations waiting for a decision, on a team's open season
  *   paymentRequests    — coaches' payment requests waiting for the club
  *   installmentsDue    — unpaid team installments due within 14 days, the overdue ones included
- *   assistantCoaches   — assistant-coach invites waiting for the club's approval
+ *   assistantCoaches   — a head coach's staff invites waiting for the club's approval, on teams this person may answer for
+ *   teamMoves          — coaches asking to bring their own team in (owner and admins; the Teams tab and the sidebar only)
  *
  * ⚖ A count is present ONLY where the person can act on it (specimen 2: "a card appears only where
  * the person can act"). Two questions, both asked with the SAME rules the acting routes use:
@@ -102,11 +104,9 @@ import type { AuthContextWithRole } from '@/lib/api-auth';
 const ACTING_ROLES = {
   // tryouts/[regId] PATCH: owner | admin
   tryoutApplications: ['owner', 'admin'],
-  // assistant-coaches POST (approve): owner | admin
-  assistantCoaches: ['owner', 'admin'],
 } as const satisfies Record<string, readonly OrgRole[]>;
 
-type ClubBriefCounts = Partial<Record<'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'campSignups' | 'familyDuplicates' | 'familyChildDuplicates' | 'peopleDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews', number>>;
+type ClubBriefCounts = Partial<Record<'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'teamMoves' | 'campSignups' | 'familyDuplicates' | 'familyChildDuplicates' | 'peopleDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews', number>>;
 type ClubBriefDetail = {
   tryoutApplications?: { teams: number; oldest: { teamId: string; programYearId: string } | null };
   /** `holdingPayout`: waiting requests the club's answer is the one thing between a team and its
@@ -134,7 +134,9 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
     tryoutApplications: repTeams && actsAs('tryoutApplications'),
     paymentRequests: movesMoney,
     installmentsDue: movesMoney,
-    assistantCoaches: repTeams && actsAs('assistantCoaches'),
+    // ⚖ Whoever can APPROVE (Club seats Stage 5B, ask 3): the owner, an admin, or someone who runs levels — the approve
+    // route's own rule, team by team (lib/rep-teams-waiting.ts). A head got the bell and no count before.
+    assistantCoaches: repTeams && answersInvites(ctx),
   };
   const today = tournamentToday();
   const fail: { error: unknown } = { error: null };
@@ -236,16 +238,17 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
 
     if (want.assistantCoaches) {
       reads.push((async () => {
-        // `pending_approval` is the only state the approve action accepts (assistant-coaches POST).
-        const { count, error } = await supabaseAdmin
-          .from('assistant_invite_tokens')
-          .select('id', { count: 'exact', head: true })
-          .eq('org_id', org.id)
-          .eq('status', 'pending_approval')
-          .in('team_id', teamIds);
-        if (error) fail.error = error; else counts.assistantCoaches = count ?? 0;
+        try { counts.assistantCoaches = await countInvitesWaiting(ctx, teamRows); } catch (e) { fail.error = e; }
       })());
     }
+  }
+
+  // ── A coach asking to bring a team in (Club seats Stage 5B): the "Waiting on you" band's other half, for the owner and
+  // admins, so the Teams tab and the sidebar carry the number the band does. A failed read leaves it ABSENT.
+  if (!countsForToday && repTeams && answersMoves(ctx)) {
+    reads.push((async () => {
+      try { counts.teamMoves = await countMovesWaiting(org.id); } catch (e) { console.error('[club-brief] the team moves count failed:', e); }
+    })());
   }
 
   // ── Families' Duplicates (Club Tier Stage 5b, Ask 14): the proposals waiting, for someone who can open Families —

@@ -38,7 +38,6 @@ const LEGACY_ROW_LOOKUPS = [
   'getCoachingAssignmentsForUser',
   'getClosedCoachingAssignmentsForUser',
   'getRepTeamStaffForYear',
-  'getRepTeamCoachById',
 ];
 
 /** The only modules that may touch the memberships table directly. */

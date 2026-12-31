@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { resolveClubRepTeams } from '@/lib/club-team-route';
+import { mayStartClubTeam } from '@/lib/club-team-access';
+import { forbidden } from '@/lib/api-auth';
 import { getRepTeamGroups } from '@/lib/db';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { writeOrgAudit } from '@/lib/org-audit';
@@ -18,10 +20,12 @@ import {
  * POST adds one age group, owner or admin, only once the list is checked (before it, the check stores the whole list).
  */
 export const GET = withObservability(async (req: Request) => {
-  // Owner or admin: it lists EVERY team with its birth years, and a member limited to some levels must not read the rest
-  // (review 2026-12-04). Only the two windows and Add team read it, and only an owner or admin opens them.
-  const g = await resolveClubRepTeams(req, { write: true });
+  // It lists EVERY team with its birth years, and a member limited to some levels must not read the rest (review 2026-12-04).
+  // The owner and admins (the two windows and Add a team), and someone who runs every level (Add a team: Club seats Stage 5B,
+  // ask 5), who already reads every team. The POST below stays the owner's and an admin's.
+  const g = await resolveClubRepTeams(req, { write: false });
   if ('error' in g) return g.error;
+  if (!mayStartClubTeam(g.ctx)) return forbidden();
   const { org } = g.ctx;
   const list = await loadAgeList(org.id);
   const [labels, levels, reads] = await Promise.all([loadTeamLabels(org.id), getRepTeamGroups(org.id), readClubTeamAges(org, { list })]);

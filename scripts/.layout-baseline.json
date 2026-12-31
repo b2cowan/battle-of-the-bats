@@ -161,15 +161,7 @@
       "reason": "Pre-existing control heights of the coach Add/Edit Event form, newly visible rather than newly made: the form joined the sweep in Club Tier Stage 6a (2026-10-08). The Venue field wears the host form's own input class — the same 35px box the retired place picker used — so it matches the fields beside it. The footer's Cancel / Add buttons are the dialog-footer tap floor the owner has yet to rule (phone stage 4, plan §10.8). Closes with that ruling or the portal-wide touch-debt project.",
       "detail": "16px tall (floor 44)"
     },
-    "admin-rep-assistant-coaches|361|tap-floor|input·<input>": {
-      "reason": null,
-      "detail": "16px tall (floor 44)"
-    },
     "admin-rep-shared-library|361|tap-floor|input·<input>": {
-      "reason": null,
-      "detail": "16px tall (floor 44)"
-    },
-    "admin-rep-assistant-coaches|768|tap-floor|input·<input>": {
       "reason": null,
       "detail": "16px tall (floor 44)"
     },

@@ -1,0 +1,10 @@
+/* PDF settings (a club's Organization tab; a tournament's Settings shows the same page). */
+.swatch { display: inline-block; width: 0.85rem; height: 0.85rem; margin-right: 0.45rem; border: 1px solid var(--home-line-strong); border-radius: 3px; vertical-align: -0.1rem; }
+.answerSub { display: block; font-size: var(--type-support); color: var(--text-tertiary); }
+.answerText { overflow-wrap: anywhere; }
+.choice { border: 0; margin-inline: 0; padding: 0; min-width: 0; }
+.choice > [role='group'] { align-self: flex-start; justify-self: start; width: max-content; }
+/* The hex code beside the picker says the colour, so the picker needs no name of its own width. */
+.colour.colour { min-width: 0; }
+.hex { display: contents; }
+.foot { max-width: 62ch; overflow-wrap: anywhere; }

@@ -3,15 +3,11 @@
     "kitScope": 11
   },
   "app/[orgSlug]/admin/house-league/house-league.module.css": {
-    "kitScope": 65
+    "kitScope": 58
   },
   "app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx": {
     "kx": 1,
     "helpers": 3
-  },
-  "app/[orgSlug]/admin/house-league/seasons/[seasonId]/standings/page.tsx": {
-    "kx": 5,
-    "helpers": 1
   },
   "app/[orgSlug]/admin/tournaments/schedule/components/BracketBuilder.module.css": {
     "kitScope": 44

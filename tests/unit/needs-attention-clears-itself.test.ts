@@ -160,13 +160,15 @@ describe('3 · the three notices name who can act', () => {
     // Through the customer-message gate (Stage 2 Part 5: a replay sends none; `say.notify` is `notify` on a live delivery).
     assert.match(hook, /if \(owners\.length\) \{\s*await say\.notify\(\{[\s\S]*?eventType: 'payment_failed'[\s\S]*?userIds: owners,/);
   });
-  it('an assistant waiting for approval goes to Rep Teams holders for the team’s group', () => {
+  it('an assistant waiting for approval goes to the Rep Teams holders who may change that team, never someone who only looks', () => {
+    assert.match(functionBody(readCode('lib/club-money-notify.ts'), 'clubModuleUserIds'),
+      /if \(module === 'module_rep_teams'\) \{[\s\S]*?return mayChangeClubTeam\(/);
     const body = functionBody(readCode('lib/assistant-invites.ts'), 'notifyAdminOfPendingInvite');
     assert.match(body, /clubModuleUserIds\(p\.org, groupId, 'module_rep_teams'\)/);
     assert.match(body, /if \(!userIds\.length\) return;/);
     assert.match(body, /userIds,\n/);
-    // It opens the screen that can approve it, never the Teams tab (which has no Approve / Decline).
-    assert.match(body, /link: `\/\$\{p\.org\.slug\}\/admin\/rep-teams\/assistant-coaches`,/);
+    // It opens the screen that can approve it: the team's own Coaches page (Club seats Stage 5B, ask 3).
+    assert.match(body, /link: `\/\$\{p\.org\.slug\}\/admin\/rep-teams\$\{invite \? `\/teams\/\$\{invite\.team_id\}\/coaches` : ''\}`,/);
   });
   it('a no-show goes to whoever runs check-in, and records its team', () => {
     const checkIn = readCode('app/api/admin/check-in/route.ts');

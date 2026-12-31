@@ -9,7 +9,7 @@
  */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronRight, MoreHorizontal, Plus } from 'lucide-react';
 import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, ClubSection, NoticePill, repKit } from '../RepKit';
 import ck from '../ClubKit.module.css';
@@ -22,7 +22,7 @@ import SearchField from '@/components/shared/SearchField';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { useOrg } from '@/lib/org-context';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
-import { roleFilterOptions, roleLine, type PersonView } from '@/lib/club-people-model';
+import { TEAM_STAFF_FILTER, isTeamStaff, roleFilterOptions, roleLine, type PersonView } from '@/lib/club-people-model';
 import { useClubBrief } from '../ClubBriefProvider';
 import { usePeople } from './people-api';
 import AddPersonWindow from './AddPersonWindow';
@@ -30,6 +30,8 @@ import ImportPeopleWindow from './ImportPeopleWindow';
 import css from './People.module.css';
 
 const EVERYONE = '__everyone';
+/** Not a role label, so no title a club types can be mistaken for it. */
+const ALL_TEAM_STAFF = '__team_staff';
 
 /** The Role column: one line per live role (ruling 15), an invited seat said so. */
 export function RoleLines({ person }: { person: PersonView }) {
@@ -67,7 +69,8 @@ export default function PeopleList() {
   // owner 2026-12-21): the routes refuse both, and the buttons are not drawn.
   const { limitedToTeamGroups } = useOrg();
   const [query, setQuery] = useState('');
-  const [role, setRole] = useState(EVERYONE);
+  const wantsTeamStaff = useSearchParams().get('role') === TEAM_STAFF_FILTER;
+  const [role, setRole] = useState(wantsTeamStaff ? ALL_TEAM_STAFF : EVERYONE);
   const [notHelpingOpen, setNotHelpingOpen] = useState(false);
   const [open, setOpen] = useState<null | 'add' | 'import'>(null);
   const [said, setSaid] = useState<string | null>(null);
@@ -83,16 +86,17 @@ export default function PeopleList() {
     reloadBrief();
   }, [data, briefCount, reloadBrief]);
 
-  const { live, notHelping, roles } = useMemo(() => {
+  const { live, notHelping, roles, anyTeamStaff } = useMemo(() => {
     const q = query.trim().toLowerCase();
     const all = data?.people ?? [];
     const match = (p: PersonView) => (!q || p.name.toLowerCase().includes(q) || p.email.includes(q) || (p.parentEmail ?? '').includes(q)
       || p.roles.some(r => r.label.toLowerCase().includes(q) || (r.title ?? '').toLowerCase().includes(q) || (r.team ?? '').toLowerCase().includes(q)))
-      && (role === EVERYONE || p.roles.some(r => r.live && r.label === role));
+      && (role === EVERYONE || (role === ALL_TEAM_STAFF && isTeamStaff(p)) || p.roles.some(r => r.live && r.label === role));
     return {
       live: all.filter(p => p.live && match(p)),
       notHelping: all.filter(p => !p.live && match(p)),
       roles: roleFilterOptions(all),
+      anyTeamStaff: all.some(isTeamStaff),
     };
   }, [data, query, role]);
 
@@ -101,7 +105,8 @@ export default function PeopleList() {
 
   const base = `/${slug}/admin/people`;
   const hrefOf = (p: PersonView) => `${base}/${encodeURIComponent(p.id)}`;
-  const roleOptions = [{ id: EVERYONE, label: W.list.everyone }, ...roles.map(r => ({ id: r, label: r }))];
+  const roleOptions = [{ id: EVERYONE, label: W.list.everyone },
+    ...(anyTeamStaff || role === ALL_TEAM_STAFF ? [{ id: ALL_TEAM_STAFF, label: W.list.allTeamStaff }] : []), ...roles.map(r => ({ id: r, label: r }))];
   const foldButton = (
     <button type="button" className={css.bandToggle} aria-expanded={notHelpingOpen} onClick={() => setNotHelpingOpen(o => !o)}>
       {notHelpingOpen ? '▾' : '▸'} {W.list.notHelping} <span className={css.foldCount}>{notHelping.length}</span>

@@ -297,23 +297,6 @@ export async function getTeamStaffMembershipById(id: string): Promise<TeamStaffM
 }
 
 /**
- * The stored kind of every ACTIVE assistant in an org, keyed `${teamId}:${userId}` — for the
- * club admin's oversight page, which names people by their season row (no kind there) and needs
- * the word from the membership. One read for the whole org rather than one per row.
- */
-export async function listActiveStaffKindsForOrg(orgId: string): Promise<Map<string, StaffKind | null>> {
-  const { data, error } = await supabaseAdmin
-    .from('rep_team_staff_memberships')
-    .select('team_id, user_id, staff_kind')
-    .eq('org_id', orgId)
-    .eq('status', 'active')
-    .eq('coach_role', 'assistant_coach');
-  if (error) throw error;
-  return new Map((data ?? []).map((r: { team_id: string; user_id: string; staff_kind: StaffKind | null }) =>
-    [`${r.team_id}:${r.user_id}`, r.staff_kind ?? null]));
-}
-
-/**
  * The teams in an org that have an ACTIVE head coach — one read for the whole org. The club's setup
  * checklist asks "does every team have a head coach?" (Club Tier Stage 1, A11) and must ask the
  * access truth (this table), never the per-season projection.

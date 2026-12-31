@@ -31,7 +31,7 @@ import type { TeamTimeAsksCard } from '@/lib/team-time-asks';
 import { EVENTS_SEGMENT, isAdminProgramKey, repTeamsTabs, type AdminProgramKey, type ClubShape } from '@/lib/admin-kit-nav';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
 
-export type BriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'campSignups' | 'familyDuplicates' | 'familyChildDuplicates' | 'peopleDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews';
+export type BriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'teamMoves' | 'campSignups' | 'familyDuplicates' | 'familyChildDuplicates' | 'peopleDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews';
 
 export type ClubBrief = {
   /** Read with the hub's own parts (Lighter page loads 4c): the payout-held line, the installments card and the asks for
@@ -238,14 +238,15 @@ export function usePermitsSetup(): boolean {
 
 /**
  * The waiting count a program or one of its pages carries on the rail and the phone bar. Rep Teams
- * carries its Assistant coaches page's count, Accounting its waiting payment requests — the hub's
+ * carries its Teams tab's (the "Waiting on you" band's number), Accounting its waiting payment requests — the hub's
  * "N waiting" is the same figure, so the door, the rail and the bar say one number. Tryout
  * applications sit on each team's own page (no rail row to carry them) and installments on
  * Accounting › Allocations' Coming due; they are the morning strip's, not the rail's.
  */
 export function briefPageCount(brief: ClubBrief | null, pageKey: string): number {
   if (!brief) return 0;
-  if (pageKey === 'rt-assistant-coaches') return brief.counts.assistantCoaches ?? 0;
+  // Teams carries its "Waiting on you" band's own number: coach invites plus asks to bring a team in (Club seats Stage 5B).
+  if (pageKey === 'rt-teams') return (brief.counts.assistantCoaches ?? 0) + (brief.counts.teamMoves ?? 0);
   return 0;
 }
 

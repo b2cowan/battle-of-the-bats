@@ -826,7 +826,7 @@ async function seedBook() {
 
   console.log('');
   console.log(`  Book         /${org.slug}/coaches/teams/${team.id}/insights`);
-  console.log(`  Club admin   /${clubOrg.slug}/admin/rep-teams  (Shared library → the switch)`);
+  console.log(`  Club admin   /${clubOrg.slug}/admin/rep-teams  (Setup → Share opponent books)`);
   console.log(`  Team A       ${teamA.name}`);
   console.log(`  Team B       ${teamB.name}`);
 }

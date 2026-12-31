@@ -191,7 +191,7 @@ describe('no FieldLogicHQ step is left', () => {
 
   it('the page moved under Rep Teams, and the old address forwards to it', () => {
     assert.match(readCode('app/[orgSlug]/admin/org/coaches-portal-links/page.tsx'), /redirect\(`\/\$\{orgSlug\}\/admin\/rep-teams\/bring-in`\)/);
-    assert.match(readCode('lib/admin-kit-nav.ts'), /key: 'rt-bring-in'/);
+    assert.match(readCode('lib/admin-kit-nav.ts'), /namedScreen\('rep-teams-bring-in', BRING_IN_PAGE_TITLE/);
     assert.doesNotMatch(readCode('lib/admin-kit-nav.ts'), /'org\/coaches-portal-links'/);
   });
 });

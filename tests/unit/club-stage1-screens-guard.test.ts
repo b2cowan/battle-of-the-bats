@@ -156,7 +156,9 @@ describe('the morning brief (J4-041) — counts, never money (C04)', () => {
     assert.match(route, /const movesMoney = canOpenRepMoney\(ctx, org\) && canMoveClubMoney\(ctx, org\);/);
     assert.match(route, /paymentRequests: movesMoney,/);
     assert.match(route, /installmentsDue: movesMoney,/);
-    assert.match(route, /assistantCoaches: repTeams && actsAs\('assistantCoaches'\)/);
+    // Club seats Stage 5B (ask 3): the invites follow the approve route's own rule, team by team (rep-teams-waiting.test.ts).
+    assert.match(route, /assistantCoaches: repTeams && answersInvites\(ctx\)/);
+    assert.match(route, /if \(!countsForToday && repTeams && answersMoves\(ctx\)\)/);
   });
 
   it('the team counts are for someone who can open Rep Teams; the shape is about the org', () => {

@@ -3,6 +3,7 @@ import { getAuthContextWithRole, unauthorized, forbidden, repGroupScopeGuard } f
 import { hasCapability } from '@/lib/roles';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { getRepTeam, getRepTeamHistory } from '@/lib/db';
+import { pastSeasonAgeGroups } from '@/lib/past-season-ages';
 import { withObservability } from '@/lib/observability';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
@@ -30,5 +31,7 @@ export const GET = withObservability(async (_req: Request,
   const history = await getRepTeamHistory(teamId);
   // pdfLook (a base64 crest) is coach-portal data nothing on this screen reads — stripped.
   const teamJson = { ...team, pdfLook: undefined };
-  return NextResponse.json({ team: teamJson, history });
+  // The same age group Past seasons shows for each season (Club seats Stage 5B: the two draw one table).
+  const { checked, ageGroups } = await pastSeasonAgeGroups(ctx!.org, history);
+  return NextResponse.json({ team: teamJson, history, ageGroupsChecked: checked, ageGroups });
 }, { route: '/api/admin/rep-teams/teams/[teamId]/history' });

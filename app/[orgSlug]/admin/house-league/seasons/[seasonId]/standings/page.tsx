@@ -8,11 +8,14 @@ import {
   buildFilename, serializeRows, serializeHeaders, type ExportColumnDef,
 } from '@/lib/export';
 import ExportMenu from '@/components/admin/ExportMenu';
-import { useKitStyle } from '@/components/admin/AdminKitProvider';
-import { KIT_INK, KIT_SURFACE } from '@/components/admin/kit/kit-inline';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
+import { CoachListToolbar } from '@/components/coaches/kit';
+import { EmptyCard, LoadFailed, PageLoading, repKit } from '@/components/admin/kit/club/RepKit';
+import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import styles from '../../../house-league.module.css';
+import css from './standings.module.css';
 import type { LeagueDivision } from '@/lib/types';
-import { STANDINGS_WORDS as W, diffWords, type LeagueStandings, type StandingsLabels } from '@/lib/league-standings';
+import { STANDINGS_WORDS as W, diffWords, type LeagueStandings, type LeagueStandingsRow, type StandingsLabels } from '@/lib/league-standings';
 import LoadingState from '@/components/shared/LoadingState';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 
@@ -42,8 +45,7 @@ interface DivisionState { name: string; published: boolean; showStandings: boole
 export default function StandingsPage() {
   const { seasonId } = useParams<{ seasonId: string }>();
   const { currentOrg, user } = useOrg();
-  // Admin Design Continuity slice 2: the kit's patch over each hand-set style while the switch is on.
-  const kx = useKitStyle();
+  const isPhone = useIsPhone();
   // J3-012: every /api/admin fetch must carry the org slug so the server resolves the URL's org.
   const orgQuery = currentOrg?.slug ? `?orgSlug=${encodeURIComponent(currentOrg.slug)}` : '';
 
@@ -57,25 +59,31 @@ export default function StandingsPage() {
   const [divState, setDivState]     = useState<DivisionState | null>(null);
   const [loading, setLoading]       = useState(true);
   const [standingsLoading, setStandingsLoading] = useState(false);
-  // A table that failed to load reads as empty, not as loading forever.
+  // A read that failed says so, with a retry: it used to say "No scores yet", which is a fact about the season.
   const [loadFailed, setLoadFailed] = useState(false);
+  const [seasonFailed, setSeasonFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   // Only the newest request may write: a slower answer for the division just left is dropped.
   const latestLoad = useRef(0);
 
   // Load season + divisions
   useEffect(() => {
     if (!canView) return;
+    let stale = false;
     fetch(`/api/admin/house-league/seasons/${seasonId}${orgQuery}`)
-      .then(r => r.json())
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error())))
       .then(d => {
+        if (stale) return;
         if (d.season) setSeason({ id: d.season.id, name: d.season.name });
         if (d.divisions?.length) {
           setDivisions(d.divisions);
           setSelectedDiv(d.divisions[0].id);
         }
       })
-      .finally(() => setLoading(false));
-  }, [seasonId, canView, orgQuery]);
+      .catch(() => { if (!stale) setSeasonFailed(true); })
+      .finally(() => { if (!stale) setLoading(false); });
+    return () => { stale = true; };
+  }, [seasonId, canView, orgQuery, attempt]);
 
   // Load standings when division changes
   const loadStandings = useCallback(async (divId: string) => {
@@ -153,46 +161,32 @@ export default function StandingsPage() {
 
   if (!user) return null;
   if (!canView) return <NotYours page="houseLeague" />;
-  if (loading) {
-    return (
-      <div className={styles.page}>
-        <LoadingState label="Loading standings…" />
-      </div>
-    );
+  if (loading) return <PageLoading label="Loading standings…" />;
+  if (seasonFailed) {
+    return <div className={repKit.page}><LoadFailed title={W.admin.loadFailed} onRetry={() => { setSeasonFailed(false); setLoading(true); setAttempt(n => n + 1); }} /></div>;
   }
 
-  // The table's row styles, built once per render rather than once per row (slice 2 /simplify).
-  const leaderRowStyle = kx({ background: 'rgba(var(--logic-lime-rgb),0.04)' }, { background: 'var(--home-olive-soft)' });
-  const rankCellStyle = kx({ textAlign: 'center', color: 'var(--white-30)', fontWeight: 600 }, KIT_INK.tertiary);
-  const leaderNameStyle = kx({ fontWeight: 600, color: 'var(--logic-lime)' }, KIT_INK.accent);
-  const teamNameStyle = kx({ fontWeight: 600, color: '#f0f0f0' }, KIT_INK.primary);
+  const l = standings?.labels;
+  type Col = { key: string; head: string; tip: string; cell: (r: LeagueStandingsRow) => React.ReactNode; strong?: boolean };
+  const col = (key: string, head: string, tip: string, cell: Col['cell'], strong = false): Col => ({ key, head, tip, cell, strong });
+  const gp = col('gp', W.col.gp, W.tip.gp, r => r.gamesPlayed);
+  const record = [col('w', W.col.w, W.tip.w, r => r.wins), col('l', W.col.l, W.tip.l, r => r.losses), col('t', W.col.t, W.tip.t, r => r.ties),
+    col('pts', W.col.pts, W.tip.pts, r => r.points, true)];
+  const runs = l ? [col('rf', l.forAbbr, l.forName, r => r.runsFor), col('ra', l.againstAbbr, l.againstName, r => r.runsAgainst)] : [];
+  const diff = l ? [col('rd', l.diffAbbr, W.tip.diff(l), r => diffWords(r.runDifferential))] : [];
+  // ⚖ On a phone the figures that decide the table come first; the rest slide in from the right (ask 9).
+  const cols = isPhone ? [...record, ...diff, gp, ...runs] : [gp, ...record, ...runs, ...diff];
 
   return (
-    <div className={styles.page}>
+    <div className={repKit.page}>
       {/* No header of its own: the season's frame names the page (Club Tier Stage 13i, A4). */}
-
-      {/* Toolbar */}
-      <div className={styles.scheduleToolbar}>
+      <CoachListToolbar actions={(
+        <ExportMenu formats={['xlsx', 'csv']} onExportXLSX={handleExportXLSX} onExportCSV={handleExportCSV} disabled={!scored} />
+      )}>
         {divisions.length > 1 && (
-          <select
-            className={styles.divSelect}
-            value={selectedDiv}
-            onChange={e => setSelectedDiv(e.target.value)}
-          >
-            {divisions.map(d => (
-              <option key={d.id} value={d.id}>{d.name}</option>
-            ))}
-          </select>
+          <SingleSelectDropdown label={W.admin.division} options={divisions.map(d => ({ id: d.id, label: d.name }))} value={selectedDiv} onChange={setSelectedDiv} lead />
         )}
-        <div style={{ marginLeft: 'auto' }}>
-          <ExportMenu
-            formats={['xlsx', 'csv']}
-            onExportXLSX={handleExportXLSX}
-            onExportCSV={handleExportCSV}
-            disabled={!scored}
-          />
-        </div>
-      </div>
+      </CoachListToolbar>
 
       {/* What families can't see (9e·4, 9e·5): said above the table, which the club always sees. */}
       {divState && !standingsLoading && (!divState.showStandings ? (
@@ -202,85 +196,48 @@ export default function StandingsPage() {
       ) : null)}
 
       {/* Standings table */}
-      {standingsLoading || (!!selectedDiv && !standings && !loadFailed) ? (
+      {loadFailed ? (
+        <LoadFailed title={W.admin.loadFailed} onRetry={() => void loadStandings(selectedDiv)} />
+      ) : standingsLoading || (!!selectedDiv && !standings) ? (
         <LoadingState label="Loading standings…" />
-      ) : !scored ? (
-        <div style={kx({
-          padding: '2.5rem 1.5rem',
-          textAlign: 'center',
-          border: '1px dashed var(--white-10)',
-          borderRadius: '2px',
-          color: 'var(--white-35)',
-          fontSize: '0.9rem',
-        }, KIT_SURFACE.empty)}>
-          {W.admin.empty}
-        </div>
+      ) : !scored || !l ? (
+        <EmptyCard title={W.admin.emptyTitle}>{W.admin.emptyText}</EmptyCard>
       ) : (
-        <div style={{ overflowX: 'auto' }}>
-          <table className={styles.scheduleTable}>
-            <thead>
-              <tr>
-                <th scope="col" style={{ width: '2.5rem', textAlign: 'center' }}>{W.col.rank}</th>
-                <th scope="col">{W.col.team}</th>
-                <th scope="col" style={{ textAlign: 'center' }} title={W.tip.gp}>{W.col.gp}</th>
-                <th scope="col" style={{ textAlign: 'center' }} title={W.tip.w}>{W.col.w}</th>
-                <th scope="col" style={{ textAlign: 'center' }} title={W.tip.l}>{W.col.l}</th>
-                <th scope="col" style={{ textAlign: 'center' }} title={W.tip.t}>{W.col.t}</th>
-                <th scope="col" style={{ textAlign: 'center' }} title={W.tip.pts}>{W.col.pts}</th>
-                <th scope="col" style={{ textAlign: 'center' }} title={standings.labels.forName}>{standings.labels.forAbbr}</th>
-                <th scope="col" style={{ textAlign: 'center' }} title={standings.labels.againstName}>{standings.labels.againstAbbr}</th>
-                <th scope="col" style={{ textAlign: 'center' }} title={W.tip.diff(standings.labels)}>{standings.labels.diffAbbr}</th>
-                <th scope="col" title={W.admin.levelTip(standings.labels)}>{W.admin.levelCol}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(row => {
-                const lead = row.place === 1;
-                // A team with no counted game reads dashes, not zeros (copy §1.1).
-                const dash = <span className={styles.standDash} title={W.tip.dash}>{W.dash}</span>;
-                const n = (v: number) => (row.counted ? v : dash);
-                return (
-                  <tr key={row.team.id} style={lead ? leaderRowStyle : undefined}>
-                    <td style={rankCellStyle} title={row.tied ? W.placeTip(row.place!) : undefined}>
-                      {W.place(row.place!, row.tied)}
-                    </td>
-                    <td>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                        {row.team.color && (
-                          <span className={styles.teamDot} style={{ background: row.team.color }} />
-                        )}
-                        <span style={lead ? leaderNameStyle : teamNameStyle}>
-                          {row.team.name}
-                        </span>
+        <>
+          <div className={repKit.tableFrame} role="region" aria-label={W.title} tabIndex={0}>
+            <table className={`${repKit.table} ${css.table}`}>
+              <thead>
+                <tr>
+                  <th scope="col" className={css.place}>{W.col.rank}</th>
+                  <th scope="col" className={css.name}>{W.col.team}</th>
+                  {cols.map(c => <th key={c.key} scope="col" className={repKit.num} title={c.tip}>{c.head}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(row => (
+                  <tr key={row.team.id}>
+                    <td className={css.place} title={row.tied ? W.placeTip(row.place!) : undefined}>{W.place(row.place!, row.tied)}</td>
+                    <td className={css.name}>
+                      <span className={css.team}>
+                        {row.team.color && <span className={css.dot} style={{ background: row.team.color }} aria-hidden />}
+                        {row.team.name}
                       </span>
+                      {/* Who shares the place, under the name (it was an eleventh column). */}
+                      {row.tied && <span className={repKit.cellSub} title={W.admin.levelTip(l)}>{W.admin.levelUnder(row.levelWith.map(t => t.name))}</span>}
                     </td>
-                    <td style={{ textAlign: 'center' }}>{n(row.gamesPlayed)}</td>
-                    <td style={{ textAlign: 'center', fontWeight: 600 }}>{n(row.wins)}</td>
-                    <td style={{ textAlign: 'center' }}>{n(row.losses)}</td>
-                    <td style={{ textAlign: 'center' }}>{n(row.ties)}</td>
-                    <td className={styles.scoreCell} style={{ textAlign: 'center' }}>{n(row.points)}</td>
-                    <td style={{ textAlign: 'center' }}>{n(row.runsFor)}</td>
-                    <td style={{ textAlign: 'center' }}>{n(row.runsAgainst)}</td>
-                    <td style={{
-                      textAlign: 'center',
-                      fontWeight: 600,
-                      color: row.runDifferential > 0
-                        ? 'var(--success-light)'
-                        : row.runDifferential < 0
-                          ? 'var(--danger-light)'
-                          : 'var(--text-tertiary)', // 0 differential: --white-40 was 3.77:1 on Dark
-                    }}>
-                      {row.counted ? diffWords(row.runDifferential) : dash}
-                    </td>
-                    <td title={row.tied ? W.admin.levelTip(standings.labels) : undefined}>
-                      {row.tied ? W.admin.levelCell(row.levelWith.map(t => t.name)) : null}
-                    </td>
+                    {cols.map(c => (
+                      // A team with no counted game reads dashes, not zeros (copy §1.1).
+                      <td key={c.key} className={`${repKit.num}${c.strong ? ` ${css.points}` : ''}`}>
+                        {row.counted ? c.cell(row) : <span className={styles.standDash} title={W.tip.dash}>{W.dash}</span>}
+                      </td>
+                    ))}
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className={`${repKit.notes} ${css.slide}`}>{W.admin.slide(l)}</p>
+        </>
       )}
 
       {/* "How the table is ranked" (9e·2): the rules the public page shows, built from what the table sorts by. */}

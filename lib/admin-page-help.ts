@@ -55,13 +55,13 @@ export const DASHBOARD_HELP = {
  */
 export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   overview: org(['club-overview'], 'Overview'),
-  // ── Rep teams (six tabs) and its one record page ──
+  // ── Rep teams (five tabs) and its record pages ──
   'rep-teams/rt-teams': rep(['team-board', 'recipe-create-team-program-year'], 'Teams'),
-  'rep-teams/rt-assistant-coaches': rep(['assistant-coaches-page', 'recipe-assign-coach-access'], 'Assistant coaches'),
   'rep-teams/rt-docs': rep(['recipe-publish-document-templates'], 'Document templates'),
-  'rep-teams/rt-shared-library': rep(['shared-library'], 'Shared library'),
+  'rep-teams/rt-shared-library': rep(['shared-library'], 'Tags, awards and drills'),
   'rep-teams/rt-past': rep(['team-urls-past'], 'Past seasons'),
-  'rep-teams/rt-bring-in': rep(['recipe-bring-in-coach-team'], 'Bring in a coach’s team'),
+  'rep-teams/rt-setup': rep(['rep-teams-setup'], 'Setup'),
+  'rep-teams-bring-in': rep(['recipe-bring-in-coach-team'], 'Bring in a coach’s team'),
   // ── A rep team (five tabs) and its two record pages ──
   'team/team': rep(['team-page', 'recipe-seasons'], 'Team page'),
   'team/roster': rep(['team-roster-read', 'recipe-accept-player-to-roster'], 'Roster'),

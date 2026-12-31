@@ -192,14 +192,13 @@ describe('the floor · a control is a fingertip at 768 and under (PH6a)', () => 
     touch(COACH, /\.colPagerBtn \{ min-width: var\(--tap-min, 44px\); min-height: var\(--tap-min, 44px\); \}\s*\.colPagerRange \{ padding: 0; \}/);
   });
 
-  it('Shared library\'s symbol buttons are 44 wide and say what they do', () => {
-    touch('app/[orgSlug]/admin/rep-teams/rep-teams.module.css', /\.btnIcon \{ min-width: var\(--tap-min, 44px\);/);
-    const page = readSource('app/[orgSlug]/admin/rep-teams/shared-library/page.tsx');
-    const buttons = [...page.matchAll(/<button\b((?:[^>]|=>)*)>\s*<(?:Check|X|Pencil|Trash2|GitMerge|Archive) size=\{14\} \/>\s*<\/button>/g)];
-    assert.ok(buttons.length >= 14, `only ${buttons.length} symbol buttons found: this check has lost sight of some`);
-    for (const m of buttons) {
-      assert.match(m[1], /aria-label=|title=/, `no spoken name: ${m[0].slice(0, 120)}`);
-      assert.match(m[1], /styles\.btnIcon/, `not 44 wide: ${m[0].slice(0, 120)}`);
+  // Its 14 little symbol buttons went with Club seats Stage 5B: a row opens its window, and the window's buttons are words.
+  it('Tags, awards and drills keeps no bare symbol button: rows open windows', () => {
+    for (const f of ['SharedLibraryScreen', 'ItemWindows']) {
+      const src = readSource(`components/admin/kit/club/shared-library/${f}.tsx`);
+      const bare = [...src.matchAll(/<button\b((?:[^>]|=>)*)>\s*<[A-Z][A-Za-z0-9]* size=\{\d+\}[^>]*\/>\s*<\/button>/g)];
+      assert.deepEqual(bare.map(m => m[0].slice(0, 120)), [], `${f}: a symbol alone`);
     }
+    assert.match(readSource('components/admin/kit/club/shared-library/SharedLibraryScreen.tsx'), /<ClubRow /);
   });
 });

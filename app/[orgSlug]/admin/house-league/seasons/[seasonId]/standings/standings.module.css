@@ -1,0 +1,18 @@
+/* A season's Standings (Club seats Stage 5B, ask 9): the kit's framed table; on a phone the place and the team stay put
+   while the figures slide under them. */
+/* Separate borders: a collapsed one doesn't paint reliably on a pinned cell, and the hairlines dropped out under names. */
+.table.table { border-collapse: separate; border-spacing: 0; }
+.table th.place, .table td.place { width: 3.25rem; padding-right: 0.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.table td.place { color: var(--text-tertiary); }
+.team { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 650; }
+.dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.table td.points { font-weight: 700; }
+.slide { display: none; }
+
+@media (max-width: 640px) {
+  .table th, .table td { padding-inline: 0.65rem; }
+  .table th.place, .table td.place { position: sticky; left: 0; z-index: 1; min-width: 3rem; width: 3rem; padding-inline: 0.5rem 0.35rem; background: var(--card-bg); }
+  /* The pinned pair's edge is an inset shadow, not a border (the table standard, K-06). */
+  .table th.name, .table td.name { position: sticky; left: 3rem; z-index: 1; min-width: 7.5rem; max-width: 10rem; background: var(--card-bg); overflow-wrap: anywhere; box-shadow: inset -1px 0 var(--home-line-strong); }
+  .slide { display: block; }
+}

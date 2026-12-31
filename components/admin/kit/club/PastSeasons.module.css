@@ -1,0 +1,48 @@
+/* Past seasons, a team's History, and one past season (Club seats Stage 5B). */
+
+/* One team's past seasons (owner 2026-12-25): fixed widths, so every team's columns line up down the page. */
+.table { table-layout: fixed; min-width: 42rem; }
+.tableWithRecord { min-width: 52rem; }
+.year { width: 5.25rem; }
+.age { width: 7.25rem; }
+.players { width: 6rem; }
+.record { width: 7rem; }
+.tryouts { width: 9rem; }
+.status { width: 8.5rem; }
+.go { width: 2.75rem; }
+/* On a phone's rows: the year after a name that doesn't say it, and a caption line of its own. */
+.quietYear { margin-left: 0.4rem; font-weight: 400; color: var(--text-tertiary); }
+.line { display: block; }
+
+/* Past seasons: a team's heading over its own table. */
+.team + .team { margin-top: 2rem; }
+.teamHead { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+.teamHead h2 { margin: 0; font-size: var(--type-heading); font-weight: 700; }
+.teamDot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.teamDivision { font-size: var(--type-support); color: var(--text-tertiary); }
+.teamHead a { margin-left: auto; font-size: var(--type-support); }
+
+/* ── One past season ── */
+/* The facts are one joined band; on a phone each is a row, its label left and its figure right (owner: phone figures are rows). */
+.band { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0 0 1rem; border: 1px solid var(--home-line); border-radius: 8px; background: var(--card-bg); }
+.fact { min-width: 0; padding: 0.7rem 1rem; border-right: 1px solid var(--home-line); }
+.fact:last-child { border-right: 0; }
+.fact dt { font-family: var(--font-data); font-size: var(--type-label); font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-tertiary); } /* type-ok: eyebrow */
+.fact dd { margin: 0.15rem 0 0; font-size: var(--type-title); font-weight: 750; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.nameRow { display: flex; align-items: center; gap: 1rem; margin: 0 0 1rem; padding: 0.75rem 1.1rem; border: 1px solid var(--home-line); border-radius: 8px; background: var(--card-bg); }
+.nameRow > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.nameLabel { display: block; font-size: var(--type-support); color: var(--text-tertiary); }
+.foldCount { margin-left: auto; font-weight: 400; font-size: var(--type-support); color: var(--text-tertiary); }
+.foldCount + svg { margin-left: 0; }
+.fold { position: relative; overflow-x: auto; }
+.foldNote { margin: 0; padding: 0.9rem 1.1rem; color: var(--text-secondary); }
+.number { width: 4rem; }
+@media (max-width: 640px) {
+  .band { grid-auto-flow: row; }
+  .fact { display: flex; align-items: center; justify-content: space-between; border-right: 0; border-bottom: 1px solid var(--home-line); }
+  .fact:last-child { border-bottom: 0; }
+  .fact dd { margin: 0; font-size: var(--type-heading); }
+}
+@media (max-width: 768px) {
+  .teamHead a { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+}

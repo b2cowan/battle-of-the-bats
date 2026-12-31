@@ -238,7 +238,7 @@ describe('1b — the move between plans (Ask 4, D7) and the second-subscription 
 
   it('the team-cap refusal offers the move up, structured', () => {
     for (const route of ['app/api/admin/rep-teams/teams/route.ts', 'app/api/admin/rep-teams/teams/[teamId]/route.ts']) {
-      assert.match(read(route), /teamLimitRefusal\(ctx!\.org\.planId, cap, currentCount\)/, route);
+      assert.match(read(route), /teamLimitRefusal\(ctx!\.org\.planId, cap, currentCount(?:, \{ canMakeRoom: runsTheClub \})?\)/, route);
     }
   });
 });

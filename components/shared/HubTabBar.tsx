@@ -129,7 +129,8 @@ export default function HubTabBar<Id extends string>({
   // phone's directly under the team bar. The in-page row is only ever the first paint's, and a shell with no band keeps it.
   const dock = band ? (desktop ? bandSlot?.el : bandSlot?.phoneEl) ?? null : null;
   const docked = !!dock;
-  const tabsKey = tabs.map(t => `${t.id}:${t.label}`).join('|');
+  // A mark (a waiting count) lands after the first paint and widens its tab, so it is part of what the row says too.
+  const tabsKey = tabs.map(t => `${t.id}:${t.label}${t.mark ? '+' : ''}`).join('|');
   useEffect(() => {
     const el = barRef.current;
     if (!el) return;

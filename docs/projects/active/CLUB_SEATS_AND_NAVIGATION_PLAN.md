@@ -707,10 +707,18 @@ Whether this project takes 13h off "Club, after launch" is the owner's call (§9
 - [x] (5A, built 2026-12-30) **"Seat" means one thing (ruled 2026-12-23, Stage 3C ask 3):** a counted plan sign-in. The ~25 older strings where
   it means a position in the club (People setup, communications help, the account-close words, coach staff chat) get
   another word. `/marketing` found them in the 3C pass; grep `seat` across screens and `lib/help-content` again first.
-- [ ] **5B, the screens.** Older screens onto the standard: Rep teams (the Assistant coaches tab goes), Shared library, Past
-  seasons, a team's History and one past season; a season's Standings; PDF settings. (The board and the Audit log already are.) One way of saving, one style of status chip,
-  one way of saying "done".
-- [ ] Help pages via `/docs` in the same stage. `npm run check:layout -- --changed`. `/review`.
+- [x] **5B, the screens** (built 2026-12-31, items 1 to 5 of the build prompt). Rep teams has five tabs (Teams, Document
+  templates, Tags, awards and drills, Past seasons, Setup): what waits on you sits above the teams, an invite is approved on
+  that team's Coaches page, and whoever runs every level can start a team. Tags, awards and drills, PDF settings and Setup
+  save each answer on its own; a season's Standings, Past seasons, a team's History and one past season are on the standard.
+  (The board and the Audit log already were.) Help, NAV_STANDARD and the design log with it. `/simplify`, `/review` (three
+  reviewers, no Critical), `/legal` and the words check done.
+- [ ] **5B, the last piece: one style of status chip, one way of saying "done"** (item 6, its own commit). Sorted 2026-12-31: 48
+  floating pills in 45 files, 35 on pages and 13 in windows. **None would be out of sight:** the shared notice floats at the
+  bottom of the screen since the owner's 2026-12-22 ruling, and sits in place in a window. It first needs a "done with it"
+  callback, a way to stay until closed, and a working Undo inside a window; eleven pills that also report a failure with a green tick get
+  the error look.
+- [ ] The combined Stage 5 walk, after that piece.
 
 ### Stage 6 — The fourteen gaps
 

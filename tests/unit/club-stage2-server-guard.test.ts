@@ -602,7 +602,7 @@ describe('B09 / B11 / B12 / B13 — the rest of the server list', () => {
     assert.ok(edit.indexOf('!inScope.has(s.teamId)') < edit.indexOf(".from('rep_cost_allocations')"), 'the group check comes before the write');
   });
 
-  it('B10: coach standing on the four routes and the oversight list is TEAM MEMBERSHIP', () => {
+  it('B10: coach standing on the four routes is TEAM MEMBERSHIP (the oversight list went with its tab, Club seats 5B)', () => {
     const access = functionBody(readCode('lib/team-workspace-entitlements.ts'), 'getTeamScopedRepTeamAccess');
     // The membership read, inline (session 2, 2026-09-29): same four filters as getActiveTeamMembership.
     assert.match(access, /\.from\('rep_team_staff_memberships'\)[\s\S]*?\.eq\('org_id', params\.orgId\)[\s\S]*?\.eq\('team_id', params\.repTeamId\)[\s\S]*?\.eq\('user_id', params\.userId\)[\s\S]*?\.eq\('status', 'active'\)/);
@@ -610,7 +610,6 @@ describe('B09 / B11 / B12 / B13 — the rest of the server list', () => {
     // ⚠ Never through coach-membership, even dynamically: this file is in the BROWSER bundle (via
     // db.ts), and coach-membership → api-auth → next/headers 500'd every dev page (2026-09-29).
     assert.doesNotMatch(readCode('lib/team-workspace-entitlements.ts'), /['"]\.\/coach-membership['"]/);
-    assert.match(functionBody(readCode('lib/db.ts'), 'getOrgAssistantCoaches'), /from\('rep_team_staff_memberships'\)/);
     assert.match(readCode('app/api/coaches/[orgSlug]/team-links/route.ts'), /getActiveTeamMembership\(ctx\.org\.id, workspace\.repTeamId, ctx\.user\.id\)/);
   });
 

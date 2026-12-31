@@ -255,7 +255,7 @@ describe('the formatting benchmark (plan §6 "Across every stage — formatting"
     // at the window's foot under the nav, so a failed save on a phone was invisible).
     assert.match(kit, /@media \(max-width: 900px\) \{\s*\.savePill \{[^}]*bottom: calc\(var\(--bottom-nav-height/, 'the pill clears the bottom nav at ≤900');
     assert.doesNotMatch(team.slice(team.indexOf('function TeamDetails')), />Save<|Save changes/);
-    assert.match(readCode('components/admin/kit/club/AddTeamDialog.tsx'), /Add team'\}/, 'a new team is an explicit Add');
+    assert.match(readCode('components/admin/kit/club/AddTeamDialog.tsx'), /busy \? 'Adding…' : REP_TEAMS_WORDS\.add\}/, 'a new team is an explicit Add');
   });
 });
 

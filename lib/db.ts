@@ -3837,16 +3837,6 @@ export async function removeRepTeamCoach(coachId: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function getRepTeamCoachById(coachId: string): Promise<RepTeamCoach | null> {
-  const { data, error } = await supabaseAdmin
-    .from('rep_team_coaches')
-    .select('*')
-    .eq('id', coachId)
-    .maybeSingle();
-  if (error) throw error;
-  return data ? mapRepTeamCoach(data) : null;
-}
-
 /** After removing an assistant, drop their capability-less `coach` org membership if they no longer
  *  coach any team in that org — keeps guest memberships from lingering. Never touches other roles. */
 export async function cleanupOrphanedCoachMembership(orgId: string, userId: string): Promise<void> {
@@ -3990,92 +3980,6 @@ export async function getRepTeamStaffForYear(
     if (a.coachRole !== b.coachRole) return a.coachRole === 'head_coach' ? -1 : 1;
     return a.createdAt.localeCompare(b.createdAt);
   });
-}
-
-export interface OrgAssistantCoach {
-  coachId: string;
-  teamId: string;
-  teamName: string;
-  teamGroupId: string | null;
-  /** The team's LIVE season, when it has one — null between seasons (the person is still staff). */
-  programYearId: string | null;
-  programYearName: string;
-  userId: string;
-  displayName: string | null;
-  email: string | null;
-  capabilities: AssistantCapabilityGrants | null;
-}
-
-/**
- * Every ASSISTANT on an org's teams — the admin oversight list. Enriched with team + name/email +
- * their CURRENT capability grants. Head coaches are excluded.
- *
- * ⚠ READ FROM TEAM MEMBERSHIP (Club Tier Stage 2, B10). This read the live seasons' record rows, so
- * between seasons a club's assistants vanished from the list while they still held the team, and it
- * showed the grants a season row was minted with rather than the ones the person holds now. `coachId`
- * is now the MEMBERSHIP id (the oversight route's remove resolves it; a season row's id still works).
- */
-export async function getOrgAssistantCoaches(orgId: string): Promise<OrgAssistantCoach[]> {
-  const { data, error } = await supabaseAdmin
-    .from('rep_team_staff_memberships')
-    .select(`
-      id, team_id, user_id, capabilities,
-      rep_teams!team_id ( name, group_id )
-    `)
-    .eq('org_id', orgId)
-    .eq('status', 'active')
-    .eq('coach_role', 'assistant_coach');
-  if (error) throw error;
-
-  const rows = (data ?? []) as any[];
-  if (rows.length === 0) return [];
-
-  const teamIds = [...new Set(rows.map(r => r.team_id as string))];
-  const { data: openYears, error: yErr } = await supabaseAdmin
-    .from('rep_program_years')
-    .select('id, team_id, name, status, created_at')
-    .in('team_id', teamIds)
-    .in('status', [...LIVE_SEASON_STATUSES]);
-  if (yErr) throw yErr;
-  const liveByTeam = new Map<string, { id: string; name: string }>();
-  for (const teamId of teamIds) {
-    const live = liveSeasonOf(((openYears ?? []) as any[])
-      .filter(y => y.team_id === teamId)
-      .map(y => ({ id: y.id as string, name: y.name as string, status: y.status as string, createdAt: y.created_at as string })));
-    if (live) liveByTeam.set(teamId, live);
-  }
-
-  const userIds = [...new Set(rows.map((r: any) => r.user_id as string))];
-  const { data: memberRows } = await supabaseAdmin
-    .from('organization_members')
-    .select('user_id, display_name')
-    .eq('organization_id', orgId)
-    .eq('status', 'active') // only name active members — an invited-but-unaccepted row shouldn't lend a name
-    .in('user_id', userIds);
-  const nameByUser = new Map((memberRows ?? []).map((m: any) => [m.user_id as string, (m.display_name as string | null) ?? null]));
-
-  // Resolve email per unique user (bounded — a handful of assistants per org). Avoids listUsers()
-  // pagination truncation on large platforms; email is display-only and best-effort.
-  const emailByUser = new Map<string, string | null>();
-  await Promise.all(userIds.map(async (uid) => {
-    try {
-      const { data } = await supabaseAdmin.auth.admin.getUserById(uid);
-      emailByUser.set(uid, data.user?.email ?? null);
-    } catch { emailByUser.set(uid, null); }
-  }));
-
-  return rows.map((r: any) => ({
-    coachId: r.id as string,
-    teamId: r.team_id as string,
-    teamName: (r.rep_teams?.name as string | null) ?? '',
-    teamGroupId: (r.rep_teams?.group_id as string | null) ?? null,
-    programYearId: liveByTeam.get(r.team_id)?.id ?? null,
-    programYearName: liveByTeam.get(r.team_id)?.name ?? '',
-    userId: r.user_id as string,
-    displayName: nameByUser.get(r.user_id) ?? null,
-    email: emailByUser.get(r.user_id) ?? null,
-    capabilities: (r.capabilities as AssistantCapabilityGrants | null) ?? null,
-  }));
 }
 
 export interface CoachingAssignment {
@@ -7578,6 +7482,38 @@ export async function getOrgSharedTags(orgId: string, kind: RepTagKind): Promise
     .order('name', { ascending: true });
   if (error) throw error;
   return (data ?? []).map(mapRepTeamTag);
+}
+
+/**
+ * What one of the club's shared tags is on, across every team (Club seats Stage 5B: "On 6 games across 3 teams.").
+ * ⚠ SCOPED TO THIS CLUB through the row that carries the tag (a game, an expense, a fundraiser), never the tag alone, and
+ * paged: a tag on more than 1,000 games would otherwise be counted short without an error.
+ */
+export async function getOrgSharedTagUsage(orgId: string, tagId: string, kind: RepTagKind): Promise<{ games: number; expenses: number; fundraisers: number; teams: number }> {
+  type Link = { host: { team_id: string } | null };
+  const read = (link: string, key: string, host: string) => fetchAll<Link>((from, to) => supabaseAdmin
+    .from(link)
+    .select(`host:${host}!inner(team_id)`)
+    .eq('tag_id', tagId)
+    .eq('host.org_id', orgId)
+    .order(key, { ascending: true })
+    .range(from, to));
+  const [games, expenses, fundraisers] = kind === 'expense'
+    ? [[], ...await Promise.all([
+      read('rep_team_expense_tags', 'expense_id', 'rep_team_expenses'),
+      read('rep_team_fundraiser_tags', 'fundraiser_id', 'rep_fundraisers'),
+    ])]
+    : [await read('rep_team_event_tags', 'event_id', 'rep_team_events'), [], []];
+  const teams = new Set([...games, ...expenses, ...fundraisers].map(r => r.host?.team_id).filter(Boolean));
+  return { games: games.length, expenses: expenses.length, fundraisers: fundraisers.length, teams: teams.size };
+}
+
+/** One of the club's shared tags, by id (null for a team's own tag or another club's). */
+export async function getOrgSharedTag(id: string, orgId: string): Promise<RepTeamTag | null> {
+  const { data, error } = await supabaseAdmin
+    .from('rep_team_tags').select('*').eq('id', id).eq('org_id', orgId).is('team_id', null).maybeSingle();
+  if (error) throw error;
+  return data ? mapRepTeamTag(data) : null;
 }
 
 export async function createOrgSharedTag(fields: {

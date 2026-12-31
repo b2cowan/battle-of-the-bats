@@ -385,6 +385,11 @@ export function roleLine(r: RoleView): { main: string; quiet: string | null } {
   return { main: r.label, quiet: r.team };
 }
 
+/** A person with a live role on a rep team: the Role filter's "All team staff" (Club seats Stage 5B, ask 3). */
+export const isTeamStaff = (p: Pick<PersonView, 'roles'>): boolean => p.roles.some(r => r.live && r.where === 'rep');
+/** The address that opens People on that choice (Rep teams › Teams links to it). */
+export const TEAM_STAFF_FILTER = 'team-staff';
+
 /** The role filter's choices: each live role label present, in the list's order of first appearance by name. */
 export function roleFilterOptions(people: readonly PersonView[]): string[] {
   const set = new Set<string>();

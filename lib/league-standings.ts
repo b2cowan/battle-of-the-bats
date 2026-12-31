@@ -233,11 +233,17 @@ export const STANDINGS_WORDS = {
 
   // §2 the admin table
   admin: {
+    /** The export's column; on the page it is a line under the team's name (`levelUnder`). */
     levelCol: 'Level with',
+    levelUnder: (names: readonly string[]) => `Level with ${joinWithAnd(names)}`,
+    division: 'Division',
+    slide: (l: StandingsLabels) => `Slide the figures for GP, ${l.forAbbr} and ${l.againstAbbr}.`,
+    loadFailed: 'We couldn’t load the standings.',
     levelTip: (l: StandingsLabels) => `Level on points, ${l.diffName.toLowerCase()} and ${l.forName.toLowerCase()}`,
     levelCell: (names: readonly string[]) => joinWithAnd(names),
     rules: (sport: string) => `Ranked the way the public page ranks it. The rules come from the season’s sport (${sport}) and can’t be changed here.`,
-    empty: 'No scores yet. Standings appear once a game has both scores.',
+    emptyTitle: 'No scores yet',
+    emptyText: 'Standings appear once a game has both scores.',
     noteUnpub: (division: string) => `Families can’t see this table yet: ${possessive(division)} schedule isn’t published.`,
     noteOff: (division: string) => `Families can’t see this table: standings are off for ${division}.`,
   },

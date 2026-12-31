@@ -5,6 +5,18 @@
 /* The season, said once, leading the count line (ruling e). */
 .season { font-weight: 650; color: var(--text-primary); margin-right: 0.5rem; }
 
+/* "See all team staff in People", after the count (Club seats Stage 5B): a quiet door, on a line of its own on a phone. */
+.count { margin-right: 0.5rem; }
+.staffLink { font-size: var(--type-support); white-space: nowrap; }
+@media (max-width: 1023px) {
+  .staffLink { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+}
+@media (max-width: 760px) {
+  .staffLink { display: flex; }
+}
+/* "Waiting on you", between the toolbar and the list. */
+.waiting { margin-bottom: 1rem; }
+
 /* "Run by Chris Navarro, VP of Rep" — after the band's name, in the band's quiet ink but NOT its capitals (a person's name). */
 .runBy {
   margin-left: 0.75rem;
@@ -59,5 +71,6 @@
 .ageLine strong { color: var(--text-primary); font-weight: 700; }
 
 /* The phone row's figure at its end: overdue in red, otherwise owing (ruling f). */
-.owed { display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; font-size: var(--type-support); }
+/* Doubled: the late tone it is worn with is a block of its own, which ran the figure and the word together. */
+.owed.owed { display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; font-size: var(--type-support); }
 .owed strong { font-size: var(--type-body); font-weight: 650; color: inherit; }

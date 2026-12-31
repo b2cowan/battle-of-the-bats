@@ -9,7 +9,7 @@
  * What it adds, org `uat-rep-club`:
  *   Two staff invites waiting for the club's approval: a team treasurer for 15U AA (Senior) and a helper for 13U AAA (Junior).
  *     The club's "Require admin approval" switch is left as it is (off by default).
- *   The Shared library filled: 3 game tags, 2 more money tags, 3 more award types (one retired), 4 drills (one retired).
+ *   Tags, awards and drills filled: 3 game tags, 2 more money tags, 3 more award types (one retired), 4 drills (one retired).
  *
  * ⚠ DEV ONLY: refuses to run unless the Supabase URL is the DEV project (and always refuses the production one).
  */
@@ -60,4 +60,4 @@ for (const name of ['Provincials', 'Rivalry week', 'Showcase']) await shared('re
 for (const name of ['Winter dome', 'Fundraiser']) await shared('rep_team_tags', { kind: 'expense', name }, { name });
 for (const [name, emoji, is_active] of [['Player of the game', '⭐', true], ['Hustle', '⚡', true], ['Coaches’ pick', '🎖️', false]]) await shared('rep_team_award_types', { name }, { emoji, is_active });
 for (const [name, usual_minutes, is_active] of [['Four corners', 10, true], ['Relay and cut-off', 15, true], ['Base-running reads', 12, true], ['Old warm-up', 8, false]]) await shared('rep_team_drills', { name }, { usual_minutes, is_active });
-ok('Shared library: game tags, money tags, award types and drills, one award type and one drill retired');
+ok('Tags, awards and drills: game tags, money tags, award types and drills, one award type and one drill retired');

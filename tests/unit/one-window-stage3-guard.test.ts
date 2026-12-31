@@ -126,12 +126,10 @@ describe('3 · Browser window.confirm is gone across the codebase (Q11)', () => 
     assert.deepEqual(offenders, [], 'use KitDialog kind="question" (or useConfirm in coaches) instead of window.confirm');
   });
 
-  it('Assistant coaches and Shared library ask through KitDialog kind="question"', () => {
-    const staff = readCode('app/[orgSlug]/admin/rep-teams/assistant-coaches/page.tsx');
-    assert.match(staff, /<KitDialog\s+kind="question"\s+title=\{`Remove \$\{removingAssistant\.displayName \|\| removingAssistant\.email \|\| 'this assistant'\}\?`\}/);
-    const lib = readCode('app/[orgSlug]/admin/rep-teams/shared-library/page.tsx');
-    assert.match(lib, /<KitDialog\s+kind="question"\s+title=\{`Delete shared tag “\$\{deletingTag\.name\}”\?`\}/);
-    assert.match(lib, /<KitDialog\s+kind="question"\s+title=\{`Merge “\$\{mergingPair\.loser\.name\}” into “\$\{mergingPair\.winner\.name\}”\?`\}/);
+  it('Tags, awards and drills asks through KitDialog kind="question" before a delete or a merge', () => {
+    const lib = readCode('components/admin/kit/club/shared-library/ItemWindows.tsx');
+    assert.match(lib, /<KitDialog kind="question" raised title=\{W\.deleteTitle\(name\)\}/);
+    assert.match(lib, /<KitDialog kind="question" raised title=\{W\.mergeTitle\(item\.name\)\}/);
   });
 });
 

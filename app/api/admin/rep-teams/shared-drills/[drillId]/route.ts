@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
-import { updateRepTeamDrill } from '@/lib/db';
+import { getOrgSharedDrills, updateRepTeamDrill } from '@/lib/db';
 import { withObservability } from '@/lib/observability';
-import { validateDrillInput } from '@/lib/rep-drills';
+import { MAX_SHARED_DRILLS_PER_ORG, validateDrillInput, type DrillInput } from '@/lib/rep-drills';
 
 /**
  * Edit, retire or restore ONE of the club's shared drills.
@@ -38,23 +38,40 @@ export const PATCH = withObservability(async (req: Request,
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 
-  // Retire/restore travels alone — a state change, not an edit.
-  if (typeof body.isActive === 'boolean' && Object.keys(body).length === 1) {
-    const drill = await updateRepTeamDrill(drillId, { orgId: ctx!.org.id, teamId: null }, { isActive: body.isActive });
-    if (!drill) return NextResponse.json({ error: 'Shared drill not found' }, { status: 404 });
-    return NextResponse.json({ drill });
-  }
-
-  const parsed = validateDrillInput(body);
-  if ('error' in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const scope = { orgId: ctx!.org.id, teamId: null };
+  const drills = await getOrgSharedDrills(ctx!.org.id, { includeRetired: true });
+  const stored = drills.find(d => d.id === drillId);
+  if (!stored) return NextResponse.json({ error: 'Shared drill not found' }, { status: 404 });
+  let name = stored.name;
 
   try {
-    const drill = await updateRepTeamDrill(drillId, { orgId: ctx!.org.id, teamId: null }, parsed.drill);
+    // Retire/restore travels alone — a state change, not an edit.
+    if (typeof body.isActive === 'boolean' && Object.keys(body).length === 1) {
+      // The limit counts what coaches can pick from, so bringing a retired drill back is held to it like adding one.
+      if (body.isActive && !stored.isActive && drills.filter(d => d.isActive).length >= MAX_SHARED_DRILLS_PER_ORG) {
+        return NextResponse.json(
+          { error: `You can share up to ${MAX_SHARED_DRILLS_PER_ORG} drills. Retire one to bring this one back.` }, { status: 400 },
+        );
+      }
+      const drill = await updateRepTeamDrill(drillId, scope, { isActive: body.isActive });
+      if (!drill) return NextResponse.json({ error: 'Shared drill not found' }, { status: 404 });
+      return NextResponse.json({ drill });
+    }
+
+    // ⚠ ONLY WHAT WAS SENT CHANGES (Club seats Stage 5B). The validator answers with every field, blank where the body
+    // said nothing, so a rename used to wipe the drill's minutes, words and tags. The name it needs is the stored one
+    // when the caller didn't send one; every field the caller left out stays as it is.
+    const parsed = validateDrillInput({ ...body, name: body.name ?? stored.name });
+    if ('error' in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
+    const sent = Object.fromEntries(Object.entries(parsed.drill).filter(([key]) => body[key] !== undefined)) as Partial<DrillInput>;
+    if (Object.keys(sent).length === 0) return NextResponse.json({ error: 'Nothing to update' }, { status: 400 });
+    name = parsed.drill.name;
+    const drill = await updateRepTeamDrill(drillId, scope, sent);
     if (!drill) return NextResponse.json({ error: 'Shared drill not found' }, { status: 404 });
     return NextResponse.json({ drill });
   } catch (error: unknown) {
     if ((error as { code?: string })?.code === '23505') {
-      return NextResponse.json({ error: `A shared drill called “${parsed.drill.name}” already exists.` }, { status: 409 });
+      return NextResponse.json({ error: `A shared drill called “${name}” already exists.` }, { status: 409 });
     }
     throw error;
   }

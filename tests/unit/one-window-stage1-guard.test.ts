@@ -49,7 +49,6 @@ describe('Q1 — one field label, sentence case, in both portals', () => {
     const composers: Array<[file: string, selector: string]> = [
       ['components/admin/kit/club/ClubKit.module.css', '.label'],
       ['app/[orgSlug]/coaches/coaches.module.css', '.label'],
-      ['app/[orgSlug]/admin/rep-teams/rep-teams.module.css', '.label'],
       ['app/[orgSlug]/admin/house-league/house-league.module.css', '.label'],
       ['app/[orgSlug]/admin/onboarding/onboarding.module.css', '.fieldLabel'],
       // The Branding page's `.label` went with its custom-colour pickers (Public tournament pages Stage 8 Part 4b).

@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
-import { updateOrgSharedAwardType } from '@/lib/db';
+import { getOrgSharedAwardTypes, updateOrgSharedAwardType } from '@/lib/db';
+import { MAX_SHARED_AWARD_TYPES } from '@/lib/rep-teams-shared-limits';
 import { withObservability } from '@/lib/observability';
 
 // Single PATCH covers rename / icon / retire / restore for a shared award type — no delete (retire
@@ -43,6 +44,15 @@ export const PATCH = withObservability(async (req: Request,
   }
 
   try {
+    // The limit counts what coaches can pick from, so bringing a retired award back is held to it like adding one.
+    if (fields.isActive) {
+      const others = (await getOrgSharedAwardTypes(ctx!.org.id)).filter(t => t.id !== typeId);
+      if (others.length >= MAX_SHARED_AWARD_TYPES) {
+        return NextResponse.json(
+          { error: `You can keep up to ${MAX_SHARED_AWARD_TYPES} shared award types. Retire one to bring this one back.` }, { status: 400 },
+        );
+      }
+    }
     const updated = await updateOrgSharedAwardType(typeId, ctx!.org.id, fields);
     if (!updated) return NextResponse.json({ error: 'Shared award type not found' }, { status: 404 });
     return NextResponse.json({ awardType: updated });

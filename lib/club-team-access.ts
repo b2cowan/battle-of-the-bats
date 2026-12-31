@@ -27,7 +27,8 @@ import { GROUP_UNSCOPED_ROLES } from './member-access';
  *
  * A role list never decides "runs": the Run choice is the person's (`organization_members.runs_rep_groups`, mig 598, for a
  * limited member; the `runs_every_level` access key for an unlimited one).
- * Club-wide writes (add a team, archive, levels, age groups, labels, the shared library, coach settings, the dues reminder
+ * ⚖ STARTING A NEW TEAM is `mayStartClubTeam`, below.
+ * Club-wide writes (bring in a coach's team, archive, levels, age groups, labels, the shared library, coach settings, the dues reminder
  * wave, a coach's two-step reset) do NOT use this rule; they stay owner or admin, each with its own check.
  *
  * Client-safe: no server imports.
@@ -51,6 +52,12 @@ export function mayChangeClubTeam(member: ClubTeamWriter, teamGroupId: string | 
  *  or treasurer (owner and admin run by role; a treasurer never writes a team). */
 export function runsEveryLevel(member: ClubTeamWriter): boolean {
   return !GROUP_UNSCOPED_ROLES.includes(member.role) && member.repGroupIds === null && member.runsRepGroups === true;
+}
+
+/** May start a NEW team: the owner, an admin, or someone who runs every level (Club seats Stage 5, ask 5, owner 2026-12-30). A new
+ *  team is in no level a limited lead runs, so a lead never starts one. */
+export function mayStartClubTeam(member: ClubTeamWriter): boolean {
+  return member.role === 'owner' || member.role === 'admin' || runsEveryLevel(member);
 }
 
 /** The member runs at least one level (a level lead). The lead's screens ask this: their landing, the orientation line. */

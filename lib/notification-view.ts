@@ -424,7 +424,8 @@ function adminDestination(rest: string, query: URLSearchParams): string | null {
   if (/^\/schedules\/?$/.test(rest)) return opens('new') ? 'Open New schedule' : 'Open Schedules';
   if (/^\/permits\/?$/.test(rest)) return 'Open Permits';
   if (/^\/org\/billing\/?$/.test(rest)) return `Open ${ADMIN_PAGE.billing}`;
-  if (/^\/rep-teams\/?$/.test(rest)) return `Open ${ADMIN_PAGE.repTeams}`;
+  // `/assistant-coaches` closed in Club seats Stage 5B; a stored bell still holds it, and it opens Teams.
+  if (/^\/rep-teams(\/assistant-coaches)?\/?$/.test(rest)) return `Open ${ADMIN_PAGE.repTeams}`;
   if (/^\/rep-teams\/bring-in\/?$/.test(rest)) return `Open ${ADMIN_PAGE.bringIn}`;
   if (/^\/rep-teams\/teams\/[^/]+\/coaches\/?$/.test(rest)) return 'Open the team’s coaches';
   if (/^\/rep-teams\/teams\/[^/]+\/?$/.test(rest)) return 'Open the team';

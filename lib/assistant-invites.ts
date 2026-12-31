@@ -88,11 +88,12 @@ export async function notifyAdminOfPendingInvite(p: {
   changed?: boolean;
 }): Promise<void> {
   const notice = staffApprovalNotice(p);
-  // WHO CAN APPROVE: members holding Rep Teams whose group covers the team — the approve route's own check
+  // WHO CAN APPROVE: members holding Rep Teams who may change this team — the approve route's own check
   // (Needs attention clears itself, owner 2026-10-16: with no list it reached every member, coaches included). An
   // empty list must never reach notify(), which would read it as every member.
-  const { data: inv } = await supabaseAdmin.from('assistant_invite_tokens').select('rep_teams!team_id ( group_id )').eq('id', p.inviteId).maybeSingle();
-  const groupId = (inv as { rep_teams?: { group_id: string | null } | null } | null)?.rep_teams?.group_id ?? null;
+  const { data: inv } = await supabaseAdmin.from('assistant_invite_tokens').select('team_id, rep_teams!team_id ( group_id )').eq('id', p.inviteId).maybeSingle();
+  const invite = inv as { team_id: string; rep_teams?: { group_id: string | null } | null } | null;
+  const groupId = invite?.rep_teams?.group_id ?? null;
   const userIds = await clubModuleUserIds(p.org, groupId, 'module_rep_teams').catch(() => [] as string[]);
   if (!userIds.length) return;
   await notify({
@@ -100,8 +101,9 @@ export async function notifyAdminOfPendingInvite(p: {
     eventType: 'assistant_coach_approval_requested',
     title: notice.title,
     body: notice.body,
-    // The approval screen itself — the only place Approve / Decline lives (the Teams tab can't answer it).
-    link: `/${p.org.slug}/admin/rep-teams/assistant-coaches`,
+    // The team's own Coaches page, where Approve and Decline sit on the invite's row (Club seats Stage 5B, ask 3). An invite
+    // that could not be read opens Teams, whose "Waiting on you" band leads to it.
+    link: `/${p.org.slug}/admin/rep-teams${invite ? `/teams/${invite.team_id}/coaches` : ''}`,
     userIds,
     metadata: { inviteId: p.inviteId, facts: notice.facts },
   }).catch(() => {});
@@ -385,28 +387,45 @@ export async function resendAssistantInvite(
   return { invite: minted.invite, rawToken: minted.rawToken, invitedByName: row.invited_by_name, teamName: row.team_name };
 }
 
-/** Approve a pending_approval invite: mint a fresh token, flip to pending, return the raw token to email. */
-export async function approveAssistantInvite(
-  inviteId: string,
-): Promise<{ rawToken: string; invite: AssistantInviteRow } | null> {
-  const { data: row } = await supabaseAdmin
-    .from('assistant_invite_tokens')
-    .select('*')
-    .eq('id', inviteId)
-    .maybeSingle<AssistantInviteRow>();
-  if (!row || row.status !== 'pending_approval') return null;
+/** How long an invite's link works: the column's own default (mig 174), restated for the approval that starts it again. */
+const INVITE_LINK_DAYS = 7;
 
+/** Approve this team's pending_approval invite: mint a fresh token, flip to pending, return the raw token to email. Null when it
+ *  was no longer waiting. */
+export async function approveAssistantInvite(
+  inviteId: string, team: { id: string; orgId: string },
+): Promise<{ rawToken: string; invite: AssistantInviteRow } | null> {
   const rawToken = generateAssistantInviteToken();
   const { data: updated, error } = await supabaseAdmin
     .from('assistant_invite_tokens')
-    .update({ token_hash: hashAssistantInviteToken(rawToken), status: 'pending' })
-    .eq('id', inviteId)
-    .eq('status', 'pending_approval') // race-safe
+    // The seven days start when the link is sent, as a resend's do: an invite that waited a week for its yes was emailed
+    // a link that had already run out (Club seats Stage 5B).
+    .update({
+      token_hash: hashAssistantInviteToken(rawToken), status: 'pending',
+      expires_at: new Date(Date.now() + INVITE_LINK_DAYS * 86_400_000).toISOString(),
+    })
+    .eq('id', inviteId).eq('team_id', team.id).eq('org_id', team.orgId)
+    .eq('status', 'pending_approval') // race-safe: a second yes, or a no a moment ago, matches nothing
     .select('*')
     .maybeSingle<AssistantInviteRow>();
-  if (error || !updated) return null;
+  if (error) throw error;
+  if (!updated) return null;
   await clearSettled({ orgIds: [updated.org_id], kinds: ['assistant_coach_approval_requested'] });
   return { rawToken, invite: updated };
+}
+
+/** The club's no to an invite still waiting for its yes. Only from `pending_approval` (race-safe: an invite approved a moment
+ *  ago in another tab is already emailed, and is cancelled, not declined). False when it was no longer waiting. */
+export async function declineAssistantInvite(inviteId: string, teamId: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin
+    .from('assistant_invite_tokens')
+    .update({ status: 'revoked' })
+    .eq('id', inviteId).eq('team_id', teamId).eq('status', 'pending_approval')
+    .select('org_id');
+  if (error) throw error;
+  if (!data?.length) return false;
+  await clearSettled({ orgIds: [(data[0] as { org_id: string }).org_id], kinds: ['assistant_coach_approval_requested'] });
+  return true;
 }
 
 /** Cancel an open invite. Pass `teamId` wherever the caller resolved one — the WHERE then re-asserts it.
@@ -421,39 +440,6 @@ export async function revokeAssistantInvite(inviteId: string, teamId?: string, d
   const { data } = await q.select('org_id');
   // Needs attention clears itself (owner 2026-10-16): a declined or cancelled invite leaves the club's Needs attention.
   await clearSettled({ orgIds: (data ?? []).map(r => (r as { org_id: string }).org_id), kinds: ['assistant_coach_approval_requested'] });
-}
-
-/** Outstanding ASSISTANT-seat invites across a whole org (the Assistant coaches oversight page),
- *  joined to team name + group for scoping. A head-coach invitation (mig 312) lives on its team's
- *  Coaches page, not here — this page approves and removes assistants. */
-export async function listOpenAssistantInvitesForOrg(
-  orgId: string,
-): Promise<{ id: string; teamId: string; teamName: string | null; teamGroupId: string | null; invitedEmail: string; status: string; staffKind: StaffKind | null; expiresAt: string; createdAt: string }[]> {
-  const { data } = await supabaseAdmin
-    .from('assistant_invite_tokens')
-    .select('id, team_id, invited_email, status, staff_kind, expires_at, created_at, rep_teams!team_id ( name, group_id )')
-    .eq('org_id', orgId)
-    .eq('coach_role', 'assistant_coach')
-    .in('status', ['pending', 'pending_approval'])
-    .order('created_at', { ascending: false });
-  return (data ?? []).map((r: any) => ({
-    id: r.id, teamId: r.team_id, teamName: r.rep_teams?.name ?? null, teamGroupId: r.rep_teams?.group_id ?? null,
-    invitedEmail: r.invited_email, status: r.status, staffKind: sanitizeStaffKind(r.staff_kind),
-    expiresAt: r.expires_at, createdAt: r.created_at,
-  }));
-}
-
-/** Fetch one invite by id (admin verification before approve/decline). */
-export async function getAssistantInviteById(
-  inviteId: string,
-): Promise<{ id: string; orgId: string; teamId: string; invitedEmail: string; status: string } | null> {
-  const { data } = await supabaseAdmin
-    .from('assistant_invite_tokens')
-    .select('id, org_id, team_id, invited_email, status')
-    .eq('id', inviteId)
-    .maybeSingle<{ id: string; org_id: string; team_id: string; invited_email: string; status: string }>();
-  if (!data) return null;
-  return { id: data.id, orgId: data.org_id, teamId: data.team_id, invitedEmail: data.invited_email, status: data.status };
 }
 
 /** Read the invite behind a raw token (for the accept page prefill). Returns null when missing. */

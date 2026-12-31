@@ -109,7 +109,7 @@ describe('every reader: a limited member with [] sees NO teams, NO level, NO tea
   });
   it('team money and sponsor payments: a member limited to none hears about no team', () => {
     const money = functionBody(readCode('lib/club-money-notify.ts'), 'clubModuleUserIds');
-    assert.match(money, /select\('id, user_id, role, capabilities, limited_to_levels'\)/);
+    assert.match(money, /select\('id, user_id, role, capabilities, limited_to_levels, runs_rep_groups'\)/);
     assert.match(money, /if \(!isLimitedToLevels\(m\.limited_to_levels, groups\?\.size \?\? 0\)\) return true;\s*return !!teamGroupId && !!groups\?\.has\(teamGroupId\);/);
     assert.doesNotMatch(money, /groups\.size === 0\) return true/, 'no rows is never "every team" again');
     // Online payments Stage 1 Session A (C6): the sponsor payment's people moved to the one notice helper, rule unchanged.

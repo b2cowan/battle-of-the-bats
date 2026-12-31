@@ -4,12 +4,11 @@ import { hasCapability } from '@/lib/roles';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { getOrgSharedAwardTypes, createOrgSharedAwardType } from '@/lib/db';
 import { withObservability } from '@/lib/observability';
+import { MAX_SHARED_AWARD_TYPES } from '@/lib/rep-teams-shared-limits';
 
 // Org-authored shared award types (Phase 3) — a league can standardize MVP / Hustle / etc. across all
 // teams. Stored with team_id NULL (org_id set). Retire (not delete) preserves any awards given with a
 // shared type; the coach picker offers active shared types alongside the team's own.
-
-const MAX_SHARED_AWARD_TYPES = 30;
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();

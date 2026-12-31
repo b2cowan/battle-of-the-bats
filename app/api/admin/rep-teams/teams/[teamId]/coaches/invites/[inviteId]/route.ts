@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { resolveClubTeam } from '@/lib/club-team-route';
 import { auditClubTeam } from '@/lib/club-team-audit';
+import type { AuthContextWithRole } from '@/lib/api-auth';
+import type { RepTeam } from '@/lib/types';
+import { sanitizeStaffKind } from '@/lib/coach-capabilities';
 import {
-  getOpenAssistantInviteForTeam, resendAssistantInvite, revokeAssistantInvite,
+  approveAssistantInvite, declineAssistantInvite, getOpenAssistantInviteForTeam, resendAssistantInvite, revokeAssistantInvite,
   sendAssistantInviteEmail, sendClubCoachInviteEmail,
 } from '@/lib/assistant-invites';
 import { clubRoleWords } from '@/lib/club-coach-invite';
@@ -16,10 +19,42 @@ import { withObservability } from '@/lib/observability';
  * The club's door sees EVERY open invitation on the team (`door: 'club'`), including a head
  * coach's own assistant invites — and it may resend or cancel those too, in their own words: a
  * resend keeps the invite's door, so a portal invite goes out again as the portal's email.
- * An invitation still waiting on the club's approval has no link to resend (approving mints it,
- * on the Assistant coaches page).
+ * An invitation still waiting on the club's approval has no link to resend: approving mints it.
+ *
+ * ⚖ APPROVE AND DECLINE LIVE HERE (Club seats Stage 5B, ask 3, owner 2026-12-30), moved from the retired Assistant coaches
+ * tab's route with their rule unchanged: whoever may change this team (`resolveClubTeam`, write), never a treasurer.
  */
 const ROUTE = '/api/admin/rep-teams/teams/[teamId]/coaches/invites/[inviteId]';
+
+/** The club's yes or no to a head coach's staff invite. Only one still waiting can be answered: anything else is a 409. */
+async function answerInvite(ctx: AuthContextWithRole, team: RepTeam, inviteId: string, action: 'approve' | 'decline'): Promise<Response> {
+  const gone = () => NextResponse.json(
+    { error: 'This invite is no longer waiting for approval. Refresh to see the team’s coaches.', code: 'not_waiting' }, { status: 409 });
+  if (action === 'decline') {
+    if (!await declineAssistantInvite(inviteId, team.id)) return gone();
+    await auditClubTeam(ctx, team, 'club_team_assistant_declined');
+    return NextResponse.json({ ok: true });
+  }
+  // An archived team's invites wait on nobody (lib/rep-teams-waiting.ts), so an old tab or bell link can't send one.
+  if (team.isArchived) {
+    return NextResponse.json({ error: 'This team is archived. Bring it back before you approve its invites.', code: 'team_archived' }, { status: 409 });
+  }
+  // Approve: a fresh token, seven days from now, and the same email the head coach's own send uses.
+  const approved = await approveAssistantInvite(inviteId, { id: team.id, orgId: ctx.org.id });
+  if (!approved) return gone();
+  await sendAssistantInviteEmail({
+    orgId: ctx.org.id,
+    email: approved.invite.invited_email,
+    teamName: approved.invite.team_name ?? team.name,
+    invitedByName: approved.invite.invited_by_name,
+    rawToken: approved.rawToken,
+    staffKind: sanitizeStaffKind(approved.invite.staff_kind),
+    // Approval is a club-only path (a workspace has no admin to approve) — never a workspace.
+    isTeamWorkspace: false,
+  });
+  await auditClubTeam(ctx, team, 'club_team_assistant_approved');
+  return NextResponse.json({ ok: true });
+}
 
 export const POST = withObservability(async (req: Request,
   { params }: { params: Promise<{ teamId: string; inviteId: string }> },) => {
@@ -29,6 +64,7 @@ export const POST = withObservability(async (req: Request,
   const { ctx, team } = resolved;
 
   const body = await req.json().catch(() => ({}));
+  if (body.action === 'approve' || body.action === 'decline') return answerInvite(ctx, team, inviteId, body.action);
   if (body.action !== 'resend') return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
 
   const open = await getOpenAssistantInviteForTeam(inviteId, team.id, 'club');

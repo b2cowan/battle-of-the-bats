@@ -341,19 +341,6 @@
   border-radius: 2px;
 }
 
-.divSelect {
-  background: var(--white-05);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 2px;
-  padding: 0.4rem 0.65rem;
-  color: var(--white-90);
-  font-size: max(0.85rem, var(--field-min));
-  font-family: var(--font-data);
-  cursor: pointer;
-}
-.divSelect option { background: var(--hud-surface); }
-@media (max-width: 768px) { .divSelect { min-height: var(--tap-min, 44px); } }
-
 .teamsLayout {
   display: flex;
   gap: 1.25rem;
@@ -528,18 +515,6 @@
 }
 
 /* ── Schedule page ────────────────────────────────────────────────────────── */
-.scheduleToolbar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
-  padding: 0.75rem 1rem;
-  background: rgba(255,255,255,0.02);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 2px;
-}
-
 .viewToggle {
   display: flex;
   border: 1px solid var(--white-10);
@@ -598,45 +573,6 @@
 
 
 /* ── List view ────────────────────────────────────────────────────────────── */
-.scheduleTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.83rem;
-}
-
-.scheduleTable th {
-  text-align: left;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--white-40);
-  border-bottom: 1px solid rgba(255,255,255,0.07);
-}
-
-.scheduleTable td {
-  padding: 0.55rem 0.75rem;
-  color: var(--white-70);
-  border-bottom: 1px solid rgba(255,255,255,0.04);
-  vertical-align: middle;
-}
-
-.scoreCell {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--logic-lime);
-}
-
-.teamDot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-right: 5px;
-  flex-shrink: 0;
-}
-
 /* ── Generate modal ───────────────────────────────────────────────────────── */
 .generateModal {
   max-width: 700px;
@@ -725,8 +661,7 @@
 /* ── Division sub-links → the portal's quiet link pill ── */
 
 /* ── Lifecycle bar and the toolbars → a quiet card strip ── */
-:global([data-admin-kit]) .teamsToolbar,
-:global([data-admin-kit]) .scheduleToolbar {
+:global([data-admin-kit]) .teamsToolbar {
   background: var(--card-bg);
   border: 1px solid var(--home-line);
   border-radius: 8px;
@@ -735,8 +670,7 @@
 /* ── Fields → the portal's field ── */
 :global([data-admin-kit]) .input,
 :global([data-admin-kit]) .select,
-:global([data-admin-kit]) .textarea,
-:global([data-admin-kit]) .divSelect {
+:global([data-admin-kit]) .textarea {
   font-family: var(--font-sans, system-ui, sans-serif);
   background: var(--home-card);
   border: 1px solid var(--home-line-strong);
@@ -747,10 +681,8 @@
 :global([data-admin-kit]) .textarea::placeholder { color: var(--text-tertiary); }
 :global([data-admin-kit]) .input:focus,
 :global([data-admin-kit]) .select:focus,
-:global([data-admin-kit]) .textarea:focus,
-:global([data-admin-kit]) .divSelect:focus { border-color: var(--home-olive); }
-:global([data-admin-kit]) .select option,
-:global([data-admin-kit]) .divSelect option { background: var(--home-card); color: var(--text-primary); }
+:global([data-admin-kit]) .textarea:focus { border-color: var(--home-olive); }
+:global([data-admin-kit]) .select option { background: var(--home-card); color: var(--text-primary); }
 :global([data-admin-kit]) .hint,
 :global([data-admin-kit]) .toggleDesc { color: var(--text-tertiary); }
 :global([data-admin-kit]) .toggleTitle { color: var(--text-primary); }
@@ -832,10 +764,8 @@
   border-radius: 8px;
 }
 :global([data-admin-kit]) .gameCard:hover { border-color: var(--home-line-strong); background: var(--card-bg); }
-:global([data-admin-kit]) .scoreCell { color: var(--text-primary); }
 
 /* The tables → the standard's ground: quiet body-face heads, hairline rows. */
-:global([data-admin-kit]) .scheduleTable th,
 :global([data-admin-kit]) .previewTable th {
   font-family: var(--font-sans, system-ui, sans-serif);
   font-size: var(--type-support);
@@ -845,7 +775,6 @@
   color: var(--text-tertiary);
   border-bottom-color: var(--home-line-strong);
 }
-:global([data-admin-kit]) .scheduleTable td,
 :global([data-admin-kit]) .previewTable td {
   color: var(--text-secondary);
   border-bottom-color: var(--home-line);
@@ -872,6 +801,6 @@
   color: var(--text-secondary);
 }
 .rankBox > b { display: block; margin-bottom: 0.2rem; color: var(--text-primary); }
-.rankBox ol { margin: 0.3rem 0; padding-left: 1.25rem; }
+.rankBox ol { margin: 0.3rem 0; padding-left: 1.25rem; list-style: decimal; }
 .rankBox p { margin: 0; }
 .rankBox .rankBoxHint { margin-top: 0.5rem; color: var(--text-tertiary); }

@@ -3,7 +3,8 @@ import { supabaseAdmin } from './supabase-admin';
 import { GROUP_UNSCOPED_ROLES } from './api-auth';
 import { isTeamMoneyMember, listActiveStaffForTeams } from './coach-membership';
 import { resolveCoachUserIdentities } from './db';
-import { canOpenModule, isLimitedToLevels } from './member-access';
+import { canOpenModule, isLimitedToLevels, runsEveryLevelGrant } from './member-access';
+import { mayChangeClubTeam } from './club-team-access';
 import { moneySectionHref } from './coach-money-links';
 import { notify } from './notify';
 import type { NotificationEventType, OrgRole, Organization } from './types';
@@ -62,7 +63,9 @@ export async function clubAccountingUserIds(
 
 /** The club's members who hold a module and may see this team (a null group = an ungrouped team) — Accounting's
  *  people above; Rep Teams' for an assistant coach waiting for approval (Needs attention clears itself, 2026-10-16:
- *  that notice reached every member, coaches included). */
+ *  that notice reached every member, coaches included).
+ *  ⚖ Rep Teams' are only the members who may CHANGE this team, the approve route's own check (`mayChangeClubTeam`; Club seats
+ *  Stage 5B): a member who only looks was told to approve something they have no button for. */
 export async function clubModuleUserIds(
   org: Organization,
   teamGroupId: string | null,
@@ -70,12 +73,13 @@ export async function clubModuleUserIds(
 ): Promise<string[]> {
   const { data, error } = await supabaseAdmin
     .from('organization_members')
-    .select('id, user_id, role, capabilities, limited_to_levels')
+    .select('id, user_id, role, capabilities, limited_to_levels, runs_rep_groups')
     .eq('organization_id', org.id)   // ⚠ organization_id, not org_id — this table predates the convention
     .eq('status', 'active');
   if (error) throw error;
   const members = (data ?? []) as {
     id: string; user_id: string; role: OrgRole; capabilities: Record<string, boolean> | null; limited_to_levels: boolean | null;
+    runs_rep_groups: boolean | null;
   }[];
   const holders = members.filter(m => m.user_id && canOpenModule(m, org, module));
   if (holders.length === 0) return [];
@@ -98,8 +102,15 @@ export async function clubModuleUserIds(
   }
   return holders
     .filter(m => {
-      if (GROUP_UNSCOPED_ROLES.includes(m.role)) return true;
       const groups = scopes.get(m.id);
+      if (module === 'module_rep_teams') {
+        const limited = !GROUP_UNSCOPED_ROLES.includes(m.role) && isLimitedToLevels(m.limited_to_levels, groups?.size ?? 0);
+        return mayChangeClubTeam({
+          role: m.role, repGroupIds: limited ? [...(groups ?? [])] : null,
+          runsRepGroups: limited ? m.runs_rep_groups === true : runsEveryLevelGrant(m.role, m.capabilities),
+        }, teamGroupId);
+      }
+      if (GROUP_UNSCOPED_ROLES.includes(m.role)) return true;
       // Limited = the fact OR any level row (Team Structure Stage 3a): limited with no levels hears about NO team.
       if (!isLimitedToLevels(m.limited_to_levels, groups?.size ?? 0)) return true;
       return !!teamGroupId && !!groups?.has(teamGroupId);

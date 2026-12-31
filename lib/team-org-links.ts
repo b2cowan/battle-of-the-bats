@@ -320,6 +320,23 @@ export async function listTeamOrgLinksForWorkspace(workspaceId: string): Promise
   return mapLinkRows((data ?? []) as TeamOrgLinkRow[]);
 }
 
+/** The open requests a COACH sent this club (`askedByOf` = 'coach'), oldest first. */
+async function coachAsksOf<T extends Parameters<typeof askedByOf>[0]>(orgId: string, columns: string): Promise<T[]> {
+  const { data, error } = await supabaseAdmin
+    .from('team_org_links')
+    .select(columns)
+    .eq('linked_org_id', orgId)
+    .eq('status', 'ownership_pending')
+    .order('updated_at', { ascending: true });
+  if (error) throw error;
+  return ((data ?? []) as unknown as T[]).filter(row => askedByOf(row) === 'coach');
+}
+
+/** Rep teams' "Waiting on you" band, and how many are in it: one read of the same rows, so the number and the rows can't part. */
+export const listMovesWaitingOnClub = async (orgId: string): Promise<TeamOrgLinkSummary[]> => mapLinkRows(await coachAsksOf<TeamOrgLinkRow>(orgId, '*'));
+export const countMovesWaiting = async (orgId: string): Promise<number> =>
+  (await coachAsksOf(orgId, 'status, link_type, approved_by_org_user_id, approved_by_team_user_id')).length;
+
 export async function listTeamOrgLinksForLinkedOrg(orgId: string): Promise<TeamOrgLinkSummary[]> {
   const { data, error } = await supabaseAdmin
     .from('team_org_links')

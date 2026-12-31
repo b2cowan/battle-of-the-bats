@@ -1,7 +1,7 @@
 {
   "app/[orgSlug]/admin/house-league/house-league.module.css": {
-    "caps": 8,
-    "face": 5
+    "caps": 7,
+    "face": 4
   },
   "app/[orgSlug]/admin/org/billing/mock-portal/mock-portal.module.css": {
     "caps": 1

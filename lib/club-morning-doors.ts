@@ -52,8 +52,9 @@ export const MORNING_BRIEF_DOORS: Record<MorningBriefKey, MorningBriefDoor> = {
     href: (base, _d, can) => (can.accounting ? `${base}/accounting/allocations?view=coming-due` : null),
   },
   assistantCoaches: {
-    label: 'Assistant coaches',
-    href: (base, _d, can) => (can.repTeams ? `${base}/rep-teams/assistant-coaches` : null),
+    label: 'New team staff',
+    // Teams, whose "Waiting on you" band is at the top (Club seats Stage 5B, ask 3).
+    href: (base, _d, can) => (can.repTeams ? `${base}/rep-teams` : null),
   },
 };
 

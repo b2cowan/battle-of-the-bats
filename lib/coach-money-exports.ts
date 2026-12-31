@@ -1756,8 +1756,7 @@ export async function downloadMoneyExport(format: MoneyExportFormat, spec: Money
       ...spec.masthead,
       logoDataUrl: settings.logoDataUrl,
     },
-    /* Our own mark, under the notes, on the club's own branding switch — force-on for the free
-       plan, off-able for the rest, exactly as the PDF footer already behaves. Same words, too. */
+    /* Our own mark, under the notes, on every plan (owner 2026-12-30), as the PDF footer has it. Same words, too. */
     /**
      * ⚠⚠ ONLY ON A FILE THAT CARRIES A MASTHEAD, AND THAT GATE IS LOAD-BEARING (/review, same
      * day it was written). The first version branded every Money spreadsheet, which quietly

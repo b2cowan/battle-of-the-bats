@@ -230,6 +230,8 @@ export const PEOPLE_WORDS = {
     colRole: 'Role',
     roleFilter: 'Role',
     everyone: 'Everyone',
+    /** Everyone with a role on a rep team, whatever it is (Club seats 5B: the Assistant coaches tab's list went here). */
+    allTeamStaff: 'All team staff',
     search: 'Search people',
     add: 'Add a person',
     tools: 'Tools',

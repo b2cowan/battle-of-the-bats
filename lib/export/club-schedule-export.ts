@@ -30,8 +30,8 @@ export interface ScheduleExportInput extends ScheduleDocInput {
 }
 
 /**
- * The club's letterhead for a workbook: its logo (the masthead's, top-left), our mark under everything when its
- * branding switch is on, and the house print setup. One helper for every club workbook (a permit's use, a schedule).
+ * The club's letterhead for a workbook: its logo (the masthead's, top-left), our mark under everything, and the
+ * house print setup. One helper for every club workbook (a permit's use, a schedule).
  */
 export async function clubWorkbookBrand(q: string) {
   // org-slug-ok: `q` is the host page's "orgSlug=…" query

@@ -27,9 +27,10 @@ const A = 'app/[orgSlug]/admin';
 const EVERY = { read: true, readMoney: true, email: true };
 
 describe('1 · one list of tabs per place', () => {
-  it('Rep teams: its six, the program’s own pages in their order', () => {
+  // Club seats Stage 5B (asks 3, 4; names 10, 11): Assistant coaches and Bring in went, Setup came.
+  it('Rep teams: its five, the program’s own pages in their order', () => {
     assert.deepEqual(repTeamsTabs(BASE).map(t => t.label),
-      ['Teams', 'Assistant coaches', 'Document templates', 'Shared library', 'Past seasons', 'Bring in a coach’s team']);
+      ['Teams', 'Document templates', 'Tags, awards and drills', 'Past seasons', 'Setup']);
   });
   it('a team: its five, out of the rail', () => {
     assert.deepEqual(teamTabs(TEAM).map(t => t.label), ['Team page', 'Roster', 'Schedule', 'Tryouts', 'Coaches']);
@@ -43,7 +44,8 @@ describe('1 · one list of tabs per place', () => {
   it('each tab lights on its own address; a team, a record page and a forwarding address light none of Rep teams’', () => {
     const rt = repTeamsTabs(BASE);
     assert.equal(placeTabFor(rt, `${BASE}/rep-teams`), 'rt-teams');
-    assert.equal(placeTabFor(rt, `${BASE}/rep-teams/bring-in`), 'rt-bring-in');
+    assert.equal(placeTabFor(rt, `${BASE}/rep-teams/setup`), 'rt-setup');
+    assert.equal(placeTabFor(rt, `${BASE}/rep-teams/bring-in`), null, 'Bring in is a page one level down: no tab lights');
     assert.equal(placeTabFor(rt, `${TEAM}/roster`), null, 'a team is its own place: Rep teams’ row is absent under it');
     const tt = teamTabs(TEAM);
     assert.equal(placeTabFor(tt, TEAM), 'team');
@@ -71,7 +73,7 @@ describe('2 · each place draws THE shared tab row, from the model', () => {
     }
     const nav = readCode('lib/admin-kit-nav.ts');
     const at = nav.slice(nav.indexOf('export function clubPlaceAt('));
-    // Team Structure Stage 2a: a member limited to some levels has no Shared library or Bring in a coach's team tab.
+    // Team Structure Stage 2a: a member limited to some levels has no Tags, awards and drills tab.
     assert.match(at, /repTeamsTabs\(base, \{ clubWide: !limitedToLevels \}\)/);
     assert.match(at, /teamTabs\(teamPath\)/);
     assert.match(at, /seasonTabs\(seasonPath, seasonAccess\)/);
@@ -112,8 +114,9 @@ describe('2 · each place draws THE shared tab row, from the model', () => {
 
 describe('3 · a page its tab row reaches has no title or back link of its own', () => {
   const tabPages = [
-    `${A}/rep-teams/page.tsx`, `${A}/rep-teams/assistant-coaches/page.tsx`, `${A}/rep-teams/bring-in/page.tsx`,
+    `${A}/rep-teams/page.tsx`, `${A}/rep-teams/setup/page.tsx`, 'components/admin/kit/club/RepTeamsSetup.tsx', `${A}/rep-teams/bring-in/page.tsx`,
     `${A}/rep-teams/documents/page.tsx`, `${A}/rep-teams/past/page.tsx`, `${A}/rep-teams/shared-library/page.tsx`,
+    'components/admin/kit/club/shared-library/SharedLibraryScreen.tsx',
     `${A}/rep-teams/teams/[teamId]/page.tsx`, `${A}/rep-teams/teams/[teamId]/roster/page.tsx`,
     `${A}/rep-teams/teams/[teamId]/schedule/page.tsx`, `${A}/rep-teams/teams/[teamId]/tryouts/page.tsx`,
     `${A}/rep-teams/teams/[teamId]/coaches/page.tsx`,
@@ -158,12 +161,13 @@ describe('3 · a page its tab row reaches has no title or back link of its own',
       assert.match(code, /useHandNamedPlace\(/, `${f} hands the header its record`);
     }
   });
-  it('a create sits in its tab’s toolbar: Add team at the Teams toolbar’s end, Add registration at Registrations’', () => {
+  it('a create sits in its tab’s toolbar: Add a team at the Teams toolbar’s end, Add registration at Registrations’', () => {
     const teams = readCode(`${A}/rep-teams/page.tsx`);
     const at = teams.indexOf('<CoachListToolbar');
     const toolbar = teams.slice(at, teams.indexOf('\n        />', at));
-    assert.match(toolbar, /aria-label="Add team"/);
-    assert.doesNotMatch(readCode('components/admin/kit/club/RepTeamsFrame.tsx'), /Add team/);
+    // Club seats Stage 5B (ask 4): the one button is a menu for the owner and admins, the window straight away for the head.
+    assert.match(toolbar, /\{addTeam\('toolbar'\)\}\s*<\/>\s*\}$/, 'the last control');
+    assert.doesNotMatch(readCode('components/admin/kit/club/RepTeamsFrame.tsx'), /Add a team|addTeam/);
     const regs = readCode('components/admin/kit/club/league/registrations/RegistrationsScreen.tsx');
     const bar = regs.slice(regs.search(/<div className=\{[^}]*\btb\.toolbar\b/), regs.indexOf('{searchField.row}'));
     assert.ok(bar.length > 0, 'the toolbar is found');

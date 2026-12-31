@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readCode } from './_source-code.ts';
-import { mayChangeClubTeam, runsSomeLevel, type ClubTeamWriter } from '../../lib/club-team-access.ts';
+import { mayChangeClubTeam, mayStartClubTeam, runsEveryLevel, runsSomeLevel, type ClubTeamWriter } from '../../lib/club-team-access.ts';
 import { LIMIT_BARRED_PROGRAMS, programBarredFor, MEMBER_PROGRAMS } from '../../lib/member-access.ts';
 import {
   AUDIT_LOG_ACTIONS, CLUB_TEAM_AUDIT_ACTIONS, auditChangeSentence, clubTeamAuditTarget, isClubTeamAuditAction,
@@ -81,7 +81,6 @@ describe('the per-team routes ask the one rule; no inline owner-or-admin copy is
     'app/api/admin/rep-teams/teams/[teamId]/program-years/[yearId]/tryouts/[regId]/route.ts',
     'app/api/admin/rep-teams/teams/[teamId]/players/[playerId]/documents/route.ts',
     'app/api/admin/rep-teams/teams/[teamId]/players/[playerId]/documents/[docId]/route.ts',
-    'app/api/admin/rep-teams/assistant-coaches/route.ts',
   ];
   it('each one refuses through refuseUnlessMayChangeTeam and holds no role test of its own', () => {
     for (const file of PER_TEAM) {
@@ -89,6 +88,12 @@ describe('the per-team routes ask the one rule; no inline owner-or-admin copy is
       assert.match(src, /refuseUnlessMayChangeTeam\(/, `${file} asks the one rule`);
       assert.doesNotMatch(src, /role !== 'owner' && ctx!?\.role !== 'admin'\) return forbidden\(\)/, `${file} keeps no inline copy`);
     }
+  });
+  it('a coach’s invite is approved and declined through the shared resolver (Club seats Stage 5B, ask 3)', () => {
+    const invites = readCode('app/api/admin/rep-teams/teams/[teamId]/coaches/invites/[inviteId]/route.ts');
+    assert.match(invites, /resolveClubTeam\(req, teamId, \{ write: true \}\)/);
+    assert.doesNotMatch(invites, /resolveClubTeam\(req, teamId\)|write: false/, 'no door here is read-only');
+    assert.doesNotMatch(invites, /ctx!?\.role [!=]==/, 'no role test of its own');
   });
   it('the shared resolver decides a write by the rule, after the team (and its level) is read', () => {
     const body = functionBody(readCode('lib/club-team-route.ts'), 'resolveClubTeam');
@@ -99,10 +104,8 @@ describe('the per-team routes ask the one rule; no inline owner-or-admin copy is
   });
   it('the server write flags read the rule', () => {
     assert.match(readCode('app/api/admin/rep-teams/teams/[teamId]/coaches/route.ts'), /canWrite: mayChangeClubTeam\(ctx, team\.groupId\)/);
-    const assistants = readCode('app/api/admin/rep-teams/assistant-coaches/route.ts');
-    // Club seats 3A: `writesSomeTeam` = owner, admin, a level lead, or someone who runs every level (as the POST's rule).
-    assert.match(assistants, /canWrite: writesSomeTeam\(ctx!\)/);
-    assert.match(assistants, /canChangeSetting: ctx!\.role === 'owner' \|\| ctx!\.role === 'admin'/);
+    // Club seats 5B (ask 3): "Waiting on you" is counted by the approve route's own rule, team by team.
+    assert.match(readCode('lib/rep-teams-waiting.ts'), /teams\.filter\(t => mayChangeClubTeam\(ctx, t\.group_id\)\)/);
   });
   it('the screens read the same rule (useClubTeamAccess), never a role list, for a team’s doors', () => {
     for (const file of [
@@ -120,7 +123,6 @@ describe('the per-team routes ask the one rule; no inline owner-or-admin copy is
 
 describe('what stays the owner’s and an admin’s', () => {
   const OWNER_ADMIN = [
-    'app/api/admin/rep-teams/teams/route.ts',
     'app/api/admin/org/team-links/route.ts',
     'app/api/admin/rep-teams/groups/route.ts',
     'app/api/admin/rep-teams/groups/[groupId]/route.ts',
@@ -134,7 +136,18 @@ describe('what stays the owner’s and an admin’s', () => {
     'app/api/admin/org/coach-settings/route.ts',
     'app/api/admin/rep-teams/dues/send-automated-reminders/route.ts',
   ];
-  it('add a team, bring in a coach’s team, levels, the shared library, coach settings and the reminder wave keep their own check', () => {
+  it('a new team is also for whoever runs EVERY level (Club seats Stage 5, ask 5, owner 2026-12-30), and nobody else', () => {
+    const post = readCode('app/api/admin/rep-teams/teams/route.ts');
+    assert.match(post, /if \(!mayStartClubTeam\(ctx!\)\) return forbidden\(\);/);
+    const may = mayStartClubTeam;
+    assert.equal(may(who('owner', null, false)), true, 'the owner');
+    assert.equal(may(who('admin', null, false)), true, 'an admin');
+    assert.equal(may(who('staff', null, true)), true, 'the head of every level');
+    assert.equal(may(who('staff', [SELECT], true)), false, 'a head limited to one level');
+    assert.equal(may(who('treasurer', null, true)), false, 'a treasurer');
+    assert.equal(may(who('staff', null, false)), false, 'a plain member');
+  });
+  it('bring in a coach’s team, levels, the shared library, coach settings and the reminder wave keep their own check', () => {
     for (const file of OWNER_ADMIN) {
       assert.match(readCode(file), /role !== 'owner' && ctx!?\.role !== 'admin'\) return/, `${file} keeps owner or admin`);
     }
@@ -158,11 +171,10 @@ describe('what stays the owner’s and an admin’s', () => {
     const create = readCode('app/api/admin/rep-teams/document-templates/route.ts');
     assert.match(create, /\} else if \(ctx!\.role !== 'owner' && ctx!\.role !== 'admin'\) \{\s*return forbidden\(\);/);
   });
-  it('someone limited to some levels has no Shared library or Bring in a coach’s team tab', () => {
+  it('someone limited to some levels has no Tags, awards and drills tab, and keeps Setup to read', () => {
     const ids = repTeamsTabs('/x/admin', { clubWide: false }).map(t => t.id);
-    assert.ok(!ids.includes('rt-shared-library') && !ids.includes('rt-bring-in'));
-    assert.ok(ids.includes('rt-teams') && ids.includes('rt-docs') && ids.includes('rt-assistant-coaches'));
-    assert.equal(repTeamsTabs('/x/admin').length, 6, 'everyone else keeps six');
+    assert.deepEqual(ids, ['rt-teams', 'rt-docs', 'rt-past', 'rt-setup']);
+    assert.equal(repTeamsTabs('/x/admin').length, 5, 'everyone else has five');
   });
 });
 
@@ -248,8 +260,7 @@ describe('every club-side team change is audited (ruling z)', () => {
       ['app/api/admin/rep-teams/teams/[teamId]/program-years/[yearId]/route.ts', ['club_team_season_changed']],
       ['app/api/admin/rep-teams/teams/[teamId]/coaches/route.ts', ['club_team_coach_invited']],
       ['app/api/admin/rep-teams/teams/[teamId]/coaches/[membershipId]/route.ts', ['club_team_coach_removed']],
-      ['app/api/admin/rep-teams/teams/[teamId]/coaches/invites/[inviteId]/route.ts', ['club_team_invite_resent', 'club_team_invite_withdrawn']],
-      ['app/api/admin/rep-teams/assistant-coaches/route.ts', ['club_team_assistant_approved', 'club_team_assistant_declined', 'club_team_coach_removed']],
+      ['app/api/admin/rep-teams/teams/[teamId]/coaches/invites/[inviteId]/route.ts', ['club_team_invite_resent', 'club_team_invite_withdrawn', 'club_team_assistant_approved', 'club_team_assistant_declined']],
       ['app/api/admin/rep-teams/teams/[teamId]/program-years/[yearId]/tryouts/route.ts', ['club_team_tryout_added']],
       ['app/api/admin/rep-teams/teams/[teamId]/program-years/[yearId]/tryouts/[regId]/route.ts', ['club_team_tryout_changed']],
       ['app/api/admin/rep-teams/teams/[teamId]/tryout-contact/route.ts', ['club_team_tryout_contact_changed']],

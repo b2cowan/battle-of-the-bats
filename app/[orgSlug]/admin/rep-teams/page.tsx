@@ -56,6 +56,13 @@ import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import { TEAM_LIST_WORDS as TL, type RunByPerson } from '@/lib/team-list-words';
 import { LEVEL_LEAD_WORDS as LL } from '@/lib/level-lead-words';
 import { useClubTeamAccess } from '@/lib/use-club-team-access';
+import { REP_TEAMS_WORDS as RW } from '@/lib/rep-teams-words';
+import { TEAM_STAFF_FILTER } from '@/lib/club-people-model';
+import type { RepTeamsWaiting } from '@/lib/rep-teams-waiting';
+import { usePeopleLink } from '@/components/admin/kit/useAdminKitNav';
+import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
+import { usePlanGating } from '@/lib/use-plan-gating';
+import { isPlanOpen } from '@/lib/plan-config';
 import {
   LEVEL_ARCHIVED, ageOrDivision, bandTeams, soleLevel,
   type BandRow, type LevelBand, type PlaceLevel, type TeamPlace,
@@ -88,10 +95,14 @@ export default function RepTeamsBoardPage() {
   usePageTitle('Rep teams');
   const orgSlug = currentOrg?.slug ?? '';
   const base = `/${orgSlug}/admin/rep-teams`;
-  // The club-wide doors (Levels and age groups, Add team, Check your age groups): the owner and admins only. A team's own
+  // The club-wide doors (Levels and age groups, Check your age groups, Bring in a coach's team): the owner and admins only. A team's own
   // doors are on its page, by the one rule (Team Structure Stage 2a).
   const canWrite = userRole === 'owner' || userRole === 'admin';
-  const { limited, runsLevels, runsEvery } = useClubTeamAccess();
+  const { limited, runsLevels, runsEvery, writesSomeTeam, startsTeams: canStartTeam } = useClubTeamAccess();
+  // ⚖ Starting a new team is also for whoever runs every level (Club seats Stage 5, ask 5, owner 2026-12-30); bringing in a
+  // coach's team stays the owner's and an admin's, so only they get the menu of two (`canWrite`).
+  const peopleLink = usePeopleLink();
+  const clubOpen = isPlanOpen(usePlanGating() ?? {}, 'club');
 
   const [teams, setTeams] = useState<BoardTeam[]>([]);
   /** The levels as Add team and Levels and age groups read them (the groups route). */
@@ -115,6 +126,8 @@ export default function RepTeamsBoardPage() {
   // their levels only). Read only — the cell links nowhere. Club Seats Stage 3A: someone who runs every level reads it too.
   const seesMoney = canOpen('module_accounting') || runsLevels || runsEvery;
   const [money, setMoney] = useState<Map<string, TeamMoney> | null>(null);
+  /** "Waiting on you" (Club seats Stage 5B, ask 3): null while unread, 'failed' when the read failed. */
+  const [waiting, setWaiting] = useState<RepTeamsWaiting | 'failed' | null>(null);
 
   const beginRead = useLatestRead();
   /**
@@ -122,13 +135,13 @@ export default function RepTeamsBoardPage() {
    * read. Read while the club is unchecked, and when one of them opens; never on every board load. Fails soft (null).
    */
   const loadSetup = useCallback(async (): Promise<AgeSetup | null> => {
-    if (!orgSlug || !canWrite) return null;
+    if (!orgSlug || !canStartTeam) return null;
     const res = await fetch(`/api/admin/rep-teams/age-groups?orgSlug=${encodeURIComponent(orgSlug)}`, { cache: 'no-store' }).catch(() => null);
     const data = res?.ok ? (await res.json().catch(() => null)) as AgeSetup | null : null;
     // A failed read keeps what the windows already hold (an open window, and its unsaved draft list, never vanish).
     if (data) setSetup(data);
     return data;
-  }, [orgSlug, canWrite]);
+  }, [orgSlug, canStartTeam]);
   /** Open a window that needs the age setup once it is read; a failed read says so and opens nothing. */
   const withSetup = (open: () => void) => () => {
     void loadSetup().then(d => {
@@ -143,8 +156,15 @@ export default function RepTeamsBoardPage() {
     const take = quiet ?? asIs;
     const current = quiet ? () => true : beginRead();
     if (!quiet) setLoadError(null);
+    const q = `orgSlug=${encodeURIComponent(orgSlug)}`;
+    // The band's rows, on their own so they never hold up the list: only for someone who answers invites or a coach's ask.
+    if (writesSomeTeam) {
+      void take(fetch(`/api/admin/rep-teams/waiting?${q}`, { cache: 'no-store' }).catch(() => null), { soft: true }).then(async res => {
+        const rows = res?.ok ? await res.json().catch(() => null) as RepTeamsWaiting | null : null;
+        if (current() && (rows || !quiet)) setWaiting(rows ?? 'failed');
+      }).catch(() => {}); // a quiet read dropped for a touch: the band stays as it was
+    }
     try {
-      const q = `orgSlug=${encodeURIComponent(orgSlug)}`;
       // Every team, archived ones included: the level counts (a level holding an archived team can't be deleted) and the
       // Archived choice read the same list the board draws from.
       const [teamsRes, groupsRes, moneyRes] = await Promise.all([
@@ -175,7 +195,7 @@ export default function RepTeamsBoardPage() {
     } finally {
       if (current() && !quiet) setLoading(false);
     }
-  }, [orgSlug, beginRead, seesMoney, canWrite, loadSetup]);
+  }, [orgSlug, beginRead, seesMoney, canWrite, writesSomeTeam, loadSetup]);
 
   useDeferredLoad(!orgLoading && !!orgSlug, load);
   useFreshOnReturn(quiet => { void load(quiet); }, { enabled: !loading && !loadError });
@@ -216,11 +236,36 @@ export default function RepTeamsBoardPage() {
     : narrowed ? TL.narrowed(choices.filter(c => filter.has(c.value)).map(levelChoiceName), shown.length, active.length)
     : limited ? LL.teamCount(active.length, levels.map(l => l.name))
     : boardLede({ teams: active.length, groups: levels.length, used: active.length, limit });
-  const lede = <>{seasonYear != null && <span className={tl.season}>{TL.season(seasonYear)}</span>}{countLine}</>;
+  const lede = (
+    <>
+      {seasonYear != null && <span className={tl.season}>{TL.season(seasonYear)}</span>}<span className={tl.count}>{countLine}</span>
+      {/* Who coaches across the teams: People already holds it (ask 3), for whoever opens People. */}
+      {peopleLink && active.length > 0 && <>{' '}<Link href={`${peopleLink.href}?role=${TEAM_STAFF_FILTER}`} className={`${ck.link} ${tl.staffLink}`}>{RW.allStaffLink}</Link></>}
+    </>
+  );
 
-  // ⚖ No header of its own: Rep teams' frame draws the title and the tab row (Club Tier Stage 13i, A2). Add team is the Teams
+  // ⚖ No header of its own: Rep teams' frame draws the title and the tab row (Club Tier Stage 13i, A2). Add a team is the Teams
   // tab's toolbar's LAST control (2026-09-30: a create belongs to its tab's toolbar, at the right end).
   if (orgLoading || loading) return <PageLoading label="Loading your teams…" />;
+
+  // The band's rows, a coach's invite first: each opens the page that answers it. Never an email address.
+  const waitingRows = waiting && waiting !== 'failed' ? [
+    ...waiting.invites.map(i => ({ key: i.id, href: `${base}/teams/${i.teamId}/coaches`, team: i.team, says: RW.inviteWaits(i.staffKind) })),
+    ...waiting.moves.map(m => ({ key: m.id, href: `${base}/bring-in`, team: m.team ?? RW.aTeam, says: RW.moveWaits(m.coach) })),
+  ] : [];
+  const startTeam = withSetup(() => setAdding(true));
+  const addTeam = (door: 'toolbar' | 'empty') => !canStartTeam ? undefined : canWrite ? (
+    <CoachToolbarMenu label={RW.add} icon={<Plus size={15} aria-hidden />} variant="primary" drawerOnPhone drawerTitle={RW.add}
+      collapseOnPhone={door === 'toolbar'} bareOnPhone={door === 'toolbar'} panelMinWidth={300}>
+      <CoachToolbarMenuItem label={RW.startNew} hint={RW.startNewSub} onSelect={startTeam} />
+      <CoachToolbarMenuItem label={RW.bringIn} hint={RW.bringInSub(clubOpen)} href={`${base}/bring-in`} />
+    </CoachToolbarMenu>
+  ) : (
+    // One choice: its window straight away, no menu (ask 5).
+    <button type="button" className={`btn btn-lime${door === 'toolbar' ? ` ${ck.iconOnlyPhone}` : ''}`} onClick={startTeam} aria-haspopup="dialog" aria-label={RW.add}>
+      <Plus size={15} aria-hidden /><span className={door === 'toolbar' ? ck.btnWord : undefined}>{RW.add}</span>
+    </button>
+  );
 
   const rowCtx: RowCtx = { base, money, viewerId, ordered, seasonYear };
 
@@ -251,15 +296,21 @@ export default function RepTeamsBoardPage() {
                   <Layers size={14} aria-hidden /><span className={ck.btnWord}>{TW.levelsButton}</span>
                 </button>
               )}
-              {canWrite && (
-                <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} onClick={withSetup(() => setAdding(true))} aria-label="Add team">
-                  <Plus size={15} aria-hidden /><span className={ck.btnWord}>Add team</span>
-                </button>
-              )}
+              {addTeam('toolbar')}
             </>
           }
         />
       )}
+
+      {!loadError && waitingRows.length > 0 && (
+        <div className={tl.waiting}>
+          <ClubRowList label={RW.waiting}>
+            <ClubRowBand count={waitingRows.length}>{RW.waiting}</ClubRowBand>
+            {waitingRows.map(r => <ClubRow key={r.key} as="link" href={r.href} chevron title={r.team} caption={r.says} />)}
+          </ClubRowList>
+        </div>
+      )}
+      {!loadError && waiting === 'failed' && <p className={repKit.notes} role="status">{RW.waitingFailed}</p>}
 
       {checkOpen && canWrite && setup && (
         <CheckAgeGroupsWindow
@@ -288,7 +339,7 @@ export default function RepTeamsBoardPage() {
         />
       )}
 
-      {/* A level with no teams: an empty list and no Add team (tab 6, edges). */}
+      {/* A level with no teams: an empty list and no Add a team (tab 6, edges). */}
       {!loadError && active.length === 0 && !narrowed && limited && (
         <p className={repKit.notes}>{LL.noTeamsInLevels(levels.map(l => l.name))}</p>
       )}
@@ -297,7 +348,7 @@ export default function RepTeamsBoardPage() {
         <EmptyCard
           icon={<Users size={20} aria-hidden />}
           title="Add your first team"
-          action={canWrite ? <button type="button" className="btn btn-lime" onClick={withSetup(() => setAdding(true))}>Add team</button> : undefined}
+          action={addTeam('empty')}
         >
           Each rep team gets its own Coaches Portal. The club names its coaches, starts and closes its seasons, and reads how every team is doing here.
         </EmptyCard>

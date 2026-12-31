@@ -2046,7 +2046,7 @@ export const SCREENS = [
   { id: 'admin-schedule-dates-off',    area: 'org', session: 'repClubOwner', ready: '[data-outside-permit]', path: (c) => `/${c.clubSlug}/admin/schedules/${c.clubDatesOffScheduleId ?? 'none-yet'}` },
   { id: 'admin-schedule-send',         area: 'org', session: 'repClubOwner', ready: '[aria-label="Read the schedule"], #read-schedule-title', path: (c) => `/${c.clubSlug}/admin/schedules/${c.clubScheduleId ?? 'none-yet'}`,
     interact: (page) => openKitDialogBy(page, page.locator('main button.btn-lime:visible:has-text("Send")')), scope: '[data-kit-dialog]' },
-  { id: 'admin-org-coach-links',       area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/bring-in` },
+  { id: 'admin-org-coach-links',       area: 'org', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/rep-teams/bring-in` },
   { id: 'admin-tournaments-list',      area: 'org', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/tournaments/manage` },
 
   // ── Rep Teams (15U AAA: a live 2026 season and a finished 2025 one) ──
@@ -2060,7 +2060,7 @@ export const SCREENS = [
   // their <h1> is the pinned bar's name, drawn from the address before the place's frame mounts. A team
   // (its own place, still on the paper) keeps its own heading, so 'h1' still serves it.
   { id: 'admin-rep-teams',             area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams` },
-  { id: 'admin-rep-assistant-coaches', area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/assistant-coaches` },
+  { id: 'admin-rep-setup',             area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/setup` },
   { id: 'admin-rep-documents',         area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/documents` },
   { id: 'admin-rep-past',              area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/past` },
   { id: 'admin-rep-shared-library',    area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/shared-library` },

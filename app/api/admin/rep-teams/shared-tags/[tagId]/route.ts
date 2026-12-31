@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
-import { renameOrgSharedTag, deleteOrgSharedTag } from '@/lib/db';
+import { renameOrgSharedTag, deleteOrgSharedTag, getOrgSharedTag, getOrgSharedTagUsage } from '@/lib/db';
 import { withObservability } from '@/lib/observability';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
@@ -12,6 +12,20 @@ function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (ctx.role !== 'owner' && ctx.role !== 'admin') return forbidden();
   return null;
 }
+
+/** What the tag is on, across the club's teams: read when its window opens (Club seats Stage 5B). */
+export const GET = withObservability(async (req: Request,
+  { params }: { params: Promise<{ tagId: string }> },) => {
+  const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
+  const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
+  const err = gate(ctx);
+  if (err) return err;
+  const { tagId } = await params;
+
+  const tag = await getOrgSharedTag(tagId, ctx!.org.id);
+  if (!tag) return NextResponse.json({ error: 'Shared tag not found' }, { status: 404 });
+  return NextResponse.json({ usage: await getOrgSharedTagUsage(ctx!.org.id, tag.id, tag.kind) });
+}, { route: '/api/admin/rep-teams/shared-tags/[tagId]' });
 
 export const PATCH = withObservability(async (req: Request,
   { params }: { params: Promise<{ tagId: string }> },) => {

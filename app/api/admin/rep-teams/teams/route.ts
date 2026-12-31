@@ -16,6 +16,7 @@ import { orderTeams, pickAges } from '@/lib/team-order';
 import { readLevelRunners, readTeamPlaces } from '@/lib/team-order-server';
 import { startFirstSeason, firstSeasonName, type FirstSeasonResult } from '@/lib/rep-first-season';
 import { auditClubTeam } from '@/lib/club-team-audit';
+import { mayStartClubTeam } from '@/lib/club-team-access';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();
@@ -131,7 +132,11 @@ export const POST = withObservability(async (req: Request) => {
   const err = gate(ctx);
   if (err) return err;
 
-  if (ctx!.role !== 'owner' && ctx!.role !== 'admin') return forbidden();
+  // ⚖ WHO STARTS A NEW TEAM (Club seats Stage 5, ask 5, owner 2026-12-30): the owner, an admin, or someone who runs EVERY level
+  // (the head of rep teams). A head limited to some levels, a treasurer and a plain member are refused. The plan's team limit
+  // below stops everyone alike. Bringing in a coach's own team stays the owner's and an admin's (org/team-links).
+  if (!mayStartClubTeam(ctx!)) return forbidden();
+  const runsTheClub = ctx!.role === 'owner' || ctx!.role === 'admin';
 
   const body = await req.json();
   const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -154,7 +159,7 @@ export const POST = withObservability(async (req: Request) => {
     const currentCount = await getNonArchivedRepTeamCount(ctx!.org.id);
     if (currentCount >= cap) {
       // Structured next step (Stage 1b): the screen offers the move up in place, or "contact us".
-      return teamLimitRefusal(ctx!.org.planId, cap, currentCount);
+      return teamLimitRefusal(ctx!.org.planId, cap, currentCount, { canMakeRoom: runsTheClub });
     }
   }
 
@@ -233,7 +238,7 @@ export const POST = withObservability(async (req: Request) => {
     throw e;
   }
 
-  // Walk §624 call 5 (owner 2026-12-04): adding a team is on the owner's Audit log too (owner and admins only reach here).
+  // Walk §624 call 5 (owner 2026-12-04): adding a team is on the owner's Audit log too (whoever added it).
   await auditClubTeam(ctx!, team, 'club_team_added');
 
   if (!firstSeason) return NextResponse.json({ team, seasonStarted: false }, { status: 201 });

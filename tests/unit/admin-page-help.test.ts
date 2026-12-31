@@ -78,7 +78,7 @@ describe('a place’s tabs are all covered or none are (T3/T5: never half)', () 
     assert.ok(at('permits', 'permits'));
   });
   it('the screens with no tab row, the record pages, and the club’s Overview', () => {
-    for (const k of ['calendar', 'schedules', 'schedule:x', 'public-site', 'billing', 'notifications', 'hl-seasons', 'team-history:t1', 'team-year:y1', 'club-schedule:x', 'child:c1', 'accounting-owed']) {
+    for (const k of ['calendar', 'schedules', 'schedule:x', 'public-site', 'billing', 'notifications', 'hl-seasons', 'team-history:t1', 'team-year:y1', 'club-schedule:x', 'child:c1', 'accounting-owed', 'rep-teams-bring-in']) {
       assert.ok(at(k, ''), k);
     }
     assert.ok(adminPageTopicAt(BASE, BASE, null, true), 'the club’s Overview');
@@ -100,8 +100,9 @@ describe('a place’s tabs are all covered or none are (T3/T5: never half)', () 
     assert.equal(adminPageTopicAt(`${BASE}/families`, BASE, fam, false)?.sectionIds[0], 'families-worklist');
     const dupes: HelpPlace = { ...fam, activeId: 'duplicates' };
     assert.equal(adminPageTopicAt(`${BASE}/families/duplicates`, BASE, dupes, false)?.sectionIds[0], 'families-duplicates');
-    const bringIn: HelpPlace = { key: 'rep-teams', activeId: 'rt-bring-in', tabs: repTeamsTabs(BASE) };
-    assert.equal(adminPageTopicAt(`${BASE}/org/coaches-portal-links`, BASE, bringIn, false)?.sectionIds[0], 'recipe-bring-in-coach-team', 'a tab’s second address');
+    // Bring in a coach's team is a page one level under Teams (Club seats Stage 5B, ask 4): its own topic, not the Teams tab's.
+    const bringIn: HelpPlace = { key: 'rep-teams-bring-in', activeId: '', tabs: [] };
+    assert.equal(adminPageTopicAt(`${BASE}/rep-teams/bring-in`, BASE, bringIn, false)?.sectionIds[0], 'recipe-bring-in-coach-team');
     assert.equal(adminPageTopicAt(`${BASE}/accounting/bank`, BASE, null, false), null, 'refused (no place): no "?" over a refusal');
   });
 });

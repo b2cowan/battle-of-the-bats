@@ -1,5 +1,5 @@
 import type { HelpPageContent } from './index';
-import { HelpNote } from '@/components/help/HelpBlocks';
+import { HelpDef, HelpDefs, HelpNote } from '@/components/help/HelpBlocks';
 
 const repTeamsHelp: HelpPageContent = {
   title: 'Rep teams',
@@ -51,6 +51,7 @@ const repTeamsHelp: HelpPageContent = {
           <p>Rep teams is included with the <strong>Club</strong> plan. If your org doesn&apos;t have it, the module is hidden.</p>
           <ul>
             <li><strong>Owners and admins</strong> — open every level, add teams, start and close seasons, invite coaches, run tryout sign-ups and publish document templates. A limit to some levels can&apos;t be set on them.</li>
+            <li><strong>Whoever runs every level</strong> — runs every team, and can start a new team. Archiving a team, levels and age groups, and bringing in a coach&apos;s own team stay with the owner and admins.</li>
             <li><strong>A member of staff limited to some levels</strong> — sees only those levels&apos; teams, and runs them or only looks, as the club chose (see <a href="#run-a-level">Running a level</a>).</li>
             <li><strong>Whoever holds Accounting</strong> — owners and treasurers, and admins given the accounting permission — bills the teams for shared costs (allocations) and answers their payment requests. Both live on the <a href="../help/accounting#allocations">Accounting</a> page.</li>
             <li><strong>Coaches</strong> — run their own team in their Coaches Portal and see only that team. A coach is never made a club admin to get their team.</li>
@@ -80,7 +81,7 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'Running a level — for a member limited to some levels',
       summary: 'A member of staff can be limited to some of the club’s levels and either run those teams or only look. What they see and change, and what stays with the owner and admins.',
       keywords: ['who can help', 'look a family up', 'ask for access', 'ask for this time', 'run a level', 'you run select', 'limited to some levels', 'only these levels', 'every level', 'run the teams', 'look only', 'vp of select', 'title', 'level limit', 'limit a member to a level', 'can’t open money', 'not one of your levels', 'back to select’s teams', 'lands on rep teams'],
-      searchText: 'no ask for access button owner can look a family up ask the owner an admin or the treasurer see who is on the board sponsors belong to the whole club ask for this time field time running a level you run select you see and change select’s teams money families and the rest of the club stay with the club’s owner and admins you see select’s teams changes money families manage member rep teams row every level only these levels ticks team count run the teams look only team details seasons coaches tryouts and documents open the teams change nothing title vp of select admins open every level owners admins treasurers no level picker changing a role clears the limit accounting members families sponsorships can’t be given to a member limited to some teams limiting them to some levels turns off lands on rep teams after signing in 10 teams in select no add team no levels and age groups no shared library no bring in a coach’s team no outstanding column with the club read only what the club sees money lines archive reset two-step sign-in approve assistants club’s approval switch upload document templates for their own teams never every team club-wide templates read only another level’s team opened from a link is in rep the club’s owner and admins can open it back to select’s teams calendar overview their levels only audit log limited to select runs the teams delete a level someone is limited to change their levels in manage member first',
+      searchText: 'no ask for access button owner can look a family up ask the owner an admin or the treasurer see who is on the board sponsors belong to the whole club ask for this time field time running a level you run select you see and change select’s teams money families and the rest of the club stay with the club’s owner and admins you see select’s teams changes money families manage member rep teams row every level only these levels ticks team count run the teams look only team details seasons coaches tryouts and documents open the teams change nothing title vp of select admins open every level owners admins treasurers no level picker changing a role clears the limit accounting members families sponsorships can’t be given to a member limited to some teams limiting them to some levels turns off lands on rep teams after signing in 10 teams in select no add a team no levels and age groups no tags awards and drills no bring in a coach’s team waiting on you approve a coach’s invite no outstanding column with the club read only what the club sees money lines archive reset two-step sign-in approve assistants club’s approval switch upload document templates for their own teams never every team club-wide templates read only another level’s team opened from a link is in rep the club’s owner and admins can open it back to select’s teams calendar overview their levels only audit log limited to select runs the teams delete a level someone is limited to change their levels in manage member first',
       content: (
         <p>Anyone who manages members can limit a member of staff to some of the club&apos;s levels in <strong>The board &rsaquo; Manage</strong>, and choose whether they run those teams or only look. After signing in they land on <strong>Rep teams</strong> and see only their levels. One line at the top says what they hold, like <em>You run Select.</em></p>
       ),
@@ -93,7 +94,7 @@ const repTeamsHelp: HelpPageContent = {
               <ol>
                 <li>Open <strong>The board</strong>, then <strong>Manage</strong> on the person&apos;s row. They need <strong>Rep teams</strong> on, as a member of staff.</li>
                 <li>In the <strong>Rep teams</strong> row, choose <strong>Every level</strong> or <strong>Only these levels</strong>. For the second, tick the levels; each shows its team count.</li>
-                <li>Choose <strong>Run the teams</strong> (Team details, seasons, coaches, tryouts and documents. With Communications on, email their families and coaches.) or <strong>Look only</strong> (open the teams and change nothing). The same two choices sit under <strong>Every level</strong>: whoever runs every level changes every team and writes to every level&apos;s families and coaches.</li>
+                <li>Choose <strong>Run the teams</strong> (Team details, seasons, coaches, tryouts and documents. With Communications on, email their families and coaches.) or <strong>Look only</strong> (open the teams and change nothing). The same two choices sit under <strong>Every level</strong>: whoever runs every level changes every team, can start a new one, and writes to every level&apos;s families and coaches.</li>
                 <li>Name the role in <strong>Title</strong>, like <em>VP of Select</em>. The list on The board reads <strong>Runs Select</strong> or <strong>Sees Select</strong> on its own line.</li>
               </ol>
               <p>Owners, admins and treasurers have no level picker: <em>Admins open every level.</em> A limit can&apos;t be set on them, and changing someone&apos;s role to one of them clears their limit. <strong>Families</strong>, <strong>Sponsorships</strong>, <strong>Accounting</strong> and <strong>The board</strong> can&apos;t be given to a member limited to some teams; limiting someone who holds one turns it off, and Manage says so first (<em>Limiting them to some levels turns off Accounting.</em>). The <strong>Fields and permits</strong> and <strong>Website and announcements</strong> switches can&apos;t be given to a limited member either. <strong>People</strong> can: they then see only their levels&apos; coaches and those coaches&apos; document dates and statuses, and open saved files only with <strong>Open saved files</strong> switched on. <strong>Head of a level</strong> in the invite sets this up for one level (see <a href="../help/org#recipe-invite-member-choices">What each choice starts a person with</a>).</p>
@@ -108,7 +109,7 @@ const repTeamsHelp: HelpPageContent = {
               <p>The top of <strong>Rep teams</strong> and of the Overview reads <em>You run Select. You see and change Select&rsquo;s teams. Money, Families and the rest of the club stay with the club&rsquo;s owner and admins.</em> Rep teams then counts only their teams, like <em>10 teams in Select</em>, and shows the <strong>Level</strong> pill only when there is something to choose: teams in two of their levels, or an archived team. The Calendar and the Overview hold their levels only.</p>
               <ul>
                 <li>On their teams they change <strong>Team details</strong> (not <strong>Archive team</strong>), start the next season, close it and reopen it, invite and remove coaches, and run tryouts and documents.</li>
-                <li>On <strong>Assistant coaches</strong> they approve or decline their teams&rsquo; assistants. The club&rsquo;s approval switch stays with the owner and admins.</li>
+                <li>When the club approves new team staff, their teams&rsquo; waiting invites list under <strong>Waiting on you</strong> at the top of Teams. They approve or decline each one on that team&rsquo;s <strong>Coaches</strong> page. The switch itself stays with the owner and admins.</li>
                 <li>They upload document templates for their own teams, never <strong>Every team</strong>. Club-wide templates they read only.</li>
               </ul>
               <p>A team page shows <strong>With the club</strong> read-only, with no link, and <strong>What the club sees</strong> leaves out the money lines.</p>
@@ -120,7 +121,7 @@ const repTeamsHelp: HelpPageContent = {
           title: 'What stays with the club’s owner and admins',
           content: (
             <>
-              <p>Someone who runs a level never moves money, and never opens Families, Sponsorships, Accounting, The board or the Audit log. On Rep teams they have no <strong>Add team</strong>, <strong>Levels and age groups</strong>, <strong>Shared library</strong> or <strong>Bring in a coach&rsquo;s team</strong>, and no <strong>Outstanding</strong> column: that is the club&rsquo;s one figure per team. They can&rsquo;t archive or bring back a team, or reset a coach&rsquo;s two-step sign-in.</p>
+              <p>Someone who runs a level never moves money, and never opens Families, Sponsorships, Accounting, The board or the Audit log. On Rep teams they have no <strong>Add a team</strong>, <strong>Levels and age groups</strong> or <strong>Tags, awards and drills</strong>, and there is no <strong>Outstanding</strong> column: that is the club&rsquo;s one figure per team. They can&rsquo;t archive or bring back a team, or reset a coach&rsquo;s two-step sign-in.</p>
               <p>Those closed pages have no <strong>Ask for access</strong> button, because they are never given to a member limited to some teams. Each says what to do instead:</p>
               <ul>
                 <li><strong>Families:</strong> the owner can look a family up for you. You can email the families on your teams from Communications.</li>
@@ -232,7 +233,7 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'How to add a team and start its first season',
       summary: 'Add the team once, start its first season, then invite its head coach.',
       keywords: ['create rep team', 'add team', 'first season', 'program year', 'season', 'team setup', 'team details', 'rename a team', 'rename team', 'team name', 'archive team', 'bring back', 'birth years', 'birth year', 'born', 'age group', 'age', 'who can play', 'cut-off', 'birthday', 'level', 'label', 'purple', 'white'],
-      searchText: 'create rep team add team level label purple white first season year birth years that’s U13 team added with its season added but its season didn’t start already has a purple team start the first season program year season name year public address slug sport colour description team details autosave saved rename a team rename the team team name new name this season past seasons keep the names they were played under played as spelling mistake in a past season name that must come off change one past season new name next season archive team bring back team places plan limit birth years for the season born year boxes empty box no limit on that side families see born 2012–2013 born 2012 or later born 2008 or earlier birthdays count from change in settings use a four-digit year a birth year can’t be after put the earlier year first families see no birth years yet age birth year range',
+      searchText: 'create rep team add a team start a new team add team level label purple white first season year birth years that’s U13 team added with its season added but its season didn’t start already has a purple team start the first season program year season name year public address slug sport colour description team details autosave saved rename a team rename the team team name new name this season past seasons keep the names they were played under played as spelling mistake in a past season name that must come off change one past season new name next season archive team bring back team places plan limit birth years for the season born year boxes empty box no limit on that side families see born 2012–2013 born 2012 or later born 2008 or earlier birthdays count from change in settings use a four-digit year a birth year can’t be after put the earlier year first families see no birth years yet age birth year range',
       content: (
         <p>Add the team once, start its first season, then invite its head coach. Everything about the team itself, including its birth years, is changed on its own page.</p>
       ),
@@ -242,8 +243,8 @@ const repTeamsHelp: HelpPageContent = {
           title: 'Add a team and start its first season',
           content: (
             <ol>
-                <li>Go to <strong>Rep teams</strong> and press <strong>Add team</strong>. Enter the name, public address, sport and colour. Pick its <strong>Level</strong> (the box is missing when your club has one level or none) and, if you use them, a <strong>Label</strong> such as Purple or White. At your plan&apos;s team limit <span data-store-hidden="">you&apos;re offered the larger plan, or </span>you can archive a team you no longer run.</li>
-                <li>To start its first season now, fill in <strong>First season</strong> (the year) and the team&apos;s <strong>Birth years</strong>; it says which age group they make, like <strong>That&rsquo;s U13.</strong> This is the same season <strong>Start the first season</strong> makes. Then press <strong>Add team</strong>. Leave the birth years empty and the team is added with no season: open it later and press <strong>Start the first season</strong> to give it a name and a year.</li>
+                <li>Go to <strong>Rep teams</strong> and press <strong>Add a team</strong>, then <strong>Start a new team</strong>. (Someone who runs every level goes straight to the window: bringing in a coach&apos;s own team is for the owner and admins.) Enter the name, public address, sport and colour. Pick its <strong>Level</strong> (the box is missing when your club has one level or none) and, if you use them, a <strong>Label</strong> such as Purple or White. At your plan&apos;s team limit <span data-store-hidden="">the owner and admins are offered the larger plan, or </span>an owner or admin can archive a team you no longer run.</li>
+                <li>To start its first season now, fill in <strong>First season</strong> (the year) and the team&apos;s <strong>Birth years</strong>; it says which age group they make, like <strong>That&rsquo;s U13.</strong> This is the same season <strong>Start the first season</strong> makes. Then press <strong>Add team</strong> at the foot of the window. Leave the birth years empty and the team is added with no season: open it later and press <strong>Start the first season</strong> to give it a name and a year.</li>
                 <li>Invite the team&apos;s head coach from <strong>Coaches</strong> (see How to invite a coach).</li>
               </ol>
           ),
@@ -267,7 +268,7 @@ const repTeamsHelp: HelpPageContent = {
           id: 'recipe-create-team-details',
           title: 'Change a team’s details, or archive it',
           content: (
-            <p>Change a team&apos;s level, label, colour, sport or description in <strong>Team details</strong> on its page — it saves as you type. The name is changed with its <strong>Rename</strong> button (see How to rename a team). Description lives only there, not in Add team. A label another team in the same level and age group already uses is refused by name, like &ldquo;U13 Rep already has a Purple team&rdquo;. A coach sees the team&apos;s age group, read-only, in their Team settings; only the club changes the birth years it comes from. <strong>Archive team</strong> sits there too: it hides the team from your lists and frees its place on your plan, keeps its seasons and history, and <strong>Bring back</strong> undoes it.</p>
+            <p>Change a team&apos;s level, label, colour, sport or description in <strong>Team details</strong> on its page — it saves as you type. The name is changed with its <strong>Rename</strong> button (see How to rename a team). Description lives only there, not in the window that adds the team. A label another team in the same level and age group already uses is refused by name, like &ldquo;U13 Rep already has a Purple team&rdquo;. A coach sees the team&apos;s age group, read-only, in their Team settings; only the club changes the birth years it comes from. <strong>Archive team</strong> sits there too: it hides the team from your lists and frees its place on your plan, keeps its seasons and history, and <strong>Bring back</strong> undoes it.</p>
           ),
         },
         {
@@ -451,21 +452,69 @@ const repTeamsHelp: HelpPageContent = {
     {
       id: 'assistant-coaches-page',
       group: 'Org-level tools',
-      heading: 'Assistant coaches — every team’s staff in one list',
-      summary: 'The club’s view of every team’s staff, the switch that makes a head coach’s invitations wait for you, and Remove.',
-      keywords: ['assistant coaches', 'staff', 'require admin approval', 'approve assistant', 'awaiting your approval', 'invited awaiting acceptance', 'active staff', 'remove assistant'],
-      searchText: 'assistant coaches tab rep teams oversight across your teams head coaches invite and set their own staff assistant coaches team managers treasurers helpers your view and override require admin approval on off approve decline awaiting your approval invited awaiting acceptance revoke active staff what each can open remove',
+      heading: 'Approve a head coach’s invite',
+      summary: 'When your club approves new team staff, a head coach’s invite waits for a yes. Where to find it, who can answer, and where to see every team’s staff.',
+      keywords: ['waiting on you', 'approve new team staff', 'approve an invite', 'decline an invite', 'assistant coaches', 'assistant coaches tab', 'staff', 'require admin approval', 'approve assistant', 'awaiting your approval', 'invited awaiting acceptance', 'all team staff', 'remove assistant'],
+      searchText: 'waiting on you band top of teams a coach’s invite needs your approval approve decline declining asks first not emailed until you approve approve new team staff setup require admin approval assistant coaches tab moved head coaches invite and set their own staff assistant coaches team managers treasurers helpers who can approve owner admin whoever runs the team’s level all team staff people role see every team’s staff in one list remove revoke cancel resend',
+      links: [
+        { label: 'Rep teams', href: '../rep-teams' },
+      ],
       content: (
         <>
-          <p>Head coaches invite their own staff &mdash; assistant coaches, team managers, treasurers and helpers &mdash; from their team&apos;s Staff page. <strong>Rep teams &rsaquo; Assistant coaches</strong> is the club&apos;s view of all of them, and its override:</p>
-          <ul>
-            <li><strong>Require admin approval</strong> &mdash; when on, a head coach&apos;s invitation waits here until an admin approves it, before its email is sent. Off by default. Only the owner and admins change this switch.</li>
-            <li><strong>Awaiting your approval</strong> &mdash; <strong>Approve</strong> or <strong>Decline</strong> each one. Someone who runs a level does this for their own teams&rsquo; assistants only.</li>
-            <li><strong>Invited &mdash; awaiting acceptance</strong> &mdash; invitations sent and not yet accepted; <strong>Revoke</strong> takes one back.</li>
-            <li><strong>Active staff</strong> &mdash; each person, their team and what they can open, with <strong>Remove</strong>. It asks first.</li>
-          </ul>
+          <p>Head coaches invite their own staff &mdash; assistant coaches, team managers, treasurers and helpers &mdash; from their team&apos;s Staff page. If <strong>Approve new team staff</strong> is on (see <a href="#rep-teams-setup">Setup</a>), nothing is emailed until someone at the club says yes.</p>
+          <ol>
+            <li>Open <strong>Rep teams</strong>. What needs an answer from you lists at the top, under <strong>Waiting on you</strong>: the team, and which kind of invite it is.</li>
+            <li>Press it. The team&apos;s <strong>Coaches</strong> page opens, with the invite marked <strong>Waiting</strong>.</li>
+            <li>Press <strong>Approve</strong> to send the invitation; its link works for 7 days. Or press <strong>Decline</strong>, which asks first. Nothing is sent to the person, and the head coach can invite them again.</li>
+          </ol>
+          <p>The owner, the admins and whoever runs that team&apos;s level can answer. The number beside <strong>Rep teams</strong> counts only what you can answer yourself. A coach&apos;s request to bring their own team in waits in the same list, for the owner and admins.</p>
+          <p>To see every team&apos;s staff in one list, open <strong>People</strong> and choose <strong>All team staff</strong> under Role. The link on the Teams page opens it that way. To remove someone, open their team&apos;s <strong>Coaches</strong> page.</p>
         </>
       ),
+    },
+    {
+      id: 'rep-teams-setup',
+      group: 'Org-level tools',
+      heading: 'Rep teams Setup: approving staff, and sharing opponent books',
+      summary: 'The two switches for how your rep teams work: whether a head coach’s invite waits for the club, and whether teams may share what they know about opponents.',
+      keywords: ['rep teams setup', 'setup', 'approve new team staff', 'require admin approval', 'share opponent books', 'opponent book sharing', 'club shared book', 'teams share scouting', 'scouting across teams', 'let coaches see each other', 'club scouting memory'],
+      searchText: 'rep teams setup tab approve new team staff require admin approval on off invite waits for a yes before it’s emailed share opponent books teams can share their opponent books with each other club shared book scouting across teams off by default head coach opts in each team decides read only cannot edit another team notes labelled with team and writer see theirs while sharing yours stop sharing immediately never leaves the organization club plan only pencil saves when pressed owner and admins change this',
+      links: [
+        { label: 'Rep teams Setup', href: '../rep-teams/setup' },
+      ],
+      content: (
+        <>
+          <p><strong>Rep teams &rsaquo; Setup</strong> shows each switch with its answer. Press one to read what it does. The owner and admins press the pencil to change it, and it saves when pressed. Everyone else with Rep teams can read them.</p>
+          <HelpDefs>
+            <HelpDef term="Approve new team staff">On: a head coach&apos;s invite waits for a yes from the owner, an admin or whoever runs that team&apos;s level (see <a href="#assistant-coaches-page">Approve a head coach&apos;s invite</a>). Off: the invite is emailed straight away. It starts off.</HelpDef>
+            <HelpDef term="Share opponent books">On: each head coach gets a switch of their own in <strong>Team settings</strong>. Nothing is shared until a coach turns theirs on. It starts off, and it is part of the Club plan.</HelpDef>
+          </HelpDefs>
+        </>
+      ),
+      subtopics: [
+        {
+          id: 'shared-library-opponent-books',
+          title: 'What sharing teams see',
+          content: (
+            <>
+              <p>Once two teams are sharing, each sees a labelled, <strong>read-only</strong> &ldquo;From your club&rdquo; section on an opponent&apos;s page: the other team&apos;s record, book line and observations, each signed with the team and the writer. No team can edit or delete another team&apos;s notes.</p>
+              <p>A coach sees the club&apos;s books only <em>while</em> sharing their own. Switching off removes their book from everyone else&apos;s pages straight away.</p>
+              <HelpNote variant="info" title="It never leaves your organization">Another club&apos;s books are never visible here, and yours are never visible there.</HelpNote>
+            </>
+          ),
+        },
+      ],
+      faqs: [
+        {
+          id: 'faq-club-book-sharing',
+          question: 'A coach asked me to let our teams see each other’s scouting notes. How?',
+          answer: (
+            <p>Open <strong>Rep teams &rsaquo; Setup</strong>, press <strong>Share opponent books</strong>, then the pencil, and switch it on. That alone shares nothing: each head coach then turns on their own switch in <strong>Team settings</strong>, and only those teams take part. They read each other&apos;s notes and can&apos;t change them. Only the owner and admins can change the club&apos;s switch.</p>
+          ),
+          answerText: 'Open Rep teams, then Setup, press Share opponent books, then the pencil, and switch it on. That alone shares nothing: each head coach then turns on their own switch in Team settings, and only those teams take part. They read each other’s notes and can’t change them. Only the owner and admins can change the club’s switch.',
+          keywords: ['share opponent books', 'teams share scouting', 'club shared book', 'scouting across teams', 'let coaches see each other', 'opponent book sharing', 'club scouting memory'],
+        },
+      ],
     },
     {
       id: 'recipe-assign-coach-access',
@@ -473,7 +522,7 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'How to invite a coach',
       summary: 'Invite a head coach or an assistant from the team’s Coaches page. They get an email; their access starts when they accept.',
       keywords: ['invite a coach', 'head coach', 'assistant coach', 'coach access', 'assign coach', 'coaches portal', 'remove coach', 'no head coach', 'resend', 'cancel invitation'],
-      searchText: 'invite a coach head coach assistant coach coaches page who are they email link 7 days access starts when they accept between seasons pending invitation resend cancel remove coach last head coach no head coach team managers treasurers helpers staff page require admin approval assistant coaches coach access coach role members',
+      searchText: 'invite a coach head coach assistant coach coaches page who are they email link 7 days access starts when they accept between seasons pending invitation resend cancel remove coach last head coach no head coach team managers treasurers helpers staff page approve new team staff waiting not emailed until you approve approve decline coach access coach role members',
       content: (
         <>
           <ol>
@@ -481,7 +530,7 @@ const repTeamsHelp: HelpPageContent = {
             <li>Enter their email and choose <strong>Who are they?</strong> — <strong>Head coach</strong> (everything in the team&apos;s Coaches Portal) or <strong>Assistant coach</strong> (the portal&apos;s everyday tools; the head coach can change what they open). Press <strong>Send invite</strong>.</li>
             <li>They get an email with a link that works for 7 days. When they accept, they land on the team. Someone who already has a FieldLogicHQ account can also accept it on <strong>Today</strong>.</li>
           </ol>
-          <p>It works between seasons, because coaches belong to the team, not to a season. A waiting invitation shows <strong>Resend</strong> and <strong>Cancel</strong>. Open a person to see their role and what they can open, and to <strong>Remove</strong> them — it asks first, and says so when the team would be left with no head coach. Team managers, treasurers and helpers are added by the head coach from the team&apos;s Staff page. There is no Coach role on The board. Someone who runs the team&apos;s level can invite and remove coaches too.</p>
+          <p>It works between seasons, because coaches belong to the team, not to a season. An invitation that has been sent shows <strong>Resend</strong> and <strong>Cancel</strong>; one a head coach made that still needs the club&apos;s yes shows <strong>Approve</strong> and <strong>Decline</strong> (see <a href="#assistant-coaches-page">Approve a head coach&apos;s invite</a>). Open a person to see their role and what they can open, and to <strong>Remove</strong> them — it asks first, and says so when the team would be left with no head coach. Team managers, treasurers and helpers are added by the head coach from the team&apos;s Staff page. There is no Coach role on The board. Someone who runs the team&apos;s level can invite and remove coaches too.</p>
         </>
       ),
     },
@@ -494,7 +543,7 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'How to bring a coach’s own team into the club',
       summary: 'When a coach already runs their team on their own Coaches Portal, bring the whole team in: its records, and its staff with what each of them can open.',
       keywords: ['bring in a coach’s team', 'coach’s own team', 'own coaches portal', 'standalone portal', 'join the club', 'move a team', 'coaches portal links', 'coach bridge', 'team place', 'waiting on you'],
-      searchText: 'bring in a coachs team coach runs their own coaches portal standalone premium team join the club move a team into the club send request coach email waiting on you approve type the team name decline withdraw team place plan limit included everything comes with it seasons roster schedule results practices lineups attendance awards development tryouts documents money records staff cannot be undone coaches portal links',
+      searchText: 'bring in a coachs team add a team menu coach runs their own coaches portal standalone premium team join the club move a team into the club send request coach email waiting on you approve type the team name decline withdraw team place plan limit included everything comes with it seasons roster schedule results practices lineups attendance awards development tryouts documents money records staff cannot be undone coaches portal links',
       links: [
         { label: 'Bring in a coach’s team', href: '../rep-teams/bring-in' },
       ],
@@ -502,9 +551,9 @@ const repTeamsHelp: HelpPageContent = {
         <>
           <p>A coach who runs their team on their own FieldLogicHQ Coaches Portal can bring it into the club. Everything the team built comes with it — its seasons, roster, schedule and results, practices, lineups, attendance, awards, player development, tryouts, documents and money records — and its staff, with what each of them can open.</p>
           <ol>
-            <li>Open <strong>Rep teams › Bring in a coach&apos;s team</strong>.</li>
+            <li>On <strong>Rep teams</strong>, press <strong>Add a team</strong>, then <strong>Bring in a coach&apos;s team</strong>.</li>
             <li>Under <strong>Ask a coach to bring in their team</strong>, enter the coach&apos;s email and press <strong>Send request</strong>. The coach answers from their own portal.</li>
-            <li>If the coach asks first, the request waits under <strong>Waiting on you</strong>. Before any button it shows what it costs the club (one of your team places, included in your plan), what happens to the coach&apos;s own plan, and what comes with the team.</li>
+            <li>If the coach asks first, the request waits under <strong>Waiting on you</strong>, here and at the top of the Teams page. Before any button it shows what it costs the club (one of your team places, included in your plan), what happens to the coach&apos;s own plan, and what comes with the team.</li>
             <li>Press <strong>Approve and bring in</strong>, type the team&apos;s name to confirm, and the team moves in there and then.</li>
           </ol>
           <p>Nothing moves until both of you say yes, and the move can&apos;t be undone. The coach keeps coaching the team, now as one of the club&apos;s teams, and from then on the club starts and closes its seasons.</p>
@@ -645,28 +694,30 @@ const repTeamsHelp: HelpPageContent = {
     {
       id: 'shared-library',
       group: 'Org-level tools',
-      heading: 'Shared library: tags, awards, drills & opponent books',
-      summary: 'Curate game tags, money tags, award types and drills that every team shares — and decide whether your teams may share their opponent scouting books with each other.',
-      keywords: ['shared library', 'shared tags', 'shared awards', 'shared drills', 'org tags', 'org award types', 'standardize tags', 'organization wide tags', 'game tags', 'money tags', 'award types', 'drills',
-        // Club Shared Book — an admin looks for this by what a coach asked them for ("let the
-        // teams share scouting"), not by the feature's name. Search reads keywords, not prose.
-        'share opponent books', 'club shared book', 'teams share scouting', 'scouting across teams',
-        'opponent book sharing', 'let coaches see each other', 'club scouting memory'],
-      searchText: 'shared library shared drills drills practice drill picker retire restore shared tags shared awards org tags organization wide tags money tags game tags award types standardize vocabulary across teams provincials rivalry winter dome mvp hustle blue chip curate rename merge retire admin owner shared tag every team picker teams can share their opponent books with each other club shared book scouting across teams opponent book sharing switch off by default two switches admin enables head coach opts in each team decides read only cannot edit another team notes labelled with team and writer see theirs while sharing yours stop sharing immediately never leaves the organization club plan only',
+      heading: 'Tags, awards and drills every team can use',
+      summary: 'Make one set of game tags, money tags, award types and drills for the whole club, so every team’s coaches use the same words.',
+      keywords: ['tags, awards and drills', 'shared library', 'shared tags', 'shared awards', 'shared drills', 'org tags', 'org award types', 'standardize tags', 'organization wide tags', 'game tags', 'money tags', 'award types', 'drills', 'merge tags', 'retire a drill', 'restore'],
+      searchText: 'tags awards and drills tab shared library shared drills drills practice drill picker retire restore retired shared tags shared awards org tags organization wide tags money tags game tags award types standardize vocabulary across teams provincials rivalry winter dome mvp hustle rename merge delete what a tag is on how many games owner and admins change them head of rep teams reads every team picker shared by your club',
+      links: [
+        { label: 'Tags, awards and drills', href: '../rep-teams/shared-library' },
+      ],
       content: (
-        <>
-          <p>Coaches build their own <strong>tags</strong> (labels on games and expenses), <strong>award types</strong> (MVP, Hustle, etc.) and <strong>drills</strong> team by team. If you&apos;d rather every team use the same vocabulary — one &ldquo;Provincials&rdquo; game tag, one &ldquo;Winter dome&rdquo; money tag, one league-wide &ldquo;MVP&rdquo; award — curate them once in the <strong>Shared library</strong>.</p>
-        </>
+        <p>Coaches make their own tags, award types and drills team by team. To have every team use the same ones, such as one &ldquo;Provincials&rdquo; game tag or one &ldquo;Hustle&rdquo; award, make them once in <strong>Rep teams &rsaquo; Tags, awards and drills</strong>. It is one list in four groups. The owner and admins change it; whoever else looks after every level reads it.</p>
       ),
       subtopics: [
         {
           id: 'shared-library-curate',
-          title: 'Curating the shared set',
+          title: 'Add, rename, merge or retire one',
           content: (
             <>
-              <p>Open <strong>Rep teams → Shared library</strong>. Four lists follow the opponent-book switch: <strong>Game tags</strong>, <strong>Money tags</strong>, <strong>Award types</strong> and <strong>Drills</strong>. Add, rename, merge, or delete tags; add award types (with an icon), edit them, and retire or restore them; add drills the same way — the same tools a coach has for their own, but applied org-wide.</p>
-              <p>Managing the shared library is limited to <strong>owners and admins</strong>. It replaces the idea of a coach &ldquo;promoting&rdquo; their own tag — instead of collecting tags from many teams, you author the shared set from one place.</p>
-              <p>Coaches can <strong>see</strong> the shared set from their side — shared tags are listed <strong>read-only</strong> in every team&apos;s tag manager and under the team&apos;s <strong>Settings → Tags</strong>, each marked &ldquo;Shared by your club&rdquo; — so a rename here reaches them with no surprises.</p>
+              <ol>
+                <li>Press <strong>Add</strong> and choose <strong>Game tag</strong>, <strong>Money tag</strong>, <strong>Award type</strong> or <strong>Drill</strong>. It is on every team&apos;s list as soon as you add it.</li>
+                <li>To change one, press it. A new name saves when you leave the box.</li>
+              </ol>
+              <HelpDefs>
+                <HelpDef term="A tag">Its window says what it is on, such as 6 games across 3 teams. <strong>Merge into another tag</strong> moves everything to the tag you choose, on every team. <strong>Delete</strong> takes it off everything. Each asks first, and neither can be undone.</HelpDef>
+                <HelpDef term="An award type or a drill"><strong>Retire</strong> takes it off the coaches&apos; list. Awards already given and practice plans that use it keep it. It moves to <strong>Retired</strong> at the end of the list, and <strong>Restore</strong> brings it back.</HelpDef>
+              </HelpDefs>
             </>
           ),
         },
@@ -674,18 +725,7 @@ const repTeamsHelp: HelpPageContent = {
           id: 'shared-library-coach-view',
           title: 'What coaches see, and what they can change',
           content: (
-            <p>A shared tag, award type or drill reaches every coach in the organization the moment you create it. Tags and award types appear in <strong>every team&apos;s</strong> picker in <strong>blue</strong> (each team&apos;s own private tags stay green, with a small legend), and drills appear in each coach&apos;s drill picker beside the team&apos;s own. Coaches can <strong>apply</strong> shared tags, hand out shared awards and pull shared drills into a practice, but they can&apos;t rename or remove them — that stays with you. Retiring a drill keeps every practice plan that already used it. A team&apos;s own tags keep working exactly as before, right alongside the shared ones.</p>
-          ),
-        },
-        {
-          id: 'shared-library-opponent-books',
-          title: 'Opponent books: letting your teams pool what they know (Club plan)',
-          content: (
-            <>
-              <p>At the top of the same page sits <strong>&ldquo;Teams can share their opponent books with each other&rdquo;</strong>. Off by default. Turn it on and each head coach gets a switch of their own in <strong>Team settings</strong> — nothing is shared until a coach opts their team in, so no coach&apos;s candid notes become club-visible by surprise.</p>
-              <p>Once two teams are sharing, each sees a labelled, <strong>read-only</strong> &ldquo;From your club&rdquo; section on an opponent&apos;s page: the other team&apos;s record, book line and observations, each signed with the team and the writer. No team can edit or delete another team&apos;s notes — curation stays with the coach who wrote them. A coach sees the club&apos;s books only <em>while</em> sharing their own, and switching off removes their book from everyone else&apos;s pages straight away.</p>
-              <HelpNote variant="info" title="It never crosses your organization">Another club&apos;s books are never visible here, and yours are never visible there. This switch is part of the <strong>Club plan</strong>; on other plans it isn&apos;t shown.</HelpNote>
-            </>
+            <p>Shared tags and awards show in every team&apos;s list in <strong>blue</strong>, beside the team&apos;s own in green. Shared drills show beside the team&apos;s own when a coach plans a practice. Coaches can use all of them, and can&apos;t rename or remove them. In the team&apos;s <strong>Settings &rsaquo; Tags</strong> they are marked &ldquo;Shared by your club&rdquo;. A team&apos;s own tags keep working as before.</p>
           ),
         },
       ],
@@ -694,23 +734,10 @@ const repTeamsHelp: HelpPageContent = {
           id: 'faq-shared-library',
           question: 'How do I make one set of tags or awards for every team?',
           answer: (
-            <p>Go to <strong>Rep teams → Shared library</strong> and add them under <strong>Game tags</strong>, <strong>Money tags</strong> or <strong>Award types</strong>. Anything you add shows in every team&apos;s picker in <strong>blue</strong>; coaches can apply it but only you (an owner or admin) can rename, merge, retire, or remove it. Shared <strong>Drills</strong> work the same way, except that a drill can be edited, retired or brought back, not merged or removed. Each team&apos;s own tags still work alongside the shared ones. This is the org-wide alternative to each team inventing its own near-duplicate labels.</p>
+            <p>Open <strong>Rep teams &rsaquo; Tags, awards and drills</strong>, press <strong>Add</strong> and choose what you are adding. Every team&apos;s coaches can use it straight away, and only the owner and admins can change it. Each team&apos;s own tags still work beside the shared ones.</p>
           ),
-          answerText: 'Go to Rep teams then Shared library and add them under Game tags, Money tags, or Award types. Anything you add shows in every team\'s picker in blue; coaches can apply it but only an owner or admin can rename, merge, retire, or remove it. Shared Drills work the same way, except that a drill can be edited, retired or brought back, not merged or removed. Each team\'s own tags still work alongside the shared ones. This is the org-wide alternative to each team inventing its own near-duplicate labels. Managing the shared library is limited to owners and admins.',
+          answerText: 'Open Rep teams, then Tags, awards and drills, press Add and choose what you are adding. Every team’s coaches can use it straight away, and only the owner and admins can change it. Each team’s own tags still work beside the shared ones.',
           keywords: ['shared library', 'org wide tags', 'standardize tags', 'shared awards', 'every team same tags', 'promote tag'],
-        },
-        {
-          id: 'faq-club-book-sharing',
-          question: 'A coach asked me to let our teams see each other’s scouting notes. How?',
-          answer: (
-            <>
-              <p>Go to <strong>Rep teams → Shared library</strong> and turn on <strong>&ldquo;Teams can share their opponent books with each other&rdquo;</strong>. That switch alone shares nothing — it gives each head coach a switch of their own in <strong>Team settings</strong>, and only the teams that opt in take part.</p>
-              <p>Once two teams are sharing, each sees the other&apos;s record, book line and observations on an opponent&apos;s page, labelled with the team and the writer, and <strong>read-only</strong> — nobody can edit or delete another team&apos;s notes. A coach sees the club&apos;s books only while sharing their own, and switching off removes their book from everyone else&apos;s pages straight away.</p>
-              <p>It never crosses your organization, and it&apos;s part of the <strong>Club plan</strong> — on other plans the switch isn&apos;t shown.</p>
-            </>
-          ),
-          answerText: 'Go to Rep teams then Shared library and turn on "Teams can share their opponent books with each other". That switch alone shares nothing — it gives each head coach a switch of their own in Team settings, and only the teams that opt in take part. Once two teams are sharing, each sees the other\'s record, book line and observations on an opponent\'s page, labelled with the team and the writer, and read-only: nobody can edit or delete another team\'s notes. A coach sees the club\'s books only while sharing their own, and switching off removes their book from everyone else\'s pages straight away. It never crosses your organization, and it is part of the Club plan — on other plans the switch is not shown. Only owners and admins can change it.',
-          keywords: ['share opponent books', 'teams share scouting', 'club shared book', 'scouting across teams', 'let coaches see each other', 'opponent book sharing', 'club scouting memory'],
         },
       ],
     },
@@ -804,10 +831,10 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'A team’s history and its past seasons',
       summary: 'A team’s History lists its closed seasons; each opens as a read-only record of that year.',
       keywords: ['team history', 'past season', 'closed season', 'season record', 'last year', 'team name that season', 'played as'],
-      searchText: 'a team’s history closed seasons completed archived past season record read only team name that season change played as renamed name shows on family records export keepsake certificate club news wins roster schedule coaches documents record figures reopen start next season on the team page',
+      searchText: 'a team’s history closed seasons completed archived past season record read only team name that season change played as renamed name shows on family records export keepsake certificate club news wins roster schedule and results coaches record reopen start next season on the team page',
       content: (
         <>
-          <p>A team&apos;s <strong>History</strong> lists its closed seasons; reach it from <strong>Past seasons</strong> (<strong>Full history</strong> beside a team). A closed season in the <strong>Seasons</strong> list on the team&apos;s page opens that season&apos;s record directly. Open one to read that year as a record: its roster, schedule and results, coaches and documents, with the season&apos;s record and figures. The one thing you can change there is <strong>Team name that season</strong>, with its <strong>Change</strong> button (the name the team played under, for fixing a wrong or unwanted past name; <strong>Use today&apos;s name</strong> undoes it). That name shows wherever the season does: its families&apos; records and export, keepsakes, certificates and the club&apos;s News for that season&apos;s wins. Nothing else on it can be changed. Starting the next season, or reopening one, is done from the team&apos;s page (<a href="#recipe-seasons">How to start the next season</a>).</p>
+          <p>A team&apos;s <strong>History</strong> lists its closed seasons; reach it from <strong>Past seasons</strong> (<strong>Full history</strong> beside a team). A closed season in the <strong>Seasons</strong> list on the team&apos;s page opens that season&apos;s record directly. Open one to read that year as a record: its players, record and number of coaches along the top, then <strong>Roster</strong>, <strong>Schedule and results</strong> and <strong>Coaches</strong>, each opened with a press. The one thing you can change there is <strong>Team name that season</strong>, with its <strong>Change</strong> button (the name the team played under, for fixing a wrong or unwanted past name; <strong>Use today&apos;s name</strong> undoes it). That name shows wherever the season does: its families&apos; records and export, keepsakes, certificates and the club&apos;s News for that season&apos;s wins. Nothing else on it can be changed. Starting the next season, or reopening one, is done from the team&apos;s page (<a href="#recipe-seasons">How to start the next season</a>).</p>
         </>
       ),
     },
@@ -820,7 +847,7 @@ const repTeamsHelp: HelpPageContent = {
       searchText: 'past teams closed seasons archived program years past seasons tab history previous seasons played as renamed team name that season',
       content: (
         <>
-          <p><strong>Past seasons</strong> is a tab of Rep teams — review closed seasons. A closed season reads <strong>Closed</strong> and keeps its roster, schedule, and finances as history. The newest year is first, and teams within a year follow the club&rsquo;s usual team order. Each team has its own table of seasons, with the year, the players and the status, and the age group once your club has checked its age groups. Press a season to open it. A season the team played under another name reads <strong>Played as</strong> and that name under its title. On a past season&rsquo;s roster, a player&rsquo;s name opens the child&rsquo;s page for anyone who can open Families.</p>
+          <p><strong>Past seasons</strong> is a tab of Rep teams — review closed seasons. A closed season reads <strong>Closed</strong> and keeps its roster, schedule and results, and coaches. The newest year is first, and teams within a year follow the club&rsquo;s usual team order. Each team has its own table of seasons, with the year, the players and the status, and the age group once your club has checked its age groups. Press a season to open it. A season the team played under another name reads <strong>Played as</strong> and that name under its title. On a past season&rsquo;s roster, a player&rsquo;s name opens the child&rsquo;s page for anyone who can open Families.</p>
         </>
       ),
     },
