@@ -579,10 +579,13 @@ export async function requireTournamentInOrg(ctx: AuthContext, tournamentId: str
  * prompted extracting it. One org_id + status read replaces the two those copies issued
  * separately. Prefer this over restating the check — a change to the lock condition (a grace
  * window, say) must not have to be remembered in six places.
+ *
+ * `finished`: what a finished tournament answers, for a caller whose reader cannot reopen it (a volunteer, One app C7-A).
  */
 export async function requireWritableTournament(
   ctx: AuthContextWithScope,
   tournamentId: string,
+  finished: { error: string; code?: string } = { error: LOCKED_RESULTS },
 ): Promise<Response | null> {
   const denied = scopeGuard(ctx, tournamentId);
   if (denied) return denied;
@@ -595,10 +598,7 @@ export async function requireWritableTournament(
 
   if (!data || data.org_id !== ctx.org.id) return forbidden();
   if (data.status === 'completed') {
-    return Response.json(
-      { error: LOCKED_RESULTS },
-      { status: 409 },
-    );
+    return Response.json(finished, { status: 409 });
   }
   return null;
 }

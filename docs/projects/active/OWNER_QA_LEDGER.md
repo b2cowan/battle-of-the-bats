@@ -31565,3 +31565,16 @@ Built 2026-12-30; no migration, price, gate or access change. Rulings: names 1 t
 
 **Left, reported:** at 361 wide a coach's Money label spills by 7 px when a bill is 100 days late or more (not from this work).
 <!-- /§745 -->
+
+## §746 · One app · Track C · Session C7-A · The save tells the truth — **A volunteer's screen says a score, a payment or a roster is saved only once the club has it. With no signal it says so and keeps what was typed; after ten seconds with no reply it says "No answer yet", never "not saved"; pressing again is always safe. Two people scoring one game both see it, and the volunteer keeps one. A finished tournament's scores are closed. A refresh with no signal keeps the day's games** — ⏳ **OWNER WALK OWED, after a push**
+<!-- §746 -->
+**Walk:** [ONE_APP_C7A_WALK.html](ONE_APP_C7A_WALK.html), artifact https://claude.ai/artifact/ScJE4PGpcZwvXP4ju7qsQJ (42 steps in seven parts; 6 owner calls, one of them a finding). On staging: the FLHQ Dev · WebView app on the Pixel with airplane mode, Chrome on a computer for the second person and the organizer, Chrome on the phone at the end. Logins `signal-vol1@`, `signal-vol2@`, `signal-owner@uat-signal.local` (`UATPassword2026!`). Fixture, dev only: `node --env-file=.env.local scripts/seed-one-app-c7a-walk.mjs --day=2026-12-31` (club `uat-signal-club`; `--remove` deletes it). Every run resets the games.
+
+Built 2026-12-30; no migration, no plan gate moved, nothing kept on the phone. Rulings: question 16 of the C7 drawing and three asks the same day (`ONE_APP_PLAN.md` §9). Held by `one-app-c7a-save-tells-the-truth` and eleven new tests in `tournament-scoring-service.spec` (which could not run at all before this session); two counts moved with their reasons in the tests.
+
+**Proved on dev by test, not in the walk:** two saves at the same moment leave one winner and one told; a reply cut off after the score was written is settled by the screen asking again, with one alert; a second check-in keeps the first time; paid twice is one payment; the same roster save three times at once adds a player once. **Measured on staging:** a save for a game with followers takes 2.7 to 3.6 seconds (up to 48 devices), so ten seconds stands.
+
+**/simplify:** the sheet opens in one place, one rule for "can this be scored", four copies removed. **/review (high-risk; four lenses; 2026-12-30):** no Critical. **Fixed, High:** the screen could say "saved" after the club's side had failed halfway, which shut the second press that would have finished the bracket. **Fixed, Medium:** a repeat could put back a bracket side the organizer had since changed by hand; a save finished on the second press told nobody; a second team's press at the gate wiped the first team's line; "your names are still here" after the sheet was closed; two help sentences. **Left, Low:** listed at the end of the build prompt, for C7-B.
+
+**Layout:** no new findings on the five screens at 361, 768 and 1440. ⚠ Four of them use `uat-plus-org`, which is on the free plan on dev and shows volunteers a closed page, so the real screens were measured on `uat-signal-club` instead, every state at 361, 390 and 768: nothing runs off the side; the small roster buttons are older and belong to the floor (Staff on a phone).
+<!-- /§746 -->

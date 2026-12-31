@@ -185,7 +185,7 @@ describe('volunteers and Field scores (R7, M3)', () => {
   it('the scoring service and the screen read the one rule', () => {
     const service = readFileSync(join(import.meta.dirname, '..', '..', 'lib', 'tournament-scoring-service.ts'), 'utf8');
     assert.doesNotMatch(service, /role === 'official' \|\| input\.actor\.role === 'staff'/, 'no hand-rolled hold left in the service');
-    assert.equal((service.match(/scoreHeldForReview\(/g) ?? []).length, 2, 'a score and a forfeit');
+    assert.equal((service.match(/scoreHeldForReview\(/g) ?? []).length, 3, 'a score, a volunteer’s score (One app C7-A) and a forfeit');
     const read = readFileSync(join(import.meta.dirname, '..', '..', 'app', 'api', 'official', '[orgSlug]', 'score', 'get-score.ts'), 'utf8');
     assert.match(read, /scoreHeldForReview\(ctx\.role,/, 'the screen’s policy is this person’s, not only the event’s');
   });

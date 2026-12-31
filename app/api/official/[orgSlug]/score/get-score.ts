@@ -94,6 +94,8 @@ interface OfficialScorePayload {
   date: string;
   tournamentIds: string[];
   scorePolicyByTournamentId: Record<string, boolean>;
+  /** Finished events in scope: their games stay listed, closed (One app C7-A, owner 2026-12-30). */
+  finishedTournamentIds: string[];
   /** Publicly-visible (active/completed, slug present) tournaments in scope — the flip-pill set
    *  (typed by the resolver that consumes it, so the two can't diverge). Present even when the
    *  day has no games, so the header door still opens the right event. */
@@ -122,6 +124,7 @@ function emptyPayload(
     date,
     tournamentIds,
     scorePolicyByTournamentId,
+    finishedTournamentIds: [],
     publicTournaments,
     cards: [],
     venues: [],
@@ -402,6 +405,7 @@ export async function getScore(req: Request, { params }: Params) {
     date,
     tournamentIds,
     scorePolicyByTournamentId,
+    finishedTournamentIds: tournaments.filter(t => t.status === 'completed').map(t => t.id),
     publicTournaments,
     cards,
     venues: [...dayVenues, ...typedVenueEntries],

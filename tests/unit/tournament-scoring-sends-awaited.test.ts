@@ -16,8 +16,10 @@ const src = readFileSync(new URL('../../lib/tournament-scoring-service.ts', impo
 const champions = readFileSync(new URL('../../lib/champions-notify.ts', import.meta.url), 'utf8');
 
 describe('the scoring service waits for its after-score sends', () => {
-  test('submit, forfeit and finalize each await the wrapper, and nothing calls the hook bare', () => {
-    assert.equal((src.match(/await afterScore\(deps\.onScored, /g) ?? []).length, 3);
+  // Five since One app C7-A (2026-12-30): a volunteer's save has its own path (one conditional write; a repeat alerts nobody),
+  // and it waits for its sends like the other three, in both its ends: the save that worked, and the one whose bracket is stuck.
+  test('submit, a volunteer’s submit, forfeit and finalize each await the wrapper, and nothing calls the hook bare', () => {
+    assert.equal((src.match(/await afterScore\(deps\.onScored, /g) ?? []).length, 5);
     assert.doesNotMatch(src, /deps\.onScored\?\.\(/);
   });
 

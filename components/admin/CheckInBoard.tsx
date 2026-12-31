@@ -27,7 +27,10 @@
  *   · the toolbar is the tournament admin's one line (2026-10-17, as Results): the bucket bar as the lens, then
  *     the shared Search field and Filter (the division, ticks) at the right — on the gate too;
  *   · it stays current by itself (G6): every 30 s while visible, never while a team's sheet is open or
- *     an action is in flight.
+ *     an action is in flight;
+ *   · it says only what the club has (One app C7-A, 2026-12-30). Check in, No-show and Undo paint at once (there is a line of
+ *     people) and are put back ON THE PHONE when they fail; anything to do with money or a roster waits for the reply. A press
+ *     gives up after ten seconds, and its line sits beside the button that was pressed.
  */
 
 import { useState, useEffect, useCallback, useMemo, useRef, memo } from 'react';
@@ -49,10 +52,15 @@ import styles from './CheckInBoard.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import ViewPills from '@/components/shared/ViewPills';
 import { buzzDone } from '@/lib/app-buzz';
+import { sendSave } from '@/lib/volunteer-save';
+import { gateMissed, type GateAct } from '@/lib/volunteer-words';
 
 const FETCH: RequestInit = { credentials: 'same-origin' };
 
 type RosterPlayer = { id?: string; name: string; jerseyNumber: string | null; dateOfBirth: string | null; position: string | null };
+/** A new row in the roster editor. It gets its id as it is typed, so the same save arriving twice (a second press, or the browser
+ *  sending again by itself when a connection drops) adds the player once. */
+const blankPlayer = (): RosterPlayer => ({ id: globalThis.crypto?.randomUUID?.(), name: '', jerseyNumber: '', dateOfBirth: '', position: '' });
 type CheckInStatus = 'not_arrived' | 'checked_in' | 'no_show';
 type CheckInTeam = {
   id: string;
@@ -100,8 +108,16 @@ const STATUS_META: Record<CheckInStatus, { label: string }> = {
   no_show: { label: 'No-show' },
 };
 
-/** The local patch to apply optimistically for an action (mirrors the server write). */
-function optimisticPatch(act: string, now: string, extra?: Record<string, unknown>): Partial<CheckInTeam> {
+/** The presses that show at once and are put back if they fail; every other one waits for the club's answer. */
+const PAINTS_FIRST: ReadonlySet<GateAct> = new Set<GateAct>(['check_in', 'no_show', 'undo']);
+
+/** A press that did not go through: which button, on which team, and the line that says so (`line` beside the button in the
+ *  team's sheet, `banner` above the list). */
+type GateMiss = { act: GateAct; teamId: string; line: string; banner: string };
+type GateReply = { error?: string; refused?: boolean; paymentIds?: string[]; arrival?: Pick<CheckInTeam, 'checkInStatus' | 'checkedInAt' | 'checkedInByName'> };
+
+/** What an action changes on its team (mirrors the server write). */
+function patchFor(act: GateAct, now: string, extra?: Record<string, unknown>): Partial<CheckInTeam> {
   switch (act) {
     case 'check_in': return { checkInStatus: 'checked_in', checkedInAt: now };
     case 'no_show': return { checkInStatus: 'no_show', checkedInAt: null };
@@ -119,13 +135,27 @@ function optimisticPatch(act: string, now: string, extra?: Record<string, unknow
     }
     case 'confirm_roster': return { rosterConfirmedAt: now };
     case 'save_gate_roster': {
-      const players = (extra?.players as Array<{ name?: string; jerseyNumber?: string; dateOfBirth?: string; position?: string }> | undefined) ?? [];
+      const players = (extra?.players as Array<{ id?: string; name?: string; jerseyNumber?: string; dateOfBirth?: string; position?: string }> | undefined) ?? [];
       const roster: RosterPlayer[] = players
-        .map(p => ({ name: (p.name ?? '').trim(), jerseyNumber: p.jerseyNumber || null, dateOfBirth: p.dateOfBirth || null, position: p.position || null }))
+        // The id stays, or a second save would remove a coach's player and add them back as the gate's.
+        .map(p => ({ id: p.id, name: (p.name ?? '').trim(), jerseyNumber: p.jerseyNumber || null, dateOfBirth: p.dateOfBirth || null, position: p.position || null }))
         .filter(p => p.name.length > 0);
       return { roster, rosterSubmittedAt: now, rosterConfirmedAt: now };
     }
     default: return {};
+  }
+}
+
+/** Is the team already where a press asked for it to be? Then a line saying "no answer yet" has had its answer. */
+function reached(act: GateAct, team: CheckInTeam | undefined): boolean {
+  switch (act) {
+    case 'check_in': return team?.checkInStatus === 'checked_in';
+    case 'no_show': return team?.checkInStatus === 'no_show';
+    case 'undo': return team?.checkInStatus === 'not_arrived';
+    case 'mark_paid': return team?.paymentStatus === 'paid';
+    case 'unmark_paid': return !!team && team.paymentStatus !== 'paid';
+    case 'confirm_roster': return !!team?.rosterConfirmedAt;
+    default: return false; // a roster: the names in the editor are the only ones that know
   }
 }
 
@@ -259,6 +289,8 @@ export default function CheckInBoard({ orgSlug, tournamentId, locked, pinnedFilt
   const [divisions, setDivisions] = useState<DivInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // One per team: at a busy gate a second team's press must not take the first one's line away before it is read.
+  const [misses, setMisses] = useState<ReadonlyMap<string, GateMiss>>(() => new Map());
   // WI-3: true when the last failure was a 401 (session lapsed) — drives a "sign back in" link
   // instead of a generic "Action failed." dead end. Works from both mount routes (gate + admin).
   const [authLost, setAuthLost] = useState(false);
@@ -275,7 +307,8 @@ export default function CheckInBoard({ orgSlug, tournamentId, locked, pinnedFilt
   }
   const [statusFilter, setStatusFilter] = useState<'all' | CheckInStatus>('all');
   const [sheetId, setSheetId] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  // Every team with a press still out: a second team's quick answer must not free the first one's buttons.
+  const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(() => new Set());
 
   const orgParam = orgSlug ? `&orgSlug=${encodeURIComponent(orgSlug)}` : '';
 
@@ -287,22 +320,28 @@ export default function CheckInBoard({ orgSlug, tournamentId, locked, pinnedFilt
   // WI-3: one place to raise the session-lapsed banner (load + action both hit it on a 401).
   const markAuthLost = useCallback(() => {
     setAuthLost(true);
+    setMisses(new Map());
     setError('Signed out — sign back in to continue check-in.');
   }, []);
 
   // Only the newest read may paint: a refresh already in flight when a volunteer taps Check in (`action`
   // bumps this) or overtaken by a newer read would otherwise put the team back to "not arrived".
   const loadSeqRef = useRef(0);
+  /** Reads started, apart from presses: one that began during a press may predate what the press changed. */
+  const readsRef = useRef(0);
   /** The tournament whose divisions are on screen — a refresh skips them once they are. */
   const divisionsForRef = useRef<string | null>(null);
+  /** Presses that got no answer, as `action:team`: they may have landed, so a retry with no signal can't say they didn't. */
+  const unansweredRef = useRef(new Map<string, { act: GateAct; teamId: string }>());
   const loadBoard = useCallback(async (silent = false) => {
     if (!tournamentId) return;
     const seq = ++loadSeqRef.current;
+    readsRef.current++;
     const current = () => seq === loadSeqRef.current;
     if (!silent) setLoading(true);
     // A silent revert-reload after an action failure must NOT wipe the failure message that's
     // already on screen — only a fresh (non-silent) load starts clean.
-    if (!silent) { setError(null); setAuthLost(false); }
+    if (!silent) { setError(null); setMisses(new Map()); setAuthLost(false); }
     try {
       const tid = encodeURIComponent(tournamentId);
       // The divisions don't change on game day: once they are on screen, a silent read (the refresh, a
@@ -320,7 +359,12 @@ export default function CheckInBoard({ orgSlug, tournamentId, locked, pinnedFilt
       const board = await boardRes.json();
       const divs = divRes?.ok ? await divRes.json() : [];
       if (!current()) return;
-      setTeams(board.teams ?? []);
+      const read: CheckInTeam[] = board.teams ?? [];
+      setTeams(read);
+      // The board now shows what landed: a press left without an answer has one once its team is where it asked for it to be.
+      const landed = (act: GateAct, teamId: string) => reached(act, read.find(t => t.id === teamId));
+      for (const [key, p] of unansweredRef.current) if (landed(p.act, p.teamId)) unansweredRef.current.delete(key);
+      setMisses(prev => new Map([...prev].filter(([, m]) => !landed(m.act, m.teamId))));
       setTracksPayments(board.tracksPayments !== false);
       if (divRes) {
         divisionsForRef.current = tournamentId;
@@ -336,55 +380,72 @@ export default function CheckInBoard({ orgSlug, tournamentId, locked, pinnedFilt
   }, [tournamentId, orgParam, markAuthLost]);
 
   useEffect(() => { void loadBoard(); }, [loadBoard]);
+  // What an answer arriving later reads: the board on screen now, never the one that was there at the press.
+  const nowRef = useRef({ teams, loadBoard, tournamentId });
+  useEffect(() => { nowRef.current = { teams, loadBoard, tournamentId }; });
 
   // G6 · game day stays current: a second gate volunteer's check-in reaches this board within 30 s,
   // with no reload — while the page is visible, and never while a team's sheet is open or an action
   // is in flight (a refresh would move the team the volunteer has in hand).
   useVisiblePoll(() => { void loadBoard(true); }, {
     enabled: Boolean(tournamentId),
-    paused: sheetId !== null || busyId !== null,
+    paused: sheetId !== null || busyIds.size > 0,
   });
 
   const divMap = useMemo(() => new Map(divisions.map(d => [d.id, d])), [divisions]);
 
-  // Optimistic: flip just the affected team locally and persist in the background.
-  // Only the changed team gets a new object reference, so memoized rows for every
-  // other team skip re-rendering. On failure we silently resync to server truth.
-  const action = useCallback(async (act: string, teamId: string, extra?: Record<string, unknown>): Promise<{ paymentIds?: string[] } | undefined> => {
-    if (!tournamentId) return undefined;
-    const patch = optimisticPatch(act, new Date().toISOString(), extra);
+  // One press (One app C7-A). Only the changed team gets a new object, so memoized rows for every other team skip
+  // re-rendering — and that object is how a failed press knows nothing newer has painted the team: it puts the team back
+  // only while the one it painted is still there. Undefined = it did not go through (the line says why).
+  const action = useCallback(async (act: GateAct, teamId: string, extra?: Record<string, unknown>): Promise<{ paymentIds?: string[] } | undefined> => {
+    const before = nowRef.current.teams.find(t => t.id === teamId);
+    if (!tournamentId || !before) return undefined;
+    const key = `${act}:${teamId}`;
+    const patch = patchFor(act, new Date().toISOString(), extra);
     loadSeqRef.current++; // a read already in flight predates this change — it must not paint over it
-    setBusyId(teamId);
-    setTeams(prev => prev.map(t => t.id === teamId ? { ...t, ...patch } : t));
-    try {
-      const res = await fetch(`/api/admin/check-in?tournamentId=${encodeURIComponent(tournamentId)}${orgParam}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-        body: JSON.stringify({ action: act, teamId, ...extra }),
-      });
-      if (res.status === 401) {
-        // WI-3: a lapsed session mid-action is recoverable — surface the sign-in link, then revert
-        // the optimistic flip to server truth (the silent reload leaves this message in place).
-        markAuthLost();
-        void loadBoard(true);
-        return undefined;
-      }
-      const body = await res.json().catch(() => ({})) as { error?: string; paymentIds?: string[] };
-      if (!res.ok) throw new Error(body?.error || 'Action failed.');
-      // A successful action proves the session recovered — clear any lingering "signed out" / failure
-      // banner (otherwise only a non-silent load clears it, and that never re-runs after mount). Both
-      // setters no-op via React's bail-out when already clear, so no dependency on the current values.
+    const reads = readsRef.current;
+    setBusyIds(prev => new Set(prev).add(teamId));
+    setMisses(prev => { const next = new Map(prev); next.delete(teamId); return next; });
+    const painted = PAINTS_FIRST.has(act) ? { ...before, ...patch } : null;
+    if (painted) setTeams(prev => prev.map(t => (t.id === teamId ? painted : t)));
+
+    const sent = await sendSave<GateReply>(`/api/admin/check-in?tournamentId=${encodeURIComponent(tournamentId)}${orgParam}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+      body: JSON.stringify({ action: act, teamId, ...extra }),
+    });
+    setBusyIds(prev => { const next = new Set(prev); next.delete(teamId); return next; });
+    // Another event is on screen now: this answer has nothing to paint there.
+    if (nowRef.current.tournamentId !== tournamentId) return undefined;
+
+    const answer = 'answer' in sent ? sent.answer : null;
+    if (answer?.ok) {
+      const { arrival, paymentIds } = answer.body;
+      unansweredRef.current.delete(key);
+      // A read started since may predate this change: read once more. Otherwise the answer is all the board needs.
+      if (readsRef.current !== reads) void nowRef.current.loadBoard(true);
+      setTeams(prev => prev.map(t => (t.id === teamId ? { ...t, ...patch, ...arrival } : t)));
+      // A press that worked proves the session recovered: any "signed out" or failure line goes.
       setError(null);
       setAuthLost(false);
-      buzzDone(); // the store app's light buzz: the check-in took effect (One app C2-C)
-      return body;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Action failed.');
-      void loadBoard(true); // revert optimistic change to server truth (keeps the message visible)
-      return undefined;
-    } finally {
-      setBusyId(null);
+      buzzDone(); // the store app's light buzz: it took effect (One app C2-C)
+      return { paymentIds };
     }
-  }, [tournamentId, orgParam, loadBoard, markAuthLost]);
+
+    if (painted) setTeams(prev => prev.map(t => (t === painted ? before : t)));
+    const missed = (line: string, banner: string) => setMisses(prev => new Map(prev).set(teamId, { act, teamId, line, banner }));
+    if (answer?.status === 401) markAuthLost(); // WI-3: recoverable — the sign-in link
+    else if (answer && (answer.status < 500 || answer.body.refused) && answer.body.error) {
+      missed(answer.body.error, answer.body.error);
+    } else {
+      // No answer, or a failure that may have come after the write: never said as "not done".
+      const why = 'miss' in sent ? sent.miss : 'noAnswer';
+      const after = unansweredRef.current.has(key);
+      if (why === 'noAnswer') unansweredRef.current.set(key, { act, teamId });
+      missed(gateMissed(why, act, { after }), gateMissed(why, act, { team: before.name, after }));
+    }
+    void nowRef.current.loadBoard(true); // and the club's own answer, when there is a signal (the line stays)
+    return undefined;
+  }, [tournamentId, orgParam, markAuthLost]);
 
   const openTeam = useCallback((id: string) => setSheetId(id), []);
   const quickCheckIn = useCallback((id: string) => { void action('check_in', id); }, [action]);
@@ -421,6 +482,8 @@ export default function CheckInBoard({ orgSlug, tournamentId, locked, pinnedFilt
   }, [teams]);
 
   const sheetTeam = sheetId ? teams.find(t => t.id === sheetId) ?? null : null;
+  /** The open sheet says its own team's line beside the button. */
+  const missedElsewhere = [...misses.values()].filter(m => m.teamId !== sheetId);
 
   // The arrival buckets, each with how many teams it holds — the phone's bar leads on the count, because it is
   // where the numbers live (the count tiles are gone). Built once for both faces (the phone's bar, the desk's pills).
@@ -437,7 +500,7 @@ export default function CheckInBoard({ orgSlug, tournamentId, locked, pinnedFilt
     team: t,
     tracksPayments,
     locked,
-    busy: busyId === t.id,
+    busy: busyIds.has(t.id),
     onOpen: openTeam,
     onCheckIn: quickCheckIn,
     onUndo: quickUndo,
@@ -498,9 +561,9 @@ export default function CheckInBoard({ orgSlug, tournamentId, locked, pinnedFilt
       {searchField.row}
       <FilterLine picks={pickedLabels(filterGroups)} label={SW.filter} />
 
-      {error && (
-        <div className={styles.errorBanner}>
-          <span>{error}</span>
+      {(error || missedElsewhere.length > 0) && (
+        <div className={styles.errorBanner} role="alert">
+          <div>{error ?? missedElsewhere.map(m => <div key={m.teamId}>{m.banner}</div>)}</div>
           {authLost && <a href={signInHref} className={styles.errorAction}>Sign in</a>}
         </div>
       )}
@@ -558,7 +621,9 @@ export default function CheckInBoard({ orgSlug, tournamentId, locked, pinnedFilt
           tracksPayments={tracksPayments}
           divisionName={divMap.get(sheetTeam.divisionId)?.name ?? ''}
           locked={locked}
-          busy={busyId === sheetTeam.id}
+          busy={busyIds.has(sheetTeam.id)}
+          miss={misses.get(sheetTeam.id) ?? null}
+          signedOut={authLost ? { line: error ?? '', href: signInHref } : null}
           onAction={action}
           onClose={() => setSheetId(null)}
         />
@@ -568,14 +633,18 @@ export default function CheckInBoard({ orgSlug, tournamentId, locked, pinnedFilt
 }
 
 // ── detail / roster sheet ───────────────────────────────────────────────────
-function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, onAction, onClose }: {
+function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, miss, signedOut, onAction, onClose }: {
   team: CheckInTeam;
   /** False where the event doesn't track payments: the sheet has no Payment section. */
   tracksPayments: boolean;
   divisionName: string;
   locked: boolean;
   busy: boolean;
-  onAction: (act: string, teamId: string, extra?: Record<string, unknown>) => Promise<{ paymentIds?: string[] } | undefined>;
+  /** The last press on this team, when it did not go through: its line sits beside the button. */
+  miss: GateMiss | null;
+  /** The session ended: said in here too, with the way back in (the board's own line is behind the sheet). */
+  signedOut: { line: string; href: string } | null;
+  onAction: (act: GateAct, teamId: string, extra?: Record<string, unknown>) => Promise<{ paymentIds?: string[] } | undefined>;
   onClose: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -584,6 +653,10 @@ function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, onActi
   // recorded, so "Un-pay" removes exactly that payment and restores what the team owed (even after a refetch).
   const [paidSnapshot, setPaidSnapshot] = useState<Partial<CheckInTeam> | null>(null);
   const [paidIds, setPaidIds] = useState<string[]>([]);
+  // The press that waits for the club's answer says so on its own button.
+  const [pressed, setPressed] = useState<GateAct | null>(null);
+  const press = (act: GateAct, extra?: Record<string, unknown>) => { setPressed(act); return onAction(act, team.id, extra); };
+  const saving = (act: GateAct) => busy && pressed === act;
 
   async function handleMarkPaid() {
     setPaidSnapshot({
@@ -591,26 +664,32 @@ function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, onActi
       paymentCollectedAt: team.paymentCollectedAt,
       owed: team.owed,
     });
-    const result = await onAction('mark_paid', team.id);
+    const result = await press('mark_paid');
     // A second press records nothing and returns no id: the first press's id is the one the undo needs.
     if (result?.paymentIds?.length) setPaidIds(result.paymentIds);
   }
   function handleUnmarkPaid() {
-    void onAction('unmark_paid', team.id, { prior: paidSnapshot ?? {}, paymentIds: paidIds });
+    void press('unmark_paid', { prior: paidSnapshot ?? {}, paymentIds: paidIds });
   }
 
   function setRow(i: number, patch: Partial<RosterPlayer>) {
     setRows(prev => prev.map((r, idx) => idx === i ? { ...r, ...patch } : r));
   }
-  function addRow() { setRows(prev => [...prev, { name: '', jerseyNumber: '', dateOfBirth: '', position: '' }]); }
+  function addRow() { setRows(prev => [...prev, blankPlayer()]); }
   function removeRow(i: number) { setRows(prev => prev.filter((_, idx) => idx !== i)); }
 
   async function saveRoster() {
     // J8-010: send each row's id so the server updates existing players in place (preserving coach
     // provenance) and deletes only removed rows, instead of wiping + re-inserting the whole roster.
-    await onAction('save_gate_roster', team.id, { players: rows.map(r => ({ id: r.id, name: r.name, jerseyNumber: r.jerseyNumber, dateOfBirth: r.dateOfBirth, position: r.position })) });
-    setEditing(false);
+    const saved = await press('save_gate_roster', { players: rows.map(r => ({ id: r.id, name: r.name, jerseyNumber: r.jerseyNumber, dateOfBirth: r.dateOfBirth, position: r.position })) });
+    // Only once the club has it: a save that failed keeps the editor open with every name typed (One app C7-A).
+    if (saved) setEditing(false);
   }
+
+  /** The line for a press that didn't go through, beside the buttons it could have been. */
+  const missLine = (...acts: GateAct[]) => (miss && acts.includes(miss.act)
+    ? <p className={styles.missLine} role="alert">{miss.line}</p>
+    : null);
 
   // The record head's one context line (Stage 6 V3, A29): the division and where the team is, in the
   // buckets' own words — the status said once (its eyebrow and a "CHECKED IN" chip said it twice).
@@ -625,6 +704,11 @@ function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, onActi
       title={team.name}
       subtitle={GAME_DAY_WORDS.sheetContext(divisionName, where)}
       footer={
+        <>
+        {missLine('check_in', 'no_show', 'undo')}
+        {signedOut && (
+          <p className={styles.missLine} role="alert">{signedOut.line} <a href={signedOut.href}>Sign in</a></p>
+        )}
         <div className={styles.sheetFooter}>
           {team.checkInStatus === 'not_arrived' ? (
             <>
@@ -641,6 +725,7 @@ function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, onActi
             </button>
           )}
         </div>
+        </>
       }
     >
       {/* Payment: what is owed in the amber of money owed, then the action as the white button at 44px
@@ -653,7 +738,7 @@ function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, onActi
           <div className={styles.sheetLine}>
             <span><Check size={15} aria-hidden className={styles.paidMark} /> {GAME_DAY_WORDS.paidAt(paidTime(team.paymentCollectedAt))}</span>
             <button type="button" className={`btn btn-outline ${styles.sheetAction}`} disabled={locked || busy} onClick={handleUnmarkPaid}>
-              {TEAM_RECORD_WORDS.markUnpaid}
+              {saving('unmark_paid') ? 'Saving…' : TEAM_RECORD_WORDS.markUnpaid}
             </button>
           </div>
         ) : (
@@ -662,11 +747,12 @@ function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, onActi
             {/* A fee its payments already cover reads "Paid" — there is nothing left to mark. */}
             {team.owed !== 0 && (
               <button type="button" className={`btn btn-outline ${styles.sheetAction}`} disabled={locked || busy} onClick={handleMarkPaid}>
-                {TEAM_RECORD_WORDS.markPaid(owes(team) ? formatMoney(team.owed!) : null)}
+                {saving('mark_paid') ? 'Saving…' : TEAM_RECORD_WORDS.markPaid(owes(team) ? formatMoney(team.owed!) : null)}
               </button>
             )}
           </div>
         )}
+        {missLine('mark_paid', 'unmark_paid')}
       </div>}
 
       <div className={styles.sheetSection}>
@@ -685,13 +771,14 @@ function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, onActi
             </ul>
             <div className={styles.rosterActions}>
               {!team.rosterConfirmedAt && (
-                <button type="button" className={styles.confirmBtn} disabled={locked || busy} onClick={() => onAction('confirm_roster', team.id)}>
-                  <Check size={15} aria-hidden /> Confirm roster
+                <button type="button" className={styles.confirmBtn} disabled={locked || busy} onClick={() => press('confirm_roster')}>
+                  <Check size={15} aria-hidden /> {saving('confirm_roster') ? 'Saving…' : 'Confirm roster'}
                 </button>
               )}
               {team.rosterConfirmedAt && <span className={styles.rosterConfirmed}><Check size={14} aria-hidden /> Confirmed</span>}
               <button type="button" className={styles.editRosterBtn} disabled={locked} onClick={() => { setRows(team.roster); setEditing(true); }}>Edit</button>
             </div>
+            {missLine('confirm_roster')}
           </>
         )}
 
@@ -699,7 +786,7 @@ function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, onActi
         {!editing && team.roster.length === 0 && (
           <div className={styles.sheetLine}>
             <span>{GAME_DAY_WORDS.noRosterYet}</span>
-            <button type="button" className={`btn btn-outline ${styles.sheetAction}`} disabled={locked} onClick={() => { setRows([{ name: '', jerseyNumber: '', dateOfBirth: '', position: '' }]); setEditing(true); }}>
+            <button type="button" className={`btn btn-outline ${styles.sheetAction}`} disabled={locked} onClick={() => { setRows([blankPlayer()]); setEditing(true); }}>
               <Plus size={15} aria-hidden /> {GAME_DAY_WORDS.addRoster}
             </button>
           </div>
@@ -715,9 +802,10 @@ function CheckInSheet({ team, tracksPayments, divisionName, locked, busy, onActi
               </div>
             ))}
             <button type="button" className={styles.addRowBtn} onClick={addRow}><Plus size={14} aria-hidden /> Add player</button>
+            {missLine('save_gate_roster')}
             <div className={styles.editorActions}>
-              <button type="button" className={styles.cancelEdit} onClick={() => setEditing(false)}>Cancel</button>
-              <button type="button" className={styles.saveRoster} disabled={busy} onClick={saveRoster}>Save roster</button>
+              <button type="button" className={styles.cancelEdit} disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
+              <button type="button" className={styles.saveRoster} disabled={busy} onClick={saveRoster}>{saving('save_gate_roster') ? 'Saving…' : 'Save roster'}</button>
             </div>
           </div>
         )}

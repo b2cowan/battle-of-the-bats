@@ -1,4 +1,4 @@
-import { getGames, undoGameResult, updateGame as updateGameRecord } from './db';
+import { finishAdvancing, GameMovedError, getGames, undoGameResult, updateGame as updateGameRecord, type SeenGame } from './db';
 import { playedFeedConflicts, sameOutcome, type PlayedNextAnswer } from './playoff-feeds';
 import { getEffectiveScoreFinalization } from './tournament-score-policy';
 import { notifyFansForGame } from './fan-notify';
@@ -15,6 +15,16 @@ export type TournamentScoreGame = {
   awayTeamId?: string | null;
   /** How the current result was entered; 'forfeit' marks a (possibly pending) forfeit. */
   scoreSubmissionSource?: ScoreSubmissionSource | null;
+  homeScore?: number | null;
+  awayScore?: number | null;
+  scoreSubmittedByUserId?: string | null;
+  scoreSubmittedAt?: string | null;
+};
+
+/** Why a volunteer's score was not taken, and the game as it is now: numbers and status only, never who entered it. */
+export type ScoreMoved = {
+  code: 'changed' | 'teams_changed' | 'final' | 'cancelled';
+  now: { status: GameStatus; homeScore: number | null; awayScore: number | null; forfeit: boolean };
 };
 
 export type ScoreActor = {
@@ -41,6 +51,13 @@ type SubmitScoreInput = {
   playedNext?: PlayedNextAnswer;
   /** The played games the organizer was shown when they answered; a "move" whose games differ now is asked again. */
   playedNextIds?: string[];
+  /**
+   * Field scores only (One app C7-A). The score is written only while the game is still as the sheet opened on (`seen`; null
+   * from a page left open over the release, which writes as it always did), a refusal says what the game is now
+   * (`ScoreMoved`), and a score the club already has answers `repeated` and alerts nobody. ⚠ Never set by Results, where
+   * saving the same score again is how an organizer re-asks about a played game (A1).
+   */
+  field?: { seen: SeenGame | null };
 };
 
 /** A played game the save would change, as the editor shows it. */
@@ -75,7 +92,7 @@ type StatusCode = 400 | 404 | 409 | 500;
 type UpdateGameForScoring = (
   id: string,
   game: Partial<Game>,
-  options?: { admin?: boolean; playedNext?: PlayedNextAnswer },
+  options?: { admin?: boolean; playedNext?: PlayedNextAnswer; onlyIf?: SeenGame },
 ) => Promise<void>;
 
 export type TournamentScoringServiceDependencies = {
@@ -102,6 +119,8 @@ export type TournamentScoringServiceDependencies = {
    * in which case only the score is reset.
    */
   undoResult?: (gameId: string, writeUndo: () => Promise<void>) => Promise<void>;
+  /** Send a final game's result on again, for a score entered a second time (One app C7-A). */
+  finishAdvancing?: (gameId: string) => Promise<void>;
   /** The played games a result (these scores, this status) would re-point (A1). Optional so tests can leave it out. */
   findPlayedNext?: (gameId: string, result: { homeScore: number; awayScore: number; status: GameStatus }) => Promise<PlayedNextGame[]>;
 };
@@ -110,13 +129,58 @@ export class TournamentScoringError extends Error {
   status: StatusCode;
   /** The played games the editor asks about (A1); present only on that refusal. */
   playedNext?: PlayedNextGame[];
+  /** What the game is now; present only on a refused Field scores save. */
+  moved?: ScoreMoved;
 
-  constructor(message: string, status: StatusCode, playedNext?: PlayedNextGame[]) {
+  constructor(message: string, status: StatusCode, playedNext?: PlayedNextGame[], moved?: ScoreMoved) {
     super(message);
     this.name = 'TournamentScoringError';
     this.status = status;
     this.playedNext = playedNext;
+    this.moved = moved;
   }
+}
+
+const teamsMoved = (game: TournamentScoreGame, seen: SeenGame | null) => !!seen
+  && ((game.homeTeamId ?? null) !== seen.homeTeamId || (game.awayTeamId ?? null) !== seen.awayTeamId);
+
+/**
+ * Does the club already have this score, from this person's point of view? The same numbers for the same teams, on a game that
+ * is final, or that waits for review when theirs would wait too (the host saving the same numbers still finalizes it).
+ * ⚠ A forfeit is never one: a pending one holds 1–0 as a nominal score.
+ */
+function alreadyHas(game: TournamentScoreGame, mine: { homeScore: number; awayScore: number; status: GameStatus }, seen: SeenGame | null) {
+  return game.homeScore === mine.homeScore && game.awayScore === mine.awayScore
+    && game.scoreSubmissionSource !== 'forfeit' && !teamsMoved(game, seen)
+    && (game.status === 'completed' || (game.status === 'submitted' && mine.status === 'submitted'));
+}
+
+/** How long a score's own author may finish its bracket by saving it again. */
+const FINISH_WITHIN_MS = 15 * 60_000;
+
+/** Is this the save this person has just made? Only then does saving again finish a stuck bracket: later, or from someone else,
+ *  the same numbers would put back a side the organizer has since changed by hand. */
+function justSavedBy(game: TournamentScoreGame, userId: string, now: string) {
+  return game.scoreSubmittedByUserId === userId && !!game.scoreSubmittedAt
+    && Date.parse(now) - Date.parse(game.scoreSubmittedAt) < FINISH_WITHIN_MS;
+}
+
+const SCORE_REFUSED: Record<ScoreMoved['code'], string> = {
+  cancelled: 'This game has been cancelled and cannot be scored.',
+  teams_changed: 'The teams in this game changed. Check them, then enter the score again.',
+  final: 'This score has already been finalized.',
+  changed: 'Another score was entered for this game.',
+};
+
+/** A Field scores save refused, with the game as it is now. */
+function scoreRefused(game: TournamentScoreGame, seen: SeenGame | null): TournamentScoringError {
+  const final = game.status === 'completed' || game.status === 'forfeit';
+  const code = game.status === 'cancelled' ? 'cancelled' : teamsMoved(game, seen) ? 'teams_changed' : final ? 'final' : 'changed';
+  const forfeit = game.status === 'forfeit' || game.scoreSubmissionSource === 'forfeit';
+  const message = code === 'final' && forfeit ? 'This game is already final as a forfeit.' : SCORE_REFUSED[code];
+  return new TournamentScoringError(message, 409, undefined, {
+    code, now: { status: game.status, homeScore: game.homeScore ?? null, awayScore: game.awayScore ?? null, forfeit },
+  });
 }
 
 /** The refusal's sentence, for a caller that shows it as text rather than asking. */
@@ -184,7 +248,7 @@ function parseScore(value: unknown) {
 async function loadTournamentScoreGameFromDb(gameId: string): Promise<TournamentScoreGame> {
   const { data, error } = await supabaseAdmin
     .from('games')
-    .select('tournament_id, status, home_team_id, away_team_id, score_submission_source')
+    .select('tournament_id, status, home_team_id, away_team_id, home_score, away_score, score_submission_source, score_submitted_by_user_id, score_submitted_at')
     .eq('id', gameId)
     .maybeSingle();
 
@@ -197,6 +261,10 @@ async function loadTournamentScoreGameFromDb(gameId: string): Promise<Tournament
     homeTeamId: (data.home_team_id as string | null) ?? null,
     awayTeamId: (data.away_team_id as string | null) ?? null,
     scoreSubmissionSource: (data.score_submission_source as ScoreSubmissionSource | null) ?? null,
+    homeScore: (data.home_score as number | null) ?? null,
+    awayScore: (data.away_score as number | null) ?? null,
+    scoreSubmittedByUserId: (data.score_submitted_by_user_id as string | null) ?? null,
+    scoreSubmittedAt: (data.score_submitted_at as string | null) ?? null,
   };
 }
 
@@ -205,7 +273,9 @@ export function createTournamentScoringService(deps: TournamentScoringServiceDep
     return deps.loadGame(gameId);
   }
 
-  async function submitTournamentScore(input: SubmitScoreInput) {
+  /** `repeated`: the club already had this score, so nothing was written and nobody is to be told again. */
+  async function submitTournamentScore(input: SubmitScoreInput): Promise<{ status: GameStatus; repeated?: true }> {
+    if (input.field) return submitFieldScore(input, input.field.seen);
     const game = input.game ?? await deps.loadGame(input.gameId);
     if (game.status === 'cancelled') {
       throw new TournamentScoringError('This game has been cancelled and cannot be scored.', 409);
@@ -246,20 +316,67 @@ export function createTournamentScoringService(deps: TournamentScoringServiceDep
       }
     }
 
-    await deps.updateGame(input.gameId, {
-      homeScore,
-      awayScore,
-      status,
-      scoreSubmittedByUserId: input.actor.userId,
-      scoreSubmittedByEmail: input.actor.email ?? null,
-      scoreSubmittedAt: deps.now ? deps.now() : new Date().toISOString(),
-      scoreSubmissionSource: input.source,
-    }, playedNext ? { admin: true, playedNext } : { admin: true });
+    await deps.updateGame(input.gameId, scoreWrite(input, { homeScore, awayScore, status }),
+      playedNext ? { admin: true, playedNext } : { admin: true });
 
     // Fan score alerts, champions, playoffs set (covers scorekeeper/official/admin). Awaited: see `onScored`.
     await afterScore(deps.onScored, input.gameId, status);
 
     return { status };
+  }
+
+  function scoreWrite(input: SubmitScoreInput, result: { homeScore: number; awayScore: number; status: GameStatus }): Partial<Game> {
+    return {
+      ...result,
+      scoreSubmittedByUserId: input.actor.userId,
+      scoreSubmittedByEmail: input.actor.email ?? null,
+      scoreSubmittedAt: deps.now ? deps.now() : new Date().toISOString(),
+      scoreSubmissionSource: input.source,
+    };
+  }
+
+  /** A volunteer's save (One app C7-A): see `SubmitScoreInput.field`. */
+  async function submitFieldScore(input: SubmitScoreInput, seen: SeenGame | null): Promise<{ status: GameStatus; repeated?: true }> {
+    const game = input.game ?? await deps.loadGame(input.gameId);
+    if (game.status === 'cancelled') throw scoreRefused(game, seen);
+    const homeScore = parseScore(input.homeScore);
+    const awayScore = parseScore(input.awayScore);
+    const requiresFinalization = await deps.getEffectiveScoreFinalization(
+      game.tournamentId,
+      input.actor.orgRequireScoreFinalization ?? false,
+    );
+    const mine = { homeScore, awayScore, status: (scoreHeldForReview(input.actor.role, requiresFinalization) ? 'submitted' : 'completed') as GameStatus };
+
+    const mineJustNow = (now: TournamentScoreGame) => justSavedBy(now, input.actor.userId, deps.now?.() ?? new Date().toISOString());
+    const repeat = async (now: TournamentScoreGame) => {
+      if (now.status === 'completed' && mineJustNow(now)) await deps.finishAdvancing?.(input.gameId);
+      return { status: now.status, repeated: true as const };
+    };
+    if (alreadyHas(game, mine, seen)) return repeat(game);
+    if (game.status === 'completed' || game.status === 'forfeit') throw scoreRefused(game, seen);
+
+    try {
+      await deps.updateGame(input.gameId, scoreWrite(input, mine), seen ? { admin: true, onlyIf: seen } : { admin: true });
+    } catch (err) {
+      const now = await deps.loadGame(input.gameId);
+      const written = alreadyHas(now, mine, seen);
+      if (err instanceof GameMovedError) {
+        if (written) return repeat(now);
+        throw scoreRefused(now, seen);
+      }
+      // The score went in and the bracket after it did not: try that half once more, and tell people either way (a second press
+      // would be a repeat, which tells nobody).
+      if (!written || !mineJustNow(now)) throw err;
+      try {
+        if (now.status === 'completed') await deps.finishAdvancing?.(input.gameId);
+      } catch (stuck) {
+        await afterScore(deps.onScored, input.gameId, mine.status);
+        throw stuck;
+      }
+    }
+
+    await afterScore(deps.onScored, input.gameId, mine.status);
+    return { status: mine.status };
   }
 
   async function submitForfeit(input: SubmitForfeitInput) {
@@ -354,6 +471,7 @@ const tournamentScoringService = createTournamentScoringService({
   updateGame: updateGameRecord,
   getEffectiveScoreFinalization,
   findPlayedNext: findPlayedNextInDb,
+  finishAdvancing,
   undoResult: (gameId, writeUndo) => undoGameResult(gameId, writeUndo, { admin: true }),
   // All three run at once and are waited for (see `onScored`); each never throws, and allSettled keeps one failure from
   // cutting the others short.

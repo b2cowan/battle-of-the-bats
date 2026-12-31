@@ -18,6 +18,10 @@
  *     organizer sends back while the screen is open gets the same notice for ~8s, naming the game (A32).
  *     Nothing is stored: after a reload it is simply a game to score again. Errors and the sign-in
  *     recovery stay where they are, and stay — they need an answer.
+ *   · It says only what the club has (One app C7-A, ruled 2026-12-30). A save carries what the sheet opened on (`seen`), so
+ *     another person's score is never replaced unknowingly: both are shown and the volunteer keeps one. It gives up after ten
+ *     seconds with the numbers still typed, and pressing again is always safe. A failed refresh keeps the day's games, and a
+ *     finished tournament's stay listed, closed, for a volunteer assigned to it (lib/scorekeeper-scope.ts).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -39,10 +43,13 @@ import type { ScorekeeperFlipTournament } from '@/lib/flip-twins';
 import type { Division, Venue, Game, GameStatus } from '@/lib/types';
 import { formatTime } from '@/lib/utils';
 import { GAME_DAY_LIST, GAME_STATE_WORD, SCOREKEEPER_BUCKET } from '@/lib/game-day-words';
-import { SCOREKEEPER_WORDS } from '@/lib/volunteer-words';
+import { SCOREKEEPER_WORDS, SCORE_SAVE_WORDS as SAVE } from '@/lib/volunteer-words';
+import { sendSave, SAVE_GIVES_UP_MS } from '@/lib/volunteer-save';
+import type { SeenGame } from '@/lib/db';
+import type { ScoreMoved } from '@/lib/tournament-scoring-service';
 import { gameWindowState } from '@/lib/game-live-state';
 import { gameLengthMinutes } from '@/lib/booking-length';
-import { tournamentToday } from '@/lib/timezone';
+import { formatInOrgZone, tournamentToday } from '@/lib/timezone';
 import { typedLocationKey } from '@/lib/venue-identity';
 import { isToScore } from '@/lib/scorekeeper-buckets';
 import styles from './scorekeeper.module.css';
@@ -77,7 +84,20 @@ type PendingScore = {
   homeScore: string;
   awayScore: string;
   date: string;
+  /** What the sheet had opened on, so a score entered while they signed in is still shown to them. */
+  seen?: SeenGame;
 };
+
+/** What a sheet opens on: the save is taken only while the game is still this. */
+const seenOf = (game: Game): SeenGame => ({
+  status: game.status, homeScore: game.homeScore ?? null, awayScore: game.awayScore ?? null,
+  homeTeamId: game.homeTeamId || null, awayTeamId: game.awayTeamId || null,
+});
+
+type SaveReply = Partial<Omit<ScoreMoved, 'code'>> & { success?: boolean; status?: GameStatus; error?: string; code?: ScoreMoved['code'] | 'finished' };
+
+/** The open sheet's buttons when a save was refused: a choice between two scores, or nothing left to do here. */
+type Refused = { kind: 'choose'; forfeit: boolean } | { kind: 'closed' };
 
 type ScorekeeperEmptyReason =
   | 'access_denied'
@@ -104,6 +124,7 @@ interface ScorekeeperResponse {
   date: string;
   tournamentIds: string[];
   scorePolicyByTournamentId: Record<string, boolean>;
+  finishedTournamentIds: string[];
   /** Publicly-visible tournaments in scope — feeds the header FlipPill ("The Flip" P3). */
   publicTournaments: ScorekeeperFlipTournament[];
   cards: GameCard[];
@@ -141,10 +162,6 @@ function todayString() {
   const date = new Date();
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
   return date.toISOString().slice(0, 10);
-}
-
-function errorMessage(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
 }
 
 function isEmptyState(value: unknown): value is ScorekeeperEmptyState {
@@ -196,8 +213,9 @@ function statusLabel(game: Game, readAt: number) {
 }
 
 /** What a tap on a card does, in the card's own words. */
-function cardActionWord(game: Game, policyReview: boolean): string {
+function cardActionWord(game: Game, policyReview: boolean, finished: boolean): string {
   const W = SCOREKEEPER_WORDS.cardAction;
+  if (finished && canEdit(game)) return SAVE.finished.title;
   if (game.status === 'submitted') return W.correct;
   if (canEdit(game)) return policyReview ? W.review : W.final;
   return game.status === 'cancelled' ? W.cancelled : W.locked;
@@ -223,7 +241,10 @@ export default function ScorekeeperPage() {
   const [readAt, setReadAt] = useState(() => Date.now());
   const [tournamentIds, setTournamentIds] = useState<string[]>([]);
   const [scorePolicies, setScorePolicies] = useState<Record<string, boolean>>({});
+  const [finishedIds, setFinishedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [emptyState, setEmptyState] = useState<ScorekeeperEmptyState | null>(null);
+  /** The day could not be read and nothing is kept for it: the notice says so, and no "No games" stands under it. */
+  const [unread, setUnread] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pill, setPill] = useState<Pill | null>(null);
@@ -252,6 +273,27 @@ export default function ScorekeeperPage() {
   const [awayScore, setAwayScore] = useState('');
   const [scoreState, setScoreState] = useState<ScoreState>('idle');
   const [showScoreErrors, setShowScoreErrors] = useState(false);
+  /** What the sheet opened on — never the live card behind it, which can change while they type. */
+  const [seen, setSeen] = useState<SeenGame | null>(null);
+  const [refused, setRefused] = useState<Refused | null>(null);
+  /** A press on this sheet got no answer, so it may have landed. */
+  const [unanswered, setUnanswered] = useState<{ homeScore: string; awayScore: string } | null>(null);
+  /** The last press was the screen's own (see the effect below `finishSaved`), which asks once per press of the button. */
+  const askedAgain = useRef(false);
+
+  /** Can a score be entered on this game from here? Its own state allows it, and its tournament isn't finished. */
+  const isOpen = useCallback((game: Game) => canEdit(game) && !finishedIds.has(game.tournamentId), [finishedIds]);
+  const openSheet = useCallback((card: GameCard, saw: SeenGame, home: string, away: string) => {
+    setEditingCard(card);
+    setSeen(saw);
+    setRefused(null);
+    setUnanswered(null);
+    setHomeScore(home);
+    setAwayScore(away);
+    setShowScoreErrors(false);
+    setScoreState('entering');
+    setNotice(null);
+  }, []);
 
   // The score sheet is the frame at the bar's breakpoint and a centred card above it.
   const isPhoneNav = useIsPhoneNav();
@@ -259,6 +301,8 @@ export default function ScorekeeperPage() {
   // The cards as the screen shows them NOW — the live update reads what a game WAS, to say a send-back.
   const cardsRef = useRef<GameCard[]>([]);
   useEffect(() => { cardsRef.current = cards; }, [cards]);
+  const editingIdRef = useRef<string | null>(null);
+  useEffect(() => { editingIdRef.current = editingCard?.game.id ?? null; }, [editingCard]);
 
   // "The Flip" P3: publish the board's publicly-visible tournaments to the header pill.
   const setFlipTournaments = useScorekeeperFlip();
@@ -269,30 +313,42 @@ export default function ScorekeeperPage() {
 
   /** The last read failed, so the notice on screen is its own: a later good read takes it down (never a score's own notice). */
   const readFailed = useRef(false);
-  /** `quiet`: see lib/hooks/useFreshOnReturn. The live update can miss what happened while the phone was locked. */
-  const loadGames = useCallback(async (quiet?: QuietRead) => {
+  /** The day the cards on screen belong to, and when they were read: a failed read of the SAME day keeps them. */
+  const shownRef = useRef<{ date: string; at: number } | null>(null);
+  const loadSeq = useRef(0);
+  /** `quiet`: see lib/hooks/useFreshOnReturn. The live update can miss what happened while the phone was locked.
+   *  `keepNotice`: a read made because of what the notice says (the teams changed) leaves it standing. */
+  const loadGames = useCallback(async (quiet?: QuietRead, { keepNotice = false } = {}) => {
+    const seq = ++loadSeq.current;
     if (!quiet) {
       setLoading(true);
-      setNotice(null);
+      if (!keepNotice) setNotice(null);
       setEmptyState(null);
       readFailed.current = false;
     }
+    const clearDay = () => {
+      shownRef.current = null;
+      setUnread(true);
+      setCards([]);
+      setVenues([]);
+      setDivisions([]);
+      setTournamentIds([]);
+      setScorePolicies({});
+      setFlipTournaments([]); // pill falls back to the org public site
+      setSoleEventName(null);
+    };
 
     try {
       const response = await (quiet ?? asIs)(fetch(
         `/api/scorekeeper/${encodeURIComponent(orgSlug)}/score?date=${encodeURIComponent(date)}`,
-        { cache: 'no-store' },
+        { cache: 'no-store', signal: AbortSignal.timeout(SAVE_GIVES_UP_MS) },
       ));
-      const data = await response.json().catch(() => ({})) as Partial<ScorekeeperResponse> & { error?: string };
+      const data = await response.json().catch(() => null) as (Partial<ScorekeeperResponse> & { error?: string }) | null;
+      // A later read (another day chosen) has the screen.
+      if (seq !== loadSeq.current) return;
 
-      if (!response.ok) {
-        setCards([]);
-        setVenues([]);
-        setDivisions([]);
-        setTournamentIds([]);
-        setScorePolicies({});
-        setFlipTournaments([]); // pill falls back to the org public site
-        setSoleEventName(null);
+      if (response.status === 401 || response.status === 403) {
+        clearDay(); // access ended: nothing of the event stays on screen
 
         if (response.status === 401) {
           // J8-002: a session that lapses mid-shift must offer a way back in, not a dead end.
@@ -307,7 +363,7 @@ export default function ScorekeeperPage() {
         }
 
         if (response.status === 403) {
-          const apiState = isEmptyState(data.emptyState) ? data.emptyState : null;
+          const apiState = isEmptyState(data?.emptyState) ? data.emptyState : null;
           setNotice({
             kind: 'danger',
             title: apiState?.title ?? 'Scorekeeper access unavailable',
@@ -315,13 +371,16 @@ export default function ScorekeeperPage() {
           });
           return;
         }
-
-        throw new Error(data.error ?? 'Unable to load games.');
       }
+      // Anything but the list itself (a failure, or a Wi-Fi sign-in page answering for us) is a day that was not read.
+      if (!response.ok || !Array.isArray(data?.cards)) throw new Error('unread');
 
       if (readFailed.current) { readFailed.current = false; setNotice(null); }
-      setCards(Array.isArray(data.cards) ? data.cards : []);
-      setReadAt(Date.now());
+      const at = Date.now();
+      shownRef.current = { date, at };
+      setUnread(false);
+      setCards(data.cards);
+      setReadAt(at);
       const loadedVenues: Venue[] = Array.isArray(data.venues) ? data.venues : [];
       setVenues(loadedVenues);
       // The field list is day-scoped now (only fields the day's games are on, plus typed
@@ -331,6 +390,7 @@ export default function ScorekeeperPage() {
       setDivisions(Array.isArray(data.divisions) ? data.divisions : []);
       setTournamentIds(Array.isArray(data.tournamentIds) ? data.tournamentIds : []);
       setScorePolicies(data.scorePolicyByTournamentId ?? {});
+      setFinishedIds(new Set(data.finishedTournamentIds ?? []));
       setFlipTournaments(Array.isArray(data.publicTournaments) ? data.publicTournaments : []);
       // The event's name: the public set's when it has it (it exists even on a day with no games), else a game's.
       setSoleEventName(
@@ -340,22 +400,20 @@ export default function ScorekeeperPage() {
       );
       setEmptyState(isEmptyState(data.emptyState) ? data.emptyState : null);
     } catch (error) {
-      if (error instanceof QuietMiss) return;
+      if (error instanceof QuietMiss || seq !== loadSeq.current) return;
       readFailed.current = true;
-      setCards([]);
-      setVenues([]);
-      setDivisions([]);
-      setTournamentIds([]);
-      setScorePolicies({});
-      setFlipTournaments([]);
-      setSoleEventName(null);
-      setNotice({
-        kind: 'danger',
-        title: 'Unable to load assignments',
-        message: errorMessage(error, 'Refresh and try again.'),
-      });
+      // The same day: the games stay, with a line saying how old they are. An emptied list said "No games", which was untrue.
+      const kept = shownRef.current;
+      if (kept?.date === date) {
+        const said = SAVE.refreshFailed(formatTime(formatInOrgZone(new Date(kept.at).toISOString(), { hour: 'numeric', minute: '2-digit' })));
+        setNotice({ kind: 'warning', title: said.title, message: said.text });
+        return;
+      }
+      // Another day: the old day's games must never stand under the new date.
+      clearDay();
+      setNotice({ kind: 'danger', title: SAVE.dayNotLoaded.title, message: SAVE.dayNotLoaded.text });
     } finally {
-      if (!quiet) setLoading(false);
+      if (!quiet && seq === loadSeq.current) setLoading(false);
     }
   }, [date, orgSlug, setFlipTournaments]);
   useFreshOnReturn(quiet => { void loadGames(quiet); }, { enabled: !loading, paused: !!editingCard || scoreState === 'saving' });
@@ -390,8 +448,15 @@ export default function ScorekeeperPage() {
           const before = cardsRef.current.find(card => card.game.id === updated.id);
           if (before && SCORED.has(before.game.status) && statusFromRealtime(updated.status, before.game.status) === 'scheduled') {
             setPill({ id: Date.now(), news: true, message: SCOREKEEPER_WORDS.sentBack(`${before.homeName} vs ${before.awayName}`) });
-            // Open on that very game? It is no longer a correction — its sheet says so (its typed boxes stay).
-            setEditingCard(open => (open && open.game.id === updated.id ? { ...open, game: { ...open.game, status: 'scheduled' } } : open));
+            // Open on that very game? It is no longer a correction — its sheet says so (its typed boxes stay). The volunteer was
+            // told, so the game they are scoring is now the empty one: the old numbers go from what the save carries too, or it
+            // would be refused for no reason.
+            if (editingIdRef.current === updated.id) {
+              setEditingCard(open => (open ? { ...open, game: { ...open.game, status: 'scheduled', homeScore: null, awayScore: null } } : open));
+              setSeen(was => (was ? { ...was, status: 'scheduled', homeScore: null, awayScore: null } : was));
+              setRefused(null);
+              setNotice(line => (line?.action ? line : null));
+            }
           }
 
           setCards(previous => previous.map(card => (
@@ -454,15 +519,8 @@ export default function ScorekeeperPage() {
     try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
 
     const card = cards.find(c => c.game.id === pending!.gameId);
-    if (card && canEdit(card.game)) {
-      setEditingCard(card);
-      setHomeScore(pending.homeScore);
-      setAwayScore(pending.awayScore);
-      setShowScoreErrors(false);
-      setScoreState('entering');
-      setNotice(null);
-    }
-  }, [cards, loading, date, orgSlug]);
+    if (card && isOpen(card.game)) openSheet(card, pending.seen ?? seenOf(card.game), pending.homeScore, pending.awayScore);
+  }, [cards, loading, date, orgSlug, isOpen, openSheet]);
 
   const counts = useMemo(() => ({
     open: cards.filter(card => isToScore(card.game.status)).length,
@@ -510,8 +568,8 @@ export default function ScorekeeperPage() {
   // one the volunteer should score next. Marking it gives a glance-able NOW indicator instead of an
   // undifferentiated stack of identical cards.
   const nowCardId = useMemo(
-    () => visibleCards.find(card => card.game.status === 'scheduled')?.game.id ?? null,
-    [visibleCards],
+    () => visibleCards.find(card => card.game.status === 'scheduled' && isOpen(card.game))?.game.id ?? null,
+    [visibleCards, isOpen],
   );
 
   const hasFilters = Boolean(fieldFilter || divisionFilter || teamSearch || statusFilter !== 'open');
@@ -546,13 +604,9 @@ export default function ScorekeeperPage() {
   }
 
   function openScoreEntry(card: GameCard) {
-    if (!canEdit(card.game)) return;
-    setEditingCard(card);
-    setHomeScore(card.game.homeScore == null ? '' : String(card.game.homeScore));
-    setAwayScore(card.game.awayScore == null ? '' : String(card.game.awayScore));
-    setShowScoreErrors(false);
-    setScoreState('entering');
-    setNotice(null);
+    if (!isOpen(card.game)) return;
+    const typed = (score: number | null | undefined) => (score == null ? '' : String(score));
+    openSheet(card, seenOf(card.game), typed(card.game.homeScore), typed(card.game.awayScore));
   }
 
   /**
@@ -576,6 +630,8 @@ export default function ScorekeeperPage() {
   /** The sheet and its numbers gone — after a save, or on Cancel (which `closeScoreEntry` holds while saving). */
   function resetScoreEntry() {
     setEditingCard(null);
+    setSeen(null);
+    setRefused(null);
     setHomeScore('');
     setAwayScore('');
     setShowScoreErrors(false);
@@ -584,94 +640,138 @@ export default function ScorekeeperPage() {
 
   function closeScoreEntry() {
     if (scoreState === 'saving') return;
+    // The line belongs to the sheet and goes with it, except the way back in when the session has ended.
+    setNotice(line => (line?.action ? line : null));
     resetScoreEntry();
   }
 
-  async function submitScore() {
-    if (!editingCard || scoreState === 'saving') return;
+  /** The card behind (and the sheet's own copy) become what the club says the game is now. */
+  function showAsNow(gameId: string, now: Pick<ScoreMoved['now'], 'status' | 'homeScore' | 'awayScore'>) {
+    const fresh = (card: GameCard) => ({
+      ...card, game: { ...card.game, status: now.status, homeScore: now.homeScore, awayScore: now.awayScore },
+    });
+    setCards(previous => previous.map(card => (card.game.id === gameId ? fresh(card) : card)));
+    setEditingCard(open => (open && open.game.id === gameId ? fresh(open) : open));
+  }
+
+  const say = (words: { title: string; text: string }, kind: Notice['kind'] = 'danger') => setNotice({ kind, title: words.title, message: words.text });
+
+  const scoreLine = (card: GameCard, now: { homeScore: number | null; awayScore: number | null }) =>
+    `${card.homeName} ${now.homeScore ?? 0}, ${card.awayName} ${now.awayScore ?? 0}`;
+
+  /** A save the club did not take, said for what it is. */
+  function sayRefused(card: GameCard, reply: SaveReply) {
+    const { code, now } = reply;
+    if (code === 'finished') {
+      setFinishedIds(ids => new Set(ids).add(card.game.tournamentId));
+      setRefused({ kind: 'closed' });
+      say(SAVE.finished);
+      return;
+    }
+    if (!code || !now) {
+      say({ title: 'Score not saved', text: reply.error ?? 'Try again before leaving the field.' });
+      return;
+    }
+    if (code === 'teams_changed') {
+      // The names on this sheet are the wrong ones now: close it and read the day again.
+      resetScoreEntry();
+      say(SAVE.teamsChanged, 'warning');
+      void loadGames(undefined, { keepNotice: true });
+      return;
+    }
+    showAsNow(card.game.id, now);
+    const score = scoreLine(card, now);
+    if (code === 'cancelled') { setRefused({ kind: 'closed' }); say(SAVE.cancelled); return; }
+    if (code === 'final') {
+      setRefused({ kind: 'closed' });
+      say(now.forfeit ? SAVE.finalForfeit : SAVE.alreadyFinal(score));
+      return;
+    }
+    // Changed, and still open: from here the save answers to the game they have just been shown.
+    setSeen(was => (was ? { ...was, status: now.status, homeScore: now.homeScore, awayScore: now.awayScore } : was));
+    if (now.status === 'scheduled') { setRefused(null); say(SAVE.sentBack, 'warning'); return; }
+    setRefused({ kind: 'choose', forfeit: now.forfeit });
+    say(now.forfeit ? SAVE.changedForfeit : SAVE.changed(score), 'warning');
+  }
+
+  async function submitScore(byItself = false) {
+    if (!editingCard || !seen || scoreState === 'saving' || refused?.kind === 'closed') return;
     if (homeScore === '' || awayScore === '') {
       setShowScoreErrors(true);
       return;
     }
 
+    askedAgain.current = byItself;
     setScoreState('saving');
+    const mine = { homeScore: Number(homeScore), awayScore: Number(awayScore) };
+    const sent = await sendSave<SaveReply>(`/api/scorekeeper/${encodeURIComponent(orgSlug)}/score`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: editingCard.game.id, ...mine, seen }),
+    });
+    // Whatever came back short of a save, the sheet stays as it is and can be used again.
+    setScoreState('entering');
 
-    try {
-      const response = await fetch(`/api/scorekeeper/${encodeURIComponent(orgSlug)}/score`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: editingCard.game.id,
-          homeScore: Number(homeScore),
-          awayScore: Number(awayScore),
-        }),
-      });
-      const data = await response.json().catch(() => ({})) as { error?: string; status?: GameStatus };
-
-      if (!response.ok) {
-        // J8-002: a lapsed session on save is recoverable, not a dead "Score not saved" error.
-        if (response.status === 401) {
-          // WI-3: preserve the typed numbers across the sign-in round-trip so they aren't lost.
-          try {
-            const pending: PendingScore = {
-              orgSlug,
-              gameId: editingCard.game.id,
-              homeScore,
-              awayScore,
-              date,
-            };
-            sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
-          } catch { /* sessionStorage unavailable — degrade to the notice-only recovery */ }
-          setNotice({
-            kind: 'warning',
-            title: 'Sign in required',
-            message: 'Your session ended before the score saved. Sign in again — your score is saved here and will come back.',
-            action: { label: 'Sign in', href: `/auth/login?next=/${orgSlug}/scorekeeper` },
-          });
-          setScoreState('entering');
-          return;
-        }
-        throw new Error(data.error ?? 'Failed to save score.');
-      }
-
-      // WI-3: the save landed — drop any stashed pending score so it can't re-open later.
-      try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
-
-      const nextStatus = statusFromRealtime(data.status, selectedPolicyRequiresReview ? 'submitted' : 'completed');
-      setCards(previous => previous.map(card => (
-        card.game.id === editingCard.game.id
-          ? {
-              ...card,
-              game: {
-                ...card.game,
-                homeScore: Number(homeScore),
-                awayScore: Number(awayScore),
-                status: nextStatus,
-              },
-            }
-          : card
-      )));
-
-      // F64: what happened, to which game, in a notice that floats above the bars and fades — never a box
-      // at the top of the list that pushes every card down until the next tap.
-      const score = `${editingCard.homeName} ${Number(homeScore)}, ${editingCard.awayName} ${Number(awayScore)}`;
-      setNotice(null);
-      setPill({
-        id: Date.now(),
-        news: false,
-        message: nextStatus === 'submitted' ? SCOREKEEPER_WORDS.saved.review(score) : SCOREKEEPER_WORDS.saved.final(score),
-      });
-      // The save is done: reset directly (`closeScoreEntry` holds while the state still says saving).
-      resetScoreEntry();
-    } catch (error) {
-      setNotice({
-        kind: 'danger',
-        title: 'Score not saved',
-        message: errorMessage(error, 'Try again before leaving the field.'),
-      });
-      setScoreState('entering');
+    if ('miss' in sent) {
+      if (sent.miss === 'noAnswer') { setUnanswered({ homeScore, awayScore }); say(SAVE.noAnswer, 'warning'); }
+      else say(unanswered ? SAVE.noSignalAfter : SAVE.noSignal);
+      return;
     }
+    const { ok, status: httpStatus, body: data } = sent.answer;
+    if (httpStatus === 401) {
+      // J8-002: a lapsed session on save is recoverable, not a dead "Score not saved" error.
+      // WI-3: preserve the typed numbers across the sign-in round-trip so they aren't lost.
+      try {
+        const pending: PendingScore = { orgSlug, gameId: editingCard.game.id, homeScore, awayScore, date, seen };
+        sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+      } catch { /* sessionStorage unavailable — degrade to the notice-only recovery */ }
+      setNotice({
+        kind: 'warning',
+        title: 'Sign in required',
+        message: 'Your session ended before the score saved. Sign in again — your score is saved here and will come back.',
+        action: { label: 'Sign in', href: `/auth/login?next=/${orgSlug}/scorekeeper` },
+      });
+      return;
+    }
+    // A failure on the club's side can come after the score was written (the bracket moves next), so it is never "not saved".
+    if (httpStatus >= 500 || (ok && !data.success)) { setUnanswered({ homeScore, awayScore }); say(SAVE.unsure, 'warning'); return; }
+    setUnanswered(null); // the club has said how it stands
+    if (!ok) { sayRefused(editingCard, data); return; }
+
+    const nextStatus = statusFromRealtime(data.status, selectedPolicyRequiresReview ? 'submitted' : 'completed');
+    showAsNow(editingCard.game.id, { ...mine, status: nextStatus });
+    finishSaved(editingCard, mine, nextStatus);
   }
+
+  /** The club has this score: say so, and close the sheet. */
+  function finishSaved(card: GameCard, mine: { homeScore: number; awayScore: number }, status: GameStatus) {
+    // WI-3: the save landed — drop any stashed pending score so it can't re-open later.
+    try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
+    // F64: what happened, to which game, in a notice that floats above the bars and fades — never a box
+    // at the top of the list that pushes every card down until the next tap.
+    const score = scoreLine(card, mine);
+    setNotice(null);
+    setPill({
+      id: Date.now(),
+      news: false,
+      message: status === 'submitted' ? SCOREKEEPER_WORDS.saved.review(score) : SCOREKEEPER_WORDS.saved.final(score),
+    });
+    resetScoreEntry();
+  }
+
+  // A press that got no answer, and the live list now shows the numbers it sent: ask the club, once, by sending it again. The list
+  // alone can't say "saved" (it may be someone's forfeit at 1–0, or a score whose bracket did not move), and the reply waits for
+  // every alert, so the list is often first to know.
+  useEffect(() => {
+    if (!unanswered || askedAgain.current || !editingCard || scoreState !== 'entering') return;
+    if (homeScore !== unanswered.homeScore || awayScore !== unanswered.awayScore) return;
+    const live = cards.find(card => card.game.id === editingCard.game.id)?.game;
+    if (!live || (live.status !== 'submitted' && live.status !== 'completed')) return;
+    if (live.homeScore !== Number(homeScore) || live.awayScore !== Number(awayScore)) return;
+    void submitScore(true);
+    // `submitScore` reads this render's values, and `askedAgain` is what stops this running twice.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unanswered, cards, editingCard, scoreState, homeScore, awayScore]);
 
   const emptyTitle = cards.length === 0
     ? emptyState?.title ?? 'No games for this date'
@@ -686,6 +786,9 @@ export default function ScorekeeperPage() {
       : 'All available games are outside this bucket.';
 
   const isCorrection = editingCard?.game.status === 'submitted';
+  /** Nothing can be saved from this sheet any more: it reads, and it closes. */
+  const closed = refused?.kind === 'closed';
+  const leaveLabel = !refused ? 'Cancel' : refused.kind === 'closed' ? SAVE.close : refused.forfeit ? SAVE.keepForfeit : SAVE.keep;
   const submitLabel = isCorrection
     ? SCOREKEEPER_WORDS.submit.correction
     : selectedPolicyRequiresReview
@@ -704,7 +807,7 @@ export default function ScorekeeperPage() {
   const noticeBlock = notice ? (
     <Callout tone={NOTICE_TONE[notice.kind]} role={notice.kind === 'danger' ? 'alert' : 'status'}>
       <strong className={styles.noticeTitle}>{notice.title}</strong>
-      <span className={styles.noticeText}>{notice.message}</span>
+      {notice.message && <span className={styles.noticeText}>{notice.message}</span>}
       {notice.action && (
         <a href={notice.action.href} className={`btn btn-lime ${styles.noticeAction}`}>
           {notice.action.label}
@@ -760,6 +863,7 @@ export default function ScorekeeperPage() {
             value={homeScore}
             onFocus={event => event.currentTarget.select()}
             onKeyDown={event => onScoreKeyDown(event, 'home')}
+            disabled={closed}
             onChange={event => setHomeScore(sanitizeScore(event.target.value))}
             className={`${styles.scoreInput} ${showScoreErrors && homeScore === '' ? styles.inputError : ''}`}
           />
@@ -777,6 +881,7 @@ export default function ScorekeeperPage() {
             value={awayScore}
             onFocus={event => event.currentTarget.select()}
             onKeyDown={event => onScoreKeyDown(event, 'away')}
+            disabled={closed}
             onChange={event => setAwayScore(sanitizeScore(event.target.value))}
             className={`${styles.scoreInput} ${showScoreErrors && awayScore === '' ? styles.inputError : ''}`}
           />
@@ -793,21 +898,23 @@ export default function ScorekeeperPage() {
 
       {/* J8-008: what Submit will do, said before the press, directly above the button it explains —
           a white callout with an amber edge (the organizer reviews) or an olive one (final at once). */}
-      <div className={styles.sheetNote}>
+      {!closed && <div className={styles.sheetNote}>
         <Callout tone={isCorrection || selectedPolicyRequiresReview ? 'warn' : 'olive'} icon={<Info size={16} aria-hidden />} flush>
           {policyNote}
         </Callout>
-      </div>
+      </div>}
 
       {/* Cancel takes only what it needs; the one lime takes the rest and stays under the thumb.
           Pinned to the sheet's foot (`data-sheet-foot`), so a long head never scrolls it away. */}
       <div className={styles.sheetActions} data-sheet-foot="">
-        <button type="button" className={`btn btn-outline ${styles.sheetButton}`} onClick={closeScoreEntry} disabled={scoreState === 'saving'}>
-          Cancel
+        <button type="button" className={`btn btn-outline ${styles.sheetButton} ${closed ? styles.sheetButtonAlone : ''}`} onClick={closeScoreEntry} disabled={scoreState === 'saving'}>
+          {leaveLabel}
         </button>
-        <button ref={submitButtonRef} type="submit" className={`btn btn-lime ${styles.sheetButton}`} disabled={scoreState === 'saving'}>
-          {scoreState === 'saving' ? 'Saving…' : submitLabel}
-        </button>
+        {!closed && (
+          <button ref={submitButtonRef} type="submit" className={`btn btn-lime ${styles.sheetButton}`} disabled={scoreState === 'saving'}>
+            {scoreState === 'saving' ? 'Saving…' : refused ? SAVE.useMine : submitLabel}
+          </button>
+        )}
       </div>
     </form>
   ) : null;
@@ -912,7 +1019,7 @@ export default function ScorekeeperPage() {
           <DayOfFilterButton
             key={filter}
             label={label}
-            count={count}
+            count={unread ? undefined : count} // a day that couldn't be read has no count, not none
             waiting={filter === 'pending'}
             active={statusFilter === filter}
             onClick={() => setStatusFilter(filter)}
@@ -924,7 +1031,7 @@ export default function ScorekeeperPage() {
 
       {loading ? (
         <LoadingState label={VOLUNTEER_LOADING.score} />
-      ) : visibleCards.length === 0 ? (
+      ) : unread ? null : visibleCards.length === 0 ? (
         <section className={styles.emptyState}>
           <Trophy size={22} aria-hidden />
           <h2>{emptyTitle}</h2>
@@ -939,7 +1046,8 @@ export default function ScorekeeperPage() {
         <section className={styles.gameList} aria-label="Games">
           {visibleCards.map(card => {
             const { game } = card;
-            const editable = canEdit(game);
+            const finished = finishedIds.has(game.tournamentId);
+            const editable = isOpen(game);
             const policyReview = scorePolicies[game.tournamentId] ?? false;
             const meta = gameMetaLine(card);
 
@@ -963,7 +1071,7 @@ export default function ScorekeeperPage() {
                 <span className={styles.chip}>
                   {isNow
                     ? <span className={styles.nowBadge}>{GAME_DAY_LIST.upNext}</span>
-                    : <RepChip tone={statusTone(game.status)}>{statusLabel(game, readAt)}</RepChip>}
+                    : <RepChip tone={statusTone(game.status)}>{finished && game.status === 'scheduled' ? SAVE.closed : statusLabel(game, readAt)}</RepChip>}
                 </span>
 
                 <span className={styles.matchup}>
@@ -978,7 +1086,7 @@ export default function ScorekeeperPage() {
                   </span>
                 </span>
 
-                <span className={styles.cardAction}>{cardActionWord(game, policyReview)}</span>
+                <span className={styles.cardAction}>{cardActionWord(game, policyReview, finished)}</span>
               </button>
             );
           })}

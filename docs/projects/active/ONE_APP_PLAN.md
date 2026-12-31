@@ -705,18 +705,23 @@ works out when; the organizer's own Check-in waits and marks the same way while 
 **The five faults (C7-A), three of them with a signal too:** Mark paid shows "Paid at the gate" and Save roster shows
 "Confirmed" when neither was recorded; the check-in route ignores a failed write and answers as if it worked; a lost reply turns
 a scorekeeper's own final score into an error; the scorekeeper route accepts a score into a completed tournament (the admin
-routes refuse it). C7-A also puts a 10-second limit on "Saving…", which today never gives up.
+routes refuse it). C7-A also puts a 10-second limit on "Saving…", which today never gives up. **All five closed by C7-A, 2026-12-30.**
 
-**Build order (none started):** **C7-A** the save tells the truth (has a database step, live before the code) → **C7-B** the
+**C7-A's three asks, ruled 2026-12-30 (owner, all as recommended):** (1) someone else scores the same game while the sheet is
+open: both scores are shown, with "Keep that score" and "Use mine", while it waits for review; once final, only the organizer
+changes it. (2) A finished tournament's games stay listed on Field scores, closed, with the reason, for a volunteer assigned to
+it; Today stops counting them. (3) A refresh with no signal keeps the day's games under a line saying how old they are.
+
+**Build order (C7-A built 2026-12-30, walk §746; its brief: [ONE_APP_C7_BUILD_PROMPT.md](ONE_APP_C7_BUILD_PROMPT.md), 2026-12-30):** **C7-A** the save
+tells the truth (no database step: mapping the code for the brief found the receipts table can wait for C7-B) → **C7-B** the
 organizer's side: two scores on Results, the late mark, the notice → **C7-C** waiting to send (walked on the Pixel in airplane
 mode) → **C7-D** the screen opens with no signal, with the privacy sentence. The organizer can settle two scores before a phone
 can cause them. **S8** is drawn with C7-C and settles three things: the top row the signal box takes, the game card and team row
 with a waiting mark, and the date field, which with no signal can only show the kept day. It also settles where the third fact
 on those rows goes (the drawing shows two at most).
 
-**For the build brief, from the session's `/db` and `/legal` reads.** A small receipts table keyed by a tap id, and one
-compare-and-write database function that checks what the phone last saw (status, both scores, when the score was submitted, the
-two teams; for the gate, the status and its time): today the game update filters on the id alone, so the last one wins
+**For the build brief, from the session's `/db` and `/legal` reads.** From C7-B, a small receipts table keyed by a tap id. In C7-A,
+one conditional update that checks what the phone last saw (status, both scores, the two teams; for the gate, the status and its time): today the game update filters on the id alone, so the last one wins
 silently. A repeat returns before any notice goes out; followers' alerts, the staff score notice and the no-show alert have no
 guard against a repeat today. Taps are tied to the account id and only named fields are stored, because the gate's own reply also
 carries payments and notes. **Not proven:** how often Android drops the page between games, and that the Android app opens a kept

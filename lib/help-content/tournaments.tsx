@@ -2076,8 +2076,8 @@ const tournamentsHelp: HelpPageContent = {
       group: 'Game Day & Scores',
       heading: 'Hand scoring and check-in to volunteers',
       summary: 'Invite volunteers for scoring, the gate, or both, hand out the Staff kit’s codes, and know what each job looks like on a phone.',
-      keywords: ['volunteers', 'volunteer', 'scorekeepers', 'scorekeeper', 'gate', 'staff kit', 'qr code', 'helping with', 'field scores', 'check-in', 'day of scoring', 'submit score', 'game day', 'public site pill', 'not arrived', 'checked in', 'no-show', 'still owe', 'check in button', 'undo button', 'arrival filter', 'sent back', 'no access', 'install the app', 'print volunteer sheet'],
-      searchText: 'free plan no volunteers no staff kit no check-in no gate job host admins staff seats enter scores Tournament Plus volunteers scorekeeper gate jobs helping with scoring the gate both invite a volunteer staff kit qr code copy link open print one page volunteer table three steps field scores to score review final all score gate account tabs today filters date team field division enter the score sheet finalize score submit for review cancel tap outside does nothing notice final sent for review sent back to score again forfeit under final public site pill flip public schedule chooser check-in picker event status finished draft check-in closed all not arrived checked in no-show teams still owe all teams are paid check in button undo button in chip time team sheet division payment mark paid roster add roster gate view table desk phone refreshes every 15 seconds account sheet install this app add to home screen sign out no access wrong code not one of your jobs lands on their job change their job members manage seat limit free',
+      keywords: ['volunteers', 'volunteer', 'scorekeepers', 'scorekeeper', 'gate', 'staff kit', 'qr code', 'helping with', 'field scores', 'check-in', 'day of scoring', 'submit score', 'game day', 'public site pill', 'not arrived', 'checked in', 'no-show', 'still owe', 'check in button', 'undo button', 'arrival filter', 'sent back', 'no access', 'install the app', 'print volunteer sheet', 'no signal', 'no answer yet', 'not saved', 'did it save', 'weak wi-fi', 'another score was entered', 'use mine', 'keep that score', 'scores are closed'],
+      searchText: 'no signal weak wi-fi offline did my score save not saved no answer yet it may have saved press again would not be entered twice couldn’t refresh these are the games as of another score was entered keep that score use mine this game is already final this tournament is finished so scores are closed free plan no volunteers no staff kit no check-in no gate job host admins staff seats enter scores Tournament Plus volunteers scorekeeper gate jobs helping with scoring the gate both invite a volunteer staff kit qr code copy link open print one page volunteer table three steps field scores to score review final all score gate account tabs today filters date team field division enter the score sheet finalize score submit for review cancel tap outside does nothing notice final sent for review sent back to score again forfeit under final public site pill flip public schedule chooser check-in picker event status finished draft check-in closed all not arrived checked in no-show teams still owe all teams are paid check in button undo button in chip time team sheet division payment mark paid roster add roster gate view table desk phone refreshes every 15 seconds account sheet install this app add to home screen sign out no access wrong code not one of your jobs lands on their job change their job members manage seat limit free',
       links: [
         { label: 'Staff kit', href: '../tournaments/staff-kit' },
         { label: 'Field scores', href: '../../scorekeeper' },
@@ -2151,6 +2151,24 @@ const tournamentsHelp: HelpPageContent = {
                 <li>Tapping a team&rsquo;s name opens its sheet: its division and where it stands, <strong>Payment</strong> (with <strong>Mark paid</strong> while it owes, which records the rest of the fee dated today, and <strong>Mark unpaid</strong> to take back the payment you recorded there in the last 12 hours; on a Club plan that posts to Accounting, and your club’s own team has no fee to mark and never counts as owing), its <strong>Roster</strong>, and <strong>No-show</strong>, which lives only here.</li>
               </ul>
               <p>At a desk the board is a table (Team, Roster, Payment); on a phone it&rsquo;s one list of rows. To open the volunteer&rsquo;s board yourself, use <strong>Gate view</strong> on the admin Check-in page.</p>
+            </>
+          ),
+        },
+        {
+          id: 'scores-t-signal',
+          title: 'When the signal is weak, or two people score one game',
+          content: (
+            <>
+              <p>Both screens say only what your club has received, and pressing again is always safe: a score, a check-in or a payment is never recorded twice.</p>
+              <ul>
+                <li><strong>Not saved: no signal.</strong> The phone was offline when they pressed. Their numbers stay in the sheet; they press again when the signal is back.</li>
+                <li><strong>No answer yet.</strong> Nothing came back within ten seconds. It may have saved, so they press again to be sure.</li>
+                <li><strong>Couldn&rsquo;t refresh.</strong> The day&rsquo;s games stay on the screen, with the time they were last loaded.</li>
+                <li>On <strong>Check-in</strong>, a payment or a roster shows as done only once your club has it. A check-in shows at once, and goes back with a line naming the team if it didn&rsquo;t go through.</li>
+              </ul>
+              <p>If you review scores first and someone else has already sent one for the same game, the volunteer sees both when they save, and chooses <strong>Keep that score</strong> or <strong>Use mine</strong>. Once a game is final, the sheet says so with its score, and only someone who can finalize scores changes it, from <strong>Results &amp; scoring</strong>.</p>
+              <p>When a tournament is finished, no score can be entered in Field scores. A volunteer limited to that tournament still sees its games there, marked <strong>Closed</strong> if they were never scored.</p>
+              <HelpNote variant="info">Neither screen saves up scores or check-ins to send later. With no signal at all, write them down and enter them when it returns.</HelpNote>
             </>
           ),
         },

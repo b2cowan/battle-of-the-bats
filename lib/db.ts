@@ -1005,7 +1005,18 @@ export async function saveGame(g: Omit<Game, 'id'>): Promise<void> {
  *  feeds itself never recurses for ever. */
 type GameWriteOptions = ReadOptions & { playedNext?: PlayedNextAnswer; advanced?: Set<string> };
 
-export async function updateGame(id: string, g: Partial<Game>, options: GameWriteOptions = {}): Promise<void> {
+/** What a person was looking at when they entered a score. */
+export type SeenGame = Pick<Game, 'status'> & {
+  homeScore: number | null; awayScore: number | null; homeTeamId: string | null; awayTeamId: string | null;
+};
+/** `onlyIf` did not hold: the game changed since it was seen, and nothing was written. */
+export class GameMovedError extends Error {
+  constructor() { super('The game changed since it was opened.'); this.name = 'GameMovedError'; }
+}
+
+/** `onlyIf` (One app C7-A): write only while the game is still as it was seen, checked in the SAME statement so two saves at
+ *  once leave one winner; otherwise throws `GameMovedError`. It is about THIS game: it never travels to the games it feeds. */
+export async function updateGame(id: string, g: Partial<Game>, { onlyIf, ...options }: GameWriteOptions & { onlyIf?: SeenGame } = {}): Promise<void> {
   const updates: any = {};
   if (g.tournamentId !== undefined) updates.tournament_id = g.tournamentId;
   if (g.divisionId !== undefined) updates.division_id = g.divisionId;
@@ -1037,8 +1048,17 @@ export async function updateGame(id: string, g: Partial<Game>, options: GameWrit
   if (g.scoreSubmissionSource !== undefined) updates.score_submission_source = g.scoreSubmissionSource;
 
   const writeClient = options.admin ? supabaseAdmin : authClient();
-  const { data: updated, error } = await writeClient.from('games').update(updates).eq('id', id).select('id');
+  let write = writeClient.from('games').update(updates).eq('id', id);
+  if (onlyIf) {
+    write = write.eq('status', onlyIf.status);
+    for (const [column, value] of [
+      ['home_score', onlyIf.homeScore], ['away_score', onlyIf.awayScore],
+      ['home_team_id', onlyIf.homeTeamId], ['away_team_id', onlyIf.awayTeamId],
+    ] as const) write = value === null ? write.is(column, null) : write.eq(column, value);
+  }
+  const { data: updated, error } = await write.select('id');
   if (error) throw error;
+  if (onlyIf && !updated?.length) throw new GameMovedError();
   // RLS-denied updates return 0 rows with no error. Surface that to the browser
   // operator (server/admin paths keep their existing silent behavior).
   if (typeof window !== 'undefined' && !options.admin && (!updated || updated.length === 0)) {
@@ -1197,6 +1217,15 @@ export async function advancePlayoffs(game: Game, options: GameWriteOptions = {}
 
   // 2. Once pool play is decided, (re-)fill the seed/pool-rank placeholders.
   await resolveAndFillPlayoffSeeds(game.tournamentId, game.divisionId, options);
+}
+
+/** Send a FINAL game's result on again (One app C7-A). The score is written before the bracket moves, so a failure between the
+ *  two leaves a saved score and a stuck bracket; the same score entered again finishes it. Safe to repeat: `feedWrites`
+ *  writes only a side that is wrong. */
+export async function finishAdvancing(gameId: string): Promise<void> {
+  const game = await getGameById(gameId, { admin: true });
+  if (!game) throw new Error('The game could not be read to finish its bracket.');
+  await advancePlayoffs(game, { admin: true });
 }
 
 /**

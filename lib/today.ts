@@ -209,7 +209,8 @@ async function tournamentWork(t: TournamentWindow, today: string): Promise<Needs
         needs.push({ key: `t:${ev.id}:review`, title: `${pluralize(counts.registrations, 'team')} to review`, place, href: `${base}/tournaments/registrations?tournamentId=${ev.id}` });
       }
     }
-    if (scores && toScore.length > 0) {
+    // Never a finished event's: Field scores lists those games closed, so nobody can score them (One app C7-A).
+    if (scores && ev.status !== 'completed' && toScore.length > 0) {
       needs.push({ key: `t:${ev.id}:score`, title: `${pluralize(toScore.length, 'game')} to score`, place, href: asScorekeeper!.home });
     }
   }));

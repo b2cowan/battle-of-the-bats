@@ -1,4 +1,6 @@
 import type { VolunteerJob } from './volunteer-jobs';
+import { possessive } from './utils';
+import { GAME_DAY_WORDS } from './game-day-words';
 
 /**
  * A VOLUNTEER'S WORDS — /marketing 2026-10-07 (Tournament admin redesign Stage 6). One home, so the
@@ -6,7 +8,7 @@ import type { VolunteerJob } from './volunteer-jobs';
  * way. The role itself is "Volunteer" (`ROLE_LABEL.official`, lib/member-access.ts); "Scorekeeper" and
  * "Gate" are the two JOB names — the tabs, the Account sheet, the Staff kit's cards.
  *
- * Client-safe: no imports beyond the job type.
+ * Client-safe: imports words and types only.
  */
 
 /** The two jobs' names, as a volunteer's tabs, Account sheet and the Staff kit cards say them. */
@@ -97,6 +99,80 @@ export const SCOREKEEPER_WORDS = {
   emptyNoGames: 'Try another date, or ask the organizer.',
   bothRequired: 'Both scores are required.',
 } as const;
+
+/**
+ * What Field scores says when a save did not simply work (One app C7-A, /marketing 2026-12-30). `title` is bold, `text` follows.
+ * ⚠ Never "not saved" unless we know it isn't (only `noSignal`), never "saved" unless the club has it: lib/volunteer-save.ts.
+ * C7-C replaces the no-signal lines with "Waiting to send".
+ */
+export const SCORE_SAVE_WORDS = {
+  noSignal: { title: 'Not saved: no signal.', text: 'Your numbers are still here. Try again when you have a signal.' },
+  /** No signal now, after a press that got no answer: that one may have landed. */
+  noSignalAfter: { title: 'No signal.', text: 'It may have saved earlier. Press again when you have a signal.' },
+  noAnswer: { title: 'No answer yet.', text: 'It may have saved. Press again to be sure; it won’t be entered twice.' },
+  unsure: { title: 'We couldn’t confirm that.', text: 'It may have saved. Press again to be sure; it won’t be entered twice.' },
+  changed: (score: string) => ({ title: `Another score was entered: ${score}.`, text: '' }),
+  changedForfeit: { title: 'A forfeit was entered for this game.', text: 'It’s waiting for the organizer.' },
+  sentBack: { title: 'The organizer sent this score back.', text: 'Check your numbers, then try again.' },
+  alreadyFinal: (score: string) => ({ title: `This game is already final: ${score}.`, text: 'Ask the organizer if that’s wrong.' }),
+  finalForfeit: { title: 'This game is already final as a forfeit.', text: 'Ask the organizer if that’s wrong.' },
+  cancelled: { title: 'This game was cancelled.', text: 'Ask the organizer if that’s wrong.' },
+  teamsChanged: { title: 'The teams in this game changed.', text: 'Check them, then enter the score again.' },
+  /** The title alone sits on each of the event's unscored cards, whose chip says `closed`, never "Needs a score". */
+  finished: { title: 'This tournament is finished, so scores are closed.', text: 'Ask the organizer if one is wrong.' },
+  closed: 'Closed',
+  refreshFailed: (at: string) => ({ title: 'Couldn’t refresh.', text: `These are the games as of ${at}` }), // the clock's own "p.m." ends it
+  dayNotLoaded: { title: 'Couldn’t load this day’s games.', text: 'Check your signal, then try again.' },
+  keep: 'Keep that score',
+  keepForfeit: 'Keep the forfeit',
+  useMine: 'Use mine',
+  close: 'Close',
+} as const;
+
+/** The gate's presses, by the name the check-in route knows them. */
+export type GateAct = 'check_in' | 'no_show' | 'undo' | 'mark_paid' | 'unmark_paid' | 'confirm_roster' | 'save_gate_roster';
+
+const GATE_NOT: Record<GateAct, string> = {
+  check_in: 'Not checked in', no_show: 'Not marked no-show', undo: 'Not undone', mark_paid: 'Not marked paid',
+  unmark_paid: 'Not marked unpaid', confirm_roster: 'Roster not confirmed', save_gate_roster: 'Roster not saved',
+};
+const GATE_BUTTON: Record<GateAct, string> = {
+  check_in: GAME_DAY_WORDS.checkIn, no_show: 'No-show', undo: GAME_DAY_WORDS.undo, mark_paid: 'Mark paid', unmark_paid: 'Mark unpaid',
+  confirm_roster: 'Confirm roster', save_gate_roster: 'Save roster',
+};
+
+/** A press the club refused: it did not happen. Also the check-in route's own answer to a failed write. */
+export const GATE_REFUSED: Record<GateAct, (team: string) => string> = {
+  check_in: team => `${team} isn’t checked in. Try again.`,
+  no_show: team => `${team} isn’t marked no-show. Try again.`,
+  undo: team => `Couldn’t undo that for ${team}. Try again.`,
+  mark_paid: team => `${team} isn’t marked paid. Try again.`,
+  unmark_paid: team => `${team} is still marked paid. Try again.`,
+  confirm_roster: team => `${possessive(team)} roster isn’t confirmed. Try again.`,
+  save_gate_roster: team => `${possessive(team)} roster didn’t save. Try again.`,
+};
+export const GATE_ROUTE_REFUSED = {
+  event: 'Couldn’t check this tournament. Try again.',
+  team: 'Couldn’t load this team. Try again.',
+  /** Some of its rows may be in; saving again finishes it. */
+  rosterPart: 'Couldn’t save the whole roster. Save it again to finish.',
+} as const;
+
+/** A press with no signal or no answer (One app C7-A). With `team`, the line above the list, where taps come fast; without,
+ *  beside the button in the team's sheet. `after`: an earlier press of the same button got no answer, so it may have landed. */
+export function gateMissed(miss: 'noSignal' | 'noAnswer', act: GateAct, { team, after = false }: { team?: string; after?: boolean } = {}): string {
+  // Only beside the editor: above the list the sheet is closed, and the typed names went with it.
+  const names = act === 'save_gate_roster' && !team ? ' Your names are still here' : '';
+  if (miss === 'noSignal' && after) {
+    return `${team ? `${team}: no signal.` : 'No signal.'} It may have gone through earlier. Try again when you have a signal.`;
+  }
+  if (miss === 'noSignal') {
+    const not = GATE_NOT[act];
+    return `${team ? `${team}: ${not[0].toLowerCase()}${not.slice(1)}, no signal.` : `${not}: no signal.`}${names && `${names}.`} Try again.`;
+  }
+  const head = team ? `${team}: no answer yet on ${GATE_BUTTON[act]}.` : 'No answer yet.';
+  return names ? `${head} The roster may have saved.${names}; save again to be sure.` : `${head} It may have gone through. Try again to be sure.`;
+}
 
 /** The gate's words around Stage 1's board (Stage 6 V3). */
 export const GATE_WORDS = {

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One app · Track C · Session C7-A walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks that a volunteer’s score and gate screens say only what the club has received, with airplane mode on a phone and a second person on a computer. Each step has a box to tick and a note, owner calls have answer choices, and a button copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6f5, #121715); --surface: light-dark(#ffffff, #1a211e); --ink: light-dark(#18211d, #e5ece8);
+  --muted: light-dark(#5b6862, #9aa8a1); --line: light-dark(#d5ddd9, #2e3833); --accent: light-dark(#1f6b4f, #6fcca4);
+  --accent-soft: light-dark(#e2efe9, #1f3a2f); --warn: light-dark(#9a5b00, #f0b75c); --warn-soft: light-dark(#fbefd9, #3a2c14);
+  --bad: light-dark(#a3322b, #f08a80); --bad-soft: light-dark(#f8e3e1, #3d1f1c);
+}
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Instrument Sans", "Segoe UI", system-ui, sans-serif; padding: 24px 16px 72px; overflow-x: clip; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 32px; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 0; }
+p { margin: 0; max-width: 70ch; }
+code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.card.key { border-color: var(--accent); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.count { color: var(--muted); font-weight: 600; }
+.part { display: grid; gap: 10px; }
+.part > header { display: grid; gap: 4px; }
+.part > header .who { color: var(--muted); }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.issue { border-color: var(--bad); background: var(--bad-soft); }
+.step input[type=checkbox] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; }
+.step .n { font-weight: 700; }
+.step .see { color: var(--ink); }
+.step .see b { font-weight: 600; }
+.step .lab { font-size: 13px; color: var(--muted); font-weight: 600; }
+.step textarea, .call textarea { width: 100%; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); resize: vertical; }
+.issueBtn { justify-self: start; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.step.issue .issueBtn { border-color: var(--bad); color: var(--bad); }
+.call { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--warn); border-radius: 8px; background: var(--surface); }
+#calls { display: grid; gap: 12px; }
+.call .q { font-weight: 600; }
+.call label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; }
+.call input[type=radio] { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+button.primary { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--accent); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copied { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card key">
+    <h1>Session C7-A walk: the save tells the truth</h1>
+    <p class="lead">A volunteer’s screen now says a score, a payment or a roster is saved only once the club has it. When it can’t tell, it says so, keeps what was typed, and pressing again is always safe. Nothing waits on the phone to be sent later: that comes in a later session.</p>
+    <dl>
+      <dt>Where</dt><dd>Staging, after I say it has this work. The <b>FLHQ Dev · WebView</b> app on your Pixel, Chrome on your computer, and Chrome on the phone at the end.</dd>
+      <dt>Logins</dt><dd><code>signal-vol1@uat-signal.local</code> on the phone, <code>signal-vol2@uat-signal.local</code> and <code>signal-owner@uat-signal.local</code> on the computer. Password for all three: <code>UATPassword2026!</code></dd>
+      <dt>Games</dt><dd><b>UAT Signal Cup</b> is running, <b>UAT Signal Finished</b> is over. Both are made up, on the test site only, with their games on December 31.</dd>
+    </dl>
+    <p class="note">Do the parts in order: later steps use the scores you entered earlier. To start again, tell me and I’ll reset the games.</p>
+    <p class="note">One case can’t be made by hand: a save that arrives while its reply is lost. I proved it by cutting the reply on purpose. The score was kept once, followers were told once, and the screen worked it out by asking again.</p>
+  </header>
+
+  <div class="bar"><span class="count" id="count"></span><span><button type="button" class="primary" id="copy">Copy summary</button> <span class="copied" id="copied" hidden>Copied</span></span></div>
+
+  <div id="parts"></div>
+
+  <section class="card">
+    <h2>Your calls on defaults you haven’t seen</h2>
+    <p class="lead">The first five describe what the screens do today. The last is something I found and left alone.</p>
+    <div id="calls"></div>
+  </section>
+
+  <div class="bar"><span></span><button type="button" class="primary" id="copy2">Copy summary</button></div>
+</div>
+
+<script>
+{
+const PARTS = [
+ {
+  "t": "Part 1 · Scoring with no signal",
+  "who": "FLHQ Dev · WebView on your Pixel, as signal-vol1@uat-signal.local (Robin Scorer)",
+  "steps": [
+   [
+    "Sign in. If the date box doesn’t say December 31, choose it.",
+    "<b>Field scores</b>, with games of UAT Signal Cup and UAT Signal Finished."
+   ],
+   [
+    "Find Bears against Lynx, at 10:30 a.m.",
+    "A <b>Closed</b> chip, and “This tournament is finished, so scores are closed.” Tapping it does nothing."
+   ],
+   [
+    "Tap Freeze against North Stars, 9:00 a.m., and type 7 and 4. Don’t save yet.",
+    "The sheet, with your two numbers."
+   ],
+   [
+    "Turn airplane mode on, then tap Submit for review.",
+    "“<b>Not saved: no signal.</b> Your numbers are still here. Try again when you have a signal.” 7 and 4 are still there."
+   ],
+   [
+    "Turn airplane mode off, wait for the signal, then tap Submit for review again.",
+    "The button says <b>Saving…</b>, then the sheet closes with “Sent for review · Freeze 7, North Stars 4”."
+   ],
+   [
+    "Turn airplane mode on, then tap the refresh symbol at the top right.",
+    "The games stay. Above them: “<b>Couldn’t refresh.</b> These are the games as of” and a time."
+   ],
+   [
+    "Choose January 1 in the date box.",
+    "“<b>Couldn’t load this day’s games.</b>” No games, and no numbers in the four boxes at the bottom."
+   ],
+   [
+    "Turn airplane mode off, then choose December 31 again.",
+    "The games are back and the line is gone."
+   ]
+  ]
+ },
+ {
+  "t": "Part 2 · Two people score one game",
+  "who": "the phone as before, and Chrome on your computer as signal-vol2@uat-signal.local (Jo Gate)",
+  "steps": [
+   [
+    "On the computer, open https://dev.fieldlogichq.ca/uat-signal-club/scorekeeper and sign in. Choose December 31 if needed.",
+    "Field scores, with UAT Signal Cup’s games only."
+   ],
+   [
+    "On the phone, tap Comets against Rockets and type 5 and 2. Don’t save yet.",
+    "The sheet, with your numbers."
+   ],
+   [
+    "On the computer, open the same game, type 6 and 2, and choose Submit for review.",
+    "“Sent for review · Comets 6, Rockets 2”."
+   ],
+   [
+    "On the phone, tap Submit for review.",
+    "“<b>Another score was entered: Comets 6, Rockets 2.</b>” Your 5 and 2 are still in the boxes, with <b>Keep that score</b> and <b>Use mine</b> under them."
+   ],
+   [
+    "Tap Use mine.",
+    "“Sent for review · Comets 5, Rockets 2”."
+   ],
+   [
+    "On the phone, open Wolves against Royals and type 3 and 1. Don’t save yet.",
+    "The sheet, with your numbers."
+   ],
+   [
+    "On the computer, enter 2 and 1 for the same game and submit it.",
+    "“Sent for review · Wolves 2, Royals 1”."
+   ],
+   [
+    "On the phone, tap Submit for review, then Keep that score.",
+    "The sheet closes. Under <b>Review</b>, the game reads Wolves 2, Royals 1."
+   ]
+  ]
+ },
+ {
+  "t": "Part 3 · The organizer got there first",
+  "who": "the phone as before, and a private Chrome window as signal-owner@uat-signal.local (Sam Organizer)",
+  "steps": [
+   [
+    "In the private window, open https://dev.fieldlogichq.ca/uat-signal-club/admin/tournaments/results and sign in.",
+    "<b>Results &amp; scoring</b> for UAT Signal Cup, with games to finalize at the top."
+   ],
+   [
+    "On the phone, open Blazers against Hawks, 12:00 p.m., and type 4 and 1. Don’t save yet.",
+    "The sheet, with your numbers."
+   ],
+   [
+    "On the computer, open Blazers against Hawks (under All games if you don’t see it), type 3 and 1, and choose Save score.",
+    "The game is final, 3 to 1."
+   ],
+   [
+    "On the phone, tap Submit for review.",
+    "“<b>This game is already final: Blazers 3, Hawks 1.</b> Ask the organizer if that’s wrong.” The only button is <b>Close</b>."
+   ],
+   [
+    "Tap Close.",
+    "The game has left To score."
+   ],
+   [
+    "On the phone, tap Review, then Freeze against North Stars. Change the 4 to a 5. Don’t save yet.",
+    "The sheet, titled for a correction, with 7 and 5."
+   ],
+   [
+    "On the computer, open Freeze against North Stars, choose Revert score and confirm.",
+    "The game needs a score again."
+   ],
+   [
+    "On the phone, wait a few seconds, then tap the button to save.",
+    "“Sent for review · Freeze 7, North Stars 5”. If it first says “The organizer sent this score back”, tap once more."
+   ]
+  ]
+ },
+ {
+  "t": "Part 4 · The gate with no signal",
+  "who": "the phone, still as signal-vol1",
+  "steps": [
+   [
+    "Tap Gate, turn airplane mode on, then tap Check in beside Comets.",
+    "Comets goes back to <b>Check in</b>, and a line above the list says “Comets: not checked in, no signal. Try again.”"
+   ],
+   [
+    "Tap Check in beside Hawks.",
+    "A second line, for Hawks. The one for Comets is still there."
+   ],
+   [
+    "Tap Freeze’s name, then Mark paid · $475.",
+    "It still says <b>Owes $475</b>, with “Not marked paid: no signal. Try again.” under it."
+   ],
+   [
+    "Tap Edit, then Add player. Type Dee Newton and tap Save roster.",
+    "“Roster not saved: no signal. Your names are still here. Try again.” The editor stays open with all four names."
+   ],
+   [
+    "Turn airplane mode off, wait for the signal, then tap Save roster.",
+    "<b>Saving…</b>, then <b>Confirmed</b>, with four names and Dee Newton once."
+   ],
+   [
+    "Tap Mark paid · $475.",
+    "<b>Saving…</b>, and only then “Paid at the gate” with the time."
+   ],
+   [
+    "Tap Mark unpaid.",
+    "<b>Saving…</b>, then Owes $475 again."
+   ],
+   [
+    "Close the sheet, then tap Check in beside Comets.",
+    "<b>IN</b> with the time. The Comets line is gone."
+   ]
+  ]
+ },
+ {
+  "t": "Part 5 · Two people at the gate",
+  "who": "the phone, and the computer as signal-vol2",
+  "steps": [
+   [
+    "On the computer, open https://dev.fieldlogichq.ca/uat-signal-club/check-in and check in Rockets.",
+    "<b>IN</b> with the time."
+   ],
+   [
+    "Watch the phone’s list for about 15 seconds.",
+    "Rockets shows IN with the same time."
+   ],
+   [
+    "On the phone, open Royals. On the computer, check in Royals and note the time. Wait for the next minute, then tap Check in on the phone.",
+    "Both screens show the first time, not the second."
+   ]
+  ]
+ },
+ {
+  "t": "Part 6 · The organizer’s own screens still work",
+  "who": "the private window, as signal-owner",
+  "steps": [
+   [
+    "Open Check-in for UAT Signal Cup and check in Wolves.",
+    "IN with the time, at once."
+   ],
+   [
+    "Undo it.",
+    "Wolves has not arrived again."
+   ],
+   [
+    "Open Results &amp; scoring, open Blazers against Hawks, change it to 4 and 1 and choose Save score.",
+    "It saves. An organizer can still change a final score."
+   ],
+   [
+    "Finalize Comets against Rockets.",
+    "It moves to the final games as Comets 5, Rockets 2."
+   ]
+  ]
+ },
+ {
+  "t": "Part 7 · The phone’s browser",
+  "who": "Chrome on the Pixel, as signal-vol1",
+  "steps": [
+   [
+    "Open https://dev.fieldlogichq.ca/uat-signal-club/scorekeeper, sign in, and open Freeze against Comets, 1:00 p.m. Type 2 and 2.",
+    "The same sheet as in the app."
+   ],
+   [
+    "Turn airplane mode on and tap Submit for review.",
+    "“Not saved: no signal.”, with your numbers kept."
+   ],
+   [
+    "Turn airplane mode off, wait, and tap it again.",
+    "“Sent for review · Freeze 2, Comets 2”."
+   ]
+  ]
+ }
+];
+const CALLS = [
+ [
+  "After ten seconds with no reply, the screen stops waiting and says “No answer yet. It may have saved.” Normal saves on staging took about 3 seconds, and the slowest I measured took 3.6.",
+  [
+   "Keep ten seconds (recommended)",
+   "Wait longer before giving up",
+   "Give up sooner"
+  ]
+ ],
+ [
+  "Check in, No-show and Undo show at once and go back if they fail. Mark paid and Save roster wait for the club, so they take a second or two.",
+  [
+   "Keep it (recommended: a queue moves on arrivals, and money must be true)",
+   "Make every button wait",
+   "Say in the note what you want instead"
+  ]
+ ],
+ [
+  "At the gate, each team that didn’t go through keeps its own line above the list until you try that team again or it is checked in.",
+  [
+   "Keep one line for each team (recommended)",
+   "Show only the latest one"
+  ]
+ ],
+ [
+  "When a day can’t be loaded, the four boxes at the bottom show no numbers. They used to say 0, as if there were no games.",
+  [
+   "Keep them empty (recommended)",
+   "Show a dash"
+  ]
+ ],
+ [
+  "Only a volunteer assigned to a tournament still sees its games once it is finished. For everyone else they leave Field scores that moment, as they always have.",
+  [
+   "Leave it (recommended)",
+   "List them, closed, for everyone until the day ends"
+  ]
+ ],
+ [
+  "Found, not changed: saving a roster at the gate removes any player someone else added after you opened that team’s sheet.",
+  [
+   "Fix it in the next session, the organizer’s side (recommended)",
+   "Put it on the ideas list",
+   "Leave it"
+  ]
+ ]
+];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let n = 0;
+$('#parts').innerHTML = PARTS.map((p, pi) => `
+  <section class="card part">
+    <header><h2>${esc(p.t)}</h2><span class="who">${esc(p.who)}</span></header>
+    <ol class="steps">${p.steps.map(([d, s]) => { n++; return `
+      <li class="step" id="s${n}">
+        <input type="checkbox" id="c${n}" aria-label="Step ${n} passed">
+        <div class="body">
+          <span class="n">${n}. ${d}</span>
+          <span class="lab">You should see</span>
+          <span class="see">${s}</span>
+          <button type="button" class="issueBtn" data-i="${n}" aria-pressed="false">Something\u2019s off</button>
+          <textarea id="t${n}" placeholder="Note (optional)" aria-label="Note for step ${n}"></textarea>
+        </div>
+      </li>`; }).join('')}</ol>
+  </section>`).join('');
+const TOTAL = n;
+CALLS.forEach((c) => c[1].push('Settled elsewhere (say where in the note)'));
+$('#calls').innerHTML = CALLS.map(([q, opts], ci) => `
+  <div class="call"><span class="q">${ci + 1}. ${esc(q)}</span>
+    ${opts.map((o, oi) => `<label><input type="radio" name="call${ci}" id="call${ci}_${oi}" value="${oi}"> <span>${esc(o)}</span></label>`).join('')}
+    <textarea id="calln${ci}" placeholder="Note (optional)" aria-label="Note for call ${ci + 1}"></textarea>
+  </div>`).join('');
+
+const KEY = 'c7a-walk-v1';
+let issues = {};
+function save() {
+  const d = { issues, f: {} };
+  document.querySelectorAll('input, textarea').forEach((e) => { d.f[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; });
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+}
+function paint() {
+  let done = 0;
+  for (let i = 1; i <= TOTAL; i++) {
+    const ok = $('#c' + i).checked; if (ok) done++;
+    const li = $('#s' + i); li.classList.toggle('done', ok && !issues[i]); li.classList.toggle('issue', !!issues[i]);
+    li.querySelector('.issueBtn').setAttribute('aria-pressed', issues[i] ? 'true' : 'false');
+  }
+  $('#count').textContent = `${done} of ${TOTAL} checked` + (Object.keys(issues).length ? ` \u00b7 ${Object.keys(issues).length} with something off` : '');
+}
+try {
+  const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (d) { issues = d.issues || {}; for (const [id, v] of Object.entries(d.f || {})) { const e = document.getElementById(id); if (!e) continue; if (e.type === 'checkbox' || e.type === 'radio') e.checked = !!v; else e.value = v; } }
+} catch (e) {}
+document.addEventListener('input', () => { save(); paint(); });
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.issueBtn'); if (!b) return;
+  const i = b.dataset.i; if (issues[i]) delete issues[i]; else issues[i] = 1;
+  save(); paint();
+});
+
+function summary() {
+  const lines = ['One app C7-A walk'];
+  let i = 0;
+  for (const p of PARTS) {
+    lines.push('', p.t + ' (' + p.who + ')');
+    for (const [d] of p.steps) {
+      i++;
+      const mark = issues[i] ? 'OFF' : $('#c' + i).checked ? 'ok' : '--';
+      const note = $('#t' + i).value.trim();
+      lines.push(`${i}. [${mark}] ${d.replace(/&amp;/g, '&')}${note ? ' | Note: ' + note : ''}`);
+    }
+  }
+  const done = Array.from({ length: TOTAL }, (_, k) => $('#c' + (k + 1)).checked).filter(Boolean).length;
+  lines.splice(1, 0, `${done} of ${TOTAL} checked, ${Object.keys(issues).length} with something off`);
+  lines.push('', 'Owner calls');
+  CALLS.forEach(([q, opts], ci) => {
+    const pick = document.querySelector(`input[name=call${ci}]:checked`);
+    lines.push(`${ci + 1}. ${q.split('. ')[0]}: ${pick ? opts[+pick.value] : 'not answered'}${$('#calln' + ci).value.trim() ? ' | Note: ' + $('#calln' + ci).value.trim() : ''}`);
+  });
+  return lines.join('\n');
+}
+async function copy() {
+  try { await navigator.clipboard.writeText(summary()); $('#copied').hidden = false; setTimeout(() => { $('#copied').hidden = true; }, 2500); }
+  catch (e) { const t = document.createElement('textarea'); t.value = summary(); document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+}
+$('#copy').addEventListener('click', copy);
+$('#copy2').addEventListener('click', copy);
+paint();
+}
+</script>
+</body>
+</html>

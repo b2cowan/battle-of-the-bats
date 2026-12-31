@@ -244,6 +244,15 @@
 
 /* ── The sheet's footer (arrival): No-show a third, Check in two thirds — the screen's one lime ── */
 .sheetFooter { display: flex; gap: 0.6rem; }
+/* A press that didn't go through, in the ink of a refusal, beside its button (One app C7-A). */
+.missLine {
+  margin: 0 0 0.6rem;
+  font-size: var(--type-support);
+  line-height: 1.4;
+  color: var(--danger-light);
+}
+.missLine a { color: inherit; font-weight: 600; text-decoration: underline; }
+.sheetSection .missLine, .rosterEditor .missLine { margin: 0; }
 .bigCheckIn {
   flex: 2;
   display: inline-flex;
