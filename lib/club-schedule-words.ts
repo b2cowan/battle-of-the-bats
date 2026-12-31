@@ -1487,9 +1487,10 @@ export const SCHEDULE_SCREEN_WORDS = {
   billNoLineName: 'No budget line',
   billNoLineSub: 'Off-plan: no line’s budget is used',
   billFor: 'Bill the teams for',
-  billWhole: (amount: string) => `The time at the permit’s price · ${amount}`,
+  /** Its amount stands on the line beneath. */
+  billWhole: 'The time at the permit’s price',
   // ── A schedule on several permits, Session C (drawing tab 5 "Price the time"; settled by /marketing 2026-11-16) ──
-  billWholePermits: (amount: string) => `The time at the permits’ prices · ${amount}`,
+  billWholePermits: 'The time at the permits’ prices',
   billPrice: 'Price the time',
   billPriceEach: 'Each permit’s price',
   billPriceOne: 'One rate for all',

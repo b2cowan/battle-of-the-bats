@@ -905,7 +905,7 @@ export default function PlayerDetailPage({
                     <select id="pitcher-rank" className={styles.select}
                       value={form.pitcher.rank}
                       onChange={e => edit(f => ({ ...f, pitcher: { ...f.pitcher, rank: Number(e.target.value) } }))}>
-                      <option value={1}>1 — Ace</option>
+                      <option value={1}>Ace</option>
                       <option value={2}>2</option>
                       <option value={3}>3</option>
                       <option value={4}>4</option>

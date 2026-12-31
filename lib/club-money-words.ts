@@ -506,8 +506,8 @@ export const outsideTheYearNote = (year: string) =>
 export const emptyYearWords = (year: string, from: string | null) => ({
   title: `No plan for ${year} yet`,
   body: from != null
-    ? `Start from ${possessive(from)} lines, amounts and dates moved a year on, or add lines one by one. Nothing is billed to a team until you bill it.`
-    : 'Add lines one by one. Nothing is billed to a team until you bill it.',
+    ? `Start from ${possessive(from)} lines, amounts and dates moved a year on, or add lines one by one. No team is charged until you bill it.`
+    : 'Add lines one by one. No team is charged until you bill it.',
   start: from != null ? `Start from ${possessive(from)} plan` : null,
 });
 
@@ -1104,8 +1104,10 @@ export const NEW_ALLOCATION_WORDS = {
   paysIn: 'This team pays in',
   /** A team's own-payments choices (§283 W8, owner 2026-10-08): the bill's schedule leads and says so, and every
    *  other choice says it is the team's own — "2 installments" twice, one of them the bill's, read as one choice. */
-  billsSchedule: (schedule: string) => `As the bill · ${schedule}`,
-  ownSchedule: (n: number) => `Its own · ${n} installments`,
+  asTheBill: 'As the bill',
+  /** The heading over a team's own choices, and what the closed field says after one. */
+  ownSchedule: 'Its own schedule',
+  itsOwn: 'its own',
   /** The way back from a team's own payments: drops them and folds the row. */
   useBillsSchedule: 'Use the bill’s schedule',
   paymentsCount: (n: number) => `${n} payments`,

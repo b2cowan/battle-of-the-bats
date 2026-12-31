@@ -4813,19 +4813,14 @@ function MoneyRecordsPanel({
 
     return (
       <div className={`${styles.field} ${styles.formGridFull}`}>
-        <label className={styles.label}>Paid by</label>
-        <select
-          className={styles.input}
+        <label className={styles.label} htmlFor="expense-paid-by">Paid by</label>
+        <SublinedChoice id="expense-paid-by" label="Paid by" variant="select" showClosedSub
           value={form.paidByPlayerId}
-          onChange={e => setForm(f => ({ ...f, paidByPlayerId: e.target.value }))}
-        >
-          <option value="">The team</option>
-          {roster.map(p => (
-            <option key={p.id} value={p.id}>
-              A family, out of pocket — {formatPlayerLastFirst(p)}
-            </option>
-          ))}
-        </select>
+          onChange={id => setForm(f => ({ ...f, paidByPlayerId: id }))}
+          options={[
+            { value: '', name: 'The team', sub: '' },
+            ...roster.map(p => ({ value: p.id, name: formatPlayerLastFirst(p), sub: '', closedSub: 'a family, out of pocket', group: 'A family, out of pocket' })),
+          ]} />
         {/* ⚠ THE MONEY SENTENCE MOVED TO THE CONSEQUENCE LINE, and is not repeated here. It said
             the same thing twice, once inside a fold that can be shut — and the whole reason the
             fold is safe is that the surviving copy cannot be. See `consequenceLine`. */}
@@ -5442,23 +5437,18 @@ function MoneyRecordsPanel({
        *  rather than a separate form. A locked door never draws this: it has already answered. */
       const sponsorPicker = () => (
         <div className={`${styles.field} ${styles.formGridFull}`}>
-          <label className={styles.label}>Which sponsor or grant? *</label>
+          <label className={styles.label} htmlFor="record-money-sponsor">Which sponsor or grant? *</label>
           {convSponsors === null ? (
             <p className={styles.formHint} style={{ margin: 0 }}>Loading your sponsors…</p>
           ) : (
-            <select
-              className={styles.select}
-              value={conv.sponsorPicked}
-              onChange={e => pickSponsor(e.target.value)}
-            >
-              <option value="">Choose…</option>
-              <option value="new">A new sponsor or grant…</option>
-              {convSponsors.map(sp => (
-                <option key={sp.id} value={sp.id}>
-                  {sp.name}{sp.stillToCome > 0.005 ? ` — ${fmt(sp.stillToCome)} still to come` : ''}
-                </option>
-              ))}
-            </select>
+            // Re-picking the sponsor already chosen does nothing: a pick starts what follows it over.
+            <SublinedChoice id="record-money-sponsor" label="Which sponsor or grant?" variant="select"
+              value={conv.sponsorPicked || null}
+              onChange={v => { if (v !== conv.sponsorPicked) pickSponsor(v); }}
+              options={[
+                { value: 'new', name: 'A new sponsor or grant…', sub: '' },
+                ...convSponsors.map(sp => ({ value: sp.id, name: sp.name, sub: sp.stillToCome > 0.005 ? `${fmt(sp.stillToCome)} still to come` : '' })),
+              ]} />
           )}
         </div>
       );
@@ -8654,20 +8644,18 @@ function MoneyRecordsPanel({
                   installment and be paying a different one. */}
               {payingBill && payingBill.standing.installments.length > 1 && (
                 <div className={`${styles.field} ${styles.formGridFull}`}>
-                  <label className={styles.label}>For installment</label>
-                  <select
-                    className={styles.select}
+                  <label className={styles.label} htmlFor="record-money-installment">For installment</label>
+                  <SublinedChoice id="record-money-installment" label="For installment" variant="select" showClosedSub
                     value={conv.spendInstallmentId}
-                    onChange={e => setConv(c => ({ ...c, spendInstallmentId: e.target.value }))}
-                  >
-                    <option value="">Wherever it&rsquo;s owed (oldest first)</option>
-                    {payingBill.standing.installments.map(inst => (
-                      <option key={inst.id} value={inst.id}>
-                        Installment {inst.installmentNumber} — {fmt(inst.amount)} due {fmtDate(inst.dueDate)}
-                        {inst.state === 'settled' ? ' (settled)' : inst.applied > 0 ? ` (${fmt(inst.remaining)} left)` : ''}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={id => setConv(c => ({ ...c, spendInstallmentId: id }))}
+                    options={[
+                      { value: '', name: 'Wherever it’s owed', sub: 'Oldest first', closedSub: 'oldest first' },
+                      ...payingBill.standing.installments.map(inst => ({
+                        value: inst.id, name: `Installment ${inst.installmentNumber}`, sub: `${fmt(inst.amount)} due ${fmtDate(inst.dueDate)}`,
+                        trail: inst.state === 'settled' ? { text: 'Settled', tone: 'quiet' as const }
+                          : inst.applied > 0 ? { text: `${fmt(inst.remaining)} left` } : undefined,
+                      })),
+                    ]} />
                 </div>
               )}
 

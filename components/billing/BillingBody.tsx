@@ -38,6 +38,8 @@ import ClubUpgradeSetup, { BillingStartSetup } from './ClubUpgradeSetup';
 import { inPlaceReturnPath, isInPlaceReturn } from '@/lib/workspace-upgrade';
 import { BILLING_ADDRESS_FORM_WORDS, formatBilledTo, formatBillingAddress } from '@/lib/billing-location';
 import { NoticePill } from '@/components/admin/kit/club/RepKit';
+import SublinedChoice from '@/components/coaches/SublinedChoice';
+import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { isAddressRefusal, useBillingAddressGate } from './BillingAddressDialog';
 import PlanTermsLine from '@/components/legal/PlanTermsLine';
 import { TEAM_PAYER_WORDS } from '@/lib/team-payer';
@@ -379,11 +381,12 @@ export function BillingBodyView({ snapshot: s, profile, ownProfile, profiles = P
         <div className={styles.reactivateRow}>
           {premium ? <a id="billing-reactivate-btn" className="btn btn-lime" href={teamWorkspaceReactivatePath(org)}>{W.reactivate.premiumAction}</a>
             : paid && s.gating.status === 'ready' && sale(ownProfile.key) ? <>
-              <label className={styles.cycleField}><span className={styles.srOnly}>{W.plan.billing}</span>
-                <select className={styles.select} value={a.cycle} disabled={disabled} onChange={e => a.setCycle(e.target.value as BillingCycle)}>
-                  <option value="monthly">{W.plan.monthly} · {formatPriceAmount(ownProfile.config.monthlyPrice)}</option>
-                  <option value="annual">{W.plan.annual} · {formatPriceAmount(ownProfile.config.annualPrice)}</option>
-                </select></label>
+              <div className={styles.cycleField}>
+                <SublinedChoice id="billing-reactivate-cycle" label={W.plan.billing} variant="toolbar" showClosedSub
+                  triggerClassName={`${styles.select} ${shared.convChoiceToolbarField}`} value={a.cycle} disabled={disabled} onChange={a.setCycle} options={[
+                    { value: 'monthly', name: W.plan.monthly, sub: formatPriceAmount(ownProfile.config.monthlyPrice) },
+                    { value: 'annual', name: W.plan.annual, sub: formatPriceAmount(ownProfile.config.annualPrice) },
+                  ]} /></div>
               <button id="billing-reactivate-btn" type="button" className="btn btn-lime" onClick={a.reactivate} disabled={disabled}>{a.busy === 'checkout' ? W.plan.openingCheckout : W.reactivate.action(ownProfile.config.label)}</button>
             </> : <a id="billing-reactivate-btn" href={CONTACT_HREF} className="btn btn-lime">{W.reactivate.contact}</a>}
         </div>

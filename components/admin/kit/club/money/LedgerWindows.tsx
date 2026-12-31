@@ -54,8 +54,9 @@ import { addCalendarDays, formatStoredDate, tournamentToday } from '@/lib/timezo
 import { closedThrough, isAddressableDay, lockedIn, type FiscalSetting } from '@/lib/club-fiscal-year';
 import { eventShelves } from '@/lib/club-event-shelves';
 import type { BookRowOut } from '@/lib/club-ledger-read';
+import ChoiceField from '../ChoiceField';
 import {
-  ChoiceField, FormError, MethodField, ReasonQuestion, TextField, day, jsonInit, money, moneyFetch, moneyKit, moneyMove, parseAmount, refusalText,
+  FormError, MethodField, ReasonQuestion, TextField, day, jsonInit, money, moneyFetch, moneyKit, moneyMove, parseAmount, refusalText,
   type MoveResult,
 } from './MoneyKit';
 import LoadingState from '@/components/shared/LoadingState';

@@ -89,6 +89,7 @@ export default function SublinedChoice<T extends string>({
   leading,
   caret = true,
   describedBy,
+  autoFocus,
 }: {
   /**
    * ⚠⚠ THE ACCESSIBLE NAME ONLY — THIS RENDERS NO VISIBLE TEXT. Every caller draws its own
@@ -106,8 +107,8 @@ export default function SublinedChoice<T extends string>({
   disabled?: boolean;
   id: string;
   /**
-   * 'field' (default) is the bold olive "answer this" money-conversation look. 'toolbar' matches a
-   * plain `.select` sitting in a row of report filters. 'menu' (D9, 2026-09-18) is an ACTION
+   * 'field' (default) is the bold olive "answer this" money-conversation look. 'select' is an ordinary form field, drawn
+   * like the plain `.select` beside it. 'toolbar' matches a plain `.select` sitting in a row of report filters. 'menu' (D9, 2026-09-18) is an ACTION
    * picker rather than a value field: the caller keeps `value` null so the trigger always reads
    * its `placeholder` ("Change"), the list is sized for its own content (`listWidth`, capped to the
    * viewport) and anchored to the trigger's RIGHT edge — a trigger that sits at the end of a row
@@ -116,7 +117,7 @@ export default function SublinedChoice<T extends string>({
    * look comes from the caller (`triggerClassName`), because a menu's trigger is the row's own
    * door word, not a field.
    */
-  variant?: 'field' | 'toolbar' | 'menu';
+  variant?: 'field' | 'select' | 'toolbar' | 'menu';
   /** Toolbar filters name their qualifier in the closed state too ("Changeup speed · latest result"), muted, so the field says what it's showing without opening the list. */
   showClosedSub?: boolean;
   /** Replaces the variant's trigger classes outright — required in practice for `variant="menu"`. */
@@ -132,6 +133,7 @@ export default function SublinedChoice<T extends string>({
   caret?: boolean;
   /** The id of a hint under the field, read with it. */
   describedBy?: string;
+  autoFocus?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [rect, setRect] = useState<{ top?: number; bottom?: number; left: number; width: number; maxHeight?: number } | null>(null);
@@ -191,12 +193,14 @@ export default function SublinedChoice<T extends string>({
         id={id}
         className={triggerClassName ?? (variant === 'toolbar'
           ? `${styles.select} ${styles.devToolbarControl} ${styles.convChoiceToolbarField}`
+          : variant === 'select' ? `${styles.select} ${styles.convChoiceToolbarField} ${styles.convChoiceSelect}`
           : `${styles.convWhatField} ${chosen ? '' : styles.convWhatFieldEmpty}`)}
         aria-haspopup="listbox"
         aria-expanded={open}
         // The label replaces the button's own text, so the answer is said with it, as a native select says its value.
         aria-label={chosen ? `${label}: ${chosen.name}` : label}
         aria-describedby={describedBy}
+        autoFocus={autoFocus}
         disabled={disabled}
         onClick={() => {
           if (!open) {

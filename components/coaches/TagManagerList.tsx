@@ -3,6 +3,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { Pencil, Trash2, GitMerge, RotateCcw, User } from 'lucide-react';
 import type { ComboPerson, ComboTag } from '@/components/coaches/TagSearchCombobox';
 import AwardIconPicker from '@/components/coaches/AwardIconPicker';
+import SublinedChoice from './SublinedChoice';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import pill from '@/components/shared/FilterPill.module.css';
 
@@ -310,15 +311,11 @@ const TagManagerList = forwardRef<TagManagerListHandle, {
       const free = people.filter(p => !p.tagId || p.tagId === tag.id);
       return (
         <div className={styles.tagDrawerPerson}>
-          <select
-            className={`${styles.select} ${styles.tagDrawerRename}`}
-            value={linkTargetId}
-            onChange={e => setLinkTargetId(e.target.value)}
-            autoFocus
-          >
-            <option value="">Who is &ldquo;{tag.name}&rdquo;?</option>
-            {free.map(p => <option key={p.userId} value={p.userId}>{p.name} · {p.kindWord}</option>)}
-          </select>
+          <div className={styles.tagDrawerRename}>
+            <SublinedChoice id={`tag-person-${tag.id}`} label={`Who is “${tag.name}”?`} variant="select" autoFocus placeholder={`Who is “${tag.name}”?`}
+              value={linkTargetId || null} onChange={setLinkTargetId}
+              options={free.map(p => ({ value: p.userId, name: p.name, sub: p.kindWord }))} />
+          </div>
           <div className={styles.tagDrawerActions}>
             <button type="button" className={styles.btnSecondary} disabled={busyId === tag.id || !linkTargetId} onClick={() => void setPerson(tag, linkTargetId)}>Link</button>
             <button type="button" className={styles.btnGhost} disabled={busyId === tag.id} onClick={() => setLinkingId(null)}>Cancel</button>

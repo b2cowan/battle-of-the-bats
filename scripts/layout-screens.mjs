@@ -847,19 +847,6 @@ async function openProgressSheet(page) {
   await page.waitForTimeout(300);
 }
 
-/**
- * Open the probe practice's CIRCUIT and then its first STATION (stage 3, 2026-09-15): the block
- * with stations renders the rotation strip, the station columns and the turned grid, and a column
- * opens the station as a modal with a stepper — an overlay this page's sweep had never measured.
- * The column's door is a button named by its content, ending in its "Open ›" — the one thing on
- * the page that does (a shut block row STARTS with "Open"; "+ Add a station" ends in its hint) —
- * so the probe takes the FIRST door, whichever station it is: it first named "Footwork ladder"
- * and expected it at station 1, and the fixture's stations were reordered under the owner's
- * hands within the day (the reorder pair on the columns, 2026-09-15). The modal names itself
- * "<station> — station N of M".
- */
-/** The circuit OPEN while editing — on a phone its sheet with the stations as ONE list of rows
- *  (practice plans on a phone, stage 2 · S1, 2026-09-24), on a desk the card with its columns. */
 /** A tournament game's own page, reached from its bracket by the state its match is in (One app C4-A). */
 async function openBracketGame(page, state) {
   const match = page.locator(`[data-bracket-game][data-state="${state}"] a[href*="/schedule/"]`).first();
@@ -954,6 +941,14 @@ async function dockLibrary(page) {
   await page.waitForTimeout(300);
 }
 
+/** A session's test or skill on a phone: the two-line dropdown (2026-12-31), so a press and a pick, not `selectOption`. */
+async function pickSessionMetric(page) {
+  await page.locator('#session-metric').click();
+  const option = page.getByRole('option', { name: /Sets feet/ }).first();
+  if ((await option.count()) > 0) await option.click();
+  else await page.keyboard.press('Escape');
+}
+
 /**
  * Open the OBSERVATION DIALOG on a session's skill row (phone re-evaluation stage 4 · E3,
  * 2026-09-22) — the screen a coach touches twelve times in a session, and the one the sweep had
@@ -969,11 +964,8 @@ async function dockLibrary(page) {
  */
 async function openObservationDialog(page) {
   // The chips are a dropdown at ≤640 and a row of pills above it — take whichever this width draws.
-  const select = page.locator('select').filter({ hasText: 'Sets feet' }).first();
-  if ((await select.count()) > 0 && (await select.isVisible())) {
-    const labels = await select.locator('option').allInnerTexts();
-    const at = labels.findIndex((t) => /Sets feet/.test(t));
-    if (at >= 0) await select.selectOption({ index: at });
+  if (await page.locator('#session-metric').isVisible()) {
+    await pickSessionMetric(page);
   } else {
     const chip = page.getByRole('tab', { name: /Sets feet/ }).first();
     if ((await chip.count()) === 0) return;
@@ -996,11 +988,8 @@ async function openObservationDialog(page) {
  * a viewport is a scroll position a coach genuinely reaches with the bar pinned.
  */
 async function scrollSessionWithDock(page) {
-  const select = page.locator('select').filter({ hasText: 'Sets feet' }).first();
-  if ((await select.count()) > 0 && (await select.isVisible())) {
-    const labels = await select.locator('option').allInnerTexts();
-    const at = labels.findIndex((t) => /Sets feet/.test(t));
-    if (at >= 0) await select.selectOption({ index: at });
+  if (await page.locator('#session-metric').isVisible()) {
+    await pickSessionMetric(page);
   }
   await page.waitForTimeout(300);
   await page.evaluate(() => window.scrollBy(0, Math.round(window.innerHeight / 2)));

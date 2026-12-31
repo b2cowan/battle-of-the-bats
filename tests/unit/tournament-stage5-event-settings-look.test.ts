@@ -72,9 +72,11 @@ describe('A72 · the controls: switch rows and dropdowns', () => {
     assert.match(read('components/admin/CollapsibleCard.module.css'), /\.body \{\n\s+--card-body-inline: 1\.25rem;/);
   });
   it('a choice of one value is a dropdown with its sentence under it', () => {
-    for (const id of ['fee-model', 'instructions-where', 'contact-member', 'alert-routing', 'game-timing', 'tie-breaker-scope', 'score-finalization', 'tournament-format']) {
+    for (const id of ['fee-model', 'instructions-where', 'alert-routing', 'game-timing', 'tie-breaker-scope', 'score-finalization', 'tournament-format']) {
       assert.match(page, new RegExp(`<select\\s+id="${id}"`), id);
     }
+    // A member's title and role stand on a second line, so the contact is the two-line dropdown (owner 2026-12-31).
+    assert.match(page, /<ChoiceField\s+id="contact-member"/);
   });
   it('Tournament format reads as its value with a lock once the event leaves Draft, a dropdown before', () => {
     assert.match(page, /\{formatLocked \? \(\n\s+<div className=\{ck\.field\}>[\s\S]{0,200}<Lock size=\{14\} aria-hidden \/> \{tournamentFormatLabel\(tournamentFormat\)\}/);

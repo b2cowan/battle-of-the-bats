@@ -34,6 +34,7 @@ import KitDialog, { type KitStep } from './KitDialog';
 import { useOrg } from '@/lib/org-context';
 import { canOpenClubSchedules, holderHandsTime } from '@/lib/club-schedule-gate';
 import ck from './ClubKit.module.css';
+import ChoiceField from './ChoiceField';
 import { LoadFailed, NoticePill, RecordAction, RecordDelete, SavePill, repKit, useDeferredLoad, useLatestRead } from './RepKit';
 import { AddDoor, RowRemove } from './FieldRows';
 import { FormError, TextField, jsonInit, moneyFetch, refusalText } from './money/MoneyKit';
@@ -449,18 +450,16 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
           <div className={own.pair}>
             <TextField id={`${idPrefix}-cost`} label={W.totalCostLabel} value={draft.cost} maxLength={14} placeholder="3,200.00"
               onChange={v => set({ cost: v })} />
-            <label className={ck.field} htmlFor={`${idPrefix}-line`}>
-              <span className={ck.label}>{W.lineLabel}</span>
-              <select id={`${idPrefix}-line`} className={ck.select} value={draft.budgetLineId ?? ''} onChange={e => set({ budgetLineId: e.target.value || null })}
-                disabled={!lines}>
-                <option value="">{lines ? W.noLine : draft.startsOn ? 'Loading…' : 'Set the dates first'}</option>
-                {(lines?.lines ?? []).map(l => <option key={l.id} value={l.id}>{lines?.year ? `${l.name} · ${lines.year}` : l.name}</option>)}
-                {draft.budgetLineId && lines && !lines.lines.some(l => l.id === draft.budgetLineId) && (
-                  <option value={draft.budgetLineId}>Another year’s line — pick one of {lines.year ?? 'this year'}</option>
-                )}
-              </select>
-              <p className={ck.hint}>{W.lineHint}</p>
-            </label>
+            <ChoiceField id={`${idPrefix}-line`} label={W.lineLabel} hint={W.lineHint} disabled={!lines}
+              // loading-ok: the closed field's own words while its choices load, as a select's first option says it
+              placeholder={draft.startsOn ? 'Loading…' : 'Set the dates first'}
+              value={lines ? draft.budgetLineId ?? '' : null} onChange={v => set({ budgetLineId: v || null })}
+              options={lines ? [
+                { value: '', name: W.noLine, sub: '' },
+                ...lines.lines.map(l => ({ value: l.id, name: l.name, sub: lines.year ?? '' })),
+                ...(draft.budgetLineId && !lines.lines.some(l => l.id === draft.budgetLineId)
+                  ? [{ value: draft.budgetLineId, name: 'Another year’s line', sub: `Pick one of ${lines.year ?? 'this year'}` }] : []),
+              ] : []} />
           </div>
           )}
           {priced.length > 0 && (

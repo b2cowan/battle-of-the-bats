@@ -699,7 +699,7 @@
   /* The tests are a dropdown, always (C7 — the owner's read): one line, the open list carries every count. */
   .chips { display: none; }
   .chipSelect { display: block; margin: 0 0 0.7rem; }
-  .chipSelect select { min-height: var(--tap-min, 44px); width: 100%; font-weight: 600; }
+  .chipSelect button[aria-haspopup] { font-weight: 600; }
   .pickColumns { grid-template-columns: 1fr; }
   /* The phone frame trims a test row to its name and "× 2": the unit and aim, the word "attempts"
      and the skill's "one observation" are desktop text (the definition is one tap away). */

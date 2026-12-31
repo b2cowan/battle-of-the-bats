@@ -22,6 +22,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
+import ChoiceField from '../ChoiceField';
 import { RecordAction, repKit } from '../RepKit';
 import { FormError, jsonInit, moneyFetch, refusalText } from '../money/MoneyKit';
 import { fmt } from '@/lib/coach-money-summary';
@@ -323,14 +324,11 @@ export default function BillWindow({ q, view, addedPart = null, nameOf, onSaved,
             ? (pricing?.lineFrom ? W.billFromMost(pricing.lineFrom, fmt(line.planned), fmt(line.left)) : W.billFromHint(fmt(line.planned), fmt(line.left)))
             : W.billFromOther(fmt(line.planned), fmt(line.left))}</span>}
         </div>
-        <label className={ck.field} htmlFor="bill-for">
-          <span className={ck.label}>{W.billFor}</span>
-          <select id="bill-for" className={ck.select} value={part ? 'part' : 'whole'} onChange={e => setPart(e.target.value === 'part')} disabled={!priceable}>
-            {priceable && <option value="whole">{(permitsBehind > 1 ? W.billWholePermits : W.billWhole)(money(timePriceCents!))}</option>}
-            <option value="part">{W.billPart}</option>
-          </select>
-          <span className={ck.hint}>{!priceable ? W.billNoPermitHint : W.billPartHint}</span>
-        </label>
+        <ChoiceField id="bill-for" label={W.billFor} value={part || !priceable ? 'part' : 'whole'} onChange={v => setPart(v === 'part')}
+          disabled={!priceable} hint={!priceable ? W.billNoPermitHint : W.billPartHint} options={[
+            ...(priceable ? [{ value: 'whole' as const, name: permitsBehind > 1 ? W.billWholePermits : W.billWhole, sub: money(timePriceCents!) }] : []),
+            { value: 'part' as const, name: W.billPart, sub: '' },
+          ]} />
       </div>
       {/* Accounting's allocations on the line, a bill bigger than what's left, and a permit's line it can't offer —
           said, never silent (13d-4 A). Warns only: nothing below changes for it. */}

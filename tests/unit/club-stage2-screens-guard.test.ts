@@ -265,7 +265,7 @@ describe('coaches: one door, Remove asks (specimen 5, D10, J4-035)', () => {
     const src = readCode('components/admin/kit/club/CoachDialogs.tsx');
     const invite = src.slice(src.indexOf('export function InviteCoachDialog'), src.indexOf('export function CoachPersonDialog'));
     assert.doesNotMatch(invite, /firstName|lastName|Their name/);
-    assert.match(invite, /<option value="">Choose one<\/option>/, 'no default seat — the choice is forced');
+    assert.match(invite, /<ChoiceField id="invite-coach-kind" label="Who are they\?" required value=\{kind \|\| null\}[^>]*placeholder="Choose one"/, 'no default seat — the choice is forced');
     assert.match(invite, /kind !== ''/);
   });
 

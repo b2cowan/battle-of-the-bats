@@ -13,6 +13,7 @@
 import { useMemo, useState } from 'react';
 import KitDialog, { DialogCancel } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
+import ChoiceField from '../../ChoiceField';
 import { FormError } from '../../money/MoneyKit';
 import { MOVE_WORDS } from '@/lib/house-league-money-words';
 import { formatLeagueMoney } from '@/lib/league-money';
@@ -93,11 +94,11 @@ export default function MoveWindow({
   const destFull = dest != null && spotsLeft(dest) === 0;
   const place = dest ? ordinal(dest.waitlistCount + 1) : '';
 
-  const optionLabel = (d: RegsDivision) => {
-    if (spotsLeft(d) === 0 && (many || !isHeld(one.reg))) return MOVE_WORDS.optionFull(d.name);
+  const optionSub = (d: RegsDivision) => {
+    if (spotsLeft(d) === 0 && (many || !isHeld(one.reg))) return MOVE_WORDS.optionFull;
     const left = spotsLeft(d);
     const price = !many ? priceOn(d, season, orgDayKey(one.reg.registeredAt)) : null;
-    return MOVE_WORDS.optionSpot(d.name, left == null ? null : MOVE_WORDS.spotsLeft(left), price ? (price.amount > 0 ? money(price.amount) : 'Free') : null);
+    return MOVE_WORDS.optionSpot(left == null ? null : MOVE_WORDS.spotsLeft(left), price ? (price.amount > 0 ? money(price.amount) : 'Free') : null);
   };
 
   const promotedFirst = !many && isHeld(one.reg) && season.autoPromoteWaitlist ? firstWaiting(regs, one.reg.divisionId, one.reg.id) : null;
@@ -158,13 +159,9 @@ export default function MoveWindow({
       )}
     >
       <FormError>{error}</FormError>
-      <label className={ck.field} htmlFor="regs-move-to">
-        <span className={ck.label}>{MOVE_WORDS.toLabel}</span>
-        <select id="regs-move-to" className={ck.select} value={to} onChange={e => { setTo(e.target.value); setChoice('keep'); setError(''); }}>
-          <option value="">{MOVE_WORDS.choose}</option>
-          {options.map(d => <option key={d.id} value={d.id}>{optionLabel(d)}</option>)}
-        </select>
-      </label>
+      <ChoiceField id="regs-move-to" label={MOVE_WORDS.toLabel} value={to || null} placeholder={MOVE_WORDS.choose}
+        onChange={v => { setTo(v); setChoice('keep'); setError(''); }}
+        options={options.map(d => ({ value: d.id, name: d.name, sub: optionSub(d) }))} />
 
       {dest && waitingMover && destFull && (
         <p className={css.moveWarn}>{MOVE_WORDS.fullLine(dest.name, one.name, place)}</p>

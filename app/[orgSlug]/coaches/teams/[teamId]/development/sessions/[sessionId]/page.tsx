@@ -24,6 +24,7 @@ import {
   lastPlannedCounts, lastRunDates, scopeSummary, sessionReview, sessionTitle, sessionName, planCandidates, chipProgress, type ReviewRow,
 } from '@/lib/development-session-view';
 import styles from '../../../../../coaches.module.css';
+import SublinedChoice from '@/components/coaches/SublinedChoice';
 import css from '@/components/coaches/DevelopmentSession.module.css';
 import type {
   RepTeamEvaluationSession, RepTeamMeasurableType, RepPlayerMeasurable, RepPlayerObservation, RepEvaluationNotAssessed,
@@ -715,14 +716,11 @@ function SessionView({ orgSlug, teamId, sessionId }: { orgSlug: string; teamId: 
         )}
       </div>
       {metricChips.length > 0 && (
-        <label className={css.chipSelect}>
-          <span className={styles.srOnly}>Test or skill</span>
-          <select className={styles.select} value={selectedType?.id ?? ''} onChange={e => { setSelectedTypeId(e.target.value); setRowErr(''); }}>
-            {metricChips.map(chip => (
-              <option key={chip.type.id} value={chip.type.id}>{chipLabel(chip)} · {progress(chip.type.id)}</option>
-            ))}
-          </select>
-        </label>
+        <div className={css.chipSelect}>
+          <SublinedChoice id="session-metric" label="Test or skill" variant="select" showClosedSub value={selectedType?.id ?? null}
+            onChange={id => { setSelectedTypeId(id); setRowErr(''); }}
+            options={metricChips.map(chip => ({ value: chip.type.id, name: chipLabel(chip), sub: progress(chip.type.id) }))} />
+        </div>
       )}
       {canWrite && metricChips.length === 0 && (
         <p className={styles.devCardNote} style={{ margin: '0 0 0.8rem' }}>No active test to record — define one with “+ New test…”.</p>

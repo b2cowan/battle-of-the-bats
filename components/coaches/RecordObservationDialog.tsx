@@ -9,6 +9,7 @@ import { todayLocal } from '@/lib/measurable-format';
 import { MAX_NOT_ASSESSED_REASON_LEN, MAX_OBSERVATION_NOTE_LEN } from '@/lib/development-input';
 import type { RepPlayerDevelopmentGoal, RepPlayerObservation, RepTeamMeasurableType } from '@/lib/types';
 import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
+import SublinedChoice from './SublinedChoice';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import css from './RecordObservationDialog.module.css';
 
@@ -168,6 +169,7 @@ export default function RecordObservationDialog({
   const [goalId, setGoalId] = useState(initialGoalId);
   const [localErr, setLocalErr] = useState('');
   const skillFieldId = useId();
+  const descriptorFieldId = useId();
   const isPhone = useIsPhone();
   const descriptor = answer?.kind === 'descriptor' ? answer.value : '';
   const naToday = answer?.kind === 'not-assessed';
@@ -327,17 +329,18 @@ export default function RecordObservationDialog({
               </div>
             ) : (
               skill && (skill.descriptors.length > 0 || staleDescriptor) && (
-                <label className={`${styles.field} ${fixed ? styles.formGridFull : ''}`}>
-                  <span className={styles.label}>Descriptor</span>
-                  <select className={styles.select} value={descriptor}
+                <div className={`${styles.field} ${fixed ? styles.formGridFull : ''}`}>
+                  <label className={styles.label} htmlFor={descriptorFieldId}>Descriptor</label>
+                  <SublinedChoice id={descriptorFieldId} label="Descriptor" variant="select" value={descriptor}
                     /* The same ONE answer the phone's rows set — "No descriptor" is the empty answer.
                        Two controls, one model, so neither can disagree with the other. */
-                    onChange={e => setAnswer(e.target.value ? { kind: 'descriptor', value: e.target.value } : null)}>
-                    <option value="">No descriptor</option>
-                    {skill.descriptors.map(d => <option key={d} value={d}>{d}</option>)}
-                    {staleDescriptor && <option value={staleDescriptor}>{staleDescriptor} — no longer on this skill</option>}
-                  </select>
-                </label>
+                    onChange={v => setAnswer(v ? { kind: 'descriptor', value: v } : null)}
+                    options={[
+                      { value: '', name: 'No descriptor', sub: '' },
+                      ...skill.descriptors.map(d => ({ value: d, name: d, sub: '' })),
+                      ...(staleDescriptor ? [{ value: staleDescriptor, name: staleDescriptor, sub: 'No longer on this skill' }] : []),
+                    ]} />
+                </div>
               )
             )}
             <label className={`${styles.field} ${styles.formGridFull}`}>

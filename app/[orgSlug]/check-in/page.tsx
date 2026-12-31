@@ -21,15 +21,14 @@ import { Callout } from '@/components/admin/kit/club/RepKit';
 import { STATUS_WORD } from '@/lib/tournament-status-words';
 import { GATE_WORDS } from '@/lib/volunteer-words';
 import { usePublishDayOfEvent } from '@/components/volunteer/DayOfPageBar';
+import SublinedChoice from '@/components/coaches/SublinedChoice';
+import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import styles from './check-in-volunteer.module.css';
 
 type Tourney = { id: string; name: string; status: string; startDate: string | null; endDate: string | null };
 
-/** "Spring Classic 2026 · Completed" — the status in the product's one word for it. */
-function optionLabel(t: Tourney): string {
-  const word = STATUS_WORD[t.status as keyof typeof STATUS_WORD];
-  return word ? `${t.name} · ${word}` : t.name;
-}
+/** The line under an event's name: its status in the product's one word for it. */
+const statusWord = (t: Tourney): string => STATUS_WORD[t.status as keyof typeof STATUS_WORD] ?? '';
 
 export default function CheckInVolunteerPage() {
   const params = useParams();
@@ -84,9 +83,10 @@ export default function CheckInVolunteerPage() {
         {tournaments.length === 1 && selected && <p className={styles.event}>{selected.name}</p>}
       </div>
       {tournaments.length > 1 && (
-        <select className={styles.picker} value={selectedId ?? ''} onChange={e => setSelectedId(e.target.value)} aria-label="Tournament">
-          {tournaments.map(t => <option key={t.id} value={t.id}>{optionLabel(t)}</option>)}
-        </select>
+        <div className={styles.pickerField}>
+          <SublinedChoice id="check-in-event" label="Tournament" variant="toolbar" showClosedSub triggerClassName={`${styles.picker} ${shared.convChoiceToolbarField}`}
+            value={selectedId} onChange={setSelectedId} options={tournaments.map(t => ({ value: t.id, name: t.name, sub: statusWord(t) }))} />
+        </div>
       )}
 
       {loading && <LoadingState label={VOLUNTEER_LOADING.gate} />}

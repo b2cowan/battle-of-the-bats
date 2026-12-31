@@ -14,6 +14,7 @@ import { orderEventsByAnchor } from '@/lib/development-session-view';
 import { MAX_ATTEMPTS } from '@/lib/development-input';
 import { orgDayKey } from '@/lib/timezone';
 import type { RepTeamMeasurableType } from '@/lib/types';
+import SublinedChoice from './SublinedChoice';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import css from './DevelopmentSession.module.css';
 
@@ -198,15 +199,12 @@ export default function SessionSheet({
             </div>
             {whenMode === 'practice' ? (
               <>
-                <label className={styles.field}>
-                  <span className={styles.srOnly}>Which practice</span>
-                  <select className={styles.select} value={eventId} onChange={e => setEventId(e.target.value)} disabled={events.length === 0}>
-                    <option value="">{events.length === 0 ? 'Nothing on the schedule yet' : 'Choose a practice…'}</option>
-                    {eventOptions.map(ev => (
-                      <option key={ev.id} value={ev.id}>{formatWeekdayDate(eventDay(ev), 'short')} — {ev.name}</option>
-                    ))}
-                  </select>
-                </label>
+                <div className={styles.field}>
+                  <SublinedChoice id="session-practice" label="Which practice" variant="select" showClosedSub disabled={events.length === 0}
+                    placeholder={events.length === 0 ? 'Nothing on the schedule yet' : 'Choose a practice…'}
+                    value={eventId || null} onChange={setEventId}
+                    options={eventOptions.map(ev => ({ value: ev.id, name: formatWeekdayDate(eventDay(ev), 'short'), sub: ev.name }))} />
+                </div>
                 <p className={styles.formHint}>The session takes the practice’s date. Choose “On a date” for a testing day with no practice on the calendar.</p>
               </>
             ) : (

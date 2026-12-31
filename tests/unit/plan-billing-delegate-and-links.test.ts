@@ -153,7 +153,7 @@ describe('small states', () => {
   });
   it('the reactivate cycle choice is disabled while a request is in flight', () => {
     const props = fixture('club'); props.snapshot.org.subscriptionStatus = 'canceled'; props.actions.busy = 'checkout';
-    assert.match(html(props), /<select[^>]*disabled/);
+    assert.match(html(props), /<button[^>]*id="billing-reactivate-cycle"[^>]*disabled/);
   });
 });
 

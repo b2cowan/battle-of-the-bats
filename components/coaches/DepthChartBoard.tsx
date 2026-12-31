@@ -526,7 +526,7 @@ export default function DepthChartBoard({ orgSlug, teamId }: { orgSlug: string; 
                             <label htmlFor={`rk-${sheet.p.id}`}>Rank</label>
                             <select id={`rk-${sheet.p.id}`} className={styles.rankSelect} value={sheet.pp.rank} disabled={!canEdit}
                               onChange={e => mutate(sheet.p.id, x => ({ ...x, rank: Number(e.target.value) }))}>
-                              <option value={1}>1 — Ace</option><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option><option value={5}>5</option>
+                              <option value={1}>Ace</option><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option><option value={5}>5</option>
                             </select>
                           </div>
                           <div className={styles.fieldMini}>

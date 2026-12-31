@@ -15549,6 +15549,9 @@ div.gdRow { cursor: default; }
    flex layout a button needs to place its own chevron. */
 .convChoiceToolbarField { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; text-align: left; cursor: pointer; }
 .convChoiceToolbarField:disabled { cursor: not-allowed; opacity: 0.6; }
+/* `variant="select"`: an ordinary form field, the height of the selects beside it (a button takes no `select` rule). */
+.convChoiceSelect { min-height: 36px; }
+@media (max-width: 768px) { .convChoiceSelect { min-height: var(--tap-min, 44px); } }
 .convChoiceToolbarCaret { flex: 0 0 auto; color: var(--text-tertiary); }
 /* The closed field's qualifier ("· latest result") — muted, so the metric's own name stays the thing that reads first. */
 .convChoiceClosedSub { color: var(--text-tertiary); }

@@ -17,6 +17,7 @@ import OpponentCombobox from '@/components/coaches/OpponentCombobox';
 import CoachFormDisclosure from '@/components/coaches/CoachFormDisclosure';
 import TagSearchCombobox, { GAME_TAG_MANAGE } from '@/components/coaches/TagSearchCombobox';
 import { snapshotEqual } from '@/components/coaches/useDiscardGuard';
+import SublinedChoice from './SublinedChoice';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { formatTimeRange, joinWithAnd, pluralize } from '@/lib/utils';
 import { groupDoor, seriesDateGroups, SERIES_LIST_WORDS as LW } from '@/lib/series-date-groups';
@@ -1146,15 +1147,11 @@ export default function ScheduleEventForm({
                   </div>
                 ) : (
                   <div className={styles.field}>
-                    <label className={styles.label}>Which tournament? *</label>
-                    <select className={styles.select} value={form.parentEventId} onChange={e => selectParentTournament(e.target.value)}>
-                      <option value="">Select a tournament…</option>
-                      {tournamentOptions.map(t => (
-                        <option key={t.id} value={t.id}>
-                          {t.name}{t.startsAt ? ` (${shortDate(dayStr(t.startsAt))})` : ''}
-                        </option>
-                      ))}
-                    </select>
+                    <label className={styles.label} htmlFor="event-parent-tournament">Which tournament? *</label>
+                    {/* Re-picking the one already chosen does nothing: a pick moves the game's day to the tournament's. */}
+                    <SublinedChoice id="event-parent-tournament" label="Which tournament?" variant="select" showClosedSub placeholder="Select a tournament…"
+                      value={form.parentEventId || null} onChange={id => { if (id !== form.parentEventId) selectParentTournament(id); }}
+                      options={tournamentOptions.map(t => ({ value: t.id, name: t.name, sub: t.startsAt ? shortDate(dayStr(t.startsAt)) : '' }))} />
                     <p className={styles.formHint}>The game shows under this tournament&apos;s days — never as a loose slot.</p>
                   </div>
                 )}

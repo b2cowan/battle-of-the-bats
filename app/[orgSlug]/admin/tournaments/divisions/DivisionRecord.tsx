@@ -26,6 +26,7 @@ import DateInput from '@/components/shared/DateInput';
 import { RecordDelete, SavePill, repKit } from '@/components/admin/kit/club/RepKit';
 import { FormError } from '@/components/admin/kit/club/money/MoneyKit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
+import ChoiceField from '@/components/admin/kit/club/ChoiceField';
 import { RecordSection, screenParts } from '@/components/admin/tournament/ScreenParts';
 import TieBreakerEditor from '@/components/admin/TieBreakerEditor';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
@@ -466,15 +467,10 @@ export default function DivisionRecord({
         </div>
       )}
 
-      <label className={ck.field} htmlFor="division-contact">
-        <span className={ck.label}>{W.contact}</span>
-        <select id="division-contact" className={ck.select} value={form.contactMemberId} onChange={e => set({ contactMemberId: e.target.value })}>
-          <option value="">{W.contactEvents}</option>
-          {members.map(m => (
-            <option key={m.id} value={m.id}>{m.displayName ?? m.email}{m.title ? ` — ${m.title}` : ''}</option>
-          ))}
-        </select>
-      </label>
+      <ChoiceField id="division-contact" label={W.contact} value={form.contactMemberId} onChange={v => set({ contactMemberId: v })} options={[
+        { value: '', name: W.contactEvents, sub: '' },
+        ...members.map(m => ({ value: m.id, name: m.displayName ?? m.email, sub: m.title ?? '' })),
+      ]} />
 
       {scopes.fee !== 'tournament' && scopes.fee !== 'free' && !inviteOnly && (
         <div className={styles.own}>

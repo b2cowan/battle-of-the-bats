@@ -5,6 +5,8 @@ import Link from 'next/link';
 import LoadingState from '@/components/shared/LoadingState';
 import ChoicePair from '@/components/shared/ChoicePair';
 import TermsTickRow, { useTermsTick } from '@/components/legal/TermsTickRow';
+import SublinedChoice from '@/components/coaches/SublinedChoice';
+import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { AccountFields, EmailField, StartColumn, StartFoot, StartHead, accountForm, type AccountValues } from '@/components/auth/AccountForm';
 import {
   COACHES_TOURNAMENTS_PATH,
@@ -475,19 +477,19 @@ function JoinForm() {
                 </p>
               )}
               {linkMode === 'existing' && (
-                <select
-                  className={accountForm.select}
-                  value={selectedBasicTeamId}
-                  onChange={e => setSelectedBasicTeamId(e.target.value)}
+                // The field draws its own chevron. No team picked is refused in words when the form is sent.
+                <SublinedChoice
+                  id="join-existing-team"
+                  label="Existing team"
+                  variant="toolbar"
+                  triggerClassName={`${accountForm.select} ${shared.convChoiceToolbarField}`}
+                  caret={false}
+                  placeholder="Select a team"
+                  value={selectedBasicTeamId || null}
+                  onChange={setSelectedBasicTeamId}
                   disabled={loading}
-                  required
-                  aria-label="Existing team"
-                >
-                  <option value="" disabled>Select a team</option>
-                  {basicCoachTeams.map(team => (
-                    <option key={team.basicCoachTeamId} value={team.basicCoachTeamId}>{team.name}{team.isPortalTeam ? ' · Coaches Portal' : ''}</option>
-                  ))}
-                </select>
+                  options={basicCoachTeams.map(team => ({ value: team.basicCoachTeamId, name: team.name, sub: team.isPortalTeam ? 'Coaches Portal' : '' }))}
+                />
               )}
             </div>
           )}

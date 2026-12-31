@@ -267,7 +267,7 @@ describe('E3 — the dialog docks its foot and turns the select into answers', (
   });
   it('the descriptor SELECT survives above 640 — and with it "No descriptor"', () => {
     assert.ok(dialog.includes('asRows ?'), 'the rows are the phone branch');
-    assert.ok(dialog.includes('<option value="">No descriptor</option>'), 'the desktop keeps the explicit clear');
+    assert.ok(dialog.includes("{ value: '', name: 'No descriptor', sub: '' }"), 'the desktop keeps the explicit clear');
     assert.ok(dialog.includes("const noteLabel = naToday ? 'Why not?' : asRows ? 'Anything to add?' : 'What did you see?';"), 'one label per field, and it follows the answer');
   });
 
@@ -295,7 +295,7 @@ describe('E3 — the dialog docks its foot and turns the select into answers', (
     assert.ok(dialog.includes("const descriptor = answer?.kind === 'descriptor' ? answer.value : '';"), 'the descriptor is derived');
     assert.ok(dialog.includes("const naToday = answer?.kind === 'not-assessed';"), 'and so is the mark');
     assert.ok(!dialog.includes('setDescriptor('), 'nothing sets a second, shadow copy');
-    assert.ok(dialog.includes("setAnswer(e.target.value ? { kind: 'descriptor', value: e.target.value } : null)"), 'the desktop select writes the same one');
+    assert.ok(dialog.includes("setAnswer(v ? { kind: 'descriptor', value: v } : null)"), 'the desktop select writes the same one');
   });
   it('the fourth answer is offered only where the desktop offers its link — a row with no record', () => {
     // A record outranks a mark everywhere (rowState checks hasEntries first; the counts score a

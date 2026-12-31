@@ -52,7 +52,8 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { followShare, shareCents, spreadGroupFigure } from '@/lib/club-bill-split';
 import { toCents, toDollars } from '@/lib/coach-register';
 import { NEW_ALLOCATION_WORDS as W } from '@/lib/club-money-words';
-import { ChoiceField, FormError, jsonInit, money, moneyFetch, moneyKit, parseAmount, refusalText } from './MoneyKit';
+import ChoiceField from '../ChoiceField';
+import { FormError, jsonInit, money, moneyFetch, moneyKit, parseAmount, refusalText } from './MoneyKit';
 import cr from './ClubReport.module.css';
 import { DraftBillNotice, FairSharesWindow, useDraftBills, type DraftBillsRead } from './DraftBills';
 import type { DraftBill } from '@/lib/club-draft-bill';
@@ -409,18 +410,16 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
     // under its column labels — the coaches' installment editor's pattern (owner A1, 2026-10-18).
     return (
       <div className={moneyKit.ownPayments}>
-        <label className={moneyKit.ownCount}>
-          <span className={ck.label}>{W.paysIn}</span>
-          <select className={ck.select} value={mine ? rows.length : 0}
-            onChange={e => {
-              const n = Number(e.target.value);
-              if (n === 0) { dropOwn(t.id); return; }
-              setRows(evenly(n));
-            }}>
-            <option value={0}>{W.billsSchedule(payments === 1 ? W.payOne : W.payInstallments(payments))}</option>
-            {[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{W.ownSchedule(n)}</option>)}
-          </select>
-        </label>
+        <ChoiceField id={`na-own-${t.id}`} className={moneyKit.ownCount} label={W.paysIn} showClosedSub value={String(mine ? rows.length : 0)}
+          onChange={v => {
+            const n = Number(v);
+            if (n === 0) { dropOwn(t.id); return; }
+            setRows(evenly(n));
+          }}
+          options={[
+            { value: '0', name: W.asTheBill, sub: payments === 1 ? W.payOne : W.payInstallments(payments) },
+            ...[2, 3, 4, 5, 6].map(n => ({ value: String(n), name: W.payInstallments(n), sub: '', closedSub: W.itsOwn, group: W.ownSchedule })),
+          ]} />
         {/* A grid's columns are its labels, starred because Create refuses a blank one (the coaches' 2026-09-02 ruling).
             Each box carries its own name, so the heads are for the eye only. */}
         {mine && (
@@ -560,6 +559,7 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
         // The prompt shows in the closed field but is never a choice: "none" is the off-plan row, last.
         <ChoiceField id="na-from" label={W.billFrom} required value={pick || null}
           onChange={v => (v === 'off' ? setPick('off') : pickLine(v))}
+          // loading-ok: the closed field's own words while its choices load, as a select's first option says it
           placeholder={billFrom ? W.billFromPick(billFrom.year.name) : 'Loading…'}
           hint={billFrom && billFrom.lines.length === 0 ? W.noLinesLeft(billFrom.year.name) : undefined}
           options={[

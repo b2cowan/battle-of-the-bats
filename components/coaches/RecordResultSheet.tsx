@@ -8,6 +8,7 @@ import { describeHeadline, type SessionResult } from '@/lib/measurable-series';
 import { formatValue, todayLocal } from '@/lib/measurable-format';
 import { MAX_ATTEMPTS, MAX_READING_NOTE_LEN } from '@/lib/development-input';
 import type { RepPlayerMeasurable, RepTeamMeasurableType } from '@/lib/types';
+import SublinedChoice from './SublinedChoice';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 // The attempt boxes are the session grid's own (one box, the "+", the read-back under them) — one
 // idiom, one module, so a change to the box changes it on the grid and in this sheet together.
@@ -128,10 +129,10 @@ export default function RecordResultSheet({
                 <span id={testFieldId} className={styles.input} aria-readonly>{editing.type.name}{editing.type.unit ? ` · ${editing.type.unit}` : ''}</span>
               ) : (
                 <>
-                  <select id={testFieldId} className={styles.select} value={typeId} onChange={e => { setTypeId(e.target.value); setLocalErr(''); }} required>
-                    {tests.length === 0 && <option value="">No active test yet</option>}
-                    {tests.map(t => <option key={t.id} value={t.id}>{t.name}{t.unit ? ` · ${t.unit}` : ''}</option>)}
-                  </select>
+                  <SublinedChoice id={testFieldId} label="Test" variant="select" showClosedSub value={typeId || null}
+                    placeholder={tests.length === 0 ? 'No active test yet' : undefined} disabled={tests.length === 0}
+                    onChange={id => { setTypeId(id); setLocalErr(''); }}
+                    options={tests.map(t => ({ value: t.id, name: t.name, sub: t.unit ?? '' }))} />
                   {newTest.link}
                 </>
               )}

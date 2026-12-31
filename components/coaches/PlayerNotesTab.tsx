@@ -12,6 +12,7 @@ import { groupPlayerNotesByMonth, type PlayerNoteEntry } from '@/lib/player-note
 import { MAX_PLAYER_NOTE_LEN } from '@/lib/development-input';
 import type { RepPlayerObservation, RepTeamMeasurableType } from '@/lib/types';
 import { todayLocal, formatShortDate, formatShortInstant } from '@/lib/measurable-format';
+import SublinedChoice from './SublinedChoice';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
 /**
@@ -253,25 +254,16 @@ export default function PlayerNotesTab({
                   </div>
                   <div className={styles.field} style={{ flex: '1 1 240px' }}>
                     <label className={styles.label} htmlFor="note-about">About</label>
-                    <select id="note-about" className={styles.select} value={draft.about}
-                      onChange={e => setDraft(d => ({ ...d, about: e.target.value }))}>
-                      {/* On an edit the blank keeps the link; "Nothing in particular" clears it — a
-                          note tied to the wrong goal must be fixable without retyping it (/review). */}
-                      <option value="">{editingId ? 'Leave as is' : 'Nothing in particular'}</option>
-                      {editingId && <option value="none">Nothing in particular</option>}
-                      {data.goals.length > 0 && (
-                        <optgroup label="A goal">
-                          {data.goals.map(g => <option key={g.id} value={`goal:${g.id}`}>{g.focusArea}</option>)}
-                        </optgroup>
-                      )}
-                      {data.events.length > 0 && (
-                        <optgroup label="A game or practice">
-                          {data.events.map(ev => (
-                            <option key={ev.id} value={`event:${ev.id}`}>{formatShortInstant(ev.startsAt)} · {ev.name}</option>
-                          ))}
-                        </optgroup>
-                      )}
-                    </select>
+                    {/* On an edit the blank keeps the link; "Nothing in particular" clears it — a
+                        note tied to the wrong goal must be fixable without retyping it (/review). */}
+                    <SublinedChoice id="note-about" label="About" variant="select" showClosedSub value={draft.about}
+                      onChange={about => setDraft(d => ({ ...d, about }))}
+                      options={[
+                        { value: '', name: editingId ? 'Leave as is' : 'Nothing in particular', sub: '' },
+                        ...(editingId ? [{ value: 'none', name: 'Nothing in particular', sub: '' }] : []),
+                        ...data.goals.map(g => ({ value: `goal:${g.id}`, name: g.focusArea, sub: '', group: 'A goal' })),
+                        ...data.events.map(ev => ({ value: `event:${ev.id}`, name: ev.name, sub: formatShortInstant(ev.startsAt), group: 'A game or practice' })),
+                      ]} />
                   </div>
                 </div>
                 <div className={styles.field}>

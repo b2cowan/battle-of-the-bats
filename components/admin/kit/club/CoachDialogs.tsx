@@ -21,6 +21,7 @@ import { useEffect, useState } from 'react';
 import { AlertTriangle, KeyRound } from 'lucide-react';
 import KitDialog from './KitDialog';
 import ck from './ClubKit.module.css';
+import ChoiceField from './ChoiceField';
 // The member record's rare-door row (the same door as Members' Manage window, Board Ready two-step Part 3).
 import memberStyles from './Members.module.css';
 import { Callout, RecordAction, repKit } from './RepKit';
@@ -112,14 +113,10 @@ export function InviteCoachDialog({
         <span className={ck.label}>Their email<span className={repKit.req} aria-hidden>*</span></span>
         <input className={ck.input} type="email" value={email} autoComplete="off" onChange={e => setEmail(e.target.value)} />
       </label>
-      <label className={ck.field}>
-        <span className={ck.label}>Who are they?<span className={repKit.req} aria-hidden>*</span></span>
-        <select className={ck.select} value={kind} onChange={e => setKind(e.target.value as typeof kind)}>
-          <option value="">Choose one</option>
-          <option value="head_coach">Head coach — runs the team</option>
-          <option value="assistant_coach">Assistant coach — coaches the team</option>
-        </select>
-      </label>
+      <ChoiceField id="invite-coach-kind" label="Who are they?" required value={kind || null} onChange={setKind} placeholder="Choose one" options={[
+        { value: 'head_coach', name: 'Head coach', sub: 'Runs the team' },
+        { value: 'assistant_coach', name: 'Assistant coach', sub: 'Coaches the team' },
+      ]} />
       {warning && kind && <DocumentWarningLine w={warning} role={kind} slug={orgSlug} />}
       {kind && (
         <div className={repKit.facts}>

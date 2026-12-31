@@ -30,6 +30,8 @@ import KitDialog from '@/components/admin/kit/club/KitDialog';
 import { Callout, ClubRow, ClubRowList, RepChip, SavePill } from '@/components/admin/kit/club/RepKit';
 import DateInput from '@/components/shared/DateInput';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
+import ChoiceField from '@/components/admin/kit/club/ChoiceField';
+import { roleLabel } from '@/lib/member-access';
 import { SwitchFixedRow, SwitchRow, SwitchRows } from '@/components/admin/tournament/SwitchRows';
 import RecordFromList from '@/components/admin/tournament/RecordFromList';
 import { useTournamentLists } from '@/components/admin/tournament/useTournamentLists';
@@ -1403,27 +1405,22 @@ export default function TournamentEventSettingsPage() {
           {/* Public contact */}
           <p className={es.group}>Public contact</p>
           <p className={es.note}>{W.publicContactLine}</p>
-          <label className={ck.field} htmlFor="contact-member">
-            <span className={ck.label}>Contact member</span>
-            <select
+          <div className={ck.field}>
+            <ChoiceField
               id="contact-member"
-              className={`${ck.select} ${es.choice}`}
+              className={es.contactPick}
+              label="Contact member"
               value={defaultContactMemberId ?? ''}
-              onChange={e => setDefaultContactMemberId(e.target.value || null)}
-            >
-              <option value="">
-                {ownerMember
-                  ? `${ownerMember.displayName ?? ownerMember.email} (owner)`
-                  : 'Organization owner'}
-              </option>
-              {orgMembers.map(m => (
-                <option key={m.id} value={m.id}>
-                  {m.displayName ?? m.email}
-                  {m.title ? ` — ${m.title}` : ''}
-                  {' '}({m.role === 'owner' ? 'owner' : m.role})
-                </option>
-              ))}
-            </select>
+              onChange={v => setDefaultContactMemberId(v || null)}
+              options={[
+                ownerMember
+                  ? { value: '', name: ownerMember.displayName ?? ownerMember.email, sub: roleLabel('owner') }
+                  : { value: '', name: 'Organization owner', sub: '' },
+                ...orgMembers.map(m => ({
+                  value: m.id, name: m.displayName ?? m.email, sub: m.title ? `${m.title}, ${roleLabel(m.role)}` : roleLabel(m.role),
+                })),
+              ]}
+            />
             {defaultContactMemberId && (() => {
               const selected = orgMembers.find(m => m.id === defaultContactMemberId);
               return selected ? (
@@ -1448,7 +1445,7 @@ export default function TournamentEventSettingsPage() {
               })}</span>
               );
             })()}
-          </label>
+          </div>
 
           {/* Per-audience visibility (migration 120) */}
           <div className={es.switches}>

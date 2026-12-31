@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import TimeInput from '@/components/shared/TimeInput';
+import SublinedChoice from './SublinedChoice';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { formatTime } from '@/lib/utils';
 import { ARRIVAL_PRESET_MINUTES, arrivalClockFor, arrivalIsAfterStart, arrivalNoteSuffix, arrivalPresetOf, arrivalPresetLabel } from '@/lib/coach-arrival';
@@ -61,20 +62,19 @@ export default function ArrivalSelect({
     <div className={styles.field}>
       <label className={styles.label} htmlFor={id}>Arrival</label>
       <div className={showCustom ? styles.formSectionGrid : undefined}>
-        <select id={id} className={styles.select} value={selectValue} onChange={e => choose(e.target.value)} disabled={disabled}>
-          <option value="none">None</option>
-          {ARRIVAL_PRESET_MINUTES.map(m => {
+        <SublinedChoice id={id} label="Arrival" variant="select" showClosedSub value={selectValue} onChange={choose} disabled={disabled} options={[
+          { value: 'none', name: 'None', sub: '' },
+          ...ARRIVAL_PRESET_MINUTES.map(m => {
             const clock = arrivalClockFor(startTime, m);
-            return (
-              // A preset that would land on the day before is offered greyed, not hidden — the
-              // list keeps its shape and the coach sees why 1 hour is out for a 12:30 a.m. start.
-              <option key={m} value={String(m)} disabled={!clock}>
-                {arrivalPresetLabel(m)}{clock ? ` · ${formatTime(clock)}` : ''}
-              </option>
-            );
-          })}
-          <option value="custom">A specific time…</option>
-        </select>
+            // A preset that would land on the day before is offered greyed, not hidden — the
+            // list keeps its shape and the coach sees why 1 hour is out for a 12:30 a.m. start.
+            return {
+              value: String(m), name: arrivalPresetLabel(m), disabled: !clock,
+              sub: clock ? formatTime(clock) : startTime ? 'That’s the day before' : 'Set the start time first',
+            };
+          }),
+          { value: 'custom', name: 'A specific time…', sub: '' },
+        ]} />
         {showCustom && (
           <TimeInput
             className={styles.input}

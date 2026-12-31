@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
-import { ChoiceField, FormError, TextField, jsonInit, moneyFetch, refusalText } from './MoneyKit';
+import ChoiceField from '../ChoiceField';
+import { FormError, TextField, jsonInit, moneyFetch, refusalText } from './MoneyKit';
 import { possessive } from '@/lib/utils';
 
 /**

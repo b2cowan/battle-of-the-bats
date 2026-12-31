@@ -14,6 +14,8 @@ import pdf from './pdf-settings.module.css';
 import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { tournamentToday } from '@/lib/timezone';
 import LoadingState from '@/components/shared/LoadingState';
+import SublinedChoice from '@/components/coaches/SublinedChoice';
+import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { NoticePill, repKit } from '@/components/admin/kit/club/RepKit';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import { getBillingHref } from '@/lib/billing-urls';
@@ -344,15 +346,12 @@ export default function PdfSettingsPage() {
             </p>
           </div>
           <div className="form-group">
-            <label className="form-label">Report density</label>
-            <select
-              className="form-select"
-              value={form.reportDensity}
-              onChange={e => set('reportDensity', e.target.value as 'compact' | 'readable')}
-            >
-              <option value="readable">Readable — more spacing, easier to scan</option>
-              <option value="compact">Compact — more rows per page</option>
-            </select>
+            <label className="form-label" htmlFor="pdf-density">Report density</label>
+            <SublinedChoice id="pdf-density" label="Report density" variant="toolbar" triggerClassName={`form-select ${shared.convChoiceToolbarField}`}
+              value={form.reportDensity} onChange={v => set('reportDensity', v)} options={[
+                { value: 'readable', name: 'Readable', sub: 'More spacing, easier to scan' },
+                { value: 'compact', name: 'Compact', sub: 'More rows per page' },
+              ]} />
             <p style={hint}>Compact fits large registration lists. Readable is better for board reports and dues statements.</p>
           </div>
         </section>

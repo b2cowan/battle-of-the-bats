@@ -28,11 +28,10 @@
 
 /* Two or more assigned events: a dropdown (form selects are dropdowns) at the 44px a thumb needs — the
    browser's own box was 40px. Its options say each event's status in the product's words. */
+.pickerField { margin: 0 0 0.75rem; }
 .picker {
-  display: block;
   width: 100%;
   min-height: var(--tap-min, 44px);
-  margin: 0 0 0.75rem;
   padding: 0 0.75rem;
   border: 1px solid var(--home-line-strong);
   border-radius: 8px;

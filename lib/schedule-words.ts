@@ -788,7 +788,7 @@ export const RAIN_DELAY_WORDS = {
   /** "Today · Fri, Oct 9 · 2 games still to play". */
   caption: (dayLabel: string, n: number) => `${dayLabel} · ${count(n, 'game', 'games')} still to play`,
   day: 'Day',
-  dayChoice: (dayLabel: string, n: number) => `${dayLabel} · ${count(n, 'game', 'games')}`,
+  dayGames: (n: number) => count(n, 'game', 'games'),
   division: 'Division',
   allDivisions: 'All divisions',
   field: (noun: string) => noun,

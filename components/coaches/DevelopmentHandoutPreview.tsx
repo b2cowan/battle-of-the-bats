@@ -22,6 +22,7 @@ import {
 import type {
   RepRosterPlayer, RepTeamMeasurableType, RepPlayerMeasurable, RepPlayerDevelopmentGoal, RepPlayerObservation,
 } from '@/lib/types';
+import SublinedChoice from './SublinedChoice';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import css from './DevelopmentHandoutPreview.module.css';
 import { possessive } from '@/lib/utils';
@@ -400,13 +401,13 @@ export default function DevelopmentHandoutPreview({ orgSlug, teamId, playerId }:
                         </span>
                       </label>
                       {chosen && rows.length > 1 && (
-                        <label className={css.sessionPick}>
+                        <div className={css.sessionPick}>
                           {/* The row above has just said which — the latest; the picker is for choosing another. */}
-                          <span>Use a different result</span>
-                          <select className={`${shared.select} ${shared.devToolbarControl}`} value={chosen.key} onChange={e => pickResult(type.id, e.target.value)}>
-                            {rows.map(r => <option key={r.key} value={r.key}>{formatShortDate(r.recordedOn)} · {headlineLabel(r, type)}</option>)}
-                          </select>
-                        </label>
+                          <label htmlFor={`handout-result-${type.id}`}>Use a different result</label>
+                          <SublinedChoice id={`handout-result-${type.id}`} label={`Use a different result, ${type.name}`} variant="select" showClosedSub
+                            value={chosen.key} onChange={key => pickResult(type.id, key)}
+                            options={rows.map(r => ({ value: r.key, name: formatShortDate(r.recordedOn), sub: headlineLabel(r, type) }))} />
+                        </div>
                       )}
                     </div>
                   );

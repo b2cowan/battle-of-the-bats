@@ -22,6 +22,8 @@
 
 /* A choice of one value is a dropdown, at every width (the 2026-08-22 convention): 384px at a desk. */
 .choice { max-width: 24rem; }
+/* The contact's two-line dropdown: its list is as wide as this block, so the block takes the width a choice has. */
+.contactPick { display: flex; flex-direction: column; gap: 0.3rem; max-width: 24rem; }
 
 /* The status, said once: its chip, the event record's sentence, and Change (which opens the record). */
 .status { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem 0.75rem; }
@@ -74,7 +76,7 @@
 @media (max-width: 768px) {
   .change { min-height: var(--tap-min, 44px); }
   .inlineLink { display: flex; align-items: center; width: fit-content; min-height: var(--tap-min, 44px); }
-  .choice { max-width: none; }
+  .choice, .contactPick { max-width: none; }
 }
 @media (max-width: 640px) {
   .two { grid-template-columns: minmax(0, 1fr); }

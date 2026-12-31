@@ -609,9 +609,10 @@ export const MOVE_WORDS = {
   title: (name: string) => `Move ${name}`,
   toLabel: 'Move to',
   choose: 'Choose a division',
-  optionSpot: (division: string, spots: string | null, price: string | null) => [division, spots, price].filter(Boolean).join(' · '),
+  /** The line under a division's name in "Move to". */
+  optionSpot: (spots: string | null, price: string | null) => [spots, price].filter(Boolean).join(', '),
   spotsLeft: (n: number) => `${pluralize(n, 'spot')} left`,
-  optionFull: (division: string) => `${division} · full, joins the waitlist`,
+  optionFull: 'Full, joins the waitlist',
   fullLine: (division: string, name: string, place: string) => `${division} is full. ${name} joins its waitlist, ${place} in line.`,
   priceLead: (division: string, price: string, name: string, was: string) => `${division} charges ${price}. ${name} signed up at ${was}.`,
   priceKeep: (name: string, was: string) => `Keep ${possessive(name)} price · ${was}`,

@@ -23,6 +23,7 @@ import KitDialog from '@/components/admin/kit/club/KitDialog';
 import { Callout, ClubRow, ClubRowList, RowAction } from '@/components/admin/kit/club/RepKit';
 import { CheckChoice, screenParts } from '@/components/admin/tournament/ScreenParts';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
+import ChoiceField from '@/components/admin/kit/club/ChoiceField';
 import { formatTime } from '@/lib/utils';
 import { addCalendarDays, tournamentToday } from '@/lib/timezone';
 import { NIL_TEAM_ID } from '@/lib/schedule-change-classify';
@@ -328,12 +329,8 @@ export default function ShiftDayModal({
       <div className={rd.stormPlace} data-reserved="storm-mode" />
       {picked && opening?.line && <Callout tone="warn" icon={<AlertTriangle size={16} aria-hidden />}>{opening.line}</Callout>}
       {availableDays.length > 1 && (
-        <label className={ck.field}>
-          <span className={ck.label}>{RW.day}</span>
-          <select className={ck.select} value={selectedDay} onChange={e => changeDay(e.target.value)}>
-            {availableDays.map(d => <option key={d} value={d}>{RW.dayChoice(W.dayLabel(d, today), gamesByDay.get(d)?.length ?? 0)}</option>)}
-          </select>
-        </label>
+        <ChoiceField id="shift-day" label={RW.day} value={selectedDay} onChange={changeDay}
+          options={availableDays.map(d => ({ value: d, name: W.dayLabel(d, today), sub: RW.dayGames(gamesByDay.get(d)?.length ?? 0) }))} />
       )}
       {(divisionOptions.length > 1 || venueOptions.length > 1 || picked) && (
         <div className={rd.pair}>

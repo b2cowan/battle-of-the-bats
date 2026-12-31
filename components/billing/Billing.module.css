@@ -87,6 +87,7 @@
 .restores svg { color: var(--home-olive); flex-shrink: 0; }
 .reactivateRow { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.35rem; }
 .cycleField { display: inline-flex; min-width: 12rem; }
+.cycleField > div { flex: 1 1 auto; }
 
 /* The payment step: Monthly and Yearly side by side, the chosen one olive. */
 .payChoices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }

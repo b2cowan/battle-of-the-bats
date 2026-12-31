@@ -18,6 +18,7 @@ import {
   type ManagerFilter, type Shelf,
 } from '@/lib/coach-budget-manager-view';
 import type { BudgetCategoryWithItems, BudgetItem, BudgetItemDirection } from '@/lib/types';
+import SublinedChoice from './SublinedChoice';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
 /**
@@ -760,17 +761,11 @@ export default function BudgetItemManagerModal({
             </p>
           ) : (
             <div className={styles.tagManagerRow}>
-              <select
-                className={`${styles.select} ${styles.tagManagerName}`}
-                value={foldTargetId}
-                disabled={foldBusy}
-                onChange={e => { setError(''); setFoldTargetId(e.target.value); }}
-              >
-                <option value="">Choose a shared item…</option>
-                {targets.map(({ item, categoryName }) => (
-                  <option key={item.id} value={item.id}>{categoryName} · {item.name}</option>
-                ))}
-              </select>
+              <div className={styles.tagManagerName}>
+                <SublinedChoice id="fold-target" label="Replace them with" variant="select" placeholder="Choose a shared item…"
+                  value={foldTargetId || null} disabled={foldBusy} onChange={id => { setError(''); setFoldTargetId(id); }}
+                  options={targets.map(({ item, categoryName }) => ({ value: item.id, name: item.name, sub: categoryName }))} />
+              </div>
               {target && tierChip(target.item)}
             </div>
           )}

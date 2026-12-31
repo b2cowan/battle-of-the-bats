@@ -149,7 +149,7 @@ describe('One app C1-C — the pages hand their title to the bar', () => {
   });
 
   it('the gate keeps its event picker; both pages publish the sole event\'s name', () => {
-    assert.match(readCode(GATE_PAGE), /<select className=\{styles\.picker\}/);
+    assert.match(readCode(GATE_PAGE), /tournaments\.length > 1 && \([\s\S]{0,60}<SublinedChoice id="check-in-event"/);
     assert.match(readCode(GATE_PAGE), /usePublishDayOfEvent\(tournaments\.length === 1 && selected \? selected\.name : null\)/);
     assert.match(readCode(SCORE_PAGE), /usePublishDayOfEvent\(soleEventName\)/);
     assert.match(readCode(SCORE_PAGE), /tournamentIds\.length === 1/);
