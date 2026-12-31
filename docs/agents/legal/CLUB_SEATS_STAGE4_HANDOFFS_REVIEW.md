@@ -174,3 +174,5 @@ season, and the send does not read the "may email me about future seasons" tick 
 "Every family" leaves finished seasons out. Whether a given email has a CASL consent basis is the club's question, but the product
 records an answer and does not use it at send time. Owner call in the Stage 4 walk (ledger §739), not a 4C blocker. CASL
 implied-consent periods were not re-researched.
+**Owner answer 2026-12-30 (walk §739, call 3): keep as built for now.** The fix is on the ideas list by the
+owner's word the same day (`docs/projects/IDEAS_BACKLOG.md`, "Emailing a finished season's families").

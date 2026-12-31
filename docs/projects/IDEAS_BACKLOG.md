@@ -305,3 +305,11 @@ has a date or a go.
   owners and the Fields and permits holders get the notice, but its switch in Notification settings shows to owners and
   admins only. A Fields and permits holder can't turn it off, and an admin sees a switch for a notice they never get.
   Fix both asks in one go. The owner kept it as built for now on the Club seats 4B walk (ledger §730, call 3).
+
+## Emailing a finished season's families (2026-12-30)
+
+- **Use the answer families gave.** The house league sign-up form asks an unticked line: the club "may email me about
+  future seasons and club news". When a club later picks a finished season and emails its families, the send doesn't look
+  at that answer, so people who left it unticked get the email too (people who unsubscribed are always skipped). The fix:
+  when a finished season is picked, show how many families said yes and offer to send to only them. Needs `/legal` before
+  its drawing. Found by the Club seats 4C legal check; put on this list by the owner (ledger §739, call 3).
