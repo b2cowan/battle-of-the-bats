@@ -46,8 +46,8 @@ const settle = async <T>(part: ClubBandPart, failed: ClubBandPart[], read: () =>
 };
 
 /** House league's Still owing, summed over the live seasons — each season's own figure (the Money page's), never a new query.
- *  `seasons` keeps each live season's own figure: Accounting's Overview names one line per season under the club's books
- *  (Stage 13d-5, drawing tab 5 note 4), and its "Owed to the club" reads this same sum — one figure, both screens. */
+ *  `seasons` keeps each live season's own figure, for the "Owed to the club" list's rows (lib/club-owed-list.ts);
+ *  Accounting's Overview reads this same sum — one figure, both screens. */
 export async function leagueOwing(ctx: AuthContextWithRole): Promise<{
   amount: number; players: number; firstSeasonId: string | null;
   seasons: { id: string; name: string; owing: number; players: number }[];

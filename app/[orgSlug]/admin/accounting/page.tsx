@@ -115,9 +115,9 @@ interface Read {
   /** Bank balance check BC5a: each account's latest check, as today reads it (the line right of "Where the club stands");
    *  null when the bank couldn't be read (the line is left out). */
   bank: BankMarks | null;
-  /** House league's Still owing over the live seasons (Stage 13d-5) — the owner's band's own sum, each season's figure
-   *  beside it; null where the reader can't open a season's Money page. */
-  leagueOwed: { amount: number; players: number; seasons: { id: string; name: string; owing: number; players: number }[] } | null;
+  /** House league's Still owing over the live seasons (Stage 13d-5) — the owner's band's own sum; null where the reader
+   *  can't open a season's Money page. Which season owes is the "Owed to the club" list's to say (owner 2026-12-31). */
+  leagueOwed: { amount: number; players: number } | null;
   /** True when house league's read broke (as opposed to "nothing to read"): the figure says its part is missing. */
   leagueFailed?: boolean;
 }
@@ -389,15 +389,6 @@ export default function AccountingOverviewPage() {
             ))}
           </ClubRowList>
         )}
-        {/* House league money (13d-5, T5): one line per live season, opening its Money page — a door under the card, never
-            a link in a cell, never House league's season list (a treasurer can't open it). No nav row. ⚖ 13e-11 A (owner
-            2026-11-17): it lands on Still owing (`?tab=owing`, the tab's own address — This morning's tile uses it), since
-            the line names what is still owing. */}
-        {(league?.seasons ?? []).map(s => (
-          <Link key={s.id} href={`/${slug}/admin/house-league/seasons/${s.id}/money?tab=owing`} className={kit.footLink}>
-            {OWED_TO_THE_CLUB_WORDS.seasonDoor(s.name, s.owing)} <ChevronRight size={14} aria-hidden />
-          </Link>
-        ))}
       </ClubSection>
 
       {win === 'close' && read.endedOpen && (

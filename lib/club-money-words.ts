@@ -573,8 +573,7 @@ export const SUMMARY_WORDS = {
 
 /**
  * "OWED TO THE CLUB" ON ACCOUNTING'S OVERVIEW (Club Tier Stage 13d-5, Ask 5 A; drawing tab 5 notes 2-4). The owner's band's
- * figure, name and caption (`owedToTheClub`, lib/club-band-view.ts). Here: what Revenue includes from the other books, and
- * the line under the books that opens a live season's Money page.
+ * figure, name and caption (`owedToTheClub`, lib/club-band-view.ts). Here: what Revenue includes from the other books.
  */
 type RevenueIncludes = { leagueFees: number; tournaments: readonly { name: string; amount: number }[] };
 
@@ -599,8 +598,6 @@ export const OWED_TO_THE_CLUB_WORDS = {
   balanceToday: 'Balance today',
   /** Said on the Overview's figure when house league's half could not be read, so the teams' part is never taken for the whole. */
   leagueDidntLoad: 'House league’s part didn’t load.',
-  seasonDoor: (season: string, owing: number) =>
-    `House league money: ${season} · ${owing > 0.005 ? `${fmt(owing)} still owing` : 'nothing owing'}`,
 } as const;
 
 /**
@@ -1080,7 +1077,7 @@ export const NEW_ALLOCATION_WORDS = {
   billFromLines: (year: string) => `${year} plan · cost lines with something left`,
   billFromNone: 'Not on the plan',
   offPlan: 'An off-plan bill',
-  offPlanDetail: 'no line',
+  offPlanDetail: 'No budget line',
   lineLeft: (left: string) => `${left} left`,
   noLinesLeft: (year: string) => `Nothing is left to bill on the ${year} plan.`,
   name: 'Name',

@@ -46,7 +46,7 @@ import { houseLeagueAccess } from '@/lib/house-league-access';
  *
  * ⚖ Stage 13d-5 (owner 2026-11-13): `leagueOwed` — house league's Still owing over the live seasons, the owner's band's
  *   own read (`leagueOwing`, lib/club-band-read.ts), so the Overview's "Owed to the club" is the band's figure by
- *   construction; each season's own figure for its line under the books. Null without house league money to read.
+ *   construction. Null without house league money to read.
  */
 export const GET = withObservability(async (req: Request) => {
   const gate = await resolveClubMoney(req, { scope: 'books', write: false });
@@ -58,7 +58,7 @@ export const GET = withObservability(async (req: Request) => {
   const canMove = canMoveClubMoney(ctx, ctx.org);
   const scope = teamIdsInScope(ctx);
   // House league's half of "Owed to the club" (Stage 13d-5): the owner's band's own sum, read only where the reader can
-  // open a season's Money page (the door under the books). A read that fails leaves the figure as the teams' alone.
+  // open a season's Money page. A read that fails leaves the figure as the teams' alone.
   const seesLeagueMoney = houseLeagueAccess(ctx, ctx.org).readMoney;
   let leagueFailed = false;
   const [summary, years, read, extra, bank, league] = await Promise.all([

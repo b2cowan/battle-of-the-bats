@@ -190,13 +190,11 @@ describe('Owed to the club, and what Revenue includes (13d-5 A, tab 5 notes 2-4)
     assert.equal(by.has('G'), false, 'pending counts nowhere');
     assert.equal([...by.values()].reduce((n, v) => n + v, 0), bandCollected(lines), 'the parts add up to Total revenue’s Actual');
   });
-  it('the house league door is a line under the books, opening the season’s Money page — never a nav row or a cell link', () => {
-    assert.equal(O.seasonDoor('2026 Fall House League', 1740), 'House league money: 2026 Fall House League · $1,740.00 still owing');
+  it('house league money opens from the "Owed to the club" figure’s list, never as links under the books', () => {
+    // The owner removed the line per season (2026-12-31): the figure's list (Club seats 4B) has a row per season that owes.
     const page = readCode('app/[orgSlug]/admin/accounting/page.tsx');
-    // 13e-11 A (owner 2026-11-17) moved this pin: the line names what is still owing, so it lands on Still owing — the
-    // tab's own address (`?tab=owing`, 13e Session A), not Every line.
-    assert.match(page, /href=\{`\/\$\{slug\}\/admin\/house-league\/seasons\/\$\{s\.id\}\/money\?tab=owing`\} className=\{kit\.footLink\}/);
-    assert.doesNotMatch(page, /admin\/house-league\/seasons`/, 'never House league’s season list');
+    assert.match(page, /href: owedListHref\(/);
+    assert.doesNotMatch(page, /admin\/house-league\/seasons/);
   });
 });
 
