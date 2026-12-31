@@ -3,7 +3,7 @@
  * A CAMP INSTRUCTOR'S PHONE (Board Ready Stage 7 Session 5; drawing tab 8, ruling 15, C12c, C20, C24). A staff tool in the warm kit,
  * not a family page. Only their sessions; only while a session's window is open (the day before it starts to the day after it
  * ends) its accepted children: the name (a tap opens the guardian's phone), the age this year, Health when a marked health answer is
- * filled and not a "no", and a 44 px Here box, set apart. Nothing else: no money, no email, no address, no other session, no
+ * filled and not a "no" (or the family changed it), "No photos" unless the family said yes, and a 44 px Here box, set apart. Nothing else: no money, no email, no address, no other session, no
  * download, no print. Health opens only after the server recorded the opening; if it can't, the sheet says so, shows no answer,
  * and the Call button stays (/legal F2). Nothing is kept on the phone: every read is no-store, and a Here tick with no signal
  * waits in memory and is sent when it can be ("Not sent yet").
@@ -18,12 +18,13 @@ import { formatShortWeekdayDate } from '@/lib/timezone';
 import { displayPhone } from '@/lib/phone-format';
 import { telHref } from '@/lib/coach-roster-name';
 import { asIs, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
-import type { InstructorHome, InstructorSession, RosterChild } from '@/lib/club-camp-instructor-server';
+import { campMarkWords } from '@/lib/club-camp-signup';
+import type { HealthLine, InstructorHome, InstructorSession, RosterChild } from '@/lib/club-camp-instructor-server';
 import css from './InstructorPhone.module.css';
 
 const P = STAFF_WORDS.phone;
 
-type Health = { child: RosterChild; state: 'opening' | 'failed' } | { child: RosterChild; state: 'open'; answers: { label: string; text: string }[]; until: string };
+type Health = { child: RosterChild; state: 'opening' | 'failed' } | { child: RosterChild; state: 'open'; answers: HealthLine[]; until: string };
 /** A send still unanswered after this long is a tick that hasn't gone (a weak signal can hold one for minutes). */
 const SLOW_SEND_MS = 4_000;
 // The session goes with the tick, so a tick left waiting while the instructor looks at another session is sent for its own.
@@ -166,7 +167,7 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
     setHealth({ child: c, state: 'opening' });
     try {
       const res = await post({ act: 'health', sessionId, childId: c.childId });
-      const json = await res.json().catch(() => null) as { kind?: string; answers?: { label: string; text: string }[]; until?: string } | null;
+      const json = await res.json().catch(() => null) as { kind?: string; answers?: HealthLine[]; until?: string } | null;
       if (res.ok && json?.kind === 'open') { setHealth({ child: c, state: 'open', answers: json.answers ?? [], until: json.until ?? today }); return; }
       setHealth({ child: c, state: 'failed' });
       if (res.status === 404) void load();
@@ -238,7 +239,10 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
                   <li key={c.rowId} className={css.row}>
                     <button type="button" className={css.name} aria-haspopup="dialog" onClick={() => openName(c)}>
                       <span className={css.nameText}>{c.name}</span>
-                      <span className={notSent ? css.subWaiting : css.sub}>{notSent ? P.notSent : c.age}</span>
+                      <span className={css.subLine}>
+                        <span className={notSent ? css.subWaiting : css.sub}>{notSent ? P.notSent : c.age}</span>
+                        {c.noPhotos && <span className={css.noPhotos}>{P.noPhotos}</span>}
+                      </span>
                     </button>
                     {c.health ? <button type="button" className={css.health} aria-haspopup="dialog" onClick={() => void openHealth(c)}>{P.health}</button> : <span />}
                     {session.today ? (
@@ -252,6 +256,7 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
               })}
             </ul>
           )}
+          {children.some(c => c.noPhotos) && <p className={css.quiet}>{P.noPhotosNote}</p>}
           {!session.today && children.length > 0 && <p className={css.quiet}>{P.noTicksToday}</p>}
         </>
       )}
@@ -281,7 +286,7 @@ export default function InstructorPhone({ orgSlug, orgName }: { orgSlug: string;
           )}
           {health.state === 'open' && (
             <dl className={css.answers}>
-              {health.answers.map((a, i) => <div key={i}><dt>{a.label}</dt><dd>{a.text}</dd></div>)}
+              {health.answers.map((a, i) => <div key={i}><dt>{a.label}</dt><dd>{a.text}{a.mark && <span className={css.mark}>{campMarkWords(a.mark)}</span>}</dd></div>)}
             </dl>
           )}
           {health.state === 'open' && <p className={css.quiet}>{P.sheetFoot(orgName, formatShortWeekdayDate(health.until))}</p>}

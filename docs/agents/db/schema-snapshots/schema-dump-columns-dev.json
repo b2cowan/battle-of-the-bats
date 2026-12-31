@@ -4977,6 +4977,15 @@
     "ordinal_position": 17
   },
   {
+    "table_name": "club_camp_signups",
+    "column_name": "guardian_phone_changed_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 18
+  },
+  {
     "table_name": "club_camp_staff",
     "column_name": "id",
     "data_type": "uuid",

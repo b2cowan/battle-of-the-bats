@@ -82,6 +82,15 @@ p.moveLine:empty { margin: 0; }
 .notice { margin-top: 1rem; }
 .onlyAmount { margin: 0; font-weight: 600; }
 
+/* The sign-up window's photo line under a child's answers, and "Decline the whole sign-up"'s two lists: who comes off, who stays and why. */
+.photoFacts { margin-top: 0.75rem; }
+.photoPress { display: block; margin-top: 0.35rem; text-align: left; }
+@media (max-width: 768px) { .photoPress { min-height: var(--tap-min, 44px); } }
+/* Twice in the selector: the window's own spacing for a paragraph would put the heading against the list above it. */
+.whoHead.whoHead { margin: 1rem 0 0; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
+.whoList { margin: 0.35rem 0 1rem; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.whoList li { overflow-wrap: anywhere; }
+
 /* Session 5, the instructor and helper window: "Add them here" is a door in the hint's sentence, and the added person's fields
    sit together under the Person label. */
 .inlineDoor {

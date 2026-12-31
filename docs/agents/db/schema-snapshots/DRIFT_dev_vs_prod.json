@@ -1,9 +1,9 @@
 {
-  "generated": "2026-12-30",
-  "total": 490,
+  "generated": "2026-12-31",
+  "total": 491,
   "counts": {
     "tables": 16,
-    "columns": 214,
+    "columns": 215,
     "indexes": 79,
     "constraints": 89,
     "rls": 83,
@@ -944,6 +944,10 @@
     },
     {
       "key": "column:only-dev:club_camp_refunds.settled_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_camp_signups.guardian_phone_changed_at",
       "sig": ""
     },
     {

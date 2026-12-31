@@ -26,8 +26,8 @@ import { usePageTitle } from '@/lib/usePageTitle';
 import { kitCountText } from '@/lib/admin-kit-nav';
 import { formatShortWeekdayDate, orgDayKey } from '@/lib/timezone';
 import {
-  CAMP_LIVE, CAMP_SIGNUP_VIEWS, CAMP_SIGNUP_WORDS as W, campFeeWords, campRowActs, campRowMatches, campViewCounts, campWaitingCount, moreTimeDay,
-  nextInLine, sessionOffersByHand, sortCampRows, viewOfState,
+  CAMP_LIVE, CAMP_SIGNUP_VIEWS, CAMP_SIGNUP_WORDS as W, campDeclineAll, campDeclineAllShows, campFeeWords, campRowActs, campRowMatches, campViewCounts, campWaitingCount, moreTimeDay,
+  nextInLine, sessionOffersByHand, sortCampRows, viewOfState, withDeclineAll,
   type CampAdminCamp, type CampAdminRow, type CampAdminSession, type CampRowAct, type CampSignupView,
 } from '@/lib/club-camp-signup';
 import { CoachToolbarMenu, CoachToolbarMenuHeading, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
@@ -45,7 +45,7 @@ import ConfirmWindow from '../league/registrations/ConfirmWindow';
 import BulkBar from '../league/registrations/BulkBar';
 import { REGS_WORDS } from '@/lib/house-league-money-words';
 import rg from '../league/registrations/Registrations.module.css';
-import { sendCampDecide, sendCampLink, useCampSignups } from './campApi';
+import { sendCampDecide, sendCampDeclineAll, sendCampLink, useCampSignups } from './campApi';
 import CampAddWindow from './CampAddWindow';
 import CampMoveWindow from './CampMoveWindow';
 import CampRecordWindow from './CampRecordWindow';
@@ -63,6 +63,7 @@ const ACT_LABELS: Record<CampRowAct, string> = {
   approve: L.approve, offer: L.offerSpot, decline: L.menu.decline, move: L.menu.move, waitlist: L.menu.waitlist,
   send_link: L.menu.sendAgain, more_time: L.menu.moreTime, take_back: L.menu.takeBack, take_off: L.menu.takeOff,
   received: MW.list.markReceived, refund: MW.list.refund, answer: MW.record.answer,
+  decline_all: L.menu.declineAll,
 };
 
 type Ask = { kind: Exclude<CampRowAct, 'move' | 'send_link' | 'offer' | 'received' | 'refund' | 'answer'>; row: CampAdminRow } | { kind: 'bulk'; rows: CampAdminRow[] };
@@ -84,7 +85,7 @@ export default function CampSignupsScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
-  /** "Email the family" on Put on the waitlist: ticked each time the question opens. */
+  /** "Email the family" on Put on the waitlist and Decline the whole sign-up: ticked each time the question opens. */
   const [tell, setTell] = useState(true);
   const [moving, setMoving] = useState<CampAdminRow | null>(null);
   const [adding, setAdding] = useState(false);
@@ -114,6 +115,12 @@ export default function CampSignupsScreen() {
   const sessionOf = useMemo(() => new Map(camps.flatMap(c => c.sessions.map(s => [s.id, s] as const))), [camps]);
 
   const scoped = useMemo(() => (data?.rows ?? []).filter(r => (!campId || r.eventId === campId) && (!sessionId || r.sessionId === sessionId)), [data, campId, sessionId]);
+  // Each sign-up's rows, for "Decline the whole sign-up": every row's menu asks.
+  const rowsOf = useMemo(() => {
+    const m = new Map<string, CampAdminRow[]>();
+    for (const r of data?.rows ?? []) { const own = m.get(r.signup.id); if (own) own.push(r); else m.set(r.signup.id, [r]); }
+    return m;
+  }, [data]);
   const searching = query.trim() !== '';
   const matched = useMemo(() => scoped.filter(r => campRowMatches(r, query)), [scoped, query]);
   const counts = campViewCounts(matched);
@@ -148,7 +155,12 @@ export default function CampSignupsScreen() {
 
   const sessionName = (r: Pick<CampAdminRow, 'sessionId'>) => sessionOf.get(r.sessionId)?.name ?? '';
   const name = (r: CampAdminRow) => `${r.child.firstName} ${r.child.lastName}`;
-  const acts = (r: CampAdminRow) => campRowActs(r, sessionOf.get(r.sessionId), campOf.get(r.eventId)!);
+  /** The whole sign-up this row is part of: who a decline takes off, and who stays. */
+  const wholeOf = (r: CampAdminRow) => campDeclineAll(rowsOf.get(r.signup.id) ?? [], campOf.get(r.eventId)!.sessions, campOf.get(r.eventId)!);
+  const acts = (r: CampAdminRow) => {
+    const own = campRowActs(r, sessionOf.get(r.sessionId), campOf.get(r.eventId)!);
+    return CAMP_LIVE.includes(r.state) && campDeclineAllShows(wholeOf(r)) ? { ...own, menu: withDeclineAll(own.menu) } : own;
+  };
   const actLabel = (a: CampRowAct): string => ACT_LABELS[a];
 
   async function press(r: CampAdminRow, a: CampRowAct) {
@@ -165,7 +177,8 @@ export default function CampSignupsScreen() {
   }
 
   async function decide(r: CampAdminRow, a: Exclude<Ask['kind'], 'bulk'>) {
-    const res = await sendCampDecide(slug, r.eventId, r.id, a, a === 'waitlist' && tell);
+    const res = a === 'decline_all' ? await sendCampDeclineAll(slug, r.eventId, r.signup.id, wholeOf(r).off.map(x => x.id), tell)
+      : await sendCampDecide(slug, r.eventId, r.id, a, a === 'waitlist' && tell);
     setAsk(null);
     if (!res.ok) setRowError({ id: r.id, text: res.error });
     else setNotice(res.told === false ? L.savedNotTold : L.saved);
@@ -437,7 +450,25 @@ export default function CampSignupsScreen() {
         <ConfirmWindow title={W.confirm.approveMany.title(ask.rows.length)} body={W.confirm.approveMany.body}
           go={W.confirm.approveMany.go(ask.rows.length)} onClose={() => setAsk(null)} onConfirm={() => approveMany(ask.rows)} />
       )}
-      {ask && ask.kind !== 'bulk' && (() => {
+      {ask && ask.kind === 'decline_all' && (() => {
+        const r = ask.row, D = W.confirm.declineAll, whole = wholeOf(r);
+        return (
+          <ConfirmWindow title={D.title(r.signup.name)} body={D.body(whole.fee)} go={D.go(whole.off.length)} onClose={() => setAsk(null)} onConfirm={() => decide(r, 'decline_all')}>
+            <p className={css.whoHead}>{D.off}</p>
+            <ul className={css.whoList}>{whole.off.map(x => <li key={x.id}>{name(x)}<span className={css.tickSub}>{sessionName(x)}</span></li>)}</ul>
+            {whole.stay.length > 0 && (
+              <>
+                <p className={css.whoHead}>{D.stays}</p>
+                <ul className={css.whoList}>{whole.stay.map(({ row: x, why }) => (
+                  <li key={x.id}>{name(x)}<span className={css.tickSub}>{sessionName(x)}</span><span className={css.tickSub}>{D.why[why]}</span></li>
+                ))}</ul>
+              </>
+            )}
+            <CampTellTick on={tell} onChange={setTell} hint={D.tellHint} />
+          </ConfirmWindow>
+        );
+      })()}
+      {ask && ask.kind !== 'bulk' && ask.kind !== 'decline_all' && (() => {
         const r = ask.row;
         const C = W.confirm;
         const s = sessionName(r);
@@ -465,10 +496,10 @@ export default function CampSignupsScreen() {
           onAdded={text => { setAdding(false); setNotice(text); void reload(); }} />
       )}
       {opened && (
-        <CampRecordWindow slug={slug} row={opened} sessionName={sessionName(opened)} onClose={() => setOpened(null)}
+        <CampRecordWindow slug={slug} row={opened} campName={campOf.get(opened.eventId)?.name ?? ''} sessionName={sessionName(opened)} onClose={() => setOpened(null)}
           acts={acts(opened)}
           actLabel={actLabel} onAct={a => { const r = opened; setOpened(null); void press(r, a); }}
-          onMoney={said => { setNotice(said); void reload(); }} />
+          onSaid={said => { setNotice(said); void reload(); }} />
       )}
       {paying && (paying.act === 'received'
         ? <CampReceiveWindow slug={slug} eventId={paying.row.eventId} signupId={paying.row.signup.id} name={paying.row.signup.name} onClose={() => setPaying(null)}

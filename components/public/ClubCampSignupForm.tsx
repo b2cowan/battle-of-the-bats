@@ -14,7 +14,7 @@ import { answerKey, answersWithoutPlace } from '@/lib/club-event-signup';
 import { onceQuestions, perChildQuestions, type SignupDocument, type SignupQuestion } from '@/lib/club-form-signup';
 import { FAMILY_FORM_WORDS as FW } from '@/lib/club-form-family-words';
 import {
-  CAMP_CHILDREN_MAX, CAMP_SIGNUP_WORDS as W, GUARDIAN_LINE, bornFits, checkCampSignup, familyStateWords, joinsWaitlist, type CampSessionBox,
+  CAMP_CHILDREN_MAX, CAMP_SIGNUP_WORDS as W, campQuestionNotes, GUARDIAN_LINE, bornFits, checkCampSignup, familyStateWords, joinsWaitlist, type CampSessionBox,
 } from '@/lib/club-camp-signup';
 import { CAMP_MONEY_WORDS as MW } from '@/lib/club-camp-money-words';
 import kit from './ClubKit.module.css';
@@ -351,8 +351,7 @@ export default function ClubCampSignupForm(p: {
                     <>
                       <h3 className={formKit.label}>{W.form.questionsFor(p.clubName, name)}</h3>
                       {perChild.map(q => (
-                        <QuestionField key={q.id} q={q} idBase={`c${c.key}`} value={answers[answerKey(i + 1, q.id)]} {...fieldProps} healthNote={q.instructorSees ? W.form.healthInstructor(p.clubName) : W.form.healthStaff(p.clubName)}
-                  shareNote={q.instructorSees ? W.form.instructorNote(p.clubName) : undefined}
+                        <QuestionField key={q.id} q={q} idBase={`c${c.key}`} value={answers[answerKey(i + 1, q.id)]} {...fieldProps} {...campQuestionNotes(q, p.clubName)}
                           who={name} errorName={`${q.label} for ${name}`} error={answerErrors[answerKey(i + 1, q.id)]}
                           onChange={next => setAnswers(a => ({ ...a, [answerKey(i + 1, q.id)]: next }))} />
                       ))}
@@ -365,12 +364,12 @@ export default function ClubCampSignupForm(p: {
           );
         })}
 
-        {children.length < CAMP_CHILDREN_MAX && (
-          <button type="button" className={`${kit.btn} ${kit.btnSecondary} ${css.addPerson}`} onClick={addChild}>＋ {W.form.addChild}</button>
-        )}
+        {children.length < CAMP_CHILDREN_MAX
+          ? <button type="button" className={`${kit.btn} ${kit.btnSecondary} ${css.addPerson}`} onClick={addChild}>＋ {W.form.addChild}</button>
+          : <p className={formKit.hint}>{W.form.most}</p>}
 
         {p.photoContact && children.some(c => !refused(c)) && (
-          <PhotoQuestionCard club={p.clubName} idBase="camp-photo" foot={W.form.photoFoot(p.clubName)}
+          <PhotoQuestionCard club={p.clubName} idBase="camp-photo" foot={W.form.photoFoot}
             questions={children.flatMap((c, i) => (refused(c) ? [] : [{
               key: String(i + 1), door: { kind: 'camp' as const, child: nameOf(c, i), camp: p.campName }, value: photos[i + 1] ?? null,
             }]))}
@@ -394,8 +393,7 @@ export default function ClubCampSignupForm(p: {
             <h2 className={formKit.sectionTitle}>{W.form.questionsOnce(p.clubName)}</h2>
             {once.map(q => (
               <Fragment key={q.id}>
-                <QuestionField q={q} idBase="once" value={answers[answerKey(null, q.id)]} {...fieldProps} healthNote={q.instructorSees ? W.form.healthInstructor(p.clubName) : W.form.healthStaff(p.clubName)}
-                  shareNote={q.instructorSees ? W.form.instructorNote(p.clubName) : undefined}
+                <QuestionField q={q} idBase="once" value={answers[answerKey(null, q.id)]} {...fieldProps} {...campQuestionNotes(q, p.clubName)}
                   who={W.form.healthWhoOnce} errorName={q.label} error={answerErrors[answerKey(null, q.id)]}
                   onChange={next => setAnswers(a => ({ ...a, [answerKey(null, q.id)]: next }))} />
               </Fragment>

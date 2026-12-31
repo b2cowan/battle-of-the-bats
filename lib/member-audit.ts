@@ -102,7 +102,7 @@ export const CAMP_STAFF_AUDIT_ACTIONS = ['camp_health_opened', 'camp_guardian_ph
  * names a child or a family. Written in lib/club-camp-admin-server.ts, -money-server.ts and -refund-server.ts.
  */
 export const CAMP_SIGNUP_AUDIT_ACTIONS = [
-  'camp_signup_approve', 'camp_signup_decline', 'camp_signup_waitlist', 'camp_signup_offer', 'camp_signup_more_time', 'camp_signup_take_back', 'camp_signup_take_off',
+  'camp_signup_approve', 'camp_signup_decline', 'camp_signup_decline_all', 'camp_photo_recorded', 'camp_signup_waitlist', 'camp_signup_offer', 'camp_signup_more_time', 'camp_signup_take_back', 'camp_signup_take_off',
   'camp_signup_move', 'camp_signup_add', 'camp_signup_send_link', 'camp_session_cancel', 'camp_session_put_back',
   'camp_payment_received', 'camp_payment_undone', 'camp_withdraw_yes', 'camp_refund', 'camp_withdraw_no', 'camp_refund_marked',
   // C21 (lib/club-camp-reminder-server.ts): `{ eventId, families, failed }`.
@@ -477,6 +477,8 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
       return STAFF_WORDS.audit.staffSessions(p.kind === 'helper' ? 'helper' : 'instructor');
     case 'camp_signup_approve': return CS.approve;
     case 'camp_signup_decline': return CS.decline;
+    case 'camp_signup_decline_all': return CS.declineAll;
+    case 'camp_photo_recorded': return CS.photo(p.answer === 'yes');
     case 'camp_signup_waitlist': return CS.waitlist;
     case 'camp_signup_offer': return CS.offer;
     case 'camp_signup_more_time': return CS.more_time;

@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { throttlePublicForm } from '@/lib/public-form-throttle';
 import { openFamilyForm } from '@/lib/club-form-family-route';
-import { answersOpen, checkFileUses, ensureSubmission, familyFormState, formGoneError, pruneEmptySubmission, saveFamilyAnswers } from '@/lib/club-form-family';
+import { answersOpen, checkFamilyChange, ensureSubmission, familyFormState, formGoneError, pruneEmptySubmission, saveFamilyAnswers } from '@/lib/club-form-family';
 import { readSignupForm } from '@/lib/club-form-server';
-import { answerError, answersIn, onceQuestions, perChildQuestions, readAnswer, type AnswerOut } from '@/lib/club-form-signup';
+import { onceQuestions, perChildQuestions } from '@/lib/club-form-signup';
 import { YOUR_SIGNUP_FORM_WORDS as Y } from '@/lib/club-form-family-words';
 import { registrationReference } from '@/lib/utils';
 
@@ -37,35 +37,13 @@ export const POST = withObservability(async (req: Request,
 
   const read = await readSignupForm(door.formId);
   const questions = child ? perChildQuestions(read.view) : onceQuestions(read.view);
-  const byId = new Map(questions.map(q => [q.id, q]));
-  const who = child?.player_first_name ?? null;
-  const sent = answersIn(body.answers);
-  const clear = (Array.isArray(body.clear) ? body.clear : []).filter((x): x is string => typeof x === 'string').slice(0, 100);
-  if ([...sent.map(a => a.questionId), ...clear].some(id => !byId.has(id))) {
-    return NextResponse.json({ error: Y.questionGone, code: 'form_changed' }, { status: 409 });
-  }
-  const errors: Record<string, string> = {};
-  const answers: AnswerOut[] = [];
-  for (const a of sent) {
-    const q = byId.get(a.questionId)!;
-    const r = readAnswer(q, a);
-    if ('error' in r) errors[`q.${q.id}`] = answerError(q, who, 'invalid');
-    else if (r.value) answers.push(r.value);
-  }
-  for (const id of clear) {
-    const q = byId.get(id)!;
-    if (q.required) errors[`q.${id}`] = answerError(q, who, 'missing');
-  }
-  // The files this sign-up keeps (those not replaced or cleared by this change) count toward its five.
   const before = await familyFormState({ formId: door.formId, rows: door.rows, signupKey: door.signupKey, teamsMade: door.teamsMade, finished: door.finished, read });
-  const changing = new Set([...answers.map(a => a.questionId), ...clear]);
   const mine = child ? before.children.find(c => c.child === registrationReference(child.id))?.answers : before.once.answers;
-  const kept = (mine ?? []).filter(a => a.file && !changing.has(a.questionId)).length;
-  Object.assign(errors, await checkFileUses(door.formId, answers.map(answer => ({ answer, key: `q.${answer.questionId}`, who, set: 'this' })), byId, new Map([['this', kept]])));
-  if (errors['this.files']) { errors.files = errors['this.files']; delete errors['this.files']; }
+  const change = await checkFamilyChange({ formId: door.formId, questions, who: child?.player_first_name ?? null, held: mine ?? [] }, body);
+  if (!change) return NextResponse.json({ error: Y.questionGone, code: 'form_changed' }, { status: 409 });
+  const { answers, toClear, errors } = change;
   if (Object.keys(errors).length) return NextResponse.json({ errors }, { status: 400 });
 
-  const toClear = clear.filter(id => !answers.some(a => a.questionId === id));
   // Nothing to save makes no sign-up row; a save that fails or empties the sign-up leaves none behind (/legal 2026-11-20).
   if (answers.length || toClear.length) {
     try {

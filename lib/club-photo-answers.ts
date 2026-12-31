@@ -3,7 +3,7 @@ import { supabaseAdmin } from './supabase-admin';
 import {
   PHOTO_QUESTION_VERSION, PHOTO_WRITTEN_NO_VERSION, photoWordsShown, photoWrittenNoTick, type PhotoQuestionDoor,
 } from './club-photo-words';
-import { photoQuestionContact } from './club-photos';
+import { photoQuestionContact, readPhotoQuestionContact } from './club-photos';
 import { clubPhotosOn } from './club-photos-switch';
 import { liveRow, type FamilyRow } from './club-form-family';
 import { getOrgMemberDisplayNames } from './db';
@@ -23,6 +23,8 @@ import type { ClubAnswerHow } from './club-photo-words';
  *   The tryout's answer never reaches the evaluators' scorecards either (/legal MUST-FIX 1). Who may read answers by name:
  *   owners, admins and the News and Photos holder (Q5). Who may RECORD one for a family: owners and admins only (/legal S2).
  *   The callers check that; this module does not know who is asking.
+ *   A CAMP child's answer (Board Ready Stage 7, owner 2026-12-30): everyone who opens Events reads it on the sign-up window and may
+ *   record a No; a Yes is an owner's or admin's. The camp's instructor learns only "No photos" (lib/club-camp-instructor-server.ts).
  *
  * Append-only: a change or a withdrawal is a new row; the database refuses an UPDATE. The current answer is the subject's
  * latest row. A roster place's answer is read through `photo_effective_answer` (the latest row of its own and its source
@@ -144,11 +146,11 @@ async function signupPhotoAnswers(orgId: string, leagueRegistrationIds: string[]
   return out;
 }
 
-/** Your sign-up's Photos block (Session 3C, drawing tab 4): one row per child still on the sign-up. */
+/** Your sign-up's Photos block (Session 3C, drawing tab 4): one row per child still on the sign-up. `season`, or the camp it is for. */
 export type YourSignupPhotos = {
   /** The families' email the saved line names. */
   email: string;
-  season: string;
+  about: { season: string } | { camp: string };
   children: { child: string /* the registration code */; name: string; answer: PhotoAnswer | null; by: 'family' | 'club' | null; on: string | null /* YYYY-MM-DD */ }[];
 };
 
@@ -170,7 +172,7 @@ export async function yourSignupPhotos(
     const [email, answers] = await Promise.all([photoQuestionContact(orgId), signupPhotoAnswers(orgId, live.map(r => r.id), timeZone)]);
     if (email === null) return null;
     return {
-      email, season: seasonName,
+      email, about: { season: seasonName },
       children: live.map(r => {
         const a = answers.get(r.id);
         return { child: registrationReference(r.id), name: r.player_first_name, answer: a?.answer ?? null, by: a?.by ?? null, on: a?.on ?? null };
@@ -697,11 +699,9 @@ export async function recordWrittenNo(input: {
   /** The club's zone: "not in the future" is the club's today. Toronto's when none is given. */
   timeZone?: string;
 }): Promise<{ ok: true; first: string; tookOff: number } | { ok: false; reason: 'not_found' | 'bad_email' | 'bad_date' | 'bad_name' | 'failed' }> {
-  const name = clip(input.guardianName, 200);
-  if (!name) return { ok: false, reason: 'bad_name' };
-  const email = input.guardianEmail?.trim() || null;
-  if (email && (!isValidEmail(email) || email.length > 320)) return { ok: false, reason: 'bad_email' };
-  if (!isCalendarDate(input.writtenOn) || input.writtenOn > tournamentToday(undefined, input.timeZone)) return { ok: false, reason: 'bad_date' };
+  const from = writtenFrom(input, tournamentToday(undefined, input.timeZone));
+  if (!from.ok) return from;
+  const { name, email } = from;
   const rows = await childPlaceRows(input.orgId, input.childId);
   let first: string;
   if (rows.length > 0) {
@@ -741,11 +741,9 @@ export async function recordClubPhotoAnswer(input: {
   /** The club's zone: "not in the future" is the club's today. Toronto's when none is given. */
   timeZone?: string;
 }): Promise<{ ok: true; tookOff: number } | { ok: false; reason: 'not_found' | 'bad_email' | 'bad_date' | 'bad_name' | 'failed' }> {
-  const name = input.guardianName.trim();
-  if (!name) return { ok: false, reason: 'bad_name' };
-  const email = input.guardianEmail?.trim() || null;
-  if (email && !isValidEmail(email)) return { ok: false, reason: 'bad_email' };
-  if (!isCalendarDate(input.writtenOn) || input.writtenOn > tournamentToday(undefined, input.timeZone)) return { ok: false, reason: 'bad_date' };
+  const from = writtenFrom(input, tournamentToday(undefined, input.timeZone));
+  if (!from.ok) return from;
+  const { name, email } = from;
   const place = (await photoRoster(input.orgId, input.teamId, input.programYearId)).find(p => p.id === input.rosterPlayerId);
   if (!place) return { ok: false, reason: 'not_found' };
   const saved = await appendPhotoAnswer({
@@ -804,4 +802,84 @@ export async function answersNaming(orgId: string, answerIds: readonly string[],
     if (who) out.set(r.id, { ...who, on: r.recorded_by_kind === 'club' && r.written_on ? r.written_on : orgDayKey(r.created_at, timeZone) });
   }
   return out;
+}
+
+// ─── A camp child's answer (Board Ready Stage 7, owner 2026-12-30: answer 2) ───────────────────────────────────────
+
+/** One camp child's current answer (the latest row). `byUserId`: the staff member who recorded a written one. */
+export type CampPhotoAnswer = { answer: PhotoAnswer; by: 'family' | 'club'; byUserId: string | null; at: string };
+
+/**
+ * These camp children's current answers, and whether the question counts in this camp at all: the club asks it now, or the camp holds an
+ * answer from when it did (then a blank still counts as No). `counts` false: no mark and no line for anyone. A failed "is it asked" reads
+ * as asked. Throws on a failed read of the answers: the caller decides, and never reads it as a Yes.
+ */
+export async function readCampPhotoAnswers(orgId: string, eventId: string, childIds: readonly string[]): Promise<{ counts: boolean; answers: Map<string, CampPhotoAnswer>;
+  /** Where a family writes about photos; null when the club doesn't ask, and when that couldn't be read. */
+  email: string | null }> {
+  const [asked, rows] = await Promise.all([
+    readPhotoQuestionContact(orgId).then(email => ({ asks: email !== null, email }), () => ({ asks: true, email: null })),
+    fetchAllIn<{ camp_child_id: string; answer: string; recorded_by_kind: string; recorded_by_user_id: string | null; created_at: string; seq: number }>([...childIds], (ids, a, b) => supabaseAdmin
+      .from('photo_answers').select('camp_child_id, answer, recorded_by_kind, recorded_by_user_id, created_at, seq')
+      .eq('org_id', orgId).in('camp_child_id', ids).order('seq', { ascending: false }).range(a, b)),
+  ]);
+  const answers = new Map<string, CampPhotoAnswer>();
+  for (const r of rows) {
+    if (answers.has(r.camp_child_id) || (r.answer !== 'yes' && r.answer !== 'no')) continue; // the first row per child is its latest
+    answers.set(r.camp_child_id, { answer: r.answer, by: r.recorded_by_kind === 'club' ? 'club' : 'family', byUserId: r.recorded_by_user_id, at: r.created_at });
+  }
+  const { email } = asked;
+  if (asked.asks || answers.size) return { counts: true, answers, email };
+  const { data, error } = await supabaseAdmin.from('photo_answers').select('id, club_camp_children!inner(event_id)')
+    .eq('org_id', orgId).eq('club_camp_children.event_id', eventId).limit(1);
+  if (error) throw error;
+  return { counts: !!data?.length, answers, email };
+}
+
+/** The Photos block of a camp's Your sign-up, for a link already opened: the children whose answers are still held. Null as
+ *  `yourSignupPhotos` is: not asked, nobody left, or a failed read. */
+export async function yourCampPhotos(orgId: string, camp: { id: string; name: string }, children: readonly { id: string; firstName: string }[],
+  timeZone?: string): Promise<YourSignupPhotos | null> {
+  if (!clubPhotosOn() || children.length === 0) return null;
+  try {
+    const { email, answers } = await readCampPhotoAnswers(orgId, camp.id, children.map(c => c.id));
+    if (email === null) return null;
+    return {
+      email, about: { camp: camp.name },
+      children: children.map(c => {
+        const a = answers.get(c.id);
+        return { child: c.id, name: c.firstName, answer: a?.answer ?? null, by: a?.by ?? null, on: a ? orgDayKey(a.at, timeZone) : null };
+      }),
+    };
+  } catch (e) {
+    console.error('[club-photo-answers] a camp sign-up’s photos could not be read (block left out):', e instanceof Error ? e.message : String(e));
+    return null;
+  }
+}
+
+/** The written half of a club's record (`recordClubPhotoAnswer`'s rules): who wrote it, their email if they gave one, and the day, never in the future. */
+export function writtenFrom(input: { guardianName: string; guardianEmail: string | null; writtenOn: string }, today: string):
+  { ok: true; name: string; email: string | null } | { ok: false; reason: 'bad_name' | 'bad_email' | 'bad_date' } {
+  const name = clip(input.guardianName, 200);
+  if (!name) return { ok: false, reason: 'bad_name' };
+  const email = input.guardianEmail?.trim() || null;
+  if (email && (!isValidEmail(email) || email.length > 320)) return { ok: false, reason: 'bad_email' };
+  if (!isCalendarDate(input.writtenOn) || input.writtenOn > today) return { ok: false, reason: 'bad_date' };
+  return { ok: true, name, email };
+}
+
+/** The club records what a camp child's guardian wrote: a new row, never an edit. The caller has proved the child is this sign-up's and
+ *  still holds answers, and that this person may record this answer (a Yes: an owner or admin). */
+export async function recordCampPhotoAnswer(input: {
+  orgId: string; club: string; camp: string; child: { id: string; firstName: string }; answer: PhotoAnswer; userId: string;
+  guardianName: string; guardianEmail: string | null; writtenOn: string; timeZone?: string;
+}): Promise<{ ok: true } | { ok: false; reason: 'bad_name' | 'bad_email' | 'bad_date' | 'failed' }> {
+  const from = writtenFrom(input, tournamentToday(undefined, input.timeZone));
+  if (!from.ok) return from;
+  const saved = await appendPhotoAnswer({
+    orgId: input.orgId, club: input.club, answer: input.answer, door: { kind: 'camp', child: input.child.firstName, camp: input.camp },
+    subject: { campChildId: input.child.id },
+    record: { by: 'club', userId: input.userId, writtenGuardianName: from.name, writtenOn: input.writtenOn, guardianEmail: from.email },
+  });
+  return saved.ok ? { ok: true } : { ok: false, reason: 'failed' };
 }

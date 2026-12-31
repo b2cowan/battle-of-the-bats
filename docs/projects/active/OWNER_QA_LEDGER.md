@@ -31578,3 +31578,17 @@ Built 2026-12-30; no migration, no plan gate moved, nothing kept on the phone. R
 
 **Layout:** no new findings on the five screens at 361, 768 and 1440. ⚠ Four of them use `uat-plus-org`, which is on the free plan on dev and shows volunteers a closed page, so the real screens were measured on `uat-signal-club` instead, every state at 361, 390 and 768: nothing runs off the side; the small roster buttons are older and belong to the floor (Staff on a phone).
 <!-- /§746 -->
+
+## §747 · Board Ready · Stage 7 · Camps answers, Session 2 (answers 1, 2 and 6) — **A camp family changes its answers, files and phone on Your sign-up until the camp's last day ends, and its photo answer as long as the link works. The club sees what changed and each child's photo answer, and records a written one (a Yes only by an owner or admin). The instructor sees "No photos" unless the answer is Yes, and a changed or cleared health answer. The family form takes 8 children. "Decline the whole sign-up" ends every child who can be, naming who stays and why. Camps stay switched off on production.** — ⏳ **OWNER WALK OWED**
+<!-- §747 -->
+**Walk:** [BOARD_READY_STAGE7_CAMPS_ANSWERS_S2_WALK.html](BOARD_READY_STAGE7_CAMPS_ANSWERS_S2_WALK.html), artifact https://claude.ai/artifact/GRaPZTKFyMcu5sjJRz3tMW (the §738 page, its content replaced; 39 steps, 4 of them owner calls). On the dev server, UAT Rep Club: `uat-club-owner@`, `uat-camp-instructor@`, `uat-club-registrar@uat-rep-club.local`, `UATPassword2026!`. Walk it by Jan 3 (the instructor's list needs a camp day). Data: `.probe/camp-answers-s2-walk-seed.sql`; `.probe/camp-answers-s2-walk-reset.sql` puts it back.
+
+Built 2026-12-30 and 31; migration 684, applied to dev 2026-12-31 (owner yes). Its rules: `tests/sql/camp-answers-fixture.sql`, 13 of 13 on dev, rolled back. Held by `camp-answers-s2` (24 tests) and the camp and photo guards. Every flow in the walk was pressed through in a browser first; the screens were measured at 361, 390, 1280 and 1440 with nothing off the side.
+
+**/simplify, then /review (high-risk; four lenses), 2026-12-30:** no critical or high. **Fixed, Medium:** a whole decline that ended an offer passed the spot on by itself in a camp that offers by hand. **Fixed, Low:** a child given everything back who still attends would have been taken off; a failed read could show no "No photos" mark, or an empty health sheet; the family's payment page was closed before the sign-up was checked to be this camp's; the photo answer's day reads on the club's clock. **Left, Low:** a photo row written in the moment the clean-up clears a child goes when the child is deleted.
+**/accounting:** pass, nothing to change. **/legal:** pass after one fix (the saved line said staff "are told" No; nobody is). **/design:** pass; two spacing fixes, and the Decline button's colour is the owner's call in the walk.
+
+**Before camps open (Session 6):** the Privacy Policy and Data Terms in force can't carry this; the sentences are P-C1 to P-C8 and D-C1 to D-C3 in `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_ANSWERS_S2_REVIEW.md`. **Not covered:** a camp child can't be tagged in a club photo, so a camp No reaches the instructor's list and the club's window, never the website by itself. **Found:** nobody, the club included, can correct a child's name or year of birth after sign-up.
+
+**Owed:** `check:layout` on the camp screens. It refuses to start while the shared "UAT First Plan" team holds the practice plans walk's data, and its repair would wipe that walk.
+<!-- /§747 -->

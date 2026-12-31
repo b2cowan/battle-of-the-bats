@@ -12,7 +12,7 @@ import { repKit } from '../RepKit';
 import { FormError } from '../money/MoneyKit';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import PhoneInput from '@/components/shared/PhoneInput';
-import { CAMP_CHILDREN_MAX, CAMP_SIGNUP_WORDS as W, type CampAdminCamp, type CampSignupErrors } from '@/lib/club-camp-signup';
+import { CAMP_CHILDREN_MAX_CLUB, CAMP_SIGNUP_WORDS as W, type CampAdminCamp, type CampSignupErrors } from '@/lib/club-camp-signup';
 import { sendCampAdd } from './campApi';
 import CampTellTick from './CampTellTick';
 import css from './CampSignups.module.css';
@@ -117,9 +117,9 @@ export default function CampAddWindow({ slug, camps, camp: chosen, onClose, onAd
           </fieldset>
         </div>
       ))}
-      {children.length < CAMP_CHILDREN_MAX && (
-        <button type="button" className="btn btn-outline" onClick={() => setChildren(list => [...list, { ...BLANK_CHILD }])}>{A.addChild}</button>
-      )}
+      {children.length < CAMP_CHILDREN_MAX_CLUB
+        ? <button type="button" className="btn btn-outline" onClick={() => setChildren(list => [...list, { ...BLANK_CHILD }])}>{A.addChild}</button>
+        : <p className={ck.hint}>{W.check.tooManyClub}</p>}
       <CampTellTick label={A.sendLink} on={sendLink} onChange={setSendLink} />
       <p className={ck.hint}>{A.hint}</p>
     </KitDialog>

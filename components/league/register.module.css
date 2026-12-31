@@ -178,6 +178,8 @@ p.checkError.checkErrorAfterLine {
    The per-child questions sit in the child's section under a quiet "From {club}" label, a hairline above them; the
    notice sits once above the first of them. Type steps only (12 · 14 · 16 px); every tap target 44 px. */
 .clubBlock { display: flex; flex-direction: column; gap: 0.25rem; margin: 0.5rem 0; padding-top: 0.85rem; border-top: 1px solid var(--club-line); }
+/* Your sign-up's open answers: each question and its note is one block, apart from the next. */
+.askRow + .askRow { margin-top: 0.85rem; }
 .capLabel { margin: 0 0 0.25rem; font: 600 0.75rem var(--club-text-face); letter-spacing: 0.04em; text-transform: uppercase; color: var(--club-soft); }
 .privacyLink { margin: 0.75rem 0 0; font: 400 0.875rem/1.5 var(--club-text-face); }
 .privacyLink a { color: var(--club-ink); }

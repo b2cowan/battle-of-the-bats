@@ -250,7 +250,7 @@ describe('2C-2: the photo answers and the news desk\'s win picture pass the club
       'answersForPlaces(orgId, places, timeZone)', 'answersForPlaces(orgId, [place], timeZone)']) {
       assert.ok(answers.includes(call), call);
     }
-    assert.equal((answers.match(/tournamentToday\(undefined, input\.timeZone\)/g) ?? []).length, 2, 'a written date is "not in the future" on the club\'s today');
+    assert.equal((answers.match(/tournamentToday\(undefined, input\.timeZone\)/g) ?? []).length, 3, 'a written date (a rep player\'s, a written No\'s, a camp child\'s) is "not in the future" on the club\'s today');
     assert.ok(answers.includes('written_on ? r.written_on : orgDayKey(r.created_at, timeZone) });'), 'a written answer\'s own date is never re-zoned');
   });
   it('the Your sign-up admin callers are named and stay on Toronto until the admin stage (their calls carry no zone)', () => {

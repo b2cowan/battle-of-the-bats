@@ -352,7 +352,7 @@ export default function YourSignup({
           )}
 
           {/* Club Website Stage 3 (3C, tab 4, P4): changeable after the teams are made, when the answers above lock. */}
-          {photos && <YourSignupPhotos photos={photos} orgSlug={orgSlug} seasonSlug={seasonSlug} token={token} club={found.clubName} />}
+          {photos && <YourSignupPhotos photos={photos} club={found.clubName} send={{ url: `/api/league/${orgSlug}/${seasonSlug}/photo-answer`, body: { token } }} />}
 
           {wayBack}
 

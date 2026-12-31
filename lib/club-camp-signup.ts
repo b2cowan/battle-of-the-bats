@@ -8,7 +8,7 @@
  *
  * No `server-only` import: the family's form, Your sign-up and the club's screens render these. It reads nothing.
  */
-import { addCalendarDays, formatShortWeekdayDate, orgDayKey } from './timezone';
+import { addCalendarDays, formatShortWeekdayDate, formatStoredDate, orgDayKey } from './timezone';
 import { endSentence, possessive } from './utils';
 import { isValidEmail } from './auth-errors';
 import { ordinal } from './league-signup';
@@ -17,6 +17,8 @@ import { money } from './club-event-price';
 import { sessionPriceFor, type CampSettings } from './club-event-camp';
 import type { CampAdminMoney } from './club-camp-money';
 import type { RecordDocument } from './club-form-staff-words';
+import type { SignupQuestion } from './club-form-signup';
+import type { FamilyAnswer } from './club-form-family';
 
 /** One child's state in one session (mig 666 `club_camp_child_sessions.state`). */
 export type CampChildState = 'review' | 'accepted' | 'waitlist' | 'offered' | 'declined' | 'withdrawn' | 'lapsed';
@@ -44,7 +46,9 @@ export function viewOfState(s: CampChildState): CampSignupView {
 export const GUARDIAN_LINE = 'I am the parent or legal guardian of each child on this sign-up, or have their authority.';
 export const GUARDIAN_LINE_VERSION = '2026-12-17';
 
-export const CAMP_CHILDREN_MAX = 20;
+/** Children on one press: a family's form (owner 2026-12-30, house league's 8), and the club's "+ Add a sign-up" (the database's 20). */
+export const CAMP_CHILDREN_MAX = 8;
+export const CAMP_CHILDREN_MAX_CLUB = 20;
 const NAME_MAX = 60;
 const CONTACT_NAME_MAX = 100;
 
@@ -118,11 +122,12 @@ export function checkCampSignup(
   const W = CAMP_SIGNUP_WORDS.check;
   const errors: CampSignupErrors = {};
   const list = Array.isArray(raw.children) ? raw.children : [];
+  const max = byClub ? CAMP_CHILDREN_MAX_CLUB : CAMP_CHILDREN_MAX;
   if (list.length === 0) errors.children = W.noChildren;
-  if (list.length > CAMP_CHILDREN_MAX) errors.children = W.tooMany;
+  if (list.length > max) errors.children = byClub ? W.tooManyClub : CAMP_SIGNUP_WORDS.form.most;
   const known = new Set(camp.sessionIds);
   const children: CampChildDraft[] = [];
-  list.slice(0, CAMP_CHILDREN_MAX).forEach((c, i) => {
+  list.slice(0, max).forEach((c, i) => {
     const o = (c && typeof c === 'object' ? c : {}) as Record<string, unknown>;
     const firstName = str(o.firstName).trim();
     const lastName = str(o.lastName).trim();
@@ -169,6 +174,32 @@ export type MyCampSession = {
 export type MyCampChild = { id: string; position: number; firstName: string; withdrawn: boolean; sessions: MyCampSession[] };
 export type MyCampSignup = { id: string; version: number; ref: string; children: MyCampChild[] };
 
+/** Why a camp family's answers no longer change (lib/club-camp-family-edit.ts). */
+export type CampAnswersShut = 'ended' | 'cancelled';
+/** Your sign-up's answers and phone: what is held, and what can change now. A health answer is `hidden`: held, never its words. */
+export type CampAnswersState = {
+  shut: CampAnswersShut | null;
+  /** Something here can change: the camp isn't over or cancelled, and a child is still in it. */
+  open: boolean;
+  lastDay: string; questions: SignupQuestion[];
+  children: { child: string; firstName: string; open: boolean; answers: FamilyAnswer[] }[];
+  once: FamilyAnswer[]; phone: string | null;
+};
+
+/** Who reads a camp question's answer, said under it wherever a family answers it: the sign-up form and Your sign-up. */
+export const campQuestionNotes = (q: Pick<SignupQuestion, 'instructorSees'>, club: string) => ({
+  healthNote: q.instructorSees ? CAMP_SIGNUP_WORDS.form.healthInstructor(club) : CAMP_SIGNUP_WORDS.form.healthStaff(club),
+  shareNote: q.instructorSees ? CAMP_SIGNUP_WORDS.form.instructorNote(club) : undefined,
+});
+
+/** Why a camp's answers don't change now, in the family's words; null when only this child (or everyone) is out of the camp. */
+export const campShutWords = (shut: CampAnswersShut | null, club: string): string => {
+  const M = CAMP_SIGNUP_WORDS.mine;
+  return shut === 'cancelled' ? M.answersCancelled : shut === 'ended' ? M.answersEnded : M.answersGone(club);
+};
+/** This child is still in a session, so their answers can change while the camp runs. */
+export const campChildLive = (c: Pick<MyCampChild, 'sessions'>): boolean => c.sessions.some(s => CAMP_LIVE.includes(s.state));
+
 /** What a family reads for one child's state in one session (Your sign-up's pill; the confirmation's line). */
 export function familyStateWords(s: { state: CampChildState; waitlistPosition: number | null; offerUntil: string | null; takenOff?: boolean }): string {
   const M = CAMP_SIGNUP_WORDS.state;
@@ -214,12 +245,35 @@ export type CampAdminCamp = {
 };
 export type CampSignupsRead = { camps: CampAdminCamp[]; rows: CampAdminRow[]; today: string };
 
-export type CampRecordAnswer = { label: string; text: string; health: boolean; file?: { id: string; name: string; size: number } };
+/** What a family did to an answer since signing up (owner 2026-12-30, question 5: said on the record, never emailed). */
+export type CampAnswerMark = { kind: 'changed' | 'cleared' | 'answered'; on: string };
+/**
+ * The mark an answer carries. `answer`: its row's own times, or null when nothing is held; `clearedAt`: when the family last emptied it.
+ * Emptied and never answered again: cleared. Emptied then answered, or saved again since it was given: changed. First answered on Your
+ * sign-up (the club asked it later, or the family left it blank): answered. As given at the sign-up: none.
+ */
+export function campAnswerMark(signedUpAt: string, answer: { createdAt: string; updatedAt: string } | null, clearedAt: string | null): CampAnswerMark | null {
+  if (!answer) return clearedAt ? { kind: 'cleared', on: clearedAt } : null;
+  const at = (iso: string) => Date.parse(iso);
+  if (clearedAt || at(answer.updatedAt) > at(answer.createdAt)) return { kind: 'changed', on: answer.updatedAt };
+  return at(answer.createdAt) > at(signedUpAt) ? { kind: 'answered', on: answer.createdAt } : null;
+}
+/** The mark in words, for the club's record and the instructor's health sheet. */
+export const campMarkWords = (m: CampAnswerMark): string => CAMP_SIGNUP_WORDS.record.mark[m.kind](formatStoredDate(m.on));
+
+export type CampRecordAnswer = { label: string; text: string; health: boolean; mark: CampAnswerMark | null; file?: { id: string; name: string; size: number } };
+/** A child's photo answer as the club's window says it (question 1: everyone who opens Events). `by`: who recorded it, null = the family's
+ *  own; `answer` null: No answer, which counts as No. */
+export type CampPhotoLine = { answer: 'yes' | 'no' | null; on: string | null; by: string | null };
 export type CampRecord = {
   id: string; ref: string; name: string; email: string; phone: string | null; phoneCleared: boolean; byHand: boolean; guardianAt: string | null;
+  /** The day the family last changed the phone on Your sign-up. */
+  phoneChangedAt: string | null;
   children: { id: string; position: number; firstName: string; lastName: string; age: string; byHand: boolean; cleared: boolean; answers: CampRecordAnswer[];
     /** /legal S3 A3 (Session 5 second half): each document of the camp form, with this child's newest tick (house league's lines). */
-    documents: RecordDocument[] }[];
+    documents: RecordDocument[];
+    /** Null: the club asks no photo question and holds no answer, or the child's answers are removed. */
+    photo: CampPhotoLine | null }[];
   once: CampRecordAnswer[];
   /** This reader may read health answers, but the opening couldn't be recorded, so none are shown (C12c fail-closed). */
   healthUnrecorded?: boolean;
@@ -229,7 +283,7 @@ export type CampDecideAct = 'approve' | 'decline' | 'waitlist' | 'offer' | 'more
 export const CAMP_DECIDE_ACTS: readonly CampDecideAct[] = ['approve', 'decline', 'waitlist', 'offer', 'more_time', 'take_back', 'take_off'];
 
 /** A row's press: one of the decisions, a move, or the link again (the ⋯ menu's and the row's own button). */
-export type CampRowAct = CampDecideAct | 'move' | 'send_link' | 'received' | 'refund' | 'answer';
+export type CampRowAct = CampDecideAct | 'move' | 'send_link' | 'received' | 'refund' | 'answer' | 'decline_all';
 
 /** The views' counts (C8), over the rows the camp and session filters leave. */
 export function campViewCounts(rows: readonly Pick<CampAdminRow, 'state'>[]): Record<CampSignupView, number> {
@@ -378,6 +432,39 @@ function campDecisionActs(r: Pick<CampAdminRow, 'state' | 'waitlistPosition'>, s
   }
 }
 
+/** Why a child stays when the whole sign-up is declined. */
+export type CampStayWhy = 'money' | 'started' | 'off';
+/**
+ * "Decline the whole sign-up" (owner 2026-12-30, answer 6): every child and session it ends, and who stays and why, named before the
+ * press. Each row by the rule its own press has (`campPressOpen`, and money held leaves only by Refund); a family merely on the payment
+ * page doesn't keep a row here, the server closes that page first. The database ends the same rows or refuses (mig 684
+ * `club_camp_decline_signup`: change both). `rows`: one sign-up's.
+ */
+export function campDeclineAll<T extends Pick<CampAdminRow, 'state' | 'sessionId'> & { money?: Pick<CampAdminMoney, 'owedCents' | 'heldCents'> | null }>(
+  rows: readonly T[], sessions: readonly Pick<CampAdminSession, 'id' | 'cancelled' | 'started'>[], camp: Pick<CampAdminCamp, 'cancelled' | 'ended'>,
+): { off: T[]; stay: { row: T; why: CampStayWhy }[]; fee: boolean } {
+  const off: T[] = [], stay: { row: T; why: CampStayWhy }[] = [];
+  let fee = false;
+  for (const row of rows) {
+    if (!CAMP_LIVE.includes(row.state)) continue;
+    const s = sessions.find(x => x.id === row.sessionId);
+    const owes = (row.money?.owedCents ?? 0) > 0;
+    if ((row.money?.heldCents ?? 0) > 0) stay.push({ row, why: 'money' });
+    else if (campPressOpen('decline', row.state, s, camp) || (owes && campPressOpen('take_off', row.state, s, camp))) {
+      off.push(row);
+      fee ||= owes && row.state === 'accepted';
+    } else stay.push({ row, why: s?.started && !s.cancelled && !camp.cancelled ? 'started' : 'off' });
+  }
+  return { off, stay, fee };
+}
+/** The press shows while the sign-up has more than one child or session in play, and at least one of them can be declined. */
+export const campDeclineAllShows = (d: { off: readonly unknown[]; stay: readonly unknown[] }): boolean => d.off.length > 0 && d.off.length + d.stay.length > 1;
+/** A row's ⋯ menu with it: after Decline, or ahead of Send the link again. */
+export function withDeclineAll(menu: readonly CampRowAct[]): CampRowAct[] {
+  const at = menu.includes('decline') ? menu.indexOf('decline') + 1 : menu.includes('send_link') ? menu.indexOf('send_link') : menu.length;
+  return [...menu.slice(0, at), 'decline_all', ...menu.slice(at)];
+}
+
 /** The child the spot goes to if an offer isn't kept (drawing tab 5's line under the waitlist): the first still waiting. */
 export function nextInLine<T extends Pick<CampAdminRow, 'sessionId' | 'state' | 'waitlistPosition'>>(rows: readonly T[], sessionId: string): T | null {
   return rows.filter(r => r.sessionId === sessionId && r.state === 'waitlist')
@@ -433,6 +520,8 @@ export const CAMP_SIGNUP_WORDS = {
     remove: (child: string) => `Remove ${child}`,
     thisChild: 'this child',
     addChild: 'Add a child',
+    /** In Add a child's place at the eighth (house league's words). */
+    most: `You can sign up ${CAMP_CHILDREN_MAX} children at once. Sign up again for more.`,
     yourDetails: 'Your details',
     yourName: 'Your name',
     email: 'Email',
@@ -450,7 +539,7 @@ export const CAMP_SIGNUP_WORDS = {
     healthInstructor: (club: string) => `A health answer. ${possessive(club)} staff, and your child’s instructor on the days of the camp, can read it.`,
     // /legal S5 M1: a question that isn't a health one, marked for the instructor, tells the family too.
     instructorNote: (club: string) => `${possessive(club)} staff, and your child’s instructor on the days of the camp, can read this answer.`,
-    photoFoot: (club: string) => `Optional. Your choice doesn’t affect the sign-up. You can change it any time by writing to ${club}.`,
+    photoFoot: 'Optional. Your choice doesn’t affect the sign-up. You can change it on your sign-up page until 30 days after the camp. After that, write to the club.',
     nothingToPay: (club: string) => `Nothing to pay yet. ${club} accepts each child, then your sign-up page shows what to pay.`,
     keptFor: (club: string) => `${club} removes this sign-up 90 days after the camp.`, // (not drawn) the event form's line
     check: 'Check your sign-up',
@@ -520,6 +609,14 @@ export const CAMP_SIGNUP_WORDS = {
     takenOffLine: (club: string, child: string, session: string) => `${club} took ${child} off ${session}.`, // (not drawn)
     cancelledLine: (session: string) => `${session} is cancelled.`, // (not drawn)
     withdrawnAll: (child: string) => `${child} is withdrawn from the camp.`, // (not drawn)
+    /** Change your answers (owner 2026-12-30, answer 1): the club's questions and the phone, until the camp's last day ends. (not drawn) */
+    answers: 'Your answers',
+    phoneRow: 'Your phone',
+    answersUntil: (d: string) => `You can change these until the end of ${day(d)}, the camp’s last day.`,
+    answersEnded: 'The camp is over, so these can’t change anymore.',
+    answersCancelled: 'The camp is cancelled, so these can’t change.',
+    answersGone: (club: string) => `These can’t be changed now. If something is wrong, contact ${club}.`,
+    healthTold: (club: string) => `If you change a health answer once the camp has started, tell ${possessive(club)} staff too.`,
     /** A second sign-up, never this page's next step (owner 2026-12-21): a quiet link, and what it starts. */
     another: 'Sign up another child or session',
     anotherHint: 'It’s a separate sign-up, with its own link.',
@@ -552,6 +649,12 @@ export const CAMP_SIGNUP_WORDS = {
     declined: {
       subject: (camp: string) => `About your sign-up for ${camp}`, // (not drawn)
       body: (club: string, session: string) => `${club} couldn’t take a child on your sign-up in ${session}. Your sign-up page shows each child’s sessions.`, // (not drawn)
+    },
+    /** Decline the whole sign-up: one email for all of it (owner 2026-12-30). `part`: some of it stays. (not drawn) */
+    declinedAll: {
+      body: (club: string, camp: string, part: boolean) => (part ? `${club} couldn’t take some of the children or sessions on your sign-up for ${camp}.` : `${club} couldn’t take your sign-up for ${camp}.`),
+      owed: (part: boolean) => (part ? 'Nothing is owed for those.' : 'Nothing is owed for it.'),
+      page: 'Your sign-up page shows each child’s sessions.',
     },
     /** Take off: a child in a started session who paid nothing (owner 2026-12-30). (not drawn) */
     takenOff: (club: string, session: string) => `${club} took a child on your sign-up off ${session}. Nothing is owed for it. Your sign-up page shows each child’s sessions.`,
@@ -641,7 +744,7 @@ export const CAMP_SIGNUP_WORDS = {
     earlyBird: 'early bird',
     free: 'Free', // (not drawn)
     approve: 'Approve',
-    menu: { decline: 'Decline', move: 'Move to another session', waitlist: 'Put on the waitlist', sendAgain: 'Send the link again', moreTime: 'Give more time', takeBack: 'Take the offer back', takeOff: 'Take off' },
+    menu: { decline: 'Decline', move: 'Move to another session', waitlist: 'Put on the waitlist', sendAgain: 'Send the link again', moreTime: 'Give more time', takeBack: 'Take the offer back', takeOff: 'Take off', declineAll: 'Decline the whole sign-up' },
     offerSpot: 'Offer the spot',
     offeredUntil: (d: string) => `Offered until ${d}`,
     nextInLine: (child: string, d: string, next: string) => `If ${possessive(child)} family doesn’t take it by ${d}, it goes to ${next}.`,
@@ -664,6 +767,15 @@ export const CAMP_SIGNUP_WORDS = {
     approveOne: { title: (child: string, session: string) => `Approve ${child} for ${session}?`, body: 'The family is emailed that their child is accepted.', bodyPriced: 'The family is emailed that their child is accepted, and what to pay.', go: 'Approve' }, // (not drawn)
     approveMany: { title: (n: number) => `Approve ${count(n)} sign-ups?`, body: 'Each family is emailed that their child is accepted.', go: (n: number) => `Approve ${count(n)}` },
     decline: { title: (child: string, session: string) => `Decline ${child} for ${session}?`, body: 'The family is emailed that their child wasn’t accepted, and a freed spot goes to the next child.', bodyStarted: 'The family is emailed that their child wasn’t accepted.', go: 'Decline' }, // (not drawn)
+    /** The whole sign-up: who comes off, and who stays and why, named before the press (owner 2026-12-30). (not drawn) */
+    declineAll: {
+      title: (guardian: string) => `Decline ${possessive(guardian)} sign-up?`,
+      body: (fee: boolean) => `Each child below comes off, and a freed spot may be offered to the next family in line.${fee ? ' Their fees are no longer owed.' : ''}`,
+      off: 'Comes off', stays: 'Stays',
+      why: { money: 'Money was received. Use Refund.', started: 'The session has started.', off: 'The session is cancelled or over.' } satisfies Record<CampStayWhy, string>,
+      tellHint: 'One email for the whole sign-up. It names no child.',
+      go: (n: number) => `Decline ${count(n)}`,
+    },
     waitlist: { title: (child: string) => `Put ${child} on the waitlist?`, body: (child: string, session: string) => `${child} goes to the back of ${possessive(session)} line, and a freed spot goes to the next child.`, go: 'Put on the waitlist' }, // (not drawn)
     moreTime: { title: (child: string, d: string) => `Give ${possessive(child)} family until ${d}?`, body: 'The offer stays open to the end of that day.', go: 'Give more time' }, // (not drawn)
     takeBack: { title: (child: string) => `Take the offer back from ${child}?`, body: (child: string, session: string) => `The spot is offered to the next child on the waitlist, and ${child} comes off ${possessive(session)} waitlist.`, go: 'Take the offer back' }, // (not drawn)
@@ -734,6 +846,10 @@ export const CAMP_SIGNUP_WORDS = {
     byHand: 'Added by hand: not ticked by the family', // (not drawn) /legal S3 (2) SHOULD
     once: 'For the whole sign-up', // (not drawn)
     noAnswers: 'No answers.', // (not drawn)
+    /** Beside an answer the family changed, emptied, or first gave after signing up (owner 2026-12-30). (not drawn) */
+    mark: { changed: (d: string) => `Changed ${d}`, cleared: (d: string) => `Cleared by the family ${d}`, answered: (d: string) => `Answered ${d}` } satisfies Record<CampAnswerMark['kind'], (d: string) => string>,
+    notAnswered: 'Not answered', // (not drawn)
+    theClub: 'the club', // (not drawn) who recorded a photo answer, once that person has left
     answersCleared: 'Their answers are removed.', // (not drawn) withdrawn, declined, or a kept sign-up after the clean-up (mig 677)
     healthHidden: 'Health answers aren’t shown: only staff who run sign-ups can read them.', // (not drawn)
     loadFailed: 'This sign-up didn’t load. Try again.', // (not drawn)
@@ -776,7 +892,7 @@ export const CAMP_SIGNUP_WORDS = {
   /** Refusals. */
   check: {
     noChildren: 'Add at least one child.', // (not drawn)
-    tooMany: `Sign up at most ${CAMP_CHILDREN_MAX} children at once.`, // (not drawn)
+    tooManyClub: `Add at most ${CAMP_CHILDREN_MAX_CLUB} children at once.`, // (not drawn)
     firstName: 'Enter a first name.',
     lastName: 'Enter a last name.', // (not drawn)
     nameLong: 'Keep this to 60 characters.',

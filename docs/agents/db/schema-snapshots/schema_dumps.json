@@ -4979,6 +4979,15 @@
         "column_default": null
       },
       {
+        "table_name": "club_camp_signups",
+        "pos": 18,
+        "column_name": "guardian_phone_changed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "club_camp_staff",
         "pos": 1,
         "column_name": "id",

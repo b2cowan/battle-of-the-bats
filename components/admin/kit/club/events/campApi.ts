@@ -67,6 +67,15 @@ export const sendCampMove = (slug: string, eventId: string, rowId: string, sessi
 export const sendCampLink = (slug: string, eventId: string, signupId: string) =>
   send(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}`), { act: 'send_link' });
 
+/** Decline the whole sign-up: `rows` are the ones the window named, and anything else since refuses all of it. */
+export const sendCampDeclineAll = (slug: string, eventId: string, signupId: string, rows: string[], tell: boolean) =>
+  send(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}`), { act: 'decline_all', rows, tell });
+
+/** Record the photo answer a child's guardian gave in writing. */
+export const sendCampPhoto = (slug: string, eventId: string, signupId: string,
+  body: { child: string; answer: 'yes' | 'no'; name: string; email: string; on: string; tick: true }) =>
+  send(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}`), { act: 'photo', ...body });
+
 /** Cancel one session, or put it back: how many families were emailed. */
 export async function sendSessionCancel(slug: string, eventId: string, sessionId: string, cancelled: boolean):
   Promise<{ ok: true; notices: { sent: number; failed: number } } | { ok: false; error: string }> {
@@ -123,8 +132,10 @@ export async function sendCampAdd(slug: string, eventId: string, body: { childre
 export const openCampAnswerFile = (slug: string, eventId: string, signupId: string, fileId: string) =>
   openSignedFile(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}/files/${fileId}`));
 
-/** One sign-up, opened: its guardian, children and answers (`health`: whether health answers were read for this person). */
-export function readCampRecordOnce(slug: string, eventId: string, signupId: string): Promise<{ record: CampRecord; health: boolean } | null> {
+/** One sign-up, opened: its guardian, children and answers (`health`: whether health answers were read for this person;
+ *  `photoYes`: whether they may record a Yes to photos). */
+export type CampRecordRead = { record: CampRecord; health: boolean; photoYes: boolean };
+export function readCampRecordOnce(slug: string, eventId: string, signupId: string): Promise<CampRecordRead | null> {
   // Two reads of the same sign-up at the same moment share one request: opening the window records a health opening, and two
   // racing reads both missed the half-hour check and recorded it twice (owner 2026-12-22, a doubled Audit log line).
   const key = `${slug}/${eventId}/${signupId}`;
@@ -132,7 +143,7 @@ export function readCampRecordOnce(slug: string, eventId: string, signupId: stri
   if (already) return already;
   const read = (async () => {
     try {
-      const r = await moneyFetch<{ record: CampRecord; health: boolean }>(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}`));
+      const r = await moneyFetch<CampRecordRead>(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}`));
       return r.ok ? r.data : null;
     } catch {
       return null;
@@ -143,7 +154,7 @@ export function readCampRecordOnce(slug: string, eventId: string, signupId: stri
   recordReads.set(key, read);
   return read;
 }
-const recordReads = new Map<string, Promise<{ record: CampRecord; health: boolean } | null>>();
+const recordReads = new Map<string, Promise<CampRecordRead | null>>();
 
 // ─── One sign-up's money (Session 4) ───────────────────────────────────────────────────────────────────────────────
 

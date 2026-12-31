@@ -26,6 +26,7 @@ import { sameSignupLink, signupOfLink } from '@/lib/club-event-signup-link';
 import YourCampSignup from '@/components/public/YourCampSignup';
 import { CAMP_SIGNUP_WORDS as CS, type MyCampSignup } from '@/lib/club-camp-signup';
 import { openCampSignup } from '@/lib/club-camp-signup-server';
+import { readCampAnswers, readCampFamilyPhotos } from '@/lib/club-camp-family-edit';
 import { campOfPayment } from '@/lib/club-camp-money-server';
 import { readCampFamilyMoney } from '@/lib/club-camp-money-view-server';
 import { readCampReceiptsPage } from '@/lib/club-camp-receipt-server';
@@ -141,10 +142,13 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
     const back = await readCampReturn(sp, camp.mine.signup);
     const again = back ? await openCampSignup(token, { orgId: camp.org.id, event: camp.event }) : camp.mine;
     const mine = again.ok ? again.signup : camp.mine.signup;
-    const money = await readCampFamilyMoney(camp.org, camp.event, mine);
+    const at = { org: camp.org, event: camp.event, mine };
+    // The answers and the photo row are left out when they can't be read: paying, or keeping an offered spot, never waits on them.
+    const leftOut = (e: unknown) => { console.error('[camp-signup] a family’s answers could not be read (left out):', e instanceof Error ? e.message : 'no message'); return null; };
+    const [money, answers, photos] = await Promise.all([readCampFamilyMoney(camp.org, camp.event, mine), readCampAnswers(at).catch(leftOut), readCampFamilyPhotos(at).catch(leftOut)]);
     return (
       <PublicPage frame="club" width="form">
-        <YourCampSignup clubName={camp.org.name} campName={camp.event.name} mine={mine} money={money} back={back ?? (sp.left === '1' ? 'left' : null)}
+        <YourCampSignup clubName={camp.org.name} campName={camp.event.name} mine={mine} money={money} answers={answers} photos={photos} back={back ?? (sp.left === '1' ? 'left' : null)}
           campHref={href(eventPagePath(eventSlug))}
           signUpHref={camp.box.kind === 'open' ? href(`${eventPagePath(eventSlug)}/sign-up`) : null}
           takesSignups={signupTakesChanges(camp.event)} apiUrl={apiUrl} />

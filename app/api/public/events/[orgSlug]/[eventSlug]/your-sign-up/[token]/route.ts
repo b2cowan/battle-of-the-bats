@@ -12,6 +12,8 @@ import { isCampKind } from '@/lib/club-event-camp';
 import { campFamilyAct, openCampSignup } from '@/lib/club-camp-signup-server';
 import { leaveCampPage, openCampPage } from '@/lib/club-camp-money-server';
 import { askCampWithdraw, dropCampWithdraw } from '@/lib/club-camp-refund-server';
+import { saveCampAnswers, saveCampFamilyPhoto } from '@/lib/club-camp-family-edit';
+import { previewWriteRefusal } from '@/lib/preview-write-refusal';
 import { resolveTrustedAppOrigin } from '@/lib/app-origin';
 
 export const dynamic = 'force-dynamic';
@@ -45,6 +47,8 @@ async function arrive(req: Request, params: Params['params']): Promise<{ failure
  *   { action: 'pay', what: 'deposits' | 'all', rail, cents } — opens the one payment page; answers { pay: its address, back }.
  *   { action: 'left' } — back from it unpaid. · { action: 'ask', rows } — Ask to withdraw a child money was received for.
  *   { action: 'drop' } — takes that request back.
+ *   { action: 'photo', child, answer } — the photo answer (owner 2026-12-30), for as long as the link works.
+ * PATCH { child, answers, clear } or { phone } — Change your answers, until the camp's last day ends (lib/club-camp-family-edit.ts).
  */
 async function campPost(req: Request, found: Found, token: string, eventSlug: string): Promise<Response> {
   const mine = await openCampSignup(token, { orgId: found.org.id, event: found.event });
@@ -52,6 +56,11 @@ async function campPost(req: Request, found: Found, token: string, eventSlug: st
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!body) return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
   const { id, version } = mine.signup;
+  if (body.action === 'photo') {
+    const refused = previewWriteRefusal(found.org); if (refused) return refused;
+    const r = await saveCampFamilyPhoto({ org: found.org, event: found.event, mine: mine.signup }, body);
+    return r.ok ? NextResponse.json({ ok: true, answer: r.answer, on: r.on }) : NextResponse.json({ error: r.error }, { status: r.status });
+  }
   if (body.action === 'pay') {
     const r = await openCampPage({ org: found.org, eventSlug, origin: resolveTrustedAppOrigin(req), signup: { id, version }, what: body.what, rail: body.rail, centsShown: body.cents });
     return r.ok ? NextResponse.json({ ok: true, pay: r.url }) : NextResponse.json({ error: r.error }, { status: r.status });
@@ -61,6 +70,17 @@ async function campPost(req: Request, found: Found, token: string, eventSlug: st
     : body.action === 'drop' ? await dropCampWithdraw(found.org, id)
       : await campFamilyAct(found.org, found.event, mine.signup, body);
   return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: r.error }, { status: r.status });
+}
+
+/** A camp family's Change your answers. */
+async function campPatch(req: Request, found: Found, token: string): Promise<Response> {
+  const mine = await openCampSignup(token, { orgId: found.org.id, event: found.event });
+  if (!mine.ok) return NextResponse.json({ error: SW.mine.noLonger }, { status: 410 });
+  const refused = previewWriteRefusal(found.org); if (refused) return refused;
+  const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+  const r = await saveCampAnswers({ org: found.org, event: found.event, mine: mine.signup }, body);
+  return r.ok ? NextResponse.json({ ok: true, state: r.state }) : NextResponse.json({ error: r.error, errors: r.errors }, { status: r.status });
 }
 
 type Opened = { failure: Response } | { found: Found; mine: MySignup };
@@ -73,6 +93,7 @@ async function opened(found: Found | null, token: string): Promise<Opened> {
 export const PATCH = withObservability(async (req: Request, { params }: Params) => {
   const door = await arrive(req, params);
   if ('failure' in door) return door.failure;
+  if (door.found && isCampKind(door.found.event.kind)) return campPatch(req, door.found, door.token);
   const at = await opened(door.found, door.token);
   if ('failure' in at) return at.failure;
   if (at.mine.state !== 'coming') return NextResponse.json({ error: SW.mine.noLonger }, { status: 410 });

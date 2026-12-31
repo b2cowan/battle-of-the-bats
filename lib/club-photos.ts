@@ -4,6 +4,8 @@ import { supabaseAdmin } from './supabase-admin';
 import { effectiveOrgFactsForId } from './entitlement-grants';
 import { hasModuleEntitlement } from './module-entitlements';
 import { clubPublicContact } from './club-email-context';
+import { usableContactEmail } from './email-club-identity';
+import { getOrgPublicSiteContent } from './db';
 import { clubPhotosOn } from './club-photos-switch';
 import { isPreviewRow } from './preview-org';
 import { isPublicClubSiteOpen } from './public-club-access';
@@ -98,10 +100,20 @@ export async function orgMayShowPhotos(orgId: string, place: Exclude<PhotoPlace,
  * asking shows nothing, and the build is tried on one. The form's page and the route that writes the answer both ask this.
  */
 export async function photoQuestionContact(orgId: string): Promise<string | null> {
+  try {
+    return await readPhotoQuestionContact(orgId);
+  } catch (e) {
+    console.error('[club-photos] whether the photo question is asked could not be read (read as not asked):', e instanceof Error ? e.message : String(e));
+    return null;
+  }
+}
+
+/** The same answer, throwing on a failed read: for a caller to whom "not asked" would mean "no mark needed" (a camp's roster). */
+export async function readPhotoQuestionContact(orgId: string): Promise<string | null> {
   if (!clubPhotosOn()) return null;
-  const [facts, contact] = await Promise.all([effectiveOrgFactsForId(orgId).catch(() => null), clubPublicContact(orgId)]);
-  if (!facts || !contact || !hasModuleEntitlement(facts, 'module_public_site')) return null;
-  return contact;
+  const [facts, site] = await Promise.all([effectiveOrgFactsForId(orgId), getOrgPublicSiteContent(orgId)]);
+  const contact = usableContactEmail(site?.contactEmail);
+  return facts && contact && hasModuleEntitlement(facts, 'module_public_site') ? contact : null;
 }
 
 /** The data half, through the SQL function. A failed read is a no. */

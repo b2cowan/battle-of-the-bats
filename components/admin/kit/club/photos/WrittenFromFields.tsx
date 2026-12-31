@@ -9,9 +9,7 @@ import { tournamentToday } from '@/lib/timezone';
 import { CLUB_PHOTO_WORDS as W } from '@/lib/club-photo-words';
 import ck from '../ClubKit.module.css';
 
-/** The refusal's line, from the route's code. */
-export const writtenError = (code: unknown): string =>
-  (code === 'bad_email' ? W.emailBad : code === 'bad_date' ? W.dateBad : W.failed);
+export { writtenError } from '@/lib/club-photo-words';
 
 export default function WrittenFromFields({ idPrefix, emailHint, name, onName, email, onEmail, on, onDate }: {
   /** Distinct per window: the fields' ids. */

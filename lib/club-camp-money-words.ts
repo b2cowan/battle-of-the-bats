@@ -324,6 +324,7 @@ export const CAMP_MONEY_WORDS = {
     notByHand: 'This refund isn’t one to send yourself.',
     fullBack: 'You moved a child on this sign-up to a session that costs more, and the family didn’t ask for it. If they leave, everything received for them goes back.',
     childPaid: (child: string) => `Money was received for ${child}. Use Refund, so the family gets back what your policy says.`,
+    familyPaying: 'This family is on the payment page now. Try again in a few minutes.',
     childPaying: (child: string) => `${possessive(child)} family is on the payment page now. Try again in a few minutes.`,
     moveFull: 'That session is full, and money was received for this child. Choose a session with a spot.',
     switchOff: 'Online payments are off right now, so this can’t be refunded yet.',

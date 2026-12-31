@@ -207,6 +207,8 @@ describe('the family’s question (Session 3C)', () => {
     'app/api/league/[orgSlug]/[seasonSlug]/register/route.ts',
     'app/api/rep-teams/[orgSlug]/[teamSlug]/tryouts/[yearId]/register/route.ts',
     'app/api/league/[orgSlug]/[seasonSlug]/photo-answer/route.ts',
+    // A camp's, changed on Your sign-up (Board Ready Stage 7, camps answers Session 2).
+    'lib/club-camp-family-edit.ts',
   ];
   const answersCode = readCode(ANSWERS);
   it('a family’s answer is written only through the one family write, which asks "is it asked here" itself (the page is never trusted)', () => {
@@ -218,7 +220,8 @@ describe('the family’s question (Session 3C)', () => {
     }
   });
   it('every page that shows the question reads the same check, which reads the switch', () => {
-    assert.match(functionBody(readCode('lib/club-photos.ts'), 'photoQuestionContact'), /clubPhotosOn\(\)/);
+    assert.match(functionBody(readCode('lib/club-photos.ts'), 'photoQuestionContact'), /readPhotoQuestionContact\(/);
+    assert.match(functionBody(readCode('lib/club-photos.ts'), 'readPhotoQuestionContact'), /clubPhotosOn\(\)/);
     for (const f of ['app/[orgSlug]/league/[seasonSlug]/register/page.tsx', 'app/[orgSlug]/teams/[teamSlug]/tryouts/register/page.tsx']) {
       assert.match(readCode(f), /photoQuestionContact\(/, `${f} shows the question without the check`);
     }
@@ -422,7 +425,8 @@ describe('the club’s side (Session 3E)', () => {
   });
   it('only owners and admins record a written answer or change (/legal S2), never the holder alone', () => {
     const access = readCode('lib/club-photos-access.ts');
-    assert.match(access, /\(member\.role === 'owner' \|\| member\.role === 'admin'\) && opensClubPhotos/);
+    assert.match(access, /recordsPhotoYes = \(role: OrgRole\): boolean => role === 'owner' \|\| role === 'admin';/);
+    assert.match(access, /recordsPhotoYes\(member\.role\) && opensClubPhotos\(member, org\)/);
     assert.match(readCode('app/api/admin/photos/answers/route.ts'), /export const POST[\s\S]*clubPhotoRoute\(req, \{ record: true \}\)/);
   });
   it('the holder never receives a parent’s name or email: the history gets them only for someone who records', () => {
@@ -576,7 +580,8 @@ describe('3F-2: a written No for a player who has left or a past season, and the
     const record = functionBody(readCode(ANSWERS), 'recordWrittenNo');
     assert.match(record, /rpc\('photo_record_written_no'/);
     assert.match(record, /p_words_version: PHOTO_WRITTEN_NO_VERSION, p_words_shown: photoWrittenNoTick\(child\.first\)/);
-    assert.match(record, /input\.writtenOn > tournamentToday\(undefined, input\.timeZone\)\) return \{ ok: false, reason: 'bad_date' \}/);
+    assert.match(record, /writtenFrom\(input, tournamentToday\(undefined, input\.timeZone\)\);\s+if \(!from\.ok\) return from;/);
+    assert.match(functionBody(readCode(ANSWERS), 'writtenFrom'), /input\.writtenOn > today\) return \{ ok: false, reason: 'bad_date' \}/);
     // The Answers list still reads the working roster only (T1): the one other reader of left and past places is this door.
     assert.match(read('tests/sql/club-photos-fixture.sql'), /18\. a written No for a child reaches every team and season/);
   });

@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import formKit from '@/components/public/ClubForm.module.css';
 import reg from '@/components/league/register.module.css';
-import { CAMP_LIVE, CAMP_SIGNUP_WORDS as W, type MyCampChild, type MyCampSession, type MyCampSignup } from '@/lib/club-camp-signup';
+import { CAMP_LIVE, CAMP_SIGNUP_WORDS as W, type CampAnswersState, type MyCampChild, type MyCampSession, type MyCampSignup } from '@/lib/club-camp-signup';
 import type { CampFamilyMoney } from '@/lib/club-camp-money';
 import { CAMP_MONEY_WORDS as MW } from '@/lib/club-camp-money-words';
 import { leaveForStripe } from '@/lib/leave-for-stripe';
 import { CampAskCard, CampChildMoney, CampPayBlock } from './CampMoneyParts';
+import CampAnswers from './CampAnswers';
+import YourSignupPhotos from '@/components/league/YourSignupPhotos';
+import type { YourSignupPhotos as PhotosView } from '@/lib/club-photo-answers';
 import kit from './ClubKit.module.css';
 import css from './ClubEventSignup.module.css';
 import cc from './ClubCampSignup.module.css';
@@ -21,7 +24,9 @@ type Ask = { kind: 'give_up' | 'off'; row: string } | { kind: 'withdraw'; child:
  * its state ("Received", "Accepted", "Waitlist · 2nd", "Spot offered until Sun, Jun 6"), and the doors that act at once:
  * Keep the spot · Give up {child}'s spot in {session} · Take {child} off {session} · Join the waitlist again · Take {child}
  * off every session. Session 4: To pay now, each child's money and receipt, and Ask to withdraw once money was received for a child
- * (tab 6; the club answers). Every door but Keep asks once, in place (the drawn inline card). First names only; no year, no answer.
+ * (tab 6; the club answers). Every door but Keep asks once, in place (the drawn inline card). First names only; no year. Then their
+ * answers and phone, which they change until the camp's last day (CampAnswers), and the photo answer, for as long as the link works
+ * (owner 2026-12-30). A health answer says only that one is held.
  */
 export default function YourCampSignup(p: {
   clubName: string; campName: string; mine: MyCampSignup; campHref: string; signUpHref: string | null; apiUrl: string;
@@ -31,6 +36,10 @@ export default function YourCampSignup(p: {
   money: CampFamilyMoney | null;
   /** Back from the payment page: its line, or `left` when they came back without paying. */
   back: { line: string } | 'left' | null;
+  /** Null once every child's answers are removed. */
+  answers: CampAnswersState | null;
+  /** Null when the club doesn't ask the photo question. */
+  photos: PhotosView | null;
 }) {
   const router = useRouter();
   const [ask, setAsk] = useState<Ask>(null);
@@ -223,6 +232,8 @@ export default function YourCampSignup(p: {
         ))}
       </div>
       {m && <CampPayBlock m={m} mine={p.mine} clubName={p.clubName} busy={busy} onPay={(what, rail, cents) => void pay(what, rail, cents)} />}
+      {p.answers && <CampAnswers state={p.answers} club={p.clubName} apiUrl={p.apiUrl} />}
+      {p.photos && <YourSignupPhotos photos={p.photos} club={p.clubName} send={{ url: p.apiUrl, body: { action: 'photo' } }} />}
       {/* Another child or session is a separate sign-up: a quiet door, never this page's next step (owner 2026-12-21). */}
       {p.signUpHref && (
         <div>

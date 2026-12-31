@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camps answers walk, families and photos</title>
+<meta name="claude:search" content="A checkable walk-through for camps: a family changes its answers, files, phone and photo answer on its sign-up page, an instructor sees No photos and changed health answers, the club records a written photo answer, a form takes eight children, and a whole sign-up is declined at once. Tick boxes, notes and a Copy summary button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#12201c,#e8f1ec);--soft:light-dark(#55635e,#a7b8b0);--line:light-dark(#dde5e1,#25352f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f5f8f6,#14211c);--ok:light-dark(#0b7a4b,#6fdca5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px}
+header p{margin:4px 0;color:var(--lime);max-width:70ch}
+.login{margin-top:16px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.login b{color:#fff}.login code{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.meter{flex:1 1 200px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{margin-top:28px}
+h2{font:700 22px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+li.done{border-color:var(--ok)}
+li.fail{border-color:var(--coral)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.n{font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;width:2.2em}
+.do{font-weight:600;overflow-wrap:anywhere}
+.see{color:var(--soft);margin-top:2px}
+q{quotes:"“" "”"}q{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button{min-height:36px;font-size:14px;padding:0 12px}
+.fail .tools .no{border-color:var(--coral);color:var(--coral)}
+textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+li.else{border-color:var(--ok)}.else .tools .el{border-color:var(--ok);color:var(--ok)}
+.fail textarea,.noted textarea{display:block}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:12px 14px;border-radius:6px;margin-top:12px}
+.proven{border-left-color:var(--ok)}
+.links{display:grid;gap:4px;margin-top:6px}.links code{overflow-wrap:anywhere;font-size:14px}
+#copied{color:var(--ok);font-weight:600}
+.note ul{margin:6px 0 0;padding-left:20px}.note li{border:0;padding:2px 0;background:none;border-radius:0}
+.mail{margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:12px 14px;color:var(--ink)}
+.mail b{display:block;margin-bottom:4px}.mail p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Camps: families change answers, photos count, and one Decline for all</h1>
+  <p>A family can change its answers until the camp ends. Its photo answer reaches the instructor. The club can decline a whole sign-up in one press.</p>
+  <p>On dev (your own computer, the dev server), in <b>UAT Rep Club</b>. Camps stay switched off on production.</p>
+  <div class="login">
+    <div><b>Owner:</b> <code>uat-club-owner@uat-rep-club.local</code></div>
+    <div><b>Instructor:</b> <code>uat-camp-instructor@uat-rep-club.local</code></div>
+    <div><b>Registrar (not an admin):</b> <code>uat-club-registrar@uat-rep-club.local</code></div>
+    <div><b>Password for all three:</b> <code>UATPassword2026!</code></div>
+    <div><b>Sign in at:</b> <code>http://localhost:3000/auth/login</code></div>
+  </div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="count">0 of 0</span><span class="meter"><i id="fill"></i></span>
+  <button class="main" id="copy" type="button">Copy summary</button><span id="copied" aria-live="polite"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="note proven"><b>Already proven, no need to walk</b>
+    <ul>
+      <li>On test data that was undone afterwards: an old link, a cancelled camp, the day after the camp and a child who has left all refuse a change. A replaced file is removed for good.</li>
+      <li>With <q>Accept sign-ups while there are spots</q> on, a whole decline never offers a freed spot to a brother or sister it is also declining. The next family gets it.</li>
+      <li>A child given all their money back who is still attending stays. If the list changed while the window was open, the press refuses and nobody comes off.</li>
+      <li>With <q>Email the family</q> cleared, no email is sent.</li>
+    </ul>
+  </div>
+  <div class="note"><b>Before you start</b>
+    <ul>
+      <li>Walk the parts in order, before Jan 3: the instructor’s list needs a camp day. The dates here were read on Dec 31. Ask for the data to be made again to repeat a part.</li>
+      <li>On dev, no email is delivered. The first opening of a page is slow, and a list can take a few seconds to change after a press.</li>
+    </ul>
+    <div class="links">
+      <div>Ana’s family page: <code>http://localhost:3000/uat-rep-club/events/family-answers-walk-camp-2026/your-sign-up/c-RzmpiYR1SP5-dZZIAIvA.Oeqs97Iw6tnzF5nRGZ_WnQ</code></div>
+      <div>Instructor’s My sessions: <code>http://localhost:3000/uat-rep-club/instructor</code></div>
+      <div>Walk camp’s accepted children: <code>http://localhost:3000/uat-rep-club/admin/events/sign-ups?camp=f4a33b91-86f5-462e-bd93-78f37a8a3c8d&amp;view=accepted</code></div>
+      <div>Zoe’s family page (finished camp): <code>http://localhost:3000/uat-rep-club/events/family-answers-walk-finished-camp-2026/your-sign-up/EQ8EiBX6T76uC6-kQFoBiA.t6iwE9rXMCnGw32dCcaMEQ</code></div>
+      <div>Walk camp’s sign-up form: <code>http://localhost:3000/uat-rep-club/events/family-answers-walk-camp-2026/sign-up</code></div>
+      <div>Dana’s family page: <code>http://localhost:3000/uat-rep-club/events/family-answers-walk-camp-2026/your-sign-up/q7Ag3iz7QIysNTDLqWWIMw.uchJ4kEo6eTSXUiyZTVhpg</code></div>
+    </div>
+  </div>
+  <div id="list"></div>
+</div></main>
+<script>
+{
+const S = [
+ {
+  "h": "Part 1 · A family changes its answers",
+  "lede": "Open Ana Ng’s family page in a private window, narrow like a phone if you can. Her camp started yesterday.",
+  "steps": [
+   [
+    "Scroll to <q>Your answers</q>.",
+    "Four rows: Maya’s answers, Leo’s answers, Questions for your sign-up, Your phone. Under them: <q>You can change these until the end of Wed, Jan 20, the camp’s last day. If you change a health answer once the camp has started, tell UAT Rep Club’s staff too.</q>"
+   ],
+   [
+    "Press <q>Change</q> beside Maya’s answers.",
+    "T-shirt size says Small. Allergies is empty, with <q>Answered. It isn’t shown here, to keep it private. Type a new answer to replace it.</q>"
+   ],
+   [
+    "Type <q>Peanuts and tree nuts</q> in Allergies.",
+    "The box takes it."
+   ],
+   [
+    "Change T-shirt size to <q>Large</q>.",
+    "The box takes it."
+   ],
+   [
+    "Under Swim certificate, press <q>Choose a file</q> and pick any PDF or photo under 8 MB.",
+    "The file’s name shows once it has uploaded."
+   ],
+   [
+    "Press <q>Save</q>.",
+    "<q>3 answered</q> and <q>Saved.</q>"
+   ],
+   [
+    "Press <q>Change</q> beside Leo’s answers, then <q>Clear my answer</q>.",
+    "The <q>Answered. It isn’t shown here</q> line goes."
+   ],
+   [
+    "Press <q>Save</q>.",
+    "<q>1 answered · 2 not answered yet</q>"
+   ],
+   [
+    "Press <q>Change</q> beside Your phone, empty the box and press <q>Save</q>.",
+    "<q>Enter a phone number the camp’s staff can reach you on.</q>"
+   ],
+   [
+    "Type <q>905-555-0199</q> and press <q>Save</q>.",
+    "<q>(905) 555-0199</q> and <q>Saved.</q>"
+   ]
+  ]
+ },
+ {
+  "h": "Part 2 · A family changes its photo answer",
+  "lede": "The same page, under Photos.",
+  "steps": [
+   [
+    "Read the two rows.",
+    "Maya: <q>Yes · you answered Dec 31</q>. Leo: <q>No answer yet, so it counts as No</q>."
+   ],
+   [
+    "Press <q>Change</q> beside Maya, choose <q>No, please don’t</q> and press <q>Save</q>.",
+    "<q>Saved. UAT Rep Club’s record for this camp now says No for Maya. To ask for a photo that’s already up to come down, email info@uat-rep-club.local.</q>"
+   ]
+  ]
+ },
+ {
+  "h": "Part 3 · What the instructor sees",
+  "lede": "Sign in as the instructor and open My sessions. A phone width is best.",
+  "steps": [
+   [
+    "Press <q>Family answers walk camp: Week 1</q>.",
+    "Ivy Ivers has no mark: her family said Yes. Leo and Maya each say <q>No photos</q>."
+   ],
+   [
+    "Read the line under the list.",
+    "<q>“No photos” means the family hasn’t said yes. Don’t post a photo that shows the child.</q>"
+   ],
+   [
+    "Press <q>Health</q> beside Maya.",
+    "<q>Peanuts and tree nuts</q>, with <q>Changed</q> and the day. The new phone number is at the top."
+   ],
+   [
+    "Close it and press <q>Health</q> beside Leo.",
+    "<q>Not answered</q>, then <q>Cleared by the family</q> and the day. The button stays, so a cleared allergy is never silent."
+   ]
+  ]
+ },
+ {
+  "h": "Part 4 · What the club sees",
+  "lede": "Sign in as the owner and open the walk camp’s accepted children.",
+  "steps": [
+   [
+    "Press Maya’s name.",
+    "The phone, T-shirt size and Allergies each say <q>Changed</q> and the day. The certificate is there to open."
+   ],
+   [
+    "Read Maya’s Photos line.",
+    "<q>No</q>, then <q>The family answered</q> and the day."
+   ],
+   [
+    "Read Leo’s lines in the same window.",
+    "Allergies: <q>Not answered</q>, <q>Cleared by the family</q> and the day. Photos: <q>No answer</q>, <q>Counts as No.</q>"
+   ]
+  ]
+ },
+ {
+  "h": "Part 5 · The club records a written photo answer",
+  "lede": "Still in that window.",
+  "steps": [
+   [
+    "Press <q>Record an answer</q> beside Leo’s Photos.",
+    "<q>Record a written answer</q>. The button stays off until you pick an answer, type a name and tick the box."
+   ],
+   [
+    "Choose <q>Yes</q>, type <q>Ana Ng</q>, tick the box and press <q>Record answer</q>.",
+    "<q>Recorded. Leo’s photo answer is Yes.</q> His line names who recorded it."
+   ],
+   [
+    "Reload Ana’s family page.",
+    "Leo: <q>Yes · recorded by the club on</q> and the day. Ana can still change it."
+   ],
+   [
+    "Sign in as the registrar, open Leo’s window and press <q>Record a change</q>.",
+    "Yes is off: <q>Only an owner or admin can record a Yes.</q> No can be picked."
+   ],
+   [
+    "Press <q>Cancel</q>.",
+    "Nothing changed."
+   ]
+  ]
+ },
+ {
+  "h": "Part 6 · After the camp is over",
+  "lede": "Open Zoe Hart’s family page. Her camp ended two days ago.",
+  "steps": [
+   [
+    "Look at <q>Your answers</q>.",
+    "No Change buttons. <q>The camp is over, so these can’t change anymore.</q>"
+   ],
+   [
+    "Look at <q>Photos</q>.",
+    "Change is still there. <q>You can change these until 30 days after the camp. After that, write to the club.</q>"
+   ]
+  ]
+ },
+ {
+  "h": "Part 7 · Eight children at once",
+  "lede": "Open the walk camp’s sign-up form. Don’t send it.",
+  "steps": [
+   [
+    "Press <q>Add a child</q> seven times.",
+    "At the eighth child the button goes: <q>You can sign up 8 children at once. Sign up again for more.</q>"
+   ],
+   [
+    "Remove one child.",
+    "Add a child is back."
+   ],
+   [
+    "As the owner, press <q>Add a sign-up</q> on the camp and look for a limit of eight.",
+    "None: the club can still add up to 20 at once. Press Cancel."
+   ]
+  ]
+ },
+ {
+  "h": "Part 8 · Decline the whole sign-up",
+  "lede": "As the owner, on the walk camp’s accepted children. Dana Price signed up four children for Week 2, which has 3 spots. Nora is paid.",
+  "steps": [
+   [
+    "Press the ⋯ beside Ivy, whose family signed up one child.",
+    "No <q>Decline the whole sign-up</q>: there is only one to decline."
+   ],
+   [
+    "Close it. Press the ⋯ beside Pia, then <q>Decline the whole sign-up</q>.",
+    "<q>Decline Dana Price’s sign-up?</q> Comes off: Owen, Quin and Pia. Stays: Nora, <q>Money was received. Use Refund.</q>"
+   ],
+   [
+    "Leave <q>Email the family</q> ticked and press <q>Decline 3</q>.",
+    "<q>Saved.</q> Pia leaves the list. Nora stays."
+   ],
+   [
+    "Change the view to <q>Waitlist</q>.",
+    "Rae Lowe is first. <q>A spot is free in Week 2</q> with <q>Offer the spot</q>: this club offers spots by hand, so nobody was offered one."
+   ],
+   [
+    "Read the one email Dana’s family gets.",
+    "<div class=\"mail\"><b>About your sign-up for Family answers walk camp</b><p>UAT Rep Club couldn’t take some of the children or sessions on your sign-up for Family answers walk camp.</p><p>Nothing is owed for those.</p><p>Your sign-up page shows each child’s sessions.</p></div>"
+   ],
+   [
+    "Open Dana’s family page.",
+    "Nora: <q>Accepted · paid</q>. Owen, Pia and Quin: <q>Not accepted</q>."
+   ]
+  ]
+ },
+ {
+  "h": "Part 9 · Your calls",
+  "lede": "Four choices made while building. Tick to keep each one. Otherwise press Didn’t pass and say what you want, or Settled elsewhere if you already ruled it.",
+  "calls": true,
+  "steps": [
+   [
+    "<q>Decline 3</q> is the lime button, as Decline is for one child here and in house league. Our button rule makes a press that takes something away pale red.",
+    "Recommended: keep it for now. Changing this one alone would make two Declines look different. If you want pale red, all of them should change together."
+   ],
+   [
+    "The club sees that an answer or a phone number was changed and when, but not what it said before.",
+    "Recommended: keep it. We hold less about children, and the club works from the new answer."
+   ],
+   [
+    "After the camp ends, a family sees how many questions it answered, not the answers. House league does the same.",
+    "Recommended: keep it. Nothing can change by then, and health answers never show on this page."
+   ],
+   [
+    "In a camp where the club offers spots by hand, a whole decline leaves the freed spots for the club to offer.",
+    "Recommended: keep it. Declining one child already works this way."
+   ]
+  ]
+ }
+];
+const KEY = 'camps-answers-s2-walk-f4a33b91';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+let n = 0;
+const all = [];
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
+  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h, call: !!sec.calls });
+  return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button>${sec.calls ? `<button type="button" class="el" data-id="${id}">Settled elsewhere</button>` : ''}<button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
+}).join('')}</ol></section>`).join('');
+const paint = () => {
+  let done = 0;
+  for (const s of all) {
+    const v = st[s.id] || {}; const li = document.getElementById(s.id);
+    document.getElementById(s.id + 'c').checked = !!v.ok;
+    const t = document.getElementById(s.id + 't'); if (document.activeElement !== t) t.value = v.note || '';
+    li.classList.toggle('done', !!v.ok); li.classList.toggle('fail', !!v.fail); li.classList.toggle('else', !!v.else); li.classList.toggle('noted', !!v.open || !!v.note);
+    if (v.ok || v.else) done++;
+  }
+  document.getElementById('count').textContent = `${done} of ${all.length}`;
+  document.getElementById('fill').style.width = (100 * done / all.length) + '%';
+};
+document.addEventListener('change', e => { const id = e.target.id; if (id.endsWith('c')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), ok: e.target.checked, fail: e.target.checked ? false : (st[k] || {}).fail, else: e.target.checked ? false : (st[k] || {}).else }; save(); paint(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id.endsWith('t')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), note: e.target.value }; save(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return; const k = b.dataset.id; const v = st[k] || {};
+  if (b.classList.contains('no')) st[k] = { ...v, fail: !v.fail, ok: false, else: false }; else if (b.classList.contains('el')) st[k] = { ...v, else: !v.else, ok: false, fail: false }; else st[k] = { ...v, open: !v.open };
+  save(); paint(); if (st[k].fail || st[k].open) document.getElementById(k + 't').focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const pass = all.filter(s => (st[s.id] || {}).ok).length;
+  const fails = all.filter(s => (st[s.id] || {}).fail);
+  const notes = all.filter(s => (st[s.id] || {}).note && !(st[s.id] || {}).fail && !(st[s.id] || {}).else);
+  const open = all.filter(s => !(st[s.id] || {}).ok && !(st[s.id] || {}).fail && !(st[s.id] || {}).else);
+  const other = all.filter(s => (st[s.id] || {}).else);
+  const line = s => `  ${s.n}. ${plain(s.d).slice(0, 90)}${(st[s.id] || {}).note ? `\n     Note: ${(st[s.id] || {}).note}` : ''}`;
+  const text = [`Camps answers walk, families and photos: ${pass} of ${all.length} passed.`,
+    fails.length ? `Didn't pass (${fails.length}):\n${fails.map(line).join('\n')}` : 'Didn\'t pass: none.',
+    other.length ? `Settled elsewhere:\n${other.map(line).join('\n')}` : '',
+    notes.length ? `Notes on passed steps:\n${notes.map(line).join('\n')}` : '',
+    open.length ? `Not walked: ${open.map(s => s.n).join(', ')}` : 'Every step walked.'].filter(Boolean).join('\n\n');
+  const say = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; } catch (e) { say.textContent = 'Copy was blocked. Select the steps by hand.'; }
+  setTimeout(() => { say.textContent = ''; }, 3000);
+});
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(s => ({ Step: s.n, Section: s.sec, Do: plain(s.d), Passed: (st[s.id] || {}).ok ? 'yes' : (st[s.id] || {}).else ? 'settled elsewhere' : (st[s.id] || {}).fail ? 'no' : '', Note: (st[s.id] || {}).note || '' }))));
+paint();
+}
+</script>
+</body>
+</html>

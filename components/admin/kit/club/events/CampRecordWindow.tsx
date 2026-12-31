@@ -11,18 +11,21 @@
  * the body instead of taking a foot row of its own.
  *
  * Session 4: the sign-up's money sits under the guardian (CampMoneyBlock), read by itself. Undo and Mark refunded open in this
- * window's place; Mark received, Refund and the answer to a request are the row's presses, in the foot.
+ * window's place, and so does a photo answer the club records (owner 2026-12-30); Mark received, Refund and the answer to a request are the row's presses, in the foot.
  */
 import { Fragment, useEffect, useState } from 'react';
-import { Mail } from 'lucide-react';
+import { Mail, UserMinus } from 'lucide-react';
 import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
 import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import { LoadFailed, PageLoading, RecordAction, repKit } from '../RepKit';
 import { formatStoredDate } from '@/lib/timezone';
-import { CAMP_SIGNUP_WORDS as W, type CampAdminRow, type CampRecord, type CampRecordAnswer, type CampRowAct } from '@/lib/club-camp-signup';
-import { openCampAnswerFile, readCampRecordOnce, useCampMoney } from './campApi';
+import { CAMP_SIGNUP_WORDS as W, campMarkWords, type CampAdminRow, type CampPhotoLine, type CampRecord, type CampRecordAnswer, type CampRowAct } from '@/lib/club-camp-signup';
+import { openCampAnswerFile, readCampRecordOnce, useCampMoney, type CampRecordRead } from './campApi';
 import CampMoneyBlock from './CampMoneyBlock';
+import CampPhotoRecordWindow from './CampPhotoRecordWindow';
+import CampPhotoSaid from './CampPhotoSaid';
+import { CAMP_PHOTO_WORDS as PW } from '@/lib/club-photo-words';
 import { CampMarkRefunded, CampUndoReceived } from './CampMoneyWindows';
 import type { CampClubPayment, CampClubRefundPart } from '@/lib/club-camp-money';
 import { STAFF_FORM_WORDS as FW } from '@/lib/club-form-staff-words';
@@ -52,20 +55,21 @@ function FileAnswer({ file, open }: { file: NonNullable<CampRecordAnswer['file']
   );
 }
 
-export default function CampRecordWindow({ slug, row, sessionName, acts, actLabel, onAct, onClose, onMoney }: {
-  slug: string; row: CampAdminRow; sessionName: string;
+export default function CampRecordWindow({ slug, row, campName, sessionName, acts, actLabel, onAct, onClose, onSaid }: {
+  slug: string; row: CampAdminRow; campName: string; sessionName: string;
   acts: { primary: CampRowAct | null; menu: readonly CampRowAct[] };
   actLabel: (a: CampRowAct) => string; onAct: (a: CampRowAct) => void; onClose: () => void;
-  /** A press on this sign-up's money saved: the list says it and reads again. */
-  onMoney: (said: string) => void;
+  /** A press inside this window saved (its money, or a photo answer): the list says it and reads again. */
+  onSaid: (said: string) => void;
 }) {
   const R = W.record;
-  const [read, setRead] = useState<{ record: CampRecord; health: boolean } | null>(null);
+  const [read, setRead] = useState<CampRecordRead | null>(null);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
   const paid = useCampMoney(slug, row.eventId, row.signup.id);
   const [undoing, setUndoing] = useState<CampClubPayment | null>(null);
   const [marking, setMarking] = useState<CampClubRefundPart | null>(null);
+  const [photoFor, setPhotoFor] = useState<{ child: CampRecord['children'][number]; photo: CampPhotoLine } | null>(null);
   useEffect(() => {
     let live = true;
     void readCampRecordOnce(slug, row.eventId, row.signup.id).then(r => {
@@ -83,7 +87,8 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
       {list.map((a, i) => (
         <div key={i} className={css.factPair}>
           <dt>{a.label}</dt>
-          <dd className={css.answerA}>{a.file ? <FileAnswer file={a.file} open={openFile} /> : a.text}</dd>
+          <dd className={css.answerA}>{a.file ? <FileAnswer file={a.file} open={openFile} /> : a.text}
+            {a.mark && <span className={css.tickSub}>{campMarkWords(a.mark)}</span>}</dd>
         </div>
       ))}
     </dl>
@@ -96,11 +101,15 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
   const press = (a: CampRowAct, lime = false) => (
     <button key={a} type="button" className={`btn ${lime ? 'btn-lime' : 'btn-outline'}`} onClick={() => onAct(a)}>{actLabel(a)}</button>
   );
-  const done = (said: string) => { setUndoing(null); setMarking(null); void paid.reload(); onMoney(said); };
+  const done = (said: string) => { setUndoing(null); setMarking(null); void paid.reload(); onSaid(said); };
   if (undoing) return <CampUndoReceived slug={slug} eventId={row.eventId} signupId={row.signup.id} payment={undoing} onClose={() => setUndoing(null)} onDone={done} />;
   if (marking && paid.read?.money) {
     return <CampMarkRefunded slug={slug} eventId={row.eventId} signupId={row.signup.id} camp={paid.read.money.camp} part={marking} taxable={paid.read.money.taxable}
       onClose={() => setMarking(null)} onDone={done} />;
+  }
+  if (photoFor) {
+    return <CampPhotoRecordWindow slug={slug} eventId={row.eventId} signupId={row.signup.id} campName={campName} child={photoFor.child} photo={photoFor.photo}
+      mayYes={!!read?.photoYes} onClose={() => setPhotoFor(null)} onDone={said => { setPhotoFor(null); setTries(n => n + 1); onSaid(said); }} />;
   }
   return (
     <KitDialog kind="form" size="medium" record title={`${row.child.firstName} ${row.child.lastName}`} eyebrow={sessionName} onClose={onClose}
@@ -119,7 +128,8 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
           <dl className={css.facts}>
             <dt>{R.guardian}</dt><dd>{r.name}</dd>
             <dt>{R.email}</dt><dd>{r.email}</dd>
-            <dt>{R.phone}</dt><dd>{displayPhone(r.phone) ?? (r.phoneCleared ? R.phoneCleared : R.noPhone)}</dd>
+            <dt>{R.phone}</dt><dd>{displayPhone(r.phone) ?? (r.phoneCleared ? R.phoneCleared : R.noPhone)}
+              {r.phoneChangedAt && !r.phoneCleared && <span className={css.tickSub}>{R.mark.changed(formatStoredDate(r.phoneChangedAt))}</span>}</dd>
             <dt>{R.reference}</dt><dd>{r.ref}</dd>
             <dt>{R.guardianLine}</dt><dd>{r.guardianAt ? R.guardianTicked(formatStoredDate(r.guardianAt)) : R.byHand}</dd>
           </dl>
@@ -144,6 +154,20 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
                   </dl>
                 </>
               )}
+              {/* The photo answer (owner 2026-12-30): everyone who opens Events reads it. No press where this reader could only record the
+                  No that is already there. */}
+              {c.photo && (
+                <dl className={`${css.facts} ${css.answerFacts} ${css.photoFacts}`}>
+                  <dt>{PW.label}</dt>
+                  <dd>
+                    <CampPhotoSaid photo={c.photo} />
+                    {(c.photo.answer !== 'no' || read!.photoYes) && (
+                      <button type="button" className={`${ck.link} ${css.photoPress}`} onClick={() => setPhotoFor({ child: c, photo: c.photo! })}
+                        aria-label={`${c.photo.answer ? PW.change : PW.record}: ${c.firstName}`}>{c.photo.answer ? PW.change : PW.record}</button>
+                    )}
+                  </dd>
+                </dl>
+              )}
             </div>
           ))}
           {r.once.length > 0 && (
@@ -160,7 +184,7 @@ export default function CampRecordWindow({ slug, row, sessionName, acts, actLabe
       {/* Outside the read: the press is the row's, so it stands while the sign-up loads or fails to. */}
       {shown.length === 0 && rest.length > 0 && (
         <div className={css.endPresses}>
-          {rest.map(a => <RecordAction key={a} icon={<Mail size={13} aria-hidden />} onClick={() => onAct(a)}>{actLabel(a)}</RecordAction>)}
+          {rest.map(a => <RecordAction key={a} icon={a === 'decline_all' ? <UserMinus size={13} aria-hidden /> : <Mail size={13} aria-hidden />} onClick={() => onAct(a)}>{actLabel(a)}</RecordAction>)}
         </div>
       )}
     </KitDialog>

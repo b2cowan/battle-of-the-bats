@@ -20,5 +20,8 @@ export type PhotoMember = { role: OrgRole; capabilities: Record<string, boolean>
 export const opensClubPhotos = (member: PhotoMember, org: EntitlementOrg): boolean =>
   hasCapability(member.role, member.capabilities, 'news_photos') && hasModuleEntitlement(org, 'module_public_site');
 
+/** The role half: a camp's staff open Events, not Photos, and only these of them record a Yes (owner 2026-12-30). */
+export const recordsPhotoYes = (role: OrgRole): boolean => role === 'owner' || role === 'admin';
+
 export const recordsPhotoAnswers = (member: PhotoMember, org: EntitlementOrg): boolean =>
-  (member.role === 'owner' || member.role === 'admin') && opensClubPhotos(member, org);
+  recordsPhotoYes(member.role) && opensClubPhotos(member, org);

@@ -28,7 +28,8 @@ import { readSessionHelpers } from './club-camp-staff-server';
 import { fullName } from './club-people-model';
 import { dayOf, healthAnswerShows, hereDayAllowed, orderStaffSessions, staffWindow, windowState, type WindowState } from './club-camp-staff';
 import { STAFF_WORDS as S, sessionsList } from './club-camp-staff-words';
-import { yearsThisYear } from './club-camp-signup';
+import { CAMP_SIGNUP_WORDS, campAnswerMark, yearsThisYear, type CampAnswerMark } from './club-camp-signup';
+import { readCampPhotoAnswers } from './club-photo-answers';
 import { tournamentToday } from './timezone';
 import { isUuid } from './utils';
 import type { SignupQuestion } from './club-form-signup';
@@ -184,7 +185,9 @@ export interface RosterChild {
   age: string;
   guardian: string;
   phone: string | null;
-  /** A marked health answer is filled and is not a "no": the Health button shows (its words open only on a recorded tap). */
+  /** Show "No photos": the family's answer isn't Yes (owner 2026-12-30). Only whether to show it: never the answer, nor who gave it. */
+  noPhotos: boolean;
+  /** A marked health answer is filled and is not a "no", or the family changed or emptied one: the Health button shows (its words open only on a recorded tap). */
   health: boolean;
   /** Answers marked for instructors that are not health ones (C20), shown on a tap on the name, unrecorded. */
   notes: { label: string; text: string }[];
@@ -261,7 +264,7 @@ async function openSession(userId: string, orgId: string, sessionId: string, tod
   return { session: s, line: lines.find(l => l.id === s.staffId)! };
 }
 
-type Answer = { question_id: string; subject_id: string | null; value_text: string | null; value_choice_ids: string[] | null; value_bool: boolean | null; value_date: string | null; file_id: string | null };
+type Answer = { question_id: string; subject_id: string | null; value_text: string | null; value_choice_ids: string[] | null; value_bool: boolean | null; value_date: string | null; file_id: string | null; created_at: string; updated_at: string };
 
 /** The words of one answer, as the club's record shows them; null for a file (an instructor never sees a file) or a blank. */
 function answerWords(q: SignupQuestion, r: Answer, choices: Map<string, import('./club-form').QuestionChoice[]>): string | null {
@@ -278,11 +281,48 @@ async function markedAnswers(eventId: string, submissions: readonly string[]) {
   const form = await readCampSignupForm(eventId);
   // The form's live questions only (an archived one is no longer asked, so no longer shown).
   const marked = form.questions.filter(q => q.instructorSees && q.type !== 'file');
-  const rows = marked.length && submissions.length ? await fetchAllIn<Answer & { submission_id: string }>([...submissions], (ids, a, b) => supabaseAdmin
-    .from('club_form_answers').select('submission_id, question_id, subject_id, value_text, value_choice_ids, value_bool, value_date, file_id')
-    .in('submission_id', ids).in('question_id', marked.map(q => q.id)).order('id').range(a, b)) : [];
-  const choices = await readAllChoices(marked.filter(q => q.type === 'one_choice' || q.type === 'many_choices').map(q => q.id));
-  return { marked, rows, choices, order: new Map(form.questions.map((q, i) => [q.id, i])) };
+  // A health answer the family emptied since (mig 684) is read too: said, so an allergy never just disappears.
+  const healthIds = marked.filter(q => q.health).map(q => q.id);
+  const [rows, clears, choices] = await Promise.all([marked.length && submissions.length ? fetchAllIn<Answer & { submission_id: string }>([...submissions], (ids, a, b) => supabaseAdmin
+    .from('club_form_answers').select('submission_id, question_id, subject_id, value_text, value_choice_ids, value_bool, value_date, file_id, created_at, updated_at')
+    .in('submission_id', ids).in('question_id', marked.map(q => q.id)).order('id').range(a, b)) : [],
+  healthIds.length && submissions.length ? fetchAllIn<{ submission_id: string; question_id: string; subject_id: string | null; cleared_at: string }>([...submissions], (ids, a, b) => supabaseAdmin
+    .from('club_form_answer_clears').select('submission_id, question_id, subject_id, cleared_at')
+    .in('submission_id', ids).in('question_id', healthIds).order('id').range(a, b)) : [],
+  readAllChoices(marked.filter(q => q.type === 'one_choice' || q.type === 'many_choices').map(q => q.id))]);
+  return { marked, rows, clears, choices };
+}
+
+export type HealthLine = { label: string; text: string; mark: CampAnswerMark | null };
+/** One child's marked health answers, in the form's order: each answered, or emptied by the family since. `shows`: the row has a Health
+ *  button (something other than "no", or an answer the family changed or emptied). */
+function healthLines(a: Awaited<ReturnType<typeof markedAnswers>>, submissionId: string | null, childId: string, signedUpAt: string): { lines: HealthLine[]; shows: boolean } {
+  const lines: HealthLine[] = [];
+  let shows = false;
+  const mine = (x: { submission_id: string; question_id: string; subject_id: string | null }, q: SignupQuestion) =>
+    x.submission_id === submissionId && x.question_id === q.id && (x.subject_id === childId || x.subject_id === null);
+  for (const q of a.marked) {
+    if (!q.health) continue;
+    const x = a.rows.find(r => mine(r, q));
+    const text = x ? answerWords(q, x, a.choices) : null;
+    const mark = campAnswerMark(signedUpAt, x && text ? { createdAt: x.created_at, updatedAt: x.updated_at } : null, a.clears.find(c => mine(c, q))?.cleared_at ?? null);
+    if (!text && !mark) continue;
+    lines.push({ label: q.label, text: text ?? CAMP_SIGNUP_WORDS.record.notAnswered, mark });
+    if ((mark && mark.kind !== 'answered') || (x && text && healthAnswerShows({ bool: x.value_bool, text }))) shows = true;
+  }
+  return { lines, shows };
+}
+
+/** The children of one camp who show "No photos": every one whose newest answer isn't Yes, or everyone when the answers can't be read.
+ *  Nobody when the club asks no photo question and holds no answer. */
+async function noPhotosOf(orgId: string, eventId: string, childIds: string[]): Promise<(childId: string) => boolean> {
+  try {
+    const { counts, answers } = await readCampPhotoAnswers(orgId, eventId, childIds);
+    return id => counts && answers.get(id)?.answer !== 'yes';
+  } catch (e) {
+    console.error('[club-camp-instructor] the photo answers could not be read; every child is marked:', e instanceof Error ? e.message : String(e));
+    return () => true;
+  }
 }
 
 /** Everything the instructor's phone shows. Null while camps are held. */
@@ -307,8 +347,8 @@ export async function readInstructorHome(userId: string, orgId: string, now = ne
     const [children, signups, ticks] = await Promise.all([
       fetchAllIn<{ id: string; first_name: string; last_name: string; birth_year: number }>(childIds, (ids, a, b) => supabaseAdmin
         .from('club_camp_children').select('id, first_name, last_name, birth_year').in('id', ids).order('id').range(a, b)),
-      fetchAllIn<{ id: string; contact_name: string; guardian_phone: string | null; submission_id: string | null }>(signupIds, (ids, a, b) => supabaseAdmin
-        .from('club_camp_signups').select('id, contact_name, guardian_phone, submission_id').in('id', ids).order('id').range(a, b)),
+      fetchAllIn<{ id: string; contact_name: string; guardian_phone: string | null; submission_id: string | null; created_at: string }>(signupIds, (ids, a, b) => supabaseAdmin
+        .from('club_camp_signups').select('id, contact_name, guardian_phone, submission_id, created_at').in('id', ids).order('id').range(a, b)),
       fetchAllIn<{ child_session_id: string }>(rows.map(r => r.id), (ids, a, b) => supabaseAdmin.from('club_camp_here')
         .select('child_session_id').in('child_session_id', ids).eq('day', today).order('child_session_id').range(a, b)),
     ]);
@@ -321,29 +361,27 @@ export async function readInstructorHome(userId: string, orgId: string, now = ne
       if (sub) byEvent.set(r.event_id, [...new Set([...(byEvent.get(r.event_id) ?? []), sub])]);
     }
     const answersByEvent = new Map<string, Awaited<ReturnType<typeof markedAnswers>>>();
-    await Promise.all([...byEvent.entries()].map(async ([eventId, subs]) => answersByEvent.set(eventId, await markedAnswers(eventId, subs))));
+    const noPhotosIn = new Map<string, (childId: string) => boolean>();
+    await Promise.all([...new Set(rows.map(r => r.event_id))].flatMap(eventId => [
+      markedAnswers(eventId, byEvent.get(eventId) ?? []).then(a => { answersByEvent.set(eventId, a); }),
+      noPhotosOf(orgId, eventId, [...new Set(rows.filter(r => r.event_id === eventId).map(r => r.child_id))]).then(f => { noPhotosIn.set(eventId, f); }),
+    ]));
     const year = Number(today.slice(0, 4));
     for (const r of rows) {
       const c = childOf.get(r.child_id);
       const s = signupOf.get(r.signup_id);
       if (!c || !s) continue;
       const a = answersByEvent.get(r.event_id);
-      const mine = (a?.rows ?? []).filter(x => x.submission_id === s.submission_id && (x.subject_id === c.id || x.subject_id === null));
-      const qOf = new Map((a?.marked ?? []).map(q => [q.id, q]));
-      let health = false;
-      const notes: { label: string; text: string }[] = [];
-      for (const x of mine.sort((p, q) => (a!.order.get(p.question_id) ?? 0) - (a!.order.get(q.question_id) ?? 0))) {
-        const q = qOf.get(x.question_id);
-        if (!q) continue;
-        const text = answerWords(q, x, a!.choices);
-        if (!text) continue;
-        if (q.health) { if (healthAnswerShows({ bool: x.value_bool, text })) health = true; }
-        else notes.push({ label: q.label, text });
-      }
+      const notes = (a?.marked ?? []).filter(q => !q.health).flatMap(q => {
+        const x = a!.rows.find(r => r.submission_id === s.submission_id && r.question_id === q.id && (r.subject_id === c.id || r.subject_id === null));
+        const text = x ? answerWords(q, x, a!.choices) : null;
+        return text ? [{ label: q.label, text }] : [];
+      });
       const list = rosters.get(r.session_id) ?? [];
       list.push({
         rowId: r.id, childId: c.id, name: fullName({ first: c.first_name, last: c.last_name }), age: yearsThisYear(c.birth_year, year),
-        guardian: s.contact_name, phone: s.guardian_phone, health, notes, here: ticked.has(r.id),
+        guardian: s.contact_name, phone: s.guardian_phone, health: !!a && healthLines(a, s.submission_id, c.id, s.created_at).shows,
+        notes, here: ticked.has(r.id), noPhotos: noPhotosIn.get(r.event_id)?.(c.id) ?? true,
       });
       rosters.set(r.session_id, list);
     }
@@ -356,7 +394,7 @@ export async function readInstructorHome(userId: string, orgId: string, now = ne
 }
 
 export type HealthOpen =
-  | { kind: 'open'; answers: { label: string; text: string }[]; until: string }
+  | { kind: 'open'; answers: HealthLine[]; until: string }
   | { kind: 'unrecorded' }
   | { kind: 'refused' };
 
@@ -384,16 +422,11 @@ export async function openChildHealth(user: { id: string }, orgId: string, sessi
     console.error('[club-camp-instructor] a health opening could not be recorded; nothing opened:', recErr.message);
     return { kind: 'unrecorded' };
   }
-  const { data: s } = await supabaseAdmin.from('club_camp_signups').select('submission_id').eq('id', r.signup_id).maybeSingle();
-  const sub = (s as { submission_id: string | null } | null)?.submission_id;
-  const a = await markedAnswers(r.event_id, sub ? [sub] : []);
-  const qOf = new Map(a.marked.filter(q => q.health).map(q => [q.id, q]));
-  const answers = a.rows.filter(x => qOf.has(x.question_id) && (x.subject_id === childId || x.subject_id === null))
-    .sort((p, q) => (a.order.get(p.question_id) ?? 0) - (a.order.get(q.question_id) ?? 0))
-    .flatMap(x => {
-      const text = answerWords(qOf.get(x.question_id)!, x, a.choices);
-      return text ? [{ label: qOf.get(x.question_id)!.label, text }] : [];
-    });
+  const { data: s, error: signupErr } = await supabaseAdmin.from('club_camp_signups').select('submission_id, created_at').eq('id', r.signup_id).maybeSingle();
+  if (signupErr) throw signupErr; // never an empty sheet for a child who has something on it
+  const signup = s as { submission_id: string | null; created_at: string } | null;
+  const answers = signup?.submission_id
+    ? healthLines(await markedAnswers(r.event_id, [signup.submission_id]), signup.submission_id, childId, signup.created_at).lines : [];
   return { kind: 'open', answers, until: at.session.closes ?? today };
 }
 

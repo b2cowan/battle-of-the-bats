@@ -106,12 +106,15 @@ describe('the family\'s doors: each asks the camps hold first and is the camp\'s
   });
   it('the upload is the season\'s: throttled, a live file question of THIS form, checked from its bytes, stored waiting', () => {
     assert.match(files, /throttleSignupFiles\(req\)/);
-    assert.match(files, /readCampFileQuestion\(door\.formId, questionId\)/);
-    assert.match(readCode('lib/club-camp-form-family.ts'), /eq\('form_id', formId\)\.eq\('question_type', 'file'\)\.is\('archived_at', null\)/);
-    assert.match(files, /checkDocumentUpload\(bytes, file\.name \|\| 'file', FAMILY_FILE_KINDS\)/);
-    assert.match(files, /FORM_LIMITS\.fileBytes/);
-    assert.match(files, /storeFamilyFile\(\{ orgId: door\.org\.id, formId: door\.formId, questionId: question, bytes, \.\.\.checked \}\)/);
-    assert.match(files, /sweepWaitingFiles\(\{ limit: 20 \}\)/);
+    // The one taking of a file, for the form and for Your sign-up (camps answers, Session 2).
+    assert.match(files, /takeCampFile\(req, \{ orgId: door\.org\.id, formId: door\.formId \}\)/);
+    const take = readCode('lib/club-camp-form-family.ts');
+    assert.match(take, /readCampFileQuestion\(door\.formId, questionId\)/);
+    assert.match(take, /eq\('form_id', formId\)\.eq\('question_type', 'file'\)\.is\('archived_at', null\)/);
+    assert.match(take, /checkDocumentUpload\(bytes, file\.name \|\| 'file', FAMILY_FILE_KINDS\)/);
+    assert.match(take, /FORM_LIMITS\.fileBytes/);
+    assert.match(take, /storeFamilyFile\(\{ orgId: door\.orgId, formId: door\.formId, questionId: question, bytes, \.\.\.checked \}\)/);
+    assert.match(take, /sweepWaitingFiles\(\{ limit: 20 \}\)/);
     assert.match(files, /previewWriteRefusal\(door\.org\)/);
   });
   it('the remove deletes only a PENDING file of this camp\'s form; the season\'s remove is as it was', () => {

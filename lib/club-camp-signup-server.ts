@@ -318,6 +318,30 @@ export async function sendCampDecision(rowId: string, kind: 'accepted' | 'declin
   }
 }
 
+/** The whole sign-up declined by the club, with "Email the family" ticked (owner 2026-12-30): one email, naming no child and giving no
+ *  reason. Read AFTER the press: `part` when anything on the sign-up is still in play. `fee`: a fee ended with it. False: it didn't go. */
+export async function sendCampDeclinedAll(org: Org, event: Pick<ClubEvent, 'id' | 'name'>, signupId: string, fee: boolean): Promise<boolean> {
+  if (!campsOpen()) return false;
+  try {
+    const [signup, live] = await Promise.all([
+      supabaseAdmin.from('club_camp_signups').select('id, ref, contact_email, link_version').eq('id', signupId).eq('org_id', org.id).maybeSingle(),
+      supabaseAdmin.from('club_camp_child_sessions').select('id', { count: 'exact', head: true }).eq('signup_id', signupId).in('state', [...CAMP_LIVE]),
+    ]);
+    if (signup.error ?? live.error) throw signup.error ?? live.error;
+    const s = signup.data as { id: string; ref: string; contact_email: string; link_version: number } | null;
+    if (!s) return false;
+    const D = W.email.declinedAll, part = (live.count ?? 0) > 0;
+    return await sendCampMail(org, event, 'club_camp_declined', {
+      to: { id: s.id, ref: s.ref, contactEmail: s.contact_email, linkVersion: s.link_version },
+      subject: W.email.declined.subject(event.name), heading: W.email.declined.subject(event.name),
+      body: D.body(org.name, event.name, part), more: [...(fee ? [D.owed(part)] : []), D.page],
+    });
+  } catch (e) {
+    console.error('[camp-signup] the whole sign-up’s email did not send:', e instanceof Error ? e.message : String(e));
+    return false;
+  }
+}
+
 type CampMoveChange = { kind: 'moved'; from: string; fromPriceCents: number; asked: boolean; fullBack: boolean; promiseEnded: boolean };
 
 /** What a move's email says to a family that would rather not take it: everything back when that is promised, that an earlier promise is

@@ -102,8 +102,13 @@ describe('what an instructor’s reads never touch (ruling 15)', () => {
   const roster = src.slice(src.indexOf('export async function readInstructorHome'), src.indexOf('export type HealthOpen'));
   it('the roster reads accepted children only, and no money, email or address', () => {
     assert.match(roster, /\.eq\('state', 'accepted'\)/);
-    assert.match(roster, /select\('id, contact_name, guardian_phone, submission_id'\)/);
+    assert.match(roster, /select\('id, contact_name, guardian_phone, submission_id, created_at'\)/);
     assert.doesNotMatch(roster, /email|address|_cents|amount|birth_date/);
+  });
+  it('a child\'s row carries these fields and no others; of the photo answer, only whether to show "No photos" (owner 2026-12-30)', () => {
+    const type = src.slice(src.indexOf('export interface RosterChild'), src.indexOf('export interface InstructorSession'));
+    assert.deepEqual([...type.matchAll(/^  (\w+):/gm)].map(m => m[1]), ['rowId', 'childId', 'name', 'age', 'guardian', 'phone', 'noPhotos', 'health', 'notes', 'here']);
+    assert.match(type, /noPhotos: boolean;/);
   });
   it('a health answer opens only after its opening is recorded, and a file is never shown', () => {
     const open = src.slice(src.indexOf('export async function openChildHealth'), src.indexOf('export async function setChildHere'));

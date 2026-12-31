@@ -4,7 +4,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { payLinkSecret } from './league-pay-link';
 import { isUuid, registrationReference } from './utils';
 import { readSignupForm, CLUB_FORM_BUCKET, type SignupVersionRow } from './club-form-server';
-import { FILES_PER_SIGNUP, answerError, needsTick, tickState, type AnswerOut, type SignupDocument, type SignupFormView, type SignupQuestion } from './club-form-signup';
+import { FILES_PER_SIGNUP, answerError, answersIn, needsTick, readAnswer, tickState, type AnswerOut, type SignupDocument, type SignupFormView, type SignupQuestion } from './club-form-signup';
 import { FAMILY_FORM_WORDS } from './club-form-family-words';
 import type { DocumentUploadKind } from './document-upload';
 
@@ -153,6 +153,39 @@ export async function checkFileUses(formId: string, uses: readonly { answer: Ans
 }
 
 /**
+ * A family's change to one set of answers (one child's, or the sign-up's own), checked: only what the form asks now; a required answer
+ * can't be cleared, a blank one never blocks the rest; a file must be one this form is still holding, at most five with those kept. House
+ * league's Your sign-up and a camp's both save through it. Null: it names a question the form no longer asks.
+ */
+export async function checkFamilyChange(at: {
+  formId: string; questions: readonly SignupQuestion[]; who: string | null;
+  /** The answers this set holds now: the files it keeps count toward its five. */
+  held: readonly Pick<FamilyAnswer, 'questionId' | 'file'>[];
+}, body: { answers?: unknown; clear?: unknown }): Promise<{ answers: AnswerOut[]; toClear: string[]; errors: Record<string, string> } | null> {
+  const byId = new Map(at.questions.map(q => [q.id, q]));
+  const sent = answersIn(body.answers);
+  const clear = [...new Set((Array.isArray(body.clear) ? body.clear : []).filter((x): x is string => typeof x === 'string'))].slice(0, 100);
+  if ([...sent.map(a => a.questionId), ...clear].some(id => !byId.has(id))) return null;
+  const errors: Record<string, string> = {};
+  const answers: AnswerOut[] = [];
+  for (const a of sent) {
+    const q = byId.get(a.questionId)!;
+    const r = readAnswer(q, a);
+    if ('error' in r) errors[`q.${q.id}`] = answerError(q, at.who, 'invalid');
+    else if (r.value) answers.push(r.value);
+  }
+  for (const id of clear) {
+    const q = byId.get(id)!;
+    if (q.required) errors[`q.${id}`] = answerError(q, at.who, 'missing');
+  }
+  const changing = new Set([...answers.map(a => a.questionId), ...clear]);
+  const kept = at.held.filter(a => a.file && !changing.has(a.questionId)).length;
+  const { 'this.files': files, ...fileErrors } = await checkFileUses(at.formId, answers.map(answer => ({ answer, key: `q.${answer.questionId}`, who: at.who, set: 'this' })), byId, new Map([['this', kept]]));
+  Object.assign(errors, fileErrors, files ? { files } : {});
+  return { answers, toClear: clear.filter(id => !answers.some(a => a.questionId === id)), errors };
+}
+
+/**
  * Files that never joined a sign-up, deleted (ruling 9: within a day). Stored files first, then their rows; bounded, so
  * one call never runs long (a backlog clears over the next calls). Run by the scheduled job and, as a backstop, on each
  * family upload.
@@ -208,11 +241,26 @@ export type FamilyFormState = {
   ticked: { documentId: string; name: string; versionNo: number; at: string }[];
 };
 
-const ANSWER_COLS = 'question_id, subject_id, value_text, value_choice_ids, value_bool, value_date, file_id, removed_at, club_form_files(file_name)';
-type AnswerRow = {
+export const ANSWER_COLS = 'question_id, subject_id, value_text, value_choice_ids, value_bool, value_date, file_id, removed_at, club_form_files(file_name)';
+export type AnswerRow = {
   question_id: string; subject_id: string | null; value_text: string | null; value_choice_ids: string[] | null; value_bool: boolean | null;
   value_date: string | null; file_id: string | null; removed_at: string | null; club_form_files: { file_name: string } | null;
 };
+
+/** One held answer as the family's own page gets it. `health`: each live question, and whether it is a health one: that answer's words, and
+ *  its file's name, never leave the server, only that one is held. */
+export function familyAnswerShown(a: AnswerRow, health: ReadonlyMap<string, boolean>): FamilyAnswer[] {
+  if (!health.has(a.question_id)) return []; // a question archived since: Your sign-up asks only what the form asks now
+  if (health.get(a.question_id)) return [{ questionId: a.question_id, hidden: true, ...(a.file_id ? { file: { name: null } } : {}) }];
+  return [{
+    questionId: a.question_id,
+    ...(a.value_text != null ? { text: a.value_text } : {}),
+    ...(a.value_choice_ids ? { choiceIds: a.value_choice_ids } : {}),
+    ...(a.value_bool != null ? { bool: a.value_bool } : {}),
+    ...(a.value_date ? { date: a.value_date } : {}),
+    ...(a.file_id ? { file: { name: a.club_form_files?.file_name ?? null } } : {}),
+  }];
+}
 
 /** The sign-up's registrations as the form reads them: the link's own rows (`openSignupLink`), in its order. */
 export type FamilyRow = { id: string; signup_ref: string | null; division_id: string | null; player_first_name: string; status: string; guardian_email?: string | null };
@@ -280,18 +328,7 @@ export async function familyFormState(input: {
   if (ticks.error) throw ticks.error;
   const form = read.view;
   const health = new Map(form.questions.map(q => [q.id, q.health]));
-  const shown = (a: AnswerRow): FamilyAnswer[] => {
-    if (!health.has(a.question_id)) return []; // a question archived since: Your sign-up asks only what the form asks now
-    if (health.get(a.question_id)) return [{ questionId: a.question_id, hidden: true, ...(a.file_id ? { file: { name: null } } : {}) }];
-    return [{
-      questionId: a.question_id,
-      ...(a.value_text != null ? { text: a.value_text } : {}),
-      ...(a.value_choice_ids ? { choiceIds: a.value_choice_ids } : {}),
-      ...(a.value_bool != null ? { bool: a.value_bool } : {}),
-      ...(a.value_date ? { date: a.value_date } : {}),
-      ...(a.file_id ? { file: { name: a.club_form_files?.file_name ?? null } } : {}),
-    }];
-  };
+  const shown = (a: AnswerRow) => familyAnswerShown(a, health);
   const childAnswers = (answers.data ?? []) as unknown as AnswerRow[];
   const children: FamilyChild[] = rows.map(r => ({
     child: registrationReference(r.id), firstName: r.player_first_name, open: answersOpen(r, input.teamsMade, input.finished),
@@ -368,12 +405,16 @@ export async function saveFamilyAnswers(input: {
     p_form: input.formId, p_submission: input.submissionId, p_subject: input.subject, p_answers: payload,
   });
   if (error) throw error;
+  await dropReplacedFiles(data);
+}
+
+/** The stored files a family's change replaced or cleared (the database names their paths) are deleted at once. */
+export async function dropReplacedFiles(data: unknown): Promise<void> {
   const paths = ((data ?? []) as { removed_path: string | null }[]).map(r => r.removed_path).filter((p): p is string => !!p);
-  if (paths.length) {
-    const { error: rmErr } = await supabaseAdmin.storage.from(CLUB_FORM_BUCKET).remove(paths);
-    // The row already reads "removed"; a stored file left behind is found by the club purge by its prefix.
-    if (rmErr) console.error('[club-form] a replaced family file was not deleted from storage:', (rmErr as { code?: string }).code ?? 'no code');
-  }
+  if (!paths.length) return;
+  const { error } = await supabaseAdmin.storage.from(CLUB_FORM_BUCKET).remove(paths);
+  // The row already reads "removed"; a stored file left behind is found by the club purge by its prefix.
+  if (error) console.error('[club-form] a replaced family file was not deleted from storage:', (error as { code?: string }).code ?? 'no code');
 }
 
 /** The database's own codes for "the club changed the form under this page" (mig 515, SQLSTATE class CF). */

@@ -114,6 +114,8 @@ export const PHOTO_YOUR_SIGNUP = {
   blank: 'No answer yet, so it counts as No',
   answer: 'Answer',
   window: 'You can change these any time this season.',
+  /** A camp's (Board Ready Stage 7, owner 2026-12-30): for as long as the link works. */
+  windowCamp: 'You can change these until 30 days after the camp. After that, write to the club.',
   pickOne: 'Choose Yes or No to save.',
   failed: 'Your answer wasn’t saved. Please try again.',
 } as const;
@@ -128,6 +130,32 @@ export function photoSavedLine(club: string, child: string, season: string, answ
   return `Saved. For the ${season}, ${possessive(club)} website stops showing photos that include ${child} right away. `
     + `Posts ${club} already made on its own social media pages are the club’s to take down. To ask for one, email ${email}.`;
 }
+
+/** The same after a camp's change (owner 2026-12-30). A camp child is in no website photo's record, so it promises only what a No does:
+ *  the club's record says No, and a picture already up is asked about by email. */
+export function campPhotoSavedLine(club: string, child: string, camp: string, answer: 'yes' | 'no', email: string): string {
+  if (answer === 'yes') return `Saved. ${club} may show photos from ${camp} that include ${child}.`;
+  return `Saved. ${possessive(club)} record for this camp now says No for ${child}. To ask for a photo that’s already up to come down, email ${email}.`;
+}
+
+/** The camp sign-up window's photo line, and its "record a written answer" window (owner 2026-12-30, questions 1 to 3). The rest of that
+ *  window's words are the rep teams' (`CLUB_PHOTO_WORDS`). */
+export const CAMP_PHOTO_WORDS = {
+  label: 'Photos',
+  yes: 'Yes', no: 'No', none: 'No answer',
+  noneNote: 'Counts as No.',
+  byFamily: (on: string) => `The family answered ${on}`,
+  byClub: (who: string, on: string) => `Recorded by ${who} ${on}`,
+  record: 'Record an answer', change: 'Record a change',
+  // dot-join-ok: the shipped record window's two-item subtitle: the child, then the camp
+  sub: (child: string, camp: string) => `${child} · ${camp}`,
+  answerFor: 'Their answer for this camp',
+  onFile: 'On file for this camp',
+  yesNeedsAdmin: 'Only an owner or admin can record a Yes.',
+  tickSmall: 'It’s recorded with your name and today’s date. “No photos” shows on the instructor’s list unless the answer is Yes.',
+  recorded: (first: string, answer: 'yes' | 'no') => `Recorded. ${possessive(first)} photo answer is ${answer === 'yes' ? 'Yes' : 'No'}.`,
+  cleared: 'This child’s answers were removed, so nothing can be recorded.',
+} as const;
 
 /** The coach's tick before a send. */
 export const PHOTO_SENDER_TICK =
@@ -805,3 +833,7 @@ export function photoCantShowText(holds: readonly PhotoHoldWords[]): string {
   return [text, counted ? CLUB_PHOTO_WORDS.holdsListedFirst : '', 'Untick them only if they aren’t in this photo.', CLUB_PHOTO_WORDS.whoKept]
     .filter(Boolean).join(' ');
 }
+
+/** A written answer’s refusal, from its code: the three windows that record one, and the camp’s server. */
+export const writtenError = (code: unknown): string =>
+  (code === 'bad_email' ? CLUB_PHOTO_WORDS.emailBad : code === 'bad_date' ? CLUB_PHOTO_WORDS.dateBad : CLUB_PHOTO_WORDS.failed);

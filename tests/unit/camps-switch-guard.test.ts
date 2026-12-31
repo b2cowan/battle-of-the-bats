@@ -86,6 +86,10 @@ describe('every camp door asks the one question (source holds)', () => {
       'app/api/public/events/[orgSlug]/[eventSlug]/form/documents/[documentId]/open/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/form/files/[fileId]/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/form/files/route.ts',
+      // Camps answers, Session 2: a family changes its own answers, its files with them.
+      'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/files/route.ts',
+      'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/files/[fileId]/route.ts',
+      'lib/club-camp-family-edit.ts',
       // Session 4: a camp's money. The family's receipt and link doors, the ended page's receipts, and the club's two money routes.
       'app/[orgSlug]/events/[eventSlug]/page.tsx',
       'app/api/admin/events/[eventId]/camp-signups/signups/[signupId]/money/route.ts',
@@ -139,7 +143,7 @@ describe('every camp door asks the one question (source holds)', () => {
   it('Session 3: every camp sign-up door asks it first, so with the hold shut nothing answers', () => {
     // Session 3 second half: the club's side (Events › Sign-ups, the camp page's half) is held the same way.
     const src = code('lib/club-camp-signup-server.ts') + '\n' + code('lib/club-camp-signup-place.ts') + '\n' + code('lib/club-camp-admin-server.ts')
-      + '\n' + code('lib/club-camp-form-family.ts') + '\n' + code('lib/club-camp-form-admin.ts');
+      + '\n' + code('lib/club-camp-form-family.ts') + '\n' + code('lib/club-camp-form-admin.ts') + '\n' + code('lib/club-camp-family-edit.ts');
     // A door is every exported async function but the two reads only a door reaches (the live counts, the form) and the clean-up,
     // which runs whether camps are switched on or not (/legal S3 A5): it only deletes. The offer lapse asks the hold like a door
     // (/review 2026-12-23): held, its offer emails are held, so a lapse would offer the next child silently.

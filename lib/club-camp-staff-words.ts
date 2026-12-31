@@ -198,6 +198,9 @@ export const STAFF_WORDS = {
     helping: 'Helping',
     noChildren: 'No accepted children in this session yet.',
     health: 'Health',
+    // The family's photo answer, unless it is Yes (owner 2026-12-30): the mark on the child's row, and what it asks.
+    noPhotos: 'No photos',
+    noPhotosNote: '“No photos” means the family hasn’t said yes. Don’t post a photo that shows the child.',
     here: (name: string) => `${name} is here`,
     notSent: 'Not sent yet',
     waitingLine: (n: number) => (n === 1 ? '1 tick isn’t sent yet. It goes when you have signal.' : `${n} ticks aren’t sent yet. They go when you have signal.`),
@@ -236,6 +239,8 @@ export const STAFF_WORDS = {
     signup: {
       approve: 'Accepted a child on a camp session',
       decline: 'Declined a child on a camp session',
+      declineAll: 'Declined a whole camp sign-up',
+      photo: (yes: boolean) => `Recorded a camp child’s written photo answer: ${yes ? 'Yes' : 'No'}`,
       waitlist: 'Put a child on a camp session’s waitlist',
       offer: 'Offered a child a spot on a camp session',
       more_time: 'Gave a family more time to keep a camp spot',

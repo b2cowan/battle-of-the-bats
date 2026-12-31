@@ -23,15 +23,19 @@ import { newSignupReference } from './club-event-signup-link';
 import { isCampKind, sessionDaysLine, sessionFirstDay, sessionStarted, sortSessions } from './club-event-camp';
 import { eventDayPassed } from './club-event-refund';
 import {
-  CAMP_SIGNUP_WORDS as W, campPressOpen, checkCampSignup, offerLastDay, yearsThisYear,
-  type CampAdminCamp, type CampAdminRow, type CampChildState, type CampDecideAct, type CampRecord, type CampRecordAnswer, type CampSignupErrors, type CampSignupsRead,
+  CAMP_SIGNUP_WORDS as W, campAnswerMark, campPressOpen, checkCampSignup, offerLastDay, yearsThisYear,
+  type CampAdminCamp, type CampAdminRow, type CampChildState, type CampDecideAct, type CampPhotoLine, type CampRecord, type CampRecordAnswer, type CampSignupErrors, type CampSignupsRead,
 } from './club-camp-signup';
 
 export { CAMP_DECIDE_ACTS } from './club-camp-signup';
 export type { CampAdminCamp, CampAdminRow, CampAdminSession, CampDecideAct, CampRecord, CampSignupsRead } from './club-camp-signup';
 import { campsOpen } from './camps-open';
+import { photoPickIn, readCampPhotoAnswers, recordCampPhotoAnswer } from './club-photo-answers';
+import { CAMP_PHOTO_WORDS, CLUB_PHOTO_WORDS, writtenError } from './club-photo-words';
+import { getOrgMemberDisplayNames } from './db';
+import { isUuid } from './utils';
 import {
-  cancelCampSession, readCampSignupForm, sendCampChange, sendCampDecision, sendCampLinkAgain, sendCampOffersQuietly, tallyCampSessions, type CampSessionLive,
+  cancelCampSession, readCampSignupForm, sendCampChange, sendCampDecision, sendCampDeclinedAll, sendCampLinkAgain, sendCampOffersQuietly, tallyCampSessions, type CampSessionLive,
 } from './club-camp-signup-server';
 import { readClubEvent, readClubEvents } from './club-events-server';
 import { readCampTerms } from './club-camp-terms-server';
@@ -40,11 +44,11 @@ import { readCampListMoney } from './club-camp-money-club-server';
 import { campRecordOfSignup, closeCampPageOf } from './club-camp-money-server';
 import type { EntitlementOrg } from './module-entitlements';
 import type { ClubEvent } from './club-events';
-import { tournamentToday } from './timezone';
+import { orgTimeZone, tournamentToday } from './timezone';
 import { FILE_OPENED_ACTION } from './member-audit';
 import { writeOrgAuditFirst } from './org-audit';
 
-type Org = { id: string; name: string; slug: string };
+type Org = { id: string; name: string; slug: string; /** The club's clock; absent = Eastern. */ timeZone?: string };
 
 // ─── The read ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -118,11 +122,11 @@ export async function readCampSignups(orgId: string, eventId?: string, today = t
 export async function readCampRecord(orgId: string, eventId: string, signupId: string, health: boolean, today = tournamentToday()): Promise<CampRecord | null> {
   if (!campsOpen()) return null;
   const { data, error } = await supabaseAdmin.from('club_camp_signups')
-    .select('id, event_id, ref, contact_name, contact_email, guardian_phone, guardian_phone_cleared_at, added_by_club, guardian_at, submission_id')
+    .select('id, event_id, ref, contact_name, contact_email, guardian_phone, guardian_phone_cleared_at, guardian_phone_changed_at, added_by_club, guardian_at, submission_id, created_at')
     .eq('id', signupId).eq('org_id', orgId).maybeSingle();
   if (error) throw error;
   const s = data as { id: string; event_id: string; ref: string; contact_name: string; contact_email: string; guardian_phone: string | null;
-    guardian_phone_cleared_at: string | null; added_by_club: boolean; guardian_at: string | null; submission_id: string | null } | null;
+    guardian_phone_cleared_at: string | null; guardian_phone_changed_at: string | null; added_by_club: boolean; guardian_at: string | null; submission_id: string | null; created_at: string } | null;
   if (!s || s.event_id !== eventId) return null;
   const [children, formId] = await Promise.all([
     fetchAll<{ id: string; position: number; first_name: string; last_name: string; birth_year: number; added_by_club: boolean; answers_cleared_at: string | null }>((a, b) => supabaseAdmin
@@ -132,15 +136,26 @@ export async function readCampRecord(orgId: string, eventId: string, signupId: s
   ]);
   // /legal S3 A3 (Session 5 second half): each child's document ticks, as house league's record shows them. A withdrawn child's
   // ticks went with their answers.
-  const [form, docsOf] = await Promise.all([
+  const held = children.filter(c => !c.answers_cleared_at).map(c => c.id);
+  const [form, docsOf, photoOf] = await Promise.all([
     formId ? signupFormView(formId) : emptySignupFormView(),
-    formId ? readSubjectDocuments(formId, 'club_camp_children', children.filter(c => !c.answers_cleared_at).map(c => c.id)) : new Map<string, RecordDocument[]>(),
+    formId ? readSubjectDocuments(formId, 'club_camp_children', held) : new Map<string, RecordDocument[]>(),
+    campPhotoLines(orgId, eventId, held),
   ]);
   const asked = new Map(form.questions.filter(q => health || !q.health).map(q => [q.id, q]));
-  const rows = s.submission_id && asked.size ? await fetchAll<{ question_id: string; subject_id: string | null; value_text: string | null;
-    value_choice_ids: string[] | null; value_bool: boolean | null; value_date: string | null; file_id: string | null }>((a, b) => supabaseAdmin
-    .from('club_form_answers').select('question_id, subject_id, value_text, value_choice_ids, value_bool, value_date, file_id')
-    .eq('submission_id', s.submission_id!).in('question_id', [...asked.keys()]).order('id').range(a, b)) : [];
+  const choiceIds = [...asked.values()].filter(q => q.type === 'one_choice' || q.type === 'many_choices').map(q => q.id);
+  const [rows, clears, choicesOf] = await Promise.all([
+    s.submission_id && asked.size ? fetchAll<{ question_id: string; subject_id: string | null; value_text: string | null;
+    value_choice_ids: string[] | null; value_bool: boolean | null; value_date: string | null; file_id: string | null; created_at: string; updated_at: string }>((a, b) => supabaseAdmin
+    .from('club_form_answers').select('question_id, subject_id, value_text, value_choice_ids, value_bool, value_date, file_id, created_at, updated_at')
+    .eq('submission_id', s.submission_id!).in('question_id', [...asked.keys()]).order('id').range(a, b)) : [],
+    // An answer the family emptied since (mig 684): said here, or an allergy would vanish without a word. A health question's stays with
+    // the people who may read health answers (`asked`).
+    s.submission_id && asked.size ? fetchAll<{ question_id: string; subject_id: string | null; cleared_at: string }>((a, b) => supabaseAdmin
+    .from('club_form_answer_clears').select('question_id, subject_id, cleared_at')
+    .eq('submission_id', s.submission_id!).in('question_id', [...asked.keys()]).order('id').range(a, b)) : [],
+    readAllChoices(choiceIds),
+  ]);
   const fileIds = rows.map(r => r.file_id).filter((x): x is string => !!x);
   const files = new Map<string, { id: string; name: string; size: number }>();
   if (fileIds.length) {
@@ -149,9 +164,6 @@ export async function readCampRecord(orgId: string, eventId: string, signupId: s
     if (fErr) throw fErr;
     for (const f of (held ?? []) as { id: string; file_name: string; size_bytes: number }[]) files.set(f.id, { id: f.id, name: f.file_name, size: f.size_bytes });
   }
-  const choiceIds = [...asked.values()].filter(q => q.type === 'one_choice' || q.type === 'many_choices').map(q => q.id);
-  const choicesOf = await readAllChoices(choiceIds);
-  const order = new Map(form.questions.map((q, i) => [q.id, i]));
   const words = (r: (typeof rows)[number]): string | null => {
     const q = asked.get(r.question_id)!;
     if (r.file_id) return W.record.aFile;
@@ -161,24 +173,44 @@ export async function readCampRecord(orgId: string, eventId: string, signupId: s
       ...(r.value_date ? { date: r.value_date } : {}),
     });
   };
-  const answersFor = (subject: string | null): CampRecordAnswer[] => rows
-    .filter(r => r.subject_id === subject && asked.has(r.question_id))
-    .sort((a, b) => (order.get(a.question_id) ?? 0) - (order.get(b.question_id) ?? 0))
-    .flatMap((r): CampRecordAnswer[] => {
-      const text = words(r);
-      if (!text) return [];
-      const file = r.file_id ? files.get(r.file_id) : undefined;
-      return [{ label: asked.get(r.question_id)!.label, text, health: asked.get(r.question_id)!.health, ...(file ? { file } : {}) }];
-    });
+  // In the form's own order: each question answered, or emptied by the family since.
+  const answersFor = (subject: string | null): CampRecordAnswer[] => [...asked.values()].flatMap((q): CampRecordAnswer[] => {
+    const r = rows.find(x => x.question_id === q.id && x.subject_id === subject);
+    const text = r ? words(r) : null;
+    const mark = campAnswerMark(s.created_at, r && text ? { createdAt: r.created_at, updatedAt: r.updated_at } : null,
+      clears.find(x => x.question_id === q.id && x.subject_id === subject)?.cleared_at ?? null);
+    if (!text && !mark) return [];
+    const file = r?.file_id ? files.get(r.file_id) : undefined;
+    return [{ label: q.label, text: text ?? W.record.notAnswered, health: q.health, mark, ...(file ? { file } : {}) }];
+  });
   const year = thisYear(today);
   return {
-    id: s.id, ref: s.ref, name: s.contact_name, email: s.contact_email, phone: s.guardian_phone, phoneCleared: !!s.guardian_phone_cleared_at, byHand: s.added_by_club, guardianAt: s.guardian_at,
+    id: s.id, ref: s.ref, name: s.contact_name, email: s.contact_email, phone: s.guardian_phone, phoneCleared: !!s.guardian_phone_cleared_at, phoneChangedAt: s.guardian_phone_changed_at, byHand: s.added_by_club, guardianAt: s.guardian_at,
     children: children.map(c => ({
       id: c.id, position: c.position, firstName: c.first_name, lastName: c.last_name, age: yearsThisYear(c.birth_year, year),
-      byHand: c.added_by_club, cleared: !!c.answers_cleared_at, answers: answersFor(c.id), documents: docsOf.get(c.id) ?? [],
+      byHand: c.added_by_club, cleared: !!c.answers_cleared_at, answers: answersFor(c.id), documents: docsOf.get(c.id) ?? [], photo: photoOf.get(c.id) ?? null,
     })),
     once: answersFor(null),
   };
+}
+
+/** Each child's photo line for the window (question 1). Empty when the question doesn't count in this camp, and when it couldn't be read: the
+ *  window opens without it rather than say something wrong. */
+async function campPhotoLines(orgId: string, eventId: string, childIds: string[]): Promise<Map<string, CampPhotoLine>> {
+  if (childIds.length === 0) return new Map();
+  try {
+    const { counts, answers } = await readCampPhotoAnswers(orgId, eventId, childIds);
+    if (!counts) return new Map();
+    const who = [...new Set([...answers.values()].map(a => a.byUserId).filter((x): x is string => !!x))];
+    const names = who.length ? await getOrgMemberDisplayNames(orgId, who) : {};
+    return new Map(childIds.map(id => {
+      const a = answers.get(id);
+      return [id, { answer: a?.answer ?? null, on: a?.at ?? null, by: a?.by === 'club' ? (a.byUserId && names[a.byUserId]) || W.record.theClub : null }];
+    }));
+  } catch (e) {
+    console.error('[club-camp-admin] the photo answers could not be read (left out):', e instanceof Error ? e.message : String(e));
+    return new Map();
+  }
 }
 
 /** A reader's own opening within this long is not recorded twice (the window reads again after each press). */
@@ -329,6 +361,60 @@ export async function campClubDecide(org: Org, event: ClubEvent, rowId: string, 
   const told = act === 'waitlist' && tell ? await sendCampChange(rowId, { kind: 'waitlisted' }) : undefined;
   await sendCampOffersQuietly(offered);
   return { ok: true, told };
+}
+
+/**
+ * "Decline the whole sign-up" (owner 2026-12-30, answer 6): every child and session that can end ends in ONE database step, then the freed
+ * spots are offered on, so a brother or sister waiting is never offered a spot this press takes away (mig 684). `rowIds` is what the
+ * window named; anything else refuses all of it. One email for the sign-up when `tell`, or none.
+ */
+export async function campClubDeclineAll(org: Org, event: ClubEvent, signupId: string, rows: unknown, userId: string, tell: boolean): Promise<CampClubResult> {
+  if (!campsOpen()) return { ok: false, status: 404, error: W.check.wrongState };
+  const rowIds = Array.isArray(rows) ? [...new Set(rows.filter((x): x is string => typeof x === 'string' && isUuid(x)))].slice(0, 500) : [];
+  if (rowIds.length === 0) return { ok: false, status: 400, error: W.check.wrongState };
+  // This camp's sign-up, before its family's payment page is closed.
+  const { data: mine, error: mineErr } = await supabaseAdmin.from('club_camp_signups').select('id').eq('id', signupId).eq('event_id', event.id).eq('org_id', org.id).maybeSingle();
+  if (mineErr) throw mineErr;
+  if (!mine) return { ok: false, status: 404, error: W.check.wrongState };
+  await closeOpenCampPage(org.id, signupId);
+  const { data, error } = await supabaseAdmin.rpc('club_camp_decline_signup', { p_org: org.id, p_event: event.id, p_signup: signupId, p_user: userId, p_rows: rowIds });
+  if (error?.code === 'ES096') return { ok: false, status: 409, error: MW.check.familyPaying };
+  if (error) return clubRefusal(error, event, '');
+  const out = data as { ended: string[]; offered: string[]; fee: boolean };
+  await writeOrgAudit(org.id, userId, null, 'camp_signup_decline_all', { eventId: event.id, signup: signupId, rows: out.ended.length, tell });
+  const told = tell ? await sendCampDeclinedAll(org, event, signupId, out.fee) : undefined;
+  await sendCampOffersQuietly(out.offered);
+  return { ok: true, told };
+}
+
+/**
+ * The club records what a camp child's guardian wrote about photos (owner 2026-12-30, question 3): a new answer, never an edit. Anyone who
+ * opens Events records a No; a Yes needs `mayYes` (an owner or admin). Open until the child's answers are removed, the camp over or
+ * cancelled included: photos outlive it. Nothing is emailed.
+ */
+export async function campClubRecordPhoto(org: Org, event: ClubEvent, signupId: string,
+  body: { child?: unknown; answer?: unknown; name?: unknown; email?: unknown; on?: unknown; tick?: unknown }, userId: string, mayYes: boolean): Promise<CampClubResult> {
+  if (!campsOpen()) return { ok: false, status: 404, error: W.check.wrongState };
+  const answer = photoPickIn(body.answer);
+  if (!answer || body.tick !== true || typeof body.child !== 'string' || !isUuid(body.child)) return { ok: false, status: 400, error: CLUB_PHOTO_WORDS.failed };
+  if (answer === 'yes' && !mayYes) return { ok: false, status: 403, error: CAMP_PHOTO_WORDS.yesNeedsAdmin };
+  const { data, error } = await supabaseAdmin.from('club_camp_children').select('id, first_name, answers_cleared_at')
+    .eq('id', body.child).eq('signup_id', signupId).eq('event_id', event.id).eq('org_id', org.id).maybeSingle();
+  if (error) throw error;
+  const child = data as { id: string; first_name: string; answers_cleared_at: string | null } | null;
+  if (!child) return { ok: false, status: 404, error: W.check.wrongState };
+  if (child.answers_cleared_at) return { ok: false, status: 409, error: CAMP_PHOTO_WORDS.cleared };
+  const saved = await recordCampPhotoAnswer({
+    orgId: org.id, club: org.name, camp: event.name, child: { id: child.id, firstName: child.first_name }, answer, userId,
+    guardianName: typeof body.name === 'string' ? body.name : '', guardianEmail: typeof body.email === 'string' ? body.email : null,
+    writtenOn: typeof body.on === 'string' ? body.on : '', timeZone: orgTimeZone(org),
+  });
+  if (!saved.ok) {
+    return { ok: false, status: saved.reason === 'failed' ? 500 : 400,
+      error: writtenError(saved.reason) };
+  }
+  await writeOrgAudit(org.id, userId, null, 'camp_photo_recorded', { eventId: event.id, signup: signupId, campChildId: child.id, answer });
+  return { ok: true };
 }
 
 /** "Move to another session": the child leaves this session and joins the other by the sign-up's rules (the back of its line

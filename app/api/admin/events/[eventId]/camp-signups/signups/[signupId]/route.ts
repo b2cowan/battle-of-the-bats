@@ -6,7 +6,8 @@ import { requireEvents } from '@/lib/club-events-auth';
 import { readsEventHealth } from '@/lib/club-events-place';
 import { readClubEvent } from '@/lib/club-events-server';
 import { isCampKind } from '@/lib/club-event-camp';
-import { campClubSendLink, openCampRecordForClub } from '@/lib/club-camp-admin-server';
+import { recordsPhotoYes } from '@/lib/club-photos-access';
+import { campClubDeclineAll, campClubRecordPhoto, campClubSendLink, openCampRecordForClub } from '@/lib/club-camp-admin-server';
 import { actorOf } from '@/lib/club-people-server';
 import { TOO_MANY } from '@/lib/public-form-throttle';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
@@ -17,7 +18,10 @@ import type { ClubEvent } from '@/lib/club-events';
  * GET — the guardian (name, email, phone, the guardian line's tick), each child ("10 this year") and the answers to the club's
  *   questions. A health answer only for staff who may read an event's (`readsEventHealth`); `health` says whether it was read.
  *   Their opening is recorded first (C12c, Session 5; the list of openings left the window 2026-12-22); unrecorded, `record.healthUnrecorded`.
+ *   `photoYes`: this reader may record a Yes to photos (an owner or admin; owner 2026-12-30, question 3).
  * POST { act: 'send_link' } — Send the link again. At most three an hour for one sign-up (the event's rule).
+ *      { act: 'decline_all', rows, tell } — Decline the whole sign-up: the rows the window named, all of them or none.
+ *      { act: 'photo', child, answer, name, email, on, tick } — record the photo answer a child's guardian wrote.
  */
 export const dynamic = 'force-dynamic';
 
@@ -44,7 +48,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     const name = health ? (await actorOf(at.ctx)).name : '';
     const record = await openCampRecordForClub({ orgId: at.ctx.org.id, eventId: at.event.id, signupId: at.signupId, health, userId: at.ctx.user.id, name });
     if (!record) return NextResponse.json({ error: W.say.notFound, code: 'not_found' }, { status: 404 });
-    return NextResponse.json({ record, health }, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json({ record, health, photoYes: recordsPhotoYes(at.ctx.role) }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     return captureAndJson(err, { error: W.say.failed, code: 'failed' }, 500);
   }
@@ -54,10 +58,16 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   try {
     const at = await eventOf(req, params);
     if ('failure' in at) return at.failure;
-    const body = await req.json().catch(() => null) as { act?: unknown } | null;
+    const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+    const org = { id: at.ctx.org.id, name: at.ctx.org.name, slug: at.ctx.org.slug, timeZone: at.ctx.org.timeZone };
+    if (body?.act === 'decline_all' || body?.act === 'photo') {
+      const r = body.act === 'photo' ? await campClubRecordPhoto(org, at.event, at.signupId, body, at.ctx.user.id, recordsPhotoYes(at.ctx.role))
+        : await campClubDeclineAll(org, at.event, at.signupId, body.rows, at.ctx.user.id, body.tell === true);
+      return r.ok ? NextResponse.json({ ok: true, told: r.told }) : NextResponse.json({ error: r.error }, { status: r.status });
+    }
     if (body?.act !== 'send_link') return NextResponse.json({ error: W.say.failed, code: 'bad_request' }, { status: 400 });
     if (!againLimiter.take(at.signupId)) return NextResponse.json({ error: TOO_MANY }, { status: 429 });
-    const r = await campClubSendLink({ id: at.ctx.org.id, name: at.ctx.org.name, slug: at.ctx.org.slug }, at.event, at.signupId, at.ctx.user.id);
+    const r = await campClubSendLink(org, at.event, at.signupId, at.ctx.user.id);
     return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: r.error }, { status: r.status });
   } catch (err) {
     return captureAndJson(err, { error: W.say.failed, code: 'failed' }, 500);

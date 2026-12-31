@@ -568,7 +568,7 @@ are pending; the promote blocks on pending); the window's day boundary is the Ea
 ## The seven open camp questions, all ruled (owner 2026-12-25, "all seven as recommended")
 
 Checked against the code on 2026-12-25 (a code read, not clicked through). These replace the open items under "Still open from
-Session 3". **3, 4 and 5 are built; 1, 2 and 6 have their prompt (Camps answers, Session 2) and wait for the owner's go.** All are wanted before camps open, and before the policy version
+Session 3". **All seven are answered: 3, 4 and 5 are built and walked; 1, 2 and 6 are built on dev (Camps answers, Session 2; walk §747).** All are wanted before camps open, and before the policy version
 is drafted. Build order: 3, 4, 5, then 1, 2, 6.
 
 1. **Families edit answers and the guardian phone** on Your sign-up, until the camp ends (not "while sign-ups are open").
@@ -676,6 +676,9 @@ Likely one new migration (679 if still free). **Ask the owner before applying it
 ---
 
 ## Camps answers, Session 2: a family's own answers, the photo answer, and a sign-up nobody wants (written 2026-12-30; starts on the owner's word)
+
+**Built on dev 2026-12-31**, migration 684 applied to dev the same day (owner yes); walk §747 in the ledger. What was found and fixed, and
+the exact policy sentences Session 6 needs (`docs/agents/legal/BOARD_READY_STAGE7_CAMPS_ANSWERS_S2_REVIEW.md`), are there.
 
 Builds answers **1, 2 and 6** above, in that order. They are the last camp answers before the policy version is drafted (Session 6).
 
@@ -817,7 +820,7 @@ the release-history memory.
    pass on every camp section against the product as it then is.
 4. **The plan-facts rider:** what camps are on which plan, in `docs/agents/strategy/PLAN_PRICING_FACTS.md` and `lib/plan-config.ts`
    together; /strategy's drift check.
-5. **The release list for /release:** production steps in order 660, 663, 666, 667, 668, 669, 670, 671, 672, 677, 678, 679, 683 (each with its
+5. **The release list for /release:** production steps in order 660, 663, 666, 667, 668, 669, 670, 671, 672, 677, 678, 679, 683, 684 (each with its
    read-back in `MANUAL_PROD_STEPS.json`; 671 needs 668 to 670 first), then the code, then the switch. /accounting's review
    runs before hand-off (it touches what the product charges and records).
 6. **The hold comes off:** `campsOpen()` on in production. The census test (`tests/unit/camps-switch-guard.test.ts`) stays as the
@@ -826,7 +829,7 @@ the release-history memory.
 
 ### Done when
 - Every open owner question answered; the policy version frozen; the camp help unheld; plan facts and `plan-config.ts` agree.
-- Production holds 660 to 672, 677 to 679 and 683 with read-backs; camps open; the board line says Board Ready's product part is done.
+- Production holds 660 to 672, 677 to 679, 683 and 684 with read-backs; camps open; the board line says Board Ready's product part is done.
 
 ---
 

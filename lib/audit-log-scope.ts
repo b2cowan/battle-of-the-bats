@@ -81,8 +81,8 @@ export const AUDIT_SCOPE_GROUPS: readonly AuditScopeGroup[] = [
     title: 'Camps',
     lines: [
       { text: 'An instructor or helper put on or taken off a camp, or given other sessions', actions: ['camp_staff_added', 'camp_staff_removed', 'camp_staff_sessions_changed'] },
-      { text: 'A child accepted, declined, waitlisted, offered a spot, moved or taken off; an offer given more time or taken back', actions: [
-        'camp_signup_approve', 'camp_signup_decline', 'camp_signup_waitlist', 'camp_signup_offer', 'camp_signup_more_time',
+      { text: 'A child or a whole sign-up accepted, declined, waitlisted, offered a spot, moved or taken off; an offer given more time or taken back', actions: [
+        'camp_signup_approve', 'camp_signup_decline', 'camp_signup_decline_all', 'camp_signup_waitlist', 'camp_signup_offer', 'camp_signup_more_time',
         'camp_signup_take_back', 'camp_signup_take_off', 'camp_signup_move',
       ] },
       { text: 'A sign-up added by hand, or its link sent again', actions: ['camp_signup_add', 'camp_signup_send_link'] },
@@ -92,6 +92,7 @@ export const AUDIT_SCOPE_GROUPS: readonly AuditScopeGroup[] = [
         'camp_refund', 'camp_withdraw_yes', 'camp_withdraw_no', 'camp_refund_marked',
       ] },
       { text: 'A child’s health answers or a guardian’s phone number opened', actions: ['camp_health_opened', 'camp_guardian_phone_opened'] },
+      { text: 'A guardian’s written photo answer recorded', actions: ['camp_photo_recorded'] },
       { text: 'A question’s answers made readable by instructors, or no longer', actions: ['camp_question_instructor_set'] },
     ],
   },

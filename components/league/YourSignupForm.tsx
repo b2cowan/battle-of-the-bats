@@ -20,6 +20,7 @@ import { DocumentBlock, QuestionField, anyUploading, toAnswerIn, type AnswerDraf
  *                   made; then the club's contact. A question added since shows as "Not answered yet". A health answer's
  *                   words are never shown here (the page opens from an emailed link): it reads "Answered", and Change can
  *                   replace or clear it.
+ *   AnswerRow       one folded row, with its Change. A camp's Your sign-up draws its rows with it too (components/public/CampAnswers.tsx).
  */
 
 type Shared = { orgSlug: string; seasonSlug: string; token: string; club: string; contact: string | null };
@@ -96,7 +97,7 @@ function draftOf(a: FamilyAnswer | undefined): AnswerDraft | undefined {
 }
 
 /** The folded row's line: "3 answered · T-shirt size YM", "2 answered · 1 not answered yet". Never a health answer. */
-function rowLine(questions: SignupQuestion[], answers: FamilyAnswer[]): string {
+function rowLine(questions: readonly SignupQuestion[], answers: readonly FamilyAnswer[]): string {
   const got = new Set(answers.map(a => a.questionId));
   const { answered, notYet } = answeredCount(questions, got);
   const sample = questions.flatMap(q => {
@@ -106,6 +107,24 @@ function rowLine(questions: SignupQuestion[], answers: FamilyAnswer[]): string {
     return c ? [`${q.label} ${c.label}`] : [];
   })[0] ?? null;
   return Y.answeredLine(answered, notYet, sample);
+}
+
+/** A row's save: null when it stood, else what to say (by question, or for the whole row). */
+export type AnswerSaved = null | { errors: Record<string, string> } | { failed: string };
+export type SaveAnswers = (child: string | null, answers: AnswerIn[], clear: string[]) => Promise<AnswerSaved>;
+
+/** The save's answer, read: the route's own field errors and sentences, else the plain failure. `onSaved` gets the body that stood. */
+export async function sendAnswers(url: string, init: RequestInit, onSaved: (data: Record<string, unknown>) => void): Promise<AnswerSaved> {
+  try {
+    const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...init });
+    const data = await res.json().catch(() => ({})) as Record<string, unknown>;
+    if (res.status === 400 && data.errors) {
+      return { errors: Object.fromEntries(Object.entries(data.errors as Record<string, string>).map(([k, v]) => [k.replace(/^q\./, ''), v])) };
+    }
+    if (!res.ok) return { failed: typeof data.error === 'string' ? data.error : Y.saveFailed };
+    onSaved(data);
+    return null;
+  } catch { return { failed: Y.saveFailed }; }
 }
 
 export function SignupAnswers({ state: first, orgSlug, seasonSlug, token, club, contact }: Shared & { state: FamilyFormState }) {
@@ -118,11 +137,13 @@ export function SignupAnswers({ state: first, orgSlug, seasonSlug, token, club, 
   ];
   if (rows.length === 0) return null;
   const anyOpen = rows.some(r => r.open);
+  const save: SaveAnswers = (child, answers, clear) => sendAnswers(`/api/league/${orgSlug}/${seasonSlug}/form/answers`,
+    { method: 'POST', body: JSON.stringify({ token, child, answers, clear }) }, data => setState(data.state as FamilyFormState));
   return (
     <div>
       <ul className={kit.list} style={{ listStyle: 'none', margin: 0, padding: 0 }} aria-label="Your answers">
         {rows.map(({ key, ...r }, i) => (
-          <AnswerRow key={key} first={i === 0} {...r} orgSlug={orgSlug} seasonSlug={seasonSlug} token={token} club={club} onSaved={setState} />
+          <AnswerRow key={key} first={i === 0} {...r} filesUrl={`/api/league/${orgSlug}/${seasonSlug}/form/files`} club={club} save={save} />
         ))}
       </ul>
       <p className={styles.fitDim}>{anyOpen ? Y.untilTeams(club, contact) : Y.afterTeams(club, contact)}</p>
@@ -130,9 +151,14 @@ export function SignupAnswers({ state: first, orgSlug, seasonSlug, token, club, 
   );
 }
 
-function AnswerRow({ first, child, title, who, open, questions, answers, orgSlug, seasonSlug, token, club, onSaved }: {
-  first: boolean; child: string | null; title: string; who: string; open: boolean; questions: SignupQuestion[]; answers: FamilyAnswer[];
-  orgSlug: string; seasonSlug: string; token: string; club: string; onSaved: (s: FamilyFormState) => void;
+export function AnswerRow({ first, child, title, who, open, questions, answers, filesUrl, club, save: send, onlyChanged = false, notes }: {
+  first: boolean; child: string | null; title: string; who: string; open: boolean; questions: readonly SignupQuestion[]; answers: readonly FamilyAnswer[];
+  /** Where a file of these answers is attached. */
+  filesUrl: string; club: string; save: SaveAnswers;
+  /** Send only what the family changed (a camp: the club reads "Changed {date}" on each answer sent). */
+  onlyChanged?: boolean;
+  /** A question's own "who can read this" lines. */
+  notes?: (q: SignupQuestion) => { healthNote?: string; shareNote?: string };
 }) {
   const [editing, setEditing] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, AnswerDraft>>({});
@@ -142,9 +168,10 @@ function AnswerRow({ first, child, title, who, open, questions, answers, orgSlug
   const [failed, setFailed] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const saved0 = new Map(answers.map(a => [a.questionId, a]));
+  const drafts0 = () => Object.fromEntries(questions.flatMap(q => { const d = draftOf(saved0.get(q.id)); return d ? [[q.id, d]] : []; }));
 
   const start = () => {
-    setDrafts(Object.fromEntries(questions.flatMap(q => { const d = draftOf(saved0.get(q.id)); return d ? [[q.id, d]] : []; })));
+    setDrafts(drafts0());
     setCleared(new Set());
     setErrors({});
     setFailed(null);
@@ -152,7 +179,7 @@ function AnswerRow({ first, child, title, who, open, questions, answers, orgSlug
     setEditing(true);
   };
   const save = async () => {
-    const send: AnswerIn[] = [];
+    const changed: AnswerIn[] = [];
     const clear: string[] = [];
     // A file that failed or was refused is named, never quietly left out of what is saved.
     const unsent: Record<string, string> = {};
@@ -161,28 +188,24 @@ function AnswerRow({ first, child, title, who, open, questions, answers, orgSlug
       if (f && (f.state === 'failed' || f.state === 'refused')) unsent[q.id] = answerError(q, child ? who : null, 'invalid');
     }
     if (Object.keys(unsent).length) { setErrors(unsent); return; }
+    const was = onlyChanged ? drafts0() : null;
     for (const q of questions) {
       const out = toAnswerIn(q.id, drafts[q.id]);
       const had = saved0.get(q.id);
-      if (out) send.push(out);
+      if (was && !cleared.has(q.id) && JSON.stringify(toAnswerIn(q.id, was[q.id])) === JSON.stringify(out)) continue;
+      if (out) changed.push(out);
       else if (cleared.has(q.id) || (had && !had.hidden && !had.file && drafts[q.id] !== undefined)) clear.push(q.id);
     }
+    // Nothing changed: nothing is sent, and the row closes.
+    if (onlyChanged && changed.length === 0 && clear.length === 0) { setEditing(false); return; }
     setSaving(true);
     setFailed(null);
-    try {
-      const res = await fetch(`/api/league/${orgSlug}/${seasonSlug}/form/answers`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, child, answers: send, clear }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 400 && data.errors) {
-        setErrors(Object.fromEntries(Object.entries(data.errors as Record<string, string>).map(([k, v]) => [k.replace(/^q\./, ''), v])));
-        return;
-      }
-      if (!res.ok) { setFailed(data.error ?? Y.saveFailed); return; }
-      onSaved(data.state as FamilyFormState);
-      setEditing(false);
-      setSaved(true);
-    } catch { setFailed(Y.saveFailed); } finally { setSaving(false); }
+    const r = await send(child, changed, clear);
+    setSaving(false);
+    if (r && 'errors' in r) { setErrors(r.errors); return; }
+    if (r) { setFailed(r.failed); return; }
+    setEditing(false);
+    setSaved(true);
   };
 
   return (
@@ -203,9 +226,9 @@ function AnswerRow({ first, child, title, who, open, questions, answers, orgSlug
             const keptLine = had && !isCleared && (had.hidden || had.file) && !toAnswerIn(q.id, drafts[q.id])
               ? (had.file ? Y.fileKept(had.file.name) : Y.healthKept) : null;
             return (
-              <div key={q.id}>
+              <div key={q.id} className={styles.askRow}>
                 <QuestionField q={q} idBase={`ys-${child ?? 'once'}`} value={drafts[q.id]} onChange={next => { setDrafts(d => ({ ...d, [q.id]: next })); setErrors(e => { const c = { ...e }; delete c[q.id]; return c; }); }}
-                  error={errors[q.id]} club={club} who={who} errorName={answerName(q, child ? who : null)} orgSlug={orgSlug} seasonSlug={seasonSlug} />
+                  error={errors[q.id]} club={club} who={who} errorName={answerName(q, child ? who : null)} orgSlug="" seasonSlug="" filesUrl={filesUrl} {...notes?.(q)} />
                 {!had && <p className={styles.fitDim} style={{ marginTop: '-0.5rem' }}>{Y.notAnsweredYet}</p>}
                 {keptLine && (
                   <p className={styles.removeAsk} style={{ marginTop: '-0.5rem' }}>

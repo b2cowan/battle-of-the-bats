@@ -33,6 +33,13 @@
 .sub { font-size: 0.8125rem; color: var(--text-secondary); }
 /* "Not sent yet": the amber of the bar above, never the quiet grey of the age it stands in for. */
 .subWaiting { font-size: 0.8125rem; font-weight: 600; color: var(--home-ink); }
+/* The age, then "No photos": it drops under the age where the two don't fit beside Health and Here, and is never cut. */
+.subLine { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; }
+.noPhotos {
+  padding: 0.05rem 0.45rem; border: 1px solid var(--home-ink); border-radius: 999px; font-size: 0.75rem; font-weight: 600; line-height: 1.35;
+  color: var(--home-ink); white-space: nowrap;
+}
+.mark { display: block; margin-top: 0.15rem; font-size: 0.8125rem; color: var(--text-secondary); }
 .waitBar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; padding: 0.75rem 0.9rem;
   border: 1px solid rgba(var(--home-amber-rgb), 0.55); border-radius: 12px; background: rgba(var(--home-amber-rgb), 0.14);

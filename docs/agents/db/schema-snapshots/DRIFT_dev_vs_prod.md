@@ -1,13 +1,13 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-30 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-31 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 490 divergence(s)** across dev/prod.
+**⚠️ 491 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 16 | 0 | — |
-| Columns | 213 | 0 | 1 |
+| Columns | 214 | 0 | 1 |
 | Indexes | 77 | 0 | 2 |
 | Constraints | 89 | 0 | — |
 | RLS / CHECK | 76 | 1 | 0 (RLS state) |
@@ -36,7 +36,7 @@
 _none_
 
 ## Columns
-### Only in DEV (213)
+### Only in DEV (214)
 - `club_camp_child_sessions.deposit_cents`
 - `club_camp_child_sessions.taken_off`
 - `club_camp_health_openings.child_id`
@@ -187,6 +187,7 @@ _none_
 - `club_camp_refunds.record_id`
 - `club_camp_refunds.request_id`
 - `club_camp_refunds.settled_at`
+- `club_camp_signups.guardian_phone_changed_at`
 - `club_camp_signups.guardian_phone_cleared_at`
 - `club_camp_staff.accepted_at`
 - `club_camp_staff.added_by`
