@@ -504,6 +504,26 @@ async function openTeamsImport(page) {
   await page.locator('[role="dialog"]:visible', { hasText: 'Import teams' }).first().waitFor({ state: 'visible', timeout: 15_000 });
 }
 
+// The blank plan's three doors (Practice plans Stage 1, Session 1B, 2026-12-30). ⚠ "Use this outline" SAVES a second later, and
+// every entry on this team needs it blank, so the plan's write is answered here and never reaches the server.
+async function pressUseThisOutline(page) {
+  await page.route('**/practice-plan', (route) => (route.request().method() === 'PUT'
+    ? route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }) : route.continue()));
+  await page.getByRole('button', { name: 'Use this outline' }).click();
+  await page.locator('[id^="block-"]').first().waitFor({ state: 'attached', timeout: 15_000 });
+  await page.waitForTimeout(300);
+}
+async function openPasteList(page) {
+  await page.getByRole('button', { name: 'Type or paste a list' }).click();
+  await page.getByRole('dialog', { name: 'Type or paste a list' }).waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(300);
+}
+async function openPasteListFilled(page) {
+  await openPasteList(page);
+  await page.getByRole('dialog').locator('textarea').fill('Warm-up 10\nThrowing progression\nStations: hitting, bunting, infield\n   rotate every 7 min\nBaserunning 15 min\nScrimmage');
+  await page.waitForTimeout(300);
+}
+
 /** The home screen's Season setup list, opened from its chip (Practice plans Stage 1: the list gained a sixth step). */
 async function openSetupList(page) {
   await page.getByRole('button', { name: /^Season setup/ }).first().click();
@@ -1351,6 +1371,12 @@ export const SCREENS = [
   { id: 'coach-first-plan-drills', session: 'coach', path: (c) => `${firstPlan(c)}/practice?section=drills`, ready: 'h1' },
   { id: 'coach-first-plan-blank-plan', session: 'coach', path: (c) => `${firstPlan(c)}/practice/${c.firstPlanEventId}`,
     ready: '[data-room="practice-plan"][data-room-state="loaded"]' },
+  { id: 'coach-first-plan-outline-used', session: 'coach', path: (c) => `${firstPlan(c)}/practice/${c.firstPlanEventId}`,
+    ready: '[data-room="practice-plan"][data-room-state="loaded"]', interact: pressUseThisOutline },
+  { id: 'coach-first-plan-paste-empty', session: 'coach', path: (c) => `${firstPlan(c)}/practice/${c.firstPlanEventId}`,
+    ready: '[data-room="practice-plan"][data-room-state="loaded"]', interact: openPasteList },
+  { id: 'coach-first-plan-paste-filled', session: 'coach', path: (c) => `${firstPlan(c)}/practice/${c.firstPlanEventId}`,
+    ready: '[data-room="practice-plan"][data-room-state="loaded"]', interact: openPasteListFilled },
   { id: 'coach-first-plan-home', session: 'coach', path: firstPlan, ready: 'h1' },
   { id: 'coach-first-plan-setup', session: 'coach', path: firstPlan, ready: 'h1', interact: openSetupList,
     scope: '[role="group"][aria-label="Season setup"]' },

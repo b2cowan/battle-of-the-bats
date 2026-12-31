@@ -569,10 +569,10 @@
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] },
     { "id": "practice-libraries-sharing", "name": "Practice plans: libraries, sharing and house league", "track": "product", "state": "open", "checked": true,
-      "files": ["PRACTICE_PLANS_LIBRARIES_SHARING_PLAN.md","PRACTICE_PLANS_LIBRARIES_SHARING_PM_BRIEF.md","COACH_PRACTICE_PLANS_REVIEW.html","PRACTICE_PLANS_STAGE1_DRAWINGS.html","PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md","PRACTICE_PLANS_1A_WALK.html"], "ledger": ["Practice libraries"],
+      "files": ["PRACTICE_PLANS_LIBRARIES_SHARING_PLAN.md","PRACTICE_PLANS_LIBRARIES_SHARING_PM_BRIEF.md","COACH_PRACTICE_PLANS_REVIEW.html","PRACTICE_PLANS_STAGE1_DRAWINGS.html","PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md","PRACTICE_PLANS_1A_WALK.html","PRACTICE_PLANS_1B_WALK.html"], "ledger": ["Practice libraries"],
       "goals": ["product"], "lane": "later", "order": 71, "phase": "Building",
-      "stage": "Now: Stage 1 (a first plan in five minutes), Session 1A is built on dev and its walk is ready: Add a practice, what Plan set means, the words, empty libraries, the tag box, the setup step and the home card → Next: Session 1B (the outline and paste a list), then 1C (the fixes)",
-      "next": "Walk Session 1A (37 steps, seven calls). Then start Session 1B in a new chat with the second line of PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md.",
+      "stage": "Now: Stage 1 (a first plan in five minutes), Session 1B (the outline and paste a list) is built on dev, walk ready (35 steps) → Next: Session 1C (the fixes)",
+      "next": "Walk Session 1B (PRACTICE_PLANS_1B_WALK.html, 35 steps and 10 calls). Then start Session 1C (the fixes) in a new chat with the third line of PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md.",
       "remains": "Nine stages, each drawn and ruled first: a first plan in five minutes; libraries that scale; variations and a link on a drill; the club’s practice library; house league coaches get the club’s plan; copy and share; practice-day helpers; programs; drawn diagrams.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [{ "text": "Walk Practice plans Session 1A, getting to a first plan (37 steps, seven calls)", "url": "https://claude.ai/artifact/9i9Z6EJfuvuoKjB1cuZaG9" }] }

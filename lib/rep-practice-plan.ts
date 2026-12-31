@@ -1311,6 +1311,34 @@ export function computeBlockClocks(
   return walkBlockClocks(blocks, eventStartsAt, eventEndsAt).clocks;
 }
 
+// ── Blocks added by name and length (Practice plans Stage 1, Session 1B, 2026-12-30) ──
+
+/** A block as a name and a length, with "What you're doing" when a list gave it some: what the outline and a pasted list add. */
+export type PlainBlock = { title: string; minutes: number; description?: string };
+
+const fromPlain = (block: PlainBlock): PracticePlanBlock => ({
+  id: newPracticePlanId(),
+  title: block.title,
+  duration: { minutes: block.minutes },
+  ...(block.description ? { description: block.description } : {}),
+});
+
+/**
+ * The plan with these blocks after its last one. ⚠ ADDS, never replaces: a goal, a description, groups and every block
+ * already there are kept (ruling 4). The same settling pass every change to the blocks runs.
+ */
+export function withPlainBlocks(plan: PracticePlan, blocks: readonly PlainBlock[]): PracticePlan {
+  return settlePlanLevels({ ...plan, blocks: [...plan.blocks, ...blocks.map(fromPlain)] });
+}
+
+/** When each of these would start if they were added now, in the plan's own clock ("" with no start time to count from). */
+export function plainBlockStarts(
+  plan: PracticePlan, blocks: readonly PlainBlock[], eventStartsAt: string | null | undefined, eventEndsAt: string | null | undefined,
+): string[] {
+  const { clocks } = walkBlockClocks([...plan.blocks, ...blocks.map(fromPlain)], eventStartsAt, eventEndsAt);
+  return blocks.map((_, i) => clocks[plan.blocks.length + i]?.startLabel ?? '');
+}
+
 /**
  * Does a block's player list mean the WHOLE TEAM (stage 5, P5)? Yes when it names nobody — the
  * plan page's own word for an empty list — and yes when the named set is exactly the active

@@ -299,6 +299,23 @@ describe('practice plans on a phone · stage 1 (K1–K4)', () => {
     assert.match(src, /\{canAddBlock && !phoneAddRow && \(/);
   });
 
+  it('Practice plans Stage 1 (2026-12-30) — one lime on a blank plan, and a list can be pasted from the phone\'s "⋯"', () => {
+    const page = stripComments(readSource('app/[orgSlug]/coaches/teams/[teamId]/practice/[eventId]/page.tsx'));
+    // Ruling 5: "Use this outline" is the lime while the example shows; the first block is, otherwise.
+    assert.match(src, /className=\{firstBlock && !shownExample \? styles\.btnPrimary : styles\.btnSecondary\} data-pp-add-row/);
+    // Ruling 4: the example is the exact opposite of "Start this plan from…" — one test, two readers.
+    assert.match(page, /writing && hasStart\s*\? \(\) => \{/);
+    assert.match(page, /example=\{writing && !hasStart && outline \? \{/);
+    assert.match(page, /const hasStart = startableTemplates\.length > 0 \|\| previousWithPlans\.length > 0 \|\| hasPastSeasonPlans;/);
+    // 1B ask 1: the phone's add row has no quiet line, so the list lives behind "⋯", only while writing.
+    assert.match(page, /const canPaste = writing && plan\.blocks\.length < MAX_BLOCKS;/);
+    assert.match(page, /\{canPaste && \(\s*<CoachToolbarMenuItem [^>]*[^=]>\} label="Type or paste a list"/);
+    // The outline and a pasted list ADD; neither goes through the copy that replaces a plan.
+    assert.match(page, /const next = withPlainBlocks\(before, blocks\);/);
+    // PH20: both lines of the gutter are 12px on a phone.
+    assert.match(css, /\.ppTlGutter small \{ font-size: var\(--type-support\); \}/);
+  });
+
   it('K4 — "Start from a drill" while still on the new block (asks first), the block kept until a pick; the title takes the cursor', () => {
     // §231 walk (owner 2026-09-25, "agreed, make it match" — the station's rule one level up).
     assert.match(src, /const offerSheetFromDrill = !!sheetBlock && freshId === sheetBlock\.id && !readOnly && \(drills\.length > 0 \|\| circuits\.length > 0\);/);
@@ -333,7 +350,7 @@ describe('practice plans on a phone · stage 1 (K1–K4)', () => {
   });
 
   it('the stylesheet: the phone gutter is the clock alone, and the eyebrow is never uppercased', () => {
-    assert.match(css, /\.ppTl \{ --pp-gutter-w: 5rem; \}/);
+    assert.match(css, /\.ppTl \{ --pp-gutter-w: 5\.4rem; \}/);
     assert.doesNotMatch(css, /\.ppTl \{ --pp-gutter-w: 5\.75rem; \}/);
     const eyebrow = css.slice(css.indexOf('.ppBlockSheetEyebrow {'), css.indexOf('}', css.indexOf('.ppBlockSheetEyebrow {')));
     assert.ok(eyebrow.length > 0);

@@ -583,7 +583,11 @@ describe('2d · the rest of the hand-built coach windows move onto the one windo
     // B9: the list pickers and Send to staff never ask (a pick writes; Send holds choices, nothing typed).
     const send = readCode(`${P}/_PracticeSendSheet.tsx`);
     assert.match(send, /<QuestionShell open onClose=\{onClose\} busy=\{busy\} ariaLabel="Send to staff" title="Send to staff"/);
-    assert.match(page, /<QuestionShell open onClose=\{\(\) => setCopyOpen\(false\)\} ariaLabel="Start this plan from" title="Start this plan from…">/);
+    // Practice plans Stage 1, ruling 4 (2026-12-30): "An outline" is its fourth source, the one with a button in the foot,
+    // and the window took the wider size so four tabs hold one line. It still never asks.
+    assert.match(page, /<QuestionShell open onClose=\{\(\) => setCopyOpen\(false\)\} wide ariaLabel="Start this plan from" title="Start this plan from…"\s+footer=\{copySource === 'outline' && outline/);
+    // "Type or paste a list" (ruling 8) holds typed words, so it does ask.
+    assert.match(readCode(`${P}/_PasteListWindow.tsx`), /<QuestionShell open onClose=\{onClose\} widest dirty=\{text\.trim\(\) !== ''\}/);
     assert.match(editor, /<QuestionShell open onClose=\{onClose\} ariaLabel="Groups from another practice" title="Groups from another practice">/);
     assert.match(editor, /<QuestionShell open onClose=\{onClose\} ariaLabel=\{title\} title=\{title\}>/, 'the drill picker');
     assert.match(editor, /<QuestionShell open onClose=\{\(\) => setAttach\(null\)\} ariaLabel="Choose players" title="Choose players"/);

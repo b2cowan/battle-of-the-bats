@@ -6,7 +6,7 @@ import {
   type DragEndEvent, type DragOverEvent, type DragStartEvent,
 } from '@dnd-kit/core';
 import {
-  Check, ChevronLeft, ChevronRight, ChevronUp, Copy, GripVertical, Library, Pencil, Plus, Repeat, Trash2, Users, X,
+  Check, ChevronLeft, ChevronRight, ChevronUp, ClipboardList, Copy, GripVertical, Library, Pencil, Plus, Repeat, Trash2, Users, X,
 } from 'lucide-react';
 import {
   DEFAULT_BLOCK_MINUTES, MAX_BLOCKS, MAX_COACHING_POINTS, MAX_DESCRIPTION_LEN, MAX_GROUPS, MAX_MINUTES, MAX_SHORT_TEXT_LEN,
@@ -3255,6 +3255,14 @@ interface Props {
    */
   onStartFrom?: () => void;
   /**
+   * The outline shown as an EXAMPLE on a blank plan (Practice plans Stage 1, rulings 3 to 5, 2026-12-30), and the press that
+   * makes it real. The PAGE decides who sees it (a team with nothing to start from) and adds the blocks; it goes the moment
+   * the plan has a block, by any road.
+   */
+  example?: { sentence: string; rows: { title: string; minutes: number; start: string }[]; onUse: () => void };
+  /** "Type or paste a list" (ruling 8): the page's window. A button while the plan is blank, a quiet link after that. */
+  onPasteList?: () => void;
+  /**
    * The season's staff as people (mig 303) — the staff pickers' first group — and how to mint a
    * word linked to one; absent on a read-only surface, the template room and the circuit editor.
    */
@@ -3278,7 +3286,7 @@ export default function PracticePlanEditor({
   staffTags = [], onCreateStaffTag, equipmentTags = [], onCreateEquipmentTag,
   staffManage, onStaffTagsChanged, equipmentManage, onEquipmentTagsChanged,
   focusManage, onFocusTagsChanged,
-  eventStartsAt, eventEndsAt, readOnly, onEdit, onDoneEditing, goalInputId, withoutPeople = false, onStartFrom,
+  eventStartsAt, eventEndsAt, readOnly, onEdit, onDoneEditing, goalInputId, withoutPeople = false, onStartFrom, example, onPasteList,
   staffPeople = [], onPickStaffPerson, viewerBlockIds, viewerStationIds, groupingsElsewhere = [],
 }: Props) {
   const confirm = useConfirm();
@@ -4397,10 +4405,15 @@ export default function PracticePlanEditor({
   };
   /* "Start this plan from…" is a white BUTTON beside the lime first block on the blank page (owner,
      2026-11-24 — it sat in the quiet line and a coach, and the demo, walked straight past it; drawings
-     PRACTICE_START_FROM_DRAWINGS.html). It leaves the quiet list, so the list is the drill library only. */
+     PRACTICE_START_FROM_DRAWINGS.html). */
   const startFromButton = firstBlock && onStartFrom ? onStartFrom : null;
+  const shownExample = firstBlock && layout.timeline ? example : undefined;
+  // "Type or paste a list" is a button beside the first block and a quiet link after it (Practice plans Stage 1, ruling 8).
+  /** When the add row's block would start. Under the example the times are already in its rows. */
+  const addRowStart = shownExample ? '' : nextStartLabel ?? '';
   const ghostAlternatives = [
     drills.length > 0 || circuits.length > 0 ? { label: 'a drill from your library', onClick: openLibrary } : null,
+    !firstBlock && onPasteList ? { label: 'a list you paste', onClick: onPasteList } : null,
   ].filter((a): a is { label: string; onClick: () => void } => !!a);
   const removeFocus = () => {
     const next = { ...plan };
@@ -4659,7 +4672,23 @@ export default function PracticePlanEditor({
           the ghost row: the page's ONE lime while the plan is blank ("+ Add the first block"),
           a quiet "+ Add a block" after that. Between the rows, and under the last, the GAPS a
           drag lands in (stage 4, L2) — nothing until something is lifted. */}
+      {shownExample && <p className={styles.ppTeach}>{shownExample.sentence}</p>}
       <div className={styles.ppTl}>
+        {/* ── The example (Practice plans Stage 1, ruling 3) — a picture of what "Use this outline" adds, never blocks: a
+            dashed rail, lighter type and the word Example set it apart, and nothing in it can be pressed or focused. ── */}
+        {shownExample && (
+          <ol className={styles.ppTlExample} role="list" aria-label="Example outline, not on the plan yet">
+            {shownExample.rows.map((row, i) => (
+              <li key={row.title} className={styles.ppTlRow}>
+                <div className={styles.ppTlGutter}>{row.start}<small>{row.minutes} min</small></div>
+                <div className={styles.ppTlExampleRow}>
+                  <span>{row.title}</span>
+                  {i === 0 && <span className={styles.ppTlExampleWord}>Example</span>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
         {plan.blocks.map((block, i) => (
           <Fragment key={block.id}>
           {layout.timeline && (
@@ -4689,9 +4718,9 @@ export default function PracticePlanEditor({
         )}
         {canAddBlock && !phoneAddRow && (
           <div className={styles.ppTlRow}>
-            <div className={styles.ppTlGutter}>
-              {nextStartLabel ?? ''}
-              {nextStartLabel && <small>{firstBlock ? 'start' : 'next'}</small>}
+            <div className={styles.ppTlGutter} data-example={shownExample ? 'on' : undefined}>
+              {addRowStart}
+              {addRowStart && <small>{firstBlock ? 'start' : 'next'}</small>}
             </div>
             <div className={styles.ppTlGhost}>
               {/* The ghost row IS the next block: pressing it writes one at the time in the gutter,
@@ -4699,7 +4728,13 @@ export default function PracticePlanEditor({
                   screen — is why the first block is lime and every later one is not. */}
               {/* `data-pp-add-row` here too: deleting the ONLY block from its phone sheet lands focus on
                   this row, since the plan is blank again (/review, 2026-09-23). */}
-              <button type="button" className={firstBlock ? styles.btnPrimary : styles.btnSecondary} data-pp-add-row onClick={addBlock}>
+              {/* ONE lime (ruling 5): "Use this outline" while the example shows, the first block otherwise. */}
+              {shownExample && (
+                <button type="button" className={styles.btnPrimary} onClick={shownExample.onUse}>
+                  <Check size={14} aria-hidden /> Use this outline
+                </button>
+              )}
+              <button type="button" className={firstBlock && !shownExample ? styles.btnPrimary : styles.btnSecondary} data-pp-add-row onClick={addBlock}>
                 <Plus size={14} aria-hidden /> {firstBlock ? 'Add the first block' : 'Add a block'}
               </button>
               {startFromButton && (
@@ -4707,17 +4742,25 @@ export default function PracticePlanEditor({
                   <Copy size={14} aria-hidden /> Start this plan from…
                 </button>
               )}
-              <span className={styles.ppTlQuiet}>
-                {DEFAULT_BLOCK_MINUTES} min
-                {ghostAlternatives.map((alt) => (
-                  <span key={alt.label} className={styles.ppTlQuietAlt}>
-                    {/* A no-break space leads the separator: the span is an inline-block (so the
-                        phrase wraps as a unit) and an ordinary leading space would collapse. */}
-                    {'\u00A0· '}
-                    <button type="button" className={styles.ppTlQuietLink} onClick={alt.onClick}>{alt.label}</button>
-                  </span>
-                ))}
-              </span>
+              {firstBlock && onPasteList && (
+                <button type="button" className={styles.btnSecondary} onClick={onPasteList}>
+                  <ClipboardList size={14} aria-hidden /> Type or paste a list
+                </button>
+              )}
+              {(!shownExample || ghostAlternatives.length > 0) && (
+                <span className={styles.ppTlQuiet}>
+                  {DEFAULT_BLOCK_MINUTES} min
+                  {ghostAlternatives.map((alt, i) => (
+                    <span key={alt.label} className={styles.ppTlQuietAlt}>
+                      {/* A no-break space leads the separator: the span is an inline-block (so the
+                          phrase wraps as a unit) and an ordinary leading space would collapse.
+                          dot-join-ok: one dot, after the length; the alternatives read as a choice, never a dotted chain. */}
+                      {i === 0 ? '\u00A0· ' : '\u00A0or '}
+                      <button type="button" className={styles.ppTlQuietLink} onClick={alt.onClick}>{alt.label}</button>
+                    </span>
+                  ))}
+                </span>
+              )}
             </div>
           </div>
         )}

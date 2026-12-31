@@ -17,11 +17,12 @@ import { canWriteDevelopment } from '@/lib/coach-capabilities';
 import { formatInOrgZone, orgDayKey } from '@/lib/timezone';
 import { formatStoredClock } from '@/lib/utils';
 import { useMinuteClock } from '@/lib/use-minute-clock';
-import { practiceHasPlan, practiceIsRecord, practicePlanState, practiceStarted } from '@/lib/practice-state';
+import { practiceHasPlan, practiceIsRecord, practiceLengthMinutes, practicePlanState, practiceStarted } from '@/lib/practice-state';
+import { outlineSentence, practiceOutline } from '@/lib/practice-outline';
 import {
-  computeBlockClocks, copyPracticePlanForReuse, dropUntouchedBlocks, emptyPracticePlan, groupingsFromPractices, isPracticePlanEmpty, isUntouchedNewBlock, levelsForStaffTags,
-  newPracticePlanId, planHasContent, practicePlanLevels, tagNamesById,
-  type PracticePlan,
+  MAX_BLOCKS, computeBlockClocks, copyPracticePlanForReuse, dropUntouchedBlocks, emptyPracticePlan, groupingsFromPractices, isPracticePlanEmpty, isUntouchedNewBlock, levelsForStaffTags,
+  newPracticePlanId, plainBlockStarts, planHasContent, practicePlanLevels, tagNamesById, withPlainBlocks,
+  type PlainBlock, type PracticePlan,
 } from '@/lib/rep-practice-plan';
 import { HowItWent, NoPlanRecord, PracticeScheduleLink, PracticeWhenDoor, PracticeWhenLine } from '@/components/coaches/PracticeSheetChrome';
 import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coaches/QuestionShell';
@@ -43,6 +44,8 @@ import type { DrillInput, DrillReach, RepTeamDrill } from '@/lib/rep-drills';
 import type { CircuitInput, RepTeamCircuit } from '@/lib/rep-circuits';
 import type { PracticeWeekScoutingBridge } from '@/lib/coach-opponent-nudge';
 import type { PickablePerson, PickableTag } from '@/components/coaches/TagPicker';
+import PasteListWindow from '../_PasteListWindow';
+import PlainBlockTable from '../_PlainBlockTable';
 import PracticeSendSheet, { type SendSheetChoice } from '../_PracticeSendSheet';
 import { AUDIENCE_SENT_LABEL, joinNames, practiceDayLabel, sentToNames, type PracticeStaffPerson } from '@/lib/practice-plan-send';
 import styles from '../../../../coaches.module.css';
@@ -131,33 +134,42 @@ const LIBRARY_DOCK_KEY = 'coach-practice-library-dock';
  */
 const LIBRARY_DOCK_MIN_COLUMN = 1156;
 
-/** The three places a plan can start from (frame 05; "past" added by P3 C2). */
-type CopySource = 'template' | 'previous' | 'past';
+/** The places a plan can start from (frame 05; "past" added by P3 C2, "outline" by Practice plans Stage 1, ruling 4). */
+type CopySource = 'template' | 'previous' | 'past' | 'outline';
 
 /**
- * ⚠ **ONE record per source, so a fourth cannot arrive half-dressed.** The tab label and the
+ * ⚠ **ONE record per source, so a new one cannot arrive half-dressed.** The tab label and the
  * bargain-sentence under it used to be written in two separate places — a hand-listed row of
  * buttons and a chained ternary — which meant adding "A past season" was two edits that nothing
  * tied together, and forgetting the second would have shown the wrong promise under the right tab.
  *
  * ⚠ Every hint says the same thing in its own words, deliberately: a coach must never have to
- * guess whether copying EDITS what they copied from. It does not.
+ * guess whether copying EDITS what they copied from. It does not. The outline is the one that ADDS
+ * instead of replacing, so its hint says that.
  */
-const COPY_SOURCES: ReadonlyArray<{ id: CopySource; label: string; hint: string }> = [
+const COPY_SOURCES: ReadonlyArray<{ id: CopySource; label: string; hint: string; /** What its search box looks through; absent, no box. */ search?: string }> = [
   {
     id: 'template',
     label: 'A template',
+    search: 'templates',
     hint: 'This copies the template onto this practice. The template is left exactly as it is, and anything you change here stays here.',
   },
   {
     id: 'previous',
     label: 'A previous practice',
+    search: 'practices',
     hint: 'This copies the plan onto this practice. The practice you copy from is left exactly as it is, and anything you change here stays here.',
   },
   {
     id: 'past',
     label: 'A past season',
+    search: 'practices',
     hint: 'This copies what you wrote onto this practice. The finished season is left exactly as it is, nothing is added to your templates, and the groups come across empty — last year’s players aren’t on this year’s roster.',
+  },
+  {
+    id: 'outline',
+    label: 'An outline',
+    hint: 'This adds four blocks, each with a name and a length, sized to this practice. Unlike the others it replaces nothing: anything already written here stays.',
   },
 ];
 
@@ -242,6 +254,8 @@ export default function CoachPracticePlanPage({
   /** Which source the one picker is showing (frame 05) — see COPY_SOURCES. */
   const [copySource, setCopySource] = useState<CopySource>('template');
   const [copyQuery, setCopyQuery] = useState('');
+  /** "Type or paste a list" (Practice plans Stage 1, ruling 8). */
+  const [pasteOpen, setPasteOpen] = useState(false);
   /**
    * The past-season rows, FETCHED ONLY WHEN THE TAB IS FIRST OPENED (P3 C2).
    *
@@ -587,6 +601,28 @@ export default function CoachPracticePlanPage({
     setDirty(true);
     setSaveError('');
   }
+
+  /**
+   * Put named blocks after the last one: the outline and a pasted list (Practice plans Stage 1, rulings 4 and 8). ⚠ It ADDS;
+   * the copy sources below replace. A block nobody typed in is dropped here rather than at Done editing, so it cannot take
+   * minutes from the new ones and then go. What was pressed goes with the blank plan, so the keyboard lands on the first new block.
+   */
+  const focusBlockRef = useRef<string | null>(null);
+  function addPlainBlocks(blocks: readonly PlainBlock[]) {
+    const before = dropUntouchedBlocks(planRef.current);
+    const next = withPlainBlocks(before, blocks);
+    focusBlockRef.current = next.blocks[before.blocks.length]?.id ?? null;
+    updatePlan(next);
+    setCopyOpen(false);
+    setPasteOpen(false);
+  }
+  useEffect(() => {
+    const id = focusBlockRef.current;
+    if (!id) return;
+    focusBlockRef.current = null;
+    // The row itself, not the grip in its gutter.
+    document.getElementById(`block-${id}`)?.querySelector<HTMLElement>(':scope > button')?.focus();
+  }, [plan]);
 
   /**
    * "Save to my drills…" (D18) — explicit promotion, never automatic.
@@ -994,12 +1030,23 @@ export default function CoachPracticePlanPage({
   // Read once here so the picker below (which renders outside the `!data` guard) never has to
   // null-check the load state mid-JSX.
   const templates = data?.templates ?? [];
+  /* IS THERE ANYTHING TO START FROM? One answer, two readers (Practice plans Stage 1, ruling 4, 2026-12-30): it shows "Start
+     this plan from…", and its opposite shows the example outline. ⚠ Each source counts only what it can actually offer — a
+     template or an earlier plan with nothing in its blocks is not a start. */
+  const startableTemplates = templates.filter(t => planHasContent(t.plan));
+  const hasStart = startableTemplates.length > 0 || previousWithPlans.length > 0 || hasPastSeasonPlans;
+  /** The four-block outline for this practice: offered only on a blank plan, and null when the practice is too short for one. */
+  const outlineLength = event ? practiceLengthMinutes(event.startsAt, event.endsAt ?? null) : null;
+  const outline = event && plan.blocks.length === 0 ? practiceOutline(outlineLength) : null;
+  const outlineStarts = outline && event ? plainBlockStarts(emptyPracticePlan(), outline, event.startsAt, event.endsAt) : [];
   // The toolbar's door (P4) reads the hub card's own state — blocks and the window — never a
   // second rule. `plan` is the sheet as edited (an unsaved first block counts, as it does for
   // "How it went"), and the event's start is the schedule's.
   const runState = event ? practicePlanState({ practicePlan: plan, startsAt: event.startsAt, endsAt: event.endsAt }, nowMs) : 'none';
   /** May write the SHEET now — a writer who chose Edit (or opened an empty upcoming plan). */
   const writing = canWrite && !reading;
+  /** A list can be added while there is room for a block; past the ceiling the add row goes too. */
+  const canPaste = writing && plan.blocks.length < MAX_BLOCKS;
   /** The toolbar's one edit door — "Edit" while reading, "Done editing" while writing (R3). */
   const editDoor = canWrite ? (reading ? 'edit' : 'done') : null;
 
@@ -1157,7 +1204,11 @@ export default function CoachPracticePlanPage({
    * subtree. A called function just returns nodes into the parent's tree, so nothing remounts and
    * the search box keeps its focus between keystrokes.
    */
+  const source = COPY_SOURCES.find(s => s.id === copySource);
   function renderPickList() {
+    if (copySource === 'outline') {
+      return outline && <PlainBlockTable label="The outline" blocks={outline} starts={outlineStarts} />;
+    }
     if (copySource === 'template') {
       if (templates.length === 0) {
         return (
@@ -1171,7 +1222,7 @@ export default function CoachPracticePlanPage({
       // ⚠ Only a template that HOLDS A BLOCK is offered as a start (stage 4, L4): an empty one is
       // listed on its tab reading "Nothing in it yet", one click from the editor that finishes it,
       // and never here. "Start from blank" stays where it was.
-      const startable = filterTagged(templates.filter(t => planHasContent(t.plan)), copyQuery, new Set());
+      const startable = filterTagged(startableTemplates, copyQuery, new Set());
       if (startable.length === 0) return <p className={styles.formHint}>No template with a block in it matches that.</p>;
       return startable.map(template => (
         <button key={template.id} type="button" className={styles.ppPickRow}
@@ -1392,6 +1443,11 @@ export default function CoachPracticePlanPage({
                           label="More for this practice plan"
                           icon={<MoreHorizontal size={18} aria-hidden />}
                         >
+                          {/* The phone's "Add a block" is one row with no quiet line, so a list is pasted from here
+                              (1B ask 1, 2026-12-30). A computer has the link beside "Add a block". */}
+                          {canPaste && (
+                            <CoachToolbarMenuItem icon={<ClipboardList size={14} aria-hidden />} label="Type or paste a list" onSelect={() => setPasteOpen(true)} />
+                          )}
                           {deskActions.map(a => (
                             <CoachToolbarMenuItem key={a.key} icon={a.icon} label={a.label} onSelect={a.onSelect} />
                           ))}
@@ -1546,25 +1602,31 @@ export default function CoachPracticePlanPage({
                   onEdit={canWrite && reading ? startEditing : undefined}
                   onDoneEditing={canWrite && !reading && (plan.blocks.length > 0 || isPracticeRecord) ? doneEditing : undefined}
                   goalInputId={PLAN_GOAL_INPUT_ID}
-                  // ⚠ ONE control, THREE sources (frame 05; P3 C2 added the third) — never a
+                  // ⚠ ONE control, FOUR sources (frame 05; P3 C2 added the third) — never a
                   // second door. Offered on the blank page when there is anything at all to
                   // start from, which from P3 C2 includes a past season: without that clause the
                   // coach planning the first practice of a brand-new season, with no templates
                   // yet, saw no door at all — and they are precisely who the third source exists
                   // for. The editor hides it the moment a block exists (stage 1, D5).
                   onStartFrom={
-                    writing && (previousWithPlans.length > 0 || templates.length > 0 || hasPastSeasonPlans)
+                    writing && hasStart
                       ? () => {
                           setCopyOpen(true);
                           // Land on the fullest source the coach has, in order of nearness to tonight.
                           openCopySource(
-                            templates.length > 0 ? 'template'
+                            startableTemplates.length > 0 ? 'template'
                               : previousWithPlans.length > 0 ? 'previous'
                                 : 'past',
                           );
                         }
                       : undefined
                   }
+                  example={writing && !hasStart && outline ? {
+                    sentence: outlineSentence(outlineLength),
+                    rows: outline.map((row, i) => ({ ...row, start: outlineStarts[i] })),
+                    onUse: () => addPlainBlocks(outline),
+                  } : undefined}
+                  onPasteList={canPaste ? () => setPasteOpen(true) : undefined}
                 />
 
                 {/* ── "How it went" (D17, frame 07) at the FOOT of the live page — ABSENT until the
@@ -1626,7 +1688,12 @@ export default function CoachPracticePlanPage({
         <SaveStatusPill saving={saving} dirty={dirty} error={saveError} onRetry={handleSave} />
       )}
 
-      {/* ── "Start this plan from…" — ONE picker, THREE sources (frame 05; P3 C2) ──
+      {pasteOpen && canPaste && event && (
+        <PasteListWindow plan={dropUntouchedBlocks(plan)} startsAt={event.startsAt} endsAt={event.endsAt ?? null}
+          onAdd={addPlainBlocks} onClose={() => setPasteOpen(false)} />
+      )}
+
+      {/* ── "Start this plan from…" — ONE picker, FOUR sources (frame 05; P3 C2; the outline 2026-12-30) ──
           The "previous practice" half is slice 1a's control, widened rather than joined by a
           rival door: a coach reaching for last Tuesday and a coach reaching for their standard
           Tuesday are answering the same question, and two buttons would make them choose a
@@ -1637,35 +1704,35 @@ export default function CoachPracticePlanPage({
       {/* ⚖ THE ONE WINDOW, A LIST PICKER (One Window 2d, call B9): a form that fills a phone; a tap outside does
           nothing, Escape and Back close it. It never asks — a pick writes, and a tab or a search is not typing. */}
       {copyOpen && (
-      <QuestionShell open onClose={() => setCopyOpen(false)} ariaLabel="Start this plan from" title="Start this plan from…">
-            {/* All three tabs are always offered; a source with nothing in it says so inside
-                rather than vanishing, so the routes stay learnable. ⚠ "A past season" is offered
+      <QuestionShell open onClose={() => setCopyOpen(false)} wide ariaLabel="Start this plan from" title="Start this plan from…"
+        footer={copySource === 'outline' && outline
+          ? <button type="button" className={styles.btnPrimary} onClick={() => addPlainBlocks(outline)}>Use this outline</button>
+          : undefined}>
+            {/* The first three tabs are always offered; a source with nothing in it says so inside
+                rather than vanishing, so the routes stay learnable. An outline is absent only for a practice too short for one. ⚠ "A past season" is offered
                 even when this team has none — its empty state is the sentence that teaches a
                 first-year coach the feature exists for next autumn. */}
             <div className={styles.ppSourceTabs} role="tablist" aria-label="Where to start from">
-              {COPY_SOURCES.map(source => (
-                <button key={source.id} type="button" role="tab" className={styles.ppSourceTab}
-                  aria-selected={copySource === source.id}
-                  data-on={copySource === source.id ? 'on' : undefined}
-                  onClick={() => openCopySource(source.id)}>
-                  {source.label}
+              {COPY_SOURCES.filter(s => s.id !== 'outline' || outline).map(s => (
+                <button key={s.id} type="button" role="tab" className={styles.ppSourceTab}
+                  aria-selected={copySource === s.id}
+                  data-on={copySource === s.id ? 'on' : undefined}
+                  onClick={() => openCopySource(s.id)}>
+                  {s.label}
                 </button>
               ))}
             </div>
 
             <p className={styles.formHint} style={{ padding: '0.5rem 0' }}>
-              {COPY_SOURCES.find(s => s.id === copySource)?.hint}
+              {source?.hint}
             </p>
 
-            <input className={styles.input} enterKeyHint="search" value={copyQuery} onChange={e => setCopyQuery(e.target.value)}
-              placeholder={copySource === 'template' ? 'Search templates…' : 'Search practices…'}
-              aria-label={copySource === 'template' ? 'Search templates' : 'Search practices'} />
+            {source?.search && (
+              <input className={styles.input} enterKeyHint="search" value={copyQuery} onChange={e => setCopyQuery(e.target.value)}
+                placeholder={`Search ${source.search}…`} aria-label={`Search ${source.search}`} />
+            )}
 
-            {/* ⚠ The branch dispatch lives in `renderPickList` rather than in a ternary chain here.
-                With three sources it had become one 78-line expression whose last four clauses were
-                all secretly the third source's states — the code no longer looked like the "three
-                sources" it implements, and a fourth would have been threaded through by matching
-                brackets. */}
+            {/* ⚠ The branch dispatch lives in `renderPickList`, one early return per source, never a ternary chain here. */}
             <div className={styles.ppPickList}>{renderPickList()}</div>
       </QuestionShell>
       )}

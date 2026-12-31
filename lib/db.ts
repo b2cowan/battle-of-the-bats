@@ -38,7 +38,7 @@ import { checklistLeft, seasonChecklist } from './house-league-season';
 import { cleanSiteList } from './public-site-patch';
 import { keptNameFor, recordPersonName, shownEmail } from './kept-names';
 import { Tournament, TournamentStatus, Venue, VenueFacility, OrgVenue, OrgVenueFacility, FacilityType, Division, Pool, PoolSlot, Team, Game, Announcement, PlayoffConfig, RuleSection, Resource, Organization, OrganizationMember, OrgPlan, OrgRole, TournamentArchive, OrgPublicSiteContent, ClubNotice, AccountingLedger, AccountingEntry, LedgerSummary, AccountingEntryStatus, AccountingEntryType, LeagueSeason, LeagueDivision, LeagueTeam, LeagueRegistration, LeagueGame, LeagueSeasonSummary, LeagueRegistrationStatus, LeagueSeasonStatus, LeaguePractice, LeaguePracticeStatus, RepTeam, RepProgramYear, RepProgramYearStatus, RepTeamCoach, RepTryoutRegistration, RepTryoutRegistrationStatus, RepTryout, RepTryoutSession, RepTryoutRubric, RepTryoutRubricCategory, RepTryoutEvaluatorSession, RepTryoutScore, RepRosterPlayer, RepRosterStatus, RepTeamEvent, PracticePlanSendAudience, RepEventType, RepTeamEventAttendance, RepAttendanceStatus, RepLineupMode, RepTeamLineup, RepTeamLineupEntry, RepTeamCallUpAppearance, RepCallUpPoolEntry, RepTeamLineupTemplate, RepTeamLineupTemplateEntry, RepTeamTag, RepTagKind, RepTeamAwardType, RepPlayerAward, RepTeamMeasurableType, RepTeamDrill, RepTeamPlanTemplate, RepTeamCircuit, RepTeamPlace, RepPlayerMeasurable, RepPlayerDevelopmentGoal, RepDevelopmentGoalStatus, RepDevelopmentGoalOrigin, RepDevelopmentGoalReview, RepDevelopmentGoalReviewShown, RepPlayerObservation, RepPlayerNote, RepEvaluationNotAssessed, RepPlayerTryoutBaseline, RepTryoutBaselineSnapshot, RepTeamEvaluationSession, RepPlayerContinuityLink, RepContinuityStatus, RepDocumentTemplate, RepDocumentType, RepPlayerDocument, RepAllocationSplit, RepAllocationInstallment, RepPlayerDuesSchedule, RepPlayerDuesInstallment, RepTeamExpense, RepTeamMoneyIn, MoneyInKind, MoneyInSource, OrgPayee, TournamentRegistrationField, TournamentRegistrationFieldAnswer, TournamentRegistrationFieldType } from './types';
-import { parsePracticePlan, type PracticePlan, type PracticePlanBlock } from './rep-practice-plan';
+import { parsePracticePlan, planHasContent, type PracticePlan, type PracticePlanBlock } from './rep-practice-plan';
 import { planToTemplateShape } from './rep-plan-templates';
 import { blockToCircuitShape } from './rep-circuits';
 import { computeTournamentStandings, type DivisionStandingRow } from './tie-breakers';
@@ -9026,6 +9026,9 @@ export async function getRepTeamPracticePlansAcrossSeasons(
  * have to revisit both.
  */
 
+/** How many past plans the check below looks at before it answers yes without knowing. */
+const PAST_PLAN_PROBE = 10;
+
 /**
  * Does this team have a practice plan from any season OTHER than the one given? (P3 C2.)
  *
@@ -9034,30 +9037,29 @@ export async function getRepTeamPracticePlansAcrossSeasons(
  * practice THIS season — so the coach the third source exists for (first practice of a brand-new
  * season, no templates yet) would never have seen the button at all.
  *
- * ⚠ **It runs on the everyday plan screen, so it must cost almost nothing** — a boolean, answered
- * by ONE row. The first draft selected up to 400 rows and reduced them in JS, which is a great
- * deal of wire and parse for a true/false on the screen a head coach opens most (`/simplify`
- * 2026-08-16). No `practice_plan` jsonb is selected here either way; that is what separates this
- * from `getPastSeasonPracticePlans` below, which the plan screen must not pay for.
+ * ⚠ **It runs on the everyday plan screen, so it must cost almost nothing** — the first draft selected
+ * up to 400 rows and reduced them in JS, which is a great deal of wire and parse for a true/false on
+ * the screen a head coach opens most (`/simplify` 2026-08-16). It reads the blocks of a handful of
+ * rows, never the whole plans `getPastSeasonPracticePlans` below hands its pickers.
  *
- * ⚠ It answers a deliberately COARSER question than the list it gates: a plan row with no blocks
- * counts here and is dropped by the route that builds the rows (a goal typed and abandoned is not a
- * plan). So the tab can be offered over an empty list — which the dialog states in words, the same
- * posture its two sibling sources already take. The opposite error, a hidden tab over rows that do
- * exist, is the one worth spending a query to avoid.
+ * ⚠ A plan with nothing in its blocks does not count (Practice plans Stage 1, Session 1B, 2026-12-30): this answer also
+ * decides who sees the example outline, and a goal typed and abandoned last year is not something to start from. If every
+ * row read were an empty plan and there are more, it says yes: a door over a short list is a smaller fault than a hidden
+ * one over plans that exist.
  */
 export async function hasRepTeamPastSeasonPracticePlans(
   teamId: string, excludeProgramYearId: string,
 ): Promise<boolean> {
   const { data, error } = await supabaseAdmin
     .from('rep_team_events')
-    .select('id')
+    .select('blocks:practice_plan->blocks')
     .eq('team_id', teamId)
-    .not('practice_plan', 'is', null)
+    .not('practice_plan->blocks->0', 'is', null)
     .neq('program_year_id', excludeProgramYearId)
-    .limit(1);
+    .limit(PAST_PLAN_PROBE);
   if (error) throw error;
-  return (data ?? []).length > 0;
+  const rows = (data ?? []) as { blocks: unknown }[];
+  return rows.length === PAST_PLAN_PROBE || rows.some(r => planHasContent(parsePracticePlan({ blocks: r.blocks })));
 }
 
 /**

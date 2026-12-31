@@ -77,6 +77,8 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 ## Queue
 
+(2026-12-31, Practice plans Session 1B walk: on the owner’s yes, deleted Sign In Again Walk (saved copy `docs/projects/active/PLANS_PRICING_STAGE0_PART10_WALK.html`; its links in §446, the Stage 0 build prompt and the Claude memory note go dead).)
+
 (2026-12-30, refilled for the Practice plans Session 1A walk: the Queue held no entry. The next five after the 2026-12-25 refill, each confirmed live, then checked against the ledger, the plans, the build prompts, the design decisions log and the Claude memory notes. Next refill starts with Plan Ending Walk (Q2aM4nh469ja2tBR81Bv9i), not yet checked.)
 
 - 2026-11-02 [Stage 0 Billing Walk](https://claude.ai/artifact/QZ1mimtjT3xdYa7MRYEYTg) (uuid `beba7709-8823-48a7-99b1-6b187823d85f`) — **delete**: §438 recorded complete on the owner’s word on 2026-11-02 (43 of 83 boxes came back, all passes, so any other ticks live only on the page). Saved copy `docs/projects/active/PLANS_PRICING_STAGE0_WALK.html`. Its links in §438 and the Stage 0 build prompt go dead.

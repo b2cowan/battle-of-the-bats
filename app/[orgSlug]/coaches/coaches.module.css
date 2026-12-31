@@ -10902,6 +10902,31 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 .ppTlQuiet { font-size: var(--type-support); font-weight: 600; color: var(--text-secondary); }
 /* Each alternative wraps as a unit, so a phone never breaks a line after the separator. */
 .ppTlQuietAlt { display: inline-block; }
+/* ── The EXAMPLE outline on a blank plan (Practice plans Stage 1, ruling 3, 2026-12-30) ──
+   Told apart from a real block by the dashed rail, the lighter weight and the word Example, and never by low contrast:
+   every word here is the secondary ink. */
+.ppTeach { margin: 0.6rem 0 0; font-size: var(--type-body); line-height: 1.5; color: var(--text-secondary); max-width: 40rem; }
+.ppTlExample { list-style: none; margin: 0; padding: 0; }
+.ppTlExample .ppTlGutter, .ppTlGutter[data-example='on'] { border-right-style: dashed; border-right-color: var(--home-line-strong, var(--border-2)); }
+.ppTlExample .ppTlGutter small { color: var(--text-secondary); }
+.ppTlExampleRow {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; min-width: 0;
+  padding: 0.75rem 0.5rem 0.75rem 1.1rem; border-bottom: 1px solid var(--home-line, var(--border-2));
+  font-size: var(--type-body); font-weight: 500; color: var(--text-secondary);
+}
+.ppTlExampleWord { flex: none; font-size: var(--type-support); font-weight: 600; }
+/* Blocks not on the plan yet (the outline's preview, a pasted list's): three columns, the figures in the data face. */
+.ppPlainTable { width: 100%; border-collapse: collapse; font-size: var(--type-body); }
+.ppPlainTable th { padding: 0.35rem 0; font-size: var(--type-support); font-weight: 600; text-align: left; color: var(--text-secondary); }
+.ppPlainTable td { padding: 0.5rem 0; border-top: 1px solid var(--home-line, var(--border-2)); vertical-align: top; overflow-wrap: anywhere; }
+.ppPlainTable :is(th, td):first-child { width: 1%; padding-right: 1rem; white-space: nowrap; }
+.ppPlainTable :is(th, td):last-child { width: 1%; padding-left: 1rem; text-align: right; }
+.ppPlainTable td:first-child, .ppPlainTable td:last-child { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+/* "Type or paste a list": the lines beside what they make; one under the other on a phone. */
+.ppPaste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
+.ppPasteBox { min-height: 16rem; line-height: 1.6; }
+.ppPasteLeft { font-size: var(--type-support); color: var(--text-secondary); overflow-wrap: anywhere; }
+.ppPasteLeft ul { margin: 0.25rem 0 0; padding-left: 1.1rem; }
 /* A bare-button link (the portal's `.linkBtn` reset) in the sheet's quiet voice. */
 .ppTlQuietLink { composes: linkBtn ppQuietLink; margin: 0; font: inherit; }
 
@@ -11153,12 +11178,15 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   .ppDocHead { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
   .ppDocWhenDay { display: block; }
   .ppDocWhenSep { display: none; }
-  /* 5rem: the clock alone — "12:00 p.m." at the label size measures 66px. The column was 5.75rem
-     while the reorder pair (88px) sat under the clock; on a phone the pair moved to the block
-     sheet's head (practice plans on a phone, K3, 2026-09-23), and the length to the row's facts
-     line, so the gutter gives the 12px back. The 641–768 band keeps the pair and its 6.25rem. */
-  .ppTl { --pp-gutter-w: 5rem; }
-  .ppTlGutter { font-size: var(--type-label); padding: 0.75rem 0.4rem 0.75rem 0; }
+  /* 5.4rem: "12:00 p.m." alone at 12px, the smallest a word someone reads may be (PH20, Practice plans Stage 1). On a phone
+     the block's length is in the row's facts line and its reorder is one grip (K3, 2026-09-23), so the clock is all the column
+     has to hold. The 641–768 band keeps its 6.25rem. */
+  .ppTl { --pp-gutter-w: 5.4rem; }
+  .ppTlGutter { padding: 0.75rem 0.4rem 0.75rem 0; }
+  .ppTlGutter small { font-size: var(--type-support); }
+  .ppTlExampleRow { padding-left: 0.75rem; }
+  .ppPaste { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .ppPasteBox { min-height: 11rem; }
   .ppTlClosed { padding-left: 0.75rem; }
   /* The blank page's two buttons stack full width, lime first, the quiet line under them (owner
      2026-11-24, drawings tab 3). Once a block exists the phone shows its single add row instead. */

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice plans · Stage 1 · Session 1B walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks the outline a coach can start a practice plan from, and turning a typed or pasted list into blocks, on a computer and a phone. Each step has a box to tick and a note, owner calls have answer choices, and a button copies a summary of the results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6f5, #121715); --surface: light-dark(#ffffff, #1a211e); --ink: light-dark(#18211d, #e5ece8);
+  --muted: light-dark(#5b6862, #9aa8a1); --line: light-dark(#d5ddd9, #2e3833); --accent: light-dark(#1f6b4f, #6fcca4);
+  --accent-soft: light-dark(#e2efe9, #1f3a2f); --warn: light-dark(#9a5b00, #f0b75c); --warn-soft: light-dark(#fbefd9, #3a2c14);
+  --bad: light-dark(#a3322b, #f08a80); --bad-soft: light-dark(#f8e3e1, #3d1f1c);
+}
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Instrument Sans", "Segoe UI", system-ui, sans-serif; padding: 24px 16px 72px; overflow-x: clip; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 32px; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 0; }
+p { margin: 0; max-width: 70ch; }
+code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.card.key { border-color: var(--accent); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.count { color: var(--muted); font-weight: 600; }
+.part { display: grid; gap: 10px; }
+.part > header { display: grid; gap: 4px; }
+.part > header .who { color: var(--muted); }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.issue { border-color: var(--bad); background: var(--bad-soft); }
+.step input[type=checkbox] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; }
+.step .n { font-weight: 700; }
+.step .see { color: var(--ink); }
+.step .see b { font-weight: 600; }
+.step .lab { font-size: 13px; color: var(--muted); font-weight: 600; }
+.step textarea, .call textarea { width: 100%; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); resize: vertical; }
+.issueBtn { justify-self: start; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.step.issue .issueBtn { border-color: var(--bad); color: var(--bad); }
+.call { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--warn); border-radius: 8px; background: var(--surface); }
+.call .q { font-weight: 600; }
+.call label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; }
+.call input[type=radio] { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+button.primary { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--accent); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copied { color: var(--accent); font-weight: 600; }
+.paste { margin: .5rem 0 0; padding: .6rem .8rem; border: 1px solid currentColor; border-radius: 6px; font: 14px/1.5 ui-monospace, monospace; white-space: pre-wrap; user-select: all; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card key">
+    <h1>Session 1B walk: the outline, and a list you paste</h1>
+    <p class="lead">A coach who has never written a practice plan sees what one looks like and makes it real with one press. Any coach can type or paste the list they already keep in their notes and get blocks from it.</p>
+    <dl>
+      <dt>Where</dt><dd>Your computer’s Chrome at <code>http://localhost:3000</code>. Parts 1 and 7 at 390 wide, the rest at full width.</dd>
+      <dt>Login</dt><dd><code>uat-coach@uat-test-org.local</code>, password <code>UATPassword2026!</code></dd>
+      <dt>Teams</dt><dd><b>UAT First Plan</b> (a team that has never planned a practice, reset for this walk) and <b>UAT Test Team</b> (one that has).</dd>
+    </dl>
+    <p class="note">Do the parts in order: each one uses what the last one made. To start over, ask me to reset both teams.</p>
+  </header>
+
+  <div class="bar"><span class="count" id="count"></span><span><button type="button" class="primary" id="copy">Copy summary</button> <span class="copied" id="copied" hidden>Copied</span></span></div>
+
+  <div id="parts"></div>
+
+  <section class="card">
+    <h2>Your calls on defaults you haven't seen</h2>
+    <p class="lead">I built these on a default. Pick one each; the summary carries your answers.</p>
+    <div id="calls"></div>
+  </section>
+
+  <div class="bar"><span></span><button type="button" class="primary" id="copy2">Copy summary</button></div>
+</div>
+
+<script>
+{
+const PARTS = [
+ {
+  "t": "Part 1 · The blank plan on a phone",
+  "who": "press F12, then the phone icon, 390 wide. Only look here: change nothing",
+  "steps": [
+   [
+    "Sign in at <a href=\"http://localhost:3000/auth/login\">localhost:3000/auth/login</a>, open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/d27f2a59-4d87-4a47-bd69-1514ea979f4b/practice\">Practice plans on UAT First Plan</a> and tap <b>Plan this practice</b>.",
+    "One sentence: “A plan is a list of blocks: what you’re doing, for how long, and who’s running it. Here is a simple outline for your 90 minutes.”"
+   ],
+   [
+    "Read the four rows under it.",
+    "Warm-up, Skill work, Game play and Wrap-up, each with its own time and minutes. The first is marked <b>Example</b>, and the rail beside them is dashed."
+   ],
+   [
+    "Tap one of those rows.",
+    "Nothing happens. They are a picture, not blocks."
+   ],
+   [
+    "Look at the buttons under the rows.",
+    "Three, one under the other, full width: <b>Use this outline</b> in lime, then <b>Add the first block</b> and <b>Type or paste a list</b> in white."
+   ]
+  ]
+ },
+ {
+  "t": "Part 2 · Use the outline",
+  "who": "back to a computer, full width, same page",
+  "steps": [
+   [
+    "Close the phone view.",
+    "The same example, with the three buttons in a row."
+   ],
+   [
+    "Read the times on the four rows.",
+    "9:30, 9:45, 10:20 and 10:50, for 15, 35, 30 and 10 minutes. That is the whole 90."
+   ],
+   [
+    "Click beside <b>Goal:</b> and type “Cut-offs”.",
+    "The example stays: a goal is not a plan yet."
+   ],
+   [
+    "Click <b>Use this outline</b>.",
+    "The four rows are now real blocks, all closed. The sentence and the word Example are gone."
+   ],
+   [
+    "Look at the goal.",
+    "It still says “Cut-offs”."
+   ],
+   [
+    "Look at the row above the sheet.",
+    "<b>Save as template…</b> and <b>Print the sheet</b> have appeared beside <b>Done editing</b>."
+   ],
+   [
+    "Click <b>Skill work</b>.",
+    "It opens with only its name and 35 minutes. We wrote nothing in it."
+   ],
+   [
+    "Wait for “Saved” at the bottom right, then click <b>← Practice plans</b>.",
+    "The card reads “Lakeshore Dome · 90 of 90 min planned”, with <b>Plan set</b>."
+   ]
+  ]
+ },
+ {
+  "t": "Part 3 · Paste onto a plan that has blocks",
+  "who": "computer, UAT First Plan",
+  "steps": [
+   [
+    "Click <b>Open the plan</b>, then <b>Edit</b>. Look beside <b>Add a block</b> at the bottom.",
+    "A quiet line that ends in a link, <b>a list you paste</b>."
+   ],
+   [
+    "Click <b>a list you paste</b>.",
+    "A window called <b>Type or paste a list</b>: a box on the left, “What will be added” on the right. The lime button is off."
+   ],
+   [
+    "Type “Cool down 10”.",
+    "One row appears on the right as you type: 11:00 a.m., Cool down, 10. That is after the last block, not at the start."
+   ],
+   [
+    "Read the bottom of the window.",
+    "“1 block. The plan comes to 100 of 90 minutes, 10 over.” It warns, and still lets you add."
+   ],
+   [
+    "Click <b>Add 1 block</b>.",
+    "“Cool down” is the fifth block. The other four are as they were."
+   ]
+  ]
+ },
+ {
+  "t": "Part 4 · A team that has planned before",
+  "who": "computer, UAT Test Team",
+  "steps": [
+   [
+    "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/practice/cd2a35aa-5a57-4fd1-bd39-730972aab7c5\">the February 21 practice on UAT Test Team</a> and click <b>Edit</b> if it is there.",
+    "No sentence and no example. <b>Add the first block</b> is the lime button, beside <b>Start this plan from…</b> and <b>Type or paste a list</b>."
+   ],
+   [
+    "Click <b>Start this plan from…</b>.",
+    "Four choices along the top. The last is <b>An outline</b>."
+   ],
+   [
+    "Click <b>An outline</b>.",
+    "The four blocks with their times, no search box, and a line that says it replaces nothing."
+   ],
+   [
+    "Click <b>A template</b>.",
+    "The templates and their search box are back. Close the window without choosing."
+   ]
+  ]
+ },
+ {
+  "t": "Part 5 · What the list understands",
+  "who": "computer, the same practice",
+  "steps": [
+   [
+    "Click <b>Type or paste a list</b> and paste this:<pre class=\"paste\">Warm-up 10\nThrowing progression\nStations: hitting, bunting, infield\n   rotate every 7 min\nBaserunning 15 min\nScrimmage</pre>",
+    "Five blocks: 10, 20, 20, 15 and 25 minutes. The three lines with no minutes shared what was left."
+   ],
+   [
+    "Read the line under the table.",
+    "“rotate every 7 min” goes under “Stations: hitting, bunting, infield” as its text."
+   ],
+   [
+    "Read the bottom of the window.",
+    "“5 blocks, 90 of 90 minutes.”"
+   ],
+   [
+    "Clear the box and paste this:<pre class=\"paste\">- Warm-up\n- 3v3 scrimmage\n- 4 corners 20</pre>",
+    "Three blocks: every line with a dash is one. “3v3 scrimmage” and “4 corners” keep their numbers, and 4 corners is 20 minutes."
+   ],
+   [
+    "Clear the box and paste this:<pre class=\"paste\">6:15 Stations\n7:00 Scrimmage\n7:30</pre>",
+    "Stations is 45 minutes and Scrimmage 30, from the times. The Starts column uses this practice’s own start, not 6:15."
+   ],
+   [
+    "Press <b>Esc</b>.",
+    "“Close without saving?”, so a stray key cannot lose your list."
+   ],
+   [
+    "Click <b>Keep writing</b>, then <b>Add 2 blocks</b>.",
+    "Stations and Scrimmage are on the plan, and the word “Saved” shows at the bottom right."
+   ],
+   [
+    "Refresh the page.",
+    "Both blocks are still there."
+   ]
+  ]
+ },
+ {
+  "t": "Part 6 · A short practice",
+  "who": "computer, UAT First Plan",
+  "steps": [
+   [
+    "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/d27f2a59-4d87-4a47-bd69-1514ea979f4b/practice\">Practice plans</a>, click <b>Add a practice</b>, choose Jan 12, 2027, make it 6:00 p.m. to 6:15 p.m., and save.",
+    "It is in the list with <b>No plan yet</b>."
+   ],
+   [
+    "Open it and click <b>Start this plan from…</b>.",
+    "Three choices. <b>An outline</b> is not one of them, because 15 minutes is too short for four blocks."
+   ]
+  ]
+ },
+ {
+  "t": "Part 7 · Paste on a phone",
+  "who": "390 wide again, UAT First Plan",
+  "steps": [
+   [
+    "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/d27f2a59-4d87-4a47-bd69-1514ea979f4b/practice\">Practice plans</a>, open the January 10 plan and tap <b>Edit</b>.",
+    "The time beside each block fits on one line."
+   ],
+   [
+    "Tap <b>⋯</b> at the top of the plan.",
+    "<b>Type or paste a list</b> is in the menu."
+   ],
+   [
+    "Tap it.",
+    "It fills the screen: the box, then what will be added, with the lime button at the foot."
+   ],
+   [
+    "Type “Team talk 5” and tap <b>Add 1 block</b>.",
+    "“Team talk” is the last block on the plan."
+   ]
+  ]
+ }
+];
+const CALLS = [
+ [
+  "A practice under 20 minutes shows no example and no “An outline”. You ruled this before seeing it (Part 6).",
+  [
+   "Keep as built (recommended)",
+   "Show a shorter outline"
+  ]
+ ],
+ [
+  "On a phone, once a plan has blocks, pasting is in the <b>⋯</b> menu. You ruled this before seeing it (Part 7).",
+  [
+   "Keep as built (recommended)",
+   "A second quiet row under “Add a block”"
+  ]
+ ],
+ [
+  "When a list has no minutes and the plan is already full, so there is no time left to share, each line gets 15 minutes, the usual length of a new block.",
+  [
+   "Keep as built (recommended)",
+   "Leave the minutes empty",
+   "Use 10 minutes"
+  ]
+ ],
+ [
+  "A line like “6:15-6:30 Warm-up” is read as a 15-minute block. The brief did not cover a line with both its times.",
+  [
+   "Keep as built (recommended)",
+   "Read only the first time"
+  ]
+ ],
+ [
+  "A line with a time and minutes that disagree (“6:15 Stations 20”, then “7:00 Scrimmage”) goes by the times, so Stations is 45.",
+  [
+   "Keep as built (recommended)",
+   "Go by the typed minutes"
+  ]
+ ],
+ [
+  "At 22 to 24 minutes the ruled split leaves skill work under 5 minutes, so game play gives it 5.",
+  [
+   "Keep as built (recommended)",
+   "Take it from the warm-up"
+  ]
+ ],
+ [
+  "The time beside a block on a phone is now 12px, like the small line under it. You ruled the small line only; the time above it was smaller than its own note.",
+  [
+   "Keep as built (recommended)",
+   "Only the small line"
+  ]
+ ],
+ [
+  "“5 v 5”, “2 lines of 5” and “3 on 3” keep their last number in the name. The ruling was that a number at the end is the minutes; this is the one exception, for a number after a joining word. “Stations of 15 min” is still 15 minutes, and “Drill 7” is still read as 7 minutes.",
+  [
+   "Keep as built (recommended)",
+   "A number at the end is always the minutes"
+  ]
+ ],
+ [
+  "A practice with no end time gets an hour’s outline, as you ruled. It is not in this walk: the Add a practice window now asks for an end time, so only an older or imported practice can lack one.",
+  [
+   "Fine as is (recommended)",
+   "I want to see it"
+  ]
+ ],
+ [
+  "A template is still built by adding blocks one at a time. It has no outline and no “Type or paste a list”.",
+  [
+   "Leave it (recommended)",
+   "Add pasting to templates",
+   "Add both"
+  ]
+ ]
+];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let n = 0;
+$('#parts').innerHTML = PARTS.map((p, pi) => `
+  <section class="card part">
+    <header><h2>${esc(p.t)}</h2><span class="who">${esc(p.who)}</span></header>
+    <ol class="steps">${p.steps.map(([d, s]) => { n++; return `
+      <li class="step" id="s${n}">
+        <input type="checkbox" id="c${n}" aria-label="Step ${n} passed">
+        <div class="body">
+          <span class="n">${n}. ${d}</span>
+          <span class="lab">You should see</span>
+          <span class="see">${s}</span>
+          <button type="button" class="issueBtn" data-i="${n}" aria-pressed="false">Something\u2019s off</button>
+          <textarea id="t${n}" placeholder="Note (optional)" aria-label="Note for step ${n}"></textarea>
+        </div>
+      </li>`; }).join('')}</ol>
+  </section>`).join('');
+const TOTAL = n;
+CALLS.forEach((c) => c[1].push('Settled elsewhere (say where in the note)'));
+$('#calls').innerHTML = CALLS.map(([q, opts], ci) => `
+  <div class="call"><span class="q">${ci + 1}. ${esc(q)}</span>
+    ${opts.map((o, oi) => `<label><input type="radio" name="call${ci}" id="call${ci}_${oi}" value="${oi}"> <span>${esc(o)}${oi === 0 ? ' (built)' : ''}</span></label>`).join('')}
+    <textarea id="calln${ci}" placeholder="Note (optional)" aria-label="Note for call ${ci + 1}"></textarea>
+  </div>`).join('');
+
+const KEY = 'pp1b-walk-v1';
+let issues = {};
+function save() {
+  const d = { issues, f: {} };
+  document.querySelectorAll('input, textarea').forEach((e) => { d.f[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; });
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+}
+function paint() {
+  let done = 0;
+  for (let i = 1; i <= TOTAL; i++) {
+    const ok = $('#c' + i).checked; if (ok) done++;
+    const li = $('#s' + i); li.classList.toggle('done', ok && !issues[i]); li.classList.toggle('issue', !!issues[i]);
+    li.querySelector('.issueBtn').setAttribute('aria-pressed', issues[i] ? 'true' : 'false');
+  }
+  $('#count').textContent = `${done} of ${TOTAL} checked` + (Object.keys(issues).length ? ` \u00b7 ${Object.keys(issues).length} with something off` : '');
+}
+try {
+  const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (d) { issues = d.issues || {}; for (const [id, v] of Object.entries(d.f || {})) { const e = document.getElementById(id); if (!e) continue; if (e.type === 'checkbox' || e.type === 'radio') e.checked = !!v; else e.value = v; } }
+} catch (e) {}
+document.addEventListener('input', () => { save(); paint(); });
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.issueBtn'); if (!b) return;
+  const i = b.dataset.i; if (issues[i]) delete issues[i]; else issues[i] = 1;
+  save(); paint();
+});
+
+function summary() {
+  const lines = ['Practice plans 1B walk'];
+  let i = 0;
+  for (const p of PARTS) {
+    lines.push('', p.t + ' (' + p.who + ')');
+    for (const [d] of p.steps) {
+      i++;
+      const mark = issues[i] ? 'OFF' : $('#c' + i).checked ? 'ok' : '--';
+      const note = $('#t' + i).value.trim();
+      lines.push(`${i}. [${mark}] ${d.replace(/<[^>]+>/g, '')}${note ? ' | Note: ' + note : ''}`);
+    }
+  }
+  const done = Array.from({ length: TOTAL }, (_, k) => $('#c' + (k + 1)).checked).filter(Boolean).length;
+  lines.splice(1, 0, `${done} of ${TOTAL} checked, ${Object.keys(issues).length} with something off`);
+  lines.push('', 'Owner calls');
+  CALLS.forEach(([q, opts], ci) => {
+    const pick = document.querySelector(`input[name=call${ci}]:checked`);
+    lines.push(`${ci + 1}. ${q.split('. ')[0]}: ${pick ? opts[+pick.value] : 'not answered'}${$('#calln' + ci).value.trim() ? ' | Note: ' + $('#calln' + ci).value.trim() : ''}`);
+  });
+  return lines.join('\n');
+}
+async function copy() {
+  try { await navigator.clipboard.writeText(summary()); $('#copied').hidden = false; setTimeout(() => { $('#copied').hidden = true; }, 2500); }
+  catch (e) { const t = document.createElement('textarea'); t.value = summary(); document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+}
+$('#copy').addEventListener('click', copy);
+$('#copy2').addEventListener('click', copy);
+paint();
+}
+</script>
+</body>
+</html>

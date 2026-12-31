@@ -65,6 +65,15 @@ binding — weight them accordingly, and say so when citing one.
 **Decided by:** owner, before the build session.
 **Applies to:** the Inbox, the coach's Notifications (Premium and free) and the club admin's Notifications. Held by `tests/unit/one-app-c3d.test.ts`.
 
+### 2026-12-30 — PRACTICE PLANS SESSION 1B: THE THREE ASKS (owner, all as recommended, before it was built)
+**Decision (as ruled):**
+1. **On a phone, once a plan has blocks, "Type or paste a list" is in the plan's "⋯" menu** while editing. A computer has the link "a list you paste" beside "Add a block".
+2. **A practice under 20 minutes gets no example and no "An outline"**; its blank plan still has "Type or paste a list".
+3. **A list whose first line has a dash or a bullet uses them as list marks:** each line at that level is a block, and a line indented further is text of the block above. If the first line has none, a dashed line is text of the block above it (Stage 1 ruling 10).
+**Built on a default, to be ruled in the walk (ledger §743):** 15 minutes a line when there is no time left to share; "6:15-6:30 Warm-up" is a 15-minute block; a clock time wins over typed minutes on one line; at 22 to 24 minutes game play gives skill work 5; the phone's block time is 12px like the line under it; a number after a joining word ("5 v 5", "2 lines of 5") stays in the name, the one exception to Stage 1 ruling 9; templates have no outline and no paste.
+**Decided by:** owner.
+**Applies to:** the Coaches Portal's practice plan. Held by `tests/unit/practice-outline.test.ts` and `practice-list-reader.test.ts`.
+
 ### 2026-12-30 — PRACTICE PLANS SESSION 1A: THE FOUR ASKS (owner, all as recommended)
 **Decision (as ruled):**
 1. **A phone's list row says the whole date:** "Sun, Jan 10 · 9:30 a.m." The Practices tab and Lineups share the row, so both read this way.

@@ -10,6 +10,9 @@ Three pieces. Each is its own go and its own fresh chat. Paste one line:
 3. "Execute Session 1C of docs/projects/active/PRACTICE_PLANS_STAGE1_BUILD_PROMPT.md" (the seven fixes found in the
    review, and three found while mapping the code)
 
+**Done:** 1A, built `c862203a2`, walked 37 of 37 on 2026-12-30 with all seven calls kept as built (ledger §740).
+1B, built 2026-12-30, walk ready (ledger §743).
+
 **Order:** 1A, 1B, 1C. 1B builds on 1A's words and on what "Plan set" means, so 1A is first. 1C needs nothing from 1B
 and may go second if the owner wants the fixes sooner. **Never two at once:** all three work in the plan page and the
 plan editor.
@@ -360,7 +363,9 @@ Stays true and must not move: `tests/unit/rep-practice-plan.test.ts:58-66` (the 
    never under 5; skill work is the rest. No end time: the 60-minute split. It returns names and minutes only.
 2. **The example (rulings 3 to 5).** Shown on a blank plan the coach can write, when there is nothing to start from.
    Tighten that test while you are there (finding 8): a template or an earlier plan counts only if it has blocks, and
-   the same test decides both the example and the "Start this plan from…" door. The sentence names the practice's
+   the same test decides both the example and the "Start this plan from…" door. From 1A (ledger §740): "A previous
+   practice" already lists only real plans, but the page's "has a past season's plan" answer still counts a plan with
+   only a goal, so do not rest the test on that answer alone. The sentence names the practice's
    length ("for your 90 minutes"; with no end time, "for an hour"). The rows carry start times from the practice's
    start, are read as an example by a screen reader, cannot be focused, and go when the first block is added by any
    road. Dashed rail, lighter weight, the word Example; the text keeps at least 4.5 to 1 against the sheet.
@@ -449,8 +454,8 @@ schema change, stop and say so before writing it.
 | 7 | Two records are out of date | Both say what is built | `COACH_PRACTICE_STAFF_EQUIPMENT_TAGS_PM_BRIEF.md:26-30` and its link at `:50` (that plan is in the archive); `COACH_PRACTICES_REEVALUATION_PLAN.md:33` (its own `:3` and `:1833` say stage 6 is built) |
 
 **Build notes**
-- Fix 5 changes the list that also decides whether "Start this plan from…" shows. If 1B is built, keep its tightened
-  test; if not, leave a note for it.
+- Fix 5 changes the list that also decides whether "Start this plan from…" shows. 1B is built: keep its tightened
+  test (`hasStart` on the plan page: each source counts only plans with something in a block).
 - Fix 3b and fix 4 touch how tags move. `tests/unit/practice-tag-usage-count.test.ts` and `practice-tag-repoint.test.ts`
   grow a case each; they are not rewritten.
 - Fix 6 removes the "not ruled" sentence from the code and names the ruling.
