@@ -810,7 +810,7 @@ export const PRACTICE_WINDOW_WORDS = {
   scopeCancel: 'Cancel',
   /** Add a practice, and the pencil's form (`PracticeFormWindow`). */
   form: {
-    addTitle: 'Add practice',
+    addTitle: 'Add a practice',
     team: 'Team',
     kind: 'How often',
     single: 'Single',

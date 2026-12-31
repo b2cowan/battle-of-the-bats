@@ -35,11 +35,11 @@ export interface ReopenOutcome {
 }
 
 export function useReopenSet(orgSlug: string, ids: readonly string[], closures: readonly StaffClosure[],
-  diamondParks: ReadonlySet<string>, onReopened: () => void) {
+  onReopened: () => void) {
   const q = `orgSlug=${encodeURIComponent(orgSlug)}`;
   const idsKey = ids.join(',');
   const [nowIso] = useState(() => new Date().toISOString());
-  const site = useMemo(() => reopenSite(closures, new Set(ids), diamondParks, nowIso), [closures, ids, diamondParks, nowIso]);
+  const site = useMemo(() => reopenSite(closures, new Set(ids), nowIso), [closures, ids, nowIso]);
   // The server's figures for the chosen set, read again when the set changes (the last read wins).
   const [preview, setPreview] = useState<{ key: string; p: ReopenPreview } | null>(null);
   // The set whose read failed: a new set of ticks reads afresh, without the old error standing over it.
@@ -76,7 +76,7 @@ export function useReopenSet(orgSlug: string, ids: readonly string[], closures: 
     if (!d.reopened.length) { setError(W.reopenFailed(failedNames)); return null; }
     const gone = new Set(d.reopened);
     const all = ids.every(id => gone.has(id));
-    return { d, failedNames, gone, all, after: all ? site : reopenSite(closures, gone, diamondParks, nowIso), team: p?.team ?? null };
+    return { d, failedNames, gone, all, after: all ? site : reopenSite(closures, gone, nowIso), team: p?.team ?? null };
   }
 
   return { nowIso, site, covered: site.kind === 'covered', p, readFailed: failedKey === idsKey, tooMany, busy, error, press };

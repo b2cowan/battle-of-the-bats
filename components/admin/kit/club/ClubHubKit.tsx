@@ -625,8 +625,8 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
             {canSeeMembers && (
               <Link href={`${base}/org/members`} className={ck.row}>
                 <span className={ck.rowMain}>
-                  <span className={ck.rowTitle}>Members</span>
-                  <span className={ck.rowSub}>{canManageMembers ? 'Invite and manage the board' : 'View the board'}</span>
+                  <span className={ck.rowTitle}>The board</span>
+                  <span className={ck.rowSub}>{canManageMembers ? 'Invite and manage people' : 'View the board'}</span>
                 </span>
               </Link>
             )}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 5A walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: each thing now has one name on the club’s screens, exports and help pages (Venue, Bill, The board, Closed, Left in the budget, Off-plan). Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+button.pick[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club seats Stage 5A walk</h1>
+  <p class="lead">Each thing in the club’s portal now has one name, on the screens, the exports and the help. Only words changed. 34 steps, then six calls. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn’t.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev). Password for every sign-in: <code>UATPassword2026!</code> Sign out between sections. Nothing in this walk saves, sends or deletes anything, so you can do the parts in any order and repeat them.</p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 of 34 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Not part of this walk</h2>
+    <p>The screens of Stage 5 (what moves, and “Add team”) are Session 5B. The emails about a closed venue also have the new words, but walking them would send mail, so tests hold them. Staff chat is paused, so its words can’t be walked.</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [{"head":"A · House league","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A computer"]},{"do":"Sign in, then go to localhost:3000/uat-rep-club/admin/house-league.","see":"The title is “House league”. The button says “New season”."},{"do":"Press New season.","see":"A window titled “New season”. Its last button says “Create season”. Press Cancel."},{"do":"Open 2026 Fall House League.","see":"The way back at the top says “← House league”."},{"do":"Open its Schedule tab, then press Export.","see":"The menu’s first line says what you are exporting: “U9 Rookie · 9 games”."},{"do":"Pick Excel and open the file.","see":"The place column is headed “Venue”, not “Location”."},{"head":"B · Permits and venues","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A computer"]},{"do":"Go to localhost:3000/uat-rep-club/admin/permits and press Add a permit.","see":"The window has the button’s name, “Add a permit”. Its last button says “Add permit”. Press Cancel."},{"do":"Go to localhost:3000/uat-rep-club/admin/permits/venues and press Add a venue.","see":"The window is “Add a venue” and its last button “Add venue”. Press Cancel."},{"do":"Press Close a place.","see":"A line under the title says you see who gets an email before anything changes. Nothing is sent in this walk."},{"do":"Open its list of venues and look at the last choice.","see":"“All our venues”. Then press Not now."},{"head":"C · Money","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A computer"]},{"do":"Go to localhost:3000/uat-rep-club/admin/accounting. Find the row under the planned spending.","see":"“Off-plan”, and under it “nobody budgeted this”."},{"do":"Read the sentence about what remains.","see":"It starts “Left in the budget:”. The word “headroom” is gone."},{"do":"Press Export.","see":"The first line is “Board report · 2026–27”."},{"do":"Close the menu and press Add a ledger.","see":"The window has the button’s name. Press Cancel."},{"do":"Go to localhost:3000/uat-rep-club/admin/accounting/budget-vs-actual and press the Off-plan figure.","see":"The window says how much “nobody budgeted”. Close it."},{"do":"Press Export.","see":"The first line is “Budget vs. Actual · 2026–27”."},{"do":"Go to localhost:3000/uat-rep-club/admin/accounting/budget and press Add a line.","see":"Its last button says “Add line”. Press Cancel."},{"do":"Open the line Club insurance.","see":"A button says “Bill $2,500.00 to teams”."},{"do":"Press that button.","see":"The window is “Bill teams from Club insurance”. The word “allocate” is not there. Press Cancel."},{"do":"Go to localhost:3000/uat-rep-club/admin/accounting/ledger and press Add an entry.","see":"Its last button says “Add entry”. Press Cancel."},{"head":"D · The board, Settings and People","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A computer"]},{"do":"Go to localhost:3000/uat-rep-club/admin/org/members.","see":"The page and its tab are both “The board”."},{"do":"Press Manage on Casey Lin, then the arrow beside the switch “The board”.","see":"The first choice inside is “Invite and manage people”. Press Cancel."},{"do":"Go to localhost:3000/uat-rep-club/admin/org/settings and look at the last row.","see":"“Delete UAT Rep Club”: your club’s own name, not “organization”."},{"do":"Press it, and read the window. Do not send the request.","see":"“Ask us to delete UAT Rep Club?” Then close it."},{"do":"Go to localhost:3000/uat-rep-club/admin/people/document-types, press Add a document type and open Needed by.","see":"The heading over the choices says “Roles and groups”, not “seats”. The last button says “Add document type”. Press Cancel."},{"head":"E · Rep teams and Events","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A computer"]},{"do":"Go to localhost:3000/uat-rep-club/admin/rep-teams/past.","see":"A finished season says “Closed”."},{"do":"Go to localhost:3000/uat-rep-club/admin/rep-teams/documents.","see":"The button says “Upload a template”."},{"do":"Go to localhost:3000/uat-rep-club/admin/events and press Add an event.","see":"Its last button says “Add event”. Press Cancel."},{"head":"F · The help says the same","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A computer"]},{"do":"Go to localhost:3000/uat-rep-club/admin/help/accounting and search for headroom.","see":"The old word still finds the page, and the page itself says “Left in the budget”."},{"do":"Go to localhost:3000/uat-rep-club/admin/help/org and search for delete.","see":"The article is about deleting your club, in the same words as the row in Settings."},{"do":"Go to localhost:3000/uat-rep-club/admin/help/house-league and read “How to launch a house league season”.","see":"It tells you to press “New season”, then “Create season”, as the screen does."},{"head":"G · The treasurer’s Overview","login":["uat-club-treasurer@uat-rep-club.local (Avery Chen, treasurer)","UAT Rep Club","A computer"]},{"do":"Sign in and stay on localhost:3000/uat-rep-club/admin.","see":"The row that opens the list of people is “The board”."},{"head":"H · A coach","login":["uat-club-coach-15aaa@uat-rep-club.local (coach, 15U AAA)","UAT Rep Club","A computer"]},{"do":"Sign in, then go to localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/accounting.","see":"The fourth figure is “Left in the budget”."},{"do":"Go to localhost:3000/account/security/close. Do not close the account.","see":"“Your team role” and, for the team, “Only your role on the team ends.” The word “seat” is not there."},{"head":"I · A tournament organizer keeps “Members”","login":["uat-owner@uat-test-org.local (owner)","UAT Plus Org, a tournament plan","A computer"]},{"do":"Sign in, then go to localhost:3000/uat-plus-org/admin/tournaments/settings/members.","see":"The tab still says “Members”. “The board” is a club’s word only."}];
+const CALLS = [{"q":"Closing the whole club says “venues”","t":"“All our venues” covers every field, gym and room. If you pick some of each, the words are “venues and diamonds”. Recommended: keep it."},{"q":"Counts keep the word “places”","t":"“Closed places”, “Reopen 3 places” and “Show 2 more places” stay, because the button is “Close a place” and that name is not in this stage. Recommended: keep it."},{"q":"A tournament’s printed schedule still says “Location”","t":"Its Excel and CSV files now say “Venue”. In the PDF that column can hold only a diamond’s name, so I left the heading. Recommended: keep it."},{"q":"“Nothing is billed to a team until you bill it.”","t":"This is the sentence you ruled. A reviewer found it circular and offers “No team is charged until you bill it.” Recommended: change it."},{"q":"Off-plan in the window that closes a fiscal year","t":"The row for lines nobody filed says “Off-plan” without “nobody budgeted this”, because its own sentence already explains it. Recommended: keep it."},{"q":"Buttons in the coach and tournament portals","t":"This stage renamed club buttons only. “Add Event”, “Add Player”, “New payee” and tournament’s “New venue” and “Add division” keep their old style. Recommended: leave them out of this project and do each portal in one pass of its own."}];
+const ANSWERS = ["Keep as built", "Change it", "Settled elsewhere"];
+const KEY = 'club-seats-s5a-walk';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section><section><h2>Your calls</h2>' + CALLS.map((c, i) => `<div class="card"><strong>${esc(c.q)}</strong><p>${esc(c.t)}</p><div class="row" role="group" aria-label="${esc(c.q)}">${ANSWERS.map((a, j) => `<button type="button" class="ghost pick" data-call="${i}" data-ans="${j}" aria-pressed="false">${a}</button>`).join('')}</div><textarea id="k${i}" aria-label="Note on this call" placeholder="Note (optional)"></textarea></div>`).join('') + '</section>';
+document.getElementById('walk').innerHTML = html;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.querySelectorAll('.pick').forEach(b => b.setAttribute('aria-pressed', String((st['call' + b.dataset.call] || {}).a === +b.dataset.ans)));
+  CALLS.forEach((c, i) => { const t = document.getElementById('k' + i); if (document.activeElement !== t) t.value = (st['call' + i] || {}).note || ''; });
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('click', e => { const b = e.target.closest?.('.pick'); if (b) { const k = 'call' + b.dataset.call; set(k, { a: (st[k] || {}).a === +b.dataset.ans ? null : +b.dataset.ans }); } });
+document.getElementById('walk').addEventListener('input', e => { const k = e.target.id.match(/^k(\d+)$/); if (k) { st['call' + k[1]] = { ...(st['call' + k[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club seats Stage 5A walk: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  t += '\nCalls:\n';
+  CALLS.forEach((c, i) => { const v = st['call' + i] || {}; t += `${i + 1}. ${c.q}: ${v.a == null ? '(no answer)' : ANSWERS[v.a]}${v.note?.trim() ? ` (${v.note.trim()})` : ''}\n`; });
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

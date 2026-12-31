@@ -261,7 +261,7 @@ export default function BudgetTab() {
     try {
       const r = await moneyFetch<{ lines: number }>(`/api/admin/accounting/budget-plan/start-from?${q}`, jsonInit('POST', { fromYear: fromYear.key, toYear: plan.year.key }));
       if (!r.ok) { setNotice({ tone: 'bad', text: refusalText(r.data, 'The plan couldn’t be started. Please try again.') }); return; }
-      changed(`${plan.year.name} starts from ${possessive(fromYear.name)} plan: ${r.data.lines} ${r.data.lines === 1 ? 'line' : 'lines'}, moved a year on. Nothing is billed until you allocate.`);
+      changed(`${plan.year.name} starts from ${possessive(fromYear.name)} plan: ${r.data.lines} ${r.data.lines === 1 ? 'line' : 'lines'}, moved a year on. Nothing is billed to a team until you bill it.`);
     } catch {
       setNotice({ tone: 'bad', text: 'The plan couldn’t be started. Check your connection and try again.' });
     } finally {
@@ -315,8 +315,8 @@ export default function BudgetTab() {
               )}
             </CoachToolbarMenu>
             {canMove && (
-              <button type="button" className={`btn btn-lime${isPhone ? ` ${ck.iconOnlyPhone}` : ''}`} onClick={() => setWin('add')} aria-label="Add line">
-                <Plus size={15} aria-hidden /><span className={ck.btnWord}>Add line</span>
+              <button type="button" className={`btn btn-lime${isPhone ? ` ${ck.iconOnlyPhone}` : ''}`} onClick={() => setWin('add')} aria-label="Add a line">
+                <Plus size={15} aria-hidden /><span className={ck.btnWord}>Add a line</span>
               </button>
             )}
           </>
@@ -357,7 +357,7 @@ export default function BudgetTab() {
                   {starting ? 'Starting…' : words.start}
                 </button>
               )}
-              <button type="button" className="btn btn-outline" onClick={() => setWin('add')}>Add line</button>
+              <button type="button" className="btn btn-outline" onClick={() => setWin('add')}>Add a line</button>
             </>
           ) : undefined}
           note={newClub ? (

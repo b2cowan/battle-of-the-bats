@@ -131,7 +131,7 @@ const EVERYDAY_ALL: ReadonlyArray<StaffControl> = [
    */
   { kind: 'switch', key: 'development', label: GRANT_LABELS.development,
     sentence: 'Define tests, run sessions and record results. With Internal notes, write goals too.' },
-  { kind: 'switch', key: 'staffChat', label: GRANT_LABELS.staffChat, sentence: 'A seat in the team’s private staff room.' },
+  { kind: 'switch', key: 'staffChat', label: GRANT_LABELS.staffChat, sentence: 'A place in the team’s private staff chat.' },
   { kind: 'switch', key: 'scoutingBook', label: GRANT_LABELS.scoutingBook,
     sentence: 'Read everyone’s notes on opponents and the team’s book line. Off, they can still add their own.' },
   { kind: 'seg', key: 'documents', label: GRANT_LABELS.documents,

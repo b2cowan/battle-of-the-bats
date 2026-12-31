@@ -17,13 +17,14 @@ import {
   CLOSE_WORDS as W, alsoWords, oneSentence, pickedLabel, pickedPlaces, rowDays, rowsUnder, staysLines,
   type ClosureRow, type StaffClosure,
 } from '@/lib/place-closure-window';
+import { sharedSurface, surfaces } from '@/lib/place-closures';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { formatShortWeekdayDate } from '@/lib/timezone';
 import StripPreview from './StripPreview';
 import { ReopenFigures, ReopenResult, ReopenWarn, useReopenSet, type ReopenOutcome } from './ReopenParts';
 import s from './ClosePlace.module.css';
 
-export default function ReopenSeveralWindow({ orgSlug, picked, rows, closures, diamondParks, onReopened, onClose }: {
+export default function ReopenSeveralWindow({ orgSlug, picked, rows, closures, onReopened, onClose }: {
   orgSlug: string;
   /** The ticked rows, in the box's order. */
   picked: readonly ClosureRow[];
@@ -31,18 +32,17 @@ export default function ReopenSeveralWindow({ orgSlug, picked, rows, closures, d
   rows: readonly ClosureRow[];
   /** Every closure showing (what the site says now). */
   closures: readonly StaffClosure[];
-  diamondParks: ReadonlySet<string>;
   onReopened: () => void;
   onClose: () => void;
 }) {
   const phone = useIsPhone();
   const ids = useMemo(() => picked.flatMap(r => r.closureIds), [picked]);
-  const { nowIso, site, covered, p, readFailed, tooMany, busy, error, press } = useReopenSet(orgSlug, ids, closures, diamondParks, onReopened);
+  const { nowIso, site, covered, p, readFailed, tooMany, busy, error, press } = useReopenSet(orgSlug, ids, closures, onReopened);
   const [done, setDone] = useState<ReopenOutcome | null>(null);
 
   // By row key: what a ticked row says when a closure left showing still holds some of it, once `gone` have come off.
   const staying = (gone: ReadonlySet<string>) => new Map(picked.flatMap(r => {
-    const lines = staysLines(r, closures, gone, diamondParks, nowIso);
+    const lines = staysLines(r, closures, gone, nowIso);
     return lines.length ? [[r.key, lines] as const] : [];
   }));
   const held = staying(new Set(ids));
@@ -114,7 +114,8 @@ export default function ReopenSeveralWindow({ orgSlug, picked, rows, closures, d
       {alsoSaid && <ReopenWarn>{W.alsoStays(alsoSaid.names, alsoSaid.one)}</ReopenWarn>}
       {siteLines()}
       <ReopenFigures p={p} readFailed={readFailed} tooMany={tooMany} covered={covered}
-        marksWhat={picked.some(r => r.scope === 'all') ? null : 'the places'} />
+        marksWhat={picked.some(r => r.scope === 'all') ? null
+          : picked.every(r => r.scope === 'diamonds') ? `the ${surfaces(sharedSurface(picked.map(r => r.surface)))}` : 'the venues'} />
     </KitDialog>
   );
 }

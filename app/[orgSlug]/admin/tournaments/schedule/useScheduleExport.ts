@@ -23,7 +23,8 @@ const SCHEDULE_EXPORT_COLS: ExportColumnDef[] = [
   { label: 'Division',  key: 'division' },
   { label: 'Home Team', key: 'homeTeam' },
   { label: 'Away Team', key: 'awayTeam' },
-  { label: 'Location',  key: 'location' },
+  // "Venue" (Club seats Stage 5, name 3). The importer reads this heading back (lib/import/tournament-schedule.ts).
+  { label: 'Venue',     key: 'location' },
   { label: 'Status',    key: 'status'   },
 ];
 

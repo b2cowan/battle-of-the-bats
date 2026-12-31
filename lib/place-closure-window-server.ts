@@ -11,8 +11,9 @@ import { listActiveStaffForTeams } from './coach-membership';
 import { hasModuleEntitlement, type EntitlementOrg } from './module-entitlements';
 import { sendRainout } from './league-rainout-send';
 import { addCalendarDays, orgDayKey, tournamentToday, zonedWallClockToUtc } from './timezone';
-import { isAllDiamonds, markPlaceOfAll, markSpent, type ClosedPlace, type ClosureScope, type ClosureVerb, type RepMark } from './place-closures';
-import { placeClosureSource, reopenPlaceClosure } from './place-closures-server';
+import { markPlaceOfAll, markSpent, type ClosedPlace, type ClosureScope, type ClosureVerb, type RepMark } from './place-closures';
+import { surfaceAt } from './place-surface';
+import { placeClosureSource, reopenPlaceClosure, venueSurfaces } from './place-closures-server';
 import { isUuid } from './utils';
 import {
   closedParks, mayCloseEveryPlace, seesEveryProgram, type ClosureMember,
@@ -50,7 +51,7 @@ export async function closeFrame(org: Org, member: ClosureMember): Promise<Close
     today: tournamentToday(),
     venues: lib.venues.map(v => ({
       id: v.id, name: v.name, facilities: v.facilities.map(f => ({ id: f.id, name: f.name })),
-      allDiamonds: isAllDiamonds(v.facilities.map(f => f.kind)),
+      surface: surfaceAt(v.facilities.map(f => f.kind)),
     })),
     canAll: seesEveryProgram(member),
     rep: hasModuleEntitlement(org, 'module_rep_teams'),
@@ -399,8 +400,9 @@ async function mailTeamsOf(orgId: string, closureIds: readonly string[], marks: 
   // Reopen only: the club place each game itself is at, by name (/legal, Session B: named where something stays closed).
   const venueIds = left ? [...new Set(events.flatMap(e => (e.org_venue_id ? [e.org_venue_id] : [])))] : [];
   const facilityIds = left ? [...new Set(events.flatMap(e => (e.org_venue_facility_id ? [e.org_venue_facility_id] : [])))] : [];
-  const [ids, venues, facilities] = await Promise.all([
+  const [ids, words, venues, facilities] = await Promise.all([
     resolveCoachUserIdentities(orgId, otherIds),
+    venueSurfaces(orgId, closures.map(c => c.org_venue_id)),
     fetchAllIn<{ id: string; name: string }>(venueIds, (c, a, b) =>
       supabaseAdmin.from('org_venues').select('id, name').eq('org_id', orgId).in('id', c).order('id').range(a, b)),
     fetchAllIn<{ id: string; name: string }>(facilityIds, (c, a, b) =>
@@ -408,6 +410,7 @@ async function mailTeamsOf(orgId: string, closureIds: readonly string[], marks: 
   ]);
   const venueName = new Map(venues.map(v => [v.id, v.name]));
   const facilityName = new Map(facilities.map(f => [f.id, f.name]));
+  const surfaceOf = (c: { org_venue_id: string | null }) => (c.org_venue_id ? words.get(c.org_venue_id) ?? null : null);
   return teamIds.map(teamId => {
     const headPeople = (heads.get(teamId)?.people ?? []).filter(p => !!p.email).map(p => ({ userId: p.userId, name: p.name, email: p.email! }));
     const otherPeople = staff.filter(s => s.teamId === teamId && s.coachRole !== 'head_coach')
@@ -422,9 +425,9 @@ async function mailTeamsOf(orgId: string, closureIds: readonly string[], marks: 
           .sort((x, y) => x.c.press_seq - y.c.press_seq || x.m.markId.localeCompare(y.m.markId));
         if (!e || !cs.length) return [];
         const c = cs[0].c;
-        const words = cs.length > 1 ? markPlaceOfAll(cs.map(x => ({ scope: x.c.scope, venueId: x.c.org_venue_id, placeName: x.c.place_name, facilityName: x.c.facility_name }))) : undefined;
+        const words = cs.length > 1 ? markPlaceOfAll(cs.map(x => ({ scope: x.c.scope, venueId: x.c.org_venue_id, placeName: x.c.place_name, facilityName: x.c.facility_name, surface: surfaceOf(x.c) }))) : undefined;
         const reopenPark = severalDiamonds?.has(eventId) ? c.place_name : null;
-        const mailClosure = (x: typeof c) => ({ scope: x.scope, placeName: x.place_name, facilityName: x.facility_name, firstDay: x.first_day, lastDay: x.last_day });
+        const mailClosure = (x: typeof c) => ({ scope: x.scope, placeName: x.place_name, facilityName: x.facility_name, firstDay: x.first_day, lastDay: x.last_day, surface: surfaceOf(x) });
         let reopen = {};
         if (left) {
           const park = e.org_venue_id ? venueName.get(e.org_venue_id) ?? null : null;
@@ -464,7 +467,8 @@ export async function showingClosureFacts(orgId: string, now: Date = new Date())
     first_day: string; last_day: string; verb: ClosureVerb; created_at: string; closed_by: string | null; shows_from: string; ends_at: string }[];
   if (!rows.length) return [];
   const ids = rows.map(r => r.id);
-  const [called, marks, people] = await Promise.all([
+  const [words, called, marks, people] = await Promise.all([
+    venueSurfaces(orgId, rows.map(r => r.org_venue_id)),
     calledOffBy(orgId, ids),
     standingMarksBy(orgId, 'closure_id', ids),
     resolveCoachUserIdentities(orgId, [...new Set(rows.flatMap(r => (r.closed_by ? [r.closed_by] : [])))]),
@@ -472,6 +476,7 @@ export async function showingClosureFacts(orgId: string, now: Date = new Date())
   return rows.map(r => ({
     closure: {
       id: r.id, scope: r.scope, venueId: r.org_venue_id, placeName: r.place_name, facilityName: r.facility_name,
+      surface: r.org_venue_id ? words.get(r.org_venue_id) ?? null : null,
       firstDay: r.first_day, lastDay: r.last_day, verb: r.verb, closedAt: r.created_at, showsFrom: r.shows_from, endsAt: r.ends_at,
       closedBy: r.closed_by ? people.get(r.closed_by)?.displayName ?? null : null,
     },
@@ -497,7 +502,7 @@ async function calledOffBy(orgId: string, closureIds: readonly string[]): Promis
 /** A rep mark that still stands by its game (not moved, not cancelled), with its closure, reopened or not. */
 type GameMark = RepMark & {
   reopenToldAt: string | null;
-  closure: Pick<StaffClosure, 'scope' | 'venueId' | 'placeName' | 'facilityName'> & { reopenedAt: string | null; endsAt: string };
+  closure: Pick<StaffClosure, 'scope' | 'venueId' | 'placeName' | 'facilityName' | 'surface'> & { reopenedAt: string | null; endsAt: string };
 };
 
 /** The standing-by-the-game marks of these closures, or on these games. */
@@ -510,12 +515,16 @@ async function standingMarksBy(orgId: string, by: 'closure_id' | 'event_id', ids
     .select('id, closure_id, event_id, team_id, marked_starts_at, marked_org_venue_id, marked_facility_id, marked_place_id, marked_location, coach_emailed_at, reopen_told_at, org_place_closures!inner(scope, org_venue_id, place_name, facility_name, reopened_at, ends_at)')
     .eq('org_id', orgId).in(by, c).order('id').range(a, b));
   if (!rows.length) return [];
-  const events = await fetchAllIn<{ id: string; starts_at: string; status: string; org_venue_id: string | null; org_venue_facility_id: string | null; place_id: string | null; location: string | null }>(
-    [...new Set(rows.map(r => r.event_id))], (c, a, b) => supabaseAdmin.from('rep_team_events')
-      .select('id, starts_at, status, org_venue_id, org_venue_facility_id, place_id, location').in('id', c).order('id').range(a, b));
+  const closureIn = (r: Row) => (Array.isArray(r.org_place_closures) ? r.org_place_closures[0] : r.org_place_closures);
+  const [events, words] = await Promise.all([
+    fetchAllIn<{ id: string; starts_at: string; status: string; org_venue_id: string | null; org_venue_facility_id: string | null; place_id: string | null; location: string | null }>(
+      [...new Set(rows.map(r => r.event_id))], (c, a, b) => supabaseAdmin.from('rep_team_events')
+        .select('id, starts_at, status, org_venue_id, org_venue_facility_id, place_id, location').in('id', c).order('id').range(a, b)),
+    venueSurfaces(orgId, rows.map(r => closureIn(r)?.org_venue_id)),
+  ]);
   const now = new Map(events.map(e => [e.id, { id: e.id, startsAt: e.starts_at, status: e.status, venueId: e.org_venue_id, facilityId: e.org_venue_facility_id, placeId: e.place_id, location: e.location }]));
   return rows.flatMap(r => {
-    const c = Array.isArray(r.org_place_closures) ? r.org_place_closures[0] : r.org_place_closures;
+    const c = closureIn(r);
     const mark: RepMark = {
       id: r.id, closureId: r.closure_id, eventId: r.event_id, teamId: r.team_id, markedStartsAt: r.marked_starts_at,
       markedVenueId: r.marked_org_venue_id, markedFacilityId: r.marked_facility_id, markedPlaceId: r.marked_place_id,
@@ -523,7 +532,8 @@ async function standingMarksBy(orgId: string, by: 'closure_id' | 'event_id', ids
     };
     if (!c || markSpent(mark, now.get(r.event_id))) return [];
     return [{ ...mark, reopenToldAt: r.reopen_told_at, closure: {
-      scope: c.scope, venueId: c.org_venue_id, placeName: c.place_name, facilityName: c.facility_name, reopenedAt: c.reopened_at, endsAt: c.ends_at,
+      scope: c.scope, venueId: c.org_venue_id, placeName: c.place_name, facilityName: c.facility_name,
+      surface: c.org_venue_id ? words.get(c.org_venue_id) ?? null : null, reopenedAt: c.reopened_at, endsAt: c.ends_at,
     } }];
   });
 }

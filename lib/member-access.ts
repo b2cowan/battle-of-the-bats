@@ -288,6 +288,8 @@ export function whatTheyCanOpen(
   opts?: { limited?: boolean },
 ): ProgramAccess[] {
   const limited = opts?.limited === true;
+  // The switch over the board is named as its place is: "The board" at a club, "Members" on a Tournament plan (Club seats Stage 5).
+  const boardWord = membersLabel(org);
   return MEMBER_PROGRAMS
     // Communications is a board seat's switch (asks 5, 16): staff, a volunteer or a coach has nobody to write to, so the
     // row would switch nothing (/review 2026-11-17) — except staff limited to some levels, who write to their own levels
@@ -312,7 +314,7 @@ export function whatTheyCanOpen(
         : p.module === 'website_announcements'
           ? switchEntitled(org, p.module) && looksAfterWebsite({ ...member, limited })
           : canOpenModule(member, org, p.module);
-      return { module: p.module, label: p.label, roleDefault, override, canOpen };
+      return { module: p.module, label: p.module === 'module_members' ? boardWord : p.label, roleDefault, override, canOpen };
     });
 }
 

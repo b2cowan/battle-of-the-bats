@@ -7,7 +7,7 @@ import { REOPEN_MAX_IDS } from '@/lib/place-closure-window';
 
 /**
  * REOPEN (Club Website Stage 2, K11 A; "Closed places, summarized" Session B, S5 and S6, owner 2026-11-26). One door for
- * every Reopen window, a set of closures at a time (one diamond, a park's ticked diamonds, all our fields and the places
+ * every Reopen window, a set of closures at a time (one diamond, a park's ticked diamonds, all our venues and the places
  * closed on their own):
  *   GET  ?ids=a,b — what reopening that set does, counted on the server (a game marked twice counts once; a mark held only
  *        by a sibling in the set comes off; a house league admin gets counts, no team's name, K1).

@@ -194,7 +194,7 @@ export const PATCH = withObservability(async (req: Request,
       const closed = await closeOpenSeason(teamId, live.id);
       if (!closed) {
         return NextResponse.json(
-          { error: 'This season has already finished — refresh to see where the team is now.' },
+          { error: 'This season is already closed. Refresh to see where the team is now.' },
           { status: 409 },
         );
       }

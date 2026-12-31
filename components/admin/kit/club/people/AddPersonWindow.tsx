@@ -3,7 +3,7 @@
  * ADD A PERSON, AND ＋ ADD A ROLE (Board Ready Stage 3, Session 1; drawing tabs 2 and 9, rulings 4 and 16).
  *
  *   · Add a person: First name, Last name, Email (with the words record's hint), Role, Where. When the address is already in
- *     People, the window says whose it is and the role is added to that person's row ("Add the role to Jordan").
+ *     People, the window says whose it is and the role is added to that person's row ("Add role to Jordan").
  *   · Add a role for {name}: Role, Where. Opened from a person's page.
  *
  * Role is the club's own list with "＋ New role" (a name the club types). Where is a house league, one of its teams, or a rep

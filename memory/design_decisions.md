@@ -7,6 +7,16 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-30 — CLUB SEATS STAGE 5: ONE NAME PER THING, ALL SEVENTEEN (owner, all as recommended, from docs/projects/active/CLUB_SEATS_STAGE5_DRAWING.html)
+**Decision (as ruled), and the three that go back on an earlier ruling:**
+1. **House league's page is titled House league** and a season's way back reads "← House league". ↩ Replaces "Seasons" (2026-11-08): the menu row said House league and the page it opened said Seasons, so the page did not answer to its own door.
+2. **Deleting the club is "Delete {club name}"**, as its window and its email already said. ↩ Replaces "Delete organization" (2026-11-20): nobody at a club calls it an organization, and the name says exactly what goes. The window's button and "Close my account" are unchanged.
+3. **"Roles and groups", "Your club role", "Your team role", "Only your role on the team ends."** ↩ Replaces "Seats and groups" (2026-12-13): "seat" means a counted plan sign-in and nothing else.
+4. The other fourteen, as listed in `CLUB_SEATS_STAGE5_BUILD_PROMPT.md`: Division schedules · Venue for the park, the sport's own word for the surface · Close a place's one line · Bill, for the act · Left in the budget, both portals · Off-plan never without "nobody budgeted this" · the Export menu's first line · The board · Closed · the main button's words (`BUTTON_AND_COLOUR_STANDARD.md` 1b) · Tags, awards and drills, the waiting invite and Add a team (with the screens, Session 5B) · Web address, Books and ledgers kept.
+**Rationale:** a treasurer, a registrar and a coach read the same thing under different names on different screens; each thing now has the name the club itself would say.
+**Decided by:** owner, by the drawing's Copy summary.
+**Applies to:** every club screen, email, export and help page. Prose only: no address, column or stored value changed.
+
 ### 2026-12-30 — THE GAME PAGE ON A PHONE: THE SEVEN BUILD ASKS (owner, all as recommended, before One app C4-A was built)
 **Decision (as ruled):**
 1. **The moments the drawing left out:** started with no score keeps the time and place first and says "No score yet"; an unofficial result reads as a score and keeps "Not yet confirmed by the organizer"; a cancelled game says so first and offers Share only; a game with a day and no time goes in a calendar as an all-day entry.
@@ -305,7 +315,7 @@ turns the whole window into its form, ✓ in the same spot turns it back, and it
 page-wide Save, no unsaved-changes guard, no Done foot (2026-10-09). Questions that protect something stay: turning two-step
 off (and its fresh code), a birthday date's Keep / Change, delete confirmed by email. Sponsorships' Setup rows gained the
 answer column too. (2) **Organization › Settings is four groups and nothing between them** — The club, Sign-in and privacy,
-Club rules, Delete organization — the group heading inside the kit's section card (the shipped kit, not the drawing's heading
+Club rules, Delete organization (now "Delete {club name}", 2026-12-30) — the group heading inside the kit's section card (the shipped kit, not the drawing's heading
 above the card). No pointer or "moved" line anywhere (the owner's own ruling: no club is live). The one Public site line lives
 inside Club details. (3) **"The board"** names a club's people tab for the owner and the read-only tab others see in its place
 (the two never share a row); Organization's order is The board, Settings, PDF settings, Audit log, so Organization opens on The

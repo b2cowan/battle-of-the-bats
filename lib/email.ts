@@ -2164,14 +2164,14 @@ export function teamOwnerSteppedInHtml(p: { teamName: string; closerName: string
  * admin a co-owner (an owner can delete the club's records, so no owner is added quietly). A CASL service message on /legal's
  * condition: it never names a plan, price or offer.
  */
-export function coOwnerNoticeHtml(p: { orgName: string; byName: string | null; newOwnerName: string | null; openUrl: string }) {
+export function coOwnerNoticeHtml(p: { orgName: string; byName: string | null; newOwnerName: string | null; openUrl: string; boardWord: string }) {
   const org = escapeEmailHtml(p.orgName);
   const by = p.byName ? escapeEmailHtml(p.byName) : 'Another owner';
   const who = p.newOwnerName ? escapeEmailHtml(p.newOwnerName) : 'an admin';
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${org} has a new co-owner</h2>
     <p>${by} made ${who} a co-owner of ${org}. They can now do everything an owner can, as you can.</p>
-    ${warmEmailButton('See the club’s members', p.openUrl)}
+    ${warmEmailButton(`Open ${p.boardWord}`, p.openUrl)}
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t expect this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
   `);
 }
@@ -2206,6 +2206,8 @@ export function ownerSteppedDownHtml(p: {
   /** The owner the billing email moved to, when it moved; `toYou` when that is this email's reader. */
   billingMovedTo: { name: string | null; toYou: boolean } | null;
   openUrl: string;
+  /** What the organization calls the page the button opens (`membersLabel`): "The board", or "Members" on a Tournament plan. */
+  boardWord: string;
 }) {
   const org = escapeEmailHtml(p.orgName);
   const who = p.stepperName ? escapeEmailHtml(p.stepperName) : 'An owner';
@@ -2229,7 +2231,7 @@ export function ownerSteppedDownHtml(p: {
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${who} stepped down as an owner of ${org}</h2>
     <p>${who} ${p.then === 'admin' ? 'is now an Admin of' : 'left'} ${org}. You’re still an owner.</p>
     ${billing}
-    ${warmEmailButton('See the club’s members', p.openUrl)}
+    ${warmEmailButton(`Open ${p.boardWord}`, p.openUrl)}
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t expect this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
   `);
 }

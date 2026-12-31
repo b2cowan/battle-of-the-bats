@@ -13,7 +13,8 @@ export const ORG_SETTINGS_WORDS = {
     club: 'The club',
     signIn: 'Sign-in and privacy',
     rules: 'Club rules',
-    deletion: 'Delete organization',
+    /** Named for what it deletes (Club seats Stage 5, name 10; "Delete organization" 2026-11-20). */
+    deletion: (club: string) => `Delete ${club}`,
   },
   loadFailed: 'The settings didn’t load. Refresh the page to try again.',
   /** Every window here wears the place's name above its title. */
@@ -70,7 +71,7 @@ export const ORG_SETTINGS_WORDS = {
   },
 
   deletion: {
-    title: 'Delete organization',
+    title: (club: string) => `Delete ${club}`,
     caption: 'Ask us to delete the club and everything in it',
     answer: 'Nothing is deleted until you confirm by email',
   },

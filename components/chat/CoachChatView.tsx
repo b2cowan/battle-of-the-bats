@@ -267,7 +267,7 @@ export default function CoachChatView({ empty }: {
           <strong>It’s just you in here so far</strong>
           <p>
             Staff chat comes alive when your assistants join. Invites live on your Staff page — each
-            assistant you add gets a seat here automatically.
+            assistant you add joins this chat automatically.
           </p>
           {staffHref && (
             <Link href={staffHref} className={styles.staffNudgeBtn}>

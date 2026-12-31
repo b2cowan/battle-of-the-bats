@@ -163,7 +163,7 @@ export async function askForAccess(org: EntitlementOrg & { id: string; slug: str
     // Never an empty list (notify() would reach every member), and never a notice with no one named in it.
     if (told.length && me && name) {
       await deleteNotices(org.id, asker.userId, access);
-      const label = accessLabel(access);
+      const label = accessLabel(access, org);
       await notify({
         orgId: org.id, eventType: ACCESS_ASKED, userIds: told, excludeUserIds: [asker.userId],
         title: W.bell.title(name, label), body: W.bell.body(name, label),
@@ -205,7 +205,7 @@ export async function readOpenAsks(
       continue;
     }
     if (r.asked_by === viewer.userId) continue;
-    open.push({ memberId: m.id, userId: m.user_id, name: m.display_name?.trim() || 'A member', access: r.access, label: accessLabel(r.access), askedAt: r.asked_at });
+    open.push({ memberId: m.id, userId: m.user_id, name: m.display_name?.trim() || 'A member', access: r.access, label: accessLabel(r.access, org), askedAt: r.asked_at });
   }
   return open;
 }
@@ -236,7 +236,7 @@ export async function answerAsksFor(org: EntitlementOrg & { id: string; slug: st
       if (state === 'askable') continue;
       await endAsk(org.id, userId, r.access);
       if (state === 'held' && !r.left_at && member) {
-        const label = accessLabel(r.access);
+        const label = accessLabel(r.access, org);
         await notify({
           orgId: org.id, eventType: ACCESS_GIVEN, userIds: [userId],
           title: W.given.title(label), body: W.given.body(label),

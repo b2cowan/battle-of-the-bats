@@ -31,7 +31,7 @@ describe('M1–M6 · the Places field\'s rules', () => {
     ]);
     assert.equal(pickParam(picks, false), 'harbour,lions:d1,lions:d2');
   });
-  it('nothing chosen reads NOTHING (never every park); All our fields stands in for the parks', () => {
+  it('nothing chosen reads NOTHING (never every park); All our venues stands in for the parks', () => {
     assert.equal(pickParam([], false), null);
     assert.deepEqual(pickEntries([], false), []);
     assert.equal(pickParam(picks, true), 'all');
@@ -64,17 +64,17 @@ describe('M1–M6 · the Places field\'s rules', () => {
     assert.equal(placeEntriesValid([]), false);
   });
   it('the field\'s words', () => {
-    assert.equal(W.chosen(0, false), 'Choose places');
-    assert.equal(W.chosen(1, false), '1 place chosen');
-    assert.equal(W.chosen(3, false), '3 places chosen');
-    assert.equal(W.chosen(3, true), 'All our fields');
-    assert.equal(W.limit(true), 'Up to 10 parks or diamonds in one press. To close every one, tick “All our fields”.');
-    assert.equal(W.limit(false), 'Up to 10 parks or diamonds in one press.', 'a house league admin has no All our fields');
-    assert.equal(W.diamondsValue([], 3), 'All diamonds');
-    assert.equal(W.diamondsValue(['Diamond 2'], 3), 'Diamond 2');
-    assert.equal(W.diamondsValue(['Diamond 1', 'Diamond 2'], 3), '2 of 3 diamonds');
-    assert.equal(W.diamondsLabel('Lions Park', '2 of 3 diamonds'), 'Diamonds at Lions Park: 2 of 3 diamonds');
-    assert.equal(W.chooseFirst, 'Choose a place to see what’s on it.');
+    assert.equal(W.chosen(0, false), 'Choose venues');
+    assert.equal(W.chosen(1, false), '1 venue chosen');
+    assert.equal(W.chosen(3, false), '3 venues chosen');
+    assert.equal(W.chosen(3, true), 'All our venues');
+    assert.equal(W.limit(true, 'diamond'), 'Up to 10 venues or diamonds in one press. To close every one, tick “All our venues”.');
+    assert.equal(W.limit(false, 'diamond'), 'Up to 10 venues or diamonds in one press.', 'a house league admin has no All our venues');
+    assert.equal(W.diamondsValue([], 3, 'diamond'), 'All diamonds');
+    assert.equal(W.diamondsValue(['Diamond 2'], 3, 'diamond'), 'Diamond 2');
+    assert.equal(W.diamondsValue(['Diamond 1', 'Diamond 2'], 3, 'diamond'), '2 of 3 diamonds');
+    assert.equal(W.diamondsLabel('Lions Park', '2 of 3 diamonds', 'diamond'), 'Diamonds at Lions Park: 2 of 3 diamonds');
+    assert.equal(W.chooseFirst, 'Choose a venue to see what’s on it.');
     assert.equal(W.remove('Pinecrest Park'), 'Remove Pinecrest Park');
   });
 });
@@ -84,33 +84,33 @@ describe('the words group by park (the drawing\'s tabs 1, 4 and 5; note 14)', ()
     assert.equal(placesWord([d(1), d(2)]), '2 diamonds at Lions Park');
     assert.equal(placesWord([harbour, d(1), d(2)]), 'Harbourview Park and 2 diamonds at Lions Park');
     assert.equal(placesWord([d(2)]), 'Diamond 2 at Lions Park');
-    assert.equal(placesWord([harbour, lions, pine]), 'those places');
+    assert.equal(placesWord([harbour, lions, pine]), 'those venues');
     assert.equal(W.whatsAt([harbour, d(1), d(2)]), 'What’s at Harbourview Park and 2 diamonds at Lions Park that day');
     assert.equal(W.doneTitle([d(1), d(3)]), '2 diamonds at Lions Park closed');
   });
   it('the button counts parks: one park\'s diamonds, both, N places', () => {
     assert.equal(W.go([d(1), d(2)], 41, false), 'Close 2 diamonds and email 41 families');
     assert.equal(W.go([harbour, d(1), d(2)], 41, false), 'Close both and email 41 families');
-    assert.equal(W.go([harbour, lions, pine], 66, false), 'Close 3 places and email 66 families');
-    assert.equal(W.go([harbour, lions, pine], 66, true), 'Close 3 places, email 66');
-    assert.equal(W.go([every], 66, false), 'Close all our fields and email 66 families');
+    assert.equal(W.go([harbour, lions, pine], 66, false), 'Close 3 venues and email 66 families');
+    assert.equal(W.go([harbour, lions, pine], 66, true), 'Close 3 venues, email 66');
+    assert.equal(W.go([every], 66, false), 'Close all our venues and email 66 families');
   });
   it('a link names the park, never a diamond; the Rain delay counts the park\'s diamonds', () => {
     assert.equal(W.linkLabel(2, false, [d(1), d(2)]), 'Link both to Lions Park');
     assert.equal(W.linkOn(1, [d(2)]), 'It is linked to Lions Park when you close. Families aren’t told.');
     assert.equal(W.tournamentAt(4, [d(1), d(2)], true), '4 games on Lions Park’s diamonds today');
-    assert.equal(W.tournamentAt(4, [harbour, d(1)], true), '4 games on those places’ diamonds today');
+    assert.equal(W.tournamentAt(4, [harbour, d(1)], true), '4 games on those venues’ diamonds today');
   });
   it('two closures read "Reopen them"; one reads "Reopen it"', () => {
     assert.equal(W.doneReopen(2), 'Reopen them from Venues.');
     assert.equal(W.doneReopen(1), 'Reopen it from Venues.');
-    assert.match(W.doneUnchanged('all our fields are closed today.', 2), /Reopen them from Venues\.$/);
+    assert.match(W.doneUnchanged('all our venues are closed today.', 2), /Reopen them from Venues\.$/);
   });
   it('S3 · the preview is the public strip: ten diamonds at five parks are five rows, all shown', () => {
     const NOW = '2026-11-28T13:00:00Z';
     const ten = ['Alder Fields', 'Harbourview Park', 'Lions Park', 'Northshore Park', 'Pinecrest Park'].flatMap(name =>
       [1, 2].map((n): ClosedPlace => ({ scope: 'diamond', venueId: name, facilityId: `${name}${n}`, name, facilityName: `Diamond ${n}` })));
-    const p = closePreview(ten, DAY, DAY, [], NOW, new Set());
+    const p = closePreview(ten, DAY, DAY, [], NOW);
     const g = p.strip!.groups[0] as Extract<ClosureStripGroup, { rows: unknown }>;
     assert.equal(g.heading, 'Closed today');
     assert.deepEqual(g.rows.map(r => `${r.park}: ${r.what}`), [
@@ -125,29 +125,29 @@ describe('S1 · the Close a place window says what the site will really say (sum
   const NOW = '2026-11-28T20:30:00Z'; // 3:30 p.m. in Toronto
   const end = (day: string) => `${day === DAY ? '2026-11-29' : '2026-11-30'}T05:00:00.000Z`;
   const up = (o: Partial<StripClosure>): StripClosure => ({
-    scope: 'all', venueId: null, placeName: null, facilityName: null, allDiamonds: false, firstDay: DAY, lastDay: DAY,
+    scope: 'all', venueId: null, placeName: null, facilityName: null, surface: null, firstDay: DAY, lastDay: DAY,
     showsFrom: '2026-11-28T20:26:00Z', endsAt: end(DAY), ...o,
   });
   const d3: ClosedPlace = { ...d(3) };
-  it('already covered by all fields: "Your site won’t change. It already says all our fields are closed today."', () => {
-    const p = closePreview([d3], DAY, DAY, [up({})], NOW, new Set());
-    assert.equal(p.alreadySays, 'all our fields are closed today.');
-    assert.equal(`${W.unchanged}${W.alreadySays(p.alreadySays!)}`, 'Your site won’t change. It already says all our fields are closed today.');
+  it('already covered by all fields: "Your site won’t change. It already says all our venues are closed today."', () => {
+    const p = closePreview([d3], DAY, DAY, [up({})], NOW);
+    assert.equal(p.alreadySays, 'all our venues are closed today.');
+    assert.equal(`${W.unchanged}${W.alreadySays(p.alreadySays!)}`, 'Your site won’t change. It already says all our venues are closed today.');
     assert.equal(W.empty([d3], DAY, false), 'Nothing is scheduled at Diamond 3 at Lions Park on Sat, Nov 28.', 'no false "still tells families"');
-    assert.equal(W.doneUnchanged(p.alreadySays!), 'Your site didn’t change: it already says all our fields are closed today. Reopen it from Venues.');
+    assert.equal(W.doneUnchanged(p.alreadySays!), 'Your site didn’t change: it already says all our venues are closed today. Reopen it from Venues.');
   });
-  it('covered by a whole park: that closure\'s own sentence; by two parks: "their parks"', () => {
+  it('covered by a whole park: that closure\'s own sentence; by two parks: "their venues"', () => {
     const lionsUp = up({ scope: 'place', venueId: 'lions', placeName: 'Lions Park', lastDay: '2026-11-29', endsAt: end('2026-11-29') });
-    assert.equal(closePreview([d3], DAY, DAY, [lionsUp], NOW, new Set()).alreadySays, 'Lions Park is closed through Sun, Nov 29.');
+    assert.equal(closePreview([d3], DAY, DAY, [lionsUp], NOW).alreadySays, 'Lions Park is closed through Sun, Nov 29.');
     const harbourUp = up({ scope: 'place', venueId: 'harbour', placeName: 'Harbourview Park' });
     const hd: ClosedPlace = { scope: 'diamond', venueId: 'harbour', facilityId: 'h1', name: 'Harbourview Park', facilityName: 'Diamond 1' };
-    assert.equal(closePreview([d3, hd], DAY, DAY, [lionsUp, harbourUp], NOW, new Set()).alreadySays, 'their parks are closed for those days.');
+    assert.equal(closePreview([d3, hd], DAY, DAY, [lionsUp, harbourUp], NOW).alreadySays, 'their venues are closed for those days.');
   });
   it('not covered when the choice runs longer: the strip after the press, and other days drop "until the end of"', () => {
-    const p = closePreview([d3], DAY, '2026-11-29', [up({})], NOW, new Set());
+    const p = closePreview([d3], DAY, '2026-11-29', [up({})], NOW);
     assert.equal(p.alreadySays, null);
     assert.deepEqual(p.strip!.groups.map(g => ('sentence' in g ? g.sentence : g.heading)),
-      ['All our fields are closed today.', 'Diamond 3 at Lions Park is closed through Sun, Nov 29.']);
+      ['All our venues are closed today.', 'Diamond 3 at Lions Park is closed through Sun, Nov 29.']);
     assert.equal(p.sameEnd, false);
     assert.equal(W.siteShows(p.sameEnd, '2026-11-29'), 'Your site shows this at once:');
     assert.equal(W.doneShows(p.sameEnd, '2026-11-29'), 'Your site shows this now:');
@@ -155,7 +155,7 @@ describe('S1 · the Close a place window says what the site will really say (sum
   });
   it('partly covered: only the part the site will name; existing closures join the strip', () => {
     const lionsUp = up({ scope: 'place', venueId: 'lions', placeName: 'Lions Park' });
-    const p = closePreview([d3, harbour], DAY, DAY, [lionsUp], NOW, new Set(['harbour']));
+    const p = closePreview([d3, { ...harbour, surface: 'diamond' }], DAY, DAY, [lionsUp], NOW);
     assert.equal(p.alreadySays, null);
     const g = p.strip!.groups[0] as Extract<ClosureStripGroup, { rows: unknown }>;
     assert.deepEqual(g.rows.map(r => (r.what ? `${r.park}: ${r.what}` : r.park)), ['Harbourview Park: all diamonds', 'Lions Park']);
@@ -164,21 +164,21 @@ describe('S1 · the Close a place window says what the site will really say (sum
   });
   it('the same place pressed again for those days: the site won\'t change either; a longer press still changes it', () => {
     const lionsUp = up({ scope: 'place', venueId: 'lions', placeName: 'Lions Park' });
-    assert.equal(closePreview([lions], DAY, DAY, [lionsUp], NOW, new Set()).alreadySays, 'Lions Park is closed today.');
-    assert.equal(closePreview([every], DAY, DAY, [up({})], NOW, new Set()).alreadySays, 'all our fields are closed today.');
+    assert.equal(closePreview([lions], DAY, DAY, [lionsUp], NOW).alreadySays, 'Lions Park is closed today.');
+    assert.equal(closePreview([every], DAY, DAY, [up({})], NOW).alreadySays, 'all our venues are closed today.');
     const d3Up = up({ scope: 'diamond', venueId: 'lions', placeName: 'Lions Park', facilityName: 'Diamond 3' });
-    assert.equal(closePreview([d3], DAY, DAY, [d3Up], NOW, new Set()).alreadySays, 'Diamond 3 at Lions Park is closed today.');
-    assert.equal(closePreview([d(2)], DAY, DAY, [d3Up], NOW, new Set()).alreadySays, null, 'another diamond is not the same place');
-    assert.equal(closePreview([lions], DAY, '2026-11-29', [lionsUp], NOW, new Set()).alreadySays, null, 'a longer closure is news');
+    assert.equal(closePreview([d3], DAY, DAY, [d3Up], NOW).alreadySays, 'Diamond 3 at Lions Park is closed today.');
+    assert.equal(closePreview([d(2)], DAY, DAY, [d3Up], NOW).alreadySays, null, 'another diamond is not the same place');
+    assert.equal(closePreview([lions], DAY, '2026-11-29', [lionsUp], NOW).alreadySays, null, 'a longer closure is news');
   });
   it('a closure already ended by its own clock is not in the preview', () => {
     const gone = up({ scope: 'place', venueId: 'lions', placeName: 'Lions Park', endsAt: '2026-11-28T20:00:00Z' });
-    assert.equal(closePreview([d3], DAY, DAY, [gone], NOW, new Set()).alreadySays, null);
+    assert.equal(closePreview([d3], DAY, DAY, [gone], NOW).alreadySays, null);
   });
   it('the Venue library\'s rows join the preview in the strip\'s shape: a whole park that is all diamonds reads so', () => {
-    const lionsUp = { scope: 'place' as const, venueId: 'lions', placeName: 'Lions Park', facilityName: 'x', firstDay: DAY, lastDay: DAY,
+    const lionsUp = { scope: 'place' as const, venueId: 'lions', placeName: 'Lions Park', facilityName: 'x', surface: 'diamond', firstDay: DAY, lastDay: DAY,
       showsFrom: '2026-11-28T20:26:00Z', endsAt: end(DAY) };
-    const p = closePreview([harbour], DAY, DAY, [lionsUp], NOW, new Set(['lions']));
+    const p = closePreview([harbour], DAY, DAY, [lionsUp], NOW);
     const g = p.strip!.groups[0] as Extract<ClosureStripGroup, { rows: unknown }>;
     assert.deepEqual(g.rows.map(r => (r.what ? `${r.park}: ${r.what}` : r.park)), ['Harbourview Park', 'Lions Park: all diamonds']);
   });
@@ -192,7 +192,7 @@ describe('T1 · a club with no places can close all its fields', () => {
     assert.equal(mayCloseEveryPlace({ role: 'league_admin' }, { noPlaces: true, fromSeason: false }), false, 'from Venues or the Overview');
     assert.equal(mayCloseEveryPlace({ role: 'league_admin' }, { noPlaces: false, fromSeason: true }), false, 'K1 where places are listed');
     assert.equal(mayCloseEveryPlace({ role: 'coach' }, { noPlaces: true, fromSeason: true }), false);
-    assert.equal(W.noPlacesAll, 'Your club has no places yet. To close one park or diamond, add it in Venues.');
+    assert.equal(W.noPlacesAll, 'Your club has no venues yet. To close just one, add it in Venues.');
   });
   it('the Overview counts parks: two diamonds of one park are ONE place closed', () => {
     const c = (o: { scope: 'place' | 'diamond' | 'all'; venueId: string | null; placeName: string | null; facilityName: string | null }) => o;
@@ -205,14 +205,14 @@ describe('T1 · a club with no places can close all its fields', () => {
       c({ scope: 'diamond', venueId: 'lions', placeName: 'Lions Park', facilityName: 'Diamond 1' }),
       c({ scope: 'place', venueId: 'lions', placeName: 'Lions Park', facilityName: null }),
     ]), ['Lions Park'], 'a whole park closed later wins over its diamond');
-    assert.deepEqual(closedParks([c({ scope: 'all', venueId: null, placeName: null, facilityName: null })]), ['All our fields']);
+    assert.deepEqual(closedParks([c({ scope: 'all', venueId: null, placeName: null, facilityName: null })]), ['All our venues']);
   });
   it('the "maybe" group says what it holds: typed by hand, no diamond recorded, or both', () => {
-    assert.equal(W.typed(typedKind([{ linkedToPlace: false }])), 'Place typed by hand');
-    assert.equal(W.typed(typedKind([{ linkedToPlace: true }])), 'No diamond recorded');
-    assert.equal(W.typed(typedKind([{ linkedToPlace: true }, { linkedToPlace: false }])), 'Typed place or no diamond');
-    assert.equal(W.doneTyped(1, 'noDiamond'), '1 game with no diamond recorded wasn’t changed.');
-    assert.equal(W.doneTyped(2), '2 games with a typed place weren’t changed.');
+    assert.equal(W.typed(typedKind([{ linkedToPlace: false }]), [lions]), 'Venue typed by hand');
+    assert.equal(W.typed(typedKind([{ linkedToPlace: true }]), [lions]), 'No diamond recorded');
+    assert.equal(W.typed(typedKind([{ linkedToPlace: true }, { linkedToPlace: false }]), [lions]), 'Typed venue or no diamond');
+    assert.equal(W.doneTyped(1, 'noDiamond', [lions]), '1 game with no diamond recorded wasn’t changed.');
+    assert.equal(W.doneTyped(2, 'typed', [lions]), '2 games with a typed venue weren’t changed.');
   });
 });
 
@@ -278,17 +278,17 @@ describe('D1 · a game at the park with no diamond, two of its diamonds closed',
     assert.equal(W.reopenKept(2, ['2 diamonds at Lions Park']), '2 rep games stay marked while 2 diamonds at Lions Park are still closed. Their coaches are told when that reopens.');
     // Games held by different places name them all (never only the first holder's).
     assert.equal(W.reopenKept(2, ['Diamond 2 at Lions Park', 'Harbourview Park']), '2 rep games stay marked while Diamond 2 at Lions Park and Harbourview Park are still closed. Their coaches are told when those reopen.');
-    assert.equal(W.reopenKept(1, ['All our fields']), '1 rep game stays marked while all our fields are still closed. Its coach is told when that reopens.');
+    assert.equal(W.reopenKept(1, ['All our venues']), '1 rep game stays marked while all our venues are still closed. Its coach is told when that reopens.');
   });
   it('a later whole-park closure is said as the park, never as one of its diamonds', () => {
     const park = { scope: 'place' as const, venueId: 'lions', placeName: 'Lions Park', facilityName: null };
     assert.equal(markPlaceOfAll([dc(1), dc(2), park]), 'Lions Park');
-    assert.equal(markPlaceOfAll([dc(1), { scope: 'all', venueId: null, placeName: null, facilityName: null }]), 'All our fields');
+    assert.equal(markPlaceOfAll([dc(1), { scope: 'all', venueId: null, placeName: null, facilityName: null }]), 'All our venues');
   });
   it('the Rain delay\'s line: one park "Its diamonds", more "Their", three or more by count', () => {
     assert.deepEqual(W.rainDelayPlaces([d(1), d(2)]), { words: '2 diamonds at Lions Park', several: false });
     assert.deepEqual(W.rainDelayPlaces([harbour, lions]), { words: 'Harbourview Park and Lions Park', several: true });
-    assert.deepEqual(W.rainDelayPlaces([harbour, lions, pine]), { words: '3 places', several: true });
-    assert.equal(W.rainDelayLine('Kestrel Bay', '3 places', DAY, DAY, true), 'Kestrel Bay closed 3 places today. Their diamonds are picked below.');
+    assert.deepEqual(W.rainDelayPlaces([harbour, lions, pine]), { words: '3 venues', several: true });
+    assert.equal(W.rainDelayLine('Kestrel Bay', '3 venues', DAY, DAY, true, 'diamond'), 'Kestrel Bay closed 3 venues today. Their diamonds are picked below.');
   });
 });

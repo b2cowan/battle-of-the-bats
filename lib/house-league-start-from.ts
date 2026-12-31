@@ -337,7 +337,7 @@ export const START_FROM_WORDS = {
   /** An owner or an admin, who gives the time (S1·3, W19; Scheduling end to end Stage 6, ruling 12 + S6·9): the sentence, then
    *  the button that opens the season's House league's time on its short form — on a phone too (the phone sentence went with
    *  the trip to New schedule). Settled by /marketing, owner 2026-11-30 (drawing tab 7). */
-  noTimeOwner: 'This season has no time yet. Give it time from the club’s permits, or add time at a place the club holds no permit for.',
+  noTimeOwner: 'This season has no time yet. Give it time from the club’s permits, or add time at a venue the club holds no permit for.',
   giveTimeDoor: 'Give this season time',
   /* A league admin cannot open Schedules (Stage 13 fix-now 4, F-O3-7): since 13d they ASK — "Ask for time" stands where
      "Ask an owner or an admin to give house league time." stood (lib/league-time-handoff.ts). */

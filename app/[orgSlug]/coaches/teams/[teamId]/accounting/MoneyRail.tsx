@@ -220,7 +220,7 @@ const ROWS: Record<RowKey, { dot: CoachRailDot; name: string; stat: (s: MoneySum
       ? 'Needs a budget'
       : s.headroom < 0
         ? danger(`${fmt(Math.abs(s.headroom))} over`)
-        : <><b>{fmt(s.headroom)}</b> headroom</>,
+        : <><b>{fmt(s.headroom)}</b> left in the budget</>,
   },
 };
 

@@ -11,7 +11,7 @@
  */
 import { ORG_TIME_ZONE, addCalendarDays, formatShortWeekdayDate, utcToZonedInputs, zonedWallClockToUtc } from './timezone';
 import { formatTime, joinWithAnd } from './utils';
-import { stripWhen, uncoveredClosures, type StripClosure } from './place-closures';
+import { EVERY_VENUE, allSurfaces, stripWhen, uncoveredClosures, type StripClosure } from './place-closures';
 
 export const NOTICE_MAX = 80;
 export const NOTICE_DETAIL_MAX = 200;
@@ -109,7 +109,7 @@ export function noticeSmallLine(n: Pick<NoticeTimes, 'postedAt' | 'endsAt'>, now
 // ── The closure strip (Club Website Stage 2, Session 2C; K3, K4, K16; summarized by S1–S3, owner 2026-11-26) ────────
 
 /** A park's row under a day's heading: "**Lions Park**: Diamond 1 and Diamond 2" · "**Alder Fields**: all diamonds" ·
- *  "**Riverside Gym**" (a place that isn't all diamonds: its name alone). Only the park is bold. */
+ *  "**Riverside Gym**" (a venue whose surfaces aren't all one kind: its name alone). Only the park is bold. */
 export interface ClosureStripRow {
   park: string;
   what: string | null;
@@ -163,18 +163,18 @@ const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const byName = (a: string, b: string) => a.localeCompare(b, 'en-CA', { numeric: true });
 
 /** One park within a day: every place, the whole park, or some of its diamonds. */
-interface ParkDay { all: boolean; whole: boolean; name: string; allDiamonds: boolean; diamonds: string[] }
+interface ParkDay { all: boolean; whole: boolean; name: string; surface: string | null; diamonds: string[] }
 
 /** The one sentence of a day with one place: today's words, and several diamonds of one park said once. */
 function parkSentence(p: ParkDay, when: string): string {
-  if (p.all) return `All our fields are ${when}.`;
+  if (p.all) return `${EVERY_VENUE} are ${when}.`;
   if (p.whole || !p.diamonds.length) return `${p.name} is ${when}.`;
   return `${joinWithAnd(p.diamonds)} at ${p.name} ${p.diamonds.length === 1 ? 'is' : 'are'} ${when}.`;
 }
 
 function parkRow(p: ParkDay): ClosureStripRow {
-  if (p.all) return { park: 'All our fields', what: null };
-  if (p.whole || !p.diamonds.length) return { park: p.name, what: p.allDiamonds ? 'all diamonds' : null };
+  if (p.all) return { park: EVERY_VENUE, what: null };
+  if (p.whole || !p.diamonds.length) return { park: p.name, what: allSurfaces(p.surface) };
   return { park: p.name, what: joinWithAnd(p.diamonds) };
 }
 
@@ -202,9 +202,9 @@ export function closureStrip(closures: readonly StripClosure[], nowIso: string, 
     // A park by its id (a place renamed since is still one park); a closure whose place is gone, by its words.
     const key = c.scope === 'all' ? 'all' : c.venueId ?? `name:${c.placeName ?? ''}`;
     const park = day.parks.get(key) ?? day.parks.set(key, {
-      all: c.scope === 'all', whole: false, name: c.placeName ?? '', allDiamonds: false, diamonds: [],
+      all: c.scope === 'all', whole: false, name: c.placeName ?? '', surface: null, diamonds: [],
     }).get(key)!;
-    if (c.scope === 'place') { park.whole = true; park.allDiamonds = c.allDiamonds; park.diamonds = []; }
+    if (c.scope === 'place') { park.whole = true; park.surface = c.surface; park.diamonds = []; }
     else if (c.scope === 'diamond' && !park.whole && c.facilityName && !park.diamonds.includes(c.facilityName)) park.diamonds.push(c.facilityName);
   }
 

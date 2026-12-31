@@ -81,7 +81,7 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'season/notifications': hl(['ledger-notifications'], 'Email families', 'email-families'),
   'club-schedule': hl(['house-league-time'], 'Schedule', 'house-league-time-t-club-schedule'),
   'season-form': hl(['signup-form'], 'Sign-up form'),
-  'hl-seasons': hl(['season-home'], 'Seasons'),
+  'hl-seasons': hl(['season-home'], 'House league'),
   // ── Accounting (nine tabs; Payment requests and Allocations only with Rep teams, Payouts only with payouts) ──
   'accounting/overview': acc(['ledgers'], 'Overview'),
   // Owed to the club (Club seats Stage 4): one level down from the Overview, whose section covers its figure.
@@ -106,7 +106,7 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   child: fam(['families-child-page'], 'Child'),
   // ── Organization (the person's own tabs, six at most) ──
   'org/org/board': org(['the-board', 'roles'], 'The board'),
-  'org/org/members': org(['inviting-and-managing-members-11', 'roles'], 'Members'),
+  'org/org/members': org(['inviting-and-managing-members-11', 'roles'], 'The board'),
   'org/org/audit': org(['notifications-audit'], 'Audit log', 'notifications-audit-t-audit-log'),
   'org/org/settings': org(['settings', 'two-step-sign-in'], 'Settings'),
   'org/org/pdf': inGuide('exports')(['pdf-settings'], 'PDF settings'),
@@ -189,7 +189,8 @@ export const TOURNAMENT_PAGE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   // reach the billing-address and tax help. The organization guide's section covers every plan's Plan & billing page.
   'settings/subscription': { ...org(['club-plan-and-billing'], 'Plan & billing'), hideInApp: true },
   // ── The club's own screens, reused by Settings & access on the Tournament plans: the club's topic ──
-  'settings/members': CLUB_PLACE_HELP['org/org/members'],
+  // The same topic, by the name a tournament organizer's page wears (`membersLabelFor`).
+  'settings/members': { ...CLUB_PLACE_HELP['org/org/members'], label: 'Members' },
   'settings/members/audit': CLUB_PLACE_HELP['org/org/audit'],
   'settings/pdf': CLUB_PLACE_HELP['org/org/pdf'],
 };

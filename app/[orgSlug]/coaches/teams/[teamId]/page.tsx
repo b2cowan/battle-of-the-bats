@@ -89,15 +89,15 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_R;
 const STATUS_LABEL: Record<string, string> = {
   draft: 'Draft',
   active: 'Active',
-  completed: 'Completed',
-  archived: 'Archived',
+  completed: 'Closed',
+  archived: 'Closed',
 };
 
 const STATUS_CSS: Record<string, string> = {
   draft: styles.badgeDraft,
   active: styles.badgeActive,
   completed: styles.badgeCompleted,
-  archived: styles.badgeArchived,
+  archived: styles.badgeCompleted,
 };
 
 interface SetupStats {

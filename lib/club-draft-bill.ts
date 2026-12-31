@@ -78,9 +78,9 @@ export const DRAFT_BILL_WORDS = {
     const many = bills.length > 1;
     const who = many ? 'Draft schedules are' : `${DRAFT_BILL_WORDS.kind(bills[0])} is`;
     const sum = pricedCents(bills);
-    if (sum == null) return `${who} billing this line. Allocating it here too could bill the same teams twice.`;
+    if (sum == null) return `${who} billing this line. Billing it here too could charge the same teams twice.`;
     const part = sum + 1 >= notAllocatedCents ? 'all of it' : `${cents(sum)} of it`;
-    return `${who} billing ${part}. Allocating it here too bills the same teams twice.`;
+    return `${who} billing ${part}. Billing it here too charges the same teams twice.`;
   },
   /** New allocation, under the choice (and from the line's Allocate). Names the schedule and the amount, never teams. */
   warnTitle: (bills: readonly DraftBill[]) => (bills.length > 1 ? 'Schedules not sent yet are billing this line.' : `${DRAFT_BILL_WORDS.kind(bills[0])} is billing this line.`),

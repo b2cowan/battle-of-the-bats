@@ -7,7 +7,7 @@
  *
  *   the list  — a 640 px form window: eyebrow "Ledger", title "Payees". The page's table unchanged (Payee · Entries · Last
  *               used · Teams for a club with teams · one chevron; a row opens from anywhere on it) and its note word for
- *               word; New payee in the foot (white — a list's add is not the screen's main action — and it asks).
+ *               word; Add a payee in the foot (white — a list's add is not the screen's main action — and it asks).
  *   a payee   — the same window, ONE LEVEL IN, behind "← Payees" (Ask 2). What it says is §283 W10's, unchanged: the
  *               eyebrow (shared or not), the one read line ("In the club's Ledger · N entries, the latest …"), and for a
  *               shared payee what the teams recorded as its body (the Year pill only past one year). The pencil turns
@@ -234,7 +234,7 @@ export default function PayeesWindow({ q, raised = false, initialPayee = null, o
 
   let body: ReactNode;
   let head: { eyebrow: string; title: string };
-  // The list's foot holds New payee; a payee's foot is Previous · Next only (its doors end its body).
+  // The list's foot holds Add a payee; a payee's foot is Previous · Next only (its doors end its body).
   let foot: { footer?: ReactNode } = {};
   let steps;
   if (failed) {
@@ -312,10 +312,10 @@ export default function PayeesWindow({ q, raised = false, initialPayee = null, o
   } else {
     head = { eyebrow: 'Ledger', title: 'Payees' };
     foot = payees.length > 0 && canMove ? {
-      footer: <button type="button" className="btn btn-outline" onClick={() => { setSaid(null); setAsking('new'); }}><Plus size={14} aria-hidden /> New payee</button>,
+      footer: <button type="button" className="btn btn-outline" onClick={() => { setSaid(null); setAsking('new'); }}><Plus size={14} aria-hidden /> Add a payee</button>,
     } : {};
     body = payees.length === 0 ? (
-      <EmptyCard title="No payees yet" action={canMove ? <button type="button" className="btn btn-lime" onClick={() => setAsking('new')}><Plus size={14} aria-hidden /> New payee</button> : undefined}>
+      <EmptyCard title="No payees yet" action={canMove ? <button type="button" className="btn btn-lime" onClick={() => setAsking('new')}><Plus size={14} aria-hidden /> Add a payee</button> : undefined}>
         A payee is saved the first time you pick “Save as club payee” on an entry, or here.
       </EmptyCard>
     ) : (
@@ -641,7 +641,7 @@ function NewPayeeWindow({ q, raised, onClose, onAdded }: { q: string; raised: bo
     <KitDialog
       kind="form"
       raised={raised}
-      title="New payee"
+      title="Add a payee"
       onClose={onClose}
       busy={busy}
       footer={

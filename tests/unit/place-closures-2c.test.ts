@@ -22,7 +22,7 @@ const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 const at = (day: string, hhmm: string) => new Date(`${day}T${hhmm}:00-05:00`).toISOString();
 const midnightAfter = (day: string) => at(new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10), '00:00');
 const closure = (o: Partial<StripClosure> = {}): StripClosure => ({
-  scope: 'place', venueId: o.placeName ? `v:${o.placeName}` : 'lions', placeName: 'Lions Park', facilityName: null, allDiamonds: false,
+  scope: 'place', venueId: o.placeName ? `v:${o.placeName}` : 'lions', placeName: 'Lions Park', facilityName: null, surface: null,
   firstDay: '2026-11-28', lastDay: '2026-11-28', showsFrom: at('2026-11-28', '07:10'), endsAt: midnightAfter('2026-11-28'), ...o,
 });
 /** What families read, one string a sentence or a row ("**Lions Park**: Diamond 1" as "Lions Park: Diamond 1"). */
@@ -74,9 +74,9 @@ describe('K3 · K4 · K16 · the strip: a day\'s place as a sentence, then the n
     assert.equal(closureStrip([c], at('2026-11-30', '00:00')), null, 'midnight after Until: no strip, no job');
   });
 
-  it('every place: "All our fields are closed today."', () => {
+  it('every place: "All our venues are closed today."', () => {
     assert.deepEqual(lines(closureStrip([closure({ scope: 'all', placeName: null })], at('2026-11-28', '09:00'))),
-      ['All our fields are closed today.']);
+      ['All our venues are closed today.']);
   });
 
   it('nothing showing is no strip; one place pressed twice for the same days is one sentence', () => {
@@ -96,7 +96,7 @@ describe('K3 · K4 · K16 · the strip: a day\'s place as a sentence, then the n
   it('S2 · a whole park that is all diamonds reads "all diamonds" in a row; every place first', () => {
     const strip = closureStrip([
       closure({ scope: 'diamond', venueId: 'lions', facilityName: 'Diamond 1' }),
-      closure({ placeName: 'Alder Fields', allDiamonds: true }),
+      closure({ placeName: 'Alder Fields', surface: 'diamond' }),
       closure({ placeName: 'Riverside Gym' }),
     ], at('2026-11-28', '09:00'))!;
     assert.deepEqual(lines(strip), ['# Closed today', 'Alder Fields: all diamonds', 'Lions Park: Diamond 1', 'Riverside Gym']);
@@ -133,7 +133,7 @@ describe('S1 · a wider closure speaks for a narrower one, for as long as it cov
   const all = (o: Partial<StripClosure> = {}) => closure({ scope: 'all', venueId: null, placeName: null, showsFrom: at('2026-11-28', '15:26'), ...o });
   it('the owner\'s test: two diamonds, then all fields, is one line — and the visible one\'s time only', () => {
     const strip = closureStrip([d(1), d(2), all()], NOW)!;
-    assert.deepEqual(lines(strip), ['All our fields are closed today.']);
+    assert.deepEqual(lines(strip), ['All our venues are closed today.']);
     assert.equal(strip.smallLine, 'Posted 3:26 p.m. by the club · ends tonight');
   });
   it('reopening all fields brings the diamonds back by themselves (the read leaves the reopened one out)', () => {
@@ -141,13 +141,13 @@ describe('S1 · a wider closure speaks for a narrower one, for as long as it cov
   });
   it('a diamond closed longer, or starting a day the wider one misses, keeps its own words', () => {
     const longer = d(2, { lastDay: '2026-11-29', endsAt: midnightAfter('2026-11-29') });
-    assert.deepEqual(lines(closureStrip([all(), longer], NOW)), ['All our fields are closed today.', 'Diamond 2 at Lions Park is closed through Sun, Nov 29.']);
+    assert.deepEqual(lines(closureStrip([all(), longer], NOW)), ['All our venues are closed today.', 'Diamond 2 at Lions Park is closed through Sun, Nov 29.']);
     const later = closure({ placeName: 'Alder Fields', firstDay: '2026-11-29', lastDay: '2026-11-29', endsAt: midnightAfter('2026-11-29') });
-    assert.deepEqual(lines(closureStrip([all(), later], NOW)), ['All our fields are closed today.', 'Alder Fields is closed tomorrow (Sun, Nov 29).']);
+    assert.deepEqual(lines(closureStrip([all(), later], NOW)), ['All our venues are closed today.', 'Alder Fields is closed tomorrow (Sun, Nov 29).']);
   });
   it('a wider one through Sunday covers today\'s narrower one', () => {
     const wide = all({ lastDay: '2026-11-29', endsAt: midnightAfter('2026-11-29') });
-    assert.deepEqual(lines(closureStrip([d(1), wide], NOW)), ['All our fields are closed through Sun, Nov 29.']);
+    assert.deepEqual(lines(closureStrip([d(1), wide], NOW)), ['All our venues are closed through Sun, Nov 29.']);
   });
   it('a whole park covers a diamond of the SAME place id, never one matched by name', () => {
     assert.deepEqual(lines(closureStrip([d(1), closure({ venueId: 'lions' })], NOW)), ['Lions Park is closed today.']);
@@ -214,7 +214,7 @@ describe('S3 · up to five rows all show; past five, four and "Show N more place
     const strip = closureStrip([closure()], at('2026-11-28', '07:20'))!;
     assert.deepEqual(Object.keys(strip).sort(), ['groups', 'smallLine']);
     assert.deepEqual(Object.keys(strip.groups[0]).sort(), ['endsAt', 'sentence']);
-    const many = closureStrip([closure(), closure({ placeName: 'Alder Fields', allDiamonds: true })], at('2026-11-28', '07:20'))!;
+    const many = closureStrip([closure(), closure({ placeName: 'Alder Fields', surface: 'diamond' })], at('2026-11-28', '07:20'))!;
     assert.deepEqual(Object.keys(many.groups[0]).sort(), ['endsAt', 'heading', 'rows']);
     const g = many.groups[0] as Extract<ClosureStripGroup, { rows: unknown }>;
     assert.deepEqual(Object.keys(g.rows[0]).sort(), ['park', 'what']);
@@ -235,7 +235,7 @@ describe('K9 · the rep mark\'s fixed words', () => {
   it('the place\'s words: one diamond, a place, every place', () => {
     assert.equal(markPlaceWords({ scope: 'diamond', placeName: 'Lions Park', facilityName: 'Diamond 2' }), 'Diamond 2 at Lions Park');
     assert.equal(markPlaceWords({ scope: 'place', placeName: 'Lions Park', facilityName: null }), 'Lions Park');
-    assert.equal(markPlaceWords({ scope: 'all', placeName: null, facilityName: null }), 'All our fields');
+    assert.equal(markPlaceWords({ scope: 'all', placeName: null, facilityName: null }), 'All our venues');
   });
 });
 

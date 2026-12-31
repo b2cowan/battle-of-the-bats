@@ -222,7 +222,7 @@ export default function OverviewDashboard({ summary, payablesApiUrl, hrefs, bank
             <>
               <CoachFigure tone="muted">—</CoachFigure>
               <p className={styles.footNote}>
-                No budget yet. Set a season plan to see headroom and track spending against it.
+                No budget yet. Set a season plan to see what’s left in the budget and track spending against it.
               </p>
               <div className={kit.foot}>
                 <Link href={hrefs.budgetStarter} className={kit.footLink}>Set up your budget →</Link>
@@ -231,7 +231,7 @@ export default function OverviewDashboard({ summary, payablesApiUrl, hrefs, bank
           ) : (
             <>
               <CoachFigure tone={overBudget ? 'bad' : 'good'}>
-                {fmt(Math.abs(summary.headroom))} <small>{overBudget ? 'over budget' : 'headroom'}</small>
+                {fmt(Math.abs(summary.headroom))} <small>{overBudget ? 'over budget' : 'left in the budget'}</small>
               </CoachFigure>
               <div className={styles.planLegend} aria-hidden>
                 <span><span className={`${styles.planSwatch} ${styles.planSwatchActual}`} />actual</span>

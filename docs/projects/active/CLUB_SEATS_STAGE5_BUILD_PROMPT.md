@@ -195,5 +195,5 @@ walk:** a coach's request to bring a team in, a club at its team limit, and a to
 
 ## Progress (tick as you go)
 
-- [ ] 5A built, committed; 5A walk passed
+- [ ] 5A built 2026-12-30 (walk §745); walk passed
 - [ ] 5B built, committed; combined Stage 5 walk passed

@@ -102,7 +102,8 @@ export const BY_TEAM_WORDS = {
 
   /** The season Overview's section (ruling 9, S2·5, S2·8). Draft and Changes to send are the Schedule tab's own words. */
   overview: {
-    title: 'Schedules',
+    // "Division schedules", so it never reads as the club's own Schedules place (Club seats Stage 5, name 2).
+    title: 'Division schedules',
     division: 'Division',
     teams: 'Teams',
     gameTime: 'Game time',

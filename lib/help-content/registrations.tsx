@@ -96,20 +96,20 @@ const registrationsHelp: HelpPageContent = {
       group: 'How-to recipes',
       heading: 'How to add a manual registration',
       summary: 'Enter a player who registered outside the public form.',
-      keywords: ['manual registration', 'add registration', 'walk-in', 'carry-over player', 'registration night', 'division full', 'add to the waitlist instead', 'mark received'],
-      searchText: 'manual registration add registration by hand walk-in carry-over player public form offline division status active to review pending waitlisted guardian second parent email second parent’s email stopped address stop these emails refused fee mark received registration night in person table one laptop too many attempts league registrar can add finished season locked no add registration',
+      keywords: ['manual registration', 'add a registration', 'add registration', 'walk-in', 'carry-over player', 'registration night', 'division full', 'add to the waitlist instead', 'mark received'],
+      searchText: 'manual registration add a registration by hand walk-in carry-over player public form offline division status active to review pending waitlisted guardian second parent email second parent’s email stopped address stop these emails refused fee mark received registration night in person table one laptop too many attempts league registrar can add finished season locked no add registration',
       content: (
         <>
           <p>Use manual registration for walk-ins, migrated records, late approvals, or players collected outside the public form. The owner, club admin, league admin and league registrar can all add one by hand, including after registration has closed.</p>
           <ol>
-            <li>Click <strong>Add registration</strong>.</li>
+            <li>Click <strong>Add a registration</strong>.</li>
             <li>Enter player and guardian details exactly as you want them in exports and communications. The optional <strong>Second parent&apos;s email</strong> box adds a second address for the sign-up; it can&apos;t be the same as the first, and an address whose owner pressed <strong>Stop these emails</strong> is refused in words.</li>
             <li>Select the correct season division.</li>
             <li>Choose the starting status — <strong>Active</strong>, <strong>To review</strong>, or <strong>Waitlisted</strong>.</li>
             <li>Save and confirm the player appears in the expected view.</li>
             <li>If payment has already been received, click <strong>Mark received</strong> on their row.</li>
           </ol>
-          <p>A full division refuses a hand-added registration with <em>Add to the waitlist instead</em>, and moving a child into a full division is refused too, so a manual entry can&apos;t take a spot that isn&apos;t there. Add the player as waitlisted, or free a spot first. A manual entry creates no fee line on its own; marking its fee received writes one income line into the season&apos;s book. Add registration isn&apos;t offered once the season is finished; the season&apos;s registrations are locked then.</p>
+          <p>A full division refuses a hand-added registration with <em>Add to the waitlist instead</em>, and moving a child into a full division is refused too, so a manual entry can&apos;t take a spot that isn&apos;t there. Add the player as waitlisted, or free a spot first. A manual entry creates no fee line on its own; marking its fee received writes one income line into the season&apos;s book. <strong>Add a registration</strong> isn&apos;t offered once the season is finished; the season&apos;s registrations are locked then.</p>
         </>
       ),
       faqs: [
@@ -148,13 +148,13 @@ const registrationsHelp: HelpPageContent = {
               </p>
               <p>
                 Taking registrations in person on one device? Enter them yourself with{' '}
-                <strong>Add registration</strong>, which has no such limit. No guardian ticks your
+                <strong>Add a registration</strong>, which has no such limit. No guardian ticks your
                 documents on a manual entry, so it shows no acceptance.
               </p>
             </>
           ),
           answerText:
-            'The public registration form and the Email me my link form limit how many times they can be used from one internet connection, and how many confirmation emails one address can receive, within an hour, to stop automated abuse such as flooding a stranger\'s inbox. A family normally meets it only when many registrations go in from the same connection in a short time (a registration table running everyone through one laptop) or the same email is sent again and again. Ask them to wait a few minutes and try again. For in-person registration on one device, use Add registration, which has no such limit; a manual entry shows no document acceptance.',
+            'The public registration form and the Email me my link form limit how many times they can be used from one internet connection, and how many confirmation emails one address can receive, within an hour, to stop automated abuse such as flooding a stranger\'s inbox. A family normally meets it only when many registrations go in from the same connection in a short time (a registration table running everyone through one laptop) or the same email is sent again and again. Ask them to wait a few minutes and try again. For in-person registration on one device, use Add a registration, which has no such limit; a manual entry shows no document acceptance.',
           keywords: ['too many attempts', 'try again later', 'form limit', 'cannot register', 'form blocked', 'rate limit', 'registration night', 'status lookup', 'email me my link'],
         },
       ],
@@ -187,13 +187,13 @@ const registrationsHelp: HelpPageContent = {
       group: 'How registrations work',
       heading: 'Handling pending registrations day-to-day',
       summary: 'The page opens on To review; act on each row and take fees with Mark received.',
-      keywords: ['pending', 'to review', 'review', 'search', 'mark received', 'fee', 'add registration', 'pay by card', 'pay link', 'email the pay link', 'online, card', 'refund to the card', 'bank debit', 'clearing', 'record the refund sent another way'],
-      searchText: 'pay by card card payment records itself bank debit clearing online bank debit email the pay link refund to the card record the refund sent another way to review pending review default view default tab search box player name parent email mark received fee owing days amber add registration walk-in row actions decline withdraw release the spot refunded kept by the club confirm finished season locked registrations locked mark received undo correct the price stay open',
+      keywords: ['pending', 'to review', 'review', 'search', 'mark received', 'fee', 'add a registration', 'add registration', 'pay by card', 'pay link', 'email the pay link', 'online, card', 'refund to the card', 'bank debit', 'clearing', 'record the refund sent another way'],
+      searchText: 'pay by card card payment records itself bank debit clearing online bank debit email the pay link refund to the card record the refund sent another way to review pending review default view default tab search box player name parent email mark received fee owing days amber add a registration walk-in row actions decline withdraw release the spot refunded kept by the club confirm finished season locked registrations locked mark received undo correct the price stay open',
       content: (
         <>
           <p>The Registrations page opens on the <strong>To review</strong> view (the <strong>View</strong> menu in the toolbar changes it). Work the list by approving, waitlisting, or declining each row — declining opens a window that asks what happened to any money, and tells you whether the waitlist will move up on its own to fill the spot.</p>
-          <p>The <strong>search box</strong> finds a player or parent email across all views when a family contacts you directly. When a family pays by hand, click <strong>Mark received</strong> on their row: it records the whole amount still owing, with the date and how. A family who pays by card from their sign-up page needs nothing from you (the Fee cell reads <em>Online, card</em> with a receipt number; a bank debit reads <em>clearing</em> until it clears, then <em>Online, bank debit</em>), and <strong>Email the pay link</strong> in the row&rsquo;s menu sends a family who owes their link. If you marked one by mistake, <strong>Undo: marked received by mistake</strong> takes it back; if the money is going back to the family, decline or withdraw the registration and choose <strong>Refunded</strong>. To add a player outside the public form, use <strong>Add registration</strong>.</p>
-          <p>When the season is finished (completed or archived), its registrations are locked: the row actions and <strong>Add registration</strong> are gone, and a line at the top says so. <strong>Mark received</strong>, <strong>Undo</strong>, <strong>Correct the price</strong> and <strong>Email families</strong> stay, because fees still arrive after the last game.</p>
+          <p>The <strong>search box</strong> finds a player or parent email across all views when a family contacts you directly. When a family pays by hand, click <strong>Mark received</strong> on their row: it records the whole amount still owing, with the date and how. A family who pays by card from their sign-up page needs nothing from you (the Fee cell reads <em>Online, card</em> with a receipt number; a bank debit reads <em>clearing</em> until it clears, then <em>Online, bank debit</em>), and <strong>Email the pay link</strong> in the row&rsquo;s menu sends a family who owes their link. If you marked one by mistake, <strong>Undo: marked received by mistake</strong> takes it back; if the money is going back to the family, decline or withdraw the registration and choose <strong>Refunded</strong>. To add a player outside the public form, use <strong>Add a registration</strong>.</p>
+          <p>When the season is finished (completed or archived), its registrations are locked: the row actions and <strong>Add a registration</strong> are gone, and a line at the top says so. <strong>Mark received</strong>, <strong>Undo</strong>, <strong>Correct the price</strong> and <strong>Email families</strong> stay, because fees still arrive after the last game.</p>
           <p>The full day-to-day workflow, including the Fee column, ending a registration, correcting a price and moving a child to another division, is in <em>Managing registrations day to day</em> in the House league guide.</p>
         </>
       ),

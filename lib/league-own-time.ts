@@ -126,8 +126,8 @@ export const OWN_TIME_WORDS = {
   doorGives: 'Give house league time',
   title: 'Add your own time',
   titleGives: 'Give house league time',
-  hint: 'For a place the club holds no permit for, such as a school field you book yourselves.',
-  hintGives: 'From one of the club’s permits, or at a place the club holds no permit for, such as a school field.',
+  hint: 'For a venue the club holds no permit for, such as a school field you book yourselves.',
+  hintGives: 'From one of the club’s permits, or at a venue the club holds no permit for, such as a school field.',
   // Scheduling simplicity pass 4a: the row's name is "Not used yet" since stage 5 (only the club gives; house league uses).
   joins: 'They join house league’s time, marked “Not used yet”.',
   checked: (venue: string) => `Checked against every booking at ${venue}.`,

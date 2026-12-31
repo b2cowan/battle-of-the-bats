@@ -1294,7 +1294,7 @@ export function AddPermitWindow({ q, venues: givenVenues, money, startVenueId, o
       footer={(
         <>
           <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Cancel</button>
-          <button type="button" className="btn btn-lime" onClick={() => void add()} disabled={busy}>{busy ? 'Adding…' : W.addButton}</button>
+          <button type="button" className="btn btn-lime" onClick={() => void add()} disabled={busy}>{busy ? 'Adding…' : W.addSubmit}</button>
         </>
       )}
     >

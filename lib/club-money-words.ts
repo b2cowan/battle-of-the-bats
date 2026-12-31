@@ -438,7 +438,7 @@ export const CLUB_BUDGET_REFUSAL = {
   below_allocated: (allocated: number) =>
     `This line can’t be less than ${fmt(allocated)}, what is already allocated from it.`,
   over_line: (left: number) =>
-    `That is more than is left on the line. Up to ${fmt(left)} can still be allocated from it.`,
+    `That is more than is left on the line. Up to ${fmt(left)} can still be billed from it.`,
   periods_dont_add_up: (periodsTotal: number, lineTotal: number) =>
     `The dates add up to ${fmt(periodsTotal)}, and the line is ${fmt(lineTotal)}. Make them match to save.`,
   bad_period_amount: 'Each date needs an amount above zero.',
@@ -472,9 +472,9 @@ export const FILED_UNDER_REFUSAL = {
 //    summary, a team's money, the payee report and the coach's Club tab print. ✓ SETTLED BY /marketing
 //    2026-10-07 (twelve changed, the rest kept; the Months notes in club-money-reports.ts with them). ──
 
-/** A partly billed cost line, under its name: the part the club pays itself unless it allocates it. */
+/** A partly billed cost line, under its name: the part the club pays itself unless it bills it to teams. */
 export const notAllocatedCaption = (amount: number) =>
-  `${fmt(amount)} not allocated · the club pays it unless you allocate it`;
+  `${fmt(amount)} not allocated · the club pays it unless you bill it to teams`; // dot-join-ok: a quiet caption, two items
 
 /** The Budget's band captions (Total revenue · Total expenses · Closing balance). */
 export const BUDGET_BAND_WORDS = {
@@ -506,8 +506,8 @@ export const outsideTheYearNote = (year: string) =>
 export const emptyYearWords = (year: string, from: string | null) => ({
   title: `No plan for ${year} yet`,
   body: from != null
-    ? `Start from ${possessive(from)} lines, amounts and dates moved a year on, or add lines one by one. Nothing is billed to a team until you allocate.`
-    : 'Add lines one by one. Nothing is billed to a team until you allocate.',
+    ? `Start from ${possessive(from)} lines, amounts and dates moved a year on, or add lines one by one. Nothing is billed to a team until you bill it.`
+    : 'Add lines one by one. Nothing is billed to a team until you bill it.',
   start: from != null ? `Start from ${possessive(from)} plan` : null,
 });
 
@@ -522,7 +522,7 @@ export function teamsPhrase(a: { teamNames: readonly string[]; otherTeams: numbe
   if (a.otherTeams === 0 && a.teamNames.length > 0 && a.teamNames.length <= 3) return joinWithAnd(a.teamNames);
   return pluralize(n, 'team');
 }
-export const NOT_ALLOCATED_LEAD = 'The club pays this part itself unless you allocate it.';
+export const NOT_ALLOCATED_LEAD = 'The club pays this part itself unless you bill it to teams.';
 /** Under the line window's allocation rows when they add up to more than the line's Allocated figure: each row reads as
  *  billed, while Allocated also takes off credits and money the club owes back (owner 2026-12-02, Stage 6 call 3). */
 export const ALLOCATED_BELOW_ROWS_WORD = 'Allocated is less than these rows add up to: it takes off credits and money the club owes back.';
@@ -545,12 +545,13 @@ export const SUMMARY_WORDS = {
     count === 0 ? 'nothing waiting'
       : `${count} ${count === 1 ? 'request' : 'requests'}${holding > 0 ? ` · ${holding} holding up a payout` : ''}`,
   againstHeading: (year: string) => `${year} against the budget`,
-  /** Headroom said once, with its arithmetic (its one definition). `ended`: the year is over (3c), so it is said in
+  /** "Left in the budget" (Club seats Stage 5, name 6; "Headroom" until then, still its name in code), said once, with its
+   *  arithmetic (its one definition). `ended`: the year is over (3c), so it is said in
    *  the past — nothing is "left" of a year that has ended. */
   headroom: (headroom: number, revenueUnder: number, owed: number, ended = false) => {
     const head = headroom >= -0.005
-      ? (ended ? `Headroom: ${fmt(headroom)} of the year’s planned spending went unspent.` : `Headroom: ${fmt(headroom)} of the year’s planned spending is left.`)
-      : (ended ? `Headroom: spending ran ${fmt(Math.abs(headroom))} over the year’s plan.` : `Headroom: spending is ${fmt(Math.abs(headroom))} over the year’s plan.`);
+      ? (ended ? `${fmt(headroom)} of the year’s planned spending went unspent.` : `Left in the budget: ${fmt(headroom)} of the year’s planned spending.`)
+      : (ended ? `Spending ran ${fmt(Math.abs(headroom))} over the year’s plan.` : `Spending is ${fmt(Math.abs(headroom))} over the year’s plan.`);
     if (revenueUnder <= 0.005) return head;
     return ended
       ? `${head} Revenue came in ${fmt(revenueUnder)} under plan${owed > 0.005 ? `, and ${fmt(Math.min(owed, revenueUnder))} of that is what the teams still owe` : ''}.`
@@ -562,8 +563,12 @@ export const SUMMARY_WORDS = {
     `Held by the teams: ${fmt(total)} across ${teams} ${teams === 1 ? 'team' : 'teams'}. The coaches’ own books; never part of the club’s figures above.`,
   teamsCashBandShort: (total: number) =>
     `Held by the teams: ${fmt(total)} in all. The coaches’ own books, never in the club’s figures.`,
-  phoneYear: (spent: number, plannedOut: number, collected: number, plannedIn: number, headroom: number) =>
-    `Spent ${fmt(spent)} of ${fmt(plannedOut)} · collected ${fmt(collected)} of ${fmt(plannedIn)} · headroom ${fmt(headroom)}`,
+  /** The Export menu's first line: what the file is, and its year (a closed year's says Year-end report). */
+  menuTitle: (year: string) => `Board report · ${year}`, // dot-join-ok: the menu’s heading: what it exports, then the year
+  phoneYear: (spent: number, plannedOut: number, collected: number, plannedIn: number, headroom: number, ended = false) =>
+    `Spent ${fmt(spent)} of ${fmt(plannedOut)} · collected ${fmt(collected)} of ${fmt(plannedIn)} · ${fmt(Math.abs(headroom))} ${headroom < -0.005 ? 'over the plan' : ended ? 'left unspent' : 'left in the budget'}`, // dot-join-ok: one caption of the year’s three figures, reworded only
+  /** The board report's row for the same figure: its name says which way it went, so the amount is never a minus. */
+  headroomRow: (headroom: number, ended: boolean) => (headroom < -0.005 ? 'Over the year’s plan' : ended ? 'Left unspent' : 'Left in the budget'),
 } as const;
 
 /**
@@ -1067,7 +1072,7 @@ export const YEAR_END_WORDS = {
 export const NEW_ALLOCATION_WORDS = {
   fromLineEyebrow: (line: string, year: string, left: string, allocated: string | null) =>
     `${line} · ${year} · ${left} left${allocated ? ` · ${allocated} already allocated` : ''}`,
-  fromLineTitle: (line: string) => `Allocate from ${line}`,
+  fromLineTitle: (line: string) => `Bill teams from ${line}`,
   eyebrow: 'Allocations',
   title: 'New allocation',
   billFrom: 'Bill from',
@@ -1077,10 +1082,10 @@ export const NEW_ALLOCATION_WORDS = {
   offPlan: 'An off-plan bill',
   offPlanDetail: 'no line',
   lineLeft: (left: string) => `${left} left`,
-  noLinesLeft: (year: string) => `Nothing is left to allocate on the ${year} plan.`,
+  noLinesLeft: (year: string) => `Nothing is left to bill on the ${year} plan.`,
   name: 'Name',
   amount: 'Amount',
-  amountUpTo: (left: string) => `Up to ${left}. What you don’t allocate stays on the line.`,
+  amountUpTo: (left: string) => `Up to ${left}. What you don’t bill stays on the line.`,
   split: 'Split',
   payBy: 'Pay by',
   splitEven: 'Evenly',
@@ -1124,7 +1129,7 @@ export const NEW_ALLOCATION_WORDS = {
   cancel: 'Cancel',
   create: 'Create allocation',
   creating: 'Creating…',
-  made: (amount: string, teams: number) => `Allocated ${amount} to ${pluralize(teams, 'team', 'teams')}`,
+  made: (amount: string, teams: number) => `Billed ${amount} to ${pluralize(teams, 'team', 'teams')}`,
   pickTeams: 'Tick at least one team.',
   pickDue: 'Give each payment a due date.',
   pickLine: 'Choose what this bills from.',
@@ -1193,8 +1198,8 @@ export const EARLIER_SEASON_WORDS = {
 // ── Club Tier Stage 3d: an allocation's window (Ask 3). ✓ SETTLED BY /marketing 2026-10-08 (the 3d words pass): the
 //    name's hint changed; a closed year's line, the refusals and the labels kept. The figure captions are the page's, moved. ──
 export const ALLOCATION_WINDOW_WORDS = {
-  /** The eyebrow: the line it bills from and the fiscal year it counts in; "Off-plan" without a line. */
-  eyebrow: (line: string | null, year: string) => `${line ?? 'Off-plan'} · ${year}`,
+  /** The eyebrow: the line it bills from and the fiscal year it counts in; "Off-plan", with its caption, without a line. */
+  eyebrow: (line: string | null, year: string) => `${line ?? 'Off-plan, nobody budgeted this'} · ${year}`, // dot-join-ok: the window’s quiet heading: the line, then the year
   /** A closed year's lock beside the eyebrow, for a screen reader. */
   closedYear: 'closed',
   allocated: 'Allocated',

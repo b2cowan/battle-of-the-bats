@@ -7,7 +7,7 @@
  *                           coach (S5).
  *   covered               — every chosen closure is still said by a wider one: "Remove Diamond 1’s own closure?" with
  *                           "It stays closed." (the site doesn't change; Not now / Remove its closure).
- *   a row with rows under — "All our fields" (or a whole park) with places closed on their own: named, and one unticked
+ *   a row with rows under — "All our venues" (or a whole park) with places closed on their own: named, and one unticked
  *                           "Reopen those as well" (S6).
  * ⚖ What the site still says is the strip itself, minus the chosen closures (`reopenSite`, the site's own `closureStrip`),
  *   never words built here. The counts and the coaches are the server's (`reopenPreview`), never added up in the browser.
@@ -24,12 +24,12 @@ import {
 } from '@/lib/place-closure-window';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { formatShortWeekdayDate } from '@/lib/timezone';
-import { diamondsNamed } from '@/lib/place-closures';
+import { diamondsNamed, surfaceOne, surfaces } from '@/lib/place-closures';
 import StripPreview from './StripPreview';
 import { ReopenFigures, ReopenResult, ReopenWarn, useReopenSet, type ReopenOutcome } from './ReopenParts';
 import s from './ClosePlace.module.css';
 
-export default function ReopenPlaceWindow({ orgSlug, row, rows, closures, diamondParks, onReopened, onClose }: {
+export default function ReopenPlaceWindow({ orgSlug, row, rows, closures, onReopened, onClose }: {
   orgSlug: string;
   /** The Venue library's row pressed. */
   row: ClosureRow;
@@ -37,7 +37,6 @@ export default function ReopenPlaceWindow({ orgSlug, row, rows, closures, diamon
   rows: readonly ClosureRow[];
   /** Every closure showing (what the site says now). */
   closures: readonly StaffClosure[];
-  diamondParks: ReadonlySet<string>;
   onReopened: () => void;
   onClose: () => void;
 }) {
@@ -54,7 +53,7 @@ export default function ReopenPlaceWindow({ orgSlug, row, rows, closures, diamon
     return [...row.closureIds, ...(wide && also ? under.flatMap(r => r.closureIds) : [])];
   }, [park, row, ticked, wide, also, under]);
 
-  const { site, covered, p, readFailed, tooMany, busy, error, press } = useReopenSet(orgSlug, ids, closures, diamondParks, onReopened);
+  const { site, covered, p, readFailed, tooMany, busy, error, press } = useReopenSet(orgSlug, ids, closures, onReopened);
   const [done, setDone] = useState<ReopenOutcome | null>(null);
 
   // The place's short name (the covered window's "Diamond 1’s own closure"): a diamond, a park, or every place.
@@ -77,7 +76,7 @@ export default function ReopenPlaceWindow({ orgSlug, row, rows, closures, diamon
     // Did the row's own closures all come off? A title never names a place that is partly still closed.
     const rowOpened = park ? reopenedNames.length > 0 : row.closureIds.every(id => done.gone.has(id));
     const title = covered
-      ? (!done.all ? W.partlyRemoved : row.scope === 'all' ? W.removedAll : several ? W.removedPark : W.removed(oneName ?? row.title))
+      ? (!done.all ? W.partlyRemoved : row.scope === 'all' ? W.removedAll : several ? W.removedPark(row.surface) : W.removed(oneName ?? row.title))
       : !rowOpened ? W.partlyReopened
       : park ? W.reopenedPark(diamondsNamed(reopenedNames, parkName)) : W.reopened(row.scope === 'all' ? W.everyPlace : row.title);
     return (
@@ -91,15 +90,15 @@ export default function ReopenPlaceWindow({ orgSlug, row, rows, closures, diamon
   const none = park && tickedNames.length === 0;
   const coaches = p?.coaches ?? 0;
   const title = covered
-    ? (row.scope === 'all' ? W.removeAllTitle : several ? W.removeParkTitle(parkName) : W.removeTitle(oneName ?? row.title))
-    : park ? W.reopenParkTitle(parkName)
+    ? (row.scope === 'all' ? W.removeAllTitle : several ? W.removeParkTitle(parkName, row.surface) : W.removeTitle(oneName ?? row.title))
+    : park ? W.reopenParkTitle(parkName, row.surface)
     : W.reopenTitle(row.scope === 'all' ? lowerEvery(W.everyPlace) : row.scope === 'place' ? parkName : row.title);
   const go = covered ? W.removeGo(several)
-    : park ? W.reopenParkGo(tickedNames, coaches, phone)
+    : park ? W.reopenParkGo(tickedNames, coaches, phone, row.surface)
     : wide ? W.reopenWideGo(row.placeName, also, coaches, phone)
     : W.reopenGo(coaches, phone);
-  const marksWhat = row.scope === 'all' ? null : park ? (tickedNames.length === 1 ? 'the diamond' : 'the diamonds')
-    : row.scope === 'diamonds' ? 'the diamond' : 'the place';
+  const marksWhat = row.scope === 'all' ? null : park ? `the ${tickedNames.length === 1 ? surfaceOne(row.surface) : surfaces(row.surface)}`
+    : row.scope === 'diamonds' ? `the ${surfaceOne(row.surface)}` : 'the venue';
 
   const siteLines = () => {
     if (site.kind === 'covered') {
@@ -135,7 +134,7 @@ export default function ReopenPlaceWindow({ orgSlug, row, rows, closures, diamon
       )}>
       {error && <p className={repKit.formError} role="alert">{error}</p>}
       {park && (
-        <SendRows group={{ label: W.reopenTicksLabel }}>
+        <SendRows group={{ label: W.reopenTicksLabel(row.surface) }}>
           {row.diamonds.map(d => (
             <SendRow key={d.name} title={d.name} sub={d.lines.map(line => <span key={line} className={s.tickLine}>{line}</span>)}
               pick={{ checked: ticked.has(d.name), onChange: on => { if (!busy) setTicked(t => { const n = new Set(t); if (on) n.add(d.name); else n.delete(d.name); return n; }); } }} />
@@ -149,7 +148,7 @@ export default function ReopenPlaceWindow({ orgSlug, row, rows, closures, diamon
             pick={{ checked: also, onChange: on => { if (!busy) setAlso(on); } }} />
         </SendRows>
       </>)}
-      {none ? <p className={s.para}>{W.reopenNone}</p> : (<>
+      {none ? <p className={s.para}>{W.reopenNone(row.surface)}</p> : (<>
         {siteLines()}
         <ReopenFigures p={p} readFailed={readFailed} tooMany={tooMany} marksWhat={marksWhat} covered={covered} />
       </>)}

@@ -31539,3 +31539,16 @@ Built 2026-12-30; no migration, no plan gate moved. Rulings: the drawing's 1 to 
 
 **Layout:** no new findings on ten public tournament screens at 361, 768 and 1440, run after the last code change (three are new: the game page before, final, and its Follow sheet).
 <!-- /§744 -->
+
+## §745 · Club seats and navigation · Stage 5 · Session 5A · One name for each thing — **Each thing in the club's portal has one name on every screen, email, export and help page: Venue, Bill, The board, Closed, Left in the budget, Off-plan, Venue in the exports, "Delete {your club}". A main button says what its window is called. Words only: nothing moved, and nobody's access changed** — ⏳ **OWNER WALK OWED, before or after a push**
+<!-- §745 -->
+**Walk:** [CLUB_SEATS_S5A_WALK.html](CLUB_SEATS_S5A_WALK.html), artifact https://claude.ai/artifact/QAwK4Lo2kuhXgbBZujUBYM (34 steps in nine parts; 6 owner calls). All on the dev site, on a computer. It saves, sends and deletes nothing, so it needs no fixture. Logins: the UAT Rep Club owner, treasurer and 15U AAA coach, and `uat-owner@uat-test-org.local` (`UATPassword2026!`).
+
+Built 2026-12-30; no migration, price, gate or access change. Rulings: names 1 to 8 and 13 to 16 of the Stage 5 drawing (plan §Stage 5; the three that replace an older ruling are in `memory/design_decisions.md` 2026-12-30). What a main button says: BUTTON_AND_COLOUR_STANDARD section 1b. Names 9 to 11, "Add team" and the screens are Session 5B.
+
+**Checked, not in the walk:** the closure emails' words (sending them would mail people), staff chat (paused), and the year-closing window on a finished year.
+
+**/review (standard; two reviewers, 2026-12-30):** no Critical or High. **Fixed, Medium:** a schedule file from another program with a "Venue" column was read silently when its place was misspelled; it stops with the old error again, and the club's own exported file still imports. **Fixed, Low:** four windows in People still finished with "Add the …"; the help kept some old words. **/legal:** pass, no new version; the live Privacy Policy and Data Terms say "seats" for a role until their next version.
+
+**Left, reported:** at 361 wide a coach's Money label spills by 7 px when a bill is 100 days late or more (not from this work).
+<!-- /§745 -->

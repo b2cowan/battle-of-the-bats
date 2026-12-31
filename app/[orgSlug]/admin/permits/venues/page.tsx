@@ -4,7 +4,7 @@
  * 2026-10-09 (4)). Once the coach's picker reads it (6a), the library is the club's ONE venue book, and it holds up to
  * that:
  *
- *   the page   — the 1200px column. The place names it (Permits & venues, tab Venues). Add venue — the one lime, and it ASKS —
+ *   the page   — the 1200px column. The place names it (Permits & venues, tab Venues). Add a venue — the one lime, and it ASKS —
  *                for whoever saves. The lede in the toolbar names every program. A table: Venue (the name the link, the
  *                address under it) · Facilities (the count, the names under it in the club's order) · under "Booked this
  *                season", a column each for Teams, House league and Tournaments · one chevron; the whole row opens. No
@@ -28,7 +28,7 @@
  * Overview's and the house league schedule's are the others, same words and icon, owner 2026-11-26). The closures showing
  * sit at the top in ONE box, "Closed places" (`ClosedPlacesBox`; S4, owner 2026-11-26): under a heading per day, a row
  * per park and dates ("Diamond 1 and Diamond 2 at Lions Park"), plain lines under it (who closed it; what it did to
- * games, each game once), its own Reopen; with "All our fields" showing, every other row sits under it ("Also closed on
+ * games, each game once), its own Reopen; with "All our venues" showing, every other row sits under it ("Also closed on
  * their own"). Ticks reopen several in one press (owner 2026-11-27): one ticked row opens that row's window, two or more
  * the several window. A venue's row wears "Closed today" for the whole park or every place, else "2 diamonds closed
  * today", and the same for tomorrow. One that ended by itself at Until is gone. Owner, admin, house league admin only.
@@ -93,8 +93,8 @@ export default function VenueLibraryPage() {
   // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the same rule the routes ask, the Fields and permits holder included.
   const canClose = canClosePlace({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups });
   // S4: the closures showing, the box's rows (counted by the server) and the places whose facilities are all diamonds.
-  const [shut, setShut] = useState<{ closures: StaffClosure[]; rows: ClosureRow[]; diamondParks: Set<string> }>(
-    () => ({ closures: [], rows: [], diamondParks: new Set() }));
+  const [shut, setShut] = useState<{ closures: StaffClosure[]; rows: ClosureRow[] }>(
+    () => ({ closures: [], rows: [] }));
   // Loose ends Session B: a re-read that fails keeps the list the person already saw and says so, never an empty box.
   const [closuresFailed, setClosuresFailed] = useState(false);
   const [closing, setClosing] = useState<{ venueId: string | null } | null>(null);
@@ -113,13 +113,10 @@ export default function VenueLibraryPage() {
     if (!slug || !planAllowed || !canClose) return;
     // org-slug-ok: `q` is built from the org context's slug above
     const r = await fetch(`/api/admin/org/place-closures?${q}`, { cache: 'no-store' }).catch(() => null);
-    const d = (r?.ok ? await r.json().catch(() => null) : null) as { closures?: StaffClosure[]; rows?: ClosureRow[]; frame?: CloseFrame } | null;
+    const d = (r?.ok ? await r.json().catch(() => null) : null) as { closures?: StaffClosure[]; rows?: ClosureRow[] } | null;
     if (!d) { setClosuresFailed(true); return; }
     setClosuresFailed(false);
-    setShut({
-      closures: d.closures ?? [], rows: d.rows ?? [],
-      diamondParks: new Set((d.frame?.venues ?? []).filter(v => v.allDiamonds).map(v => v.id)),
-    });
+    setShut({ closures: d.closures ?? [], rows: d.rows ?? [] });
     setTicked(new Set());
   }, [slug, planAllowed, canClose, q]);
   useDeferredLoad(!orgLoading && !!slug && canClose, loadClosures);
@@ -158,8 +155,8 @@ export default function VenueLibraryPage() {
       )}
       {canSave && (
         <button type="button" className={`btn btn-lime${isPhone ? ` ${ck.iconOnlyPhone}` : ''}`} onClick={() => { setSaid(null); setAsking('add'); }}
-          aria-label="Add venue" id="org-venue-add-btn">
-          <Plus size={15} aria-hidden /><span className={ck.btnWord}>Add venue</span>
+          aria-label="Add a venue" id="org-venue-add-btn">
+          <Plus size={15} aria-hidden /><span className={ck.btnWord}>Add a venue</span>
         </button>
       )}
     </>
@@ -290,7 +287,7 @@ export default function VenueLibraryPage() {
         <LoadingState label="Loading the club’s venues…" />
       ) : active.length === 0 && archived.length === 0 ? (
         <EmptyCard icon={<MapPin size={28} aria-hidden />} title={W.emptyTitle}
-          action={canSave ? <button type="button" className="btn btn-lime" onClick={() => setAsking('add')}><Plus size={14} aria-hidden /> Add venue</button> : undefined}>
+          action={canSave ? <button type="button" className="btn btn-lime" onClick={() => setAsking('add')}><Plus size={14} aria-hidden /> Add a venue</button> : undefined}>
           {W.emptyBody}
         </EmptyCard>
       ) : (
@@ -327,10 +324,10 @@ export default function VenueLibraryPage() {
       )}
       {reopening && (reopening.picked.length === 1 ? (
         <ReopenPlaceWindow orgSlug={slug} row={reopening.picked[0]} rows={reopening.shut.rows} closures={reopening.shut.closures}
-          diamondParks={reopening.shut.diamondParks} onReopened={() => { void loadClosures(); }} onClose={() => setReopening(null)} />
+          onReopened={() => { void loadClosures(); }} onClose={() => setReopening(null)} />
       ) : (
         <ReopenSeveralWindow orgSlug={slug} picked={reopening.picked} rows={reopening.shut.rows} closures={reopening.shut.closures}
-          diamondParks={reopening.shut.diamondParks} onReopened={() => { void loadClosures(); }} onClose={() => setReopening(null)} />
+          onReopened={() => { void loadClosures(); }} onClose={() => setReopening(null)} />
       ))}
       {said && <NoticePill buzz key={said} message={said} onDone={() => setSaid(null)} />}
     </div>

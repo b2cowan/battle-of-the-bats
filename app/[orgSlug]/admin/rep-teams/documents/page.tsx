@@ -143,8 +143,8 @@ export default function DocumentTemplatesPage() {
   const header = (
     <TabActions>
       {canWrite ? (
-        <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} onClick={() => setUploading(true)} aria-label="Upload template">
-          <Upload size={15} aria-hidden /><span className={ck.btnWord}>Upload template</span>
+        <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} onClick={() => setUploading(true)} aria-label="Upload a template">
+          <Upload size={15} aria-hidden /><span className={ck.btnWord}>Upload a template</span>
         </button>
       ) : null}
     </TabActions>
@@ -165,7 +165,7 @@ export default function DocumentTemplatesPage() {
             <EmptyCard
               icon={<FileText size={20} aria-hidden />}
               title="No templates yet"
-              action={canWrite ? <button type="button" className="btn btn-lime" onClick={() => setUploading(true)}>Upload template</button> : undefined}
+              action={canWrite ? <button type="button" className="btn btn-lime" onClick={() => setUploading(true)}>Upload a template</button> : undefined}
             >
               Upload the waiver your insurer asks for, a code of conduct or a medical consent. Families see and sign it in their team’s portal.
             </EmptyCard>

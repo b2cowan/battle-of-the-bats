@@ -26,6 +26,31 @@ export type PlaceMatch = 'linked' | 'maybe';
 /** The longest closure: Until at most 13 days after the Day (mig 539's `org_place_closures_days`). */
 export const CLOSURE_MAX_EXTRA_DAYS = 13;
 
+// ── The surface's word (Club seats Stage 5, name 3: the park is a venue; what is played on takes its own word) ──────
+
+/** What is said when nothing was recorded: the default sport's word (`facilityWordAt(null, null)`, pinned by a test, never
+ *  imported: the club's public home loads this file and not the sport tables). A venue's own word is `surfaceAt`
+ *  (lib/place-surface.ts), read by the server. */
+const NO_KIND = 'diamond';
+/** One word for several venues' surfaces: the one they share, "facility" when they differ, null when none says. */
+export function sharedSurface(words: Iterable<string | null | undefined>): string | null {
+  const distinct = new Set([...words].filter((w): w is string => !!w));
+  return distinct.size > 1 ? 'facility' : [...distinct][0] ?? null;
+}
+/** "diamond" · "court": the singular, with the sport's word when nothing was recorded. */
+export const surfaceOne = (word: string | null | undefined) => word ?? NO_KIND;
+/** "diamonds" · "courts" · "facilities". */
+export const surfaces = (word: string | null | undefined) => {
+  const one = surfaceOne(word);
+  return one.endsWith('y') ? `${one.slice(0, -1)}ies` : `${one}s`;
+};
+/** "all diamonds", said of a whole venue only when every surface it has is one named kind (the site and the window's
+ *  preview ask the same); else null, and the venue is named alone. */
+export const allSurfaces = (word: string | null | undefined) => (word && word !== 'facility' ? `all ${surfaces(word)}` : null);
+
+/** Every venue at once, as the site, the emails and the windows say it. */
+export const EVERY_VENUE = 'All our venues';
+
 /** Spaces off both ends, and only spaces: SQL's `btrim(x)`, so the two languages trim alike. */
 const btrim = (x: string) => x.replace(/^ +| +$/g, '');
 
@@ -45,6 +70,8 @@ export interface ClosedPlace {
   name: string | null;
   /** The diamond's name, for a one-diamond closure (the window's words; the matching never reads it). */
   facilityName?: string | null;
+  /** What its venue's surfaces are called (`surfaceAt`): the words only, as above. */
+  surface?: string | null;
 }
 
 /** Where a game is, as the matching reads it. `typed` is its typed place (a rep game's: `repTypedText`). */
@@ -144,7 +171,7 @@ export function markStanding(mark: RepMark, event: MarkedEventNow | null | undef
  * nothing else — no closure id, no team, no person, no admin line (K16 holds for the mark as for the strip).
  */
 export interface MarkWords {
-  /** "Lions Park" · "Diamond 2 at Lions Park" · "All our fields". */
+  /** "Lions Park" · "Diamond 2 at Lions Park" · "All our venues". */
   place: string;
   /** The game's club day as said: "Sat, Nov 28". */
   day: string;
@@ -166,13 +193,13 @@ export const MARK_WORDS = {
   chipTitle: 'The club closed this place. Give the game a new date.',
 } as const;
 
-/** The place words of a mark: the closed place, or "All our fields" when every place closed. */
+/** The place words of a mark: the closed place, or "All our venues" when every venue closed. */
 export function markPlaceWords(c: { scope: ClosureScope; placeName: string | null; facilityName: string | null }): string {
-  return closedPlaceName(c) ?? 'All our fields';
+  return closedPlaceName(c) ?? EVERY_VENUE;
 }
 
 /** "2 diamonds at Lions Park": several diamonds of one place, said once. */
-export const diamondsAt = (n: number, placeName: string | null) => `${n} diamonds at ${placeName ?? ''}`;
+export const diamondsAt = (n: number, placeName: string | null, surface?: string | null) => `${n} ${surfaces(surface)} at ${placeName ?? ''}`;
 
 /** Names in their natural order ("Diamond 2" before "Diamond 10"): every list of a park's diamonds sorts by this. */
 export const byNatural = (a: string, b: string) => a.localeCompare(b, 'en-CA', { numeric: true });
@@ -184,10 +211,12 @@ export function diamondsNamed(names: Iterable<string>, placeName: string | null)
   const joined = list.length <= 1 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
   return `${joined} at ${placeName ?? ''}`;
 }
-/** The verb after a closed place's words: "2 diamonds at Lions Park" and "All our fields" are; one place is. */
-export const isAre = (placeWords: string) => (/^(\d+ diamonds at |all our fields$)/i.test(placeWords) ? 'are' : 'is');
+/** The verb after a closed place's words: "2 diamonds at Lions Park" and "All our venues" are; one place is. */
+export const isAre = (placeWords: string) => (isSeveralSurfaces(placeWords) || placeWords.toLowerCase() === EVERY_VENUE.toLowerCase() ? 'are' : 'is');
+/** "2 diamonds at Lions Park" (`diamondsAt`): a count of one venue's surfaces, never a venue's own name. */
+export const isSeveralSurfaces = (placeWords: string) => /^\d+ (diamonds|fields|courts|rinks|gyms|facilities) at /.test(placeWords);
 
-type MarkClosure = { scope: ClosureScope; venueId?: string | null; placeName: string | null; facilityName: string | null };
+type MarkClosure = { scope: ClosureScope; venueId?: string | null; placeName: string | null; facilityName: string | null; surface?: string | null };
 
 /**
  * D1 (owner 2026-11-26; mig 549): ONE game's standing marks, said as one place. A game at the park with no diamond recorded
@@ -197,14 +226,14 @@ type MarkClosure = { scope: ClosureScope; venueId?: string | null; placeName: st
  */
 export function markPlaceOfAll(closures: readonly MarkClosure[]): string {
   const first = closures[0];
-  if (!first || closures.some(c => c.scope === 'all')) return 'All our fields';
+  if (!first || closures.some(c => c.scope === 'all')) return EVERY_VENUE;
   const samePark = (c: MarkClosure) => (first.venueId != null && c.venueId != null
     ? c.venueId === first.venueId : c.placeName === first.placeName);
   if (closures.every(samePark)) {
     if (closures.some(c => c.scope === 'place')) return first.placeName ?? '';
     // Two presses on the same diamond are one diamond: "2 diamonds" needs two DIFFERENT diamonds.
     const diamonds = new Set(closures.map(c => c.facilityName)).size;
-    if (diamonds > 1) return diamondsAt(diamonds, first.placeName);
+    if (diamonds > 1) return diamondsAt(diamonds, first.placeName, first.surface);
   }
   return markPlaceWords(first);
 }
@@ -230,8 +259,9 @@ export interface StripClosure extends StripPlaceDays {
   /** The club place it closes (null for every place). The cover rule and the park's row read it; it never leaves the
    *  server — the strip's box (`closureStrip`) carries words only. */
   venueId: string | null;
-  /** A whole park whose facilities are all diamonds (and it has some): its row reads "all diamonds". */
-  allDiamonds: boolean;
+  /** What a whole venue's surfaces are called (`surfaceAt`): its row reads "all diamonds" (`allSurfaces`). Null for a
+   *  closure of one of them, or of every venue. */
+  surface: string | null;
   /** The press (K3: the strip shows from it). */
   showsFrom: string;
   /** Midnight after Until: the line takes itself down then, with no job. */
@@ -242,37 +272,33 @@ export interface StripClosure extends StripPlaceDays {
 export const STRIP_CLOSURE_COLUMNS = 'scope, org_venue_id, place_name, facility_name, first_day, last_day, shows_from, ends_at' as const;
 
 /** The one door from a closure row to a public page: it copies place words, days, two instants and the place's id (for
- *  the cover rule, server side), and NOTHING else. `diamondParks`: the places whose facilities are all diamonds. */
+ *  the cover rule, server side), and NOTHING else. `surface`: its venue's word, for a whole venue's row. */
 export function stripClosureOf(row: {
   scope: ClosureScope; org_venue_id: string | null; place_name: string | null; facility_name: string | null; first_day: string;
   last_day: string; shows_from: string; ends_at: string;
-}, diamondParks: ReadonlySet<string> = new Set()): StripClosure {
+}, surface: string | null = null): StripClosure {
   return toStripClosure({
     scope: row.scope, venueId: row.org_venue_id, placeName: row.place_name, facilityName: row.facility_name,
     firstDay: row.first_day, lastDay: row.last_day, showsFrom: row.shows_from, endsAt: row.ends_at,
-  }, diamondParks);
+    surface,
+  });
 }
 
 /** The strip's shape of any closure (a row read, a Venue library row, a place the window is about to close): the one
  *  place its scope decides which words it keeps (every place: no place; a diamond only for a diamond closure). */
-export function toStripClosure(c: Omit<StripClosure, 'allDiamonds'>, diamondParks: ReadonlySet<string>): StripClosure {
-  const venueId = c.scope === 'all' ? null : c.venueId;
+export function toStripClosure(c: Omit<StripClosure, 'surface'> & { surface?: string | null }): StripClosure {
   return {
     scope: c.scope,
-    venueId,
+    venueId: c.scope === 'all' ? null : c.venueId,
     placeName: c.scope === 'all' ? null : c.placeName,
     facilityName: c.scope === 'diamond' ? c.facilityName : null,
-    allDiamonds: c.scope === 'place' && !!venueId && diamondParks.has(venueId),
+    surface: c.scope === 'place' ? c.surface ?? null : null,
     firstDay: c.firstDay,
     lastDay: c.lastDay,
     showsFrom: c.showsFrom,
     endsAt: c.endsAt,
   };
 }
-
-/** A whole park's row reads "all diamonds" only when it has facilities and every one is a diamond (the site and the
- *  window's preview ask the same). */
-export const isAllDiamonds = (kinds: readonly (string | null | undefined)[]) => kinds.length > 0 && kinds.every(k => k === 'diamond');
 
 // ── The cover rule (S1, owner 2026-11-26; Session B's Venue library and Reopen read the same) ──────────────────────
 
@@ -348,12 +374,12 @@ function nextDay(day: string): string {
 /**
  * THE STRIP'S SENTENCE (K3, K16; the drawing's tab 4 and words list), in the club's day: "Lions Park is closed today.",
  * "Lions Park is closed tomorrow (Sat, Nov 28).", "Lions Park is closed through Sun, Nov 29.", "Diamond 2 at Lions Park is
- * closed today.", "All our fields are closed today." Fixed words over place words and days only. `say` formats a club
+ * closed today.", "All our venues are closed today." Fixed words over place words and days only. `say` formats a club
  * day ("Sat, Nov 28"): passed in, so this file stays free of the zone module.
  */
 export function stripSentence(c: StripPlaceDays, today: string, say: (day: string) => string): string {
   const name = closedPlaceName(c);
-  const subject = name ? `${name} is` : 'All our fields are';
+  const subject = name ? `${name} is` : `${EVERY_VENUE} are`;
   return `${subject} ${stripWhen(c, today, say)}.`;
 }
 

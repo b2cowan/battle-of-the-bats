@@ -577,6 +577,40 @@ describe('tournament schedule import — bare Location cell resolution', () => {
     assert.equal(preview.unmatchedLocations, undefined);
   });
 
+  it('reads our own export back: its one "Venue" column carries the venue with its field (Club seats Stage 5, name 3)', () => {
+    const exported = (venue: string) => ({
+      Date: '2026-07-12', Time: '09:00', Division: 'U11', 'Home Team': 'Blue Jays', 'Away Team': 'Red Hawks', Venue: venue, Status: 'scheduled',
+    });
+    const preview = buildTournamentScheduleImportPreview(parsed([
+      exported('Lions Park - Diamond 1'), exported('Lions Park'), exported('Main Field'),
+    ].map((r, i) => ({ ...r, Time: `${9 + i * 3}:00`.padStart(5, '0') }))), context, 'batch-1');
+    const at = (i: number) => preview.rows[i].normalized as Record<string, unknown>;
+    assert.deepEqual([at(0).venueId, at(0).venueFacilityId], ['venue-1', 'facility-1']);
+    assert.deepEqual([at(1).venueId, at(1).venueFacilityId], ['venue-1', null]);
+    assert.deepEqual([at(2).venueId, at(2).location], [null, 'Main Field'], 'a venue typed by hand comes back as typed, never an error');
+    assert.equal(preview.summary.blocked, 0);
+    assert.deepEqual(preview.unmatchedLocations, [{ name: 'Main Field', rows: 1 }]);
+  });
+
+  it('someone else\'s "Venue" column: a field the tournament has is matched, a name it doesn\'t have is still an error', () => {
+    const theirs = (venue: string, time: string) => ({
+      'Game #': '4', Date: '2026-07-12', Time: time, Division: 'U11', Home: 'Blue Jays', Away: 'Red Hawks', Venue: venue,
+    });
+    const preview = buildTournamentScheduleImportPreview(parsed([
+      theirs('Lions Park - Diamond 1', '09:00'), theirs('Lions Prak', '12:00'),
+    ]), context, 'batch-1');
+    assert.equal((preview.rows[0].normalized as Record<string, unknown>).venueFacilityId, 'facility-1');
+    assert.equal(preview.summary.blocked, 1);
+    assert.match(preview.rows[1].errors.join(' '), /Venue Name was not found/);
+  });
+
+  it('a "Venue Name" column keeps its strict rule: a name the tournament doesn\'t have is an error', () => {
+    const preview = buildTournamentScheduleImportPreview(parsed([
+      baseRow({ 'Venue ID': '', 'Venue Name': 'Nowhere Park', 'Facility ID': '', 'Facility Name': '', Location: '' }),
+    ]), context, 'batch-1');
+    assert.equal(preview.summary.blocked, 1);
+  });
+
   it('never second-guesses the explicit Venue/Facility columns', () => {
     // Venue columns used → the Location cell is only a fallback string, not a lookup.
     const preview = buildTournamentScheduleImportPreview(parsed([

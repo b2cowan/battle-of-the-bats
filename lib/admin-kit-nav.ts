@@ -153,7 +153,7 @@ function programDef(key: AdminProgramKey, base: string): Omit<KitProgram, 'key'>
         label: 'House league', icon: CalendarDays, href: h,
         // No `also` (Stage 13 fix-now 8): a season is a place of its own (13i A4), its tab row lights its page. There is
         // no page at /house-league/seasons itself.
-        pages: [{ key: 'hl-seasons', label: 'Seasons', href: h, exact: true }],
+        pages: [{ key: 'hl-seasons', label: 'House league', href: h, exact: true }],
       };
     }
     case 'tournaments': {
@@ -1303,9 +1303,9 @@ export function clubPlaceAt(pathname: string, base: string, {
     return {
       key: `season:${seasonId}`,
       title: 'Season',
-      // Someone who reads only the season's Money (the treasurer, through Accounting) can't open Seasons: their way back is
+      // Someone who reads only the season's Money (the treasurer, through Accounting) can't open House league: their way back is
       // Accounting, never a wall (Club seats Stage 4, drawing tab "Who refunds").
-      back: !seasonAccess.read && seasonAccess.readMoney ? { href: `${base}/accounting`, label: 'Accounting' } : { href: league, label: 'Seasons' },
+      back: !seasonAccess.read && seasonAccess.readMoney ? { href: `${base}/accounting`, label: 'Accounting' } : { href: league, label: 'House league' },
       facts: ['House league'],
       // The pages this person can open (`seasonPagesFor`, the one season gate). Before the member is known the whole
       // place is null (above), never a place with no tabs.
@@ -1314,8 +1314,9 @@ export function clubPlaceAt(pathname: string, base: string, {
       ariaLabel: 'Season pages',
     };
   }
-  // House league's Seasons list (round 5, Q2): its page's gate is the house league's read (`NotYours page="houseLeague"`).
-  if (pathname === league) return seasonAccess?.read ? namedScreen('hl-seasons', 'Seasons', { facts: ['House league'] }) : null;
+  // House league's list of seasons, named after its place (Club seats Stage 5, name 1; "Seasons" until then): its page's
+  // gate is the house league's read (`NotYours page="houseLeague"`).
+  if (pathname === league) return seasonAccess?.read ? namedScreen('hl-seasons', 'House league') : null;
   if (isAtOrUnder(pathname, `${base}/accounting`)) {
     // The Accounting layout's gate (`canOpenModule`, capability AND plan): someone refused sees the refusal, not the tabs.
     // No fiscal year in the bar (A6): the Year pill in each tab's toolbar keeps it.

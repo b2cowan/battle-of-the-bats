@@ -63,7 +63,7 @@ describe('Dev House League 2026', () => {
       ['Tigers and Braves have 1 of 2 games. Their Jun 14 game was cancelled and not replayed.', 'show'],
       ['Cardinals vs Orioles was postponed from Jun 14 and still needs a new date.', 'date'],
       ['Cardinals has both games at home; Orioles has both away.', 'teams'],
-      ['2 practices are at a typed place, so they can’t be checked for clashes.', 'show'],
+      ['2 practices are at a typed venue, so they can’t be checked for clashes.', 'show'],
     ]);
   });
 
@@ -207,8 +207,8 @@ describe('the window\'s other sentences', () => {
       'Cards has all 3 games at home; Jays has 1 game at home and 4 away.');
     assert.equal(leagueIssueWords({ kind: 'short', teamIds: ['twins'], have: 1, plan: 2, cancelled: null }, ctx).text, 'Twins has 1 of 2 games.');
     assert.equal(leagueIssueWords({ kind: 'postponed', gameId: 'g', homeTeamId: 'cards', awayTeamId: 'twins', day: null }, ctx).text, 'Cards vs Twins still needs a date.');
-    assert.equal(leagueIssueWords({ kind: 'unchecked', games: 1, practices: 1, keys: [] }, ctx).text, '1 game and 1 practice are at a typed place, so they can’t be checked for clashes.');
-    assert.equal(leagueIssueWords({ kind: 'unchecked', games: 0, practices: 1, keys: [] }, ctx).text, '1 practice is at a typed place, so it can’t be checked for clashes.');
+    assert.equal(leagueIssueWords({ kind: 'unchecked', games: 1, practices: 1, keys: [] }, ctx).text, '1 game and 1 practice are at a typed venue, so they can’t be checked for clashes.');
+    assert.equal(leagueIssueWords({ kind: 'unchecked', games: 0, practices: 1, keys: [] }, ctx).text, '1 practice is at a typed venue, so it can’t be checked for clashes.');
   });
 });
 

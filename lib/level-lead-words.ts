@@ -70,7 +70,7 @@ export const LEVEL_LEAD_WORDS = {
   commsLeadRow: 'Can email the families and coaches of the levels they run, from the club, and read the emails sent to those levels. With Communications off, they can’t email anyone.',
   commsLookOnlyRow: 'With Look only, they can’t email families or coaches. Choose Run the teams under Rep teams to let them email their levels.',
   accountingRefusal: 'Accounting can’t be given to a member limited to some teams, because the club’s books and bank accounts belong to the whole club. Remove the team limit first.',
-  membersRefusal: 'Members can’t be given to a member limited to some teams, because it lists everyone in the club. Remove the team limit first.',
+  membersRefusal: 'The board can’t be given to a member limited to some teams, because it lists everyone in the club. Remove the team limit first.',
   /** Saving a limit on someone who holds one of the four (tab 4 note 3): what turns off. */
   limitTurnsOff: (programs: readonly string[]) =>
     `Limiting them to some levels turns off ${levelList(programs)}.`,

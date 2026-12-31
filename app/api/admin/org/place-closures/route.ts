@@ -64,8 +64,8 @@ export const GET = withObservability(async (req: Request) => {
   const [read, facts] = await Promise.all([closeFrame(ctx.org, member), windowRead ? [] : showingClosureFacts(ctx.org.id)]);
   // S4: the Venue library's rows, each counting a game once; the game ids stay here. K1: no team's name is in either.
   const closures = facts.map(x => x.closure);
-  const rows = closureRows(facts, new Set(read.venues.filter(v => v.allDiamonds).map(v => v.id)));
-  // K1 + T1: whether "All our fields" is offered is the server's one rule — an owner or an admin; a house league admin from
+  const rows = closureRows(facts);
+  // K1 + T1: whether "All our venues" is offered is the server's one rule — an owner or an admin; a house league admin from
   // a season (`from`) in a club with no places. The window offers what this says and nothing more.
   const canAll = await mayCloseEveryPlaceHere(ctx.org, member, read.venues.length, q.get('from'));
   const frame = { ...read, canAll };

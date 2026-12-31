@@ -230,7 +230,7 @@ describe('the words, verbatim (§14.1)', () => {
     assert.equal(W.ageLineMoved(1), 'birth years moved up one year');
     assert.equal(W.noTime, 'The club hasn’t given this season any time yet.');
     // Stage 6 (ruling 12, S6·9): the owner's door opens the season's short form, on a phone too.
-    assert.equal(W.noTimeOwner, 'This season has no time yet. Give it time from the club’s permits, or add time at a place the club holds no permit for.');
+    assert.equal(W.noTimeOwner, 'This season has no time yet. Give it time from the club’s permits, or add time at a venue the club holds no permit for.');
     assert.equal(W.giveTimeDoor, 'Give this season time');
     // Stage 13d (A3): a league admin can't open Schedules, so they ASK — the "Ask for time" button replaced the sentence
     // that told them to ask; a season given time but not divided says so, with a door to House league's time.

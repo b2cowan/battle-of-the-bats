@@ -195,7 +195,7 @@ export const BANK_WORDS = {
   // filled with the gap, the statement's day and the direction).
   record: 'Record',
   recordMissingAmount: 'Record the missing amount',
-  addEntry: 'Add entry',
+  addEntry: 'Add an entry',
   addMissingEntry: 'Add the missing entry',
   // ── S3 (A5, A7, A13; drawing BANK_CHECK_NOVICE_UX_S3_DRAWINGS.html, /marketing 2026-11-09): when NOTHING explains a gap
   // of $100.00 or less, the callout offers a fee (bank less) or interest (bank more) door beside the gap door, each

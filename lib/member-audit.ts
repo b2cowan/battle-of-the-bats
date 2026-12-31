@@ -316,9 +316,10 @@ type Overrides = Record<string, boolean> | null | undefined;
 /**
  * What an override change DID, program by program: "Families turned on", "Accounting turned off",
  * "Rep Teams back to the role's default". The tournament fine-grained controls are one phrase —
- * they fold under Tournaments on the screen, and the log follows the screen.
+ * they fold under Tournaments on the screen, and the log follows the screen. `boardWord`: what this organization calls the
+ * switch over its board (`membersLabel`).
  */
-export function describeOverrideChange(before: Overrides, after: Overrides): string[] {
+export function describeOverrideChange(before: Overrides, after: Overrides, boardWord = 'Members'): string[] {
   const b = before ?? {};
   const a = after ?? {};
   const keys = [...new Set([...Object.keys(b), ...Object.keys(a)])];
@@ -331,7 +332,7 @@ export function describeOverrideChange(before: Overrides, after: Overrides): str
   };
   for (const key of keys.sort((x, y) => order(x) - order(y))) {
     if (b[key] === a[key]) continue;
-    const label = PROGRAM_LABEL[key as Capability];
+    const label = key === 'module_members' ? boardWord : PROGRAM_LABEL[key as Capability];
     if (!label) { tournamentControls = true; continue; }
     if (a[key] === true) phrases.push(`${label} turned on`);
     else if (a[key] === false) phrases.push(`${label} turned off`);
@@ -365,7 +366,7 @@ function volunteerJobChange(p: Record<string, unknown>): string | null {
   return `${HELPING_WITH.label}: ${HELPING_WITH.option[from]} → ${HELPING_WITH.option[to]}`;
 }
 
-export function auditChangeSentence(action: string, payload: Record<string, unknown> | null): string {
+export function auditChangeSentence(action: string, payload: Record<string, unknown> | null, boardWord?: string): string {
   const p = payload ?? {};
   switch (action) {
     case 'member_invited':
@@ -407,7 +408,7 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
     case 'capabilities_changed': {
       const job = volunteerJobChange(p);
       if (job) return job;
-      const phrases = describeOverrideChange(p.before as Overrides, p.after as Overrides);
+      const phrases = describeOverrideChange(p.before as Overrides, p.after as Overrides, boardWord);
       if (phrases.length === 0) return 'Access changed';
       const first = phrases[0].charAt(0).toUpperCase() + phrases[0].slice(1);
       return `Access changed: ${[first, ...phrases.slice(1)].join(', ')}`;

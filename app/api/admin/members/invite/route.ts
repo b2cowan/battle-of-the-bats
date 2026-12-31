@@ -5,7 +5,7 @@ import { countsAsSeat, seatRowsFilter } from '@/lib/roles';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForAdmin } from '@/lib/org-membership-policy';
 import { inviteChoicesForOrg, isAssignableRole } from '@/lib/board-roles';
 import { choiceForRole, inviteChoice, INVITE_CHOICE_WORDS } from '@/lib/invite-choices';
-import { memberOpensSentence, roleEmailLabel } from '@/lib/member-access';
+import { memberOpensSentence, membersLabel, roleEmailLabel } from '@/lib/member-access';
 import { memberDisplayName } from '@/lib/member-names';
 import { acceptInvitePath, sendExistingAccountInvite } from '@/lib/invite-links';
 import { isPlatformAdminEmailStrict } from '@/lib/platform-auth';
@@ -172,8 +172,8 @@ export const POST = withObservability(async (req: Request) => {
     // it — a pending coaching row would otherwise fall to the coach-row branch below. A coach's waiting board role (P2b)
     // is a pending invitation too. A run-out one (P2c) is revived by Resend, never replaced: same answer, its own words.
     const resendWords = (sentAt: string | null) => invitationHasLapsed(sentAt)
-      ? 'Their invitation has run out. Resend it from their row on Members.'
-      : 'They already have an invitation waiting. Resend it from their row on Members.';
+      ? `Their invitation has run out. Resend it from their row on ${membersLabel(org)}.`
+      : `They already have an invitation waiting. Resend it from their row on ${membersLabel(org)}.`;
     if (sameMember?.pending_role) {
       return NextResponse.json({
         error: resendWords(sameMember.pending_invited_at),
@@ -278,7 +278,7 @@ export const POST = withObservability(async (req: Request) => {
       // Another invitation reached the row first, or it changed (/review): nothing was written.
       if (!offered?.length) {
         return NextResponse.json({
-          error: 'Their membership changed while you were inviting them. Reload Members to see it as it is now.',
+          error: 'Their membership changed while you were inviting them. Reload the page to see it as it is now.',
           code: 'member_changed',
         }, { status: 409 });
       }

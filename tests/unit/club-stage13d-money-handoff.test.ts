@@ -65,8 +65,8 @@ describe('Being billed (draft) on the line (13d-3 A, tab 4 notes 1-2)', () => {
   it('the budget table caption, and Not allocated stops saying the club pays it', () => {
     assert.equal(W.caption([dome]), '$27,000.00 being billed (draft)');
     assert.equal(W.caption([{ ...dome, cents: null }]), 'Being billed (draft) · no amount yet');
-    assert.equal(W.notAllocated([dome], 2_700_000), 'A draft schedule is billing all of it. Allocating it here too bills the same teams twice.');
-    assert.equal(W.notAllocated([dome], 3_000_000), 'A draft schedule is billing $27,000.00 of it. Allocating it here too bills the same teams twice.');
+    assert.equal(W.notAllocated([dome], 2_700_000), 'A draft schedule is billing all of it. Billing it here too charges the same teams twice.');
+    assert.equal(W.notAllocated([dome], 3_000_000), 'A draft schedule is billing $27,000.00 of it. Billing it here too charges the same teams twice.');
     const win = readCode('components/admin/kit/club/money/BudgetWindows.tsx');
     assert.match(win, /draftBills\.length \? DRAFT_BILL_WORDS\.notAllocated\(/);
     assert.match(win, /<BeingBilledRows bills=\{draftBills\}/);

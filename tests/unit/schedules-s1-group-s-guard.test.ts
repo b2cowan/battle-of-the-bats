@@ -89,7 +89,7 @@ describe('Give house league time (S1·3)', () => {
     assert.match(win, /startHouseLeague && leagueNow\.length \? leagueNow/);
   });
   it('the season Overview gives an owner or an admin the door, on a phone too (Stage 6, ruling 12)', () => {
-    assert.equal(SF.noTimeOwner, 'This season has no time yet. Give it time from the club’s permits, or add time at a place the club holds no permit for.');
+    assert.equal(SF.noTimeOwner, 'This season has no time yet. Give it time from the club’s permits, or add time at a venue the club holds no permit for.');
     assert.equal(SF.giveTimeDoor, 'Give this season time');
     assert.equal((SF as Record<string, unknown>).noTimePhone, undefined, 'the phone sentence went with the trip to New schedule');
     assert.doesNotMatch(readCode('app/[orgSlug]/admin/house-league/seasons/[seasonId]/page.tsx'), /isPhone/);

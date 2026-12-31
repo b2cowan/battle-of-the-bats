@@ -974,9 +974,9 @@ export const EXPORT_CATALOG: ExportCatalogEntry[] = [
   },
   {
     id: 'org-members',
-    label: 'Org Members',
+    label: 'The board',
     module: 'org',
-    page: 'Members',
+    page: 'The board',
     file: 'components/admin/kit/club/MembersKit.tsx',
     formats: ['xlsx', 'csv'],
     defaultFormat: 'xlsx',
@@ -986,7 +986,7 @@ export const EXPORT_CATALOG: ExportCatalogEntry[] = [
     sensitiveFieldPolicy: 'excluded_by_default',
     respectsCurrentFilters: true,
     serverSide: false,
-    helpSummary: 'Export org members with name, email, role, status, and last sign-in.',
+    helpSummary: 'Export everyone on the board with name, email, role, status, and last sign-in.',
   },
   {
     id: 'org-member-audit',

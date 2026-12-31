@@ -10,7 +10,7 @@
  *       figure adds them together.
  *   the year against the budget — READ from Budget vs. Actual's report (never computed twice): revenue and
  *       expenses planned and so far, From the teams split into allocations and requests, paid to teams on
- *       request, the off-plan spending, the year's net; Headroom said ONCE, with its arithmetic; the olive
+ *       request, the off-plan spending, the year's net; what is left in the budget said ONCE, with its arithmetic; the olive
  *       card-foot door to Budget vs. Actual.
  *   the teams — ⚖ A CARD, not the table (Club Accounting · Teams, Ask 3, owner 2026-10-16): how many teams have money
  *       late and how many have a request waiting, and the card-foot door to the Teams tab, where the table moved whole
@@ -230,7 +230,7 @@ export default function AccountingOverviewPage() {
     // 13e B4 (ask 13e-6 A): the open year's report carries what Revenue includes, as the screen says it.
     const includes = OWED_TO_THE_CLUB_WORDS.revenueIncludes(a.revenueIncludes);
     const position = `Where the club stands, ${formatStoredDate(summary.today, { withYear: true, longMonth: true })}: Cash on hand ${fmtSigned(p.cashOnHand)} (the club’s own books, never a team’s) · ${CLUB_BAND_WORDS.owed.label} ${money(owed.total)} (${owed.caption}) · Waiting on you ${money(p.waitingOnYou.amount)} (${SUMMARY_WORDS.waitingCaption(p.waitingOnYou.count, p.waitingOnYou.holdingPayout)}).`;
-    const yearLine = `${summary.year.name} against the budget: revenue ${money(a.revenue.actual)} of ${money(a.revenue.planned)} planned (from the teams ${money(a.fromTheTeams.allocations)} on allocations and ${money(a.fromTheTeams.onRequest)} on request${includes ? `; ${includes}` : ''}) · expenses ${money(a.expenses.actual)} of ${money(a.expenses.planned)} planned (paid to teams on request ${money(a.paidToTeamsOnRequest)}; off-plan ${money(a.offPlan)}) · ${netForYearWord(summary.year.name)} ${fmtSigned(a.net.actual)} against ${fmtSigned(a.net.planned)} planned.`;
+    const yearLine = `${summary.year.name} against the budget: revenue ${money(a.revenue.actual)} of ${money(a.revenue.planned)} planned (from the teams ${money(a.fromTheTeams.allocations)} on allocations and ${money(a.fromTheTeams.onRequest)} on request${includes ? `; ${includes}` : ''}) · expenses ${money(a.expenses.actual)} of ${money(a.expenses.planned)} planned (paid to teams on request ${money(a.paidToTeamsOnRequest)}; off-plan, which nobody budgeted, ${money(a.offPlan)}) · ${netForYearWord(summary.year.name)} ${fmtSigned(a.net.actual)} against ${fmtSigned(a.net.planned)} planned.`; // dot-join-ok: one sentence of the exported report, not a cell
     const booksLine = `The club’s books: ${summary.books.map(b => `${b.name} ${fmtSigned(b.balance)}`).join(' · ')} — Cash on hand ${fmtSigned(p.cashOnHand)}.`;
     return {
       dataset: 'board-report',
@@ -251,8 +251,8 @@ export default function AccountingOverviewPage() {
           [`Revenue ${summary.year.name} · ${summary.year.lastDay < summary.today ? 'actual' : 'so far'} of planned`, `${money(a.revenue.actual)} of ${money(a.revenue.planned)}`],
           ...(includes ? [[`Revenue ${summary.year.name} · what it includes`, OWED_TO_THE_CLUB_WORDS.revenueParts(a.revenueIncludes) ?? ''] as [string, string]] : []),
           [`Expenses ${summary.year.name} · ${summary.year.lastDay < summary.today ? 'actual' : 'so far'} of planned`, `${money(a.expenses.actual)} of ${money(a.expenses.planned)}`],
-          ['Off-plan spending', money(a.offPlan)],
-          ['Headroom', fmtSigned(a.headroom)],
+          ['Off-plan, nobody budgeted this', money(a.offPlan)],
+          [SUMMARY_WORDS.headroomRow(a.headroom, summary.year.lastDay < summary.today), money(Math.abs(a.headroom))],
           ...summary.books.map(b => [`${b.name} · ${LEDGER_KIND_WORD[b.kind as LedgerKind] ?? 'Club'}`, fmtSigned(b.balance)] as [string, string]),
         ],
       },
@@ -287,7 +287,7 @@ export default function AccountingOverviewPage() {
       {notice && <PageNotice notice={notice} />}
       <CoachListToolbar actions={(
         <ClubMoneyExport run={runExport} formats={yearEnd ? ['xlsx', 'pdf'] : ['xlsx', 'pdf', 'csv']}
-          holds={yearEnd ? { title: YEAR_END_WORDS.menuTitle(yearEnd.year.name) } : undefined} />
+          holds={{ title: yearEnd ? YEAR_END_WORDS.menuTitle(yearEnd.year.name) : SUMMARY_WORDS.menuTitle(summary.year.name) }} />
       )}>
         <YearPill year={summary.year.key} years={read.years} onChange={setYear} />
       </CoachListToolbar>
@@ -328,7 +328,7 @@ export default function AccountingOverviewPage() {
       {isPhone ? (
         <ClubRowList label={SUMMARY_WORDS.againstHeading(summary.year.name)}>
           <ClubRow as="link" href={`${base}/budget-vs-actual`} title={SUMMARY_WORDS.againstHeading(summary.year.name)}
-            caption={SUMMARY_WORDS.phoneYear(a.expenses.actual, a.expenses.planned, a.revenue.actual, a.revenue.planned, a.headroom)} chevron />
+            caption={SUMMARY_WORDS.phoneYear(a.expenses.actual, a.expenses.planned, a.revenue.actual, a.revenue.planned, a.headroom, summary.year.lastDay < summary.today)} chevron />
         </ClubRowList>
       ) : (
         <ClubSection id="against" title={SUMMARY_WORDS.againstHeading(summary.year.name)}
@@ -352,7 +352,7 @@ export default function AccountingOverviewPage() {
                 <tr><td className={repKit.dim}>Paid to teams on request</td><td className={repKit.num}>{a.paidToTeamsOnRequestPlanned > 0.005 ? money(a.paidToTeamsOnRequestPlanned) : ''}</td><td className={repKit.num}>{money(a.paidToTeamsOnRequest)}</td></tr>
                 {/* 13e B1 (drawing tab 4 note 5): the word is the door — Budget vs. Actual with the Off-plan window open, its rows
                     each opening that line's Actual window. The same year: the Year pill is one choice across the tabs. */}
-                {a.offPlan > 0.005 && <tr className={repKit.rowOpens} onClick={openRowLink}><td className={repKit.dim}><Link href={`${base}/budget-vs-actual?open=off-plan`} className={repKit.nameLink}>Off-plan <ChevronRight size={13} aria-hidden /></Link></td><td className={repKit.num} /><td className={repKit.num}>{money(a.offPlan)}</td></tr>}
+                {a.offPlan > 0.005 && <tr className={repKit.rowOpens} onClick={openRowLink}><td className={repKit.dim}><Link href={`${base}/budget-vs-actual?open=off-plan`} className={repKit.nameLink}>Off-plan <ChevronRight size={13} aria-hidden /></Link><span className={cr.leadNote}>nobody budgeted this</span></td><td className={repKit.num} /><td className={repKit.num}>{money(a.offPlan)}</td></tr>}
                 <tr className={moneyKit.closeRow}>
                   <td>{netForYearWord(summary.year.name)}</td>
                   <td className={`${repKit.num}${a.net.planned < -0.005 ? ` ${cr.negative}` : ''}`}>{fmtSigned(a.net.planned)}</td>
@@ -374,7 +374,7 @@ export default function AccountingOverviewPage() {
         id="books"
         title="The club’s books"
         meta={`${summary.books.length} ${summary.books.length === 1 ? 'ledger' : 'ledgers'}`}
-        actions={<button type="button" className={`btn btn-outline${isPhone ? ` ${ck.iconOnlyPhone}` : ''}`} onClick={() => setAdding(true)} aria-label="Add ledger"><Plus size={14} aria-hidden /><span className={ck.btnWord}>Add ledger</span></button>}
+        actions={<button type="button" className={`btn btn-outline${isPhone ? ` ${ck.iconOnlyPhone}` : ''}`} onClick={() => setAdding(true)} aria-label="Add a ledger"><Plus size={14} aria-hidden /><span className={ck.btnWord}>Add a ledger</span></button>}
         list
       >
         {!isPhone ? (

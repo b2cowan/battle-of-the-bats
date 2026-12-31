@@ -154,7 +154,7 @@ export const POST = withObservability(async (req: Request) => {
   }
 
   await tellOwnersOfStepDown({
-    org: { id: org.id, name: org.name, slug: org.slug },
+    org: { id: org.id, name: org.name, slug: org.slug, planId: org.planId, accountKind: org.accountKind },
     stepperUserId: user.id,
     stepperName: names[user.id] ?? null,
     then: ended,

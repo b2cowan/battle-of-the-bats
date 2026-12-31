@@ -342,6 +342,7 @@ export default function BudgetVsActualTab() {
               run={runExport}
               formats={['xlsx', 'csv', 'pdf']}
               disabled={empty}
+              holds={{ title: `Budget vs. Actual · ${report.year.name}` /* dot-join-ok: the menu’s heading: what it exports, then the year */ }}
               pdfHint={view === 'months' ? 'The whole-year statement — month-by-month detail is in Excel and CSV' : undefined}
             />
           )}

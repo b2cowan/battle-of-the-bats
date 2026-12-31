@@ -562,7 +562,7 @@ export function leagueIssueWords(issue: LeagueHealthIssue, ctx: {
     case 'outside_permit': {
       // "Hawks vs Owls, Sat, Dec 5, 11:00 a.m. · Diamond A: the club’s permit no longer holds Kinsmen Park that day."
       const at = [`${ctx.team(issue.homeTeamId)} vs ${ctx.team(issue.awayTeamId)}, ${dayWords(issue.day)}, ${clockAt(issue.startMs)}`, issue.facility].filter(Boolean).join(' · ');
-      return { text: `${at}: the club’s permit no longer holds ${issue.venue ?? 'the park'} that day.`, door: 'date', tone: 'warning' };
+      return { text: `${at}: the club’s permit no longer holds ${issue.venue ?? 'the venue'} that day.`, door: 'date', tone: 'warning' };
     }
     case 'clash': {
       return {
@@ -585,7 +585,7 @@ export function leagueIssueWords(issue: LeagueHealthIssue, ctx: {
     case 'unchecked': {
       const n = issue.games + issue.practices;
       const what = [issue.games ? pluralize(issue.games, 'game') : '', issue.practices ? pluralize(issue.practices, 'practice') : ''].filter(Boolean).join(' and ');
-      return { text: `${what} ${n === 1 ? 'is' : 'are'} at a typed place, so ${n === 1 ? 'it' : 'they'} can’t be checked for clashes.`, door: 'show', tone: 'info' };
+      return { text: `${what} ${n === 1 ? 'is' : 'are'} at a typed venue, so ${n === 1 ? 'it' : 'they'} can’t be checked for clashes.`, door: 'show', tone: 'info' };
     }
   }
 }

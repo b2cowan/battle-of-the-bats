@@ -5,6 +5,7 @@ import { captureError } from './observability';
 import { getOrgMemberDisplayNames } from './db';
 import { reachableEmail } from './account-reachable';
 import { sendEmail, ownerSteppedDownHtml } from './email';
+import { membersLabel } from './member-access';
 import { writeOrgAudit } from './org-audit';
 import { hasOpenClosure } from './account-close-server';
 import { longestStandingFirst, type OtherOwner, type StepDownFacts, type StepDownThen } from './owner-step-down';
@@ -106,7 +107,7 @@ export async function moveBillingEmail(orgId: string, fromEmail: string | null |
  * un-awaited send), each send on its own, best effort: the step-down has happened whatever the mail does.
  */
 export async function tellOwnersOfStepDown(p: {
-  org: { id: string; name: string; slug: string };
+  org: { id: string; name: string; slug: string } & NonNullable<Parameters<typeof membersLabel>[0]>;
   stepperUserId: string;
   stepperName: string | null;
   then: StepDownThen;
@@ -128,6 +129,7 @@ export async function tellOwnersOfStepDown(p: {
         ownerSteppedDownHtml({
           orgName: p.org.name, stepperName: p.stepperName, then: p.then, toStepper,
           billingMovedTo: moved, openUrl: toStepper ? `${appUrl}/auth/login?next=${encodeURIComponent(`/${p.org.slug}/admin`)}` : membersUrl,
+          boardWord: membersLabel(p.org),
         }),
         { kind: 'org_owner_stepped_down', orgId: p.org.id, askedBy: p.stepperUserId },
       );

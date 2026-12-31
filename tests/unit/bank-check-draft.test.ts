@@ -402,7 +402,7 @@ describe('10 · sign-out clears the old browser copies, never the work', () => {
 
 describe('11 · the words (S7 settled with /marketing 2026-11-22; plan §4b)', () => {
   it('the settled strings: the club\'s "entry", the coach\'s "record" (WD2 renamed the coach\'s gap link)', () => {
-    assert.equal(W.addEntry, 'Add entry');
+    assert.equal(W.addEntry, 'Add an entry');
     assert.equal(W.addMissingEntry, 'Add the missing entry');
     assert.equal(W.record, 'Record');
     assert.equal(W.recordMissingAmount, 'Record the missing amount');

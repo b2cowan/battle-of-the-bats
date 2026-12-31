@@ -312,7 +312,7 @@ export default function CreateLeagueSeasonDialog({ orgSlug, startFromId, knownSe
       <KitDialog
         kind="form"
         size="medium"
-        title="Create a house-league season"
+        title="New season"
         onClose={onClose}
         footer={
           <>
@@ -330,7 +330,7 @@ export default function CreateLeagueSeasonDialog({ orgSlug, startFromId, knownSe
     <KitDialog
       kind="form"
       size="medium"
-      title="Create a house-league season"
+      title="New season"
       onClose={onClose}
       busy={busy}
       dirty={dirty}

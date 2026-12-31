@@ -10,7 +10,7 @@ import {
  * CLUB TIER STAGE 9a, PART 3 — HOUSE LEAGUE'S HOME (owner 9a·1, Q14; frame A; words HOUSE_LEAGUE_STAGE9A_COPY.md §1, §3).
  *   1. The row's words: one line of facts, a second line only when it says something true, the checklist's three steps.
  *   2. The screen: grouped (Running now · Getting ready · Past seasons shelf), whole-row links, no status buttons, no
- *      "U10" chip, Create season through the gate, on the kit.
+ *      "U10" chip, New season through the gate, on the kit.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 

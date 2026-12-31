@@ -5,9 +5,10 @@ import { getLeagueSeasons } from './db';
 import { addCalendarDays, formatShortWeekdayDate, orgDayKey, zonedWallClockToUtc } from './timezone';
 import { COACH_GAME_EVENT_TYPES } from './coach-tournament-games';
 import {
-  STRIP_CLOSURE_COLUMNS, closedPlaceName, firstClosureMatch, isAllDiamonds, markPlaceOfAll, markStanding, placeEntriesValid, repTypedText, stripClosureOf,
+  STRIP_CLOSURE_COLUMNS, closedPlaceName, firstClosureMatch, markPlaceOfAll, markStanding, placeEntriesValid, repTypedText, stripClosureOf,
   type ClosedPlace, type MarkWords, type ClosureScope, type ClosureVerb, type MarkedEventNow, type PlaceMatch, type RepMark, type StripClosure,
 } from './place-closures';
+import { surfaceAt } from './place-surface';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -29,7 +30,7 @@ export interface ClosurePressInput {
   actorId: string;
   /** The window's key for this press (a uuid made when it opens): a retried press runs once. */
   pressKey: string;
-  /** In the window's order. One entry with `venueId: null` = every place ("All our fields"). */
+  /** In the window's order. One entry with `venueId: null` = every venue ("All our venues"). */
   places: { venueId: string | null; facilityId: string | null }[];
   firstDay: string;
   lastDay: string;
@@ -83,13 +84,31 @@ export async function reopenPlaceClosure(orgId: string, closureId: string, actor
   return { refusal: null, reopenedAt: r.reopened!, already: r.already };
 }
 
+// ── The surface's word ─────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * What each venue's surfaces are called ("diamond", "court"), by venue id: the kinds the club recorded, no names. A venue
+ * with none recorded is absent. ⚠ Only a WORD rides on this read, so a failure costs that word (the sport's stands in),
+ * never the strip, the marks or an email.
+ */
+export async function venueSurfaces(orgId: string, venueIds: readonly (string | null | undefined)[]): Promise<Map<string, string>> {
+  const ids = [...new Set(venueIds.filter((v): v is string => !!v))];
+  if (!ids.length) return new Map();
+  const kinds = await fetchAllIn<{ org_venue_id: string; facility_type: string }>(ids, (c, a, b) =>
+    supabaseAdmin.from('org_venue_facilities').select('org_venue_id, facility_type').eq('org_id', orgId).in('org_venue_id', c)
+      .order('id').range(a, b)).catch(() => []);
+  const byVenue = new Map<string, string[]>();
+  for (const k of kinds) (byVenue.get(k.org_venue_id) ?? byVenue.set(k.org_venue_id, []).get(k.org_venue_id)!).push(k.facility_type);
+  return new Map([...byVenue].flatMap(([id, list]) => { const word = surfaceAt(list); return word ? [[id, word] as const] : []; }));
+}
+
 // ── The strip ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
  * The club's closures showing now (K3): from the press to the end of Until, not reopened — the strip's whole read, in the
  * order they were pressed. Place words and days only (`stripClosureOf`), and the place's id for the cover rule (S1), which
- * the strip's box never carries. A whole park's row reads "all diamonds" only when every facility it has is a diamond: the
- * facilities' kinds are read for those parks (no names). ⚠ A failed read THROWS; the page decides.
+ * the strip's box never carries. A whole venue's row reads "all diamonds" only when every facility it has is that one kind: the
+ * facilities' kinds are read for those venues (no names). ⚠ A failed read THROWS; the page decides.
  */
 export async function closuresShowing(orgId: string, now: Date = new Date()): Promise<StripClosure[]> {
   const at = now.toISOString();
@@ -99,16 +118,8 @@ export async function closuresShowing(orgId: string, now: Date = new Date()): Pr
     .order('created_at').order('press_seq');
   if (error) throw error;
   const rows = (data ?? []) as unknown as Parameters<typeof stripClosureOf>[0][];
-  const parks = [...new Set(rows.filter(r => r.scope === 'place' && r.org_venue_id).map(r => r.org_venue_id!))];
-  // Only the words "all diamonds" ride on this read: a failure costs those words, never the strip (the closures still show,
-  // a whole park by its name alone).
-  const kinds = parks.length ? await fetchAllIn<{ org_venue_id: string; facility_type: string }>(parks, (c, a, b) =>
-    supabaseAdmin.from('org_venue_facilities').select('org_venue_id, facility_type').eq('org_id', orgId).in('org_venue_id', c)
-      .order('id').range(a, b)).catch(() => []) : [];
-  const byPark = new Map<string, string[]>();
-  for (const k of kinds) (byPark.get(k.org_venue_id) ?? byPark.set(k.org_venue_id, []).get(k.org_venue_id)!).push(k.facility_type);
-  const diamondParks = new Set(parks.filter(v => isAllDiamonds(byPark.get(v) ?? [])));
-  return rows.map(r => stripClosureOf(r, diamondParks));
+  const words = await venueSurfaces(orgId, rows.filter(r => r.scope === 'place').map(r => r.org_venue_id));
+  return rows.map(r => stripClosureOf(r, r.org_venue_id ? words.get(r.org_venue_id) ?? null : null));
 }
 
 // ── The rep marks ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -180,10 +191,12 @@ export async function repMarkWords(orgId: string, eventIds: readonly string[]): 
   const out: Record<string, MarkWords> = {};
   if (!eventIds.length) return out;
   const marks = await standingRepMarks(orgId, eventIds).catch(() => new Map<string, StandingMark[]>());
+  // Only two or more over one game are counted ("2 diamonds at Lions Park"), so only they need their venue's word.
+  const words = await venueSurfaces(orgId, [...marks.values()].flatMap(list => (list.length > 1 ? list.map(x => x.closure.venueId) : [])));
   for (const [eventId, list] of marks) {
     const first = list[0];
     if (!first) continue;
-    out[eventId] = { place: markPlaceOfAll(list.map(x => x.closure)), day: formatShortWeekdayDate(orgDayKey(first.mark.markedStartsAt)) };
+    out[eventId] = { place: markPlaceOfAll(list.map(({ closure: c }) => ({ ...c, surface: c.venueId ? words.get(c.venueId) : null }))), day: formatShortWeekdayDate(orgDayKey(first.mark.markedStartsAt)) };
   }
   return out;
 }
@@ -278,16 +291,17 @@ export async function placeClosureSource(orgId: string, input: {
   if (!input.places[0].venueId) {
     places = [{ scope: 'all', venueId: null, facilityId: null, name: null }];
   } else {
-    const { data, error } = await supabaseAdmin.from('org_venues').select('id, name, org_venue_facilities(id, name)')
+    const { data, error } = await supabaseAdmin.from('org_venues').select('id, name, org_venue_facilities(id, name, facility_type)')
       .eq('org_id', orgId).in('id', input.places.map(p => p.venueId!));
     if (error) throw error;
-    const byId = new Map(((data ?? []) as { id: string; name: string; org_venue_facilities: { id: string; name: string }[] | null }[]).map(v => [v.id, v]));
+    const byId = new Map(((data ?? []) as { id: string; name: string; org_venue_facilities: { id: string; name: string; facility_type: string }[] | null }[]).map(v => [v.id, v]));
     const resolved: ClosedPlace[] = [];
     for (const p of input.places) {
       const v = byId.get(p.venueId!);
       if (!v || (p.facilityId && !(v.org_venue_facilities ?? []).some(f => f.id === p.facilityId))) return null;
       const facilityName = p.facilityId ? (v.org_venue_facilities ?? []).find(f => f.id === p.facilityId)?.name ?? null : null;
-      resolved.push({ scope: p.facilityId ? 'diamond' : 'place', venueId: v.id, facilityId: p.facilityId, name: v.name, facilityName });
+      resolved.push({ scope: p.facilityId ? 'diamond' : 'place', venueId: v.id, facilityId: p.facilityId, name: v.name, facilityName,
+        surface: surfaceAt((v.org_venue_facilities ?? []).map(f => f.facility_type)) });
     }
     places = resolved;
   }

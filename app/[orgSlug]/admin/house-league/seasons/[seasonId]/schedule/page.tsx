@@ -92,7 +92,7 @@ const SCHEDULE_EXPORT_COLS: ExportColumnDef[] = [
   { label: 'Time',      key: 'time',     format: 'text' },
   { label: 'Home Team', key: 'homeTeam', format: 'text' },
   { label: 'Away Team', key: 'awayTeam', format: 'text' },
-  { label: 'Location',  key: 'location', format: 'text' },
+  { label: 'Venue',     key: 'location', format: 'text' },
   { label: 'Status',    key: 'status',   format: 'text' },
   { label: 'Score',     key: 'score',    format: 'text' },
 ];

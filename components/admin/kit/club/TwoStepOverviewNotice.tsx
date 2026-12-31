@@ -68,7 +68,7 @@ export default function TwoStepOverviewNotice({
         <span className={ck.noticeBody}>
           <strong>{n} {n === 1 ? 'person still needs' : 'people still need'} to set up two-step sign-in.</strong>{' '}
           {namesLine(data.waiting)}{' '}
-          <Link className={ck.noticeLink} href={`${base}/org/members`}>Open Members ›</Link>
+          <Link className={ck.noticeLink} href={`${base}/org/members`}>Open The board ›</Link>
         </span>
       </div>
     );

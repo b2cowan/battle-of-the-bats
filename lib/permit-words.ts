@@ -404,9 +404,10 @@ export const PERMIT_WORDS = {
   deleteBody: 'Its blocks, prices, dates off and document go with it. Nothing booked at its venues changes.',
   deleted: (name: string) => `${name} is deleted.`,
   added: (name: string) => `${name} added.`,
-  /** Add permit. */
-  addTitle: 'Add permit',
-  addButton: 'Add permit',
+  /** Add a permit: the page's button and the window's title; the window's own finishing button is the short form. */
+  addTitle: 'Add a permit',
+  addButton: 'Add a permit',
+  addSubmit: 'Add permit',
   addBlock: 'Add a block',
   addDateOff: 'Add a date off',
   issuerHint: 'One of the club’s payees, or a new one',

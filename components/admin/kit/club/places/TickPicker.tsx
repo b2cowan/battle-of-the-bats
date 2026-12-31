@@ -6,7 +6,7 @@
  *
  * ⚠⚠ NOT `MultiSelectDropdown`. That is a REPORT FILTER, where nothing ticked means "All"; here nothing ticked means nothing
  *   is closed (note 2), so a shared component would close every park on an empty pick. This one has no "All" state of its
- *   own: the caller says what each tick means, and a pinned row ("All our fields", "All diamonds") is just another tick.
+ *   own: the caller says what each tick means, and a pinned row ("All our venues", "All diamonds") is just another tick.
  * REUSED, NOT REDRAWN: the panel, rows, band heads and divider are the filter family's (`FilterPill.module.css`:
  *   `multiSelectPanel`, `multiSelectOption`, `multiSelectGroupHead`, `multiSelectDivider`); the face is the kit's form field
  *   (`ClubKit.module.css` `.select`); the outside click and the panel's edge fit are `useDetailsOutsideClick`'s.
@@ -36,7 +36,7 @@ export default function TickPicker({ title, face, faceLabel, bands, pinned, foot
   /** The face's own name for a screen reader, when the words alone don't say what it is. */
   faceLabel?: string;
   bands: TickBand[];
-  /** Rows under the scrolling list, always in view ("All our fields"). */
+  /** Rows under the scrolling list, always in view ("All our venues"). */
   pinned?: TickOption[];
   /** The panel's last line (the limit). */
   foot?: ReactNode;

@@ -904,7 +904,7 @@ export const GENERATE_WORDS = {
   giving: 'Giving…',
   noneLeftLeagueAdmin: 'House league has no time left to give. An owner or an admin gives house league the club’s time.',
   takeBack: 'Take time back from another division',
-  noneLeftClubHint: 'Give it more from the club’s permits, or add time at a place the club holds no permit for.',
+  noneLeftClubHint: 'Give it more from the club’s permits, or add time at a venue the club holds no permit for.',
   nothingSaved: 'Nothing is saved.',
   nothingSavedYet: 'Nothing is saved yet.',
   // Step 2: how many, and when (tabs 1 and 2)
@@ -1034,7 +1034,7 @@ export const GENERATE_WORDS = {
   restNew: 'A new match-up',
   restNoDate: 'No date yet',
   restOpenTitle: (division: string) => `${possessive(division)} open game slots`,
-  restDate: 'Date', restTime: 'Time', restPlace: 'Place',
+  restDate: 'Date', restTime: 'Time', restPlace: 'Venue',
   restLine: (n: number, slots: number) => `${pluralize(n, 'game')} in ${pluralize(slots, 'open game slot')}.`,
   restLeft: (n: number) => (n === 0 ? 'No slot is left open.' : n === 1 ? '1 slot is left open.' : `${n} slots are left open.`),
   /** [build] fewer open slots than games still to play. */

@@ -28,7 +28,7 @@ const communicationsHelp: HelpPageContent = {
       content: (
         <>
           <p>
-            Communications shows while group email is on for your club. What a person can write depends on their seat, and <strong>New email</strong> offers only those choices (when there is just one, the button names it, such as <strong>Email families</strong>).
+            Communications shows while group email is on for your club. What a person can write depends on their role, and <strong>New email</strong> offers only those choices (when there is just one, the button names it, such as <strong>Email families</strong>).
           </p>
           <HelpDefs>
             <HelpDef term="Owner and club admins"><strong>To families</strong>, <strong>To coaches</strong> and <strong>To the board</strong>. An admin does not need the Families book to email families. They read every email in the list.</HelpDef>
@@ -53,8 +53,8 @@ const communicationsHelp: HelpPageContent = {
         {
           id: 'faq-comms-not-in-sidebar',
           question: "I can't see Communications in the sidebar. Why?",
-          answer: <p>Whoever manages members may have turned Communications off for you (see <a href="#comms-switch">The Communications switch</a>), your seat has nothing to write to, or you are limited to some levels with <strong>Look only</strong> (a level lead needs <strong>Run the teams</strong> and Communications on). Ask whoever manages members at your club.</p>,
-          answerText: 'Whoever manages members may have turned Communications off for you, your seat has nothing to write to, or you are limited to some levels with Look only (a level lead needs Run the teams and Communications on). Ask whoever manages members at your club.',
+          answer: <p>Whoever manages members may have turned Communications off for you (see <a href="#comms-switch">The Communications switch</a>), your role has nobody to write to, or you are limited to some levels with <strong>Look only</strong> (a level lead needs <strong>Run the teams</strong> and Communications on). Ask whoever manages members at your club.</p>,
+          answerText: 'Whoever manages members may have turned Communications off for you, your role has nobody to write to, or you are limited to some levels with Look only (a level lead needs Run the teams and Communications on). Ask whoever manages members at your club.',
           keywords: ['missing', 'no communications', 'not in the sidebar', 'where is communications'],
         },
       ],
@@ -67,7 +67,7 @@ const communicationsHelp: HelpPageContent = {
       heading: 'Writing a new email',
       summary: 'Pick who it goes to, write it, check it, send. Each person gets their own email.',
       keywords: ['write the email', 'registration is open', 'new email', 'write an email', 'send an email', 'email families', 'email coaches', 'email the board', 'all coaches', 'rep coaches', 'house-league coaches', 'coaches you pick', 'everyone on the board', 'board members you pick', 'replies', 'replies come to me', 'copy to the club inbox', 'see the email', 'see who gets it', 'just sent', 'recount', 'invited', 'no email on file', 'a level', 'a level’s coaches', 'level', 'level lead', 'Select', 'shared allowance', 'website and announcements', 'who may write to every family', 'every level run the teams'],
-      searchText: 'write the email registration is open tell families it’s open website volunteer who may write to every family website and announcements switch every-family email only every level run the teams writes to every level’s families and coaches new email button to families to coaches to the board window every family some rep teams choose teams box list grouped by level type to find family count tick a level tick an age group dash some picked a level pick a level every family on the level’s teams a level’s coaches head coaches assistants and managers of the level’s teams level picker one level select a house league season a families list owes money each family once opted out skipped three emails in any 24 hours head coach copy all coaches rep coaches everyone on the staff head coaches only house-league coaches every division coaches you pick tick the people for this email only the pick is not saved everyone on the board board members you pick people with an account only you are not counted organization the board seat is the membership reply to the sender replies go to the club replies come to me the club contact address public site copy of the email to the club inbox not on the board see the email first name hi see who gets it invited coaches have not accepted no email on file who this reaches changed while you were writing nothing was sent this was just sent still going out add your name to your account keep it to the club own business do not sell or promote a sponsor',
+      searchText: 'write the email registration is open tell families it’s open website volunteer who may write to every family website and announcements switch every-family email only every level run the teams writes to every level’s families and coaches new email button to families to coaches to the board window every family some rep teams choose teams box list grouped by level type to find family count tick a level tick an age group dash some picked a level pick a level every family on the level’s teams a level’s coaches head coaches assistants and managers of the level’s teams level picker one level select a house league season a families list owes money each family once opted out skipped three emails in any 24 hours head coach copy all coaches rep coaches everyone on the staff head coaches only house-league coaches every division coaches you pick tick the people for this email only the pick is not saved everyone on the board board members you pick people with an account only you are not counted organization being on the board is what puts you on the list reply to the sender replies go to the club replies come to me the club contact address public site copy of the email to the club inbox not on the board see the email first name hi see who gets it invited coaches have not accepted no email on file who this reaches changed while you were writing nothing was sent this was just sent still going out add your name to your account keep it to the club own business do not sell or promote a sponsor',
       content: (
         <p>
           <strong>New email</strong> opens a window for who you are writing to. Every person gets their own email, so nobody sees who else received it, and every email is written in the club&rsquo;s name: <em>{'{Club}'} via FieldLogicHQ</em>.
@@ -105,7 +105,7 @@ const communicationsHelp: HelpPageContent = {
           title: 'Email coaches',
           content: (
             <>
-              <p><strong>To coaches</strong> offers the groups your seat may write to, each person once however many teams they coach. There is no daily limit on coach email, and it never counts toward the club&rsquo;s 3 emails to families.</p>
+              <p><strong>To coaches</strong> offers the groups your role may write to, each person once however many teams they coach. There is no daily limit on coach email, and it never counts toward the club&rsquo;s 3 emails to families.</p>
               <HelpDefs>
                 <HelpDef term="All coaches">Rep team staff and house-league coaches, each person once. Shown only when you can write to more than one group.</HelpDef>
                 <HelpDef term="Rep coaches">Everyone on the staff, or <strong>Head coaches only</strong>, of every rep team that isn&rsquo;t archived.</HelpDef>
@@ -143,11 +143,11 @@ const communicationsHelp: HelpPageContent = {
           content: (
             <>
               <p>
-                <strong>To the board</strong> writes to the people who hold a board seat here: the owner, admins, league admins, league registrars and the treasurer, the same list as <strong>Organization &rsaquo; The board</strong>. Choose <strong>Everyone on the board</strong> or <strong>Board members you pick</strong>. Only people with an account are included, and you are never counted.
+                <strong>To the board</strong> writes to the people with a role on the board: the owner, admins, league admins, league registrars and the treasurer, the same list as <strong>Organization &rsaquo; The board</strong>. Choose <strong>Everyone on the board</strong> or <strong>Board members you pick</strong>. Only people with an account are included, and you are never counted.
               </p>
               <ul>
-                <li>Each email says why the person got it: that they are on the club&rsquo;s board in FieldLogicHQ, as their seat.</li>
-                <li><strong>Board email can&rsquo;t be switched off.</strong> A board seat is the membership. A board member who thinks an email isn&rsquo;t for them replies and tells the sender; the owner changes the seat.</li>
+                <li>Each email says why the person got it: that they are on the club&rsquo;s board in FieldLogicHQ, and their role on it.</li>
+                <li><strong>Board email can&rsquo;t be switched off.</strong> Being on the board is what puts someone on the list. A board member who thinks an email isn&rsquo;t for them replies and tells the sender; the owner changes their role.</li>
                 <li>Everyone you send it to, and the club&rsquo;s owner and admins, can read it afterwards, so leave out a child&rsquo;s or a family&rsquo;s details unless everyone on the board should see them.</li>
                 <li>There is no copy to the club&rsquo;s inbox on a board email, and the window opens on <strong>Replies come to me</strong>.</li>
               </ul>
@@ -196,8 +196,8 @@ const communicationsHelp: HelpPageContent = {
         {
           id: 'faq-comms-board-off',
           question: 'Can a board member turn board email off?',
-          answer: <p>No. A board seat is the membership, so there is no switch for receiving board email. A board member who thinks an email isn&rsquo;t for them replies and tells the sender, and the owner can change their seat on <strong>Organization &rsaquo; The board</strong>.</p>,
-          answerText: 'No. A board seat is the membership, so there is no switch for receiving board email. A board member replies and tells the sender, and the owner can change their seat on Organization, The board.',
+          answer: <p>No. Being on the board is what puts someone on the list, so there is no switch for receiving board email. A board member who thinks an email isn&rsquo;t for them replies and tells the sender, and the owner can change their role on <strong>Organization &rsaquo; The board</strong>.</p>,
+          answerText: 'No. Being on the board is what puts someone on the list, so there is no switch for receiving board email. A board member replies and tells the sender, and the owner can change their role on Organization, The board.',
           keywords: ['unsubscribe', 'opt out', 'mute', 'board email', 'turn off'],
         },
         {
@@ -262,7 +262,7 @@ const communicationsHelp: HelpPageContent = {
           title: 'Send again to these people',
           content: (
             <p>
-              <strong>Send again to these people</strong>, on an email&rsquo;s record, opens a new email to the same people with the subject filled in and an empty message. Anyone who can&rsquo;t be picked now (they left the group, or your seat can&rsquo;t write to them) is left out, and the window says how many. It can&rsquo;t be used once the list of who it went to has been deleted.
+              <strong>Send again to these people</strong>, on an email&rsquo;s record, opens a new email to the same people with the subject filled in and an empty message. Anyone who can&rsquo;t be picked now (they left the group, or your role can&rsquo;t write to them) is left out, and the window says how many. It can&rsquo;t be used once the list of who it went to has been deleted.
             </p>
           ),
         },
@@ -276,7 +276,7 @@ const communicationsHelp: HelpPageContent = {
       heading: 'Who can read a sent email',
       summary: 'Owners and admins read everything; a league admin or registrar reads what reached house-league people; a board email only its sender, its recipients, and owners and admins.',
       keywords: ['who can read', 'who can see', 'read a sent email', 'privacy', 'board email readers', 'registrar sees', 'league admin sees', 'rep coach names', 'treasurer sees', 'level lead reads', 'runs a level', 'VP', 'website and announcements', 'every family email'],
-      searchText: 'who can read a sent email owner admin every email board emails league admin registrar house-league emails every family email names withheld website and announcements switch every-family email counts not names wider family email rep coaches counted not named a pick that includes a rep coach cannot open treasurer only board emails they sent or received board email sender recipients owner admins nobody else a seat added later switch off suspended',
+      searchText: 'who can read a sent email owner admin every email board emails league admin registrar house-league emails every family email names withheld website and announcements switch every-family email counts not names wider family email rep coaches counted not named a pick that includes a rep coach cannot open treasurer only board emails they sent or received board email sender recipients owner admins nobody else someone added to the board later switch off suspended',
       content: (
         <>
           <HelpDefs>
@@ -287,15 +287,15 @@ const communicationsHelp: HelpPageContent = {
             <HelpDef term="Treasurer">Only board emails they sent or received.</HelpDef>
             <HelpDef term="Board email, for everyone else">Readable only by its sender, the people it went to, and the club&rsquo;s owner and admins. A board member added later reads it only if they are the owner or an admin.</HelpDef>
           </HelpDefs>
-          <p>An email you can&rsquo;t read isn&rsquo;t in your list at all, and opening its address finds nothing. A person whose seat has ended, or whose Communications switch is off, reads nothing.</p>
+          <p>An email you can&rsquo;t read isn&rsquo;t in your list at all, and opening its address finds nothing. A person who is no longer with the club, or whose Communications switch is off, reads nothing.</p>
         </>
       ),
       faqs: [
         {
           id: 'faq-comms-cant-open',
           question: "An email isn't in my list, or I can't open it. Why?",
-          answer: <p>Each seat reads only some emails (see above). A league admin or registrar doesn&rsquo;t see an email that reached a rep coach, and a board email is only for its sender, its recipients, and the owner and admins. Ask the owner or an admin.</p>,
-          answerText: 'Each seat reads only some emails. A league admin or registrar does not see an email that reached a rep coach, and a board email is only for its sender, its recipients, and the owner and admins. Ask the owner or an admin.',
+          answer: <p>Each role reads only some emails (see above). A league admin or registrar doesn&rsquo;t see an email that reached a rep coach, and a board email is only for its sender, its recipients, and the owner and admins. Ask the owner or an admin.</p>,
+          answerText: 'Each role reads only some emails. A league admin or registrar does not see an email that reached a rep coach, and a board email is only for its sender, its recipients, and the owner and admins. Ask the owner or an admin.',
           keywords: ['missing email', 'cannot open', 'not in the list', 'not found'],
         },
       ],
@@ -325,16 +325,16 @@ const communicationsHelp: HelpPageContent = {
       id: 'comms-switch',
       group: 'Setting it up',
       heading: 'The Communications switch',
-      summary: 'Whoever manages members turns Communications on or off for each member, in Members, Manage.',
+      summary: 'Whoever manages members turns Communications on or off for each person, in The board, Manage.',
       keywords: ['communications switch', 'turn off communications', 'turn on communications', 'members manage', 'what they can open', 'access', 'group email off', 'level lead', 'run the teams'],
-      searchText: 'whoever manages members turns communications on or off for a member in members manage what they can open writes group email and reads what was sent off no group email from communications or a season’s email families practice reminder and team change notice still go set messages board email sent to them still arrives a board seat is the membership anyone who manages members changes what a member can open admin league admin registrar treasurer',
+      searchText: 'whoever manages members turns communications on or off for a member in members manage what they can open writes group email and reads what was sent off no group email from communications or a season’s email families practice reminder and team change notice still go set messages board email sent to them still arrives the board members manage anyone who manages members changes what a member can open admin league admin registrar treasurer',
       content: (
         <>
           <p>
-            In <strong>Members &rarr; Manage</strong>, under what the member can open, anyone who manages members turns <strong>Communications</strong> on or off for someone else. It is on unless they turn it off.
+            In <strong>The board &rarr; Manage</strong>, under what the member can open, anyone who manages members turns <strong>Communications</strong> on or off for someone else. It is on unless they turn it off.
           </p>
           <p>
-            With it off, the member can&rsquo;t write group email in Communications or in a season&rsquo;s <strong>Email families</strong> tab, and can&rsquo;t read the list of what was sent. Board email sent to them still arrives: a board seat is the membership.
+            With it off, the member can&rsquo;t write group email in Communications or in a season&rsquo;s <strong>Email families</strong> tab, and can&rsquo;t read the list of what was sent. Board email sent to them still arrives, because they are still on the board.
           </p>
           <p>
             A member limited to some levels needs this switch on <em>and</em> <strong>Run the teams</strong> to email their levels (see <a href="#comms-t-level-lead">If you run a level</a>). In <strong>Manage member</strong>, the Communications row says what they can do: with Run the teams, <em>Can email the families and coaches of the levels they run, from the club, and read the emails sent to those levels</em>; with Look only, they can&rsquo;t email, and the row offers no <strong>On</strong>.

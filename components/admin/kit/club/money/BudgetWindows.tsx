@@ -458,7 +458,7 @@ export function BudgetLineWindow({ line, year, q, orgSlug, canMove, locked = fal
                 <h3 className={cr.recordSectionTitle}>{LINE_ALLOCATIONS_WORD}</h3>
                 {line.allocations.length > 0
                   ? <AllocationRows rows={line.allocations} onOpen={id => { setMade(null); allocation.open(id); }} />
-                  : <p className={ck.hint}>Nothing is allocated from this line yet.</p>}
+                  : <p className={ck.hint}>Nothing from this line is billed to teams yet.</p>}
                 {rowsExceedAllocated(line.allocations, line.allocated) && <p className={ck.hint}>{ALLOCATED_BELOW_ROWS_WORD}</p>}
                 {(line.notAllocated ?? 0) > 0.005 && (
                   <div className={cr.leftBox}>
@@ -471,7 +471,7 @@ export function BudgetLineWindow({ line, year, q, orgSlug, canMove, locked = fal
                     </span>
                     {canMove && (
                       <button type="button" className="btn btn-outline" onClick={() => setAllocating(true)}>
-                        Allocate {money(line.notAllocated)}
+                        Bill {money(line.notAllocated)} to teams
                       </button>
                     )}
                   </div>
@@ -726,7 +726,7 @@ export function FromTheTeamsWindow({ year, rows, planned, periods, q, orgSlug, a
       <p className={ck.hint}>What the club billed its teams from the year’s cost lines. Nobody types it: it is read from the allocations, each due on its installments’ dates.</p>
       {rows.length > 0
         ? <AllocationRows rows={rows} onOpen={id => allocation.open(id)} />
-        : <p className={ck.hint}>Nothing is allocated from the {year.name} plan yet. A cost line’s window allocates it.</p>}
+        : <p className={ck.hint}>Nothing from the {year.name} plan is billed to teams yet. Open a cost line to bill it.</p>}
     </KitDialog>
   );
 }

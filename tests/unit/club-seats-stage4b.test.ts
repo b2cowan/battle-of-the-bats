@@ -243,8 +243,8 @@ describe('the ways back', () => {
     assert.deepEqual(at?.back, { href: '/o/admin/accounting', label: 'Accounting' });
     assert.deepEqual(at?.tabs ?? [], []);
   });
-  it('someone who reads only a season’s Money goes back to Accounting, never to a wall; everyone else to Seasons', () => {
+  it('someone who reads only a season’s Money goes back to Accounting, never to a wall; everyone else to House league', () => {
     assert.equal(place('/o/admin/house-league/seasons/s1/money', moneyOnly)?.back?.href, '/o/admin/accounting');
-    assert.equal(place('/o/admin/house-league/seasons/s1/money', { read: true, readMoney: true, email: true })?.back?.label, 'Seasons');
+    assert.equal(place('/o/admin/house-league/seasons/s1/money', { read: true, readMoney: true, email: true })?.back?.label, 'House league');
   });
 });

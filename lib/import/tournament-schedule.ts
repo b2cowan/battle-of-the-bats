@@ -426,6 +426,13 @@ function buildLocationTokenIndex(context: TournamentScheduleImportContext): Loca
   });
 }
 
+/** The headings of the schedule page's own Excel and CSV files (`useScheduleExport`), all of them and no other. */
+const OWN_EXPORT_HEADINGS = ['Date', 'Time', 'Division', 'Home Team', 'Away Team', 'Venue', 'Status'].map(normalizeHeader);
+const isOwnScheduleExport = (row: ParsedImportRow) => {
+  const headings = new Set(Object.keys(row.values).map(normalizeHeader).filter(Boolean));
+  return headings.size === OWN_EXPORT_HEADINGS.length && OWN_EXPORT_HEADINGS.every(h => headings.has(h));
+};
+
 function resolveLocationCell(
   text: string,
   index: LocationTokenIndex,
@@ -544,9 +551,19 @@ function normalizeRow(
     errors.push('Home Team and Away Team must be different.');
   }
 
+  // Our own Excel and CSV files head one column "Venue" and write the venue with its field in it ("Lions Park - Diamond 2").
+  // Alone in the row, and not a venue's exact name, that cell is read as a Location cell when it names one of the
+  // tournament's fields, or when the file is one we made (a venue typed by hand comes back as typed). In anyone else's
+  // file a name the tournament doesn't have keeps its error (/review, 2026-12-30).
+  const bareVenue = rawCell(row, ['Venue']);
+  const venueIsLocation = Boolean(bareVenue)
+    && !['Venue Name', 'Venue ID', 'venue_id', 'Facility ID', 'facility_id', 'Venue Facility ID', 'Facility Name', 'Facility', 'Venue Facility', 'Location']
+      .some(alias => rawCell(row, [alias]))
+    && !context.venues.some(item => normalizeToken(item.name) === normalizeToken(bareVenue))
+    && (isOwnScheduleExport(row) || ['matched', 'ambiguous'].includes(resolveLocationCell(bareVenue, locationIndex).kind));
   const venueColumns = {
     venueId: rawCell(row, ['Venue ID', 'venue_id']),
-    venueName: rawCell(row, ['Venue Name', 'Venue']),
+    venueName: venueIsLocation ? '' : rawCell(row, ['Venue Name', 'Venue']),
     facilityId: rawCell(row, ['Facility ID', 'facility_id', 'Venue Facility ID']),
     facilityName: rawCell(row, ['Facility Name', 'Facility', 'Venue Facility']),
   };
@@ -560,7 +577,7 @@ function normalizeRow(
   let resolvedVenue = venueResult.venue;
   let resolvedFacility = venueResult.facility;
   let locationMatch: 'unmatched' | 'ambiguous' | undefined;
-  const locationCell = rawCell(row, ['Location']);
+  const locationCell = venueIsLocation ? bareVenue : rawCell(row, ['Location']);
   const usedVenueColumns = Boolean(
     venueColumns.venueId || venueColumns.venueName || venueColumns.facilityId || venueColumns.facilityName,
   );

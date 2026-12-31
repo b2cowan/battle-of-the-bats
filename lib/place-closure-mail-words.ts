@@ -1,6 +1,6 @@
 import { warmEmailDocument } from './email-envelope-warm';
 import { MAIL } from './club-group-email-words';
-import { closedPlaceName, diamondsNamed, isAre, type ClosureScope } from './place-closures';
+import { closedPlaceName, diamondsNamed, isAre, sharedSurface, surfaces, type ClosureScope } from './place-closures';
 import { formatShortWeekdayDate, orgDayKey } from './timezone';
 import { closeClock } from './place-closure-window';
 import { joinWithAnd } from './utils';
@@ -22,7 +22,9 @@ import type { OrgRole } from './types';
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-export interface CoachMailClosure { scope: ClosureScope; placeName: string | null; facilityName: string | null; firstDay: string; lastDay: string }
+export interface CoachMailClosure { scope: ClosureScope; placeName: string | null; facilityName: string | null; firstDay: string; lastDay: string;
+  /** What its venue's surfaces are called ("diamond", "court"; `surfaceAt`). */
+  surface?: string | null }
 export interface CoachMailGame {
   startsAt: string; opponent: string | null; closure: CoachMailClosure;
   /** Reopen (Session B): every closure of the press that held this game (a D1 game has two or more). Absent: `closure`. */
@@ -30,7 +32,7 @@ export interface CoachMailGame {
   /** Reopen: the club place the game itself is at ("Diamond 1 at Lions Park"), when it is on one. Null: typed, or none. */
   at?: { park: string; diamond: string | null } | null;
   /** Reopen: a closure still showing closes something inside the place reopened, on this game's day (/legal 2026-11-26,
-   *  Session B: then the words name the game's own place, never "reopened all its fields"). */
+   *  Session B: then the words name the game's own place, never "reopened all its venues"). */
   stillClosed?: boolean;
   /** Reopen: something at the game's OWN park is still closed that day (a park-level game is then not named by its park). */
   parkStillClosed?: boolean;
@@ -43,8 +45,18 @@ export interface CoachMailGame {
   reopenPark?: string;
 }
 
-const placeOf = (g: CoachMailGame) => g.placeWords ?? closedPlaceName(g.closure) ?? 'all its fields';
-const subjectPlace = (g: CoachMailGame) => g.placeWords ?? closedPlaceName(g.closure) ?? 'Every field';
+const placeOf = (g: CoachMailGame) => g.placeWords ?? closedPlaceName(g.closure) ?? 'all its venues';
+const subjectPlace = (g: CoachMailGame) => g.placeWords ?? closedPlaceName(g.closure) ?? 'Every venue';
+/** What several different closures closed, as one plural: "venues" · "diamonds" · "venues and diamonds". A closed diamond is
+ *  never called a closed venue. */
+function closedKinds(games: readonly CoachMailGame[]): string {
+  const closures = games.flatMap(g => g.closures ?? [g.closure]);
+  const parts = closures.filter(c => c.scope === 'diamond');
+  if (!parts.length) return 'venues';
+  const words = surfaces(sharedSurface(parts.map(c => c.surface)));
+  return parts.length < closures.length ? `venues and ${words}` : words;
+}
+const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 const days = (c: CoachMailClosure) => (c.firstDay === c.lastDay
   ? `on ${formatShortWeekdayDate(c.firstDay)}`
   : `from ${formatShortWeekdayDate(c.firstDay)} through ${formatShortWeekdayDate(c.lastDay)}`);
@@ -65,13 +77,14 @@ function oneParkWords(closures: readonly CoachMailClosure[], partly: boolean): s
 
 /**
  * Reopen's subject place and body (K11 A; /legal 2026-11-26, Session B: one reopen, several closures). The rule: name the
- * place the coach's game is at, not the scope lifted; say "reopened {place}" or "all its fields" only when nothing inside
+ * place the coach's game is at, not the scope lifted; say "reopened {place}" or "all its venues" only when nothing inside
  * it stays closed on those days.
  *   one place for every game — today's words (D1: "the diamonds at Lions Park that were closed")
  *   one park's diamonds — "Diamond 1 and Diamond 2 at Lions Park" (the park when its whole closure is among them)
- *   different parks — "Fields reopened" · "reopened some of its fields", each game with its place
- *   something inside stays closed — the game's own place; none known under "all our fields": "lifted its closure of
- *     all its fields. Some places stay closed on their own."
+ *   different venues — "Venues reopened" · "reopened some of its venues" ("diamonds" where only those were closed,
+ *     "venues and diamonds" for both), each game with its place
+ *   something inside stays closed — the game's own place; none known under "all our venues": "lifted its closure of
+ *     all its venues. Some places stay closed on their own."
  */
 function reopenSay(club: string, team: string, games: readonly CoachMailGame[]): { subject: string; body: string } {
   const one = games.length === 1;
@@ -83,12 +96,15 @@ function reopenSay(club: string, team: string, games: readonly CoachMailGame[]):
   // park is still closed that day ("Lions Park reopened" would overstate, /legal).
   const atOf = (g: CoachMailGame) => (g.at && (g.at.diamond || !g.parkStillClosed) ? atWords(g.at) : null);
   const some = () => ({
-    subject: `Fields reopened: ${team} ${moved}`,
-    body: `${club} reopened some of its fields. ${yours(joinWithAnd(games.map(g => { const a = atOf(g); return `${atDay(g)}${a ? ` at ${a}` : ''}`; })))}`,
+    subject: `${capital(closedKinds(games))} reopened: ${team} ${moved}`,
+    body: `${club} reopened some of its ${closedKinds(games)}. ${yours(joinWithAnd(games.map(g => { const a = atOf(g); return `${atDay(g)}${a ? ` at ${a}` : ''}`; })))}`,
   });
   if (!games.some(g => g.stillClosed)) {
     const park = games[0].reopenPark;
-    if (park && games.every(g => g.reopenPark === park)) return say(`Diamonds at ${park}`, `the diamonds at ${park} that were closed`);
+    if (park && games.every(g => g.reopenPark === park)) {
+      const words = surfaces(games[0].closure.surface);
+      return say(`${capital(words)} at ${park}`, `the ${words} at ${park} that were closed`);
+    }
     if (games.every(g => !g.reopenPark && placeOf(g) === placeOf(games[0]))) return say(subjectPlace(games[0]), placeOf(games[0]));
     const words = oneParkWords(games.flatMap(g => g.closures ?? [g.closure]), games.some(g => g.parkStillClosed));
     return words ? say(words, words) : some();
@@ -101,8 +117,8 @@ function reopenSay(club: string, team: string, games: readonly CoachMailGame[]):
     return say(words, words);
   }
   if (ats.every(a => a === null) && games.every(g => (g.closures ?? [g.closure]).some(c => c.scope === 'all'))) {
-    return { subject: `Fields reopened: ${team} ${moved}`,
-      body: `${club} lifted its closure of all its fields. Some places stay closed on their own. ${yours(joinWithAnd(games.map(atDay)))}` };
+    return { subject: `Venues reopened: ${team} ${moved}`,
+      body: `${club} lifted its closure of all its venues. Some places stay closed on their own. ${yours(joinWithAnd(games.map(atDay)))}` };
   }
   return some();
 }
@@ -110,7 +126,7 @@ function reopenSay(club: string, team: string, games: readonly CoachMailGame[]):
 export const COACH_MAIL = {
   /** "Lions Park is closed: U13 Ospreys game needs a new date" · "2 diamonds at Lions Park are closed: …". */
   subject: (team: string, games: readonly CoachMailGame[]) => {
-    const place = sameClosure(games) ? `${subjectPlace(games[0])} ${isAre(subjectPlace(games[0]))} closed` : 'Fields are closed';
+    const place = sameClosure(games) ? `${subjectPlace(games[0])} ${isAre(subjectPlace(games[0]))} closed` : `${capital(closedKinds(games))} are closed`;
     return `${place}: ${team} ${games.length === 1 ? 'game needs a new date' : 'games need new dates'}`;
   },
   /** "Kestrel Bay Softball Association closed Lions Park on Sat, Nov 28. Your game there that day, against Marlow Heights
@@ -123,7 +139,7 @@ export const COACH_MAIL = {
       return `${club} closed ${placeOf(games[0])} ${days(c)}. Your game there ${oneDay ? 'that day' : `on ${formatShortWeekdayDate(orgDayKey(games[0].startsAt))}`}, `
         + `${when(games[0], false)}, needs a new date. It is marked on your team’s schedule and nothing was moved. Give it a new date, or cancel it.`;
     }
-    const intro = sameClosure(games) ? `${club} closed ${placeOf(games[0])} ${days(c)}.` : `${club} closed some of its fields.`;
+    const intro = sameClosure(games) ? `${club} closed ${placeOf(games[0])} ${days(c)}.` : `${club} closed some of its ${closedKinds(games)}.`;
     const list = joinWithAnd(games.map(g => (sameClosure(games) ? when(g, !oneDay) : `${when(g, true)} at ${placeOf(g)}`)));
     return `${intro} Your ${games.length} games there need new dates: ${list}. They are marked on your team’s schedule and nothing was moved. `
       + 'Give each a new date, or cancel it.';

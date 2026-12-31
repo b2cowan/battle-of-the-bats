@@ -27,6 +27,22 @@ work against both. A row marked **Open** is not enforced. Token values live in
 6. **Test both themes.** A lime fill takes `--home-lime-ink`, never `--home-ink`, which turns white in Dark.
 7. **Use the shared button.** In the admin that is the kit's; in the coaches portal the shared main and secondary buttons.
 
+## 1b. What the main button says (club admin; owner 2026-12-30, Club seats Stage 5, name 15)
+
+| The button makes | It says | Examples |
+|---|---|---|
+| A record of a thing that exists | **Add a …** / **Add an …** | Add a permit, Add a venue, Add a ledger, Add an entry, Add a line, Add an applicant, Add a registration, Add an event |
+| Something you write or set up here | **New …** | New season, New email, New schedule, New allocation |
+| A file | **Upload a …** | Upload a template |
+| A person who gets a sign-in | **Invite** | Invite |
+
+1. **The window's title repeats the button.** "Add a permit" opens a window titled "Add a permit".
+2. **The window's own finishing button is the short form:** the verb and the thing, no article ("Add permit"; "Create season").
+   It sits under a title that already says it in full.
+3. **Bill is a verb of its own:** "Bill $4,000 to teams", "Bill 7 teams". The tab it makes a row in keeps its name, Allocations.
+4. **On a phone** a toolbar's main button may be its symbol alone; its spoken name is the full words.
+5. **Not covered:** the Coaches Portal and a tournament's own admin. Their buttons keep their words until the owner rules on them.
+
 ## 2. What is chosen (a pill, a switch, a tab)
 
 | Control | Look | Status |
@@ -74,6 +90,7 @@ A1 and A2 replace the ink button and the ink pill of 2026-07-30 and 2026-12-23. 
 
 ## Changes
 
+- **2026-12-30** What the main button says, in the club admin (section 1b; Club seats Stage 5, name 15).
 - **2026-12-24** Drafted, ruled and built.
 - **2026-12-24** On/off switches: olive everywhere (owner: "make the on/off switches olive everywhere"). Built the same day.
   Under Dark the olive token is the light accent, so an "on" switch there is pale with a dark knob, as in the admin.

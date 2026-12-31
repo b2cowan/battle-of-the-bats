@@ -35,7 +35,7 @@ export function accessSummary(role: OrgRole, access: ProgramAccess[], capabiliti
   const carriesRepTeams = access.some(a => a.module === 'module_rep_teams');
   switch (role) {
     // ⚖ D8 + Ask 1: a treasurer runs the books and reads team names inside Accounting — no Rep Teams door.
-    case 'treasurer': return carriesRepTeams ? 'Accounting · the team names it allocates to' : 'Accounting';
+    case 'treasurer': return carriesRepTeams ? 'Accounting · the names of the teams it bills' : 'Accounting'; // dot-join-ok: a quiet caption, two items
     case 'staff': return 'Tournaments on game day';
     case 'league_admin': return 'The house league';
     case 'league_registrar': return 'House league registrations';

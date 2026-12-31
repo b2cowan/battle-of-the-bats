@@ -100,7 +100,7 @@ function fmtMoney(n: number): string {
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  draft: 'Draft', active: 'Active', completed: 'Completed', archived: 'Archived',
+  draft: 'Draft', active: 'Active', completed: 'Closed', archived: 'Closed',
 };
 
 // The three words on the control live with the door (VISIBILITY_LABEL): one table for the control and its sentence.

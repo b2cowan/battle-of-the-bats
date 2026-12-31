@@ -887,10 +887,10 @@ export default function ManageMemberDialog({
                           <div className={styles.foldList}>
                             <label className={styles.foldRow}>
                               <span>
-                                Invite and manage members
+                                Invite and manage people
                                 {capOn('manage_members') !== roleGives('manage_members') && <span className={styles.changedLine}>Changed for {who}</span>}
                               </span>
-                              <OnOffSelect className={`${ck.select} ${styles.foldSelect}`} on={capOn('manage_members')} onChange={on => setCap('manage_members', on)} label="Invite and manage members" />
+                              <OnOffSelect className={`${ck.select} ${styles.foldSelect}`} on={capOn('manage_members')} onChange={on => setCap('manage_members', on)} label="Invite and manage people" />
                             </label>
                           </div>
                         )}

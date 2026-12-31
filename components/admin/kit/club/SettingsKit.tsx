@@ -13,7 +13,7 @@
  *   The club — Club details (the name; the web address as a fact, ruling 10; the one Public site line, ruling 2)
  *   Sign-in and privacy — Two-step sign-in, Your privacy policy
  *   Club rules — When birthdays count from (once the club runs a sport: the route's `applies`)
- *   Delete organization
+ *   Delete {club name}
  *
  * ⚖ THE MONEY SETTINGS LIVE IN ACCOUNTING › SETUP (Session 2B, ruling 1) — except on a plan without Accounting (League Plus;
  * owner ruling 2026-12-19, ask 2B-1), where the same rows sit here as a "Money" group (`MoneySettings`, lib/money-setup.ts):
@@ -194,7 +194,7 @@ export default function SettingsKit() {
   if (userRole !== 'owner') return <NotYours page="settings" />;
 
   const del = deletion.read;
-  const deleteTitle = <span className={styles.dangerRow}>{W.deletion.title}</span>;
+  const deleteTitle = <span className={styles.dangerRow}>{W.deletion.title(clubName ?? currentOrg.name)}</span>;
 
   return (
     <div className={`${ck.page} ${styles.narrow}`}>
@@ -226,9 +226,9 @@ export default function SettingsKit() {
           {/* Without Accounting (League Plus, ask 2B-1): the refund policy, GST/HST and online payments, as rows. */}
           {moneyGroup}
 
-          {/* Delete organization: the ONE shared window, confirmed by email (owner 2026-11-20). Once a request is sent the row
+          {/* Delete {club name}: the ONE shared window, confirmed by email (owner 2026-11-20). Once a request is sent the row
               says when and to whom we reply, and opens nothing. */}
-          <ClubSection title={W.groups.deletion} list>
+          <ClubSection title={W.groups.deletion(clubName)} list>
             <ClubRowList inset>
               {del.status === 'ready' && !del.data.request
                 ? <ClubRow as="button" aria-haspopup="dialog" onClick={() => setOpen('delete')} chevron title={deleteTitle} caption={W.deletion.caption} answer={W.deletion.answer} />

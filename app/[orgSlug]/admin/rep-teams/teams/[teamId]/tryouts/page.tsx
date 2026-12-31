@@ -317,8 +317,8 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
   const header = (
     <TabActions>
       {canWrite && isLive ? (
-        <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} onClick={() => setAdding(true)} aria-label="Add applicant">
-          <Plus size={15} aria-hidden /><span className={ck.btnWord}>Add applicant</span>
+        <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} onClick={() => setAdding(true)} aria-label="Add an applicant">
+          <Plus size={15} aria-hidden /><span className={ck.btnWord}>Add an applicant</span>
         </button>
       ) : null}
     </TabActions>

@@ -52,7 +52,7 @@ export const CLUB_SCREENS_WORDS = {
   /** A club schedule's page: the facts, the tiles, the rows' marks (hub tab 6, notes cs1–cs5). */
   schedule: {
     facts: {
-      place: 'Place',
+      place: 'Venue',
       days: 'Days',
       dates: 'Dates',
       sent: 'Sent',

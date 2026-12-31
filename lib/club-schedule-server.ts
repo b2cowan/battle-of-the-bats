@@ -809,7 +809,7 @@ export async function requestOnStored(orgId: string, loaded: LoadedSchedule, tim
   const live = new Set(running.map(x => x.id));
   const settings: ScheduleSettings = { ...loaded.settings, teamIds: loaded.settings.teamIds.filter(t => live.has(t)) };
   if (time.blocks.length > 40) return { ok: false, response: refusal(400, 'no_time', 'A schedule holds at most 40 rows of time.') };
-  if (time.datesOff.some(d => d.venueIds?.some(v => !places.venueName.has(v)))) return { ok: false, response: refusal(400, 'bad_time', 'Pick the date off’s parks again.') };
+  if (time.datesOff.some(d => d.venueIds?.some(v => !places.venueName.has(v)))) return { ok: false, response: refusal(400, 'bad_time', 'Pick the date off’s venues again.') };
   return { ok: true, value: { time, teams, running, places, settings } };
 }
 
@@ -1633,7 +1633,7 @@ export function readTimeBody(body: Record<string, unknown>): { ok: true; time: S
       // The parks it closes (mig 488): a list of the club's venues, [] = All venues. Left out (or null) stays undefined, so
       // the save keeps what the day names today — a stale tab can't widen a named date off to All.
       const raw = d.venueIds;
-      if (raw != null && (!Array.isArray(raw) || raw.length > 40 || !raw.every(isUuid))) return bad('Pick the date off’s parks again.');
+      if (raw != null && (!Array.isArray(raw) || raw.length > 40 || !raw.every(isUuid))) return bad('Pick the date off’s venues again.');
       const venueIds = raw == null ? undefined : [...new Set(raw as string[])];
       datesOff.push({ day: d.day, note: typeof d.note === 'string' ? d.note.trim().slice(0, 120) || null : null, ...(venueIds ? { venueIds } : {}) });
     }
@@ -1706,7 +1706,7 @@ export async function readScheduleRequest(orgId: string, body: Record<string, un
   });
   if (!settings.ok) return { ok: false, response: refusal(400, settings.code, settings.error) };
   // A date off names the club's own parks (the save's trigger would refuse another's as a 500).
-  if (t.time.datesOff.some(d => d.venueIds?.some(v => !places.venueName.has(v)))) return { ok: false, response: refusal(400, 'bad_time', 'Pick the date off’s parks again.') };
+  if (t.time.datesOff.some(d => d.venueIds?.some(v => !places.venueName.has(v)))) return { ok: false, response: refusal(400, 'bad_time', 'Pick the date off’s venues again.') };
   // No team rule reaches house league (Stage 11b): its league admins divide its time, and it shares a slot with nobody.
   const r = settings.value.rules;
   if ([...r.windows.flatMap(w => w.teamIds), ...r.daysOff.map(d => d.teamId), ...r.fieldsBy.flatMap(f => f.teamIds), ...r.sharing.flatMap(s => s.teamIds), ...r.sameTime.flatMap(s => s.teamIds)].some(isProgramHolder)) {

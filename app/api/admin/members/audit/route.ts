@@ -7,6 +7,7 @@ import { readEventNames } from '@/lib/club-events-server';
 import { getUserPersonName } from '@/lib/user-display';
 import { keptNameFor, recordPersonName, shownEmail } from '@/lib/kept-names';
 import { CLEAR_DETAILS_WORDS } from '@/lib/registration-words';
+import { membersLabel } from '@/lib/member-access';
 import {
   auditChangeSentence, AUDIT_LOG_ACTIONS, isFormAuditAction, isTournamentTeamAuditAction, isTeamStructureAuditAction, teamStructureAuditTarget,
   isClubTeamAuditAction, clubTeamAuditTarget, isPeopleAuditAction, isCampAuditAction, campStaffAuditTarget,
@@ -254,7 +255,7 @@ export const GET = withObservability(async (req: Request) => {
         actorName: r.actor_id ? nameOf(r.actor_id) : null,
         // A removal row names the person by the club's own name for them, kept at the removal (§6.4), before any address.
         targetName: namedTarget ?? nameOf(r.target_id),
-        sentence: auditChangeSentence(r.action, payload),
+        sentence: auditChangeSentence(r.action, payload, membersLabel(ctx.org)),
       } : {}),
     };
   });

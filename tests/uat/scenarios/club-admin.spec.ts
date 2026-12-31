@@ -109,8 +109,7 @@ const DOORS = {
   repTeams:    { path: 'rep-teams',    place: 'Rep teams',     notYours: 'repTeams' },
   accounting:  { path: 'accounting',   place: 'Accounting',    notYours: 'accounting' },
   families:    { path: 'families',     place: 'Families',      notYours: 'families' },
-  // The house league's landing names its screen "Seasons" (lib/admin-kit-nav.ts, by design).
-  houseLeague: { path: 'house-league', place: 'Seasons',       notYours: 'houseLeague' },
+  houseLeague: { path: 'house-league', place: 'House league',  notYours: 'houseLeague' },
   publicSite:  { path: 'public-site',  place: 'Public site',   notYours: 'publicSite' },
   members:     { path: 'org/members',  place: 'Organization',  notYours: 'members' },
   billing:     { path: 'org/billing',  place: null,            notYours: 'billing' },
@@ -178,7 +177,7 @@ test.describe('Club admin / members and roles', () => {
     const seats: [string, string, RegExp][] = [
       ['Morgan Ellis', 'Owner', /Everything, including plan & billing/],
       ['Dana Kowalski', 'Admin', /Every program on the plan/],
-      ['Avery Chen', 'Treasurer', /Accounting · the team names it allocates to/],
+      ['Avery Chen', 'Treasurer', /Accounting · the names of the teams it bills/],
       ['Riley Okonkwo', 'League registrar', /House league registrations/],
     ];
     for (const [person, role, opens] of seats) {

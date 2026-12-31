@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { WAITING_ROLE_CLEARED } from '@/lib/waiting-board-role';
-import { LEVEL_LIMIT_CLEARED, TOURNAMENT_LIMIT_CLEARED } from '@/lib/member-access';
+import { LEVEL_LIMIT_CLEARED, membersLabel, TOURNAMENT_LIMIT_CLEARED } from '@/lib/member-access';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { hasOpenClosure } from '@/lib/account-close-server';
 import { reachableEmail } from '@/lib/account-reachable';
@@ -147,6 +147,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
             coOwnerNoticeHtml({
               orgName: org.name, byName: names[ctx.user.id] ?? null, newOwnerName: names[userId] ?? target!.display_name ?? null,
               openUrl: `${appUrl}/auth/login?next=${encodeURIComponent(`/${org.slug}/admin/org/members`)}`,
+              boardWord: membersLabel(org),
             }),
             { kind: 'org_co_owner_notice', orgId: org.id, askedBy: ctx.user.id },
           );

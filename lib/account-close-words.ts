@@ -67,10 +67,10 @@ export const CLOSE_SCREEN_WORDS = {
   }),
   clubSeat: (role: string, club: string): EndsRow => ({
     icon: 'seat',
-    label: 'Your seat',
+    label: 'Your club role',
     sub: `${role} at ${club}. You lose access to the club’s screens.`,
   }),
-  teamSeat: (team: string, free: boolean): EndsRow => ({ icon: 'seat', label: 'Your team seat', sub: free ? `${team}, a free team` : team }),
+  teamSeat: (team: string, free: boolean): EndsRow => ({ icon: 'seat', label: 'Your team role', sub: free ? `${team}, a free team` : team }),
   alerts: (calendar: boolean): EndsRow => ({
     icon: 'alerts',
     label: 'Alerts and emails',
@@ -111,7 +111,7 @@ export const CLOSE_SCREEN_WORDS = {
     lead: `You are the only coach on ${team}.`,
     text: `The team is kept, and ${club} can add another coach. Tell them before you close if someone else should run it.`,
   }),
-  carriesOn: (team: string): Band => ({ lead: `${team} carries on.`, text: 'Its other coaches keep the team, its season and its records. Only your seat ends.' }),
+  carriesOn: (team: string): Band => ({ lead: `${team} carries on.`, text: 'Its other coaches keep the team, its season and its records. Only your role on the team ends.' }),
   unsettled: (team: string, families: number): Band => ({
     lead: `${team} has unsettled money.`,
     text: `${families === 1 ? '1 family still owes' : `${families} families still owe`}. It stays with the team. It doesn’t stop you closing.`,

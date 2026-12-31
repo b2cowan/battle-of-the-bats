@@ -3,7 +3,7 @@
  * THE VENUE LIBRARY'S "CLOSED PLACES" BOX (Club Website Stage 2, K11; S4, owner 2026-11-26; days and ticks, owner
  * 2026-11-27 "build it as sketched"). The closures showing, under a heading per day ("Today, Fri, Nov 27" · "Tomorrow, Sat,
  * Nov 28"), soonest first, so one set for tomorrow is never lost at the foot of today's. A row per park and dates, its
- * plain lines under its name (never a dotted one) and its own Reopen; with "All our fields" showing, every other row sits
+ * plain lines under its name (never a dotted one) and its own Reopen; with "All our venues" showing, every other row sits
  * under it ("Also closed on their own").
  * Ticks reopen several at once: a row's, or a day heading's for everything under it; "Reopen 4 places" appears in the
  * box's heading once something is ticked. Nothing starts ticked (reopening emails coaches). One closure showing has

@@ -194,7 +194,7 @@ export type EndMode = 'declined' | 'withdrawn' | 'released';
 /** Registrations: the head, tabs, toolbar, columns, the Fee cell and the row's menu (copy §1). */
 export const REGS_WORDS = {
   title: 'Registrations',
-  add: 'Add registration',
+  add: 'Add a registration',
   loading: 'Loading registrations…',
   failed: 'We couldn’t load the registrations.',
   viewLabel: 'View',
@@ -660,7 +660,7 @@ export const UNDO_WORDS = {
 
 /** Add a registration by hand (today's form, on a window). */
 export const ADD_REG_WORDS = {
-  title: 'Add registration',
+  title: 'Add a registration',
   eyebrow: (season: string) => season,
   player: 'Player',
   guardian: 'Guardian',

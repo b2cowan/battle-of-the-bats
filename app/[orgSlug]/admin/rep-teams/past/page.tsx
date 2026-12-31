@@ -18,9 +18,9 @@ const historyLink = { marginLeft: 'auto', fontSize: '0.78rem', color: 'var(--hom
 type AgeGroups = Record<string, string | null> | null;
 interface SeasonsProps { teamName: string; years: RepPastProgramYear[]; ageGroups: AgeGroups; hrefOf: (id: string) => string }
 
-function StatusChip({ status }: { status: RepPastProgramYear['status'] }) {
-  const archived = status === 'archived';
-  return <span className={`${styles.badge} ${archived ? styles.badgeArchived : styles.badgeCompleted}`}>{archived ? 'Archived' : 'Completed'}</span>;
+/** Every past season is Closed, whichever of the two stored states it is in (Club seats Stage 5, name 13). */
+function StatusChip() {
+  return <span className={`${styles.badge} ${styles.badgeCompleted}`}>Closed</span>;
 }
 
 /** One team's past seasons at a desk (owner 2026-12-25): a column for each fact, the name the link, the whole row its shortcut.
@@ -57,7 +57,7 @@ function SeasonsTable({ teamName, years, ageGroups, hrefOf }: SeasonsProps) {
               <td>{y.year}</td>
               {ageGroups && <td>{ageGroups[y.id] ?? '—'}</td>}
               <td className={repKit.num}>{y.rosterCount}</td>
-              <td><StatusChip status={y.status} /></td>
+              <td><StatusChip /></td>
               <td className={repKit.go}><ChevronRight size={16} aria-hidden /></td>
             </tr>
           ))}
@@ -79,7 +79,7 @@ function SeasonsRows({ teamName, years, ageGroups, hrefOf }: SeasonsProps) {
             {/* dot-join-ok: the age group and the players (two items; owner 2026-12-25) */}
             {[ageGroups?.[y.id], pluralize(y.rosterCount, 'player')].filter(Boolean).join(' · ')}
           </>}
-          trail={<StatusChip status={y.status} />} />
+          trail={<StatusChip />} />
       ))}
     </ClubRowList>
   );
@@ -144,7 +144,7 @@ export default function PastProgramYearsPage() {
       ) : years.length === 0 ? (
         <div className={styles.emptyState}>
           <Archive size={28} style={{ opacity: 0.3, margin: '0 auto 0.75rem', display: 'block' }} />
-          <p>No completed or archived seasons yet.</p>
+          <p>No closed seasons yet.</p>
         </div>
       ) : (
         <div>

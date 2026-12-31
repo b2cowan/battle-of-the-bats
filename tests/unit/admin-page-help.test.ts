@@ -86,7 +86,8 @@ describe('a place’s tabs are all covered or none are (T3/T5: never half)', () 
   });
   it('Settings & access (the Tournament plans): every tab, the three reused club screens opening the CLUB’s topics', () => {
     for (const t of tournamentSettingsTabs(BASE, { members: true, payouts: true, pdf: true })) assert.ok(adminPageTopicAt(t.href, BASE, null, false), `Settings & access › ${t.label}`);
-    assert.equal(adminPageTopicAt(`${BASE}/tournaments/settings/members`, BASE, null, false), CLUB_PLACE_HELP['org/org/members']);
+    // The club's topic under this workspace's own word: a Tournament plan has Members, a club The board (Club seats Stage 5, name 8).
+    assert.deepEqual(adminPageTopicAt(`${BASE}/tournaments/settings/members`, BASE, null, false), { ...CLUB_PLACE_HELP['org/org/members'], label: 'Members' });
     assert.equal(adminPageTopicAt(`${BASE}/tournaments/settings/members/audit`, BASE, null, false), CLUB_PLACE_HELP['org/org/audit']);
     assert.equal(adminPageTopicAt(`${BASE}/tournaments/settings/pdf`, BASE, null, false), CLUB_PLACE_HELP['org/org/pdf']);
   });

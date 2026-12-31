@@ -172,7 +172,7 @@ export default function SetupOverview({ summary, hrefs, rosterHref, canWrite, sh
               <span className={styles.moneySummarySub}>received − paid</span>
             </div>
             <div className={styles.summaryCard}>
-              <span className={styles.summaryCardLabel}>Budget Headroom</span>
+              <span className={styles.summaryCardLabel}>{summary.headroom != null && summary.headroom < 0 ? 'Over budget' : 'Left in the budget'}</span>
               {summary.headroom == null ? (
                 <>
                   <span className={styles.summaryCardValue} style={{ color: 'var(--white-40)' }}>—</span>
@@ -181,7 +181,7 @@ export default function SetupOverview({ summary, hrefs, rosterHref, canWrite, sh
               ) : (
                 <>
                   <span className={styles.summaryCardValue} style={{ color: summary.headroom >= 0 ? 'var(--success)' : 'var(--danger)' }}>
-                    {fmt(summary.headroom)}
+                    {fmt(Math.abs(summary.headroom))}
                   </span>
                   <span className={styles.moneySummarySub}>vs {fmt(summary.budget.effectiveTotal)} budget</span>
                 </>

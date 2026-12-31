@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { CLOSE_WORDS } from '../../lib/place-closure-window.ts';
 import {
-  firstClosureMatch, isClosureShowing, markSpent, markStanding, placeClosureMatch, placeNameInTyped, repTypedText,
-  STRIP_CLOSURE_COLUMNS, stripClosureOf, type ClosedPlace, type MarkedEventNow, type RepMark,
+  allSurfaces, firstClosureMatch, isClosureShowing, markSpent, markStanding, placeClosureMatch, placeNameInTyped, repTypedText,
+  sharedSurface, STRIP_CLOSURE_COLUMNS, stripClosureOf, surfaceOne, surfaces, type ClosedPlace, type MarkedEventNow, type RepMark,
 } from '../../lib/place-closures.ts';
+import { surfaceAt } from '../../lib/place-surface.ts';
+import { facilityWordAt } from '../../lib/sports.ts';
 import {
   heldGames, isQuietLink, netChangeOf, quietLinkOf, type GameSnapshot, type HeldChange,
 } from '../../lib/league-game-changes.ts';
@@ -43,7 +46,7 @@ describe('K7 · one matching rule: the place id first, then the name inside the 
       'a typed game names the park, not reliably the diamond: the admin decides');
   });
 
-  it('"All our fields" takes every game that day, with or without a place', () => {
+  it('"All our venues" takes every game that day, with or without a place', () => {
     assert.equal(placeClosureMatch(every, { venueId: 'anywhere', facilityId: null, typed: null }), 'linked');
     assert.equal(placeClosureMatch(every, { venueId: null, facilityId: null, typed: null }), 'linked');
   });
@@ -117,22 +120,52 @@ describe('K3 · K16 · the strip: from the press to the end of Until, place word
       line: 'The fields are flooded, sorry Wrens!', closed_by: 'u1', games: 12, division: 'U9',
     };
     const out = stripClosureOf(row);
-    assert.deepEqual(Object.keys(out).sort(), ['allDiamonds', 'endsAt', 'facilityName', 'firstDay', 'lastDay', 'placeName', 'scope', 'showsFrom', 'venueId']);
+    assert.deepEqual(Object.keys(out).sort(), ['endsAt', 'facilityName', 'firstDay', 'lastDay', 'placeName', 'scope', 'showsFrom', 'surface', 'venueId']);
     assert.deepEqual(out, {
-      scope: 'diamond', venueId: 'lions', placeName: 'Lions Park', facilityName: 'Diamond 2', allDiamonds: false,
+      scope: 'diamond', venueId: 'lions', placeName: 'Lions Park', facilityName: 'Diamond 2', surface: null,
       firstDay: '2026-11-28', lastDay: '2026-11-29', showsFrom: '2026-11-28T01:40:00Z', endsAt: '2026-11-30T05:00:00Z',
     });
     const all = stripClosureOf({ ...row, scope: 'all', place_name: 'x', facility_name: 'y' });
     assert.equal(all.placeName, null);
     assert.equal(all.venueId, null);
     assert.equal(stripClosureOf({ ...row, scope: 'place' }).facilityName, null);
-    assert.equal(stripClosureOf({ ...row, scope: 'place' }, new Set(['lions'])).allDiamonds, true, 'a park that is all diamonds');
-    assert.equal(stripClosureOf(row, new Set(['lions'])).allDiamonds, false, 'only a whole park reads "all diamonds"');
+    assert.equal(stripClosureOf({ ...row, scope: 'place' }, 'diamond').surface, 'diamond', 'a park that is all diamonds');
+    assert.equal(stripClosureOf(row, 'diamond').surface, null, 'only a whole park reads "all diamonds"');
   });
 
   it('the server reads exactly those columns: no count, division, person, team or admin line', () => {
     assert.deepEqual(STRIP_CLOSURE_COLUMNS.split(',').map(s => s.trim()).sort(),
       ['ends_at', 'facility_name', 'first_day', 'last_day', 'org_venue_id', 'place_name', 'scope', 'shows_from']);
+  });
+});
+
+describe('the surface\'s own word (Club seats Stage 5, name 3): what the club recorded at the venue, never "diamond" by default', () => {
+  it('one kind takes its word; two kinds are facilities; none recorded says nothing', () => {
+    assert.equal(surfaceAt(['diamond', 'diamond']), 'diamond');
+    assert.equal(surfaceAt(['court']), 'court');
+    assert.equal(surfaceAt(['diamond', 'court']), 'facility');
+    assert.equal(surfaceAt([]), null);
+    assert.equal(surfaceOne(null), facilityWordAt(null, null).toLowerCase(), 'nothing recorded: the default sport\'s word');
+  });
+  it('several venues share a word only when it is the same one', () => {
+    assert.equal(sharedSurface(['court', 'court']), 'court');
+    assert.equal(sharedSurface(['court', 'diamond']), 'facility');
+    assert.equal(sharedSurface([null, 'court']), 'court');
+  });
+  it('the plurals, and "all …" only for one named kind', () => {
+    assert.equal(surfaces('court'), 'courts');
+    assert.equal(surfaces('facility'), 'facilities');
+    assert.equal(allSurfaces('court'), 'all courts');
+    assert.equal(allSurfaces('facility'), null);
+    assert.equal(allSurfaces(null), null);
+  });
+  it('the window at a gym says courts throughout', () => {
+    const court = (n: number): ClosedPlace => ({ scope: 'diamond', venueId: 'gym', facilityId: `c${n}`, name: 'Riverside Gym', facilityName: `Court ${n}`, surface: 'court' });
+    assert.equal(CLOSE_WORDS.go([court(1), court(2)], 12, false), 'Close 2 courts and email 12 families');
+    assert.equal(CLOSE_WORDS.limit(true, 'court'), 'Up to 10 venues or courts in one press. To close every one, tick “All our venues”.');
+    assert.equal(CLOSE_WORDS.typed('noDiamond', [court(1)]), 'No court recorded');
+    assert.equal(CLOSE_WORDS.reopenParkTitle('Riverside Gym', 'court'), 'Reopen courts at Riverside Gym?');
+    assert.equal(CLOSE_WORDS.purpose, 'For rain or a closed park. You see who gets an email before anything changes.');
   });
 });
 

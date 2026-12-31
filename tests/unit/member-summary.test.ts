@@ -29,7 +29,7 @@ describe('"What they can open" (J10-024) — read from the role, the plan and an
   it('the drawn rows (specimen 5)', () => {
     assert.equal(accessSummary('owner', access('owner')), 'Everything, including plan & billing');
     assert.equal(accessSummary('admin', access('admin')), 'Every program on the plan');
-    assert.equal(accessSummary('treasurer', access('treasurer')), 'Accounting · the team names it allocates to');
+    assert.equal(accessSummary('treasurer', access('treasurer')), 'Accounting · the names of the teams it bills');
     assert.equal(accessSummary('staff', access('staff')), 'Tournaments on game day');
   });
 

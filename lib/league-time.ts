@@ -657,7 +657,7 @@ export const LEAGUE_TIME_WORDS = {
    *  were k4's words for a different moment). The sentence is the league admin's first, the lime door names the act. */
   noneGivenClub: 'The club hasn’t given house league any time yet.',
   /** Stage 6 (owner 2026-11-30): the door opens the season's form, which takes both, and Generate opens again after it. */
-  noneGivenClubHint: 'Give it time from the club’s permits, or add time at a place the club holds no permit for.',
+  noneGivenClubHint: 'Give it time from the club’s permits, or add time at a venue the club holds no permit for.',
   giveSome: 'Give house league time',
   nothingSaved: 'Nothing is saved yet.',
   /** [marketing] a division that is no longer the season's, still holding a piece. */

@@ -127,7 +127,7 @@ export async function isAssignableRole(org: AssignableRolesOrg, role: unknown): 
 export function coachingStaffRowRefusal() {
   return NextResponse.json(
     {
-      error: 'Coaching staff are managed on their team’s staff page, not in Members.',
+      error: 'Coaching staff are managed on their team’s staff page, not here.',
       code: 'coaching_staff_row',
     },
     { status: 409 },

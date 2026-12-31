@@ -20,7 +20,7 @@
  * Until first (M4: the day decides the season's parks), then a Places field that takes ticks (`TickPicker`; empty means
  * NOTHING, never every park) and a row per chosen park with its own diamond ticks and ✕. From the schedule the season's
  * parks that day start chosen and follow the day until the admin changes the choice (M2); from the Venue library or the
- * Overview nothing is (M3). "All our fields" stands in for the parks and gives them back when removed (M5). The game
+ * Overview nothing is (M3). "All our venues" stands in for the parks and gives them back when removed (M5). The game
  * ticks survive a change of places, diamonds or days (`carryTicks`).
  *
  * WHAT THE SITE WILL SAY (S1–S3, owner 2026-11-26; the summary drawing's tab 6): the preview is the public strip itself
@@ -28,7 +28,7 @@
  * won't change." when a wider closure already says it. The result reads the same.
  *
  * NO PLACES YET (T1, owner 2026-11-26): an owner or an admin, and a house league admin from a season's schedule, get the
- * window with one place to tick, "All our fields"; everyone else keeps the door to the Venue library. The server decides
+ * window with one place to tick, "All our venues"; everyone else keeps the door to the Venue library. The server decides
  * (`mayCloseEveryPlaceHere`).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -47,7 +47,7 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { formatShortWeekdayDate, orgDayKey } from '@/lib/timezone';
 import { teamsHearing } from '@/lib/league-game-changes';
 import {
-  CLOSE_LINE_MAX, CLOSE_MAX_ENTRIES, CLOSE_WORDS as W, canLink, carryTicks, closePreview, closeSummary, diamondTickOff,
+  CLOSE_LINE_MAX, CLOSE_MAX_ENTRIES, CLOSE_WORDS as W, canLink, carryTicks, clubSurface, closePreview, closeSummary, diamondTickOff,
   closeClock, isTyped, lastCloseDay, linkTargets, pickCount, pickParam, placeGroups, toggleDiamond,
   typedKind,
   type ClosePreview, type CloseFrame, type CloseSource, type PlacePick, type RepReach, type StaffClosure,
@@ -130,7 +130,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
   const [showingNow, setShowingNow] = useState<StaffClosure[]>([]);
   const [seasonPlaces, setSeasonPlaces] = useState<string[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
-  /** The chosen parks, in the order chosen (the press's order), each whole or some of its diamonds; and "All our fields". */
+  /** The chosen parks, in the order chosen (the press's order), each whole or some of its diamonds; and "All our venues". */
   const [picks, setPicks] = useState<PlacePick[]>([]);
   const [all, setAll] = useState(false);
   /** M2: the season's parks are chosen for the admin, and follow the day, until the admin changes the choice. */
@@ -162,7 +162,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
   useEffect(() => {
     let live = true;
     void (async () => {
-      // From a season's schedule the frame names the season (T1: the server decides whether "All our fields" is offered).
+      // From a season's schedule the frame names the season (T1: the server decides whether "All our venues" is offered).
       const first = await fetch(`${api}?${q}${seasonId ? `&from=${seasonId}` : ''}`, { cache: 'no-store' }).catch(() => null);
       const data = first?.ok ? await first.json().catch(() => null) : null;
       const f = (data as { frame?: CloseFrame } | null)?.frame;
@@ -220,7 +220,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
   const parksKey = all ? 'all' : picks.map(p => p.venueId).sort().join(',');
   const link = linkFor !== null && linkFor === parksKey;
 
-  // T1: "All our fields" from a season's schedule names the season (a house league admin may close every place only so).
+  // T1: "All our venues" from a season's schedule names the season (a house league admin may close every place only so).
   const fromSeason = all && seasonId ? `&from=${seasonId}` : '';
   const read = useCallback(async (): Promise<CloseSource | null> => {
     if (!placesParam || !firstDay) return null;
@@ -268,10 +268,9 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
   const isToday = firstDay === frame?.today;
   const links = useMemo(() => (source ? linkTargets(source, ticked) : []), [source, ticked]);
   // What the site will say after the press (S1–S3): the closures showing plus the chosen places, as families will read it.
-  const diamondParks = useMemo(() => new Set((frame?.venues ?? []).filter(v => v.allDiamonds).map(v => v.id)), [frame]);
   const preview = useMemo(() => (source
-    ? closePreview(source.places, firstDay, lastDay || firstDay, showingNow, new Date().toISOString(), diamondParks)
-    : null), [source, firstDay, lastDay, showingNow, diamondParks]);
+    ? closePreview(source.places, firstDay, lastDay || firstDay, showingNow, new Date().toISOString())
+    : null), [source, firstDay, lastDay, showingNow]);
 
   // ── The table: house league (one group per season), rep, typed by hand ─────────────────────────────────────────
   const { rows, groups, drafts, typedCount } = useMemo(() => {
@@ -363,7 +362,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
     }
     // Its name says what it holds: a place typed by hand, a game at the park with no diamond recorded (a diamond closure's
     // "maybe"), or both.
-    if (typed.length) group('typed', W.typed(typedKind(typed)), W.typedCount(source.places, typed.length), typed.map(g => g.id), true);
+    if (typed.length) group('typed', W.typed(typedKind(typed), source.places), W.typedCount(source.places, typed.length), typed.map(g => g.id), true);
     const drafts = source.seasons.flatMap(x => x.divisions.filter(d => !d.published && source.league.some(g => g.divisionId === d.id)).map(d => d.name));
     return { rows, groups, drafts, typedCount: typed.length };
   }, [source, ticked, tick, open, toggleOpen, multiDay, phone, frame]);
@@ -470,7 +469,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
           <div className={`${ck.notice} ${ck.noticeWarn}`}>
             <AlertTriangle size={16} aria-hidden />
             <div className={`${ck.noticeBody} ${s.resultRow}`}>
-              <span><b>{W.doneTyped(typedLeftGames.length, typedKind(typedLeftGames))}</b>{W.doneTypedRest(places)}</span>
+              <span><b>{W.doneTyped(typedLeftGames.length, typedKind(typedLeftGames), places)}</b>{W.doneTypedRest(places)}</span>
               {typedSeen
                 ? <ul className={s.typedList}>{typedLeftGames.map(g => <li key={g.id}>{g.name}</li>)}</ul>
                 : <button type="button" className="btn btn-outline" onClick={() => setTypedSeen(true)}>{W.seeTyped(typedLeftGames.length)}</button>}
@@ -501,7 +500,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
 
   // ── The window (tab 2) ──────────────────────────────────────────────────────────────────────────────────────────────
   const noPlaces = !!frame && frame.venues.length === 0;
-  // T1: with no places, "All our fields" where the server offers it (an owner or an admin; a house league admin from the
+  // T1: with no places, "All our venues" where the server offers it (an owner or an admin; a house league admin from the
   // schedule).
   const allOnly = noPlaces && frame!.canAll;
   const listedLeague = source ? source.league.filter(g => g.published).length : 0;
@@ -547,7 +546,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
     ]
     : [{ key: 'all', options: byName.map(placeOption) }];
   function choosePlace(id: string, on: boolean) {
-    // "All our fields" stands in for the parks and gives them back (M5): it changes nothing about the parks themselves.
+    // "All our venues" stands in for the parks and gives them back (M5): it changes nothing about the parks themselves.
     if (id === '__all') { setAll(on); return; }
     seasonDriven.current = false;
     setPicks(prev => (on ? (prev.some(p => p.venueId === id) ? prev : [...prev, wholePark(id)]) : prev.filter(p => p.venueId !== id)));
@@ -577,7 +576,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
       <span className={ck.label}>{W.places}</span>
       <TickPicker title={W.places} face={W.chosen(picks.length, all)} bands={placeBands} phone={phone} disabled={busy}
         pinned={frame.canAll ? [{ id: '__all', label: W.everyPlace, checked: all }] : undefined}
-        foot={atLimit && !all ? W.limit(frame.canAll) : undefined}
+        foot={atLimit && !all ? W.limit(frame.canAll, clubSurface(frame.venues)) : undefined}
         search={frame.venues.length > 8 ? W.find : undefined}
         onToggle={choosePlace} doneLabel={W.done} />
     </div>
@@ -596,14 +595,14 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
           const v = frame.venues.find(x => x.id === p.venueId);
           if (!v) return null;
           const order = v.facilities.map(f => f.id);
-          const value = W.diamondsValue(v.facilities.filter(f => p.diamonds.includes(f.id)).map(f => f.name), v.facilities.length);
+          const value = W.diamondsValue(v.facilities.filter(f => p.diamonds.includes(f.id)).map(f => f.name), v.facilities.length, v.surface);
           return (
             <div key={p.venueId} className={s.pick}>
               <span className={s.pickName}>{v.name}</span>
               {v.facilities.length > 1 && (
-                <TickPicker compact title={v.name} face={value} faceLabel={W.diamondsLabel(v.name, value)} phone={phone} disabled={busy}
+                <TickPicker compact title={v.name} face={value} faceLabel={W.diamondsLabel(v.name, value, v.surface)} phone={phone} disabled={busy}
                   bands={[{ key: 'd', options: [
-                    { id: '', label: W.allDiamonds, checked: p.diamonds.length === 0 },
+                    { id: '', label: W.allDiamonds(v.surface), checked: p.diamonds.length === 0 },
                     ...v.facilities.map(f => ({ id: f.id, label: f.name, checked: p.diamonds.includes(f.id), disabled: diamondTickOff(p, f.id, order, count) })),
                   ] }]}
                   onToggle={(id, on) => chooseDiamond(p.venueId, id, on, order)} doneLabel={W.done} />
@@ -618,7 +617,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
 
   if (noPlaces && !allOnly) {
     return (
-      <KitDialog kind="form" size="medium" title={W.title} onClose={onClose}
+      <KitDialog kind="form" size="medium" title={W.title} identity={W.purpose} onClose={onClose}
         footer={(
           <>
             <DialogCancel>{W.notNow}</DialogCancel>
@@ -631,7 +630,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
   }
 
   return (
-    <KitDialog kind="form" size="medium" steady eyebrow={eyebrow} title={W.title} onClose={onClose} busy={busy}
+    <KitDialog kind="form" size="medium" steady eyebrow={eyebrow} title={W.title} identity={W.purpose} onClose={onClose} busy={busy}
       dirty={!busy && (line.length > 0 || verb !== 'postponed' || link)}
       footerStart={source ? <span>{busy ? W.sending : phone ? W.footPhone : W.foot}</span> : undefined}
       footer={(

@@ -96,7 +96,7 @@ export const EVENTS_WORDS = {
     /** Ruling 12: the amber line while a closure of its place lasts. */
     // Says only that the place is closed: the club's closure line was written for the families' email and the coaches'
     // copy (Close a place's hint says so), so it is never quoted here (walk §589 call 1, ruled A 2026-11-28, /legal).
-    closed: (place: string | null, when: string) => `${place ? `${place} is` : 'Every place is'} closed ${when}.`,
+    closed: (place: string | null, when: string) => `${place ? `${place} is` : 'Every venue is'} closed ${when}.`,
     closedStays: 'The event stays as it is until you change it.',
     // Part 3 Session 2 (drawing tab 1, ruling 2): the event's public address, with Copy link.
     publicPage: 'Public page',

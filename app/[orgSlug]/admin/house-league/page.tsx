@@ -65,16 +65,15 @@ export default function HouseLeagueHome() {
   const canRun = !!access?.run;
   // The board by name, read only where a sentence names who starts a season (the empty state, for a non-runner).
   const board = useBoardPeople(!!access?.read && !canRun && !loading && summaries.length === 0);
-  // ⚖ Admin header Phase 3 (round 5, Q2): the header names "Seasons" ("House league" on the phone's line), so the paper
-  // title goes and Create season keeps the page's top right.
+  // ⚖ The page is named after its place, once: "House league" (Club seats Stage 5, name 1; it was "Seasons" under a
+  // "House league" line, 2026-11-08). New season keeps the page's top right.
   const header = (
     <TabPageHeader
-      eyebrow="House league"
-      title="Seasons"
+      title="House league"
       inlineActions
       actions={canRun ? (
-        <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} onClick={() => setCreating(true)} aria-label="Create season">
-          <Plus size={15} aria-hidden /><span className={ck.btnWord}>Create season</span>
+        <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} onClick={() => setCreating(true)} aria-label="New season">
+          <Plus size={15} aria-hidden /><span className={ck.btnWord}>New season</span>
         </button>
       ) : undefined}
     />
@@ -125,7 +124,7 @@ export default function HouseLeagueHome() {
         <EmptyCard
           icon={<Users size={20} aria-hidden />}
           title={canRun ? 'Run your first season' : 'No seasons yet.'}
-          action={canRun ? <button type="button" className="btn btn-lime" onClick={() => setCreating(true)}>Create your first season</button> : undefined}
+          action={canRun ? <button type="button" className="btn btn-lime" onClick={() => setCreating(true)}>New season</button> : undefined}
         >
           {/* ⚖ A4 (Club Tier Stage 13a, F-R1-2): "Create one" is said only to someone who can; anyone else is told who
               creates the season, by name, and what happens next (the board read: names and roles only). */}

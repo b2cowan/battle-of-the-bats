@@ -38,7 +38,7 @@ const familiesHelp: HelpPageContent = {
             always have it. Anyone else needs a deliberate, per-person grant:
           </p>
           <ol>
-            <li>Open <strong>Organization &rarr; Members</strong> and open the member.</li>
+            <li>Open <strong>Organization &rarr; The board</strong> and open the person.</li>
             <li>In <strong>What they can open</strong>, set the <strong>Families</strong> row to <strong>On</strong>.</li>
           </ol>
           <p>

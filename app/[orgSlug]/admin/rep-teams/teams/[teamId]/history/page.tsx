@@ -76,7 +76,7 @@ export default function TeamHistoryPage({
       {history.length === 0 ? (
         <div className={styles.emptyState}>
           <Archive size={28} style={{ opacity: 0.3, margin: '0 auto 0.75rem', display: 'block' }} />
-          <p>No completed or archived seasons yet.</p>
+          <p>No closed seasons yet.</p>
         </div>
       ) : (
         <div className={styles.yearList}>
@@ -91,9 +91,9 @@ export default function TeamHistoryPage({
                   <span className={styles.yearCardName}>{y.name}</span>
                   <div className={styles.yearCardMeta} style={{ flexWrap: 'wrap', rowGap: '0.25rem' }}>
                     <span
-                      className={`${styles.badge} ${y.status === 'archived' ? styles.badgeArchived : styles.badgeCompleted}`}
+                      className={`${styles.badge} ${styles.badgeCompleted}`}
                     >
-                      {y.status === 'archived' ? 'Archived' : 'Completed'}
+                      Closed
                     </span>
                     <span style={metaInk}>
                       {y.year}

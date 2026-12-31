@@ -86,7 +86,7 @@ export const PATH_WORDS = {
   closing: 'After the games are saved, you publish the schedule, then hand out practices and tell the families.',
   time: {
     title: 'Time for the season',
-    giveLine: 'This season has no time yet. Give it time from the club’s permits, or add time at a place the club holds no permit for.',
+    giveLine: 'This season has no time yet. Give it time from the club’s permits, or add time at a venue the club holds no permit for.',
     giveButton: 'Give house league time',
     askLine: 'The club hasn’t given this season any time yet.',
     askButton: 'Ask for time',

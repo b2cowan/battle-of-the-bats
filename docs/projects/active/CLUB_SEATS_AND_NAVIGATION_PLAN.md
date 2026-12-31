@@ -693,7 +693,7 @@ Whether this project takes 13h off "Club, after launch" is the owner's call (§9
   one past season as drawn, the last with no Documents tab; (8) the two PDF switches nothing reads go, with the per-export
   line; (11) one chip and one "done" line, written into the standards; (12) two builds: names and help first, then the screens
   with names 9, 10 and 11.
-- [ ] **5A, the names with their help pages.** One stage applies the names: screens, column headings and their phone labels, empty states, buttons, toasts, API
+- [x] **5A, the names with their help pages.** Built 2026-12-30 on `dev` (walk §745): names 1 to 8 and 13 to 16 on every club screen, email, export and help page; the three that go back on a ruling are in `memory/design_decisions.md` 2026-12-30, the button words in `BUTTON_AND_COLOUR_STANDARD.md` 1b. One stage applies the names: screens, column headings and their phone labels, empty states, buttons, toasts, API
   errors, help articles and their keywords. Grep for the other spelling of every word first; `npm run check:spelling`.
   **Prose only:** no identifier, column, route, enum value or CSS class is renamed (that is a migration, and not this
   stage).
@@ -703,7 +703,7 @@ Whether this project takes 13h off "Club, after launch" is the owner's call (§9
   button says what it makes (today "Export"); one Add team button holding "Bring in a coach's team"; one name for
   "Assistant coaches" (club tab) and "Coaches" (team tab), where a question left open by Club journeys already asks to
   retire the club tab; a name for "Shared library" that says what it holds; two nouns only for where a game is played.
-- [ ] (5A) **"Seat" means one thing (ruled 2026-12-23, Stage 3C ask 3):** a counted plan sign-in. The ~25 older strings where
+- [x] (5A, built 2026-12-30) **"Seat" means one thing (ruled 2026-12-23, Stage 3C ask 3):** a counted plan sign-in. The ~25 older strings where
   it means a position in the club (People setup, communications help, the account-close words, coach staff chat) get
   another word. `/marketing` found them in the 3C pass; grep `seat` across screens and `lib/help-content` again first.
 - [ ] **5B, the screens.** Older screens onto the standard: Rep teams (the Assistant coaches tab goes), Shared library, Past

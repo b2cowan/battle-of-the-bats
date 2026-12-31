@@ -48,7 +48,7 @@ async function context(req: Request, params: Params['params']) {
     .maybeSingle<{ role: string }>();
   // Fails CLOSED (/review of Part 3): an unreadable seat must never read as a plain coach — an owner who also coaches would
   // look resettable. A staff member always holds a seat in the club (the coach row the staff invite writes).
-  if (seatErr || !seat?.role) return { response: NextResponse.json({ error: 'We couldn’t read their seat in the club. Try again.' }, { status: 503 }) } as const;
+  if (seatErr || !seat?.role) return { response: NextResponse.json({ error: 'We couldn’t read their role in the club. Try again.' }, { status: 503 }) } as const;
   return { response: null, ctx, coachUserId: member.userId, seatRole: seat.role } as const;
 }
 

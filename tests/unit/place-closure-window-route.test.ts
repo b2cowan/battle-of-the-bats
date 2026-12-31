@@ -45,7 +45,7 @@ function harness(o: { plan?: string; role?: string; refusal?: string | null; rep
       },
     },
     '@/lib/place-closure-window-server': {
-      closeFrame: async () => ({ today: DAY, venues: Array.from({ length: o.venues ?? 0 }, (_, i) => ({ id: U(60 + i), name: `P${i}`, facilities: [], allDiamonds: false })), canAll: true, rep: true }),
+      closeFrame: async () => ({ today: DAY, venues: Array.from({ length: o.venues ?? 0 }, (_, i) => ({ id: U(60 + i), name: `P${i}`, facilities: [], surface: null })), canAll: true, rep: true }),
       mayCloseEveryPlaceHere: async (_org: unknown, member: Parameters<typeof mayCloseEveryPlace>[0], venues: number, seasonId: unknown) =>
         mayCloseEveryPlace(member, { noPlaces: venues === 0, fromSeason: seasonId === SEASON }),
       closeSource: async () => ({ places: [], rep: [{ id: U(3) }] }),

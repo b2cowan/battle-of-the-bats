@@ -74,6 +74,7 @@ function harness(o: { sendFails?: () => boolean; apart?: boolean; stampFails?: s
     './club-team-board': { loadHeadCoaches: async () => new Map([['team', { people: [{ name: 'Nadia', email: 'coach@example.test' }] }]]) },
     './coach-membership': { listActiveStaffForTeams: async () => [] },
     './place-closures-server': {
+      venueSurfaces: async () => new Map([['lions', 'diamond']]),
       placeClosureSource: async () => null,
       reopenPlaceClosure: async (_org: string, id: string) => {
         if (id === o.stampFails) throw new Error('the stamp did not save');

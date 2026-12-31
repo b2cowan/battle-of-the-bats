@@ -119,15 +119,15 @@ describe('the drawing\'s words (tab 2)', () => {
     assert.equal(W.typedLine('Lions Park — Diamond 2'), 'Typed: “Lions Park — Diamond 2”');
     assert.equal(W.started, 'Started');
     assert.equal(W.tournamentAt(4, [lions], true), '4 games on Lions Park’s diamonds today');
-    assert.equal(W.tournamentUnlinked(true), 'Plays today. Its diamonds aren’t linked to your places, so its games aren’t counted here.');
+    assert.equal(W.tournamentUnlinked(true), 'Plays today. It isn’t linked to your venues, so its games aren’t counted here.');
     assert.equal(W.empty([{ ...lions, name: 'Pinecrest Park' }], DAY), 'Nothing is scheduled at Pinecrest Park on Sat, Nov 28. Closing it still tells families on your site.');
-    assert.equal(W.noPlacesTitle, 'Your club has no places yet.');
+    assert.equal(W.noPlacesTitle, 'Your club has no venues yet.');
     assert.equal(W.footPhone, 'Nothing changes until you press.');
     assert.equal(W.notNow, 'Not now');
-    assert.equal(W.bandSeason(true), 'This season’s places today');
+    assert.equal(W.bandSeason(true), 'This season’s venues today');
   });
   it('the site\'s preview carries the strip\'s fixed sentence (K16) and never the admin\'s line', () => {
-    const p = closePreview([lions], DAY, DAY, [], '2026-11-28T13:00:00Z', new Set());
+    const p = closePreview([lions], DAY, DAY, [], '2026-11-28T13:00:00Z');
     assert.deepEqual(p.strip?.groups.map(g => ('sentence' in g ? g.sentence : g.heading)), ['Lions Park is closed today.']);
     assert.equal(p.alreadySays, null);
     assert.equal(p.sameEnd, true);
@@ -144,7 +144,7 @@ describe('the strip\'s sentence (K3, K16; 2C puts it on the site)', () => {
     assert.equal(stripSentence(c(lions, DAY), '2026-11-27', say), 'Lions Park is closed tomorrow (Sat, Nov 28).');
     assert.equal(stripSentence(c(lions, DAY, '2026-11-29'), DAY, say), 'Lions Park is closed through Sun, Nov 29.');
     assert.equal(stripSentence(c(d2, DAY), DAY, say), 'Diamond 2 at Lions Park is closed today.');
-    assert.equal(stripSentence(c(every, DAY), DAY, say), 'All our fields are closed today.');
+    assert.equal(stripSentence(c(every, DAY), DAY, say), 'All our venues are closed today.');
   });
   it('carries no count, division or person — place words and days only', () => {
     const s = stripSentence(c(lions, DAY, '2026-11-29'), '2026-11-27', say);
@@ -160,7 +160,7 @@ describe('the result and Reopen (tab 3)', () => {
     assert.equal(W.doneRep(1, [{ name: 'U13 Ospreys', reach: 'head', sent: true }]), '1 rep game marked. The U13 Ospreys’ head coach was emailed.');
     assert.equal(W.doneRep(1, [{ name: 'U13 Ospreys', reach: 'none', sent: false }]),
       '1 rep game marked. The U13 Ospreys have no coach to email, so let the team know yourself.');
-    assert.equal(W.doneTyped(2), '2 games with a typed place weren’t changed.');
+    assert.equal(W.doneTyped(2, 'typed', [lions]), '2 games with a typed venue weren’t changed.');
     assert.equal(W.seeTyped(2), 'See the 2 games');
     assert.equal(W.doneTournament('Kestrel Bay Winter Classic', 4, [lions]), 'Kestrel Bay Winter Classic: its 4 games at Lions Park aren’t moved yet.');
     assert.equal(W.reopenTitle('Lions Park'), 'Reopen Lions Park?');
@@ -168,11 +168,11 @@ describe('the result and Reopen (tab 3)', () => {
     assert.equal(W.reopenKeep, 'Keep it closed');
     assert.equal(W.reopened('Lions Park'), 'Lions Park reopened');
     assert.equal(W.reopenedStill(4), '4 games still need new dates.');
-    assert.equal(W.rainDelayLine('Kestrel Bay', 'Lions Park', DAY, DAY), 'Kestrel Bay closed Lions Park today. Its diamonds are picked below.');
+    assert.equal(W.rainDelayLine('Kestrel Bay', 'Lions Park', DAY, DAY, false, 'diamond'), 'Kestrel Bay closed Lions Park today. Its diamonds are picked below.');
   });
   it('the place\'s words', () => {
     assert.equal(placesWord([d2]), 'Diamond 2 at Lions Park');
-    assert.equal(placesWord([every]), 'all our fields');
+    assert.equal(placesWord([every]), 'all our venues');
     assert.equal(placesWord([lions, harbour]), 'Lions Park and Harbourview Park');
   });
 });

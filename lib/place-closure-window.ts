@@ -6,8 +6,8 @@ import { LEAGUE_RUNNER_ROLES } from './house-league-access';
 import { looksAfterFields } from './club-switches';
 import { RAIN_LINE_MAX, shortDivision } from './league-rainout';
 import {
-  CLOSURE_MAX_EXTRA_DAYS, byNatural, closedPlaceName, closureSaysAlready, coveringClosures, diamondsAt, diamondsNamed, isAre,
-  stripSentence, toStripClosure,
+  CLOSURE_MAX_EXTRA_DAYS, EVERY_VENUE, allSurfaces, byNatural, closedPlaceName, closureSaysAlready, coveringClosures, diamondsAt, diamondsNamed, isAre,
+  isSeveralSurfaces, sharedSurface, stripSentence, surfaceOne, surfaces, toStripClosure,
   type ClosedPlace, type ClosureVerb, type PlaceMatch,
 } from './place-closures';
 import { closureStrip, type ClosureStrip } from './club-notice';
@@ -47,9 +47,9 @@ export function seesEveryProgram(m: ClosureMember): boolean {
 }
 
 /**
- * Every place at once ("All our fields"): an owner or an admin (K1); and (T1, owner 2026-11-26) a house league admin, but
+ * Every venue at once ("All our venues"): an owner or an admin (K1); and (T1, owner 2026-11-26) a house league admin, but
  * ONLY from the schedule of a season that isn't finished (`fromSeason`; owner 2026-11-27), in a club with no places —
- * where "All our fields" is the only thing there is to close. The owner took this with its cost: that admin can then
+ * where "All our venues" is the only thing there is to close. The owner took this with its cost: that admin can then
  * close fields for every program. Reopen's people are unchanged.
  */
 export function mayCloseEveryPlace(m: ClosureMember, at: { noPlaces: boolean; fromSeason: boolean }): boolean {
@@ -62,15 +62,15 @@ export const CLOSE_LINE_MAX = RAIN_LINE_MAX;
 
 export interface CloseVenue {
   id: string; name: string; facilities: { id: string; name: string }[];
-  /** Every facility it has is a diamond (and it has some): a whole-park row on the strip reads "all diamonds". */
-  allDiamonds: boolean;
+  /** What its surfaces are called ("diamond", "court"; `surfaceAt`): the picker's words, and a whole venue's row. */
+  surface: string | null;
 }
 
 /** The window's frame: the club's places, its day, and whether this person may close every place. */
 export interface CloseFrame {
   today: string;
   venues: CloseVenue[];
-  /** Owner or admin (K1, K15: "All our places" stays in the Place picker for them). */
+  /** Owner or admin (K1, K15: "All our venues" stays in the Venues picker for them). */
   canAll: boolean;
   /** The club runs rep teams (K14: the rep steps are absent where rep teams are absent). */
   rep: boolean;
@@ -142,6 +142,8 @@ export interface CloseSource {
 /** A closure still showing, as staff read it: the Venue library's row, the Overview's line, Reopen's question. */
 export interface StaffClosure {
   id: string; scope: ClosedPlace['scope']; venueId: string | null; placeName: string | null; facilityName: string | null;
+  /** What its venue's surfaces are called (`surfaceAt`). */
+  surface?: string | null;
   firstDay: string; lastDay: string; verb: ClosureVerb; closedAt: string; closedBy: string | null;
   /** When the site started saying it, and the midnight it stops (the strip's own instants: the window's preview reads them). */
   showsFrom: string; endsAt: string;
@@ -167,19 +169,21 @@ export interface ClosureRowDiamond { name: string; closureIds: string[]; lines: 
 /**
  * A row of the Venue library's "Closed places" box (S4, the summary drawing's tabs 3–4): one per park and dates — every
  * place, a whole park, or that park's diamonds. `under`: the row it sits under, "Also closed on their own" (every other
- * row under "All our fields"; with none, a park's diamonds under that park's whole closure).
+ * row under "All our venues"; with none, a park's diamonds under that park's whole closure).
  */
 export interface ClosureRow {
   key: string;
   scope: 'all' | 'place' | 'diamonds';
   venueId: string | null;
   placeName: string | null;
+  /** What its venue's surfaces are called (`surfaceAt`). */
+  surface: string | null;
   firstDay: string;
   lastDay: string;
   closureIds: string[];
   /** A diamonds row's diamonds, in the park's natural order. */
   diamonds: ClosureRowDiamond[];
-  /** "Diamond 1 and Diamond 2 at Lions Park" · "All diamonds at Lions Park" · "Riverside Gym" · "All our fields". */
+  /** "Diamond 1 and Diamond 2 at Lions Park" · "All diamonds at Lions Park" · "Riverside Gym" · "All our venues". */
   title: string;
   /** Two plain lines, never a dotted one (owner 2026-11-26): the days and the presses; what it did to games. */
   lines: string[];
@@ -300,7 +304,7 @@ export interface ClosePreview {
   /** The strip exactly as it will read after the press: what already shows plus what is chosen. Null: nothing would. */
   strip: ClosureStrip | null;
   /** Every chosen place is already said by a wider closure, so the site won't change: the words that already say it
-   *  ("all our fields are closed today."). Null when the press changes the site. */
+   *  ("all our venues are closed today."). Null when the press changes the site. */
   alreadySays: string | null;
   /** Every day in the strip ends with the chosen Until, so "until the end of {day}" is true of all of it. */
   sameEnd: boolean;
@@ -312,14 +316,14 @@ export interface ClosePreview {
  * for the families' email are never an input here.
  */
 export function closePreview(places: readonly ClosedPlace[], firstDay: string, lastDay: string,
-  showing: readonly Pick<StaffClosure, 'scope' | 'venueId' | 'placeName' | 'facilityName' | 'firstDay' | 'lastDay' | 'showsFrom' | 'endsAt'>[],
-  nowIso: string, diamondParks: ReadonlySet<string>): ClosePreview {
+  showing: readonly Pick<StaffClosure, 'scope' | 'venueId' | 'placeName' | 'facilityName' | 'surface' | 'firstDay' | 'lastDay' | 'showsFrom' | 'endsAt'>[],
+  nowIso: string): ClosePreview {
   const endsAt = endOfDay(lastDay);
   const chosen = places.map(p => toStripClosure({
-    scope: p.scope, venueId: p.venueId, placeName: p.name, facilityName: p.facilityName ?? null, firstDay, lastDay, showsFrom: nowIso, endsAt,
-  }, diamondParks));
+    scope: p.scope, venueId: p.venueId, placeName: p.name, facilityName: p.facilityName ?? null, surface: p.surface, firstDay, lastDay, showsFrom: nowIso, endsAt,
+  }));
   const today = utcToZonedInputs(nowIso).date;
-  const live = showing.filter(c => Date.parse(c.endsAt) > Date.parse(nowIso)).map(c => toStripClosure(c, diamondParks));
+  const live = showing.filter(c => Date.parse(c.endsAt) > Date.parse(nowIso)).map(c => toStripClosure(c));
   // The widest closure already saying each chosen place (a wider one first, else the same place pressed again for those
   // days); every one said already = the site won't change.
   const by = chosen.map(n => coveringClosures(n, live, today)[0] ?? live.find(w => closureSaysAlready(w, n, today)) ?? null);
@@ -328,7 +332,7 @@ export function closePreview(places: readonly ClosedPlace[], firstDay: string, l
     const said = [...new Set(by.filter(w => w !== null))];
     alreadySays = said.length === 1
       ? lowerEvery(stripSentence(said[0], today, formatShortWeekdayDate))
-      : 'their parks are closed for those days.';
+      : 'their venues are closed for those days.';
   }
   const strip = closureStrip([...live, ...chosen], nowIso);
   return { strip, alreadySays, sameEnd: !!strip && strip.groups.every(g => Date.parse(g.endsAt) === Date.parse(endsAt)) };
@@ -339,8 +343,8 @@ function doneReopen(closures: number = 1): string {
   return `Reopen ${closures > 1 ? 'them' : 'it'} from Venues.`;
 }
 
-/** "All our fields are…" read inside a sentence: "all our fields are…". A place's own name keeps its capital. */
-export const lowerEvery = (s: string) => (s.startsWith(EVERY_PLACE) ? `all our fields${s.slice(EVERY_PLACE.length)}` : s);
+/** "All our venues are…" read inside a sentence: "all our venues are…". A place's own name keeps its capital. */
+export const lowerEvery = (s: string) => (s.startsWith(EVERY_VENUE) ? `${EVERY_IN_SENTENCE}${s.slice(EVERY_VENUE.length)}` : s);
 
 // ── The Places field's rules (Session 2D, M1–M8; the drawing's notes 2, 5, 10, 11) ─────────────────────────────────
 
@@ -394,7 +398,7 @@ export function diamondTickOff(pick: PlacePick, id: string, order: readonly stri
 // ── The chosen places, said by park (Session 2D, M8) ───────────────────────────────────────────────────────────────
 
 /** One park as chosen: the whole park, or some of its diamonds (in the window's order); or every place. */
-export interface PlaceGroup { scope: 'all' | 'place' | 'diamonds'; venueId: string | null; name: string | null; diamonds: string[] }
+export interface PlaceGroup { scope: 'all' | 'place' | 'diamonds'; venueId: string | null; name: string | null; diamonds: string[]; surface?: string | null }
 
 /** The closures grouped by their park, in the order first named (the press's entries per diamond say one park). */
 export function placeGroups(places: readonly ClosedPlace[]): PlaceGroup[] {
@@ -409,18 +413,18 @@ export function placeGroups(places: readonly ClosedPlace[]): PlaceGroup[] {
       else if (g.scope === 'diamonds' && !g.diamonds.includes(p.facilityName ?? '')) g.diamonds.push(p.facilityName ?? '');
       continue;
     }
-    out.push({ scope: p.scope === 'diamond' ? 'diamonds' : 'place', venueId: p.venueId, name: p.name, diamonds: p.scope === 'diamond' ? [p.facilityName ?? ''] : [] });
+    out.push({ scope: p.scope === 'diamond' ? 'diamonds' : 'place', venueId: p.venueId, name: p.name, diamonds: p.scope === 'diamond' ? [p.facilityName ?? ''] : [], surface: p.surface });
   }
   return out;
 }
 
-/** "Lions Park" · "Diamond 2 at Lions Park" · "2 diamonds at Lions Park" · "all our fields". */
+/** "Lions Park" · "Diamond 2 at Lions Park" · "2 diamonds at Lions Park" · "all our venues". */
 export function groupWord(g: PlaceGroup): string {
-  if (g.scope === 'all') return 'all our fields';
+  if (g.scope === 'all') return EVERY_IN_SENTENCE;
   if (g.scope === 'place') return g.name ?? '';
   return g.diamonds.length === 1
     ? closedPlaceName({ scope: 'diamond', placeName: g.name, facilityName: g.diamonds[0] }) ?? ''
-    : diamondsAt(g.diamonds.length, g.name);
+    : diamondsAt(g.diamonds.length, g.name, g.surface);
 }
 
 /** The park's name when the choice is exactly one park (whole or some of its diamonds), else null. */
@@ -431,7 +435,12 @@ function onePark(places: readonly ClosedPlace[]): string | null {
 
 // ── The words ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const EVERY_PLACE = 'All our fields';
+/** "All our venues", inside a sentence. */
+const EVERY_IN_SENTENCE = 'all our venues';
+/** What the chosen venues' surfaces are called, in one word. */
+const surfaceOf = (places: readonly ClosedPlace[]) => sharedSurface(places.map(p => p.surface));
+/** What the club's surfaces are called, in one word (the picker's limit line speaks of every venue). */
+export const clubSurface = (venues: readonly Pick<CloseVenue, 'surface'>[]) => sharedSurface(venues.map(v => v.surface));
 
 const gamesWord = (n: number) => pluralize(n, 'game');
 const families = (n: number) => pluralize(n, 'family', 'families');
@@ -446,43 +455,46 @@ const q = (s: string) => `“${s}”`;
 const withEmail = (what: string, coaches: number, phone: boolean) =>
   (coaches === 0 ? what : phone ? `${what}, email ${coaches}` : `Reopen and email ${pluralize(coaches, 'coach', 'coaches')}`);
 
-/** By park: "Lions Park" · "2 diamonds at Lions Park" · "Harbourview Park and 2 diamonds at Lions Park" · "those places"
- *  (three parks or more). */
+/** By park: "Lions Park" · "2 diamonds at Lions Park" · "Harbourview Park and 2 diamonds at Lions Park" · "those venues"
+ *  (three venues or more). */
 export function placesWord(places: readonly ClosedPlace[]): string {
   const groups = placeGroups(places);
   if (groups.length === 1) return groupWord(groups[0]);
-  return groups.length === 2 ? joinWithAnd(groups.map(groupWord)) : 'those places';
+  return groups.length === 2 ? joinWithAnd(groups.map(groupWord)) : 'those venues';
 }
-/** "Link both" sets a park, never a diamond: its words say the park (one park), else "their places". */
-const linkTo = (places: readonly ClosedPlace[]) => onePark(places) ?? 'their places';
+/** "Link both" sets a park, never a diamond: its words say the venue (one venue), else "their venues". */
+const linkTo = (places: readonly ClosedPlace[]) => onePark(places) ?? 'their venues';
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 export const CLOSE_WORDS = {
   title: 'Close a place',
   door: 'Close a place',
+  /** Under the title, on every door (Club seats Stage 5, name 4): what the window is for. It never says that nothing is
+   *  played that day: practices, club events and tournaments carry on. */
+  purpose: 'For rain or a closed park. You see who gets an email before anything changes.',
   /** The Calendar's day-head cloud (Club seats Stage 1, ask 8): its tooltip and its name, "Close a place on Sat, Dec 19". */
   onDay: (day: string) => `Close a place on ${day}`,
   loading: 'Loading the day’s games…' as const,
   eyebrow: 'Venues',
-  everyPlace: EVERY_PLACE,
-  // The Places field (Session 2D, M1–M7; the drawing CLUB_WEBSITE_STAGE2_PLACES_DRAWINGS.html).
-  places: 'Places',
+  everyPlace: EVERY_VENUE,
+  // The Venues field (Session 2D, M1–M7; the drawing CLUB_WEBSITE_STAGE2_PLACES_DRAWINGS.html).
+  places: 'Venues',
   /** The collapsed field: it counts parks. */
-  chosen: (parks: number, all: boolean) => (all ? EVERY_PLACE : parks === 0 ? 'Choose places' : parks === 1 ? '1 place chosen' : `${parks} places chosen`),
+  chosen: (parks: number, all: boolean) => (all ? EVERY_VENUE : parks === 0 ? 'Choose venues' : `${pluralize(parks, 'venue')} chosen`),
   /** K15 / M2: the season's parks on the window's day, listed first and chosen. */
-  bandSeason: (isToday: boolean) => `This season’s places ${isToday ? 'today' : 'that day'}`,
-  bandOther: 'Other places',
-  find: 'Find a place',
+  bandSeason: (isToday: boolean) => `This season’s venues ${isToday ? 'today' : 'that day'}`,
+  bandOther: 'Other venues',
+  find: 'Find a venue',
   /** M6: the press's limit of 10 entries (a whole park is one, each chosen diamond is one). */
-  limit: (canAll: boolean) => `Up to ${CLOSE_MAX_ENTRIES} parks or diamonds in one press.${canAll ? ` To close every one, tick ${q(EVERY_PLACE)}.` : ''}`,
+  limit: (canAll: boolean, surface: string | null) =>
+    `Up to ${CLOSE_MAX_ENTRIES} venues or ${surfaces(surface)} in one press.${canAll ? ` To close every one, tick ${q(EVERY_VENUE)}.` : ''}`,
   remove: (name: string) => `Remove ${name}`,
-  chooseFirst: 'Choose a place to see what’s on it.',
-  allDiamonds: 'All diamonds',
-  diamonds: 'Diamonds',
+  chooseFirst: 'Choose a venue to see what’s on it.',
+  allDiamonds: (surface: string | null) => `All ${surfaces(surface)}`,
   /** The row's diamond field: "All diamonds" · "Diamond 2" · "2 of 3 diamonds". */
-  diamondsValue: (chosen: readonly string[], of: number) => (chosen.length === 0 || chosen.length === of ? 'All diamonds'
-    : chosen.length === 1 ? chosen[0] : `${chosen.length} of ${of} diamonds`),
-  diamondsLabel: (park: string, value: string) => `Diamonds at ${park}: ${value}`,
+  diamondsValue: (chosen: readonly string[], of: number, surface: string | null) => (chosen.length === 0 || chosen.length === of ? `All ${surfaces(surface)}`
+    : chosen.length === 1 ? chosen[0] : `${chosen.length} of ${of} ${surfaces(surface)}`),
+  diamondsLabel: (park: string, value: string, surface: string | null) => `${cap(surfaces(surface))} at ${park}: ${value}`,
   day: 'Day',
   until: 'Until the end of',
   what: 'What happens to house league games',
@@ -492,12 +504,12 @@ export const CLOSE_WORDS = {
   cancel: 'Cancel them',
   cancelSub: 'They stay on the schedule, struck through. You can put one back on later.',
   cancelSubPhone: 'They stay on the schedule, struck through.',
-  /** "What’s at Lions Park that day" · "What’s at those places that day". */
+  /** "What’s at Lions Park that day" · "What’s at those venues that day". */
   whatsAt: (places: readonly ClosedPlace[]) => `What’s at ${placesWord(places)} that day`,
   whatsAtDays: (places: readonly ClosedPlace[]) => `What’s at ${placesWord(places)}`,
   colGame: 'Game',
   colTime: 'Time',
-  colPlace: 'Place',
+  colPlace: 'Venue',
 
   // The groups (drawing tab 2).
   league: 'House league',
@@ -520,8 +532,8 @@ export const CLOSE_WORDS = {
   heldNote: (g: Pick<CloseHeldGame, 'by' | 'closures'>) =>
     `${g.by} ${isAre(g.by)} closed. It stays marked until ${g.closures > 1 ? 'all of them reopen' : 'both reopen'}, and its coach isn’t emailed again.`,
   heldHidden: (n: number) => (n === 1
-    ? '1 rep game is already marked by a place still closed. It stays marked, and its coach isn’t emailed again.'
-    : `${n} rep games are already marked by places still closed. They stay marked, and their coaches aren’t emailed again.`),
+    ? '1 rep game is already marked by another closure. It stays marked, and its coach isn’t emailed again.'
+    : `${n} rep games are already marked by other closures. They stay marked, and their coaches aren’t emailed again.`),
   doneHeld: (n: number) => (n === 1
     ? '1 rep game was already marked. Its coach wasn’t emailed again.'
     : `${n} rep games were already marked. Their coaches weren’t emailed again.`),
@@ -532,7 +544,8 @@ export const CLOSE_WORDS = {
   repHiddenSub: 'It is marked for its coach when you close.',
   repHiddenSubMany: 'They are marked for their coaches when you close.',
   /** The unticked "maybe" group: a place typed by hand, a game at the park with no diamond recorded, or both. */
-  typed: (kind: TypedKind) => (kind === 'noDiamond' ? 'No diamond recorded' : kind === 'mixed' ? 'Typed place or no diamond' : 'Place typed by hand'),
+  typed: (kind: TypedKind, places: readonly ClosedPlace[]) => (kind === 'noDiamond' ? `No ${surfaceOne(surfaceOf(places))} recorded`
+    : kind === 'mixed' ? `Typed venue or no ${surfaceOne(surfaceOf(places))}` : 'Venue typed by hand'),
   /** "may be Lions Park · 2 games". */
   typedCount: (places: readonly ClosedPlace[], games: number) => `may be ${placesWord(places)} · ${gamesWord(games)}`,
   typedLine: (text: string) => `Typed: ${q(text)}`,
@@ -557,11 +570,11 @@ export const CLOSE_WORDS = {
   /** "4 games on Lions Park’s diamonds today". */
   tournamentAt: (n: number, places: readonly ClosedPlace[], isToday: boolean) => {
     const park = onePark(places);
-    return `${gamesWord(n)} on ${park != null ? possessive(park) : 'those places’'} diamonds ${isToday ? 'today' : 'that day'}`;
+    return `${gamesWord(n)} on ${park != null ? possessive(park) : 'those venues’'} ${surfaces(surfaceOf(places))} ${isToday ? 'today' : 'that day'}`;
   },
   tournamentAtAll: (n: number, isToday: boolean) => `${gamesWord(n)} ${isToday ? 'today' : 'that day'}`,
   tournamentUnlinked: (isToday: boolean) =>
-    `Plays ${isToday ? 'today' : 'that day'}. Its diamonds aren’t linked to your places, so its games aren’t counted here.`,
+    `Plays ${isToday ? 'today' : 'that day'}. It isn’t linked to your venues, so its games aren’t counted here.`,
   tournamentDoor: 'After you close',
   /** E7 (Board Ready Stage 5 Part 2 ruling 12, drawing tab 7): the group line and each row's door. */
   eventsGroup: 'Club events',
@@ -610,7 +623,7 @@ export const CLOSE_WORDS = {
    *  every row ends then; with other days in the strip, each row already says its own. */
   siteShows: (sameEnd: boolean, lastDay: string) =>
     `Your site shows this at once${sameEnd ? `, until the end of ${formatShortWeekdayDate(lastDay)}` : ''}:`,
-  /** The choice is already said by a wider closure (S1): "Your site won’t change. It already says all our fields are
+  /** The choice is already said by a wider closure (S1): "Your site won’t change. It already says all our venues are
    *  closed today." The press stays: a diamond can stay shut after the rest reopen. */
   unchanged: 'Your site won’t change.',
   alreadySays: (said: string) => ` It already says ${said}`,
@@ -624,13 +637,13 @@ export const CLOSE_WORDS = {
   footPhone: 'Nothing changes until you press.',
   notNow: 'Not now',
   /** "Close Lions Park, email 58" · "Close Lions Park and email 58 families" · "Close Pinecrest Park" · "Close 2 diamonds"
-   *  (one park, several diamonds) · "Close both" · "Close 3 places" — it counts parks (note 14). */
+   *  (one park, several diamonds) · "Close both" · "Close 3 venues" — it counts venues (note 14). */
   go: (places: readonly ClosedPlace[], emails: number, phone: boolean) => {
     const groups = placeGroups(places);
     const one = groups[0];
-    const what = groups.length !== 1 ? (groups.length === 2 ? 'both' : `${groups.length} places`)
-      : one.scope === 'all' ? 'all our fields' : one.scope === 'place' ? one.name ?? ''
-      : one.diamonds.length === 1 ? one.diamonds[0] : `${one.diamonds.length} diamonds`;
+    const what = groups.length !== 1 ? (groups.length === 2 ? 'both' : pluralize(groups.length, 'venue'))
+      : one.scope === 'all' ? EVERY_IN_SENTENCE : one.scope === 'place' ? one.name ?? ''
+      : one.diamonds.length === 1 ? one.diamonds[0] : `${one.diamonds.length} ${surfaces(one.surface)}`;
     const verb = `Close ${what}`;
     if (emails <= 0) return verb;
     return phone ? `${verb}, email ${emails}` : `${verb} and email ${families(emails)}`;
@@ -640,11 +653,11 @@ export const CLOSE_WORDS = {
    *  already says it). */
   empty: (places: readonly ClosedPlace[], day: string, sitesChanges = true) =>
     `Nothing is scheduled at ${placesWord(places)} on ${formatShortWeekdayDate(day)}.${sitesChanges ? ' Closing it still tells families on your site.' : ''}`,
-  noPlacesTitle: 'Your club has no places yet.',
-  noPlacesBody: 'Add your parks and diamonds in Venues, then close one here. Your schedules can keep their typed places; a closure finds them by the place’s name.',
+  noPlacesTitle: 'Your club has no venues yet.',
+  noPlacesBody: 'Add a venue in Venues, then close it here. Your schedules can keep the venues typed into them; a closure finds those by name.',
   noPlacesDoor: 'Open Venues',
-  /** T1 (owner 2026-11-26): the no-places window that offers "All our fields" says why there is nothing else to pick. */
-  noPlacesAll: 'Your club has no places yet. To close one park or diamond, add it in Venues.',
+  /** T1 (owner 2026-11-26): the no-venues window that offers "All our venues" says why there is nothing else to pick. */
+  noPlacesAll: 'Your club has no venues yet. To close just one, add it in Venues.',
   loadFailed: 'The day’s games didn’t load. Close the window and try again.',
 
   // Refusals (build words).
@@ -652,7 +665,7 @@ export const CLOSE_WORDS = {
   errPast: 'That day has passed. Nothing was changed. Pick today or a later day.',
   errDraft: 'A game in a draft division can’t be called off. Nothing was changed. Look again.',
   errFinished: 'A season finished while the window was open, so nothing was changed. Look again.',
-  errNotFound: 'A game or place isn’t there any more. Nothing was changed. Look again.',
+  errNotFound: 'A game or venue isn’t there any more. Nothing was changed. Look again.',
   errInvalid: 'The request was not understood',
   errNetwork: 'We couldn’t tell if the closure went through. Check your connection, then press again: it closes once, however many times you press.',
 
@@ -678,8 +691,9 @@ export const CLOSE_WORDS = {
   /** "1 rep game marked. The U13 Ospreys’ head coach was emailed." */
   doneRep: (games: number, teams: readonly { name: string; reach: RepReach; sent: boolean; missedSome?: boolean }[]) =>
     [`${games === 1 ? '1 rep game' : `${games} rep games`} marked.`, ...teams.map(repDoneLine)].join(' '),
-  doneTyped: (n: number, kind: TypedKind = 'typed') => {
-    const what = kind === 'noDiamond' ? 'no diamond recorded' : kind === 'mixed' ? 'a typed place or no diamond' : 'a typed place';
+  doneTyped: (n: number, kind: TypedKind, places: readonly ClosedPlace[]) => {
+    const one = surfaceOne(surfaceOf(places));
+    const what = kind === 'noDiamond' ? `no ${one} recorded` : kind === 'mixed' ? `a typed venue or no ${one}` : 'a typed venue';
     return n === 1 ? `1 game with ${what} wasn’t changed.` : `${n} games with ${what} weren’t changed.`;
   },
   doneTypedRest: (places: readonly ClosedPlace[]) => ` They may be at ${placesWord(places)}, and they still show as scheduled.`,
@@ -691,18 +705,18 @@ export const CLOSE_WORDS = {
   doneTournamentNoDoor: ' Its families hear through its Rain delay, which its tournament staff open.',
   doneUnlinked: (name: string, isToday: boolean) => `${name} plays ${isToday ? 'today' : 'that day'}.`,
   doneUnlinkedRest: (places: readonly ClosedPlace[]) =>
-    ` Its diamonds aren’t linked to your places. If it plays at ${placesWord(places)}, open its Rain delay.`,
+    ` It isn’t linked to your venues. If it plays at ${placesWord(places)}, open its Rain delay.`,
   openRainDelay: 'Open its Rain delay',
   /** The Rain delay's amber line, opened from a closure (K13): "Kestrel Bay Softball Association closed Lions Park today.
    *  Its diamonds are picked below." */
-  rainDelayLine: (club: string, place: string, day: string, today: string, several = false) =>
-    `${club} closed ${place} ${day === today ? 'today' : `on ${formatShortWeekdayDate(day)}`}. ${several ? 'Their' : 'Its'} diamonds are picked below.`,
+  rainDelayLine: (club: string, place: string, day: string, today: string, several: boolean, surface: string) =>
+    `${club} closed ${place} ${day === today ? 'today' : `on ${formatShortWeekdayDate(day)}`}. ${several ? 'Their' : 'Its'} ${surfaces(surface)} are picked below.`,
   /** What the Rain delay's line calls the closed places, and whether it says "Their": one park or two by name, three or
-   *  more by count (the line has no list under it for "those places" to point at). */
+   *  more by count (the line has no list under it for "those venues" to point at). */
   rainDelayPlaces: (places: readonly ClosedPlace[]) => {
     const groups = placeGroups(places);
     return {
-      words: groups.length > 2 ? `${groups.length} places` : placesWord(places),
+      words: groups.length > 2 ? pluralize(groups.length, 'venue') : placesWord(places),
       several: groups.length > 1 || groups[0]?.scope === 'all',
     };
   },
@@ -711,7 +725,7 @@ export const CLOSE_WORDS = {
   doneShows: (sameEnd: boolean, lastDay: string) =>
     (sameEnd ? `Your site shows this until the end of ${formatShortWeekdayDate(lastDay)}:` : 'Your site shows this now:'),
   doneReopen,
-  /** S1: a wider closure already said it. "Your site didn’t change: it already says all our fields are closed today.
+  /** S1: a wider closure already said it. "Your site didn’t change: it already says all our venues are closed today.
    *  Reopen it from the Venue library." */
   doneUnchanged: (said: string, closures: number = 1) => `Your site didn’t change: it already says ${said} ${doneReopen(closures)}`,
   doneNoUndo: (verb: ClosureVerb) => (verb === 'postponed'
@@ -725,7 +739,7 @@ export const CLOSE_WORDS = {
   reopen: 'Reopen',
   reopenTitle: (place: string) => `Reopen ${place}?`,
   /** S5: a park's diamonds, ticked. */
-  reopenParkTitle: (park: string) => `Reopen diamonds at ${park}?`,
+  reopenParkTitle: (park: string, surface: string | null) => `Reopen ${surfaces(surface)} at ${park}?`,
   reopenLoading: 'Checking what this changes…',
   reopenReadFailed: 'What this changes didn’t load. Close the window and try again.',
   reopenPressFailed: 'We couldn’t tell if it reopened. Check your connection, then press again: nothing reopens twice.',
@@ -739,7 +753,7 @@ export const CLOSE_WORDS = {
   reopenThenSays: 'Your site will then say ',
   reopenThenShows: 'Your site will then show this:',
   reopenNothingLeft: 'Your site will stop saying anything is closed, at once.',
-  reopenNone: 'Tick a diamond to reopen it.',
+  reopenNone: (surface: string | null) => `Tick a ${surfaceOne(surface)} to reopen it.`,
   /** What the press does to the marks, one email per coach ("the diamond" · "the diamonds" · "the place"; every place,
    *  as S6 is drawn, says no place). */
   reopenMarksSet: (marks: number, oneTeam: string | null, what: string | null) => {
@@ -750,28 +764,29 @@ export const CLOSE_WORDS = {
   },
   /** A closure a wider one covers (the summary drawing's "Remove Diamond 1’s own closure?"). */
   removeTitle: (name: string) => `Remove ${possessive(name)} own closure?`,
-  removeParkTitle: (park: string) => `Remove the diamonds’ own closures at ${park}?`,
-  /** "It stays closed. All our fields are closed today, so your site doesn’t change." */
+  removeParkTitle: (park: string, surface: string | null) => `Remove the ${surfaces(surface)}’ own closures at ${park}?`,
+  /** "It stays closed. All our venues are closed today, so your site doesn’t change." */
   removeStays: (several: boolean) => (several ? 'They stay closed.' : 'It stays closed.'),
   removeBy: (bySentence: string) => ` ${bySentence.replace(/\.$/, '')}, so your site doesn’t change.`,
-  /** "Diamond 1 will then open when you reopen all our fields." */
+  /** "Diamond 1 will then open when you reopen all our venues." */
   removeThen: (name: string | null, byName: string) => `${name ?? 'They'} will then open when you reopen ${byName}.`,
   removeGo: (several: boolean) => (several ? 'Remove their closures' : 'Remove its closure'),
   /** S6: "Diamond 1 and Diamond 2 at Lions Park are also closed on their own." */
   alsoClosed: (names: string, one: boolean) => `${names} ${one ? 'is' : 'are'} also closed on ${one ? 'its' : 'their'} own.`,
-  /** "Reopen it as well" · "Reopen those two diamonds as well" · "Reopen those 3 places as well". */
-  alsoTick: (count: number, diamonds: boolean) => (count === 1 ? 'Reopen it as well'
-    : `Reopen those ${count === 2 ? 'two' : count} ${diamonds ? 'diamonds' : 'places'} as well`),
+  /** "Reopen it as well" · "Reopen those two diamonds as well" · "Reopen those 3 places as well"
+   *  (`diamonds`: one venue's surfaces, by their own word; null when they are at several venues, or a whole one). */
+  alsoTick: (count: number, diamonds: string | null) => (count === 1 ? 'Reopen it as well'
+    : `Reopen those ${count === 2 ? 'two' : count} ${diamonds ?? 'places'} as well`),
   /** S5 button: "Reopen 2 diamonds" · "Reopen and email 2 coaches" (phone: "Reopen 2 diamonds, email 2"). */
-  reopenParkGo: (ticked: readonly string[], coaches: number, phone: boolean) =>
-    (ticked.length ? withEmail(`Reopen ${ticked.length === 1 ? ticked[0] : `${ticked.length} diamonds`}`, coaches, phone) : 'Reopen'),
-  /** S6 button: "Reopen all our fields" · a park: "Reopen Lions Park" · "Reopen all of Lions Park"; with coaches to
+  reopenParkGo: (ticked: readonly string[], coaches: number, phone: boolean, surface: string | null) =>
+    (ticked.length ? withEmail(`Reopen ${ticked.length === 1 ? ticked[0] : `${ticked.length} ${surfaces(surface)}`}`, coaches, phone) : 'Reopen'),
+  /** S6 button: "Reopen all our venues" · a park: "Reopen Lions Park" · "Reopen all of Lions Park"; with coaches to
    *  email, `withEmail`'s one sentence (phone: "Reopen everything, email 2"). */
   reopenWideGo: (wide: string | null, also: boolean, coaches: number, phone: boolean) =>
-    withEmail(wide == null ? (also ? 'Reopen everything' : 'Reopen all our fields') : also ? `Reopen all of ${wide}` : `Reopen ${wide}`, coaches, phone),
+    withEmail(wide == null ? (also ? 'Reopen everything' : `Reopen ${EVERY_IN_SENTENCE}`) : also ? `Reopen all of ${wide}` : `Reopen ${wide}`, coaches, phone),
   /** D1: "1 rep game stays marked while Diamond 1 at Lions Park is still closed. Its coach is told when that reopens." */
   reopenKept: (n: number, places: readonly string[]) => {
-    const said = places.map(p => (p === EVERY_PLACE ? 'all our fields' : p));
+    const said = places.map(p => (p === EVERY_VENUE ? EVERY_IN_SENTENCE : p));
     const many = said.length > 1;
     const still = `${joinWithAnd(said)} ${many ? 'are' : isAre(said[0] ?? '')} still closed`;
     const when = many ? 'those reopen' : 'that reopens';
@@ -789,7 +804,7 @@ export const CLOSE_WORDS = {
   reopening: 'Reopening…',
   removing: 'Removing…',
   /** S5: what a screen reader calls the diamonds' ticks. */
-  reopenTicksLabel: 'Diamonds to reopen',
+  reopenTicksLabel: (surface: string | null) => `${cap(surfaces(surface))} to reopen`,
   reopened: (place: string) => `${place} reopened`,
   reopenedStill: (n: number) => (n === 1 ? '1 game still needs a new date.' : `${n} games still need new dates.`),
   reopenedStillRest: (n: number) => (n === 1 ? ' Its families are told when you give it one.' : ' Their families are told when you give each one.'),
@@ -797,14 +812,14 @@ export const CLOSE_WORDS = {
   // The results (Session B; not drawn, ruled at the gate 2026-11-26).
   reopenedPark: (names: string) => `${names} reopened`,
   removed: (name: string) => `${possessive(name)} own closure removed`,
-  removedPark: 'The diamonds’ own closures removed',
-  /** One of two closures of all our fields (the longer one still says it): "All our fields’ own closure" reads wrong. */
-  removeAllTitle: 'Remove this closure of all our fields?',
-  removedAll: 'Closure of all our fields removed',
+  removedPark: (surface: string | null) => `The ${surfaces(surface)}’ own closures removed`,
+  /** One of two closures of all our venues (the longer one still says it): "All our venues’ own closure" reads wrong. */
+  removeAllTitle: `Remove this closure of ${EVERY_IN_SENTENCE}?`,
+  removedAll: `Closure of ${EVERY_IN_SENTENCE} removed`,
   /** Some of the set reopened and some didn't: the title claims neither (the warning under it names what didn't). */
   partlyReopened: 'Partly reopened',
   partlyRemoved: 'Partly removed',
-  /** "It stays closed: all our fields are closed today, so your site didn’t change." */
+  /** "It stays closed: all our venues are closed today, so your site didn’t change." */
   removedSite: (several: boolean, by: string) => `${several ? 'They stay' : 'It stays'} closed: ${by.replace(/\.$/, '')}, so your site didn’t change.`,
   /** "Your site no longer says it’s closed." · "… they’re closed." · "… anything is closed." */
   reopenedGone: (what: 'it' | 'they' | 'anything') => `Your site no longer says ${what === 'it' ? 'it’s' : what === 'they' ? 'they’re' : 'anything is'} closed.`,
@@ -821,7 +836,7 @@ export const CLOSE_WORDS = {
   /** A closure that did not reopen (one of the set's stamps failed): "Diamond 2 at Lions Park didn’t reopen. Press Reopen
    *  on it again." */
   reopenFailed: (names: readonly string[]) =>
-    `${joinWithAnd(names)} didn’t reopen. Press Reopen on ${names.length === 1 && !/^\d+ diamonds at /.test(names[0]) ? 'it' : 'them'} again.`,
+    `${joinWithAnd(names)} didn’t reopen. Press Reopen on ${names.length === 1 && !isSeveralSurfaces(names[0]) ? 'it' : 'them'} again.`,
 
   // The Venue library's "Closed places" box (S4; the summary drawing's tabs 3–4).
   closedBox: 'Closed places',
@@ -831,8 +846,8 @@ export const CLOSE_WORDS = {
   closedReadFailedFirst: 'The closed places didn’t load.',
   closedReadRetry: 'Try again',
   /** The venue table's tag: "Closed today" for the whole park or every place, else "1 diamond closed today". */
-  diamondsClosedToday: (n: number) => `${n} ${n === 1 ? 'diamond' : 'diamonds'} closed today`,
-  /** "Also closed on their own. These stay closed if you reopen all our fields." */
+  diamondsClosedToday: (n: number, surface: string | null) => `${n} ${n === 1 ? surfaceOne(surface) : surfaces(surface)} closed today`,
+  /** "Also closed on their own. These stay closed if you reopen all our venues." */
   alsoBand: (parent: string, one: boolean) => (one
     ? `Also closed on its own. It stays closed if you reopen ${parent}.`
     : `Also closed on their own. These stay closed if you reopen ${parent}.`),
@@ -848,12 +863,12 @@ export const CLOSE_WORDS = {
   today: (days: string) => `Today, ${days}`,
   tomorrow: (days: string) => `Tomorrow, ${days}`,
   closedTomorrow: 'Closed tomorrow',
-  diamondsClosedTomorrow: (n: number) => `${pluralize(n, 'diamond')} closed tomorrow`,
+  diamondsClosedTomorrow: (n: number, surface: string | null) => `${n} ${n === 1 ? surfaceOne(surface) : surfaces(surface)} closed tomorrow`,
   pickRowAria: (name: string, days: string) => `Select ${name}, ${days}`,
   pickDayAria: (days: string) => `Select everything under ${days}`,
   pickedPlaces: (n: number) => `Reopen ${pluralize(n, 'place')}`,
-  pickedAll: 'Reopen all our fields',
-  /** All our fields ticked with other places. */
+  pickedAll: `Reopen ${EVERY_IN_SENTENCE}`,
+  /** All our venues ticked with other places. */
   pickedEverything: 'Reopen everything ticked',
   severalListLabel: 'What you’re reopening',
   severalRemoveTitle: 'Remove these closures?',
@@ -862,7 +877,7 @@ export const CLOSE_WORDS = {
   reopenTooMany: 'That’s too many to reopen at once. Close this window, tick fewer, then reopen the rest.',
   /** "Reopen 4 places" · "Reopen and email 2 coaches" (phone: "Reopen 4 places, email 2"). */
   severalGo: (label: string, coaches: number, phone: boolean) => withEmail(label, coaches, phone),
-  /** Under a listed row a closure left showing still says: "Stays closed: all our fields are closed today". `places`
+  /** Under a listed row a closure left showing still says: "Stays closed: all our venues are closed today". `places`
    *  names them when that reason holds only part of the row. */
   staysClosed: (places: string | null, several: boolean, bySentence: string) =>
     `${places ? `${places} ${several ? 'stay' : 'stays'} closed` : 'Stays closed'}: ${lowerEvery(bySentence.replace(/\.$/, ''))}`,
@@ -873,7 +888,7 @@ export const CLOSE_WORDS = {
   alsoStays: (names: string, one: boolean) =>
     `${names} ${one ? 'is' : 'are'} also closed on ${one ? 'its' : 'their'} own and ${one ? 'stays' : 'stay'} closed.`,
   reopenedPlaces: (n: number) => `${pluralize(n, 'place')} reopened`,
-  reopenedAll: 'All our fields reopened',
+  reopenedAll: `${EVERY_VENUE} reopened`,
   reopenedPlain: 'Reopened',
   removedSeveral: 'Closures removed',
 };
@@ -886,9 +901,9 @@ export function typedKind(games: readonly { linkedToPlace: boolean }[]): TypedKi
 }
 
 /** The Overview's "Places closed": the closures showing, one per park (a whole park or any of its diamonds), named. */
-export function closedParks(closures: readonly Pick<StaffClosure, 'scope' | 'venueId' | 'placeName' | 'facilityName'>[]): string[] {
-  const groups = placeGroups(closures.map(c => ({ scope: c.scope, venueId: c.venueId, facilityId: null, name: c.placeName, facilityName: c.facilityName })));
-  return [...new Set(groups.map(g => (g.scope === 'all' ? EVERY_PLACE : groupWord(g))))];
+export function closedParks(closures: readonly Pick<StaffClosure, 'scope' | 'venueId' | 'placeName' | 'facilityName' | 'surface'>[]): string[] {
+  const groups = placeGroups(closures.map(c => ({ scope: c.scope, venueId: c.venueId, facilityId: null, name: c.placeName, facilityName: c.facilityName, surface: c.surface })));
+  return [...new Set(groups.map(g => (g.scope === 'all' ? EVERY_VENUE : groupWord(g))))];
 }
 
 // ── The Venue library's rows (S4) ──────────────────────────────────────────────────────────────────────────────────
@@ -933,11 +948,11 @@ function factLines(items: readonly ClosureFacts[]): string[] {
 
 /**
  * S4: the "Closed places" box. One row per park and dates (every place; a whole park; that park's diamonds); two presses
- * on one place are one row. "All our fields" leads and every other row sits under it ("Also closed on their own"); with
+ * on one place are one row. "All our venues" leads and every other row sits under it ("Also closed on their own"); with
  * none, a park's diamonds sit under that park's whole closure. The rest by first day, then park, the whole park first.
- * `diamondParks`: the places whose facilities are all diamonds ("All diamonds at Lions Park"; else the name alone).
+ * A whole venue whose surfaces are all one kind says so ("All diamonds at Lions Park"; else the name alone).
  */
-export function closureRows(items: readonly ClosureFacts[], diamondParks: ReadonlySet<string>): ClosureRow[] {
+export function closureRows(items: readonly ClosureFacts[]): ClosureRow[] {
   const groups = new Map<string, ClosureFacts[]>();
   for (const x of items) {
     const c = x.closure;
@@ -953,11 +968,13 @@ export function closureRows(items: readonly ClosureFacts[], diamondParks: Readon
     const diamonds = [...byDiamond].sort(([a], [b]) => byNatural(a, b))
       .map(([name, mine]) => ({ name, closureIds: mine.map(x => x.closure.id), lines: factLines(mine) }));
     const park = c.placeName ?? '';
-    const title = scope === 'all' ? EVERY_PLACE
-      : scope === 'place' ? (c.venueId && diamondParks.has(c.venueId) ? `All diamonds at ${park}` : park)
+    const every = allSurfaces(c.surface);
+    const title = scope === 'all' ? EVERY_VENUE
+      : scope === 'place' ? (c.venueId && every ? `${cap(every)} at ${park}` : park)
       : diamondsNamed(diamonds.map(d => d.name), park);
     return {
       key, scope, venueId: scope === 'all' ? null : c.venueId, placeName: scope === 'all' ? null : c.placeName,
+      surface: c.surface ?? null,
       firstDay: c.firstDay, lastDay: c.lastDay, closureIds: list.map(x => x.closure.id), diamonds, title, lines: factLines(list),
       pressed: capital(pressedWords(list.map(x => x.closure))), under: null,
     };
@@ -989,11 +1006,11 @@ export function closureRows(items: readonly ClosureFacts[], diamondParks: Readon
  * of its diamonds are. A second tag says tomorrow the same way when a closure starting tomorrow adds something (owner
  * 2026-11-27: a closure set for tomorrow said nothing in the table). Empty when neither.
  */
-export function venueTags(closures: readonly Pick<StaffClosure, 'scope' | 'venueId' | 'facilityName' | 'firstDay' | 'lastDay'>[],
+export function venueTags(closures: readonly Pick<StaffClosure, 'scope' | 'venueId' | 'facilityName' | 'surface' | 'firstDay' | 'lastDay'>[],
   venueId: string, today: string): string[] {
   const mine = closures.filter(c => c.scope === 'all' || c.venueId === venueId);
-  const say = (list: typeof mine, whole: string, some: (n: number) => string) =>
-    (!list.length ? null : list.some(c => c.scope !== 'diamond') ? whole : some(new Set(list.map(c => c.facilityName)).size));
+  const say = (list: typeof mine, whole: string, some: (n: number, surface: string | null) => string) =>
+    (!list.length ? null : list.some(c => c.scope !== 'diamond') ? whole : some(new Set(list.map(c => c.facilityName)).size, list[0].surface ?? null));
   const now = mine.filter(c => c.firstDay <= today);
   const next = addCalendarDays(today, 1);
   const then = mine.filter(c => c.firstDay <= next && next <= c.lastDay);
@@ -1039,13 +1056,13 @@ export const rowLinesUnder = (r: ClosureRow, day: Pick<ClosedDay, 'firstDay' | '
 /** A row's own days ("Sat, Nov 28" · "Fri, Nov 27 to Sun, Nov 29"). */
 export const rowDays = (r: Pick<ClosureRow, 'firstDay' | 'lastDay'>) => daysWords(r.firstDay, r.lastDay);
 
-/** How many places the ticked rows are (a place ticked for two days counts once), and whether all our fields is one. */
+/** How many places the ticked rows are (a place ticked for two days counts once), and whether all our venues is one. */
 export function pickedPlaces(rows: readonly ClosureRow[]): { all: boolean; places: number } {
   const others = rows.filter(r => r.scope !== 'all');
   return { all: others.length < rows.length, places: alsoWords(others).count };
 }
 
-/** The box's button and the window's title: "Reopen 4 places" · "Reopen all our fields" · "Reopen everything ticked". */
+/** The box's button and the window's title: "Reopen 4 places" · "Reopen all our venues" · "Reopen everything ticked". */
 export function pickedLabel(rows: readonly ClosureRow[]): string {
   const { all, places } = pickedPlaces(rows);
   if (all) return places ? CLOSE_WORDS.pickedEverything : CLOSE_WORDS.pickedAll;
@@ -1057,8 +1074,8 @@ export const rowsUnder = (rows: readonly ClosureRow[], key: string) => rows.filt
 
 /** S6's warning names (item 6 of the gate): one or two parks by name ("Diamond 1 and Diamond 2 at Lions Park and Alder
  *  Fields"), three or more by count ("5 places"); `one` when it is a single place (the verb and "its own"). The tick
- *  counts the closed places and says "diamonds" when they are one park's diamonds. */
-export function alsoWords(rows: readonly ClosureRow[]): { names: string; one: boolean; count: number; diamonds: boolean } {
+ *  counts the closed places and says "diamonds" (their own word) when they are one park's. */
+export function alsoWords(rows: readonly ClosureRow[]): { names: string; one: boolean; count: number; diamonds: string | null } {
   const parks = new Map<string, { name: string; whole: boolean; diamonds: Set<string> }>();
   for (const r of rows) {
     const k = r.venueId ?? `name:${r.placeName ?? ''}`;
@@ -1068,7 +1085,7 @@ export function alsoWords(rows: readonly ClosureRow[]): { names: string; one: bo
   }
   const said = [...parks.values()].map(p => (p.whole || !p.diamonds.size ? p.name : diamondsNamed(p.diamonds, p.name)));
   const places = [...parks.values()].reduce((n, p) => n + (p.whole ? 1 : p.diamonds.size), 0);
-  const diamonds = parks.size === 1 && ![...parks.values()][0].whole;
+  const diamonds = parks.size === 1 && ![...parks.values()][0].whole ? surfaces(rows[0].surface) : null;
   return {
     names: said.length <= 2 ? joinWithAnd(said) : `${places} places`,
     one: places === 1, count: places, diamonds,
@@ -1078,14 +1095,14 @@ export function alsoWords(rows: readonly ClosureRow[]): { names: string; one: bo
 /** What a Reopen does to the site (the summary drawing's tab 5; every window asks this, never builds the words). */
 export type ReopenSite =
   /** Every chosen closure is still said by one left showing (a wider one, or the same place pressed again): the site
-   *  won't change. `by` is that one's sentence ("All our fields are closed today."), `byName` its place ("all our fields"). */
+   *  won't change. `by` is that one's sentence ("All our venues are closed today."), `byName` its place ("all our venues"). */
   | { kind: 'covered'; by: string; byName: string; samePlace: boolean }
   /** The chosen places come off. `still`: what the site goes on saying of those places (every place, the same parks),
    *  as the strip will read it; null when nothing. `own`: the chosen closure's sentence, for "stops saying …" when
    *  something of the place still shows. */
   | { kind: 'stops'; still: ClosureStrip | null; own: string | null };
 
-type SiteClosure = Pick<StaffClosure, 'id' | 'scope' | 'venueId' | 'placeName' | 'facilityName' | 'firstDay' | 'lastDay' | 'showsFrom' | 'endsAt'>;
+type SiteClosure = Pick<StaffClosure, 'id' | 'scope' | 'venueId' | 'placeName' | 'facilityName' | 'surface' | 'firstDay' | 'lastDay' | 'showsFrom' | 'endsAt'>;
 
 /** The closures still showing at `nowIso`: the chosen ones, and the ones left. */
 function splitShowing(showing: readonly SiteClosure[], ids: ReadonlySet<string>, nowIso: string) {
@@ -1094,31 +1111,31 @@ function splitShowing(showing: readonly SiteClosure[], ids: ReadonlySet<string>,
 }
 
 /** The closure left showing that still says `n`: a wider one first, else the same place pressed again for those days. */
-function sayerOf(n: SiteClosure, left: readonly SiteClosure[], diamondParks: ReadonlySet<string>, today: string) {
-  const mine = toStripClosure(n, diamondParks);
-  const others = left.map(c => toStripClosure(c, diamondParks));
+function sayerOf(n: SiteClosure, left: readonly SiteClosure[], today: string) {
+  const mine = toStripClosure(n);
+  const others = left.map(c => toStripClosure(c));
   return coveringClosures(mine, others, today)[0] ?? others.find(w => closureSaysAlready(w, mine, today)) ?? null;
 }
 
 /**
- * What a listed row says when reopening the chosen set still leaves some of it closed ("Stays closed: all our fields are
+ * What a listed row says when reopening the chosen set still leaves some of it closed ("Stays closed: all our venues are
  * closed today"), a line per reason; the places are named when a reason holds only part of the row. Empty: all of it opens.
  */
 export function staysLines(row: Pick<ClosureRow, 'closureIds'>, showing: readonly SiteClosure[], ids: ReadonlySet<string>,
-  diamondParks: ReadonlySet<string>, nowIso: string): string[] {
+  nowIso: string): string[] {
   const { today, chosen, left } = splitShowing(showing, ids, nowIso);
   // Only what comes off can "stay closed": one that isn't chosen (or didn't reopen) is simply still closed.
   const mine = chosen.filter(c => row.closureIds.includes(c.id));
   const reasons = new Map<string, SiteClosure[]>();
   for (const c of mine) {
-    const by = sayerOf(c, left, diamondParks, today);
+    const by = sayerOf(c, left, today);
     if (!by) continue;
     const sentence = stripSentence(by, today, formatShortWeekdayDate);
     (reasons.get(sentence) ?? reasons.set(sentence, []).get(sentence)!).push(c);
   }
   return [...reasons].map(([sentence, held]) => {
     if (held.length === mine.length) return CLOSE_WORDS.staysClosed(null, false, sentence);
-    const names = [...new Set(held.map(c => closedPlaceName(toStripClosure(c, diamondParks)) ?? EVERY_PLACE))];
+    const names = [...new Set(held.map(c => closedPlaceName(toStripClosure(c)) ?? EVERY_VENUE))];
     const diamonds = held.every(c => c.scope === 'diamond' && c.placeName === held[0].placeName);
     const said = diamonds ? diamondsNamed([...new Set(held.map(c => c.facilityName ?? ''))].sort(byNatural), held[0].placeName) : joinWithAnd(names);
     return CLOSE_WORDS.staysClosed(said, names.length > 1, sentence);
@@ -1126,10 +1143,10 @@ export function staysLines(row: Pick<ClosureRow, 'closureIds'>, showing: readonl
 }
 
 /** S1 read backwards: the strip over the showing closures minus the ones being reopened (`closureStrip`, the site's own). */
-export function reopenSite(showing: readonly SiteClosure[], ids: ReadonlySet<string>, diamondParks: ReadonlySet<string>, nowIso: string): ReopenSite {
+export function reopenSite(showing: readonly SiteClosure[], ids: ReadonlySet<string>, nowIso: string): ReopenSite {
   const { today, chosen, left } = splitShowing(showing, ids, nowIso);
-  const strip = (c: SiteClosure) => toStripClosure(c, diamondParks);
-  const sayers = chosen.map(n => sayerOf(n, left, diamondParks, today));
+  const strip = (c: SiteClosure) => toStripClosure(c);
+  const sayers = chosen.map(n => sayerOf(n, left, today));
   // ⚖ "Your site doesn't change" is said only when it is TRUE (loose ends Session B, 2026-12-21): a longer press of the same
   // place still says it, but the site shows both lines ("closed today" and "closed through Sun"), so taking the shorter
   // one off drops a line. The words follow the site's own strip, before and after.
@@ -1139,7 +1156,7 @@ export function reopenSite(showing: readonly SiteClosure[], ids: ReadonlySet<str
     const w = sayers[0]!;
     const n = strip(chosen[0]);
     return {
-      kind: 'covered', by: stripSentence(w, today, formatShortWeekdayDate), byName: closedPlaceName(w) ?? 'all our fields',
+      kind: 'covered', by: stripSentence(w, today, formatShortWeekdayDate), byName: closedPlaceName(w) ?? EVERY_IN_SENTENCE,
       // The same place pressed again for longer: "… will then open when you reopen Lions Park" would name itself.
       samePlace: closedPlaceName(w) === closedPlaceName(n),
     };

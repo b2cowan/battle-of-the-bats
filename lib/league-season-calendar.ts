@@ -438,9 +438,9 @@ export const SEASON_SCHEDULE_WORDS = {
   emptyWeek: 'Nothing is scheduled this week.',
   emptyMonth: (month: string) => `Nothing is scheduled in ${month}.`,
   nothingMatches: 'Nothing here matches the filters.',
-  /** The coaches schedule's Add: the same button word and drawer title; its items are the event types' own words. */
-  addButton: 'Add Event',
-  addTitle: 'Add event',
+  /** The schedule's Add, and its drawer's title on a phone; its items are the event types' own words. */
+  addButton: 'Add an event',
+  addTitle: 'Add an event',
   /** Edge k: a division with practices and no games. The Schedule page says the first as one line above the practices
    *  (owner 2026-11-28); the hint is Schedule health's alone. */
   noGamesYet: (division: string) => `${division} has no games yet`,
@@ -503,7 +503,7 @@ export const GAME_WINDOW_WORDS = {
   eyebrow: (division: string) => `${division} · a game`,
   title: (home: string, away: string) => `${home} vs ${away}`,
   /** Add › A game: the shipped create words. */
-  addTitle: 'Add game',
+  addTitle: 'Add a game',
   create: 'Create game',
   saving: 'Saving…',
   when: 'When',

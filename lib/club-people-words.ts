@@ -38,7 +38,7 @@ export const PEOPLE_WORDS = {
     monthsAfter: 'months after it’s received',
     monthsLabel: 'Number of months',
     // Needed by is one framed list in two bands, a count of people at each row's end.
-    bandSeats: 'Seats and groups',
+    bandSeats: 'Roles and groups',
     bandRoles: 'Your club’s roles',
     peopleCaption: 'People',
     noOneCount: 'No one',
@@ -48,13 +48,13 @@ export const PEOPLE_WORDS = {
       'group:coaches': { label: 'Every coach', hint: 'Rep team staff and house-league coaches' },
       'seat:head_coach': { label: 'Head coaches', hint: 'Rep team head coaches only' },
       'group:board': { label: 'The board', hint: 'Owner, admins, league admin, registrar, treasurer' },
-      'seat:staff': { label: 'Staff', hint: 'Members with the Staff seat, such as a VP limited to rep teams' },
+      'seat:staff': { label: 'Staff', hint: 'Members with the Staff role, such as a VP limited to rep teams' },
       'seat:official': { label: 'Volunteer', hint: '' },
       // Board Ready Stage 7 C12d: a camp's two groups, set apart from each other.
       'group:camp_instructors': { label: 'Camp instructors', hint: 'Instructors on a camp or clinic' },
       'group:camp_helpers': { label: 'Camp helpers', hint: 'Helpers on a camp or clinic, any age' },
     } as Record<string, { label: string; hint: string }>,
-    submit: 'Add the type',
+    submit: 'Add document type',
     // The foot says what the type does before it is added.
     foot: (n: number) => (n === 0 ? 'No one needs it yet. You can still add it.' : n === 1 ? '1 person will need it.' : `${n} people will need it.`),
     added: (name: string) => `${name} added.`,
@@ -120,7 +120,7 @@ export const PEOPLE_WORDS = {
     expires: 'Expires',
     expiresNever: 'Never expires',
     expiresFromType: (months: number | null) => (months == null ? 'This type never expires.' : `${months} ${months === 1 ? 'month' : 'months'} after it’s received, as set for this type.`),
-    submit: 'Add the document',
+    submit: 'Add document',
     // /legal's add-file notice, word for word ("and {Name} when signed in": /legal re-check 2026-12-14, since "Your documents").
     // {Name} is the person's first name; the clock is the club's own setting.
     // Club seats Stage 2C (ruling 8): the clock is set in People › Setup, named only to someone who can open it (`setsClock`);
@@ -238,13 +238,13 @@ export const PEOPLE_WORDS = {
     invited: 'Invited',
     // A search or a Role filter that finds no one (the club itself is never empty: the owner is always listed).
     noneFound: 'No one matches.',
-    empty: 'No one yet. Everyone with a board role, a rep team seat or a house-league team is listed here automatically.',
+    empty: 'No one yet. Everyone with a board role, a role on a rep team or a house-league team is listed here automatically.',
     loadFailed: 'People didn’t load. Try again.',
   },
 
   // ── Where a role comes from (the Roles card's "Where" column; words record: "From" → "Where") ──
   where: {
-    member: 'Members',
+    member: 'The board',
     rep: 'Rep teams',
     league: 'House league',
     addedBy: (name: string | null) => (name ? `Added by ${name}` : 'Added by the club'),
@@ -321,9 +321,9 @@ export const PEOPLE_WORDS = {
     newRole: '＋ New role',
     newRoleName: 'New role',
     pickRole: 'Choose a role',
-    submit: 'Add the person',
+    submit: 'Add person',
     already: (name: string, roles: string) => `${name} is already in People${roles ? ` as ${roles}` : ''}. The role you pick is added to ${possessive(firstWord(name))} row.`,
-    addToRow: (name: string) => `Add the role to ${firstWord(name)}`,
+    addToRow: (name: string) => `Add role to ${firstWord(name)}`,
     // Refusals.
     needName: 'Enter a first and last name.',
     needEmail: 'Enter an email address.',
@@ -338,7 +338,7 @@ export const PEOPLE_WORDS = {
   // ── Add a role for someone already listed (tab 9) ──
   addRole: {
     title: (name: string) => `Add a role for ${name}`,
-    submit: 'Add the role',
+    submit: 'Add role',
   },
 
   // ── A role the club added (tab 3, "Sam Liu's Bench helper") ──
@@ -424,7 +424,7 @@ export const PEOPLE_WORDS = {
   },
 } as const;
 
-/** "Jordan Patel" → "Jordan" (the drawing's "Jordan's row", "Add the role to Jordan"). */
+/** "Jordan Patel" → "Jordan" (the drawing's "Jordan's row", "Add role to Jordan"). */
 export function firstWord(name: string): string {
   return name.trim().split(/\s+/)[0] || name;
 }

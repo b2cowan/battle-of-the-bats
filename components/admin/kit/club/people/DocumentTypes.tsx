@@ -42,7 +42,7 @@ function NeededByLines({ type, roleNames }: { type: DocumentTypeView; roleNames:
 }
 
 /**
- * The Needed by list: ONE framed list in two bands ("Seats and groups", then the club's own roles when it has any), a tick on
+ * The Needed by list: ONE framed list in two bands ("Roles and groups", then the club's own roles when it has any), a tick on
  * each row, what a seat or group covers beside it, and how many people it brings in at the row's end (owner 2026-12-13, the
  * Document types window redraw). Ticking Every coach says Head coaches are already included; both stay tickable, and the
  * total in the foot counts each person once.

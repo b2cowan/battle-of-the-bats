@@ -85,9 +85,9 @@ export const NOT_YOURS_PAGES: Record<NotYoursPage, PageWords> = {
   settings: { title: 'Settings', what: 'It holds the club’s name, web address, contact email and logo.', who: 'owner' },
   billing: { title: PLAN_BILLING_TITLE, what: 'It holds the club’s plan, its subscription and how it’s paid.', who: 'owner' },
   auditLog: { title: 'Audit log', what: 'It records changes to who has access to the club’s board and what they can do.', who: 'owner' },
-  members: { title: 'Members', what: MEMBERS_WHAT, who: 'grant' },
+  members: { title: 'The board', what: MEMBERS_WHAT, who: 'grant' },
   membersLimited: {
-    title: 'Members', what: MEMBERS_WHAT, who: 'wholeClub',
+    title: 'The board', what: MEMBERS_WHAT, who: 'wholeClub',
     instead: () => 'You can see who is on the club’s board under Organization › The board.',
   },
   // Club seats Stage 4, ruling 5: the Fields and permits holders open it too (Stage 3). A staff member or a treasurer can be given

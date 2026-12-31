@@ -306,7 +306,7 @@ export default function LedgerTab() {
 
   const bookFoot = canMove ? (
     <button type="button" className={`${pill.multiSelectOption} ${pill.multiSelectPick}`} onClick={() => setWin('ledger')}>
-      <Plus size={14} aria-hidden /> Add ledger
+      <Plus size={14} aria-hidden /> Add a ledger
     </button>
   ) : undefined;
 
@@ -344,8 +344,8 @@ export default function LedgerTab() {
                 onSelect={() => setPayees({ payee: null })} />
             </CoachToolbarMenu>
             {canMove && (
-              <button type="button" className={`btn btn-lime${isPhone ? ` ${ck.iconOnlyPhone}` : ''}`} onClick={() => setWin('add')} aria-label="Add entry">
-                <Plus size={15} aria-hidden /><span className={ck.btnWord}>Add entry</span>
+              <button type="button" className={`btn btn-lime${isPhone ? ` ${ck.iconOnlyPhone}` : ''}`} onClick={() => setWin('add')} aria-label="Add an entry">
+                <Plus size={15} aria-hidden /><span className={ck.btnWord}>Add an entry</span>
               </button>
             )}
           </div>

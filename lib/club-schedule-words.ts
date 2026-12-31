@@ -124,7 +124,7 @@ export const SCHEDULE_REFUSALS = {
   billNoPrice: 'Type what the teams pay: no permit prices this time.',
   billNoTime: 'Hand out some time before billing it.',
   billYearClosed: 'The bill would count in a closed fiscal year. Pick an open year’s budget line, or later payment dates.',
-  overLine: (left: number) => `The budget line has ${fmt(left)} left to allocate. Raise the line, bill a part of the cost, or bill from another line.`,
+  overLine: (left: number) => `The budget line has ${fmt(left)} left to bill. Raise the line, bill a part of the cost, or bill from another line.`,
   noTeamsMatch: 'Nothing on that list can be sent any more. Reload the preview.',
   placeGone: 'A venue or facility in this schedule isn’t on the Venues tab any more. Reload and pick it again.',
   /** A part the field's split no longer offers, or a part on a permit's time (mig 541's triggers). Working words. */
@@ -1212,8 +1212,8 @@ export const SCHEDULE_SCREEN_WORDS = {
   needFigures: 'Give each ticked team its figure.',
   over100: (over: string) => `The shares add up to more than 100%: take ${over}% off a level or a team.`,
   previewFailed: 'What this time holds couldn’t be worked out just now.',
-  loadingInputs: 'Loading the club’s teams and places…',
-  inputsFailed: 'The club’s teams and places didn’t load. Close this and try again.',
+  loadingInputs: 'Loading the club’s teams and venues…',
+  inputsFailed: 'The club’s teams and venues didn’t load. Close this and try again.',
 
   // Step 2 (specimen 5)
   threeMore: 'Three more drafts',

@@ -2,7 +2,7 @@ import { formatStoredDate } from './timezone';
 import { pluralize } from './utils';
 import { ASK_AGAIN_DAYS, DAY_MS, canAskAgain } from './league-time-handoff';
 import {
-  MEMBER_PROGRAMS, capabilitiesForLimited, whatTheyCanOpen, type MemberAccessInput,
+  MEMBER_PROGRAMS, capabilitiesForLimited, membersLabel, whatTheyCanOpen, type MemberAccessInput,
 } from './member-access';
 import type { EntitlementOrg } from './module-entitlements';
 import type { Capability } from './roles';
@@ -54,7 +54,8 @@ export const PAGE_ASKS: Partial<Record<NotYoursPage, AskableAccess>> = {
 };
 
 /** The page's fixed name in a notice or card: the Manage row's own label, so the card and the marked row agree. */
-export function accessLabel(access: AskableAccess): string {
+export function accessLabel(access: AskableAccess, org: EntitlementOrg): string {
+  if (access === 'module_members') return membersLabel(org);
   return MEMBER_PROGRAMS.find(p => p.module === access)?.label ?? access;
 }
 

@@ -702,7 +702,7 @@ describe('the place an address is in (the pinned bar, Phase 2)', () => {
     it('each fixed-name screen is a name with no tab row and no way back', () => {
       for (const [path, key, title] of [
         [`${B}/calendar`, 'calendar', 'Calendar'], [`${B}/schedules`, 'schedules', 'Schedules'],
-        [`${B}/notifications`, 'notifications', 'Notifications'], [`${B}/house-league`, 'hl-seasons', 'Seasons'],
+        [`${B}/notifications`, 'notifications', 'Notifications'], [`${B}/house-league`, 'hl-seasons', 'House league'],
         [`${B}/public-site`, 'public-site', 'Public site'], [`${B}/org/billing`, 'billing', 'Plan & billing'],
       ] as const) {
         const p = named(path);
@@ -711,7 +711,7 @@ describe('the place an address is in (the pinned bar, Phase 2)', () => {
         assert.deepEqual(p?.tabs, [], `${path}: no tab row`);
         assert.equal(p?.back, undefined, `${path}: no way back`);
       }
-      assert.deepEqual(named(`${B}/house-league`)?.facts, ['House league'], 'Q2: the phone line says the section');
+      assert.deepEqual(named(`${B}/house-league`)?.facts, [], 'named after its section (Club seats Stage 5, name 1), so the phone line never says it twice');
     });
 
     it('each screen refuses exactly where its page does: the club’s name, never the screen’s (Q5)', () => {

@@ -270,7 +270,7 @@ export default function MembersKit() {
   }
   const handleExportXLSX = () => downloadXLSX(
     buildFilename({ org: slug, dataset: 'members' }, 'xlsx'),
-    serializeHeaders(exportCols), serializeRows(exportRows(), exportCols), 'Members');
+    serializeHeaders(exportCols), serializeRows(exportRows(), exportCols), pageTitle);
   const handleExportCSV = () => downloadCSVBlob(
     buildFilename({ org: slug, dataset: 'members' }, 'csv'),
     generateCSV(serializeHeaders(exportCols), serializeRows(exportRows(), exportCols)));
