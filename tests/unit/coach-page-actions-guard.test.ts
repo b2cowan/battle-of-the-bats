@@ -97,6 +97,8 @@ const KNOWN_PROPS = new Set([
   'actionsPhoneOnly',
   // Staff on a phone P4 (owner 2026-12-24): the actions are a computer's only (Notifications) — a phone draws them in the list's row.
   'actionsDeskOnly',
+  // Staff on a phone F-B (owner 2026-12-31): a phone's row says "Best on a computer" (Money's Budget and Budget vs. Actual).
+  'bestOnAComputer',
   'help', 'helpLabel', 'variant',
   /* ⚖ THE WAY UP, in the header's leading corner, mirroring the help "?" at the trailing one.
      The pilot ENDED on 2026-08-26 (owner ruled the spread after walking the commitment screen):

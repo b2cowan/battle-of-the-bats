@@ -31618,3 +31618,16 @@ Built 2026-12-31; no migration, no plan gate moved. Brief `PRACTICE_PLANS_STAGE1
 
 **Checks:** typecheck clean; layout: no new findings on twelve practice screens at 361, 768 and 1440. The full unit suite has two failures and the changed-file checks have four, all in the club-side and camps work being built beside this. Found on the last press-through and fixed: the delete question kept "no count" when the bin was pressed before the counts had loaded.
 <!-- /§748 -->
+
+## §749 · Staff on a phone · The floor (F-A, its part 4, and F-B) — **On a phone, the 11 desk jobs say "Best on a computer" once, and everything on them still works. On a phone and a tablet, small buttons and typing boxes are a fingertip tall and typing doesn't zoom the page. A computer is unchanged, except that the portal tour starts below the top bar.** — ⏳ **OWNER WALK OWED**
+<!-- §749 -->
+**Walk:** [STAFF_ON_A_PHONE_FLOOR_WALK.html](STAFF_ON_A_PHONE_FLOOR_WALK.html), artifact https://claude.ai/artifact/RZwt2vWrpVvEcGFpcSD1dg (46 steps in seven parts, then 4 owner calls). Parts 1 to 6 on the dev server; Part 7 is the Android test app, on staging. Logins, all `UATPassword2026!`: `uat-coach@uat-test-org.local`, `uat-club-coach-15aaa@uat-rep-club.local`, `uat-club-owner@uat-rep-club.local`, `uat-owner@uat-test-org.local`, `signal-vol1@uat-signal.local`. Nothing in it is saved, so there is no reset. Parts 1 to 6 were pressed through in a browser first; Part 7 was not.
+
+F-A committed `7918020be`, part 4 `383ffdbf5`; F-B built 2026-12-31. No migration, no plan gate moved. Rulings: `memory/design_decisions.md` 2026-12-31. Held by `staff-phone-floor`, `staff-phone-fb` and a new layout rule: the line shows once on each of the 11, on no other swept screen, and never above 640.
+
+**Where the build went past the brief:** no line where there is no table (a team with no budget, a club year with nothing in it), or while a step is still loading. A coach who can only view money has no button row on a phone, so the line keeps that row alone. Two dues buttons the floor had missed are 44 tall on a phone and a tablet.
+
+**/simplify, then /review (F-B; standard; correctness, blast radius), 2026-12-31:** no Critical. **Fixed, High:** two older tests the new header setting broke. **Fixed, Medium:** the line showed on a budget page with no budget. **Fixed, Low:** Generate games showed it before its choices were up; a quiet reload could drop it; a false alarm in the new layout rule. **Left, Low:** a resumed layout run doesn't notice a change to a screen's settings alone.
+
+**Checks:** typecheck clean; the full unit suite passes (26,124, 6 skipped). Layout on the 20 screens touched, at 361, 768 and 1440: the new rule passes on all; two older findings remain (a long test-season name in the switcher at 361, and the 7px late label recorded in §745). **Not covered:** Generate games past its first step on screen, and the Android app.
+<!-- /§749 -->

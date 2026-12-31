@@ -26,6 +26,7 @@ export function TournamentAdminHeader({
   meta,
   actions,
   locked = false,
+  bestOnAComputer = false,
 }: {
   /** The page's name, in sentence case. */
   title: React.ReactNode;
@@ -33,6 +34,8 @@ export function TournamentAdminHeader({
   actions?: React.ReactNode;
   /** When true, renders a read-only banner below the header. */
   locked?: boolean;
+  /** A desk job is on screen: `AdminPageHeader`'s line on a phone. */
+  bestOnAComputer?: boolean;
 }) {
   return (
     <>
@@ -41,6 +44,7 @@ export function TournamentAdminHeader({
         title={title}
         titleChips={meta}
         actions={actions}
+        bestOnAComputer={bestOnAComputer}
       />
       {locked && (
         <div className={styles.kitLockedBanner} role="status">

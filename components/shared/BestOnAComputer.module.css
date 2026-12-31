@@ -1,0 +1,18 @@
+/* "Best on a computer" (PHONE_STANDARD.md PH8): the look of the accounting lock line (`Money.module.css` `.lockLine`). A phone's only. */
+.line { display: none; }
+@media (max-width: 640px) {
+  .line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    min-width: 0;
+    margin: 0 0 0.75rem;
+    font-size: var(--type-support);
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
+  /* In a header's row of buttons: the row's empty left end, centred on them by the row, no added height. */
+  .inRow { margin: 0; }
+}
+/* On the first line when the words wrap. */
+.mark { flex: none; margin-top: 0.15rem; }

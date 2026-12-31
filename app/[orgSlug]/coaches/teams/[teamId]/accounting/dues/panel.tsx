@@ -2743,7 +2743,7 @@ export function PlayerDuesPanel({
 
               {moneyCanWrite && (
                 <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                  <button className={styles.btnPrimary} onClick={() => setApplyAllOpen(true)}>
+                  <button className={`${styles.btnPrimary} ${styles.duesStart}`} onClick={() => setApplyAllOpen(true)}>
                     <DollarSign size={14} aria-hidden /> Set dues for all players
                   </button>
                   <span className={styles.settingRowDesc}>
@@ -4506,7 +4506,7 @@ export function PlayerDuesPanel({
                     {/* Same gate as Edit schedule above (Phase B) — the read-only empty state
                         keeps its sentence and loses the door the server would refuse. */}
                     {moneyCanWrite && (
-                      <button className={styles.btnPrimary} onClick={() => openEdit(selected)}>
+                      <button className={`${styles.btnPrimary} ${styles.duesStart}`} onClick={() => openEdit(selected)}>
                         Set dues schedule
                       </button>
                     )}

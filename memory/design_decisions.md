@@ -7,6 +7,18 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-31 — "BEST ON A COMPUTER": WHERE THE LINE SITS, WHICH PAGES CARRY IT, AND AT WHAT WIDTH (owner, all four as recommended, from the drawing "Staff on a phone · The floor")
+**Decision (as ruled):**
+1. **Where it sits:** the first thing under the tabs, on a row of its own. Where the page opens with a row holding only buttons at the right, it takes that row's empty left end and adds no height. In a full-screen window it is first in the body, under the title, and scrolls away with the form. Not in the top bar (a coach's or a tournament's bar already uses its small line to say the team or the event) and not at the foot of the page (few would reach it).
+2. **Which pages:** only where the words are true: a phone cuts the table off, leaves part of the job out, builds a schedule or bracket you need to see whole, or the job starts from a spreadsheet file. Eleven places: club Budget; club Budget vs. Actual; coach Budget; coach Budget vs. Actual; house league Teams & draft; house league Generate games; the round-robin generator; the playoff generator; the bracket editor; Import games; Import teams. ↩ Narrows the list of 2026-12-19 (F1), which also named the ledgers, permits, merging duplicates, the audit logs, document templates and the public site's look: opened on a phone, those read well.
+3. **Phones only,** 640 and under. On a tablet the tables fit, so the words would not be true.
+4. **"Coaches portal tap targets" folds into the floor** and closes when the floor is walked.
+**The look:** a small computer mark and the four words, at 12px in the quiet ink the product uses for notes. No box, no colour, nothing to tap or dismiss, no plan or price words.
+**Rationale:** a line that sits on pages which work teaches people to skip it on the pages where it matters.
+**Decided by:** owner, by the drawing's Copy summary.
+**Added while building (the assistant's, not ruled):** a coach who can only view money has no button row on a phone, so the line keeps that row alone; the line waits for the table, so it never stands over a loading or a failed screen; Budget and Budget vs. Actual, the coach's and the club's, have no line while there is no budget to show, because there is no table to run off the screen.
+**Applies to:** `components/shared/BestOnAComputer.tsx` (`PHONE_STANDARD.md` PH8). Held by `tests/unit/staff-phone-fb.test.ts` and the layout check's `best-on-a-computer`.
+
 ### 2026-12-30 — CLUB SEATS STAGE 5: ONE NAME PER THING, ALL SEVENTEEN (owner, all as recommended, from docs/projects/active/CLUB_SEATS_STAGE5_DRAWING.html)
 **Decision (as ruled), and the three that go back on an earlier ruling:**
 1. **House league's page is titled House league** and a season's way back reads "← House league". ↩ Replaces "Seasons" (2026-11-08): the menu row said House league and the page it opened said Seasons, so the page did not answer to its own door.

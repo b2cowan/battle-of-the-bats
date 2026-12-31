@@ -5676,6 +5676,8 @@ a.oneChip:hover { border-color: currentColor; }
    stays inside the form; the words keep their place. */
 .duesScheduleForm { margin-inline: -1.5rem; padding-inline: 1.5rem; }
 @media (max-width: 768px) { .duesScheduleForm .input { min-height: var(--tap-min, 44px); } }
+/* The two buttons that start a team's dues, and one player's, before there are any ("Set dues for all players", "Set dues schedule"). */
+@media (max-width: 768px) { .duesStart { min-height: var(--tap-min, 44px); } }
 /* A full-screen window's sides are 0.9rem, and its foot has no space of its own above it (`margin-top: auto`, which only a
    direct child of the window can use): the bar sat on the Notes box. */
 @media (max-width: 640px) {

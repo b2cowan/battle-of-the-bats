@@ -21,6 +21,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Check, ChevronUp, MoreHorizontal, Plus } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import BestOnAComputer from '@/components/shared/BestOnAComputer';
 import { useHouseLeagueAccess, useSeasonAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
 import ck from '../../ClubKit.module.css';
 import { Callout, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead } from '../../RepKit';
@@ -320,6 +321,7 @@ export default function TeamsScreen() {
 
   return (
     <div className={`${repKit.page} ${repKit.moneyFrame} ${css.screen}`}>
+      <BestOnAComputer />
       {sub}
       {/* ⚖ THE DIVISION IS THE TOOLBAR'S SCOPE, NOT A SECOND TAB ROW (Club Tier Stage 13i, owner 2026-11-06, Settle 2): the
           season's own tab row sits above, so the division is picked with the pick-one box Registrations uses, at the

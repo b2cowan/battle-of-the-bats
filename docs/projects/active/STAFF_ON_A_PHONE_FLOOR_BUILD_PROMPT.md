@@ -5,8 +5,9 @@ Two pieces. Each is its own go and its own fresh chat. Paste one line:
 1. "Execute Session F-A of docs/projects/active/STAFF_ON_A_PHONE_FLOOR_BUILD_PROMPT.md" (every small tap target and small typing field, on a phone and a tablet)
 2. "Execute Session F-B of docs/projects/active/STAFF_ON_A_PHONE_FLOOR_BUILD_PROMPT.md" (the line "Best on a computer")
 
-**Order:** either first; they share almost no files. **F-A can start now:** its sizes are already ruled. **F-B can start on
-the owner's go:** the four questions were ruled on 2026-12-31, all as recommended. The drawing: <https://claude.ai/artifact/HhzCD2tySXTxLACjAANGeA> (slug
+**Both are built:** F-A 2026-12-30 (part 4 on 12-31), F-B 2026-12-31. One walk covers the floor (ledger §749,
+[STAFF_ON_A_PHONE_FLOOR_WALK.html](STAFF_ON_A_PHONE_FLOOR_WALK.html)). The four questions were ruled
+2026-12-31, all as recommended. The drawing: <https://claude.ai/artifact/HhzCD2tySXTxLACjAANGeA> (slug
 `874b3747-efd4-452c-be21-81d25d95e7ff`; saved copy [staff-on-a-phone-floor/index.html](staff-on-a-phone-floor/index.html)).
 
 **Pasting a line is the go for that piece only.** No commit, push or release without the owner's yes.
@@ -233,6 +234,23 @@ The bank balance check and People's document rules were Session 0's own addition
 - `PHONE_STANDARD.md`: PH8 is built and names its check. If question 2 is ruled as recommended, "F1's three columns" carries the
   test ("cut off, left out, seen whole, or starts from a file") and the date. The plan's §5 sort keeps its columns.
 - `memory/design_decisions.md` has the four rulings in words, not "as drawn".
+
+### Built (2026-12-31)
+
+The 11 places carry the line, from one part. A coach's or a tournament's page header draws it in its row of buttons when the page
+asks (`bestOnAComputer`), so no header gained a slot for words under a title.
+
+- **A coach who can only view money has no button row on a phone** (nothing to record, and Import is a computer's). The line keeps
+  the row alone there. The brief had not covered this.
+- **The coach's two tabs say when their table is up,** because the header sits above them: no line while a tab loads, when it
+  failed.
+- **No line where there is no table:** a team with no budget yet, or a club year with nothing in it, on Budget and on Budget vs. Actual.
+  Nothing is cut off there, so the words would not be true.
+- **Generate games:** no line while a step is still reading its time or its choices.
+- **Two small buttons the floor had missed,** found while pressing through its walk: "Set dues for all players" and "Set dues schedule",
+  on a team with no dues yet, were 31px tall. Now 44 on a phone and a tablet. No sweep entry has a team with no dues. The cause is
+  wider: the coach portal's main button is 31px by itself and each screen raises it. Raising it once is a call in the walk.
+- **`TournamentAdminUI.tsx`** passes the word through to the shared header; it draws nothing itself.
 
 ---
 

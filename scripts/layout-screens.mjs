@@ -1476,8 +1476,8 @@ export const SCREENS = [
      redirects into these URLs now — never point a screen at one, or every Money screen silently
      measures the redirect target's default state instead). */
   { id: 'coach-accounting',        session: 'coach', path: (c) => `${team(c)}/accounting`,                              ready: 'h1' },
-  { id: 'coach-budget',            session: 'coach', path: (c) => `${team(c)}/accounting?section=budget`,           ready: 'h1' },
-  { id: 'coach-budget-vs-actual',  session: 'coach', path: (c) => `${team(c)}/accounting?section=budget-vs-actual`, ready: 'h1' },
+  { id: 'coach-budget', bestOnAComputer: true, session: 'coach', path: (c) => `${team(c)}/accounting?section=budget`,           ready: 'h1' },
+  { id: 'coach-budget-vs-actual', bestOnAComputer: true, session: 'coach', path: (c) => `${team(c)}/accounting?section=budget-vs-actual`, ready: 'h1' },
   /* ⚠⚠ THE REPORT'S OTHER TWO VIEWS, AND THE BUDGET TAB'S BY-PERIOD GRID, LIVE IN DEVICE MEMORY —
      NOT THE URL. So the entry above has only ever measured the Statement, and `coach-budget`
      only the List: By activity, Months and By period had never been rendered by this sweep. The
@@ -1487,11 +1487,11 @@ export const SCREENS = [
      product writes; see `prefsKey` in the BvA panel and `viewPrefsKey` in the Budget panel); the
      runner seeds them, reloads, measures, and removes them again. Three entries, because each is
      a different table with its own controls. */
-  { id: 'coach-bva-activity', session: 'coach', path: (c) => `${team(c)}/accounting?section=budget-vs-actual`, ready: 'h1',
+  { id: 'coach-bva-activity', bestOnAComputer: true, session: 'coach', path: (c) => `${team(c)}/accounting?section=budget-vs-actual`, ready: 'h1',
     storage: (c) => ({ [`flhq-coach-bva-view:${c.teamId}:${c.programYearId}`]: JSON.stringify({ view: 'activity' }) }) },
-  { id: 'coach-bva-months',   session: 'coach', path: (c) => `${team(c)}/accounting?section=budget-vs-actual`, ready: 'h1',
+  { id: 'coach-bva-months', bestOnAComputer: true, session: 'coach', path: (c) => `${team(c)}/accounting?section=budget-vs-actual`, ready: 'h1',
     storage: (c) => ({ [`flhq-coach-bva-view:${c.teamId}:${c.programYearId}`]: JSON.stringify({ view: 'months' }) }) },
-  { id: 'coach-budget-period', session: 'coach', path: (c) => `${team(c)}/accounting?section=budget`, ready: 'h1',
+  { id: 'coach-budget-period', bestOnAComputer: true, session: 'coach', path: (c) => `${team(c)}/accounting?section=budget`, ready: 'h1',
     storage: (c) => ({ [`flhq-coach-budget-view:${c.teamId}:${c.programYearId}`]: JSON.stringify({ view: 'period' }) }) },
   /* ⚠ ONE SCREEN BECAME TWO (Money split P1, 2026-08-16) — a DELIBERATE baseline edit, not drift.
      `coach-expenses` measured a screen holding four sub-tabs; Transactions and Payables are now
@@ -2106,9 +2106,9 @@ export const SCREENS = [
   // Club seats Stage 4: the list behind the "Owed to the club" tile, one level down, for both people who open the tile.
   { id: 'admin-accounting-owed',       area: 'accounting', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/accounting/owed` },
   { id: 'admin-accounting-owed-treasurer', area: 'accounting', session: 'repClubTreasurer', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/accounting/owed` },
-  { id: 'admin-accounting-budget',     area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget` },
-  { id: 'admin-accounting-bva',        area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget-vs-actual` },
-  { id: 'admin-accounting-allocate',   area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget?line=${c.clubBudgetLineId}` },
+  { id: 'admin-accounting-budget', bestOnAComputer: true, area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget` },
+  { id: 'admin-accounting-bva', bestOnAComputer: true, area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget-vs-actual` },
+  { id: 'admin-accounting-allocate', bestOnAComputer: true, area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/budget?line=${c.clubBudgetLineId}` },
   // Club Tier Stage 3a: Accounting is one page with tabs. The Ledger tab IS the book (the Book pill
   // switches it); Allocations and Payment requests moved here from Rep Teams (the old addresses
   // forward, so they are no longer screens of their own). Club Accounting · Teams (2026-10-16): Teams is the second tab, and
@@ -2341,7 +2341,7 @@ export const SCREENS = [
     path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule`, interact: openLeagueGameTimes },
   // Scheduling end to end Stage 3 — Generate games (Tools), its first step in the medium window. Offered only while a
   // division has two teams and no games; when the fixture's divisions all have games the entry measures nothing new.
-  { id: 'admin-hl-schedule-generate', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
+  { id: 'admin-hl-schedule-generate', bestOnAComputer: true, area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
     path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule`, interact: openLeagueGenerate },
   // Scheduling end to end Stage 4 — Practice time (Tools) with each team's practices under the result: the table in the
   // medium window, its pinned headings, and the phone's rows.
@@ -2354,7 +2354,7 @@ export const SCREENS = [
   { id: 'admin-hl-time-own', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
     path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule?time=1&add=1`, interact: waitForLeagueTime },
   { id: 'admin-hl-standings',         area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/standings` },
-  { id: 'admin-hl-teams',              area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/teams` },
+  { id: 'admin-hl-teams', bestOnAComputer: true, area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/teams` },
 
   // ── Tournaments — the tournament-only frame (uat-plus-org), the Championship pinned by address ──
   ...[
@@ -2420,6 +2420,7 @@ export const SCREENS = [
     ['admin-t-schedule-move-order', openScheduleMoveOutOfOrder, '[role="dialog"]'],
   ].map(([id, interact, scope]) => ({ id, area: 'tournaments', session: 'orgOwner', ready: 'h1', interact,
     ...(scope ? { scope } : {}),
+    ...(/-(?:bracket-editor|generator|playoff-generator)$/.test(id) ? { bestOnAComputer: true } : {}),
     // The fixture's game day is in the past: pin the page's clock to the morning of it, so its games are still to play
     // (a played game has no move sheet), as the rain delay's entry does.
     ...(id === 'admin-t-schedule-move-order' ? { clock: (c) => `${c.tournamentGameDay}T07:00:00-04:00` } : {}),
@@ -2430,10 +2431,10 @@ export const SCREENS = [
     path: (c) => `/${c.tournOrgSlug}/admin/tournaments/schedule?tournamentId=${c.tournamentId}` },
   // The import sheet, nothing chosen (Stage 5, E10 — Data tools retired): teams from Teams' Tools, games from the
   // schedule's Tools.
-  { id: 'admin-t-teams-import', area: 'tournaments', session: 'orgOwner', ready: 'h1', scope: '[role="dialog"]',
+  { id: 'admin-t-teams-import', bestOnAComputer: true, area: 'tournaments', session: 'orgOwner', ready: 'h1', scope: '[role="dialog"]',
     interact: openTeamsImport,
     path: (c) => `/${c.tournOrgSlug}/admin/tournaments/registrations?tournamentId=${c.tournamentId}` },
-  { id: 'admin-t-schedule-import', area: 'tournaments', session: 'orgOwner', ready: 'h1', scope: '[role="dialog"]',
+  { id: 'admin-t-schedule-import', bestOnAComputer: true, area: 'tournaments', session: 'orgOwner', ready: 'h1', scope: '[role="dialog"]',
     interact: (p) => openScheduleTool(p, 'Import games from a spreadsheet', '[role="dialog"]'),
     path: (c) => `/${c.tournOrgSlug}/admin/tournaments/schedule?tournamentId=${c.tournamentId}` },
   // A club's own tournament, inside the CLUB frame — the tournament screens under the other rail.

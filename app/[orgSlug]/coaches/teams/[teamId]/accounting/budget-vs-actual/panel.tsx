@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback, useMemo, useRef, use, Fragment, type ReactNode } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, use, Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
 import { TrendingUp, ChevronRight } from 'lucide-react';
 import ColumnPager from '@/components/coaches/ColumnPager';
@@ -1129,11 +1129,14 @@ function duesNotSetCaption(
 export function BudgetVsActualPanel({
   params: paramsPromise,
   tabActive = true,
+  onTableUp,
 }: {
   params: Promise<{ orgSlug: string; teamId: string }>;
   /** Is this tab the one on screen? The hub keeps a visited panel mounted, hidden — the month grid's cell windows
    *  show only while it is (One Window 2d; see MoneyMonthGrid's `tabActive`). */
   tabActive?: boolean;
+  /** See the Money page's `PanelProps`. */
+  onTableUp?: (up: boolean) => void;
 }) {
   const params = use(paramsPromise);
   const { orgSlug, teamId } = params;
@@ -1845,6 +1848,14 @@ export function BudgetVsActualPanel({
        2026-09-10 — the whole state is gone. */
   }
 
+  // With no budget yet there is no table, only the way to make one.
+  const tableUp = !ctxLoading && page.hasAccess && !loading && !error && !!data && data.effectiveBudget !== 0;
+  // Only the tab on screen speaks, and before the paint: a hidden one stays silent, so it can never overrule it.
+  useLayoutEffect(() => {
+    if (!tabActive || !tableUp) return;
+    onTableUp?.(true);
+    return () => onTableUp?.(false);
+  }, [tabActive, tableUp, onTableUp]);
   if (ctxLoading) return <LoadingState label="Loading the report…" />;
   if (!page.hasAccess) {
     return (

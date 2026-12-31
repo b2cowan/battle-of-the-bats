@@ -49,6 +49,7 @@ import {
   BRACKET_WORDS as BW, DRAFT_SAVE_FAILED, GENERATOR_WORDS as GW, PLAYOFF_GENERATOR_WORDS as W, SCHEDULE_DAY_WORDS as SW,
   bracketWhen, durationWords, refusalReason, slotWords,
 } from '@/lib/schedule-words';
+import BestOnAComputer from '@/components/shared/BestOnAComputer';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
 import { Callout, ClubRow, ClubRowBand, ClubRowFrame, ClubRowList } from '@/components/admin/kit/club/RepKit';
 import { CheckChoice, screenParts } from '@/components/admin/tournament/ScreenParts';
@@ -920,6 +921,7 @@ export default function PlayoffGenerator({
           </>
         )}
       >
+        <BestOnAComputer />
         {step === 'settings' ? settingsBody : draftsBody}
       </KitDialog>
 

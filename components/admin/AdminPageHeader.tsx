@@ -20,6 +20,7 @@
 import { Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import BestOnAComputer from '@/components/shared/BestOnAComputer';
 import { useDeskTitle } from './DeskNamedPage';
 import styles from './AdminPageHeader.module.css';
 
@@ -34,11 +35,15 @@ export default function AdminPageHeader({
   actions,
   backTo,
   inlineActions = false,
+  bestOnAComputer = false,
 }: {
   /** On a phone the actions join the title's line (44px each, help last) instead of dropping to a row
    *  of their own — the tournament screens' header (Tournament admin redesign G1, 2026-09-29), whose
    *  actions are icons on a phone. Other areas keep the row until their own redesign says otherwise. */
   inlineActions?: boolean;
+  /** This page is a desk job: on a phone the row's empty left end says "Best on a computer" (`BestOnAComputer`, PHONE_STANDARD.md
+   *  PH8). A neighbour of the buttons, never a caption under the title, so only for a page the chrome names, with `actions`. */
+  bestOnAComputer?: boolean;
   /** The program or tournament the page sits in. Never a count — that is a subtitle wearing a hat. */
   eyebrow?: ReactNode;
   /** The eyebrow as a PATH — "Rep Teams · Northfield Minor Ball", each step with an `href` a link back —
@@ -89,6 +94,7 @@ export default function AdminPageHeader({
           </div>
         </div>
       </div>
+      {bestOnAComputer && <BestOnAComputer inRow />}
       {actions && <div className={styles.actions}>{actions}</div>}
     </div>
   );

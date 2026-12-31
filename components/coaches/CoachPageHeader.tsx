@@ -8,6 +8,7 @@ import HelpButton from '@/components/help/HelpButton';
 import { useCoachPageHelp } from '@/components/coaches/CoachPageHelpSlot';
 import { useCoachDeskTitle } from '@/components/coaches/CoachDeskTitle';
 import CoachDeskNudge from '@/components/coaches/CoachDeskNudge';
+import BestOnAComputer from '@/components/shared/BestOnAComputer';
 import CoachBarName, { useCoachBarNameSlot, useCoachRecordSlot } from '@/components/coaches/CoachBarName';
 import type { HelpRequest } from '@/components/help/help-drawer-context';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
@@ -87,6 +88,7 @@ export default function CoachPageHeader({
   actionsPhoneInTitleRow,
   actionsPhoneOnly,
   actionsDeskOnly,
+  bestOnAComputer,
   help,
   helpLabel,
   variant = 'standard',
@@ -142,6 +144,12 @@ export default function CoachPageHeader({
    * list's row of controls there — Staff on a phone P4, owner 2026-12-24), so the header has none on a phone or a tablet.
    */
   actionsDeskOnly?: boolean;
+  /**
+   * This page is a desk job: on a phone the row's empty left end says "Best on a computer" (`BestOnAComputer`, PHONE_STANDARD.md
+   * PH8). A neighbour of the buttons, never a caption under a title, so only for a page the phone's bar names (every hub page). With
+   * no buttons a phone shows (Money for a coach who can only view it), the line keeps the row alone.
+   */
+  bestOnAComputer?: boolean;
   /** Help drawer request → the iconOnly "?" in its fixed corner slot. */
   help?: HelpRequest;
   /** The page name the help drawer opens under (falls back to the request's own label). */
@@ -252,7 +260,7 @@ export default function CoachPageHeader({
   // them (/review 2026-11-12: a view-only coach's Money import row went missing at 768). With none, the header draws
   // nothing at that width (`data-phone-row`: 'empty' at 900 and below, 'tablet' at 640 and below).
   const tabletRowHas = (!!actions && !actionsDeskOnly) || helpOnRow;
-  const phoneRowHas = (!!actions && !actionsDeskOnly && !actionsPhoneHidden) || helpOnRow;
+  const phoneRowHas = (!!actions && !actionsDeskOnly && !actionsPhoneHidden) || helpOnRow || !!bestOnAComputer;
   // ⚖ ONE TITLE, ONE HOME PER WIDTH (navigation Phase 5b, owner 2026-11-12). One level down the record's title and chips are drawn
   // in the CHROME — the strip's slot on a computer (`recordSlot`, "← Roster │ Avery Test"), the bar's on a phone and tablet
   // (`CoachBarName`; owner 2026-11-12: "the arrow is the only thing representing back and the bar always names the place you are
@@ -313,6 +321,7 @@ export default function CoachPageHeader({
           </div>
         )}
       </div>
+      {bestOnAComputer && <BestOnAComputer inRow />}
       {actions && (
         <div className={`${styles.pageHeaderActions}${actionsPhoneHidden ? ` ${styles.pageHeaderActionsWideOnly}` : ''}`}>
           {actions}

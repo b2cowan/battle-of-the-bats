@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import BestOnAComputer from '@/components/shared/BestOnAComputer';
 import KitDialog, { DialogCancel } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
 import { repKit } from '../../RepKit';
@@ -496,6 +497,7 @@ export default function GenerateGamesWindow({
   return (
     <KitDialog kind="form" size={level === 'drafts' ? 'xwide' : 'medium'} eyebrow={eyebrow} title={title} onClose={onClose} busy={busy || making}
       levelKey={`${level}:${division.id}`} footer={footer} footerStart={footerStart}>
+      {(level === 'time' ? time : level === 'drafts' || plan) && <BestOnAComputer />}
       {body}
     </KitDialog>
   );

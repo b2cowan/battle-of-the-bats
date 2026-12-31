@@ -69,6 +69,9 @@ type PanelProps = {
   /** The Ledger alone uses this: it says whether its Balance check view is on screen, so this page's "?" can open the bank
    *  guide there (owner 2026-11-22: the page's own link to the guide is gone — one door, the drawer). */
   onBankView?: (on: boolean) => void;
+  /** The Budget and Budget vs. Actual tabs alone use this: the one on screen says when its table is up (not loading, not
+   *  failed), so this page's header can say "Best on a computer" beside Record on a phone (Staff on a phone F-B). */
+  onTableUp?: (up: boolean) => void;
 };
 const ORG_ONLY_SECTIONS = new Set<SectionId>(['club']);
 const PANELS: { id: SectionId; Component: ComponentType<PanelProps> }[] = [
@@ -283,6 +286,7 @@ export default function CoachesAccountingPage({
   const [recordNonce, setRecordNonce] = useState(0);
   /** The Ledger's Balance check view is on screen: the "?" then opens the bank guide, not the Ledger's. */
   const [ledgerOnBank, setLedgerOnBank] = useState(false);
+  const [tableUp, setTableUp] = useState(false);
   const [recordIntent, setRecordIntent] = useState<RecordMoneyIntent | null>(null);
   /**
    * The one way in, for every door (P2). The header button calls it with a tab-shaped guess; the
@@ -584,6 +588,7 @@ export default function CoachesAccountingPage({
         ) : undefined}
         actionsPhoneHidden={!canWrite}
         actionsPhoneInTitleRow
+        bestOnAComputer={tableUp}
         helpLabel="Money"
         help={effectiveSection === 'ledger' && ledgerOnBank
           ? { module: 'coaches', sectionIds: ['premium-money-bank'], fullGuideHref: `/${orgSlug}/coaches/help#premium-money-bank` }
@@ -651,7 +656,8 @@ export default function CoachesAccountingPage({
             if (!visited.has(id)) return null;
             return (
               <div key={id} style={{ display: effectiveSection === id ? 'block' : 'none' }}>
-                <Component params={paramsPromise} tabActive={effectiveSection === id} onBankView={id === 'ledger' ? setLedgerOnBank : undefined} />
+                <Component params={paramsPromise} tabActive={effectiveSection === id} onBankView={id === 'ledger' ? setLedgerOnBank : undefined}
+                  onTableUp={setTableUp} />
               </div>
             );
           })}

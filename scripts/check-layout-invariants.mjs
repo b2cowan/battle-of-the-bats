@@ -653,7 +653,7 @@ if (pairCount === 0) {
  * Returns findings: { rule, signature, detail }.
  */
 function probeInPage(opts) {
-  const { scopeSel, tapFloor, exempt, only, contrastExempt = [], overflowExempt = [] } = opts;
+  const { scopeSel, tapFloor, exempt, only, contrastExempt = [], overflowExempt = [], bestOnAComputer = false } = opts;
   const wanted = (rule) => !only || only.includes(rule);
   const out = [];
   const add = (rule, signature, detail) => out.push({ rule, signature, detail });
@@ -1257,9 +1257,9 @@ function probeInPage(opts) {
   //     preview's own strip; `/{org}/admin/onboarding`: a first run, before the workspace (a club's checklist there does draw it).
   //   - an open chat room at 640 and under: the room's own header names it (the coach bar stands down, `teamHeaderPhoneChat`).
   // Signing in is `/auth`, which is no staff address.
+  const at = window.location.pathname;
+  const staff = /^\/(?:coaches|[^/]+\/(?:admin|coaches|scorekeeper|check-in|instructor))(?:\/|$)/.test(at);
   if (wanted('one-top-bar') && window.innerWidth <= 900) {
-    const at = window.location.pathname;
-    const staff = /^\/(?:coaches|[^/]+\/(?:admin|coaches|scorekeeper|check-in|instructor))(?:\/|$)/.test(at);
     const outside = /^\/coaches\/(?:start|join|checkout)(?:\/|$)/.test(at)
       || /^\/[^/]+\/admin\/(?:(?:tournaments|public-site)\/preview|onboarding)(?:\/|$)/.test(at)
       || (window.innerWidth <= 640 && /\/coaches\/teams\/[^/]+\/chat(?:\/|$)/.test(at));
@@ -1267,6 +1267,18 @@ function probeInPage(opts) {
       const bars = Array.from(document.querySelectorAll('[data-shared-page-bar]')).filter(visible).length;
       if (bars > 1 || (bars === 0 && !outside)) add('one-top-bar', 'the phone top bar', `${bars === 0 ? 'no shared top bar' : `${bars} shared top bars`} on a staff screen (exactly one, Staff on a phone S1-E)`);
     }
+  }
+
+  // ── "Best on a computer" (Staff on a phone F-B, PHONE_STANDARD.md PH8, owner 2026-12-31) ──
+  //
+  // At 640 and under a desk job carries the line exactly once, and no other staff screen carries it; above 640 nothing does. The
+  // desk jobs are the screens marked `bestOnAComputer` in layout-screens.mjs: a new one is the owner's call. Read from the whole
+  // document, not the scope, so a page and a window over it can never both say it. In a window (`scope`) it is due only
+  // once the window is open: Generate games stays shut when every division of the fixture has games.
+  if (wanted('best-on-a-computer') && staff) {
+    const lines = Array.from(document.querySelectorAll('[data-best-on-a-computer]')).filter(visible).length;
+    const due = bestOnAComputer && (!scopeSel || !!document.querySelector(scopeSel)) && window.innerWidth <= 640 ? 1 : 0;
+    if (lines !== due) add('best-on-a-computer', 'the line "Best on a computer"', `${lines} shown, ${due} due at ${window.innerWidth}px`);
   }
 
   // ── Field size (One app Track C, owner ruling H1, 2026-12-19) ─────────────────────────────
@@ -1931,7 +1943,7 @@ async function measureScreen(page, screen, w, early) {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: BUDGET_MS });
     await waitReady(page, screen.ready, early);
     await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
-    if (screen.area) await waitForNoLoading(page);
+    if (screen.area || screen.bestOnAComputer) await waitForNoLoading(page);
     // ⚠ The web fonts too: under four pages at once a label was measured in its fallback face and
     // reported a 2px spill that no single run reproduced (rep team "Tryouts", 2026-10-14).
     // Capped at 5s: a font request that hangs rather than fails must not stall the whole run.
@@ -1949,7 +1961,7 @@ async function measureScreen(page, screen, w, early) {
       await page.reload({ waitUntil: 'domcontentloaded', timeout: BUDGET_MS });
       await waitReady(page, screen.ready, early);
       await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
-      if (screen.area) await waitForNoLoading(page);
+      if (screen.area || screen.bestOnAComputer) await waitForNoLoading(page);
       await page.waitForTimeout(600);
     }
     // A state neither the URL nor device memory can reach — a block opened in place on the
@@ -1999,7 +2011,8 @@ async function measureScreen(page, screen, w, early) {
   // fingers that a mouse never posed.
   const tapFloorHere = w.width <= TAP_FLOOR_MAX_WIDTH ? TAP_FLOOR : 0;
   const opts = { scopeSel: screen.scope ?? null, tapFloor: tapFloorHere, exempt: exemptSelectors, only: rulesOnly,
-    contrastExempt: CONTRAST_EXEMPT.map((e) => e.sel), overflowExempt: OVERFLOW_EXEMPT.map((e) => e.sel) };
+    contrastExempt: CONTRAST_EXEMPT.map((e) => e.sel), overflowExempt: OVERFLOW_EXEMPT.map((e) => e.sel),
+    bestOnAComputer: !!screen.bestOnAComputer };
   let found = await page.evaluate(probeInPage, opts);
   // `--with-dark`: dark contrast on this same page, before it is scrolled (a real dark visit reads from the top).
   const darkFound = darkAt(w) ? await probeDarkInPlace(page, opts) : null;
@@ -2406,6 +2419,7 @@ if (mode === 'report') {
   md += `| \`app-floor\` | On the app's own pages (\`data-app-floor\`) nothing reads under 12px — at phone width (≤900px) only. |\n`;
   md += `| \`one-control-row\` | An app page with a marked control row has at most one line of controls above its first row — at phone width (≤900px) only. |\n`;
   md += `| \`one-top-bar\` | A staff screen carries the one shared top bar, exactly once — at phone width (≤900px) only. |\n`;
+  md += `| \`best-on-a-computer\` | A desk job says "Best on a computer" once at 640px and under; no other staff screen does, and nothing does above it. |\n`;
   md += `| \`control-width\` | An icon-only control is ${TAP_FLOOR}px wide as well as tall — at touch widths only. |\n`;
   md += `| \`type-ladder\` | Every table cell — and every line of a row list — reads at a size on the type ladder (membership, not pixels). |\n`;
   md += `| \`list-ground\` | A row list sits on the card: the first painted ancestor behind a row IS the card token, painted by exactly one thing; at ≤ 640 each row is its own card and nothing paints a slab behind the stack. Read from the ancestor, never the row (F-24). |\n\n`;

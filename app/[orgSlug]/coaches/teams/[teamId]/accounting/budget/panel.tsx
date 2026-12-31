@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback, useMemo, useRef, use, Fragment } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, use, Fragment } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -696,12 +696,15 @@ function groupLines(lines: RepBudgetLineWithPeriods[]) {
 export function BudgetPlanPanel({
   params: paramsPromise,
   tabActive = true,
+  onTableUp,
 }: {
   params: Promise<{ orgSlug: string; teamId: string }>;
   /** Is this panel the tab currently on screen? A dirty form left on a tab the coach has
    *  since switched away from must stop intercepting clicks on whatever tab they're
    *  actually looking at — see UnsavedChangesGuard's `interceptClicks`. */
   tabActive?: boolean;
+  /** See the Money page's `PanelProps`. */
+  onTableUp?: (up: boolean) => void;
 }) {
   const params = use(paramsPromise);
   const { orgSlug, teamId } = params;
@@ -2136,6 +2139,22 @@ export function BudgetPlanPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- savedDues is derived from duesScheduled/duesAssessed/duesInstallments
     [previewing, periodView, allLines, granularity, seasonTotal, categoryOrder, duesScheduled, duesAssessed, duesInstallments, openingBalance],
   );
+  // The genuinely-blank first visit: no lines AND no estimate. The $0 summary is suppressed so the
+  // first-run surface leads; it returns the moment anything exists. ⚠ The summary is also the only
+  // UI that SETS an estimate, so "set an estimated total instead" (a first-run door) flips
+  // editingSeason and the summary comes back — an estimate-only budget must stay reachable from a
+  // cold start (review finding).
+  // ⚠ Dues count as "something exists" (review finding): a team whose dues were set by hand
+  // before any budget has real scheduled money, and hiding the card would hide it — the same
+  // rule the list already applies to funding-only plans.
+  const trueEmpty = allLines.length === 0 && seasonTotal == null && !editingSeason && !duesScheduled;
+  const tableUp = !ctxLoading && !!assignment && !loading && !error && !!plan && !trueEmpty;
+  // Only the tab on screen speaks, and before the paint: a hidden one stays silent, so it can never overrule it.
+  useLayoutEffect(() => {
+    if (!tabActive || !tableUp) return;
+    onTableUp?.(true);
+    return () => onTableUp?.(false);
+  }, [tabActive, tableUp, onTableUp]);
   if (ctxLoading) return <LoadingState label="Loading your budget…" />;
   if (!assignment) return <p className={styles.muted}>Team not found.</p>;
 
@@ -2231,16 +2250,6 @@ export function BudgetPlanPanel({
   /** The List's two subtotals: the season's figures from the view, or the slice's from the filter. */
   const listRevenue = whenFilter === 'all' ? seasonRevenue : tableTotals.expectedFunding;
   const listExpenses = whenFilter === 'all' ? seasonExpenses : tableTotals.totalPlanned;
-
-  // The genuinely-blank first visit: no lines AND no estimate. The $0 summary is suppressed so the
-  // first-run surface leads; it returns the moment anything exists. ⚠ The summary is also the only
-  // UI that SETS an estimate, so "set an estimated total instead" (a first-run door) flips
-  // editingSeason and the summary comes back — an estimate-only budget must stay reachable from a
-  // cold start (review finding).
-  // ⚠ Dues count as "something exists" (review finding): a team whose dues were set by hand
-  // before any budget has real scheduled money, and hiding the card would hide it — the same
-  // rule the list already applies to funding-only plans.
-  const trueEmpty      = allLines.length === 0 && seasonTotal == null && !editingSeason && !duesScheduled;
 
   /* ── THE STATUS LINE under the tiles (approved mockup; plan §3: "attach the active timing /
      coverage issue as one sentence below, not another dashboard of competing totals"). ONE

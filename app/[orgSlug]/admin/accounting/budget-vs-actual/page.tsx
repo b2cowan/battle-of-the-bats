@@ -68,6 +68,7 @@ import { BudgetLineWindow } from '@/components/admin/kit/club/money/BudgetWindow
 import { PermitWindow } from '@/components/admin/kit/club/PermitWindows';
 import { PERMIT_WORDS } from '@/lib/permit-words';
 import ClubMoneyExport, { useClubMoneyFile, type ClubMoneyFile } from '@/components/admin/kit/club/money/ClubMoneyExport';
+import BestOnAComputer from '@/components/shared/BestOnAComputer';
 import cr from '@/components/admin/kit/club/money/ClubReport.module.css';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import bvaStyles from '@/app/[orgSlug]/coaches/teams/[teamId]/accounting/budget-vs-actual/bva.module.css';
@@ -316,6 +317,7 @@ export default function BudgetVsActualTab() {
   return (
     <>
       {notice && <PageNotice notice={notice} />}
+      {!empty && <BestOnAComputer />}
       <div className={cr.report}>
         {/* The coach's band, word for word (ruled 2026-10-01): in, out, unplanned, held. */}
         <MoneySummaryBand

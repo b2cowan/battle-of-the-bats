@@ -188,7 +188,10 @@ the floor is walked.
 **F-A's part 4 was built 2026-12-31**, on the owner's go: the foot of every older coach sheet (the dues schedule, a staff member's
 access, the tag manager's ask, the lineup builder's sheets, practice groups) and the portal tour, with the small controls found
 inside them. On a computer the tour now starts below the top bar, which had covered its title and Close (owner yes the same day).
-F-B is ruled and not built; it starts on the owner's go.
+
+**F-B was built 2026-12-31**, on the owner's go: the 11 places carry "Best on a computer" on a phone, and the layout check holds it
+(once on each, nowhere else, never above 640). The rulings in words are in `memory/design_decisions.md` (2026-12-31). The floor's one
+walk is §749: [STAFF_ON_A_PHONE_FLOOR_WALK.html](STAFF_ON_A_PHONE_FLOOR_WALK.html), https://claude.ai/artifact/RZwt2vWrpVvEcGFpcSD1dg.
 
 **Two checks the rulings left to the brief, done 2026-12-24:** "Join a club" has no phone top bar, so P4 covers four
 pages (S1-C). A cancelled club draws no bottom bar on purpose (the top strip stays, with the account menu and
@@ -410,7 +413,7 @@ dependency, is one table: [ONE_APP_PLAN.md](ONE_APP_PLAN.md) §9, "The order of 
 |---|---|---|---|
 | **S0** | Census, standard, ladder, Stage 1 drawn | | Done 2026-12-24 |
 | **S1 · Getting around** (was C8) | Every seat's bar, More sheet, back arrow, way back to Today; the staff tools' frame. **Ruled 2026-12-24; build brief [STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md](STAFF_ON_A_PHONE_STAGE1_BUILD_PROMPT.md)** | 12 on the list, plus the instructor and each seat's view | Findings G-1 to G-11. Camps must not open on production with the instructor stuck on My sessions (Session S1-A, first). **Built and walked: S1-A to S1-E, 2026-12-24 to 2026-12-30** |
-| **The floor** (was S1b) | What is ruled and not built across every portal (L2) | | Measured 2026-12-30: 19 screens with a small target on a phone, 27 on a tablet; 4 and 6 with a small field. Two sessions: F-A (sizes) **built 2026-12-30**, its part 4 **2026-12-31**; F-B ("Best on a computer") ruled 2026-12-31, not built. One walk after both. [Brief](STAFF_ON_A_PHONE_FLOOR_BUILD_PROMPT.md) |
+| **The floor** (was S1b) | What is ruled and not built across every portal (L2) | | Measured 2026-12-30: 19 screens with a small target on a phone, 27 on a tablet; 4 and 6 with a small field. Two sessions: F-A (sizes) **built 2026-12-30**, its part 4 **2026-12-31**; F-B ("Best on a computer") **built 2026-12-31**. One walk covers both (§749). [Brief](STAFF_ON_A_PHONE_FLOOR_BUILD_PROMPT.md) |
 | **S2 · House league** (C5's first piece, L2 of 12-19) | Sign-ups (P6), the schedule toolbar, the season's tab row (D2), approve from an alert | 17 (6 · 9 · 2) | 2 wide tables; six or seven rows of controls; P6 against PH18 |
 | **S3 · Families and people** | Look up a family and message them, People, members, documents | 29 (14 · 7 · 8) | The family record's Previous and Next foot replaces the bar |
 | **S4 · The club's day** | Calendar, close a place, Permits & venues, Events and camps, Communications, the public site's notices, sponsors | 52 (12 · 30 · 10) | One form opens as a small card |

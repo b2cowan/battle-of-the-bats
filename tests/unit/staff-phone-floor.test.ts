@@ -171,6 +171,7 @@ describe('the floor · a control is a fingertip at 768 and under (PH6a)', () => 
   it('the foot of every older coach sheet, and what sits in the sheet with it (part 4)', () => {
     touch(COACH, /\.modalFooter :is\(button, a\),\s*\.lineupSheetFoot button,\s*\.tagDrawerDialogActions button \{ min-height: var\(--tap-min, 44px\); \}/);
     touch(COACH, /\.duesScheduleForm \.input \{ min-height: var\(--tap-min, 44px\); \}/);
+    touch(COACH, /\.duesStart \{ min-height: var\(--tap-min, 44px\); \}/);
     touch(COACH, /(?<!\.windowBody )\.convWhatField \{ min-height: var\(--tap-min, 44px\); \}/);
     // On a computer the tour starts under the top strip, or its title and Close cannot be reached.
     assert.match(readSource('components/coaches/CoachPortalTour.module.css'), /top: var\(--coach-topstrip-top, 0px\);[^}]*height: calc\(100dvh - var\(--coach-topstrip-top, 0px\)\);/);

@@ -70,7 +70,7 @@ questions that carry it are in the Status column, in the plan's own words.
 | **PH5 · Every screen answers at once** | The tap is answered on the phone at once: the tab lights and the old screen gives way to the one loading line, on every bar. Every bar destination is read again after a minute away (not while someone is typing, has a window open or is saving). Pull down to refresh: not now. | **Ruled** (One app C2-A, owner 2026-12-21, all four asks). Built. Rows in the More sheet do not raise the loading line (an owner call still open in C2-A's walk) | `tap-answer-guard` |
 | **PH6 · Touch first** | **(a) 44px targets** at touch width, icon-only controls 44px wide as well; a row's rule is `TABLE_AND_LIST_STANDARD.md` §3.1 and §3.6. **(b) 16px field text** on a phone in every portal; computers keep their size. **(c) A press shows**: the olive tint the bar's back arrow uses; the hover lift only where a device can hover. **(d) A save that worked buzzes** (an approval, a check-in, a score entry, an irreversible action once done); never on moving between screens; success only. **(e) A keyboard that matches the field.** | (a) **Ruled**: consumer 2026-07-13; a touch rule at 768 and under 2026-08-19; the 641 to 768 band 2026-08-27; admin and staff console 2026-11-25. (b) **Ruled** (H1, 2026-12-19); built 2026-12-21. (c) **Ruled** (C2-B, 2026-12-21). (d) **Ruled** (C2-C, 2026-12-23). (e) built in C2-B; never put as a question: **Proposed** | (a) `tap-floor`, `control-width` (768 and under; the baseline still accepts earlier debt, `COACH_TOUCH_TARGET_DEBT_PLAN.md`), `staff-phone-floor`. (b) `field-size`, `one-app-c2b-touch-guard`; `staff-phone-floor` reads every stylesheet, so a field in a window no sweep opens is held too. (c) to (e) not yet held |
 | **PH7 · An empty screen offers the next step** | One sentence and one next step. | **Ruled** (B2, 2026-12-19), drawn for the app's own pages (C3, 2026-12-23). Staff empty screens: checked stage by stage | Not yet held |
-| **PH8 · Desk work stays reachable** | A desk job stays reachable on a phone, carries one quiet line, **"Best on a computer"**, and is not redrawn for a phone. The jobs are listed under "F1's three columns" below. | **Ruled** (F1, 2026-12-19). **Not built: the line appears nowhere in the product** | Not yet held |
+| **PH8 · Desk work stays reachable** | A desk job stays reachable on a phone, carries one quiet line, **"Best on a computer"**, and is not redrawn for a phone. The line shows only where it is true, at 640 and under: the test and the 11 places are under "F1's three columns" below. It is the first thing under the tabs; it shares the row where a page opens with only buttons; in a window it is first in the body. One part draws it, `components/shared/BestOnAComputer.tsx`. | **Ruled** (F1, 2026-12-19; its four questions, 2026-12-31); built 2026-12-31 | `best-on-a-computer` in the layout check, `staff-phone-fb` |
 | **PH9 · The phone's own tools** | Share, calendar and maps are one tap away where they save a step. | **Ruled, for** the game page (P3). Staff screens: **Proposed**, asked where a stage finds a step to save (S4: a place's directions; S7: a game's) | Not yet held |
 | **PH10 · App words** | Nothing in the app says "click", "sidebar", "new tab" or "scan with your phone". | **Ruled, for** Help topics about a computer-only control (P5): such a topic is not offered on a phone. The word "click" itself: **Proposed** (it goes to the owner with `/marketing`, C2-B ruling 2 of 2026-12-21). Stage S10 | `app-hidden` help flags; not held for screen copy |
 
@@ -127,6 +127,14 @@ appendix A.
 - **Desk job** ("Best on a computer", reachable, not redrawn): building a budget; Budget vs. Actual by line; the ledger;
   generating a schedule; the draft; permits; the public site's look; document templates; merging duplicates; the audit log.
 
+**Which desk jobs carry the line (owner 2026-12-31).** Only where it is true: a phone **cuts the table off**, **leaves part of
+the job out**, or **builds a schedule or bracket you need to see whole**, or the job **starts from a spreadsheet file**. A line on
+a page that reads well on a phone teaches people to skip it. Eleven places pass: club Budget and Budget vs. Actual; coach Budget
+and Budget vs. Actual; house league's Teams & draft and Generate games; the round-robin generator, the playoff generator, the
+bracket editor, Import games and Import teams. The other desk jobs (the ledgers, permits, duplicates, the audit logs, PDF
+settings, a site's look) stay in this column and carry none. A new place is the owner's call. When a stage makes a job fit a
+phone, it takes the line off (Stage S9 for the coach's two, D1).
+
 ---
 
 ## Exceptions (different on purpose)
@@ -161,3 +169,5 @@ appendix A.
   stylesheets found. No rule changed; the check `staff-phone-floor` is new. One reading of the rule was applied: a link inside a
   sentence ("See it by month", a help page's "Changing a playoff result") is not a control of its own and keeps its text height.
 - **2026-12-31** F-A's part 4 built: PH6(a) reaches the foot of every older coach sheet and the portal tour, at 768 and under.
+- **2026-12-31** The floor, Session F-B built: PH8's line is in the product, in the 11 places where it is true, on a phone only. F1's
+  desk column keeps its jobs and gains the test for the line.

@@ -52,6 +52,7 @@ import MoneySummaryBand from '@/components/coaches/MoneySummaryBand';
 import { PeriodGrid } from '@/components/coaches/MoneyPeriodGrid';
 import PageNotice, { useNotice } from '@/components/admin/kit/club/PageNotice';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
+import BestOnAComputer from '@/components/shared/BestOnAComputer';
 import { EmptyCard, LoadFailed, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
 import { money, moneyFetch, jsonInit, refusalText } from '@/components/admin/kit/club/money/MoneyKit';
 import YearPill, { useClubYear } from '@/components/admin/kit/club/money/YearPill';
@@ -274,6 +275,7 @@ export default function BudgetTab() {
   return (
     <>
       {notice && <PageNotice notice={notice} />}
+      {!isEmpty && <BestOnAComputer />}
       {/* THE FIGURES FIRST, THEN THE TOOLBAR (/design §271, 2026-10-07) — the order on Budget vs. Actual one tab over
           and on every coach money tab (the Dues ruling, 2026-09-03: the band answers for the whole year under either
           lens, so switching View or When changes only what is beneath the toolbar). The 3b build spec listed this

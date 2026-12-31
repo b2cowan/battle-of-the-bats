@@ -25,6 +25,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Download, TriangleAlert, Upload } from 'lucide-react';
+import BestOnAComputer from '@/components/shared/BestOnAComputer';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
 import { ClubRow, ClubRowList } from '@/components/admin/kit/club/RepKit';
 import { FormError } from '@/components/admin/kit/club/money/MoneyKit';
@@ -240,6 +241,7 @@ export default function ImportSheet({ kind, tournament, orgSlug, fieldWord = 'fi
       )}
     >
       <FormError>{error}</FormError>
+      <BestOnAComputer />
 
       <RecordSection title={W.template}>
         {/* A row of controls, not a form: the two choices take the toolbar height so they sit level with Download

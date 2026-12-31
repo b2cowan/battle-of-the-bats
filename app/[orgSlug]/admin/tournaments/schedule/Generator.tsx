@@ -31,6 +31,7 @@ import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { clashLine, clashLineText } from '@/lib/venue-clash-words';
 import { facilityListWords } from '@/lib/permit-words';
 import type { ClashFinding } from '@/lib/venue-clash';
+import BestOnAComputer from '@/components/shared/BestOnAComputer';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
 import { Callout, ClubRow, ClubRowBand, ClubRowFrame, ClubRowList } from '@/components/admin/kit/club/RepKit';
 import { CheckChoice, screenParts } from '@/components/admin/tournament/ScreenParts';
@@ -1425,6 +1426,7 @@ export default function ScheduleGenerator({ tournament, orgSlug, planId, divisio
           </>
         )}
       >
+        <BestOnAComputer />
         {step === 'settings' ? settingsBody : draftsBody}
       </KitDialog>
 

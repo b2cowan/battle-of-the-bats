@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff on a phone floor walk</title>
+<meta name="claude:search" content="A checkable walk-through for Staff on a phone, the floor: the quiet line Best on a computer on desk jobs, and every small button and typing box made easy to hit on a phone and a tablet. Tick each step, note what didn’t pass, and copy a summary. A QA checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#12201c,#e8f1ec);--soft:light-dark(#55635e,#a7b8b0);--line:light-dark(#dde5e1,#25352f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f5f8f6,#14211c);--ok:light-dark(#0b7a4b,#6fdca5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px}
+header p{margin:4px 0;color:var(--lime);max-width:70ch}
+.login{margin-top:16px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.login b{color:#fff}.login code{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.meter{flex:1 1 200px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{margin-top:28px}
+h2{font:700 22px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+li.done{border-color:var(--ok)}
+li.fail{border-color:var(--coral)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.n{font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;width:2.2em}
+.do{font-weight:600;overflow-wrap:anywhere}
+.see{color:var(--soft);margin-top:2px}
+q{quotes:"“" "”"}q{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button{min-height:36px;font-size:14px;padding:0 12px}
+.fail .tools .no{border-color:var(--coral);color:var(--coral)}
+textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+li.else{border-color:var(--ok)}.else .tools .el{border-color:var(--ok);color:var(--ok)}
+.fail textarea,.noted textarea{display:block}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:12px 14px;border-radius:6px;margin-top:12px}
+.proven{border-left-color:var(--ok)}
+.links{display:grid;gap:4px;margin-top:6px}.links code{overflow-wrap:anywhere;font-size:14px}
+#copied{color:var(--ok);font-weight:600}
+.note ul{margin:6px 0 0;padding-left:20px}.note li{border:0;padding:2px 0;background:none;border-radius:0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Staff on a phone: the floor</h1>
+  <p>Two things in one walk. Eleven desk jobs, such as the budget and the schedule generators, now say <q style="color:#fff">Best on a computer</q> on a phone. Everything on them still works. And every small button and typing box is now easy to hit with a thumb, on a phone and a tablet.</p>
+  <p>Parts 1 to 6 are on your own computer, the dev server. Part 7 is the Android test app, after I say staging has this work.</p>
+  <div class="login">
+    <div><b>Coach, UAT Test Team:</b> <code>uat-coach@uat-test-org.local</code></div>
+    <div><b>Head coach, 15U AAA:</b> <code>uat-club-coach-15aaa@uat-rep-club.local</code></div>
+    <div><b>Club owner, UAT Rep Club:</b> <code>uat-club-owner@uat-rep-club.local</code></div>
+    <div><b>Tournament organizer:</b> <code>uat-owner@uat-test-org.local</code></div>
+    <div><b>Scorekeeper (Part 7):</b> <code>signal-vol1@uat-signal.local</code></div>
+    <div><b>Password, all five:</b> <code>UATPassword2026!</code></div>
+    <div><b>Sign in at:</b> <code>http://localhost:3000/auth/login</code></div>
+  </div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="count">0 of 0</span><span class="meter"><i id="fill"></i></span>
+  <button class="main" id="copy" type="button">Copy summary</button><span id="copied" aria-live="polite"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="note"><b>Before you start</b>
+    <ul>
+      <li>Use Chrome. Press F12, press the phone icon, and pick <q>Responsive</q> at the top. You type the width and height in the two boxes beside it.</li>
+      <li>The first time a page opens it is slow on this computer. Let it finish loading before you judge the line.</li>
+      <li>Nothing in this walk needs saving. Where a window has <q>Cancel</q>, use it.</li>
+    </ul>
+    <div class="links">
+      <div>1 · Coach’s Budget: <code>http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/accounting?section=budget</code></div>
+      <div>2 · Club’s Budget: <code>http://localhost:3000/uat-rep-club/admin/accounting/budget</code></div>
+      <div>3 · House league, Teams &amp; draft: <code>http://localhost:3000/uat-rep-club/admin/house-league/seasons/e6cdb8ea-1db5-499d-ba72-e228e73a2cb6/teams</code></div>
+      <div>4 · Tournament schedule: <code>http://localhost:3000/uat-plus-org/admin/tournaments/schedule?tournamentId=ef6f88c9-e702-4464-9669-8584d5f7250c</code></div>
+      <div>5 · Tournament teams: <code>http://localhost:3000/uat-plus-org/admin/tournaments/registrations?tournamentId=ef6f88c9-e702-4464-9669-8584d5f7250c</code></div>
+      <div>6 · 15U AAA’s Money: <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/accounting</code></div>
+      <div>7 · 15U AAA’s Staff: <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/staff</code></div>
+      <div>8 · Tags: <code>http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/settings?section=tags</code></div>
+      <div>9 · Lineups: <code>http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/lineups</code></div>
+    </div>
+  </div>
+  <div class="note proven"><b>Already checked, no need to walk:</b>
+    <ul>
+      <li>All 11 places at 360 and 641 wide, and most at 412, 640, 768 and 1280 too. The line shows once at 640 and under, never above, and nothing runs off the side.</li>
+      <li>A coach who can only view money.</li>
+      <li>From now on the layout check fails if one of the 11 loses its line, or if any other staff screen gains one.</li>
+    </ul>
+    <p style="margin:8px 0 0"><b>Not in this walk:</b> the club’s Assistant coaches, Shared library and PDF settings pages, which another piece of work is changing now; and chat’s typing boxes, because chat is paused.</p>
+  </div>
+  <div id="list"></div>
+</div></main>
+<script>
+{
+const S = [
+ {
+  "h": "Part 1 · A coach’s money, on a phone",
+  "lede": "Signed in as the UAT Test Team coach, on address 1. Type 412 by 880.",
+  "steps": [
+   [
+    "Look at the row above the figures.",
+    "A small computer and <q>Best on a computer</q> at the left, and the + button at the right."
+   ],
+   [
+    "Press the words <q>Best on a computer</q>.",
+    "Nothing happens. It is not a link or a button."
+   ],
+   [
+    "Press <q>Player dues</q>.",
+    "The line is gone. The + stays."
+   ],
+   [
+    "Press <q>Budget vs. Actual</q>.",
+    "The line comes with the table, not before it."
+   ],
+   [
+    "Press <q>View</q> and choose <q>Months</q>.",
+    "An arrow, <q>Mar 2026 – Feb 2027</q>, and an arrow, all on one line. Both arrows are easy to hit."
+   ],
+   [
+    "Type 640 in the width box.",
+    "The line is still there."
+   ],
+   [
+    "Type 641.",
+    "The line is gone. From here up it is a tablet."
+   ]
+  ]
+ },
+ {
+  "h": "Part 2 · The club, on a phone",
+  "lede": "Signed in as the club owner, on address 2. Type 412 by 880 again.",
+  "steps": [
+   [
+    "Look under the tabs.",
+    "<q>Best on a computer</q> comes first, above the figures."
+   ],
+   [
+    "Press the <q>Budget vs. Actual</q> tab.",
+    "The line is in the same place."
+   ],
+   [
+    "Press the <q>Ledger</q> tab.",
+    "No line."
+   ],
+   [
+    "Open address 3.",
+    "<q>Best on a computer</q>, above the line that starts <q>Practice table league 2027</q>."
+   ],
+   [
+    "Press the <q>Schedule</q> tab.",
+    "No line."
+   ],
+   [
+    "Press the ⋯ button, then <q>Generate games</q>.",
+    "A full-screen window. The line is first under its title, above <q>Division</q>."
+   ],
+   [
+    "Press <q>Cancel</q>.",
+    "The schedule. Nothing was saved."
+   ]
+  ]
+ },
+ {
+  "h": "Part 3 · A tournament, on a phone",
+  "lede": "Signed in as the tournament organizer, on address 4. Still 412 by 880.",
+  "steps": [
+   [
+    "Look at the Schedule.",
+    "No line on the page itself."
+   ],
+   [
+    "Press the ⋯ button, then <q>Round-robin generator</q>.",
+    "The line is first under the title. Every setting is there."
+   ],
+   [
+    "Press the arrow at the top. Then ⋯ and <q>Playoff generator</q>.",
+    "The line is in the same place."
+   ],
+   [
+    "Press the arrow at the top. Then ⋯ and <q>Import games from a spreadsheet</q>.",
+    "The line is above <q>Start from a template</q>."
+   ],
+   [
+    "Press <q>Cancel</q>. Then press the <q>Day</q> button and choose <q>Bracket</q>.",
+    "The bracket, with no line."
+   ],
+   [
+    "Press <q>Edit bracket</q>.",
+    "The line is at the left of the row that holds the + button."
+   ],
+   [
+    "Press <q>Cancel</q>.",
+    "The bracket again, and the line is gone."
+   ],
+   [
+    "Open address 5. Press ⋯, then <q>Import teams from a spreadsheet</q>.",
+    "The line is above <q>Start from a template</q>. Press <q>Cancel</q>."
+   ]
+  ]
+ },
+ {
+  "h": "Part 4 · Small buttons, on a phone",
+  "lede": "Signed in as the 15U AAA head coach. Still 412 by 880. You are checking that each one is easy to hit with a thumb. These pages save as you tap, so only press what a step says.",
+  "steps": [
+   [
+    "Open address 6 and press the <q>Budget</q> tab.",
+    "<q>Build your starting budget</q>, and no line. There is no table yet to run off the screen."
+   ],
+   [
+    "Press the <q>Player dues</q> tab.",
+    "<q>Set dues for all players</q> is a fingertip tall."
+   ],
+   [
+    "Press <q>Ada Okafor</q>, then <q>Set dues schedule</q>.",
+    "The amount and the date are easy to hit. There is a clear gap between <q>Notes</q> and the bar with <q>Cancel</q> and <q>Save schedule</q>."
+   ],
+   [
+    "Press <q>Cancel</q>, then close the window.",
+    "The list of players."
+   ],
+   [
+    "Press <q>Roster</q> in the bottom bar, then <q>Ada Okafor</q>, then the pencil beside <q>Player</q>.",
+    "The name, the number and the round position buttons are all easy to hit."
+   ],
+   [
+    "Press the ? beside <q>Tap a position to cycle</q>.",
+    "A note opens. The circle still looks small, but it is easy to hit."
+   ],
+   [
+    "Go back to the roster and press <q>Depth chart</q>, then <q>Ada Okafor</q>.",
+    "A full-screen page of position buttons. The button at the bottom says <q>Noah Martin</q>."
+   ],
+   [
+    "Open address 7 and press the row for <q>Riley Assistant</q>.",
+    "<q>Hidden</q>, <q>View</q> and <q>View + edit</q> are a fingertip tall. So are <q>Remove from team</q> and <q>Make head coach</q>."
+   ],
+   [
+    "Press the <q>Role</q> box.",
+    "Four roles, each with a line under it. Close the list without choosing."
+   ],
+   [
+    "Press <q>Overview</q> in the bottom bar. Press the ring at the top of the page, then <q>Take the 2-minute portal tour →</q>.",
+    "<q>Your players live here</q>, with <q>Open Roster</q>, <q>Skip tour</q> and <q>Next</q> all easy to hit."
+   ],
+   [
+    "Press the × at the top.",
+    "The tour closes. It is still on offer."
+   ]
+  ]
+ },
+ {
+  "h": "Part 5 · Tags and lineups, on a phone",
+  "lede": "Signed in as the UAT Test Team coach again. Still 412 by 880.",
+  "steps": [
+   [
+    "Open address 8, press <q>Game tags</q>, then the pencil beside <q>Rivalry</q>.",
+    "The name in a tall box, with <q>Save</q> and <q>Cancel</q>."
+   ],
+   [
+    "Press <q>Cancel</q>, then the bin beside <q>Rivalry</q>.",
+    "A question with <q>Cancel</q>, <q>Merge instead</q> and <q>Delete</q>, all easy to hit. Press <q>Cancel</q>."
+   ],
+   [
+    "Open address 9 and press any <q>Open lineup</q>. Then press the box that says <q>innings</q> and <q>Auto-fill</q>.",
+    "<q>Lineup setup</q>, with <q>Generate lineup</q> and <q>Reshuffle</q> at the bottom. Close it with the ×."
+   ]
+  ]
+ },
+ {
+  "h": "Part 6 · A tablet and a computer",
+  "lede": "Type 768 by 1000 for the first four.",
+  "steps": [
+   [
+    "As the UAT Test Team coach, open address 1.",
+    "No <q>Best on a computer</q>. The buttons say <q>Record</q> and <q>Import</q>."
+   ],
+   [
+    "As the club owner, open address 2.",
+    "No line."
+   ],
+   [
+    "As the 15U AAA head coach, open Roster and press just under a player’s name.",
+    "The player opens."
+   ],
+   [
+    "Go back and press <q>Depth chart</q>.",
+    "The stars and the position buttons are easy to hit. Don’t press one; it saves."
+   ],
+   [
+    "Close the phone view and make the window wide. As the 15U AAA head coach, open Overview. Press <q>Season setup</q>, then <q>Take the 2-minute portal tour →</q>.",
+    "<q>Portal tour</q> and its × sit just below the bar across the top. The × closes it."
+   ]
+  ]
+ },
+ {
+  "h": "Part 7 · In the Android test app",
+  "lede": "Only after I say staging has this work. The FLHQ Dev · WebView app.",
+  "steps": [
+   [
+    "As the UAT Test Team coach, open Money, then <q>Budget</q>.",
+    "<q>Best on a computer</q> at the left of the + button."
+   ],
+   [
+    "As the tournament organizer, open Schedule, press ⋯ and <q>Round-robin generator</q>.",
+    "The line is under the title, and the title is clear of the phone’s clock."
+   ],
+   [
+    "Press the phone’s own Back.",
+    "The window closes and you are on the Schedule."
+   ],
+   [
+    "As the scorekeeper, press the middle of the date.",
+    "The phone’s calendar opens."
+   ],
+   [
+    "Close it and press <q>Filters</q>, then <q>Search team</q>.",
+    "The keyboard comes up and the page doesn’t zoom."
+   ]
+  ]
+ },
+ {
+  "h": "Part 8 · Your calls",
+  "lede": "Tick to keep the recommendation. Otherwise press Didn’t pass and say what you want, or Settled elsewhere if you already ruled it.",
+  "calls": true,
+  "steps": [
+   [
+    "A team with no budget yet, or a club year with nothing in it, doesn’t say <q>Best on a computer</q>. You ruled the line goes only where it is true, and nothing runs off the screen there.",
+    "Recommended: keep it."
+   ],
+   [
+    "A coach who can only view money has no + button on a phone. The line keeps that row to itself. The drawing didn’t cover this.",
+    "Recommended: keep it."
+   ],
+   [
+    "The main lime button in the coach portal is 31 pixels tall by itself, and each screen makes it taller for a phone. I found two that nobody had, on a team with no dues, and fixed them. Others may be waiting on screens no check has opened. One change could raise them all, on a phone and a tablet only.",
+    "Recommended: yes, as its own small session, because it touches every coach screen and each needs measuring."
+   ],
+   [
+    "The board’s <q>Coaches portal tap targets</q> project was folded into this work and closes on your word.",
+    "Recommended: close it once Parts 4 to 6 pass."
+   ]
+  ]
+ }
+];
+const KEY = 'staff-phone-floor-walk-v1';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+let n = 0;
+const all = [];
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
+  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h, call: !!sec.calls });
+  return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button>${sec.calls ? `<button type="button" class="el" data-id="${id}">Settled elsewhere</button>` : ''}<button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
+}).join('')}</ol></section>`).join('');
+const paint = () => {
+  let done = 0;
+  for (const s of all) {
+    const v = st[s.id] || {}; const li = document.getElementById(s.id);
+    document.getElementById(s.id + 'c').checked = !!v.ok;
+    const t = document.getElementById(s.id + 't'); if (document.activeElement !== t) t.value = v.note || '';
+    li.classList.toggle('done', !!v.ok); li.classList.toggle('fail', !!v.fail); li.classList.toggle('else', !!v.else); li.classList.toggle('noted', !!v.open || !!v.note);
+    if (v.ok || v.else) done++;
+  }
+  document.getElementById('count').textContent = `${done} of ${all.length}`;
+  document.getElementById('fill').style.width = (100 * done / all.length) + '%';
+};
+document.addEventListener('change', e => { const id = e.target.id; if (id.endsWith('c')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), ok: e.target.checked, fail: e.target.checked ? false : (st[k] || {}).fail, else: e.target.checked ? false : (st[k] || {}).else }; save(); paint(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id.endsWith('t')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), note: e.target.value }; save(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return; const k = b.dataset.id; const v = st[k] || {};
+  if (b.classList.contains('no')) st[k] = { ...v, fail: !v.fail, ok: false, else: false }; else if (b.classList.contains('el')) st[k] = { ...v, else: !v.else, ok: false, fail: false }; else st[k] = { ...v, open: !v.open };
+  save(); paint(); if (st[k].fail || st[k].open) document.getElementById(k + 't').focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const pass = all.filter(s => (st[s.id] || {}).ok).length;
+  const fails = all.filter(s => (st[s.id] || {}).fail);
+  const notes = all.filter(s => (st[s.id] || {}).note && !(st[s.id] || {}).fail && !(st[s.id] || {}).else);
+  const open = all.filter(s => !(st[s.id] || {}).ok && !(st[s.id] || {}).fail && !(st[s.id] || {}).else);
+  const other = all.filter(s => (st[s.id] || {}).else);
+  const line = s => `  ${s.n}. ${plain(s.d).slice(0, 90)}${(st[s.id] || {}).note ? `\n     Note: ${(st[s.id] || {}).note}` : ''}`;
+  const text = [`Staff on a phone, the floor: ${pass} of ${all.length} passed.`,
+    fails.length ? `Didn't pass (${fails.length}):\n${fails.map(line).join('\n')}` : 'Didn\'t pass: none.',
+    other.length ? `Settled elsewhere:\n${other.map(line).join('\n')}` : '',
+    notes.length ? `Notes on passed steps:\n${notes.map(line).join('\n')}` : '',
+    open.length ? `Not walked: ${open.map(s => s.n).join(', ')}` : 'Every step walked.'].filter(Boolean).join('\n\n');
+  const say = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; } catch (e) { say.textContent = 'Copy was blocked. Select the steps by hand.'; }
+  setTimeout(() => { say.textContent = ''; }, 3000);
+});
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(s => ({ Step: s.n, Section: s.sec, Do: plain(s.d), Passed: (st[s.id] || {}).ok ? 'yes' : (st[s.id] || {}).else ? 'settled elsewhere' : (st[s.id] || {}).fail ? 'no' : '', Note: (st[s.id] || {}).note || '' }))));
+paint();
+}
+</script>
+</body>
+</html>

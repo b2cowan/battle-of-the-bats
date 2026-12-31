@@ -87,8 +87,9 @@ One app's scoring with no signal), coaches, then families and people, the club's
 tournament staff, Help, and a close-out.
 
 **The floor comes in two sessions.** The first makes the last small buttons and typing boxes finger-sized, on a phone and a
-tablet, with no change on a computer. The second adds "Best on a computer", once the owner has ruled where it sits, which
-pages carry it, and whether a tablet shows it.
+tablet, with no change on a computer. The second adds one quiet line, "Best on a computer", to the 11
+places where a phone cuts the table off, leaves part of the job out, builds a schedule or bracket, or starts from a spreadsheet.
+Everything there still opens and works. A tablet and a computer never show it. Both are built (2026-12-31); one walk covers them.
 
 ## Success looks like
 

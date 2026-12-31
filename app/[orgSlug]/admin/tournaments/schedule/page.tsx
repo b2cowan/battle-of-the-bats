@@ -1470,6 +1470,9 @@ export default function AdminSchedulePage() {
 
 
 
+  // The bracket editor itself, not the wait before it: the header's "Best on a computer" shows with it.
+  const bracketEditorOpen = editingBracket && !tournamentLoading && !gamesLoading && !!currentTournament && !!playoffBuilderDivision;
+
   return (
     <div className={`${s.page} ${s.pageFill}`}>
       {/* Same-tab flips (The Flip) can now navigate away from unsaved Schedule Health rule edits that
@@ -1481,6 +1484,7 @@ export default function AdminSchedulePage() {
       <TournamentAdminHeader
         title={W.title}
         locked={isLocked}
+        bestOnAComputer={bracketEditorOpen}
         actions={(
           <>
             {/* Schedule health — the header's first action, across every division (owner 2026-10-19, A1). Hidden
@@ -1630,7 +1634,7 @@ export default function AdminSchedulePage() {
 
       {tournamentLoading || gamesLoading ? (
         <LoadingState label="Loading the schedule…" />
-      ) : editingBracket && currentTournament && playoffBuilderDivision ? (
+      ) : bracketEditorOpen ? (
         <BracketEditor
           division={playoffBuilderDivision}
           tournamentId={currentTournament.id}
