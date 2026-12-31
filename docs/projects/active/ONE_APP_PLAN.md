@@ -527,7 +527,7 @@ questions that carry it are in brackets, and a rule with none is still a proposa
 | **C4 · Fan pages** | Following a tournament or a club from the stands | The schedule opens on today or the next game; the game page (score first; directions, calendar, follow, share); the overview of a live and a finished event; the bracket by round; native pickers as chips or a sheet; the club team page; the house-league cards whose chevron wraps. **Drawn and ruled 2026-12-30 (all 18 as recommended; "C4's asks, ruled" below):** https://claude.ai/artifact/JJyvBeY42dYFzscyqEt4kU, saved copy [one-app-c4-drawing/index.html](one-app-c4-drawing/index.html) (drawing brief [ONE_APP_C4_DESIGN_PROMPT.md](ONE_APP_C4_DESIGN_PROMPT.md)); build brief [ONE_APP_C4_BUILD_PROMPT.md](ONE_APP_C4_BUILD_PROMPT.md), ladder C4-A to C4-D. The recapture found four of these done or untrue: the schedule already opens on today, the time and the score are the same size on a game page, no browsing page uses a phone picker, and the chevron was fixed 2026-12-21 | M | C1; its own drawing |
 | **C5 · Staff phone jobs** | **Moved 2026-12-24** (owner, Ask 1 of Staff on a phone Session 0): planned and built in [STAFF_ON_A_PHONE_PLAN.md](STAFF_ON_A_PHONE_PLAN.md), its stages S2 to S9 | Nothing here. House league is still first (L2), and P6 and F1 below are that project's inputs | | |
 | **C6 · Only an app can (the small ones)** | The phone's own tools, one tap away | Share, add to calendar and directions on a game and on Today's next event; the icon's badge; long-press shortcuts; "match my phone" for Appearance; a rate-the-app prompt; the last Today and Schedule readable with no signal | S each | C2; the shell. R7 keeps the large pieces |
-| **C7 · Scoring and the gate with no signal** (ruled in by G2, against the recommendation) | A volunteer keeps scoring and checking teams in when the diamond has no signal | Taps are kept on the phone and sent when the signal returns, with a visible "waiting to send" | L | C2; **its own design session first**. Its position in the order is the owner's. **The design session reads Staff on a phone's Stage 1 rulings first** (the arrow back to Today, the Today row and the tablet bar on these two screens, 2026-12-24): each leaves a screen that will work with no signal for one that will not |
+| **C7 · Scoring and the gate with no signal** (ruled in by G2, against the recommendation) | A volunteer keeps scoring and checking teams in when the diamond has no signal | Taps are kept on the phone and sent when the signal returns, with a visible "waiting to send" | L | C2; its own design session, done: drawn and ruled 2026-12-30, all sixteen as recommended, below (prompt: [ONE_APP_C7_DESIGN_PROMPT.md](ONE_APP_C7_DESIGN_PROMPT.md); [the drawing](https://claude.ai/artifact/AotXfD4Pn3jaxfJLMFtaWA)). The build is row 6 of the order below. **It reads Staff on a phone's Stage 1 rulings** (the arrow back to Today, the Today row and the tablet bar on these two screens, 2026-12-24): each leaves a screen that will work with no signal for one that will not |
 | **C8 · One navigation for everyone** (added by the owner 2026-12-22) | **Moved 2026-12-24** (owner, Ask 1): it is Stage 1 of [STAFF_ON_A_PHONE_PLAN.md](STAFF_ON_A_PHONE_PLAN.md), drawn and ruled the same day (that plan's §2.4: the staff tools' bar, Account sheet, arrow back to Today and the 900 switch; the 2026-12-22 carry-ins and A3's amendment stand) | Nothing here. The app's own pages keep their navigation from C1 and C3 | | **The camps gate went with it:** camps must not open on production (camps Session 6) with the instructor still stuck on My sessions in the app |
 
 **How the tracks meet (by dependency, not by date). Ruled by L1: C1 and C2 come before the first public release, and can
@@ -668,6 +668,57 @@ if a calendar file fails there, the button opens Google Calendar with the game f
 **Open: the five store questions, none answered** (the recommended answer in brackets). S1 Google's "Contains ads" [No,
 with `/legal` confirming]; S2 iPhone only or iPad too [iPhone only]; S3 when to open the Apple account [now]; S4 a "you
 must update" switch in the first public build [yes]; S5 crash reports at launch [Google's console only].
+
+**C7's asks, ruled 2026-12-30 (owner pasted the drawing's summary back: all sixteen as recommended, no notes).** [The
+drawing](https://claude.ai/artifact/AotXfD4Pn3jaxfJLMFtaWA), saved copy [one-app-c7-drawing/index.html](one-app-c7-drawing/index.html). A ruling is not a go to build.
+The standing rule under all of it: nothing says "saved" or "sent" until the club has it.
+
+| | The question | Ruled |
+|---|---|---|
+| 1 | How much works with no signal | **B: the screen also opens with no signal.** A short list of that day's games or teams is kept until the day ends. *An exception to "no signed-in page is kept on the phone": the list, never the page.* Accepted with it: a volunteer removed during the day could still read those team names until the day ends |
+| 2 | How "Waiting to send" looks | **As drawn:** one box in the top row that is empty today, plus an amber mark on each game or team. Nothing moves when the signal comes and goes. The box appears when a send or a refresh fails, not from the phone's own signal reading |
+| 3 | Two different scores for one game | **The first one stands, and the organizer chooses.** Both are shown on Results; the volunteer is told the organizer has them |
+| 4 | A held score for a settled game | **Final with different numbers: the organizer gets both. Cancelled, forfeit or a finished tournament: not used.** The volunteer is told either way; matching numbers read as sent |
+| 5 | What may wait at the gate | **Checked in, No-show and Undo only.** Mark paid and Save roster say they need a signal |
+| 6 | Two gate taps for one team | **The later tap stands,** by when it was tapped, not when it arrived. Two check-ins keep the earlier time |
+| 7 | The time a late one shows | **When it was tapped, with when it arrived beside it,** the second time only when it is more than 5 minutes later |
+| 8 | Alerts from late ones | **A late score alerts followers once; a no-show undone while waiting alerts nobody.** Repeats never alert |
+| 9 | How long something may wait | **3 days,** then it is deleted and the person is shown what was not sent |
+| 10 | Sign out with something waiting and no signal | **Ask first, then delete,** in a small question that names what would be lost. With a signal it sends, then signs out, with no question |
+| 11 | A second volunteer on the same phone | **Sent only as the person who entered it.** The second person sees a count, not the scores |
+| 12 | The arrow and Today with no signal | **Stay here, and say why.** With a signal both work as ruled 2026-12-24 |
+| 13 | A phone's browser, or only the app | **Both,** the same screens and rules |
+| 14 | The same thing elsewhere | **Not now** (house league coach scores, tryout check-in, camp attendance). Built once, so they can join later |
+| 15 | One sentence in the privacy policy | **Add it when the kept list goes live** (C7-D), in the policy's next version: "If you score games or check teams in, your phone may keep that day's list, and anything not yet sent for up to 3 days, so it works with a weak signal. Both are removed when you sign out." No member agrees again |
+| 16 | The five faults that are true today | **Build that session first, on its own** (C7-A) |
+
+Said on the page as settled, with no answer asked: never kept on the phone are rosters, birth dates, contacts, money owed and
+notes; the list is wiped at sign-out, when someone else signs in, at the end of the day and when access is refused; a repeat of
+the same tap answers "sent" with no second alert; only the last change to a waiting score is sent; a held score for a game whose
+teams have changed goes to the organizer and is never applied; the phone sends how long ago the tap was and the club's clock
+works out when; the organizer's own Check-in waits and marks the same way while open, but does not open with no signal.
+
+**The five faults (C7-A), three of them with a signal too:** Mark paid shows "Paid at the gate" and Save roster shows
+"Confirmed" when neither was recorded; the check-in route ignores a failed write and answers as if it worked; a lost reply turns
+a scorekeeper's own final score into an error; the scorekeeper route accepts a score into a completed tournament (the admin
+routes refuse it). C7-A also puts a 10-second limit on "Saving…", which today never gives up.
+
+**Build order (none started):** **C7-A** the save tells the truth (has a database step, live before the code) → **C7-B** the
+organizer's side: two scores on Results, the late mark, the notice → **C7-C** waiting to send (walked on the Pixel in airplane
+mode) → **C7-D** the screen opens with no signal, with the privacy sentence. The organizer can settle two scores before a phone
+can cause them. **S8** is drawn with C7-C and settles three things: the top row the signal box takes, the game card and team row
+with a waiting mark, and the date field, which with no signal can only show the kept day. It also settles where the third fact
+on those rows goes (the drawing shows two at most).
+
+**For the build brief, from the session's `/db` and `/legal` reads.** A small receipts table keyed by a tap id, and one
+compare-and-write database function that checks what the phone last saw (status, both scores, when the score was submitted, the
+two teams; for the gate, the status and its time): today the game update filters on the id alone, so the last one wins
+silently. A repeat returns before any notice goes out; followers' alerts, the staff score notice and the no-show alert have no
+guard against a repeat today. Taps are tied to the account id and only named fields are stored, because the gate's own reply also
+carries payments and notes. **Not proven:** how often Android drops the page between games, and that the Android app opens a kept
+screen from cold (no phone was connected 2026-12-30): the first things to try in C7-C and C7-D. Background sending is not
+available inside the Android app or on an iPhone, so sending happens while the app is open. The test shell has Android's own
+backup switched on; the store build should switch it off (Session A).
 
 **P1 in full.** It was redrawn the same day on the owner's question ("for our first level should we at least keep our FL
 logo in the top right?"). The first drawing had the page name only. The picture then had a switch for three placements
