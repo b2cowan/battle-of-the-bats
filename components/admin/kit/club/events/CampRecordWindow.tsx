@@ -24,7 +24,7 @@ import { CAMP_SIGNUP_WORDS as W, campMarkWords, type CampAdminRow, type CampPhot
 import { openCampAnswerFile, readCampRecordOnce, useCampMoney, type CampRecordRead } from './campApi';
 import CampMoneyBlock from './CampMoneyBlock';
 import CampPhotoRecordWindow from './CampPhotoRecordWindow';
-import CampPhotoSaid from './CampPhotoSaid';
+import { campPhotoAnswer, campPhotoWhen } from './CampPhotoSaid';
 import { CAMP_PHOTO_WORDS as PW } from '@/lib/club-photo-words';
 import { CampMarkRefunded, CampUndoReceived } from './CampMoneyWindows';
 import type { CampClubPayment, CampClubRefundPart } from '@/lib/club-camp-money';
@@ -80,18 +80,34 @@ export default function CampRecordWindow({ slug, row, campName, sessionName, act
   }, [slug, row.eventId, row.signup.id, tries]);
 
   const openFile = (fileId: string) => openCampAnswerFile(slug, row.eventId, row.signup.id, fileId);
-  // The question in the left column, the answer in the right, as the guardian's facts above (owner 2026-12-22: a chip on each
-  // health answer and the question over its answer was clutter).
-  const answers = (list: readonly CampRecordAnswer[]) => list.length === 0 ? <p className={ck.hint}>{R.noAnswers}</p> : (
-    <dl className={`${css.facts} ${css.answerFacts}`}>
+  // The question, the answer, then the day it changed in a quiet column of its own (owner 2026-12-31: under the answer, at nearly its
+  // size, the day read as a second answer). On a phone the day drops under its answer. A child's photo answer is the list's last row.
+  const answers = (list: readonly CampRecordAnswer[], child?: CampRecord['children'][number]) => list.length === 0 && !child?.photo ? <p className={ck.hint}>{R.noAnswers}</p> : (
+    <dl className={css.answerRows}>
       {list.map((a, i) => (
-        <div key={i} className={css.factPair}>
+        <div key={i} className={css.answerRow}>
           <dt>{a.label}</dt>
-          <dd className={css.answerA}>{a.file ? <FileAnswer file={a.file} open={openFile} /> : a.text}
-            {a.mark && <span className={css.tickSub}>{campMarkWords(a.mark)}</span>}</dd>
+          <dd className={css.answerA}>{a.file ? <FileAnswer file={a.file} open={openFile} /> : a.text}</dd>
+          {a.mark && <dd className={css.answerWhen}>{campMarkWords(a.mark)}</dd>}
         </div>
       ))}
+      {child?.photo && photoRow(child, child.photo)}
     </dl>
+  );
+  /** The photo answer (owner 2026-12-30): everyone who opens Events reads it. No press where this reader could only record the No that is
+   *  already there. */
+  const photoRow = (c: CampRecord['children'][number], photo: CampPhotoLine) => (
+    <div className={css.answerRow}>
+      <dt>{PW.label}</dt>
+      <dd>{campPhotoAnswer(photo)}{!campPhotoWhen(photo) && <span className={css.answerNote}>{PW.noneNote}</span>}</dd>
+      {campPhotoWhen(photo) && <dd className={css.answerWhen}>{campPhotoWhen(photo)}</dd>}
+      {(photo.answer !== 'no' || read!.photoYes) && (
+        <dd className={css.answerPress}>
+          <button type="button" className={`${ck.link} ${css.photoPress}`} onClick={() => setPhotoFor({ child: c, photo })}
+            aria-label={`${photo.answer ? PW.change : PW.record}: ${c.firstName}`}>{photo.answer ? PW.change : PW.record}</button>
+        </dd>
+      )}
+    </div>
   );
   const r = read?.record;
   // The link's one-hour life and the audit log are said once, and only when there is a file to open.
@@ -125,13 +141,13 @@ export default function CampRecordWindow({ slug, row, campName, sessionName, act
       {r && (
         <>
           <h3 className={css.formSection}>{R.guardian}</h3>
-          <dl className={css.facts}>
-            <dt>{R.guardian}</dt><dd>{r.name}</dd>
-            <dt>{R.email}</dt><dd>{r.email}</dd>
-            <dt>{R.phone}</dt><dd>{displayPhone(r.phone) ?? (r.phoneCleared ? R.phoneCleared : R.noPhone)}
-              {r.phoneChangedAt && !r.phoneCleared && <span className={css.tickSub}>{R.mark.changed(formatStoredDate(r.phoneChangedAt))}</span>}</dd>
-            <dt>{R.reference}</dt><dd>{r.ref}</dd>
-            <dt>{R.guardianLine}</dt><dd>{r.guardianAt ? R.guardianTicked(formatStoredDate(r.guardianAt)) : R.byHand}</dd>
+          <dl className={`${css.answerRows} ${css.guardianRows}`}>
+            <div className={css.answerRow}><dt>{R.guardian}</dt><dd>{r.name}</dd></div>
+            <div className={css.answerRow}><dt>{R.email}</dt><dd>{r.email}</dd></div>
+            <div className={css.answerRow}><dt>{R.phone}</dt><dd>{displayPhone(r.phone) ?? (r.phoneCleared ? R.phoneCleared : R.noPhone)}</dd>
+              {r.phoneChangedAt && !r.phoneCleared && <dd className={css.answerWhen}>{R.mark.changed(formatStoredDate(r.phoneChangedAt))}</dd>}</div>
+            <div className={css.answerRow}><dt>{R.reference}</dt><dd>{r.ref}</dd></div>
+            <div className={css.answerRow}><dt>{R.guardianLine}</dt><dd>{r.guardianAt ? R.guardianTicked(formatStoredDate(r.guardianAt)) : R.byHand}</dd></div>
           </dl>
           <CampMoneyBlock slug={slug} eventId={row.eventId} read={paid.read} failed={paid.failed} onRetry={() => void paid.reload()}
             onAnswer={() => onAct('answer')} onUndo={setUndoing} onMark={setMarking} />
@@ -139,34 +155,20 @@ export default function CampRecordWindow({ slug, row, campName, sessionName, act
             <div key={c.id}>
               <h3 className={`${css.formSection} ${css.childSection}`}>{`${c.firstName} ${c.lastName}`}</h3>
               <p className={ck.hint}>{c.byHand ? W.list.byHand(c.age) : c.age}</p>
-              {c.cleared ? <p className={ck.hint}>{R.answersCleared}</p> : answers(c.answers)}
+              {c.cleared ? <p className={ck.hint}>{R.answersCleared}</p> : answers(c.answers, c)}
               {/* /legal S3 A3 (Session 5 second half): each document's tick, in house league's record words; a tick is never editable. */}
               {!c.cleared && c.documents.length > 0 && (
                 <>
                   <p className={css.docsHead}>{FW.documentsHead}</p>
-                  <dl className={`${css.facts} ${css.answerFacts}`}>
+                  <dl className={css.answerRows}>
                     {c.documents.map(d => (
-                      <div key={d.documentId} className={css.factPair}>
+                      <div key={d.documentId} className={css.answerRow}>
                         <dt>{d.name}</dt>
-                        <dd className={css.answerA}>{d.state === 'again' || d.state === 'none' ? <><b>{FW.needsNewTick}</b><br /></> : null}{FW.tickLines(d).map((line, i) => <Fragment key={line}>{i > 0 && <br />}{line}</Fragment>)}</dd>
+                        <dd className={`${css.answerA} ${css.answerWide}`}>{d.state === 'again' || d.state === 'none' ? <><b>{FW.needsNewTick}</b><br /></> : null}{FW.tickLines(d).map((line, i) => <Fragment key={line}>{i > 0 && <br />}{line}</Fragment>)}</dd>
                       </div>
                     ))}
                   </dl>
                 </>
-              )}
-              {/* The photo answer (owner 2026-12-30): everyone who opens Events reads it. No press where this reader could only record the
-                  No that is already there. */}
-              {c.photo && (
-                <dl className={`${css.facts} ${css.answerFacts} ${css.photoFacts}`}>
-                  <dt>{PW.label}</dt>
-                  <dd>
-                    <CampPhotoSaid photo={c.photo} />
-                    {(c.photo.answer !== 'no' || read!.photoYes) && (
-                      <button type="button" className={`${ck.link} ${css.photoPress}`} onClick={() => setPhotoFor({ child: c, photo: c.photo! })}
-                        aria-label={`${c.photo.answer ? PW.change : PW.record}: ${c.firstName}`}>{c.photo.answer ? PW.change : PW.record}</button>
-                    )}
-                  </dd>
-                </dl>
               )}
             </div>
           ))}

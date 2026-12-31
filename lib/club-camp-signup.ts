@@ -847,7 +847,7 @@ export const CAMP_SIGNUP_WORDS = {
     once: 'For the whole sign-up', // (not drawn)
     noAnswers: 'No answers.', // (not drawn)
     /** Beside an answer the family changed, emptied, or first gave after signing up (owner 2026-12-30). (not drawn) */
-    mark: { changed: (d: string) => `Changed ${d}`, cleared: (d: string) => `Cleared by the family ${d}`, answered: (d: string) => `Answered ${d}` } satisfies Record<CampAnswerMark['kind'], (d: string) => string>,
+    mark: { changed: (d: string) => `Changed ${d}`, cleared: (d: string) => `Cleared ${d}`, answered: (d: string) => `Answered ${d}` } satisfies Record<CampAnswerMark['kind'], (d: string) => string>,
     notAnswered: 'Not answered', // (not drawn)
     theClub: 'the club', // (not drawn) who recorded a photo answer, once that person has left
     answersCleared: 'Their answers are removed.', // (not drawn) withdrawn, declined, or a kept sign-up after the clean-up (mig 677)

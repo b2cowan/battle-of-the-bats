@@ -144,7 +144,7 @@ export const CAMP_PHOTO_WORDS = {
   label: 'Photos',
   yes: 'Yes', no: 'No', none: 'No answer',
   noneNote: 'Counts as No.',
-  byFamily: (on: string) => `The family answered ${on}`,
+  byFamily: (on: string) => `Answered ${on}`,
   byClub: (who: string, on: string) => `Recorded by ${who} ${on}`,
   record: 'Record an answer', change: 'Record a change',
   // dot-join-ok: the shipped record window's two-item subtitle: the child, then the camp

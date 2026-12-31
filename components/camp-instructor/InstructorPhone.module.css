@@ -37,7 +37,8 @@
   padding: 0.05rem 0.45rem; border: 1px solid var(--home-ink); border-radius: 999px; font-size: 0.75rem; font-weight: 600; line-height: 1.35;
   color: var(--home-ink); white-space: nowrap;
 }
-.mark { display: block; margin-top: 0.15rem; font-size: 0.8125rem; color: var(--text-secondary); }
+/* The day a health answer changed: smaller and quieter than the answer it sits under (owner 2026-12-31). */
+.mark { display: block; margin-top: 0.15rem; font-size: var(--type-support); color: var(--text-tertiary); }
 .waitBar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; padding: 0.75rem 0.9rem;
   border: 1px solid rgba(var(--home-amber-rgb), 0.55); border-radius: 12px; background: rgba(var(--home-amber-rgb), 0.14);
@@ -62,7 +63,7 @@
 .wide + *,
 .wide + .alert { margin-top: 1.25rem; } /* .alert by name: the window sets its own paragraphs to 0 */
 /* Its own top gap: a `margin` of 0 here would undo the one above, and "No phone on the sign-up." can stand before it too. */
-.answers { display: grid; gap: 0.75rem; margin: 1.25rem 0; }
+.answers { display: grid; gap: 1.1rem; margin: 1.25rem 0; }
 .answers dt { font-weight: 700; color: var(--home-ink); }
 .answers dd { margin: 0.15rem 0 0; color: var(--home-ink); overflow-wrap: anywhere; white-space: pre-wrap; }
 

@@ -168,7 +168,7 @@ describe('1 · the club\'s record says what a family changed', () => {
     assert.deepEqual(campAnswerMark(t('01'), { createdAt: t('10'), updatedAt: t('10') }, t('09')), { kind: 'changed', on: t('10') });
     assert.deepEqual(campAnswerMark(t('01'), { createdAt: t('05'), updatedAt: t('05') }, null), { kind: 'answered', on: t('05') });
     assert.equal(campAnswerMark(t('01'), null, null), null);
-    assert.match(campMarkWords({ kind: 'cleared', on: t('09') }), /^Cleared by the family /);
+    assert.match(campMarkWords({ kind: 'cleared', on: t('09') }), /^Cleared Jun 9, 2027$/);
   });
 });
 
