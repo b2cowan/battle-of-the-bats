@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
+import { CAMP_MONEY_WORDS } from '../../lib/club-camp-money-words.ts';
 
 const { campRefundMixed, finishedCampsCount, finishedCampsToSettle } = await import('../../lib/club-camp-money.ts');
 const { MORNING_REGISTRATION_DOORS } = await import('../../lib/club-morning-doors.ts');
@@ -120,5 +121,35 @@ describe('mig 677', () => {
     assert.ok(send.indexOf('claimReminderDay(') > 0 && send.indexOf('claimReminderDay(') < send.indexOf('sendCampBatch('));
     assert.match(send, /if \(sent === 0\) await releaseReminderDay/);
     assert.match(src, /rest_reminded_on\.is\.null,rest_reminded_on\.lt\.\$\{today\}/);
+  });
+});
+
+describe('before camps open: three gaps the policy wording check found (Session 6, 2026-12-31)', () => {
+  it('a cancelled camp whose sign-ups are already cleaned up still sends a family its receipts', () => {
+    const src = read('lib/club-camp-receipt-server.ts');
+    const fn = src.slice(src.indexOf('export async function sendCampLinks('), src.indexOf('async function backReceiptsLink('));
+    assert.match(fn, /const linksWork = signupLinkWorks\(event, today\);/);
+    // No early stop after the sign-ups' own links: the paid records whose sign-up is gone come next, and only those while links work.
+    assert.doesNotMatch(fn, /sendCampLinkAgain\(org, event, s\.id as string\);\s*return;/);
+    assert.match(fn, /if \(linksWork\) paid = paid\.is\('signup_id', null\);/);
+    assert.ok(fn.indexOf('sendCampLinkAgain(') < fn.indexOf(".is('signup_id', null)"));
+  });
+  it('a camp’s page offers "Email me my link" by the camp’s own box, and a cancelled one only once someone paid', () => {
+    const view = read('components/public/ClubEventPageView.tsx');
+    assert.match(view, /const linkDoor = camp \? state === 'cancelled' \|\| \(!!campBox && campBox\.kind !== 'none'\) : box\.kind !== 'none';/);
+    assert.match(view, /\{linkApiUrl && linkDoor && <EventEmailMyLinkForm/);
+    assert.match(read('app/[orgSlug]/events/[eventSlug]/page.tsx'),
+      /event\.camp \? campsOpen\(\) && \(state !== 'cancelled' \|\| await campHasReceipts\(org\.id, event\.id\)\) : paidEventsOpen\(\)/);
+  });
+  it('a lost card dispute on a camp is told in the camp’s words: an amount and a day, never a person', () => {
+    const body = CAMP_MONEY_WORDS.notice.disputeLost('$250.00', 'Jul 4');
+    assert.match(body, /\$250\.00 on Jul 4/);
+    assert.match(body, /Don’t refund this payment/);
+    // /review 2027-01-01: owed again with no date test (mig 683 `runs`), and a waiting refund is voided with the loss (mig 668).
+    assert.match(body, /even if the session is over, unless you cancelled it/);
+    assert.match(body, /a refund still waiting on it won’t go/);
+    assert.doesNotMatch(body, /receipt|Who’s coming|event/i);
+    assert.match(read('lib/online-payment-landing.ts'),
+      /body: camp \? CAMP_MONEY_WORDS\.notice\.disputeLost\(lostAmount, lostDay\) : lossWords\(lostAmount, lostDay, f\.contact, f\.ref\)/);
   });
 });

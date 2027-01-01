@@ -2561,12 +2561,13 @@ async function afterEventDispute(org: Organization, op: DisputedPay, d: DisputeR
     // O0-1: a refund that waited for the dispute (a cancel, a take-off) was voided with the loss; the sign-up is off the list.
     const waited = !camp && await refundVoidedByLoss(op.id);
     const lossWords = waited ? REFUND_WORDS.notice.disputeLostWaitedBody : REFUND_WORDS.notice.disputeLostBody;
+    const lostAmount = formatMoney(Number((d.taken_back ?? {}).amount ?? d.amount)), lostDay = formatRecordDay(d.lost_booked_at);
     await raiseOnce({
       org, userIds: [...new Set([...answerer.ids, ...group])], eventType: 'card_dispute_lost', subjectKey: 'onlineDisputeId', subjectId: d.id, link,
       // Session 4A (/legal j, MUST 10): no "receipt"; the sign-up is no longer marked paid; never refund it (the bank has it back).
       title: REFUND_WORDS.notice.lostTitle(f.event),
-      body: lossWords(formatMoney(Number((d.taken_back ?? {}).amount ?? d.amount)),
-        formatRecordDay(d.lost_booked_at ?? new Date().toISOString()), f.contact, f.ref),
+      // A camp's own words: no name (/legal MUST 1's rule for its notices), and what a camp's sign-up does next.
+      body: camp ? CAMP_MONEY_WORDS.notice.disputeLost(lostAmount, lostDay) : lossWords(lostAmount, lostDay, f.contact, f.ref),
     });
   }
   await clearSettled({ orgIds: [op.org_id], kinds: ['card_disputed', 'card_dispute_lost'] });

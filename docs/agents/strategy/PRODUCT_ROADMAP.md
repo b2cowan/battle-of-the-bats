@@ -59,9 +59,9 @@ column names, keep one item per row, and change a row's **Status** in the same u
 
 | Track | Lane | Item | Size | Status | Ruled |
 |---|---|---|---|---|---|
-| Product | What the board asked for | Volunteers and their documents | Large | Not started | |
+| Product | What the board asked for | Volunteers and their documents | Large | Live | |
 | Product | What the board asked for | Custom sign-up forms | Large | Live | |
-| Product | What the board asked for | Club events | Medium | Not started | |
+| Product | What the board asked for | Club events | Medium | Live | |
 | Product | The Club product | Club plan on sale | Large | In progress | Yes |
 | Product | The Club product | Club roles walked job by job | Large | Built | |
 | Product | The Club product | Phone layout and wording polish, after launch | Large | Not started | |
@@ -81,8 +81,8 @@ column names, keep one item per row, and change a row's **Status** in the same u
 
 | Track | Lane | Item | Size | Status | Ruled |
 |---|---|---|---|---|---|
-| Product | What the board asked for | Sponsorships | Large | Not started | Yes |
-| Product | What the board asked for | Camps and clinics | Large | Not started | |
+| Product | What the board asked for | Sponsorships | Large | Live | Yes |
+| Product | What the board asked for | Camps and clinics | Large | Built | |
 | Product | The Club product | One Guardians section | Small | Not started | |
 | Product | The Club product | Smaller open items | Medium | In progress | Yes |
 | Product | The Club product | Game day on the club's home page | Large | Not started | |
@@ -356,6 +356,10 @@ Every ask on the 2026-11-14 review page and every conflict it raised was ruled b
 - 2026-12-16 — Two §2 rows marked Live on the owner's word ("yes, mark both live"): **Data terms and the supplier list**
   (first on production 2026-11-23, job 293) and **The whole-product layout check, back in every release** (a required
   step of the release gate; it ran on the 2026-12-10 paid-events release, 1,196 pairs, nothing new).
+
+- 2026-12-31 — **Statuses truthed up, no placement changed:** Sponsorships (on production 2026-11-23), Club events
+  (2026-12-01, paid 2026-12-10) and Volunteers and their documents (People, 2026-12-16) read **Live**; Camps and clinics
+  reads **Built** until the release that opens it.
 
 ## 7. Versions shown
 

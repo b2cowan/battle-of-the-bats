@@ -102,20 +102,24 @@ export async function campHasReceipts(orgId: string, eventId: string): Promise<b
 
 /**
  * "Email me my link" for a camp: to the address typed only, and only if it is on a sign-up or a paid record. While the links work
- * (30 days after the camp) each sign-up's own email goes again; after that each paid record's receipts link, good for 30 days.
+ * (30 days after the camp) each sign-up's own email goes again; after that each paid record's receipts link, good for 30 days. A camp
+ * cancelled early loses its sign-ups 30 days after the cancel, before its links would have stopped: a paid record whose sign-up is
+ * already gone gets its receipts link then too.
  */
 export async function sendCampLinks(org: Org, event: ClubEvent, email: string, today = tournamentToday()): Promise<void> {
   if (!campsOpen()) return;
   const pattern = likeEscape(email);
   const same = (e: unknown) => typeof e === 'string' && e.trim().toLowerCase() === email;
-  if (signupLinkWorks(event, today)) {
+  const linksWork = signupLinkWorks(event, today);
+  if (linksWork) {
     const { data, error } = await supabaseAdmin.from('club_camp_signups').select('id, contact_email').eq('org_id', org.id).eq('event_id', event.id).ilike('contact_email', pattern).order('created_at');
     if (error) throw error;
     for (const s of (data ?? []).filter(x => same(x.contact_email))) await sendCampLinkAgain(org, event, s.id as string);
-    return;
   }
-  const { data, error } = await supabaseAdmin.from('club_camp_records').select(`${CAMP_RECORD_COLUMNS}, club_camp_receipts!inner(id)`).eq('org_id', org.id).eq('event_id', event.id)
-    .ilike('contact_email', pattern).order('created_at');
+  let paid = supabaseAdmin.from('club_camp_records').select(`${CAMP_RECORD_COLUMNS}, club_camp_receipts!inner(id)`).eq('org_id', org.id).eq('event_id', event.id)
+    .ilike('contact_email', pattern);
+  if (linksWork) paid = paid.is('signup_id', null); // one still there was just sent its own link, receipts and all
+  const { data, error } = await paid.order('created_at');
   if (error) throw error;
   for (const r of ((data ?? []) as unknown as CampRecord[]).filter(x => same(x.contact_email))) {
     // A new link, and the one sent before stops working (owner ruling 2026-12-21, call 3). Moved on only if nobody moved it first.

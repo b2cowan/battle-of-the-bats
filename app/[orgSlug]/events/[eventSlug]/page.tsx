@@ -77,8 +77,10 @@ export default async function ClubEventPage({ params }: Params) {
     event.camp ? readEventPageCampBox(event, org.id) : Promise.resolve(null),
   ]);
   // Session 4B Session 2 (ruling 6): "Already signed up? Email me my link", behind the paid events switch (the 2026-12-10 Privacy version covers it).
-  // A camp's own is behind the camps hold (Stage 7 Session 4).
-  const linkApiUrl = (event.camp ? campsOpen() : paidEventsOpen()) ? linkPath : null;
+  // A camp's own is behind the camps hold (Stage 7 Session 4). A cancelled camp keeps it once someone has paid: its sign-ups go 30 days
+  // after the cancel, and the receipts have no other door until the camp's last day.
+  const linkOpen = event.camp ? campsOpen() && (state !== 'cancelled' || await campHasReceipts(org.id, event.id)) : paidEventsOpen();
+  const linkApiUrl = linkOpen ? linkPath : null;
   return (
     <ClubEventPageView event={event} state={state} clubName={org.name} contactEmail={site?.contactEmail ?? null}
       box={box} campBox={campBox} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} linkApiUrl={linkApiUrl} sponsors={sponsors} orgSlug={org.slug} priceDay={priceDay} />

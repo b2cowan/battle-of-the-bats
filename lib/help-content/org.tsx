@@ -4,6 +4,7 @@ import { HelpDefs, HelpDef, HelpSteps, HelpNote } from '@/components/help/HelpBl
 import HelpTable from '@/components/help/HelpTable';
 import { BILLING_TAX_WORDS } from '@/lib/billing-tax';
 import { eventsOpen } from '@/lib/events-open';
+import { campsOpen } from '@/lib/camps-open';
 
 const orgHelp: HelpPageContent = {
   title: 'Org admin & setup',
@@ -1242,10 +1243,10 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="Teams and seasons">Levels, age groups and labels added, changed, reordered or deleted. Every club-side change to a team, by whoever made it, with the team under <strong>to whom</strong>: team details, a team archived or brought back, a season started, changed, closed or reopened, coaches invited or removed, invitations sent again or withdrawn, assistants approved or declined, tryout sign-ups, the tryout contact, a player&rsquo;s documents, the club&rsquo;s document templates (a club-wide template reads <strong>Every team</strong>), and a tournament entry linked to a team or unlinked. That includes what someone who runs a level did.</HelpDef>
                 <HelpDef term="Families and tournament teams">Each time someone emails a team&rsquo;s pay link (<strong>Emailed the pay link</strong>), sends a new one (<strong>Sent a new pay link (the old one stopped)</strong>) or stops it (<strong>Stopped the pay link</strong>), with the team and its tournament, never an address. <strong>Family file opened</strong> each time someone opens a file a family attached, and <strong>Health answers exported</strong> each time someone uses <em>Excel with contact details and health answers</em> on Registrations: the child and the season, never a file&rsquo;s name or an answer. A tournament team&rsquo;s personal details cleared.</HelpDef>
                 <HelpDef term="People who help the club">What is done with their documents (<strong>People</strong>): a file opened, saved or deleted (including <strong>A document file was deleted when its time ran out</strong>), a person deleted with their files, <strong>Exported who is missing a document</strong> or <strong>Exported what the club holds about a person</strong>, two people joined, a join undone, two people said not to be the same person, <strong>Under 18</strong> turned on or off, a person&rsquo;s document reminders turned on or off, and people emailed about their documents. The person is named under <strong>to whom</strong>; a document&rsquo;s name, a file&rsquo;s name and an address never appear. A file opens only after its line is written.</HelpDef>
-                <HelpDef term="Camps">An instructor or helper put on or taken off a camp, a child&rsquo;s health answers or a guardian&rsquo;s phone number opened by an instructor, and <em>An instructor may see this answer</em> turned on or off for a question. The camp is under <strong>to whom</strong>, never a child&rsquo;s name or an answer.</HelpDef>
+                {campsOpen() && <HelpDef term="Camps">An instructor or helper put on, moved or taken off a camp; what happened to a sign-up (accepted, declined, waitlisted, offered, moved, taken off, added by hand, its link sent again); a session cancelled or put back; payments, reminders, refunds and answers to a request to withdraw; a child&rsquo;s health answers or a guardian&rsquo;s phone number opened; a guardian&rsquo;s written photo answer; and <em>An instructor may see this answer</em> turned on or off for a question. The camp is under <strong>to whom</strong>, never a child&rsquo;s name or an answer.</HelpDef>}
                 <HelpDef term="Club settings">The privacy policy link added, changed or removed (never the address), the GST/HST registration changed (never the number), and booking on the club&rsquo;s time switched on or off.</HelpDef>
               </HelpDefs>
-              <p>Other activity (schedule and score edits, payments and refunds, family records, other exports, sign-ins) isn&rsquo;t listed here, so not seeing it doesn&rsquo;t mean it didn&rsquo;t happen. &ldquo;Nothing listed yet&rdquo; appears only once the log has actually loaded and found nothing — a failed load says so instead, with a way to try again.</p>
+              <p>Other activity (schedule and score edits, most payments and refunds, family records, other exports, sign-ins) isn&rsquo;t listed here, so not seeing it doesn&rsquo;t mean it didn&rsquo;t happen. &ldquo;Nothing listed yet&rdquo; appears only once the log has actually loaded and found nothing — a failed load says so instead, with a way to try again.</p>
               <p>Export the same history as Excel or CSV from the <strong>Export</strong> button at the top of the page.</p>
             </>
           ),
@@ -3117,7 +3118,7 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="No tryout this season">The player joined without this season&rsquo;s tryout form.</HelpDef>
                 <HelpDef term="Call-up">A call-up has had no tryout form for this team.</HelpDef>
               </HelpDefs>
-              <p>Only roster players are listed. Someone who has only applied to a tryout never is. House league answers aren&rsquo;t listed here.</p>
+              <p>Only roster players are listed. Someone who has only applied to a tryout never is. House league answers aren&rsquo;t listed here.{campsOpen() && <> A camp child&rsquo;s answer is on their camp sign-up.</>}</p>
             </>
           ),
         },
@@ -3710,7 +3711,7 @@ const orgHelp: HelpPageContent = {
       heading: 'Events — the club’s banquet, AGM and other events',
       summary: 'The Events place keeps your club’s own events: a year-end banquet, an AGM, a coaches’ meeting. Add an event with its day, time and venue, choose who it’s shown to, give it a public page with sign-ups, see who’s coming, and cancel, change or delete it from its own page.',
       keywords: [
-        'events', 'event', 'club events', 'add an event', 'banquet', 'year-end banquet', 'agm', 'annual general meeting', 'other',
+        'events', 'event', 'club events', 'add an event', ...(campsOpen() ? ['camp', 'clinic'] : []), 'banquet', 'year-end banquet', 'agm', 'annual general meeting', 'other',
         'coaches meeting', 'several days', 'first day', 'last day', 'all day', 'start time', 'end time', 'past midnight',
         'where', 'venue', 'add a venue', 'venues', 'shown to', 'everyone', 'club staff', 'about it', 'past events',
         'no upcoming events', 'delete this event', 'delete an event', 'event deleted', 'event added', 'change an event', 'edit an event',
@@ -3736,7 +3737,7 @@ const orgHelp: HelpPageContent = {
             <>
               <p>Press <strong>Add an event</strong>. The window asks for:</p>
               <ul>
-                <li><strong>Name</strong> and <strong>Kind</strong>: Banquet, AGM or Other.</li>
+                <li><strong>Name</strong> and <strong>Kind</strong>: {campsOpen() ? <>Banquet, AGM, Camp, Clinic or Other. A camp or clinic is set up by sessions, and its sign-ups and money work differently (see <a href="#club-events-camps">Camps and clinics</a>).</> : <>Banquet, AGM or Other.</>}</li>
                 <li><strong>Day</strong>. Tick <strong>Several days</strong> for an event that runs on days in a row: you choose the <strong>First day</strong> and a <strong>Last day</strong> after it, and one time covers every day. Days that aren&rsquo;t in a row are separate events.</li>
                 <li><strong>Time</strong>: a start time, and an end if you know it, or tick <strong>All day</strong>. The end has to be after the start; for an evening that runs past midnight, leave the end blank.</li>
                 <li><strong>Venue</strong>: one from your venues. Type its name or address to find it. If it isn&rsquo;t there, choose <strong>＋ Add a venue</strong> at the end of the list, which opens the Venues tab&rsquo;s own Add a venue window and picks the new venue when you save it. A venue you add here joins the club&rsquo;s venues for everyone who uses it. Changing or archiving a venue stays on the Venues tab. A venue an event is held at can be archived but never deleted. On the event&rsquo;s page, the venue&rsquo;s name opens its page, for someone who can open Permits &amp; venues.</li>
@@ -3753,7 +3754,7 @@ const orgHelp: HelpPageContent = {
           title: 'An event’s page: changing or deleting it',
           content: (
             <>
-              <p>Open an event from the list to see its page: when, where and who it&rsquo;s shown to, and what you wrote about it. On a computer these sit in one card on the right, beside <strong>Who&rsquo;s coming</strong>, with <strong>Cancel this event</strong> and <strong>Delete this event</strong> at its foot; on a phone or tablet they are rows at the top that each open a window. Press the pencil to change it. Each change saves as you go; the check mark (<strong>Done editing</strong>) closes the window. Every field can change, the kind included; a change that would leave the event incomplete isn&rsquo;t saved, and the reason shows under the field.</p>
+              <p>Open an event from the list to see its page: when, where and who it&rsquo;s shown to, and what you wrote about it. On a computer these sit in one card on the right, beside <strong>Who&rsquo;s coming</strong>, with <strong>Cancel this event</strong> and <strong>Delete this event</strong> at its foot; on a phone or tablet they are rows at the top that each open a window. Press the pencil to change it. Each change saves as you go; the check mark (<strong>Done editing</strong>) closes the window. Every field can change, the kind included{campsOpen() && <> (an event with sign-ups or money can&rsquo;t become a camp, or stop being one)</>}; a change that would leave the event incomplete isn&rsquo;t saved, and the reason shows under the field.</p>
               <p><strong>Delete this event</strong> at the end of the page asks <strong>Delete &ldquo;the event&rsquo;s name&rdquo;?</strong>; choose <strong>Delete the event</strong>, or <strong>Keep it</strong>. Once deleted, it comes off your events list for good. If people had signed up, the question says <em>its sign-ups go with it. No email is sent.</em> To tell them it&rsquo;s off, cancel the event instead (see <a href="#club-events-t-cancel">Cancelling an event</a>).</p>
               <HelpNote variant="info" title="Who can open Events">The owner, admins, the league admin and the registrar, by default. Anyone else gets it from <strong>Manage</strong> on <strong>The board</strong>, on the <strong>Events</strong> row (see <a href="#roles">Roles explained</a>). Events comes with the League Plus and Club plans. A member limited to some teams still gets it, and sees the names, contact emails and answers of the people signed up. Health answers open only for someone who also opens <strong>Registrations</strong>.</HelpNote>
             </>
@@ -4177,7 +4178,7 @@ const orgHelp: HelpPageContent = {
       searchText: 'kind camp clinic sessions replace day and time add a session name a run of days every day from the first to the last chosen dates the days you pick time each day spots price early-bird price the camp runs from its sessions venue every session is held here who it’s for born from to birth years overnight children sleep at the camp paying early bird until deposit a session the rest is due by gst/hst exempt taxable your club’s rate camps and clinics for children 14 and under are usually exempt ask your accountant some of these birth years are 15 or older camps with sleepovers are usually taxable a one-session clinic may not count as a series of classes field time each session day calendar one entry per session day public page sessions for children born day camp',
       content: (
         <p>
-          Pick <strong>Camp</strong> or <strong>Clinic</strong> as an event&rsquo;s <strong>Kind</strong> and the window swaps <strong>Day</strong> and <strong>Time</strong> for <strong>Sessions</strong>. The camp&rsquo;s first and last day are read from its sessions. To take families&rsquo; sign-ups, see <a href="#club-events-camp-signups">Camp sign-ups</a>.
+          Pick <strong>Camp</strong> or <strong>Clinic</strong> as an event&rsquo;s <strong>Kind</strong> and the window swaps <strong>Day</strong> and <strong>Time</strong> for <strong>Sessions</strong>. The camp&rsquo;s first and last day are read from its sessions. To take families&rsquo; sign-ups, see <a href="#club-events-camp-signups">Camp sign-ups</a>; for fees and refunds, <a href="#club-events-camp-money">Camp money</a>; for who runs a session, <a href="#club-events-camp-staff">Camp instructors and helpers</a>.
         </p>
       ),
       subtopics: [
@@ -4186,7 +4187,7 @@ const orgHelp: HelpPageContent = {
           title: 'Sessions',
           content: (
             <>
-              <p>Press <strong>＋ Add a session</strong>. A new camp&rsquo;s first session starts on <strong>A run of days</strong> and a new clinic&rsquo;s on <strong>Chosen dates</strong>; either can use either. The next session starts with the last one&rsquo;s time, spots and price.</p>
+              <p>Press <strong>＋ Add a session</strong>. A new camp&rsquo;s first session starts on <strong>A run of days</strong> and a new clinic&rsquo;s on <strong>Chosen dates</strong>; either can use either. The next session starts with the last one&rsquo;s time, spots, price, early-bird price and deposit.</p>
               <HelpDefs>
                 <HelpDef term="Name">What families see, such as Week 1 or May Tuesdays.</HelpDef>
                 <HelpDef term="A run of days">Every day from the first to the last, up to 120 days.</HelpDef>
@@ -4194,6 +4195,7 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="Time each day">When each day starts and ends.</HelpDef>
                 <HelpDef term="Spots">How many children the session takes, from 1 to 5,000.</HelpDef>
                 <HelpDef term="Price and Early-bird price">Leave the price blank for a free session. An early-bird price is lower than the price and runs until the camp&rsquo;s <strong>Early bird until</strong> date.</HelpDef>
+                <HelpDef term="Deposit">What a family pays once their child is accepted, with the rest due later. Leave it blank and the whole price is due then.</HelpDef>
               </HelpDefs>
               <p>A camp keeps at least one session. Every session is held at the camp&rsquo;s venue.</p>
             </>
@@ -4207,8 +4209,8 @@ const orgHelp: HelpPageContent = {
               <HelpDefs>
                 <HelpDef term="Who it’s for">Birth years, counted from January 1. Leave a box empty for no limit on that side.</HelpDef>
                 <HelpDef term="Overnight">Tick it when children sleep at the camp.</HelpDef>
-                <HelpDef term="Paying">On a camp with a price: <strong>Early bird until</strong> (needed when a session has an early-bird price), and an optional <strong>Deposit</strong> a session with the day <strong>the rest is due by</strong>. Both dates fall on or before the first day.</HelpDef>
-                <HelpDef term="GST/HST">Shown only when your club is registered for GST/HST. A camp or clinic starts on <strong>Exempt</strong>: camps and clinics for children 14 and under are usually exempt. Taxable uses your club&rsquo;s rate, from the address on your billing. The window warns when the birth years include children 15 or older, when the camp is overnight, and when a clinic has a one-day session. A warning never stops you, and the choice never changes by itself; ask your accountant.</HelpDef>
+                <HelpDef term="Paying">On a camp with a price: <strong>Early bird until</strong> (needed when a session has an early-bird price) and <strong>The rest is due by</strong> (needed when a session has a deposit). Both dates fall on or before the first day.</HelpDef>
+                <HelpDef term="GST/HST">Shown only when your club is registered for GST/HST. A camp or clinic starts on <strong>Exempt</strong>: camps and clinics for children 14 and under are usually exempt. Taxable uses the rate of the province the venue is in, or your club&rsquo;s own rate if the venue names no province. The window warns when the birth years include children 15 or older, when the camp is overnight, and when a clinic has a one-day session. A warning never stops you, and the choice never changes by itself; ask your accountant.</HelpDef>
               </HelpDefs>
             </>
           ),
@@ -4234,7 +4236,7 @@ const orgHelp: HelpPageContent = {
       id: 'club-events-camp-signups',
       heading: 'Camp sign-ups',
       summary: 'Take families’ sign-ups for a camp or clinic: approve or decline each child, run the waitlist and its offers, add a sign-up by hand, cancel a session, and set the camp’s questions and documents.',
-      keywords: ['camp sign-up', 'camp sign-ups', 'camp registration', 'sign-ups tab', 'to review', 'accepted', 'waitlist', 'wait list', 'ended',
+      keywords: ['camp sign-up', 'camp sign-ups', 'clinic sign-up', 'clinic sign-ups', 'camp registration', 'sign-ups tab', 'to review', 'accepted', 'waitlist', 'wait list', 'ended',
         'approve', 'decline', 'move to another session', 'put on the waitlist', 'offer the spot', 'a spot is free', 'give more time', 'take the offer back',
         'offered until', 'offer not kept', 'add a sign-up', 'add by hand', 'send the link again', 'cancel this session', 'put it back', 'spots taken',
         'accept sign-ups while there are spots', 'offer a freed spot', 'sign up by', 'guardian', 'guardian line', 'year of birth', 'file question',
@@ -4273,23 +4275,24 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="To review">Waiting for you.</HelpDef>
                 <HelpDef term="Accepted">In the session.</HelpDef>
                 <HelpDef term="Waitlist">Offers first, with the day each is offered until, then the line in order.</HelpDef>
-                <HelpDef term="Ended">Declined, withdrawn by the family, offer not kept, or offer taken back.</HelpDef>
+                <HelpDef term="Ended">Declined, taken off, withdrawn by the family, offer not kept, or offer taken back.</HelpDef>
               </HelpDefs>
               <p>Press <strong>Approve</strong> on a row, or tick several and approve them together. The family is emailed. The row&rsquo;s <strong>⋯</strong> menu has:</p>
               <ul>
                 <li><strong>Decline</strong>: the family is emailed, and a freed spot goes to the next child (by itself if the camp accepts while there are spots, otherwise when you offer it).</li>
-                <li><strong>Move to another session</strong>: each session shows its price for that child, the early-bird price if they signed up in time. The line under the list says what the family will owe, or what you&rsquo;ll owe them back. A full session puts the child at the back of its waitlist. A child you&rsquo;ve received money for can only move to a session with a spot. If they have paid something and will owe more, tick <strong>The family asked for this move</strong> when they did.</li>
+                <li><strong>Move to another session</strong>: each session shows its price for that child, the early-bird price if they signed up in time. The line under the list says what the family will owe, or what you&rsquo;ll owe them back. A full session puts the child at the back of its waitlist. A child you&rsquo;ve received money for can only move to a session with a spot. If they have paid something and will owe more, a tick, <strong>The family asked for this move</strong>, shows. Tick it if they did.</li>
                 <li><strong>Put on the waitlist</strong>: the back of the line. It isn&rsquo;t offered when the camp accepts while there are spots and nobody else is waiting, because the spot would come straight back.</li>
-                <li><strong>Take off</strong>: for an accepted child in a session that has started, with nothing paid. The fee is no longer owed, the family is emailed, and the child shows under <strong>Ended</strong> as taken off.</li>
+                <li><strong>Take off</strong>: for an accepted child in a session that has started who owes a fee and has paid nothing. The fee is no longer owed, the family is emailed, and the child shows under <strong>Ended</strong> as taken off.</li>
                 <li><strong>Decline the whole sign-up</strong>: shows when the sign-up has more than one child or session. It lists who comes off, and who stays and why. A child you&rsquo;ve received money for stays; use <strong>Refund</strong>. Keep <strong>Email the family</strong> ticked to send one email for all of it, or clear it to send none.</li>
                 <li><strong>Send the link again</strong>: emails the family their sign-up link.</li>
               </ul>
-              <p>Moving a child or putting them on the waitlist has <strong>Email the family</strong> ticked. The email says where their child now stands and what they owe, or what you owe them. Clear the tick to tell them yourself. When a move means the family will owe more, the email always goes.</p>
-              <p>Once a session has started, a child still waiting for review keeps <strong>Approve</strong> and <strong>Decline</strong> until the camp ends. Every other row there, and every row in a cancelled session, offers only <strong>Send the link again</strong>, any money still to receive or refund, and <strong>Take off</strong> for an unpaid child in a started session.</p>
+              <p>Moving a child or putting them on the waitlist has <strong>Email the family</strong> ticked. The email says where their child now stands and what they owe, or what you owe them. Clear the tick to tell them yourself. The email always goes when the family will owe more, and when the move ends a full refund they were promised.</p>
+              <p>Once money is received for a child, or while the family is paying, <strong>Decline</strong> and <strong>Put on the waitlist</strong> aren&rsquo;t offered. Once you hold their money, use <strong>Refund</strong> to take them off.</p>
+              <p>Once a session has started, a child still waiting for review keeps <strong>Approve</strong> and <strong>Decline</strong> until the camp ends. Every other child still on the list there, or in a cancelled session, has only <strong>Send the link again</strong>, any money still to receive or refund, <strong>Take off</strong> for a child who owes a fee and has paid nothing, and <strong>Decline the whole sign-up</strong> when something else on it can still be declined.</p>
               <p>Press a child&rsquo;s name to read the whole sign-up: guardian, email, phone, reference, when the guardian line was ticked, and the answers. Health answers show only to someone who also opens <strong>Registrations</strong>. If the camp&rsquo;s form asks for documents, each child&rsquo;s <strong>Documents</strong> show too: ticked, and when, or not ticked yet.</p>
               <p>A family can change its answers and phone on its sign-up page until the camp&rsquo;s last day ends. You aren&rsquo;t emailed: the sign-up says <strong>Changed</strong>, <strong>Answered</strong> or <strong>Cleared</strong> beside the answer, with the day.</p>
               <p>If your club asks the photo question, each child&rsquo;s <strong>Photos</strong> line says Yes, No or No answer, which counts as No. When a guardian writes to you, press <strong>Record an answer</strong> or <strong>Record a change</strong> and enter who wrote and when. Anyone who opens Events can record a No; only an owner or admin can record a Yes.</p>
-              <HelpNote variant="info" title="Needs attention">Children waiting for review are counted on <strong>Needs attention</strong>.</HelpNote>
+              <HelpNote variant="info" title="Waiting for review">Children waiting for review are counted under <strong>Camp sign-ups</strong> on your Overview&rsquo;s <strong>This morning</strong>, and on <strong>Today</strong>.</HelpNote>
             </>
           ),
         },
@@ -4298,7 +4301,7 @@ const orgHelp: HelpPageContent = {
           title: 'Offering a free spot',
           content: (
             <>
-              <p>If the camp accepts while there are spots, a freed spot is offered to the first child in line by itself. If not, <strong>Sign-ups</strong> says <strong>A spot is free in</strong> the session, and you press <strong>Offer the spot</strong>. Either way the family is emailed, and keeps the spot from their sign-up page.</p>
+              <p>If the camp accepts while there are spots, a freed spot is offered to the first child in line by itself. If not, <strong>Sign-ups</strong> says <strong>A spot is free in</strong> the session, and you press <strong>Offer the spot</strong>. When an offer runs out, is given up or is taken back, the next child is offered the spot by itself either way. The family is emailed, and keeps the spot from their sign-up page.</p>
               <p>An offer lasts to the end of its last day, never past the session&rsquo;s first day. The row reads <strong>Offered until</strong> that day, and a line under the list says who is next. If the family doesn&rsquo;t keep it, the spot goes to the next child and the first family is emailed.</p>
               <p>The offered row&rsquo;s <strong>⋯</strong> menu has:</p>
               <HelpDefs>
@@ -4322,7 +4325,7 @@ const orgHelp: HelpPageContent = {
                 <li>Tick <strong>Email the family their sign-up link</strong> if you want it sent now.</li>
                 <li>Press <strong>Add sign-up</strong>.</li>
               </ol>
-              <p>The birth years aren&rsquo;t checked, and you can add after sign-ups close. A full session puts the child on its waitlist.</p>
+              <p>The birth years aren&rsquo;t checked, and you can add after sign-ups close, even to a session that has started. One sign-up you add holds up to 20 children. A full session puts the child on its waitlist.</p>
               <HelpNote variant="warning" title="Add a child only with the family’s say-so">They haven&rsquo;t ticked the guardian line or your documents. The sign-up reads <em>Added by hand: not ticked by the family</em>.</HelpNote>
             </>
           ),
@@ -4333,7 +4336,7 @@ const orgHelp: HelpPageContent = {
           content: (
             <>
               <p>The camp&rsquo;s page shows <strong>Spots taken</strong> (and which sessions are full), <strong>To review</strong> with a <strong>Review</strong> button, and <strong>Waitlist</strong>. Each session reads like <em>24 of 24</em>, with how many are waiting. <strong>Sign-ups</strong>, beside the Sessions heading, opens the list for the whole camp; pick a session there to see one week. The camp&rsquo;s facts at the top say how you take sign-ups, how long an offered spot is held (<strong>Offers last</strong>) and the <strong>Sign up by</strong> day, and <strong>Questions</strong> names your own questions, with <strong>Edit</strong>.</p>
-              <p><strong>Cancel this session</strong> asks first and says how many families will be emailed. No child is named. A cancelled session takes no sign-up and offers no spot, and its children keep their places.</p>
+              <p><strong>Cancel this session</strong>, offered until the session starts, asks first and says how many families will be emailed. No child is named. Money paid online for it goes back; money paid to you directly is yours to send. A cancelled session takes no sign-up and offers no spot, and its children keep their places.</p>
               <p><strong>Put it back</strong> emails those families again that it&rsquo;s back on. An offer that was waiting gets a new last day, and its family is told. Neither button shows once the session has started.</p>
               <p>Cancelling the whole camp works as for any event: each family with a child still in it gets one email.</p>
             </>
@@ -4367,13 +4370,13 @@ const orgHelp: HelpPageContent = {
               <p><strong>Your sign-up</strong> shows first names only, with each session as <em>Received</em>, <em>Accepted</em>, the place on the waitlist, or an offer and its last day. From there they can:</p>
               <ul>
                 <li><strong>Keep the spot</strong> or give it up, when one is offered.</li>
-                <li><strong>Take</strong> a child off a session, or <strong>withdraw</strong> them from the camp. Their answers are deleted once they are in no session. A session already under way stays on your list, with the answers.</li>
+                <li><strong>Take</strong> a child off one session, or off every session, before it starts and before any money is received. Their answers are deleted once they are in no session. A session that has started stays on the sign-up, with the answers.</li>
                 <li><strong>Join the waitlist again</strong> after an offer ended, at the back.</li>
                 <li><strong>Change</strong> an answer, a file or their phone, until the camp&rsquo;s last day ends. A health answer&rsquo;s words aren&rsquo;t shown back: they type a new one or clear it.</li>
                 <li><strong>Change</strong> their photo answer for each child, for as long as the link works.</li>
               </ul>
-              <p>Once a child is accepted into a session with a price, <strong>Your sign-up</strong> shows what to pay now, by card or bank debit if your club takes online payments, and each child&rsquo;s receipt. Once money is received for a child, the family uses <strong>Ask to withdraw</strong> instead. See <em>Camp money, refunds and receipts</em>.</p>
-              <p>The link stops working 30 days after the camp. Sign-ups are removed 90 days after the camp, or 30 days after a cancel you haven&rsquo;t put back; a child you declined goes 30 days after that. {/* Session 5 second half (c) */}A sign-up still owed money back stays until it&rsquo;s settled.</p>
+              <p>Once a child is accepted into a session with a price, <strong>Your sign-up</strong> shows what to pay now: by card or bank debit if your club takes online payments, or to your club directly. Each child&rsquo;s receipt appears once money is received. Once money is received for a child, the family uses <strong>Ask to withdraw</strong> instead. See <em>Camp money, refunds and receipts</em>.</p>
+              <p>The link stops working 30 days after the camp. Sign-ups are removed 90 days after the camp, or 30 days after a cancel you haven&rsquo;t put back. A child you declined goes 30 days after the decline, and a child who never got a spot 30 days after the camp. {/* Session 5 second half (c) */}A sign-up still owed money back stays until it&rsquo;s settled.</p>
             </>
           ),
         },
@@ -4384,7 +4387,7 @@ const orgHelp: HelpPageContent = {
       id: 'club-events-camp-staff',
       heading: 'Camp instructors and helpers',
       summary: 'Put people on a camp’s sessions: an instructor signs in on their phone to see the accepted children and tick who is here, a helper is only a name. What an instructor can read, which answers they see, and what removing them does.',
-      keywords: ['instructor', 'instructors', 'camp instructor', 'helper', 'helpers', 'camp helper', 'add an instructor or helper', 'instructors and helpers',
+      keywords: ['instructor', 'instructors', 'camp instructor', 'clinic instructor', 'helper', 'helpers', 'camp helper', 'add an instructor or helper', 'instructors and helpers',
         'my sessions', 'here today', 'tick who is here', 'attendance', 'health button', 'invite', 'send the invite again', 'invite expired', 'invite didn’t send',
         'accept', '18 or older', 'under 18', 'remove an instructor', 'change sessions', 'an instructor may see this answer', 'instructor sees',
         'camp instructors', 'camp helpers', 'document type', 'audit log', 'health answers', 'day before', 'day after', 'sign-in'],
@@ -4433,17 +4436,17 @@ const orgHelp: HelpPageContent = {
           title: 'What an instructor sees on their phone',
           content: (
             <>
-              <p><strong>My sessions</strong> lists each of their sessions from the day before it starts to the day after it ends. Before then the page says when the list opens, and after it says the session has ended. With more than one session, <strong>Session</strong> under the camp&rsquo;s name picks which one shows, with each one&rsquo;s camp and dates.</p>
+              <p><strong>My sessions</strong> lists their sessions. Each one&rsquo;s children show from the day before it starts to the day after it ends. Before then the page says when the list opens, and after it says the session has ended. With more than one session, <strong>Session</strong> under the camp&rsquo;s name picks which one shows, with each one&rsquo;s camp and dates.</p>
               <HelpDefs>
                 <HelpDef term="The children">Only accepted children, each with their name and age.</HelpDef>
                 <HelpDef term="Here">A box for each child, to tick on each session day. With no signal a tick waits, shows <strong>Not sent yet</strong>, and goes when there is signal. <strong>Send now</strong> tries again. It waits only while the page is open, so leaving asks first.</HelpDef>
-                <HelpDef term="No photos">On a child whose family hasn&rsquo;t said yes to photos. A blank answer counts as No. It doesn&rsquo;t say which.</HelpDef>
+                <HelpDef term="No photos">When your club asks about photos: on a child whose family hasn&rsquo;t said yes. A blank answer counts as No. It doesn&rsquo;t say which.</HelpDef>
                 <HelpDef term="Health">A button on a child whose health answer says something, or whose family changed or cleared one. It shows only the answers you let their instructor see.</HelpDef>
                 <HelpDef term="The guardian&rsquo;s phone">Behind a tap on the child&rsquo;s name, with a <strong>Call</strong> button.</HelpDef>
               </HelpDefs>
               <p>On a phone or a tablet, the bar at the bottom has <strong>My sessions</strong> and <strong>Account</strong>. Account shows who is signed in, then <strong>Today</strong>, <strong>Send feedback</strong> and <strong>Sign out</strong>. On a computer, <strong>Today</strong> and <strong>Sign out</strong> are at the top of the screen.</p>
               <p>An instructor never sees money, email addresses, a home address, or a download or print of the list.</p>
-              <HelpNote variant="info">Opening a health answer, and tapping a guardian&rsquo;s phone, are recorded first. If a health answer&rsquo;s opening can&rsquo;t be recorded, nothing is shown. Each shows as a line on your club&rsquo;s <strong>Audit log</strong> without the child&rsquo;s name.</HelpNote>
+              <HelpNote variant="info">Opening a health answer is recorded first; if it can&rsquo;t be recorded, nothing is shown. Tapping a child&rsquo;s name for the guardian&rsquo;s phone is recorded too, and never holds up the call. Each shows as a line on your club&rsquo;s <strong>Audit log</strong> without the child&rsquo;s name.</HelpNote>
             </>
           ),
         },
@@ -4470,7 +4473,7 @@ const orgHelp: HelpPageContent = {
             <>
               <p><strong>Document types</strong> on People offers <strong>Camp instructors</strong> and <strong>Camp helpers</strong> under <strong>Needed by</strong> once your club has a camp. A missing document shows an amber warning on the person. It never blocks them.</p>
               <p><strong>Remove</strong> ends their camp access at once and nothing else: a list already open on their phone clears the next time it loads, and their own account isn&rsquo;t touched. A removed helper&rsquo;s name comes off the sessions.</p>
-              <p>An instructor also loses the list the day after their last session ends, or when the camp or all their sessions are cancelled.</p>
+              <p>An instructor stops seeing the children once the day after their last session is over, or when the camp or all their sessions are cancelled. Marking an instructor <strong>Under 18</strong> on People ends their access at once.</p>
             </>
           ),
         },
@@ -4507,7 +4510,7 @@ const orgHelp: HelpPageContent = {
               <HelpDefs>
                 <HelpDef term="Deposit">Set for each session. A session with a deposit takes it now and the rest by the camp&rsquo;s rest-due day. A session without one is due whole.</HelpDef>
                 <HelpDef term="After the rest-due day">A child accepted after it pays all of it at once.</HelpDef>
-                <HelpDef term="An offered spot">The family keeps it by paying what&rsquo;s due for it.</HelpDef>
+                <HelpDef term="An offered spot">If your club takes online payments, the family keeps it by paying what&rsquo;s due for it. If not, they press <strong>Keep the spot</strong> and then owe it.</HelpDef>
               </HelpDefs>
               <p>On <strong>Sign-ups</strong>, the <strong>Fee</strong> column shows <em>Paid</em>, what&rsquo;s paid of the price, what&rsquo;s owed, and the day it was due once it&rsquo;s late. The camp&rsquo;s page shows <strong>Collected</strong> and how much is still owed.</p>
               {/* Session 5 second half (a): the rest-due reminder. */}
@@ -4557,13 +4560,13 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="Everything received">All the money received for those sessions.</HelpDef>
                 <HelpDef term="Another amount">Part of it.</HelpDef>
                 <HelpDef term="Nothing back">When your refund policy lets you keep it.</HelpDef>
-                <HelpDef term="Take them off these sessions">Their spots go to the next children.</HelpDef>
               </HelpDefs>
+              <p>Tick <strong>Take them off these sessions</strong> to give their spots to the next children.</p>
               <p>Or press <strong>Say no</strong>, with an optional note that goes in their email. Either way the family is emailed. <strong>Refund</strong> on a row does the same without a request.</p>
-              <HelpNote variant="warning" title="When you moved the child to a dearer session">If the family didn&rsquo;t ask for the move and has paid something, their email promises everything back if they withdraw, any card fee included. For that child you can&rsquo;t say no or give back less. The promise ends when they pay more, when the session starts, or when a later move is one they asked for or leaves nothing more to pay. If they asked for the later move, they&rsquo;re always emailed. Money you received yourself on the day of the move doesn&rsquo;t end the promise. A request to withdraw made before it ends still counts.</HelpNote>
+              <HelpNote variant="warning" title="When you moved the child to a dearer session">If the family didn&rsquo;t ask for the move and has paid something, their email promises everything back if they withdraw, any card fee included. For that child you can&rsquo;t say no or give back less. The promise ends when they pay more, when the session starts, or when a later move is one they asked for or leaves nothing more to pay. If they asked for the later move, they&rsquo;re always emailed. Money you received yourself on or before the day of the move doesn&rsquo;t end the promise. A request to withdraw made before it ends still counts.</HelpNote>
               <ul>
                 <li>Money paid online goes back the way they paid, newest payment first. FieldLogicHQ&rsquo;s fee and the card fee aren&rsquo;t returned, except as above.</li>
-                <li>Money paid to you directly is yours to send. Send it, then press <strong>Mark refunded</strong> on the sign-up. Refunds to send yourself, and online refunds that couldn&rsquo;t go back, show on <strong>Needs attention</strong>.</li>
+                <li>Money paid to you directly is yours to send. Send it, then press <strong>Mark refunded</strong> on the sign-up. <strong>Sign-ups</strong> shows refunds to send yourself, and once the camp is over or cancelled they show under <strong>Finished camps</strong> on <strong>This morning</strong> too. An online refund that couldn&rsquo;t go back shows on <strong>Needs attention</strong>.</li>
                 <li>Cancelling a camp or a session refunds what families paid for it, any card fee included.</li>
               </ul>
             </>
@@ -4577,7 +4580,8 @@ const orgHelp: HelpPageContent = {
               <p>Each child has a <strong>Receipt for camp fees</strong> on <strong>Your sign-up</strong>. It shows the money received, never the prices, and is issued again as a new version whenever a payment or refund changes it. It is not a donation receipt.</p>
               <p>On a taxable camp, a finished refund adds a credit note under the receipt, and the family is emailed it.</p>
               {/* Session 5 second half (b): the receipts link can be cancelled. */}
-              <p>The sign-up link stops working 30 days after the camp. After that, <strong>Email me my link</strong> on the camp&rsquo;s page sends a link to the family&rsquo;s receipts, which works for 30 days. Each new link stops the one before it; if its email doesn&rsquo;t go, the link before it keeps working.</p>
+              <p>The sign-up link stops working 30 days after the camp. After that, <strong>Email me my link</strong> on the camp&rsquo;s public page sends a link to the family&rsquo;s receipts, which works for 30 days. Each new link stops the one before it; if its email doesn&rsquo;t go, the link before it keeps working.</p>
+              <p>Before then, the same line sends the family its sign-up link again. It sits under the camp&rsquo;s sign-up box. Once the camp is over or cancelled, its page keeps the line only if someone paid. A cancelled camp&rsquo;s sign-ups are removed 30 days after the cancel, and from then on the line sends the receipts link.</p>
             </>
           ),
         },
@@ -4603,7 +4607,7 @@ const orgHelp: HelpPageContent = {
           title: 'When money is still owed back',
           content: (
             <>
-              <p>A sign-up is removed 90 days after the camp (30 days after a cancelled one), unless it is still owed money back: a refund you have to send, a refund on its way, money to give back that you haven&rsquo;t refunded yet, or a request to withdraw you haven&rsquo;t answered. It stays, with its names and email, so you can still finish the refund. Its answers, its files and the guardian&rsquo;s phone are still removed on schedule.</p>
+              <p>A sign-up is removed 90 days after the camp (30 days after a cancel), unless it is still owed money back: a refund you have to send, a refund on its way, money to give back that you haven&rsquo;t refunded yet, or a request to withdraw you haven&rsquo;t answered. It stays, with its names and email, so you can still finish the refund. Its answers, its files and the guardian&rsquo;s phone are still removed on schedule.</p>
               <p>Once the camp is over, a <strong>Finished camps</strong> card on <strong>This morning</strong> (and a line on Today) counts the refunds you still have to send, the sign-ups with money to give back and the requests to withdraw you haven&rsquo;t answered. It opens <strong>Sign-ups</strong>, and stays until they are done.</p>
               <p><strong>Money to give back</strong> is what you hold for a child who left, or what was paid over the price when you moved a child to a cheaper or free session. Press <strong>Refund</strong> on the sign-up. For a child still in the camp, it starts on <strong>What&rsquo;s over the price</strong>, the difference only. When more than one session has money, refund them one at a time. For a child who left, you can also choose <strong>Nothing back</strong> when your refund policy lets you keep it: the family is emailed, and the sign-up is settled.</p>
               <p>Once it is settled, the sign-up goes the next time the clean-up runs. A paid sign-up&rsquo;s money record and receipts stay, as your books need.</p>
@@ -5117,7 +5121,7 @@ const orgHelp: HelpPageContent = {
             <>
               <p>People lists everyone who helps run the whole club, and you decide who may open it.</p>
               <HelpDefs>
-                <HelpDef term="Who is listed">Everyone on <strong>The board</strong>, <strong>Staff</strong> and <strong>Volunteer</strong> roles included, rep team staff and the coaches you have invited (marked <strong>Invited</strong>), house-league coaches, and anyone you add by hand. A person with several roles is one row. The list follows The board, Rep teams and House league by itself.</HelpDef>
+                <HelpDef term="Who is listed">Everyone on <strong>The board</strong>, <strong>Staff</strong> and <strong>Volunteer</strong> roles included, rep team staff and the coaches you have invited (marked <strong>Invited</strong>), house-league coaches, {campsOpen() && <>camp instructors and helpers, </>}and anyone you add by hand. A person with several roles is one row. The list follows The board, Rep teams and House league by itself.</HelpDef>
                 <HelpDef term="Who opens it">The owner and admins, the league admin and the registrar. Anyone else can be given <strong>People</strong> by name with <strong>Manage</strong> on <strong>The board</strong>. Coaches are never given it. A member limited to some levels can be given it too, and then sees only their levels&rsquo; coaches and their document dates and statuses, never anyone else (a head of a level is invited this way).</HelpDef>
                 <HelpDef term="Open saved files">A second switch in <strong>Manage member</strong>, for opening what is inside a saved file. The owner and admins have it by default. It opens nothing without People. It is what lets someone open a saved file, delete a saved file, or delete a person.</HelpDef>
                 <HelpDef term="Your plan">People comes with League Plus and Club. On a plan without it, the place doesn&rsquo;t show.</HelpDef>
@@ -5161,7 +5165,7 @@ const orgHelp: HelpPageContent = {
               <HelpDefs>
                 <HelpDef term="Name">What the document is called.</HelpDef>
                 <HelpDef term="Lasts">A set number of months after it&rsquo;s received, or <strong>Never expires</strong>. A change applies to documents added from then on; the ones already on file keep their dates.</HelpDef>
-                <HelpDef term="Needed by">Who must hold one: <strong>Every coach</strong>, <strong>Head coaches</strong>, <strong>The board</strong>, <strong>Staff</strong>, <strong>Volunteer</strong>, or any role your club added. A count shows how many people that makes before you add it.</HelpDef>
+                <HelpDef term="Needed by">Who must hold one: <strong>Every coach</strong>, <strong>Head coaches</strong>, <strong>The board</strong>, <strong>Staff</strong>, <strong>Volunteer</strong>, {campsOpen() && <><strong>Camp instructors</strong> and <strong>Camp helpers</strong> once your club has a camp, </>}or any role your club added. A count shows how many people that makes before you add it.</HelpDef>
               </HelpDefs>
               <p><strong>Retire this type</strong> when you stop keeping it: no one is needed to hold it and it leaves the list you add documents from, but the ones on file stay. <strong>Use this type again</strong> brings it back.</p>
               <p>To record a document, open the person and use the <strong>Documents</strong> card:</p>

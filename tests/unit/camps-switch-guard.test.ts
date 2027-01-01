@@ -121,7 +121,11 @@ describe('every camp door asks the one question (source holds)', () => {
       'lib/club-event-public-server.ts',
       'lib/club-events-server.ts',
       'lib/club-events.ts',
+      // Session 6: the lines in other articles that name camps, said only once camps are open (accounting's here, the club's below).
+      'lib/help-content/accounting.tsx',
       'lib/help-content/held.ts',
+      // Session 6: the lines in other articles that name camps (the Events window's kinds, People, Photos), said only once camps are open.
+      'lib/help-content/org.tsx',
     ].sort());
   });
   it('the kinds offered, and so every new camp, ask it', () => {

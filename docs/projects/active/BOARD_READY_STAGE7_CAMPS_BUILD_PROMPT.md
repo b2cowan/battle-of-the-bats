@@ -571,7 +571,7 @@ are pending; the promote blocks on pending); the window's day boundary is the Ea
 ## The seven open camp questions, all ruled (owner 2026-12-25, "all seven as recommended")
 
 Checked against the code on 2026-12-25 (a code read, not clicked through). These replace the open items under "Still open from
-Session 3". **All seven are answered: 3, 4 and 5 are built and walked; 1, 2 and 6 are built on dev (Camps answers, Session 2; walk §747).** All are wanted before camps open, and before the policy version
+Session 3". **All seven are built and walked: 3, 4 and 5, then 1, 2 and 6 (Camps answers, Session 2; walk §747 passed 39 of 39, 2026-12-31).** All are wanted before camps open, and before the policy version
 is drafted. Build order: 3, 4, 5, then 1, 2, 6.
 
 1. **Families edit answers and the guardian phone** on Your sign-up, until the camp ends (not "while sign-ups are open").
@@ -680,8 +680,14 @@ Likely one new migration (679 if still free). **Ask the owner before applying it
 
 ## Camps answers, Session 2: a family's own answers, the photo answer, and a sign-up nobody wants (written 2026-12-30; starts on the owner's word)
 
-**Built on dev 2026-12-31**, migration 684 applied to dev the same day (owner yes); walk §747 in the ledger. What was found and fixed, and
+**Built on dev 2026-12-31**, committed `96338d5ef`, migration 684 applied to dev the same day (owner yes); walk §747 passed 39 of 39, 2026-12-31. What was found and fixed, and
 the exact policy sentences Session 6 needs (`docs/agents/legal/BOARD_READY_STAGE7_CAMPS_ANSWERS_S2_REVIEW.md`), are there.
+
+**Four choices made in the build, all ruled as built (owner 2026-12-31, walk §747):**
+- **"Decline 3" stays lime**, as Decline is for one child here and in house league. A change to pale red would change every Decline together.
+- **The club sees that an answer or phone changed and when**, not what it said before.
+- **After the camp ends, a family sees how many questions it answered**, not the answers, as in house league.
+- **Where the club offers spots by hand, a whole decline leaves the freed spots** for the club to offer.
 
 Builds answers **1, 2 and 6** above, in that order. They are the last camp answers before the policy version is drafted (Session 6).
 
@@ -804,6 +810,14 @@ One new migration (684 if still free) for 1 and 6. **Ask the owner before applyi
 ---
 
 ## Session 6: the hold comes off (written 2026-12-23; its own session, at the owner's word)
+
+**Where it stands (2027-01-01).** Camps are still off. Steps 1 to 5 are done up to the freeze; 6 and 7 are the release, on the owner's go.
+- **Step 2:** the wording is in [CAMPS_RELEASE_POLICY_VERSION_WORDING.md](../../agents/legal/drafts/CAMPS_RELEASE_POLICY_VERSION_WORDING.md), 37 pieces, **all approved as written (owner 2027-01-01)**. Ruled the same day: no notice email to account holders; one payments agreement covers events and camps. Freeze it on the promote day.
+- **Step 3:** the camp help is corrected against the product. It unholds by itself when camps open.
+- **Step 5:** the order, the checks and the one switch commit are in [BOARD_READY_STAGE7_CAMPS_RELEASE_LIST.md](BOARD_READY_STAGE7_CAMPS_RELEASE_LIST.md). The /accounting opening review passed. S1-A is built and walked (§726) and goes out in the same release.
+- **Found while checking the policy against the code, and fixed:** a family could not reach its receipts once a cancelled camp's sign-ups were cleaned up; a camp's page never showed "Already signed up? Email me my link"; a lost card dispute on a camp was told in an event's words, with the payer's name.
+- **Left, rare:** a refund that fails at the bank after the sign-up was cleaned up still has no screen to mark it on.
+- **For step 6, ruled (owner 2027-01-01):** the switch stays after opening, as a way to close camps quickly.
 
 Read first: this file, the plan's §5 Stage 7, `docs/agents/legal/drafts/CAMPS_S5_INSTRUCTORS_POLICY_VERSION_DRAFT.md` (v0.2), the
 /legal reviews S1, S3, S4, S5 and S5B (list B and every "before the flip" item), the /accounting reviews, `RELEASE_CONFIG.md` and

@@ -139,7 +139,8 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   // Board Ready Stage 7 Session 3: camp sign-ups, a tab once a camp or clinic exists, and the same screen named on its own before.
   'events/sign-ups': org(['club-events-camp-signups'], 'Sign-ups', 'club-events-camp-signups-t-list'),
   'events-sign-ups': org(['club-events-camp-signups'], 'Sign-ups', 'club-events-camp-signups-t-list'),
-  event: org(['club-events'], 'Event', 'club-events-t-page'),
+  // A camp's own page is this page too: its article comes second, and drops out while camps are held (lib/help-content/held.ts).
+  event: org(['club-events', 'club-events-camps'], 'Event', 'club-events-t-page'),
   calendar: org(['club-calendar'], 'Calendar'),
   schedules: org(['club-schedules'], 'Schedules', 'club-schedules-t-list'),
   schedule: org(['club-schedules'], 'Schedule', 'club-schedules-t-page'),

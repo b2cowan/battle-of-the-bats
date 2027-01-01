@@ -72,6 +72,8 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
   const shut = box.kind === 'full' || box.kind === 'closed';
   const campShut = campBox?.kind === 'closed';
   const sessionBox = (id: string) => (campBox && campBox.kind !== 'none' ? campBox.sessions[id] ?? null : null);
+  // A camp never has the event's own box (`box` is none): its door follows its own, and stays on a cancelled camp someone paid for.
+  const linkDoor = camp ? state === 'cancelled' || (!!campBox && campBox.kind !== 'none') : box.kind !== 'none';
   return (
     <PublicPage frame="club">
       {state === 'cancelled' && <p className={`${kit.list} ${kit.edge} ${styles.cancelled}`} role="status">{W.cancelled(clubName)}</p>}
@@ -152,7 +154,7 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
           {questions}
         </div>
       )}
-      {linkApiUrl && box.kind !== 'none' && <EventEmailMyLinkForm variant="box" apiUrl={linkApiUrl} eventName={e.name} clubName={clubName} />}
+      {linkApiUrl && linkDoor && <EventEmailMyLinkForm variant="box" apiUrl={linkApiUrl} eventName={e.name} clubName={clubName} />}
       {!shut && !campShut && questions}
     </PublicPage>
   );

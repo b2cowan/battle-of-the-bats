@@ -448,6 +448,9 @@ export const CAMP_MONEY_WORDS = {
     inStripeUnknown: { title: (camp: string) => `A Stripe refund for ${camp} isn’t recorded`, body: (cents: number) => `${money(cents)} was refunded from your Stripe dashboard, but the payment has nothing left to refund here. Check it in Stripe.` },
     left: { title: (camp: string) => `Money to give back: ${camp}`, body: 'A payment arrived for a child who had left the session. Open the sign-up to refund it.' },
     dispute: (camp: string) => `A card payment for ${camp} is disputed`,
+    /** A card dispute the club lost (the title is the paid event's): a camp and an amount, never a person, as every line here. */
+    disputeLost: (amount: string, day: string) =>
+      `The bank took back ${amount} on ${day}. The payment is reversed in your books. Any child it paid for who still has a spot owes again, even if the session is over, unless you cancelled it: open the sign-up to see what’s owed. Don’t refund this payment: the bank has already returned the money, so a refund still waiting on it won’t go. The processing fee isn’t returned, and Stripe’s dispute fee comes out of your Stripe balance.`,
   },
   /** The receipts-only page, once the sign-up is gone (drawing tab 9). */
   receipts: {

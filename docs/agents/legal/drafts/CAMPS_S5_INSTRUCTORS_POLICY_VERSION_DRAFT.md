@@ -9,6 +9,8 @@
 | **Starts from** | `privacy/2026-12-21.md`, `data-terms/2026-12-21.md` (frozen; never edit them) |
 | **Change log** | 0.1 (2026-12-21): P-I1 to P-I5 and D-I1, D-I2 written from the built Session 5 code. 0.2 (2026-12-23, Session 5 second half, `BOARD_READY_STAGE7_CAMPS_S5B_REVIEW.md`): P-I4 reworded (the openings list and Here ticks now go on the usual day even when a sign-up owed money back is kept); P-I6 (a sign-up owed money back is kept until settled) and P-I7 (a new receipts link stops the one before it) added, both amending S4 review defect 1’s sentences; D-I1 names who may add an instructor (owner ruling 2026-12-23); publishing condition 3 updated now that S3 A5 is built. 0.3 (2026-12-24, Session 6 step 1, mig 677, `BOARD_READY_STAGE7_CAMPS_S6A_REVIEW.md`): P-I6 now says the guardian’s phone is not kept on a sign-up owed money back, and that a declined child’s name, year of birth and session stay until it is settled; condition 3 names migration 677. 0.4 (2026-12-24, mig 678, owner ruling the same day): P-I6 also names money the club still has to refund. |
 
+> NOTE — **Merged 2026-12-31 into `CAMPS_RELEASE_POLICY_VERSION_WORDING.md`, which has the newer words. Rule and freeze from there; this file is the record of how they were reached.**
+
 > NOTE — Do not publish, freeze or re-hash anything from this file. One dated Privacy Policy and Data Terms version carries
 > the whole camps release (Sessions 2 to 5, plus the "Under 18" sentences in `PEOPLE_UNDER_18_REVIEW.md` §2, which no frozen
 > file holds yet). The release session merges these sentences into it. Minor under Terms §18 and Privacy §13 on the camp-side
