@@ -15,8 +15,7 @@ Steps 1 and 2 can be done days ahead. Nothing in the camp steps breaks the code 
 
 ## (a) Database steps, on production
 
-**Applied to production 2027-01-01, each read back: every step below except 673.** 673 goes on the promote day, before the policy commit is
-pushed: the production build compares the committed snapshots and stops while 673 is only on dev, so refresh and commit them after it.
+**All 18 applied to production 2027-01-01, each read back; 673 last, just before the camps commit was pushed.**
 
 **Already applied 2026-12-21:** 660, 663, 666. **Left for camps, in number order, all before the code:**
 

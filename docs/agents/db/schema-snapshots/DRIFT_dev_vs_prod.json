@@ -1,50 +1,13 @@
 {
   "generated": "2027-01-01",
-  "total": 9,
+  "total": 0,
   "counts": {
     "tables": 0,
     "columns": 0,
     "indexes": 0,
     "constraints": 0,
     "rls": 0,
-    "policies": 9
+    "policies": 0
   },
-  "items": [
-    {
-      "key": "policy:only-dev:games.games_member_read",
-      "sig": ""
-    },
-    {
-      "key": "policy:only-prod:announcements.announcements_anon_read",
-      "sig": ""
-    },
-    {
-      "key": "policy:only-prod:diamonds.diamonds_anon_read",
-      "sig": ""
-    },
-    {
-      "key": "policy:only-prod:divisions.age_groups_anon_read",
-      "sig": ""
-    },
-    {
-      "key": "policy:only-prod:games.games_anon_read",
-      "sig": ""
-    },
-    {
-      "key": "policy:only-prod:pools.pools_anon_read",
-      "sig": ""
-    },
-    {
-      "key": "policy:only-prod:tournament_archives.anon_read_archives",
-      "sig": ""
-    },
-    {
-      "key": "policy:only-prod:tournament_archives.archives_anon_read",
-      "sig": ""
-    },
-    {
-      "key": "policy:only-prod:tournaments.tournaments_anon_read",
-      "sig": ""
-    }
-  ]
+  "items": []
 }
