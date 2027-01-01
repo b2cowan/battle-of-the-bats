@@ -13,7 +13,7 @@
 import { useRef, useState } from 'react';
 import { Archive, Plus } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { ClubRow, ClubRowList, SavePill } from '../RepKit';
+import { ClubRow, ClubRowList, RepChip, SavePill } from '../RepKit';
 import { ReorderList, ReorderRow } from '@/components/admin/tournament/ReorderList';
 import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney } from '@/lib/club-sponsorships-words';
@@ -300,7 +300,7 @@ export default function PackageWindow({ slug, pkg, onChanged, onClose }: {
     <>
       <KitDialog kind="form" size="medium" onClose={onClose} busy={busy} dirty={creating && (dirty || !!pdf)}
         eyebrow={W.pkg.eyebrow}
-        title={creating ? W.pkg.addTitle : <>{pkg!.name}{full && <> <span className={ck.chip}>{W.packages.full}</span></>}</>}
+        title={creating ? W.pkg.addTitle : <>{pkg!.name}{full && <> <RepChip>{W.packages.full}</RepChip></>}</>}
         ariaLabel={creating ? W.pkg.addTitle : pkg!.name}
         record={!creating}
         edit={creating ? undefined : { editing, label: editing ? W.pkg.done : W.pkg.edit, disabled: busy, onToggle: () => { if (editing && error) return; commitText(); setEditing(e => !e); } }}

@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import KitDialog, { DialogCancel } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
-import { Callout, NoticePill, repKit } from '../../RepKit';
+import { Callout, repKit } from '../../RepKit';
 import { RotateCcw } from 'lucide-react';
 import { formatInOrgZone, utcToZonedInputs } from '@/lib/timezone';
 import { formatTime } from '@/lib/utils';
@@ -23,6 +23,7 @@ import type { GameSnapshot, NetChange } from '@/lib/league-game-changes';
 import { RAIN_WORDS as RW, type WaitingRainout } from '@/lib/league-rainout';
 import { PutBackQuestion, rainoutAction } from './RainoutParts';
 import t from './ChangesToSend.module.css';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 interface HeldRow { gameId: string; news: NetChange | null; played: boolean; homeTeamId: string; awayTeamId: string; families: number }
 /** 4d: a team whose practice change waits — its rows (the server's words), its families, and the told time the window saw. */
@@ -87,7 +88,7 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** "Undone. Orioles vs Twins is back as families last heard." — the window's own passing status. */
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
   /** The rainout whose Put all back is being asked (9e·13). */
   const [askBack, setAskBack] = useState<WaitingRainout | null>(null);
   const sep = orgQuery ? '&' : '?';
@@ -152,7 +153,7 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
     const got = await fetchTray();
     // The last Undo leaves nothing to send: close rather than show an empty window.
     if ('tray' in got && trayEmpty(got.tray)) { onUndone(undone); onClose(); return; }
-    setSaid(undone);
+    setSaid(saidDone(undone));
     onUndone();
     show(got);
     setBusy(false);
@@ -172,7 +173,7 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
     const done = RW.backDone(rain.games);
     const got = await fetchTray();
     if ('tray' in got && trayEmpty(got.tray)) { onUndone(done); onClose(); return; }
-    setSaid(done);
+    setSaid(saidDone(done));
     onUndone();
     show(got);
     setBusy(false);
@@ -186,7 +187,7 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
   return (
     <>
     <KitDialog kind="form" size="medium" {...lv.dialog} eyebrow={division.name} title={W.title} onClose={onClose} busy={busy}
-      status={said ? <NoticePill buzz inline message={said} onDone={() => setSaid(null)} /> : undefined}
+      status={said ? <PageNotice notice={said} /> : undefined}
       footerStart={count > 0 && tray ? <span>{sending ? W.sending : W.foot(tray.families, tray.familyTeams, tray.coachTeams)}</span> : undefined}
       footer={(
         <>

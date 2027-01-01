@@ -21,7 +21,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEventHandler, type ReactNode, type Ref } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Ban, Check, ChevronRight, Info, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronRight, Info, Trash2 } from 'lucide-react';
 import { isLiveSeasonStatus } from '@/lib/season-live';
 import { buzzDone } from '@/lib/app-buzz';
 import { twoOpenPageNote, twoOpenTitle } from '@/lib/club-season-words';
@@ -480,87 +480,32 @@ export function SavePill({ saving, dirty, error, held, onRetry, inline = false, 
 }
 
 /**
- * A one-off confirmation — "Draft created from Riverdale Season Opener", "Champions link copied"
- * (Tournament admin redesign Stage 4). The save word's pill, look and fade, for a thing that just
- * HAPPENED rather than a save: the same transient rule (it lingers ~2.5s, fades, then `onDone` unmounts
- * it), never furniture over the work. Give it a `key` per notice so a second one restarts the linger.
+ * THE SCOREKEEPER'S "Saved", at a diamond: the save word's pill for a score that just landed or was sent back. It is brief
+ * (~2.5s; `news` ~8s) and never takes a tap, because the next game to score sits right under it.
  *
- * `news`: something the reader did NOT just do — the organizer sending a volunteer's score back (Stage 6,
- * A32) — lingers as long as a sentence notice (~8s, the standing rule), because nobody is looking for it.
- *
- * `action`: the notice's ONE action — Undo after a move (Tournament admin redesign Stage 3, A36: "Moved to 5:30 p.m. ·
- * Diamond 3 · Undo"). Shared by every admin screen that wears the kit, club screens included. A notice with an action
- * lingers as a sentence notice (~8s), holds while the pointer or the keyboard is on it (a timed control a person can
- * reach), and leaves the moment its action is taken. The pill still never blocks a tap beside it; only it takes one.
- *
- * `error`: the notice's error face (Public tournament Stage 9, tab 6: a move the server refused, "Not moved: …"). Red,
- * the Ban mark, no action, a close button, and it STAYS until closed: the reader has to see why nothing moved.
- *
- * `stay`: the notice's held face (Club schedules Stage 3, R7 — Ask 12 A: a hand move that breaks a same-time rule moves
- * another family's practice, so the one warning is said again after the drop). The ordinary white notice, its sentence
- * WRAPPING, its action kept, and a close button; like the error face it STAYS until closed or its action is taken.
+ * ⚖ Every other screen says "done" with the shared notice, `components/shared/PageNotice.tsx` (Club seats Stage 5, ask 11,
+ * owner 2026-12-30; held by `tests/unit/one-chip-one-done.test.ts`). Give this one a `key` per message.
  */
-export function NoticePill({ message, onDone, news = false, inline = false, action, error = false, stay = false, buzz = false }: {
-  message: string; onDone: () => void; news?: boolean;
-  /** The store app's light buzz on showing (One app C2-C): pass it only where every message this pill shows is a
-   *  success of something the person just did. */
-  buzz?: boolean;
-  /** INSIDE A WINDOW (KitDialog's `status`): pinned by the window to its body's corner, as `SavePill inline` is. */
-  inline?: boolean;
-  action?: { label: string; onAction: () => void };
-  error?: boolean;
-  stay?: boolean;
+export function NoticePill({ message, onDone, news = false }: {
+  message: string; onDone: () => void;
+  /** Something the scorekeeper did not just do — the organizer sending a score back (Stage 6, A32): no tick, no buzz, longer. */
+  news?: boolean;
 }) {
-  const [phase, setPhase] = useState<'shown' | 'fading'>('shown');
-  const [held, setHeld] = useState(false);
+  const [fading, setFading] = useState(false);
   const done = useRef(onDone);
   useEffect(() => { done.current = onDone; }, [onDone]);
-  const hasAction = !!action && !error;
-  // The store app's light buzz (One app C2-C, lib/app-buzz.ts), only where the screen says this message is a success
-  // (`buzz`): some screens send their failures through the plain pill too, so the pill cannot tell (/review 2026-12-23).
-  // Never with `error`, `news` (the reader did not just do it) or `stay` (a caution about what the move did). Once per
-  // mount, read at mount: a screen that shows a second success while the first pill stays (no new key) does not buzz again.
-  const buzzes = useRef(buzz && !error && !news && !stay);
+  // The store app's light buzz (One app C2-C, lib/app-buzz.ts), once per message.
+  const buzzes = useRef(!news);
   useEffect(() => { if (buzzes.current) buzzDone(); }, []);
   useEffect(() => {
-    if (held || error || stay) return;
-    const linger = news || hasAction ? NEWS_LINGER_MS : LINGER_MS;
-    const fade = window.setTimeout(() => setPhase('fading'), linger);
+    const linger = news ? NEWS_LINGER_MS : LINGER_MS;
+    const fade = window.setTimeout(() => setFading(true), linger);
     const leave = window.setTimeout(() => done.current(), linger + FADE_MS);
     return () => { window.clearTimeout(fade); window.clearTimeout(leave); };
-  }, [news, hasAction, held, error, stay]);
-  const hold = () => { setPhase('shown'); setHeld(true); };
-  const release = () => setHeld(false);
-  const base = inline ? `${styles.savePill} ${styles.savePillInline}` : styles.savePill;
-  const close = (
-    <button type="button" className={styles.noticeClose} aria-label="Close" onClick={() => done.current()}>
-      <X size={14} aria-hidden />
-    </button>
-  );
-  if (error) {
-    return (
-      <div className={base} data-state="error" role="alert">
-        <span className={`${styles.saveStatus} ${styles.saveStatusError}`}><Ban size={13} aria-hidden /> {message}</span>
-        {close}
-      </div>
-    );
-  }
+  }, [news]);
   return (
-    <div
-      className={`${base}${stay ? ` ${styles.savePillHeld}` : ''}`}
-      data-state="saved" data-phase={phase} data-action={hasAction || stay ? '' : undefined} role={stay ? 'alert' : 'status'}
-      onMouseEnter={hasAction ? hold : undefined}
-      onMouseLeave={hasAction ? release : undefined}
-      onFocus={hasAction ? hold : undefined}
-      onBlur={hasAction ? e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) release(); } : undefined}
-    >
-      <span className={`${styles.saveStatus}${stay ? ` ${styles.saveStatusWrap}` : ''}${news ? ` ${styles.saveStatusNews}` : ''}`}>{news ? <Info size={13} aria-hidden /> : <Check size={13} aria-hidden />} {message}</span>
-      {action && (
-        <button type="button" className={styles.noticeAction} onClick={() => { action.onAction(); done.current(); }}>
-          {action.label}
-        </button>
-      )}
-      {stay && close}
+    <div className={styles.savePill} data-state="saved" data-phase={fading ? 'fading' : 'shown'} role="status">
+      <span className={`${styles.saveStatus}${news ? ` ${styles.saveStatusNews}` : ''}`}>{news ? <Info size={13} aria-hidden /> : <Check size={13} aria-hidden />} {message}</span>
     </div>
   );
 }

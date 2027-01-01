@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Plus } from 'lucide-react';
-import { ClubRow, ClubRowList, ClubSection } from '@/components/admin/kit/club/RepKit';
+import { ClubRow, ClubRowList, ClubSection, RepChip } from '@/components/admin/kit/club/RepKit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import css from '@/components/admin/kit/club/sponsorships/Sponsorships.module.css';
 import SponsorThumb from '@/components/admin/kit/club/sponsorships/SponsorThumb';
@@ -91,8 +91,8 @@ export default function TournamentSponsorsSection({ orgSlug, tournamentId, advan
             {rows.map(r => (
               <ClubRow key={r.id} as="button" aria-haspopup="dialog" onClick={() => setOpen(r.id)} chevron muted={!r.showing}
                 mark={<SponsorThumb logoUrl={r.logoUrl} />} markWide title={r.name} caption={rowCaption(r)}
-                trail={!r.showing ? <span className={ck.chip}>{SW.sponsors.endedChip}</span>
-                  : r.deal ? <span className={`${ck.chip} ${css.dealChip}`}>{SW.sponsors.dealChip}</span> : undefined} />
+                trail={!r.showing ? <RepChip>{SW.sponsors.endedChip}</RepChip>
+                  : r.deal ? <RepChip>{SW.sponsors.dealChip}</RepChip> : undefined} />
             ))}
           </ClubRowList>
         )}

@@ -42,7 +42,7 @@ import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { CoachListToolbar } from '@/components/coaches/kit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import {
-  Callout, ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead,
+  Callout, ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, PageLoading, repKit, useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
 import { NEW_SCHEDULE_ON_A_COMPUTER, timeAskHref } from '@/lib/league-time-handoff';
 import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
@@ -63,10 +63,11 @@ import type { PermitListRow, PermitsYearRead } from '@/lib/permit-server';
 import LoadingState from '@/components/shared/LoadingState';
 import VenueName from '@/components/admin/kit/club/VenueName';
 import { useClubBrief } from '@/components/admin/kit/club/ClubBriefProvider';
+import PageNotice, { saidDone, saidFailed, useNotice, type Notice } from '@/components/shared/PageNotice';
 
 /** A window over the page, and the windows opened from it (3d's door rule: each × goes back one level). */
 type Level =
-  | { kind: 'permit'; id: string; edit?: boolean; said?: string | null; clubTimePointer?: ClubTimePointer | null; focusDay?: string | null }
+  | { kind: 'permit'; id: string; edit?: boolean; said?: Notice | null; clubTimePointer?: ClubTimePointer | null; focusDay?: string | null }
   | { kind: 'line'; lineId: string; yearKey: string };
 
 /** "Lions Park · Diamond 2" — where a permit holds time, a line per venue. A whole venue says the permit form's own noun,
@@ -128,7 +129,7 @@ export default function PermitsPage() {
   const setYear = (y: string) => setAddress({ year: y });
   const [stack, setStack] = useState<Level[]>([]);
   const [adding, setAdding] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
 
   const beginRead = useLatestRead();
   const load = useCallback(async () => {
@@ -229,7 +230,7 @@ export default function PermitsPage() {
         print: brand.print,
       });
     } catch {
-      setSaid('The file couldn’t be made. Please try again.');
+      setSaid(saidFailed('The file couldn’t be made. Please try again.'));
     }
   }
 
@@ -428,9 +429,9 @@ export default function PermitsPage() {
           onChanged={() => void load()}
           onRenewed={(id, name) => {
             void load();
-            swapTop({ kind: 'permit', id, edit: true, said: PW.renewed(name) });
+            swapTop({ kind: 'permit', id, edit: true, said: saidDone(PW.renewed(name)) });
           }}
-          onDeleted={name => { setStack([]); setSaid(PW.deleted(name)); void load(); reloadBrief(); }}
+          onDeleted={name => { setStack([]); setSaid(saidDone(PW.deleted(name))); void load(); reloadBrief(); }}
           onClose={stack.length > 1 ? pop : close}
         />
       )}
@@ -446,7 +447,7 @@ export default function PermitsPage() {
           onClose={() => setAdding(false)}
           onAdded={(id, name, startsOn, note, clubTimePointer) => {
             setAdding(false);
-            setSaid(PW.added(name));
+            setSaid(saidDone(PW.added(name)));
             reloadBrief();
             // The new permit may start in another fiscal year: the list follows it to the year it starts in.
             const yearOf = [...(permits?.years ?? [])].map(y => y.key).filter(k => k <= startsOn).sort().pop() ?? null;
@@ -455,10 +456,10 @@ export default function PermitsPage() {
             setQuery('');
             if (moved || venueFilter !== 'all') setAddress({ ...(moved ? { year: yearOf } : {}), venue: null });
             if (!moved) void load();
-            openFromPage({ kind: 'permit', id, said: note ?? null, clubTimePointer: clubTimePointer ?? null });
+            openFromPage({ kind: 'permit', id, said: note ? saidFailed(note) : null, clubTimePointer: clubTimePointer ?? null });
           }} />
       )}
-      {said && <NoticePill key={said} message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
     </div>
   );
 }

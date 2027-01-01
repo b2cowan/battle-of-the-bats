@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { Callout, ClubRow, ClubRowBand, ClubRowList, LoadFailed, NoticePill, useLatestRead } from '../RepKit';
+import { Callout, ClubRow, ClubRowBand, ClubRowList, LoadFailed, useLatestRead } from '../RepKit';
 import repKit from '../RepKit.module.css';
 import ck from '../ClubKit.module.css';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
@@ -32,6 +32,7 @@ import { day, photosApi, postJson } from './club-photos-client';
 import WrittenNoWindow from './WrittenNoWindow';
 import WrittenFromFields, { writtenError } from './WrittenFromFields';
 import css from './ClubPhotos.module.css';
+import PageNotice, { saidDone, saidFailed, useNotice } from '@/components/shared/PageNotice';
 
 type AnswersRead = {
   teams: ClubPhotoTeam[]; team: ClubPhotoTeam | null; answers?: RosterPhotoAnswer[]; noAnswer?: Record<string, number>;
@@ -48,7 +49,7 @@ const FOLD = 5;
 
 const rememberKey = (orgSlug: string) => `club-photo-answers-team:${orgSlug}`;
 
-/** "Copy the question" (A7): copies it and says how it went — the page's own pill, or a line inside the window that asked. */
+/** "Copy the question" (A7): copies it and says how it went — the page's notice, or a line inside the window that asked. */
 export function useCopyQuestion(question: string | undefined) {
   const { copy } = useCopyToClipboard();
   return async (): Promise<string | null> => {
@@ -72,7 +73,7 @@ export default function ClubPhotoAnswers({ orgSlug, onChanged }: {
   // The team travels with the player: a list still loading behind the window can't rename it.
   const [open, setOpen] = useState<{ team: ClubPhotoTeam; player: RosterPhotoAnswer } | null>(null);
   const [unfolded, setUnfolded] = useState<ReadonlySet<Band>>(new Set());
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useNotice();
   /** The written No (4b), from the door under the list. */
   const [writtenNo, setWrittenNo] = useState(false);
   const begin = useLatestRead();
@@ -118,9 +119,9 @@ export default function ClubPhotoAnswers({ orgSlug, onChanged }: {
   ) : null;
   const writtenNoWindow = writtenNo && (
     <WrittenNoWindow orgSlug={orgSlug} onClose={() => setWrittenNo(false)}
-      onRecorded={message => { setWrittenNo(false); setToast(message); void load(read.team?.id ?? null); onChanged(); }} />
+      onRecorded={message => { setWrittenNo(false); setToast(saidDone(message)); void load(read.team?.id ?? null); onChanged(); }} />
   );
-  const pill = toast && <NoticePill buzz message={toast} onDone={() => setToast(null)} />;
+  const pill = toast && <PageNotice notice={toast} />;
   if (!read.team) return <div className={css.view}><p className={css.quiet}>{W.noTeams}</p>{door}{writtenNoWindow}{pill}</div>;
   const team = read.team;
   const answers = read.answers ?? [];
@@ -137,7 +138,7 @@ export default function ClubPhotoAnswers({ orgSlug, onChanged }: {
         {read.teams.length > 1
           ? <SingleSelectDropdown lead shrink findable label={W.teamPill} options={options} value={team.id} onChange={pick} />
           : <span />}
-        <button type="button" className="btn btn-outline" onClick={() => void copyQuestion().then(setToast)}>{W.copyQuestion}</button>
+        <button type="button" className="btn btn-outline" onClick={() => void copyQuestion().then(said => setToast(said ? (said === W.copyFailed ? saidFailed(said) : saidDone(said)) : null))}>{W.copyQuestion}</button>
       </div>
       {answers.length === 0 && <Callout tone="olive">{W.newSeason(team.year)}</Callout>}
 
@@ -201,7 +202,7 @@ export default function ClubPhotoAnswers({ orgSlug, onChanged }: {
       {open && (
         <PlayerWindow orgSlug={orgSlug} team={open.team} records={read.records} club={read.club ?? ''} player={open.player}
           onClose={() => setOpen(null)}
-          onRecorded={message => { setOpen(null); setToast(message); void load(open.team.id); onChanged(); }}
+          onRecorded={message => { setOpen(null); setToast(saidDone(message)); void load(open.team.id); onChanged(); }}
           onCopy={copyQuestion} />
       )}
       {writtenNoWindow}

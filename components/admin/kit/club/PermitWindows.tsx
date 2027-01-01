@@ -35,7 +35,8 @@ import { useOrg } from '@/lib/org-context';
 import { canOpenClubSchedules, holderHandsTime } from '@/lib/club-schedule-gate';
 import ck from './ClubKit.module.css';
 import ChoiceField from './ChoiceField';
-import { LoadFailed, NoticePill, RecordAction, RecordDelete, SavePill, repKit, useDeferredLoad, useLatestRead } from './RepKit';
+import PageNotice, { type Notice } from '@/components/shared/PageNotice';
+import { LoadFailed, RecordAction, RecordDelete, SavePill, repKit, useDeferredLoad, useLatestRead } from './RepKit';
 import { AddDoor, RowRemove } from './FieldRows';
 import { FormError, TextField, jsonInit, moneyFetch, refusalText } from './money/MoneyKit';
 import MoneySummaryBand, { type MoneyTile } from '@/components/coaches/MoneySummaryBand';
@@ -658,8 +659,8 @@ export function PermitWindow({
   steps?: { prev: KitStep | null; next: KitStep | null; position: string; noun: string };
   /** Opened straight into its form (Renew's copy). */
   startEditing?: boolean;
-  /** A notice said once (Renew's line), in the window's pill. */
-  said?: string | null;
+  /** A notice said once (Renew's line, a document that didn't make it), at the window's corner. */
+  said?: Notice | null;
   onSaidDone?: () => void;
   /** The club's first permit: the one-time line that coaches can still book on it, with its door to the setting. */
   clubTimePointer?: ClubTimePointer | null;
@@ -893,8 +894,8 @@ export function PermitWindow({
         onClose={() => void leave(onClose)}
         edit={canSave ? { editing, onToggle: () => void toggleEdit(), label: `Edit ${view.name}` } : undefined}
         status={said && !(saving || dirty || saveError || blocked)
-          // Renew's line (its copy opens in its form) and Add's document line: said until the first edit takes the pill.
-          ? <NoticePill buzz inline key={said} message={said} onDone={() => onSaidDone?.()} />
+          // Renew's line (its copy opens in its form) and Add's document line: said until the first edit's save word takes the corner.
+          ? <PageNotice notice={said} onDone={onSaidDone} />
           : editing ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} /> : undefined}
         steps={stepped}
         levelKey={view.id}

@@ -9,13 +9,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Minus } from 'lucide-react';
-import { ClubSection, NoticePill } from '@/components/admin/kit/club/RepKit';
+import { ClubSection } from '@/components/admin/kit/club/RepKit';
 import EmailFamiliesWindow from '@/components/admin/kit/club/families/EmailFamiliesWindow';
 import { PLACE } from '@/lib/club-group-email-words';
 import { SHARE_KIT_WORDS as KIT } from '@/lib/share-kit';
 import { TELL_FAMILIES_WORDS as W, type TellFamilies } from '@/lib/league-tell-families';
 import { clubDay } from '@/lib/league-registration-state';
 import s from './LeagueSeason.module.css';
+import PageNotice, { saidPartly, useNotice } from '@/components/shared/PageNotice';
 
 type Mark = 'done' | 'todo' | 'optional';
 const MARK: Record<Mark, { label: string; className: string }> = {
@@ -53,7 +54,7 @@ export default function TellFamiliesCard({ tell, seasonName, pageHref, orgSlug, 
 }) {
   const router = useRouter();
   const [writing, setWriting] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
   return (
     <>
       <ClubSection id="tell-families" title={W.title}>
@@ -81,9 +82,9 @@ export default function TellFamiliesCard({ tell, seasonName, pageHref, orgSlug, 
         <EmailFamiliesWindow q={`orgSlug=${encodeURIComponent(orgSlug)}`} eyebrow={PLACE.eyebrow}
           onClose={() => setWriting(false)}
           onShowNoFamily={() => { setWriting(false); router.push(`/${orgSlug}/admin/families?show=nofamily`); }}
-          onSent={text => { setWriting(false); setSaid(text); onChanged(); }} />
+          onSent={(text, sent) => { setWriting(false); setSaid(saidPartly(text, !!sent?.partial)); onChanged(); }} />
       )}
-      {said && <NoticePill key={said} message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
     </>
   );
 }

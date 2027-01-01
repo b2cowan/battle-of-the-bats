@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
 import ck from '../ClubKit.module.css';
 import KitDialog from '../KitDialog';
-import { ClubSection, NoticePill, RecordDelete, SavePill, repKit } from '../RepKit';
+import { ClubSection, RecordDelete, SavePill, repKit } from '../RepKit';
 import { BornYearsBoxes } from '../BornYears';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
 import { bornLine, checkBornYears, cutoffWords, isJan1, type Cutoff } from '@/lib/born-years';
@@ -14,6 +14,7 @@ import { STANDINGS_WORDS } from '@/lib/league-standings';
 import type { LeagueSeason } from '@/lib/types';
 import s from './LeagueSeason.module.css';
 import fy from '../money/FiscalYear.module.css';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 /** A division as the season page lists it. */
 export type SeasonDivision = {
@@ -198,7 +199,7 @@ function DivisionWindow({ division: d, season, divisions, cutoff, canEdit, orgSl
   const [standings, setStandings] = useState(d.showStandings);
   const [switching, setSwitching] = useState(false);
   const [switchError, setSwitchError] = useState<string | null>(null);
-  const [switchSaid, setSwitchSaid] = useState<string | null>(null);
+  const [switchSaid, setSwitchSaid] = useNotice();
   // Which division the window shows right now: a press that finishes after the stepper moved on must not write into the next one.
   const shownId = useRef(d.id);
   useEffect(() => { shownId.current = d.id; }, [d.id]);
@@ -292,7 +293,7 @@ function DivisionWindow({ division: d, season, divisions, cutoff, canEdit, orgSl
       if (!res.ok) { if (!moved()) setSwitchError(data.error ?? 'Couldn’t save. Try again.'); return; }
       if (moved()) { onChanged(); return; }
       setStandings(next);
-      setSwitchSaid(next ? STANDINGS_WORDS.switch.on(shown.name) : STANDINGS_WORDS.switch.off(shown.name));
+      setSwitchSaid(saidDone(next ? STANDINGS_WORDS.switch.on(shown.name) : STANDINGS_WORDS.switch.off(shown.name)));
       onChanged();
     } catch {
       if (!moved()) setSwitchError('Couldn’t save. Check your connection and try again.');
@@ -340,7 +341,7 @@ function DivisionWindow({ division: d, season, divisions, cutoff, canEdit, orgSl
         title={shown.name}
         onClose={() => void leave(onClose)}
         edit={canEdit ? { editing, onToggle: () => void toggleEdit(), label: `Edit ${shown.name}` } : undefined}
-        status={switchSaid ? <NoticePill buzz inline message={switchSaid} onDone={() => setSwitchSaid(null)} />
+        status={switchSaid ? <PageNotice notice={switchSaid} />
           : editing ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} /> : undefined}
         steps={steps}
         record

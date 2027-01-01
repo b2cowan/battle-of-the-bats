@@ -13,7 +13,6 @@
  */
 import { useMemo, useState } from 'react';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
-import { NoticePill } from '@/components/admin/kit/club/RepKit';
 import { TextField } from '@/components/admin/kit/club/money/MoneyKit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import { NOTICE_DETAIL_MAX, NOTICE_MAX, noticeEndsAt, noticeIsShowing, noticeSmallLine, type NoticeEnds } from '@/lib/club-notice';
@@ -23,6 +22,7 @@ import type { ClubNotice } from '@/lib/types';
 import styles from './public-site.module.css';
 import DateInput from '@/components/shared/DateInput';
 import TimeInput from '@/components/shared/TimeInput';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 type EndsKind = NoticeEnds['kind'];
 
@@ -51,7 +51,7 @@ export default function ClubNoticeStrip({ notice, orgSlug, onChange, open, onOpe
     return { showing: live, smallLine: live ? noticeSmallLine(live, nowIso) : '' };
   }, [notice]);
   const [busy, setBusy] = useState(false);
-  const [told, setTold] = useState<string | null>(null);
+  const [told, setTold] = useNotice();
   const [endError, setEndError] = useState<string | null>(null);
   const query = `?orgSlug=${encodeURIComponent(orgSlug)}`;
 
@@ -62,7 +62,7 @@ export default function ClubNoticeStrip({ notice, orgSlug, onChange, open, onOpe
     try {
       const res = await fetch(`/api/admin/public-site/notice${query}`, { method: 'DELETE' });
       if (!res.ok) { setEndError(W.endFailed); return; }
-      setTold(W.ended);
+      setTold(saidDone(W.ended));
       onChange(null);
     } catch {
       setEndError(W.endFailed);
@@ -102,10 +102,10 @@ export default function ClubNoticeStrip({ notice, orgSlug, onChange, open, onOpe
           showing={showing}
           query={query}
           onClose={onClose}
-          onPosted={(n, word) => { setTold(word); setEndError(null); onChange(n); onClose(); }}
+          onPosted={(n, word) => { setTold(saidDone(word)); setEndError(null); onChange(n); onClose(); }}
         />
       )}
-      {told && <NoticePill buzz message={told} onDone={() => setTold(null)} />}
+      {told && <PageNotice notice={told} />}
     </section>
   );
 }

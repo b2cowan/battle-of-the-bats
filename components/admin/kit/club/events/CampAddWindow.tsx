@@ -22,7 +22,7 @@ type Child = { firstName: string; lastName: string; birthYear: string; sessions:
 const BLANK_CHILD: Child = { firstName: '', lastName: '', birthYear: '', sessions: [] };
 
 export default function CampAddWindow({ slug, camps, camp: chosen, onClose, onAdded }: {
-  slug: string; camps: readonly CampAdminCamp[]; camp: CampAdminCamp | null; onClose: () => void; onAdded: (said: string) => void;
+  slug: string; camps: readonly CampAdminCamp[]; camp: CampAdminCamp | null; onClose: () => void; onAdded: (said: string, notSent?: boolean) => void;
 }) {
   const A = W.add;
   const F = W.form;
@@ -65,7 +65,7 @@ export default function CampAddWindow({ slug, camps, camp: chosen, onClose, onAd
       setError(Object.keys(r.errors).length ? A.missing : r.error);
       return;
     }
-    onAdded(r.sent === true ? A.doneSent : r.sent === false ? A.doneNotSent : A.done(children.length));
+    onAdded(r.sent === true ? A.doneSent : r.sent === false ? A.doneNotSent : A.done(children.length), r.sent === false);
   }
 
   return (

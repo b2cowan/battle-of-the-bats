@@ -27,7 +27,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Info } from 'lucide-react';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
 import TimeInput from '@/components/shared/TimeInput';
-import { Callout, NoticePill, RecordDelete, RepChip, SavePill } from '@/components/admin/kit/club/RepKit';
+import PageNotice, { type Notice } from '@/components/shared/PageNotice';
+import { Callout, RecordDelete, RepChip, SavePill } from '@/components/admin/kit/club/RepKit';
 import { CheckChoice, RecordSection, screenParts } from '@/components/admin/tournament/ScreenParts';
 import WhereField, { WhereLine } from '@/components/venue/WhereField';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
@@ -117,7 +118,7 @@ export default function GameWindow({
   /** The published-game question (A36): resolves true to move. The page owns the window it asks in. */
   askMove: (g: Game, startsWithinHours: boolean) => Promise<boolean>;
   /** The page's notice after a move or a cancel (with Undo), shown in the window's corner while it is open. */
-  notice?: { key: number; message: string; action?: { label: string; onAction: () => void } } | null;
+  notice?: Notice | null;
   onNoticeDone?: () => void;
   /** The game-order rule on this form (Stage 9, tab 3): the red line, the field it goes under, and the save pill's
    *  held words, when the form's day, start, length or sides would put a game before one it waits for. The page
@@ -733,7 +734,7 @@ export default function GameWindow({
       status={canWrite ? (
         // The page's notice ("Moved to 5:30 p.m. · Diamond 3 · Undo") takes the corner once the save word is at rest.
         notice && !(saving || dirty || movePending || heldWords || leaveError || saveError)
-          ? <NoticePill inline key={notice.key} message={notice.message} action={notice.action} onDone={onNoticeDone ?? (() => {})} />
+          ? <PageNotice notice={notice} onDone={onNoticeDone} />
           : <SavePill inline saving={saving} dirty={dirty || movePending || !!heldWords} error={leaveError || saveError || null}
               held={heldWords} onRetry={() => void handleSave()} />
       ) : undefined}

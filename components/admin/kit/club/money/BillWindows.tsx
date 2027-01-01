@@ -71,7 +71,7 @@ function installmentLine(i: BillInstallment): string {
 /**
  * ⚖ Stage 3d (Ask 4): the bill opens ONE LEVEL INSIDE its allocation's window, in place — `back` names the allocation
  * ("← Diamond fees 2026"), and the window keeps the allocation's 800 px (`wide`), so the two levels of one window never
- * jump in size. `status` is the window's floating pill (what a money move just did, said once).
+ * jump in size. `status` is the window's notice (what a money move just did, said once).
  */
 export function BillRoom({ allocation, bill, bandWord, position, steps, canMove, accountingBase, back, wide = false, status, address, onRecord, onUndo, onRemind, onClose }: {
   allocation: { id: string; description: string };

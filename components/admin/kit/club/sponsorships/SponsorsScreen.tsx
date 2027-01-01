@@ -10,7 +10,7 @@
  */
 import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, ClubSection } from '../RepKit';
+import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, ClubSection, RepChip } from '../RepKit';
 import { TabActions } from '../PlaceFrame';
 import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
@@ -81,8 +81,8 @@ export function SponsorsList({ slug, data, error, reload, tournamentsOnly = fals
     return (
     <ClubRow key={s.id} as="button" aria-haspopup="dialog" onClick={() => setOpen(s.id)} chevron muted={ended}
       mark={<SponsorThumb logoUrl={s.logoUrl} />} markWide title={s.name} caption={caption(s, data.targets, today, isShowing, tournamentsShow)}
-      trail={ended ? <span className={ck.chip}>{W.sponsors.endedChip}</span>
-        : sponsorHasDeal(s) ? <span className={`${ck.chip} ${css.dealChip}`}>{W.sponsors.dealChip}</span> : undefined} />
+      trail={ended ? <RepChip>{W.sponsors.endedChip}</RepChip>
+        : sponsorHasDeal(s) ? <RepChip>{W.sponsors.dealChip}</RepChip> : undefined} />
     );
   };
   const openSponsor = open && open !== 'new' ? data.sponsors.find(s => s.id === open) ?? null : null;

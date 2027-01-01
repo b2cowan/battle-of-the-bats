@@ -36,7 +36,7 @@ import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { CoachListToolbar, kit } from '@/components/coaches/kit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import {
-  ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead,
+  ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, PageLoading, repKit, useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
 import NewScheduleWindow, { type NewInputs } from '@/components/admin/kit/club/schedules/NewScheduleWindow';
 import { ScheduleStateChip } from '@/components/admin/kit/club/schedules/ScheduleParts';
@@ -67,7 +67,6 @@ export default function SchedulesPage() {
 
   const [read, setRead] = useState<ListRead | null>(null);
   const [failed, setFailed] = useState<{ refused: boolean; text: string; notYours?: boolean } | null>(null);
-  const [said, setSaid] = useState<string | null>(null);
   // The permit window's door opens New schedule started from that permit (`?new=1&permit=<id>`).
   const startPermitParam = search.get('new') === '1' ? search.get('permit') : null;
   // `league=1` (Give house league time): New schedule opens with House league ticked, once the door below has been picked.
@@ -276,7 +275,6 @@ export default function SchedulesPage() {
           onSaved={id => router.push(href(id))}
         />
       )}
-      {said && <NoticePill key={said} message={said} onDone={() => setSaid(null)} />}
     </div>
   );
 }

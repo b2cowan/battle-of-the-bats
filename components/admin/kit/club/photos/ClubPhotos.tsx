@@ -14,13 +14,14 @@ import LoadingState from '@/components/shared/LoadingState';
 import { useClubBrief } from '../ClubBriefProvider';
 import { TabActions } from '../PlaceFrame';
 import { WaitingCount } from '../money/MoneyKit';
-import { Callout, ClubRow, ClubRowBand, ClubRowList, EmptyCard, LoadFailed, NoticePill, RepChip, useLatestRead } from '../RepKit';
+import { Callout, ClubRow, ClubRowBand, ClubRowList, EmptyCard, LoadFailed, RepChip, useLatestRead } from '../RepKit';
 import { CLUB_PHOTO_CHIP_WORDS, CLUB_PHOTO_WORDS as W, placedPhotoName } from '@/lib/club-photo-words';
 import type { ClubPhotoDecision, ClubPhotoGroup, ClubPhotoInbox, ClubPhotoTeam, ClubShelfBand, ClubShelfLine, ClubWithdrawn } from '@/lib/club-photos-club';
 import { agoText, day, dayWithYear, groupTitle, photoImg, photosApi, shelfTitle } from './club-photos-client';
 import ClubPhotoAnswers from './ClubPhotoAnswers';
 import { LookAtThese, PhotoWindow, UploadPhotos } from './ClubPhotoWindows';
 import css from './ClubPhotos.module.css';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 type View = 'look' | 'answers' | 'site';
 export type InboxRead = ClubPhotoInbox & { count: number; teams: ClubPhotoTeam[]; records: boolean; club: string };
@@ -33,7 +34,7 @@ export default function ClubPhotos({ orgSlug }: { orgSlug: string }) {
   const [inboxFailed, setInboxFailed] = useState(false);
   const [shelf, setShelf] = useState<ShelfRead | null>(null);
   const [shelfFailed, setShelfFailed] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useNotice();
   const [look, setLook] = useState<ClubPhotoGroup | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -68,11 +69,12 @@ export default function ClubPhotos({ orgSlug }: { orgSlug: string }) {
 
   /** After any change: the inbox, the shelf if it is showing (it reloads on every switch to it), and the sidebar's count. */
   const changed = useCallback((message?: string) => {
-    if (message) setToast(message);
+    // Somebody else answered it first: nothing this press did.
+    if (message) setToast(message === W.gone ? { tone: 'news', text: message } : saidDone(message));
     void loadInbox();
     if (view === 'site') void loadShelf();
     reloadBrief();
-  }, [loadInbox, loadShelf, reloadBrief, view]);
+  }, [loadInbox, loadShelf, reloadBrief, view, setToast]);
 
   const count = inbox?.count ?? 0;
   return (
@@ -120,7 +122,7 @@ export default function ClubPhotos({ orgSlug }: { orgSlug: string }) {
         <UploadPhotos orgSlug={orgSlug} teams={inbox.teams} full={inbox.kept >= inbox.limit} limit={inbox.limit}
           onClose={() => setUploading(false)} onChanged={changed} />
       )}
-      {toast && <NoticePill message={toast} onDone={() => setToast(null)} />}
+      {toast && <PageNotice notice={toast} />}
     </>
   );
 }

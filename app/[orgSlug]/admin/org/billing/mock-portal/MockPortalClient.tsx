@@ -7,7 +7,7 @@ import { PLAN_CONFIG } from '@/lib/plan-config';
 import { getBillingHref } from '@/lib/billing-urls';
 import { PLAN_BILLING_WORDS as W } from '@/lib/plan-billing-words';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
-import { NoticePill } from '@/components/admin/kit/club/RepKit';
+import PageNotice, { type Notice } from '@/components/shared/PageNotice';
 import type { OrgPlan, SubscriptionStatus } from '@/lib/types';
 import styles from './mock-portal.module.css';
 
@@ -27,7 +27,7 @@ export default function MockPortalPage() {
     normalizeStatusForPlan(currentOrg?.planId ?? 'tournament', currentOrg?.subscriptionStatus ?? 'active')
   );
   const [saving, setSaving] = useState(false);
-  const [saved,  setSaved]  = useState(false);
+  const [saved,  setSaved]  = useState<Notice | null>(null);
   const [error,  setError]  = useState('');
   const availableStatuses = plan === 'tournament'
     ? STATUSES.filter(s => s !== 'trialing')
@@ -46,7 +46,7 @@ export default function MockPortalPage() {
         throw new Error(d.error ?? 'Failed to apply');
       }
       await refresh();
-      setSaved(true);
+      setSaved({ tone: 'news', text: `Plan set to ${PLAN_CONFIG[plan].label}, status set to ${status}. Returning to subscription page.` });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to apply');
     } finally {
@@ -121,7 +121,7 @@ export default function MockPortalPage() {
           <button
             className="btn btn-primary"
             onClick={handleApply}
-            disabled={saving || saved}
+            disabled={saving || !!saved}
             id="mock-portal-apply"
           >
             {saving ? 'Applying…' : 'Apply changes'}
@@ -129,13 +129,7 @@ export default function MockPortalPage() {
         </div>
       </div>
 
-      {saved && (
-        <NoticePill
-          message={`Plan set to ${PLAN_CONFIG[plan].label}, status set to ${status}. Returning to subscription page.`}
-          onDone={() => { setSaved(false); handleReturn(); }}
-          news
-        />
-      )}
+      {saved && <PageNotice notice={saved} onDone={() => { setSaved(null); handleReturn(); }} />}
 
       {error && (
         <KitDialog

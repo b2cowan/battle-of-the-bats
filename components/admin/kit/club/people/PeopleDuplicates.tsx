@@ -8,7 +8,8 @@
  */
 import { useState } from 'react';
 import KitDialog from '../KitDialog';
-import { ClubRow, ClubRowFrame, ClubRowList, ClubSection, NoticePill } from '../RepKit';
+import { ClubRow, ClubRowFrame, ClubRowList, ClubSection } from '../RepKit';
+import PageNotice, { saidDone, saidFailed, useNotice } from '@/components/shared/PageNotice';
 import ck from '../ClubKit.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
@@ -30,7 +31,7 @@ export default function PeopleDuplicates() {
   const [asking, setAsking] = useState<DuplicatePair | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [said, setSaid] = useState<{ line: string; undo?: { keepId: string; otherId: string } } | null>(null);
+  const [said, setSaid] = useNotice();
 
   const refresh = () => { void reload(); reloadBrief(); };
 
@@ -42,18 +43,21 @@ export default function PeopleDuplicates() {
       : { action: 'not_same', aId: pair.a.id, bId: pair.b.id });
     setBusy(false);
     if (!res.ok) {
-      if (res.code === 'changed') { setAsking(null); setSaid({ line: W.duplicates.changed }); refresh(); return; }
+      if (res.code === 'changed') { setAsking(null); setSaid(saidFailed(W.duplicates.changed)); refresh(); return; }
       setProblem(res.error);
       return;
     }
     setAsking(null);
-    setSaid(join ? { line: W.duplicates.joined(pair.a.name, pair.b.name), undo: { keepId: pair.a.id, otherId: pair.b.id } } : { line: W.duplicates.keptApart });
+    setSaid(join ? {
+      ...saidDone(W.duplicates.joined(pair.a.name, pair.b.name)),
+      action: { label: W.duplicates.undo, run: () => void undo({ keepId: pair.a.id, otherId: pair.b.id }) },
+    } : saidDone(W.duplicates.keptApart));
     refresh();
   }
 
   async function undo(join: { keepId: string; otherId: string }) {
     const res = await send(peopleApi(slug, '/duplicates'), 'POST', { action: 'undo', ...join });
-    setSaid({ line: res.ok ? W.duplicates.undone : res.error });
+    setSaid(res.ok ? saidDone(W.duplicates.undone) : saidFailed(res.error));
     refresh();
   }
 
@@ -62,10 +66,7 @@ export default function PeopleDuplicates() {
 
   return (
     <>
-      {said && (
-        <NoticePill message={said.line} onDone={() => setSaid(null)}
-          action={said.undo ? { label: W.duplicates.undo, onAction: () => { const id = said.undo!; setSaid(null); void undo(id); } } : undefined} />
-      )}
+      {said && <PageNotice notice={said} />}
       {data.pairs.length === 0 ? (
         <ClubSection even><p className={ck.hint}>{W.duplicates.none}</p></ClubSection>
       ) : (

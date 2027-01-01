@@ -135,7 +135,8 @@ describe('2 · the phone reads; the desk changes (P11-10)', () => {
 describe('3 · every hand change ends in the Undo notice', () => {
   it('the notice carries Undo, and Undo sends the slots back exactly', () => {
     const page = readCode(PAGE);
-    assert.match(page, /action=\{notice\.undo \? \{ label: W\.undo, onAction:/);
+    assert.match(page, /action: back \? \{ label: W\.undo, run: \(\) => void undoNow\.current\(back\) \} : undefined,/);
+    assert.match(page, /undoNow\.current = undo;/, 'pressed later, it undoes from the page as it stands then');
     assert.match(page, /action: 'edit', undo: true,/);
     assert.equal(SCHEDULE_SCREEN_WORDS.undo, 'Undo');
     assert.match(readCode(EDIT_ROUTE), /undo/);
@@ -394,7 +395,7 @@ describe('13 · the ask on the schedule’s page; Fair shares B (Stage 11d part 
     assert.match(page, /useRef<string \| null>\(search\.get\('answer'\)\)/);
     // An ask no longer waiting says EXACTLY what happened, read from the record (Needs attention clears itself, A5 —
     // owner 2026-10-16); the old three-way sentence stays only for when that can't be read.
-    assert.match(page, /if \(!r\.data\.asks\.some\(a => a\.id === asked\)\) \{\s*void fetchDoorNote\(\{ handBackId: asked \}\)\.then\(note => setNotice\(\{ id: \+\+noticeSeq\.current, text: note \?\? H\.doorStale \}\)\);\s*\} else if \(r\.data\.canMoney\) setWin\(\{ kind: 'answer', id: asked \}\);/);
+    assert.match(page, /if \(!r\.data\.asks\.some\(a => a\.id === asked\)\) \{\s*void fetchDoorNote\(\{ handBackId: asked \}\)\.then\(note => setNotice\(\{ tone: 'news', text: note \?\? H\.doorStale \}\)\);\s*\} else if \(r\.data\.canMoney\) setWin\(\{ kind: 'answer', id: asked \}\);/);
     assert.match(page, /<AnswerWindow q=\{q\} handBackId=\{win\.id\}/);
   });
   // ⚖ Re-pinned 13c Session C (C4 = A, owner 2026-11-08; supersedes CLUB_SCHEDULE_LANDING_UX_PLAN's "Fair shares as a View

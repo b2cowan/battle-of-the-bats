@@ -57,7 +57,7 @@ import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { CoachListToolbar, kit } from '@/components/coaches/kit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import {
-  ClubRow, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead,
+  ClubRow, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, PageLoading, repKit, useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
 import { AddVenueWindow } from '@/components/admin/kit/club/VenueLibraryWindows';
 import own from '@/components/admin/kit/club/VenueLibrary.module.css';
@@ -65,6 +65,7 @@ import { NO_USAGE, VENUE_LIBRARY_WORDS as W, bookedSentence, facilitiesCell, typ
 import { PERMITS_PLACE_TITLE, VENUES_TAB_LABEL, venuesHref } from '@/lib/admin-kit-nav';
 import type { VenuePermitCounts } from '@/lib/permit-server';
 import LoadingState from '@/components/shared/LoadingState';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 interface LibraryRead { venues: LibraryVenue[]; usage: Record<string, VenueUsage>; permitCounts?: VenuePermitCounts | null; canSave: boolean }
 
@@ -88,7 +89,7 @@ export default function VenueLibraryPage() {
   const [failed, setFailed] = useState(false);
   const [asking, setAsking] = useState<'add' | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
   // Close a place (Club Website Stage 2): the closures showing now, and the two windows.
   // ⚖ Club seats Stage 3, ruling 13 (owner 2026-12-21): the same rule the routes ask, the Fields and permits holder included.
   const canClose = canClosePlace({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups });
@@ -182,7 +183,7 @@ export default function VenueLibraryPage() {
 
   /** A venue added: the window closes, the page says it once, and the list takes it in place. */
   const done = (text: string, patch: (r: LibraryRead) => LibraryRead) => {
-    setAsking(null); setSaid(text); setRead(r => r && patch(r));
+    setAsking(null); setSaid(saidDone(text)); setRead(r => r && patch(r));
   };
 
   /** A booking column's cell: how many (or the word that stands for any), a quiet dash for none. */
@@ -329,7 +330,7 @@ export default function VenueLibraryPage() {
         <ReopenSeveralWindow orgSlug={slug} picked={reopening.picked} rows={reopening.shut.rows} closures={reopening.shut.closures}
           onReopened={() => { void loadClosures(); }} onClose={() => setReopening(null)} />
       ))}
-      {said && <NoticePill buzz key={said} message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
     </div>
   );
 }

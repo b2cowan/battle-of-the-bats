@@ -74,7 +74,7 @@ import { NEW_SCHEDULE_ON_A_COMPUTER, TIME_HANDOFF_WORDS, timeAskHref } from '@/l
 import { ACCESS_ASK_WORDS, accessAskHref } from '@/lib/access-asks';
 import { TEAM_TIME_ASK_WORDS } from '@/lib/team-time-asks';
 import { TELL_FAMILIES_WORDS, writeToFamiliesHref } from '@/lib/league-tell-families';
-import { Callout } from './RepKit';
+import { Callout, RepChip } from './RepKit';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import LevelOrientation from './LevelOrientation';
 import { finishedCampsCount, type FinishedCampsToSettle } from '@/lib/club-camp-money';
@@ -641,7 +641,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
             {showsLockedRows && !canManageBilling && ['Plan & billing'].map(label => (
               <div key={label} className={`${ck.row} ${ck.rowLocked}`} aria-label={NOT_YOURS_WORDS.lockedRowLabel(label)}>
                 <span className={ck.rowMain}><span className={`${ck.rowTitle} ${ck.muted}`}>{label}</span></span>
-                <span className={ck.rowEnd}><span className={ck.chip}><Lock size={11} aria-hidden /> {NOT_YOURS_WORDS.askChip(boardOwnerName(board))}</span></span>
+                <span className={ck.rowEnd}><RepChip><Lock size={11} aria-hidden /> {NOT_YOURS_WORDS.askChip(boardOwnerName(board))}</RepChip></span>
               </div>
             ))}
           </div>

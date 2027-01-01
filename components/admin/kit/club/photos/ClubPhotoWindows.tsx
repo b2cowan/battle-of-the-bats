@@ -17,7 +17,7 @@ import { X } from 'lucide-react';
 import { NEWS_CLUB_WORDS as N, inNewsPosts } from '@/lib/club-news-words';
 import { newsPostPath, newsWithPhoto } from '../news/news-client';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { Callout, ClubRow, ClubRowBand, ClubRowList, NoticePill, RecordDelete } from '../RepKit';
+import { Callout, ClubRow, ClubRowBand, ClubRowList, RecordDelete } from '../RepKit';
 import { PhotoFromList, PhotoFromRow, usePhotoFrom, type PhotoFromKit } from '@/components/shared/photos/PhotoFrom';
 import LoadingState from '@/components/shared/LoadingState';
 import ck from '../ClubKit.module.css';
@@ -36,6 +36,7 @@ import { agoText, day, dayWithYear, groupTitle, photoImg, photosApi, postJson, s
 import { RecordWindow, useCopyQuestion } from './ClubPhotoAnswers';
 import WrittenNoWindow from './WrittenNoWindow';
 import css from './ClubPhotos.module.css';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 // ── Look at these ───────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -61,7 +62,7 @@ export function LookAtThese({ orgSlug, group, records, teams, club, onClose, onC
   const [reads, setReads] = useState(0);
   /** The roster on screen predates a recorded answer: nothing is chosen or recorded off it until a read succeeds. */
   const [stale, setStale] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
   const controls = useRef<HTMLDivElement>(null);
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [label, setLabel] = useState<PhotoLabel | null>(null);
@@ -91,13 +92,13 @@ export function LookAtThese({ orgSlug, group, records, teams, club, onClose, onC
 
   // A new photo starts as the drawing does: everyone ticked, no label, kept for later.
   const photoId = photo?.id;
-  useEffect(() => { setUnticked(new Set()); setLabel(null); setWhere('later'); setError(null); setShowAll(false); setSaid(null); }, [photoId]);
+  useEffect(() => { setUnticked(new Set()); setLabel(null); setWhere('later'); setError(null); setShowAll(false); setSaid(null); }, [photoId, setSaid]);
 
   // The working season's team (none for a rolled-over season), and the question its record window copies.
   const team = teams.find(t => t.id === group.teamId && t.programYearId === group.programYearId);
   const copyQuestion = useCopyQuestion(team ? photoWordsShown(club, { kind: 'roster', team: team.name, year: team.year }) : undefined);
   const recorded = (message: string) => {
-    setRecording(null); setSaid(message); setStale(true); setReads(r => r + 1);
+    setRecording(null); setSaid(saidDone(message)); setStale(true); setReads(r => r + 1);
     onChanged(); // the page behind counts who has no answer
   };
   const readAgain = () => { setRosterFailed(false); setReads(r => r + 1); };
@@ -156,7 +157,7 @@ export function LookAtThese({ orgSlug, group, records, teams, club, onClose, onC
     <>
     {/* Keyed to the photo (levelKey): on a phone the whole body scrolls, so each photo starts at its top (4f). */}
     <KitDialog kind="form" size="wide" title={title} onClose={close} busy={busy} levelKey={photo.id}
-      status={said ? <NoticePill buzz inline message={said} onDone={() => setSaid(null)} /> : undefined}
+      status={said ? <PageNotice notice={said} /> : undefined}
       identity={W.lookSub(n, group.photos.length, photo.sender, agoText(photo.sentAt))}
       footerStart={<button type="button" className="btn btn-outline" disabled={busy} onClick={() => void passOne()}>{W.passOne}</button>}
       footer={(
@@ -280,7 +281,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** After an untick: the window's own word (above its foot), the details read again, and the page behind told on close. */
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
   const [reads, setReads] = useState(0);
   const unticked = useRef(false);
 
@@ -323,7 +324,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
   return (
     <>
       <KitDialog kind="form" title={title} onClose={close} busy={busy}
-        status={said ? <NoticePill buzz inline message={said} onDone={() => setSaid(null)} /> : undefined}
+        status={said ? <PageNotice notice={said} /> : undefined}
         identity={detail ? W.photoSub(detail.team, detail.sender, day(detail.sentOn)) : undefined}
         footerStart={error ? <span role="alert">{error}</span> : waiting ? <span>{waits}</span> : undefined}
         footer={can && acts > 0 ? (
@@ -423,7 +424,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
         <UntickWindow orgSlug={orgSlug} photoId={photoId} title={title} holds={detail.holds.filter(h => h.subjectId !== null)}
           onClose={() => setAsking(null)}
           // A refused "Put it on the team page" left its reason in the foot; the untick changes who holds it, so it goes.
-          onDone={n => { unticked.current = true; setError(null); setAsking(null); setSaid(W.untickDone(n)); setReads(r => r + 1); }} />
+          onDone={n => { unticked.current = true; setError(null); setAsking(null); setSaid(saidDone(W.untickDone(n))); setReads(r => r + 1); }} />
       )}
       {asking === 'delete' && (
         <KitDialog kind="question" raised title={W.deleteTitle} onClose={() => setAsking(null)} busy={busy}

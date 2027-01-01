@@ -185,9 +185,9 @@ describe('the code (read as source)', () => {
     assert.match(span(readCode('lib/club-schedule-send.ts'), 'tellBuilders'), /!p\.opensRepTeams \|\| holdsFieldsByGrant\(m\) \|\| hasCapability\(m\.role, m\.capabilities, 'module_rep_teams'\)/);
     assert.match(span(readCode('lib/club-schedule-trade-coach.ts'), 'tellClubOfTrade'), /opensRepTeams: true/);
   });
-  it('the window: its own pill, a re-read after a failed save, and a level for each of its two faces', () => {
+  it('the window: its own notice, a re-read after a failed save, and a level for each of its two faces', () => {
     const win = readCode('components/admin/kit/club/schedules/CoachTradesWindow.tsx');
-    assert.match(win, /status=\{said \? <NoticePill inline/);
+    assert.match(win, /status=\{said \? <PageNotice notice=\{said\}/);
     assert.match(win, /if \(!r\?\.ok\) \{[^}]*void load\(\); return; \}/);
     assert.match(win, /kind="question" levelKey="off"/);
     assert.match(win, /kind="form" levelKey="switch"/);

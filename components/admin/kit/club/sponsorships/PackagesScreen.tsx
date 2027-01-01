@@ -7,7 +7,7 @@
  */
 import { useState } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
-import { ClubRow, ClubRowList, ClubSection } from '../RepKit';
+import { ClubRow, ClubRowList, ClubSection, RepChip } from '../RepKit';
 import { TabActions } from '../PlaceFrame';
 import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney } from '@/lib/club-sponsorships-words';
@@ -32,8 +32,8 @@ export default function PackagesScreen() {
   const archived = data.packages.filter(p => p.archivedAt);
   const shown = showArchived ? [...live, ...archived] : live;
   const chip = (p: PlacePackage) => (p.archivedAt
-    ? <span className={ck.chip}>{W.packages.archived}</span>
-    : packageFull(p, p.taken) ? <span className={ck.chip}>{W.packages.full}</span> : null);
+    ? <RepChip>{W.packages.archived}</RepChip>
+    : packageFull(p, p.taken) ? <RepChip>{W.packages.full}</RepChip> : null);
   const openPkg = open && open !== 'new' ? data.packages.find(p => p.id === open) ?? null : null;
 
   return (

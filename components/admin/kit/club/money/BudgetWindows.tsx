@@ -8,7 +8,7 @@
  *                       Allocate $X (outlined: it opens a form). ⚖ Stage 3c (Ask 6): Allocate TURNS THE WINDOW INTO
  *                       THE ALLOCATION FORM, in place (`AllocationWindow`) — no page; Cancel comes back to the line,
  *                       and Create comes back to it READING, the new allocation listed, Allocated updated, and the
- *                       floating pill saying what was made, once. The head's pencil turns the whole line into
+ *                       notice saying what was made, once. The head's pencil turns the whole line into
  *                       its form; ✓ in the same spot turns it back. Edits save as you go (2026-09-24) with
  *                       the floating pill; a value the server would refuse is HELD and the pill says why,
  *                       once (the line-total floor: a total below what is allocated never saves — C11).
@@ -41,7 +41,7 @@ import { ChevronRight, Plus, X } from 'lucide-react';
 import { useAllocationHandOff } from './AllocationRecordWindow';
 import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
-import { NoticePill, SavePill, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
+import { SavePill, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
 import AllocationWindow from './AllocationWindow';
 import { BeingBilledRows, FairSharesWindow, useDraftBills, type DraftBillsRead } from './DraftBills';
 import { DRAFT_BILL_WORDS, type DraftBill } from '@/lib/club-draft-bill';
@@ -67,6 +67,7 @@ import { PERMIT_WORDS } from '@/lib/permit-words';
 import type { LinePermitRow } from '@/lib/permit-server';
 import LoadingState from '@/components/shared/LoadingState';
 import DateInput from '@/components/shared/DateInput';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 // ── When does this money move? The coach's three answers, the coach's words ─────────────────────
 
@@ -327,9 +328,9 @@ export function BudgetLineWindow({ line, year, q, orgSlug, canMove, locked = fal
   const [shares, setShares] = useState<DraftBill | null>(null);
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
-  /** The window turned into New allocation (Ask 6), and what it made — said once in the floating pill on return. */
+  /** The window turned into New allocation (Ask 6), and what it made — said once at its corner on return. */
   const [allocating, setAllocating] = useState(false);
-  const [made, setMade] = useState<string | null>(null);
+  const [made, setMade] = useNotice();
   /** An allocation from the line's list, open in the window's place (Stage 3d, Ask 5) — × turns it back into the line. */
   const allocation = useAllocationHandOff({ q, orgSlug, onChanged: () => onChanged(null) });
   const original = useMemo(() => draftOfLine(line), [line]);
@@ -409,7 +410,7 @@ export function BudgetLineWindow({ line, year, q, orgSlug, canMove, locked = fal
         line={{ id: line.id, description: line.description, left: line.notAllocated ?? 0, allocated: line.allocated ?? 0, yearName: year.name }}
         drafts={drafts}
         onCancel={() => setAllocating(false)}
-        onMade={text => { setAllocating(false); setMade(text); onChanged(null); }}
+        onMade={text => { setAllocating(false); setMade(saidDone(text)); onChanged(null); }}
       />
     );
   }
@@ -424,7 +425,7 @@ export function BudgetLineWindow({ line, year, q, orgSlug, canMove, locked = fal
         onClose={() => void close()}
         edit={canMove ? { editing, onToggle: () => void toggleEdit(), label: `Edit ${line.description}` } : undefined}
         status={editing ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} />
-          : made ? <NoticePill buzz inline key={made} message={made} onDone={() => setMade(null)} /> : undefined}
+          : made ? <PageNotice notice={made} /> : undefined}
         footerStart={editing && canMove && line.allocations.length === 0 ? (
           <button type="button" className="btn btn-outline" onClick={() => setRemoving(true)}>Remove this line</button>
         ) : undefined}

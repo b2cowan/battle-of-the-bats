@@ -3,7 +3,7 @@
  * "COACH TRADES…" — the club's side of coaches trading practices (Club schedules Stage 4, Session 4D; drawing
  * SCHEDULE_COACH_TRADES_DRAWINGS.html tab 5 C, https://claude.ai/artifact/WybPavKnAkEzyn56YnC6h4). Tools › "Coach trades…".
  *
- * The shipped switch row (sponsorships' SwitchRow), saved at once and said in this window's own pill; the × closes the
+ * The shipped switch row (sponsorships' SwitchRow), saved at once and said at this window's corner; the × closes the
  * window, as the Send log's does. Turning
  * it OFF asks first ("Turn trades off?"), in a small question window that takes this one's place and gives it back. Below
  * the switch, the one record a schedule keeps of trades: the offers still open, and those made. A row opens nothing in this
@@ -25,13 +25,14 @@
 import { useCallback, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
-import { LoadFailed, NoticePill, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
+import { LoadFailed, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
 import SwitchRow from '../sponsorships/SwitchRow';
 import LoadingState from '@/components/shared/LoadingState';
 import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
 import { CLUB_TRADE_WORDS as W, type ClubTradeRow, type ClubTradesView, type TradePayer } from '@/lib/club-schedule-trade-words';
 import sch from './Schedules.module.css';
 import css from './CoachTradesWindow.module.css';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 type Switch = 'trades' | 'gives';
 
@@ -55,8 +56,8 @@ export default function CoachTradesWindow({ q, scheduleId, scheduleName, final, 
   /** Which switch's "Turn … off?" question is open. */
   const [asking, setAsking] = useState<Switch | null>(null);
   const [error, setError] = useState<string | null>(null);
-  /** The saved switch, said in this window: the page's own pill would sit behind it. */
-  const [said, setSaid] = useState<string | null>(null);
+  /** The saved switch, said in this window: the page's own notice would sit behind it. */
+  const [said, setSaid] = useNotice();
   const [allMade, setAllMade] = useState(false);
   const url = `/api/admin/schedules/${encodeURIComponent(scheduleId)}/trades?${q}`;
 
@@ -84,7 +85,7 @@ export default function CoachTradesWindow({ q, scheduleId, scheduleName, final, 
     // A save that failed may still have switched some of the added time: show what is stored.
     if (!r?.ok) { setError(refusalText(r?.data, W.saveFailed)); void load(); return; }
     setView(r.data);
-    setSaid(which === 'gives' ? (on ? W.givesOn : W.givesOff) : (on ? W.turnedOn : W.turnedOff));
+    setSaid(saidDone(which === 'gives' ? (on ? W.givesOn : W.givesOff) : (on ? W.turnedOn : W.turnedOff)));
   };
   const flip = (which: Switch) => (on: boolean) => {
     if (on) { void save(which, true); return; }
@@ -111,7 +112,7 @@ export default function CoachTradesWindow({ q, scheduleId, scheduleName, final, 
 
   return (
     <KitDialog kind="form" levelKey="switch" size="wide" eyebrow={scheduleName} title={W.title} onClose={onClose} busy={saving}
-      status={said ? <NoticePill inline buzz key={said} message={said} onDone={() => setSaid(null)} /> : undefined}>
+      status={said ? <PageNotice notice={said} /> : undefined}>
       {failed ? <LoadFailed title={failed} onRetry={() => void load()} /> : !view ? <LoadingState inline label={W.loading} /> : (
         <>
           <SwitchRow id="coach-trades-on" name={W.switchName} hint={W.switchHint} on={view.on} disabled={saving} onChange={flip('trades')} />

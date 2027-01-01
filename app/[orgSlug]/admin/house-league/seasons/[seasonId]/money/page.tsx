@@ -23,7 +23,7 @@ import { TabActions } from '@/components/admin/kit/club/PlaceFrame';
 import { usePublishSeasonName } from '@/components/admin/kit/club/SeasonFrame';
 import ExportMenu from '@/components/admin/ExportMenu';
 import MoneySummaryBand from '@/components/coaches/MoneySummaryBand';
-import { EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad } from '@/components/admin/kit/club/RepKit';
+import { EmptyCard, LoadFailed, PageLoading, repKit, useDeferredLoad } from '@/components/admin/kit/club/RepKit';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import { useHouseLeagueAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
 import s from '@/components/admin/kit/club/league/SeasonMoney.module.css';
@@ -36,6 +36,7 @@ import { formatStoredDate, orgDayKey } from '@/lib/timezone';
 import { buildFilename, downloadCSVBlob, downloadXLSX, generateCSV } from '@/lib/export';
 import { useSeasonEmailOpen } from '@/components/admin/kit/useCommunicationsFacts';
 import { STAGE3_LINE_PREFIX } from '@/lib/online-payment-stripe-fees';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 interface BookLine {
   id: string; regId: string; player: string | null; day: string; amount: number; method: string | null; receiptNo?: number | null;
@@ -93,7 +94,7 @@ export default function MoneyPage() {
   const setTab = (t: Tab) => router.replace(t === 'all' ? `${base}/money` : `${base}/money?tab=${t}`, { scroll: false });
   // 13e-2: "Email these families" opens the season's own Email families window with Still owing's children ticked.
   const [emailing, setEmailing] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useNotice();
 
   const slug = currentOrg?.slug;
   const load = useCallback(async () => {
@@ -367,10 +368,10 @@ export default function MoneyPage() {
           }}
           onClose={() => setEmailing(false)}
           onShowNoFamily={() => setEmailing(false)}
-          onSent={said => { setEmailing(false); setNotice(said); }}
+          onSent={said => { setEmailing(false); setNotice(saidDone(said)); }}
         />
       )}
-      {notice && <NoticePill key={notice} message={notice} onDone={() => setNotice(null)} />}
+      {notice && <PageNotice notice={notice} />}
     </div>
   );
 }

@@ -375,25 +375,6 @@ p.noteAbove, div.noteAbove { margin: 0 0 0.75rem; }
   .noticeBody button.link { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); cursor: pointer; }
 }
 
-/* ── An identity chip beside a name ("You", "Invited") — the kit's chip, neutral ── */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-family: var(--font-data);
-  font-size: var(--type-token);
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  padding: 0.12rem 0.45rem;
-  border-radius: 999px;
-  border: 1px solid var(--home-line-strong);
-  color: var(--text-secondary);
-  background: var(--home-olive-soft);
-  white-space: nowrap;
-}
-.chipGood { color: var(--home-olive); background: rgba(var(--success-rgb), 0.07); border-color: rgba(var(--success-rgb), 0.25); }
-.chipWarn { color: var(--warning); background: rgba(var(--warning-rgb), 0.08); border-color: rgba(var(--warning-rgb), 0.3); }
-
 /* A loading line the layout sweep can wait out (it reads "Loading…"). */
 .loading { padding: 1.25rem 0.1rem; font-size: var(--type-support); color: var(--text-tertiary); }
 

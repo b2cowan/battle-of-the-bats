@@ -73,7 +73,8 @@ import { clashLine } from '@/lib/venue-clash-words';
 import { GAME_DAY_WORDS } from '@/lib/game-day-words';
 import { CoachToolbarMenu, CoachToolbarMenuItem, CoachToolbarMenuSeparator } from '@/components/coaches/CoachToolbarMenu';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
-import { Callout, ClubRow, ClubRowList, NoticePill } from '@/components/admin/kit/club/RepKit';
+import PageNotice, { saidFailed, useNotice, type Notice } from '@/components/shared/PageNotice';
+import { Callout, ClubRow, ClubRowList } from '@/components/admin/kit/club/RepKit';
 import repKit from '@/components/admin/kit/club/RepKit.module.css';
 import { WhereLine } from '@/components/venue/WhereField';
 import type { ClashLine } from '@/lib/venue-clash-words';
@@ -126,8 +127,8 @@ export default function AdminSchedulePage() {
   // `kind`: the same question also guards a cancel that starts within 6 hours (owner 2026-12-11).
   const [moveAsk, setMoveAsk] = useState<{ game: Game; near: boolean; kind: 'move' | 'cancel'; answer: (move: boolean) => void } | null>(null);
   // Every move ends in a notice with Undo (A36) — the browser session's, like the location resolver's: no new data.
-  const [notice, setNotice] = useState<{ key: number; message: string; action?: { label: string; onAction: () => void }; error?: boolean } | null>(null);
-  const say = (message: string, action?: { label: string; onAction: () => void }) => setNotice({ key: Date.now(), message, action });
+  const [notice, setNotice] = useNotice();
+  const say = (text: string, action?: Notice['action']) => setNotice({ tone: 'good', text, action });
   // The games as they stand, for an Undo pressed after a re-read (its closure's copy is older).
   const gamesRef = useRef(games);
   useEffect(() => { gamesRef.current = games; }, [games]);
@@ -632,7 +633,7 @@ export default function AdminSchedulePage() {
       };
       const otherDay = (after.date ?? '') !== (before.date ?? '');
       const w = placeWords(after, otherDay);
-      say(MW.moved(w.when, w.where), { label: MW.undo, onAction: () => { void putBack(gameId, before, after, otherDay); } });
+      say(MW.moved(w.when, w.where), { label: MW.undo, run: () => { void putBack(gameId, before, after, otherDay); } });
     }
     return reply;
   }
@@ -658,7 +659,7 @@ export default function AdminSchedulePage() {
     const here = now ? placeOf(now) : null;
     if (!here || here.date !== after.date || here.time !== (after.time ? after.time.slice(0, 5) : null)
       || (here.venueFacilityId ?? null) !== (after.venueFacilityId ?? null) || (here.venueId ?? null) !== (after.venueId ?? null)) {
-      say(MW.movedSince);
+      setNotice(saidFailed(MW.movedSince));
       return;
     }
     try {
@@ -694,7 +695,7 @@ export default function AdminSchedulePage() {
       // Refused (a second admin's change, a stale screen): the game snaps back and the move's own notice says why, in
       // its error face, until closed (Stage 9, tab 6). Nothing was written, so nobody was told.
       setGames(prev => prev.map(x => (x.id === gameId ? g : x)));
-      setNotice({ key: Date.now(), message: MW.notMoved(e instanceof Error ? e.message : SCHEDULE_REFUSAL.gameFallback), error: true });
+      setNotice(saidFailed(MW.notMoved(e instanceof Error ? e.message : SCHEDULE_REFUSAL.gameFallback)));
       // The copy put back was taken before any question: the schedule as it stands now replaces it.
       void reloadGames();
     }
@@ -704,7 +705,7 @@ export default function AdminSchedulePage() {
     setShowShiftDay(false);
     void reloadGames();
     if (done.moved === 0 && done.cancelled === 0) return;
-    say(RW.done(done.moved, done.cancelled, done.shiftMinutes), { label: MW.undo, onAction: () => { void undoRainDelay(done); } });
+    say(RW.done(done.moved, done.cancelled, done.shiftMinutes), { label: MW.undo, run: () => { void undoRainDelay(done); } });
   }
   async function undoRainDelay(done: RainDelayDone) {
     if (done.posted && !(await new Promise<boolean>(answer => setRainUndoAsk({ answer })))) return;
@@ -822,7 +823,7 @@ export default function AdminSchedulePage() {
     let filled = false;
     if (await patchGameStatus(id, 'cancel', body => { filled = body.playoffSlotsWaiting === false; })) {
       if (ends && filled) setCancelEnded(prev => new Set(prev).add(id));
-      say(told ? (soon ? MW.cancelledSoon : MW.cancelledHeld) : MW.cancelled, { label: MW.undo, onAction: () => { void markScheduled(id); } });
+      say(told ? (soon ? MW.cancelledSoon : MW.cancelledHeld) : MW.cancelled, { label: MW.undo, run: () => { void markScheduled(id); } });
     }
   };
 
@@ -1826,7 +1827,7 @@ export default function AdminSchedulePage() {
       )}
 
       {notice && !windowGame && !creatingGame && (
-        <NoticePill key={notice.key} message={notice.message} action={notice.action} error={notice.error} onDone={() => setNotice(null)} />
+        <PageNotice notice={notice} />
       )}
 
       {/* A published game's move asks once (A36) — over the window, at its ✓. */}

@@ -65,6 +65,37 @@ work against both. A row marked **Open** is not enforced. Token values live in
 | Blue | information |
 | The club's colour | you are on the club's page, never in our own chrome |
 
+## 3b. One chip, one "done", one way of saving (club admin; owner 2026-12-30, Club seats Stage 5, ask 11)
+
+**One chip.** A state is a `RepChip`: capitals, small, one tone per meaning. Never the olive of a chosen thing.
+
+| Tone | It says | Such as |
+|---|---|---|
+| Green (`good`) | live, done, on | Published, Joined, Done |
+| Amber (`warn`) | waiting, or needs a look | Waiting, Suspended, Offline |
+| Red (`bad`) | failed, or overdue | Overdue |
+| Blue (`info`) | whose it is, a plain fact | Held by the team |
+| Plain | anything else | Closed, Full, You |
+
+A chip you can press wears a button or a link around it, and looks the same.
+
+**One "done".** What a press just did, or couldn't do, is one `PageNotice`, floating at the foot of the screen, or at the
+window's own corner when a window is open.
+
+- It worked: `saidDone('…')`. A tick; it fades (8 seconds, 15 with an Undo, and it waits while you are on the Undo).
+- It didn't: `saidFailed('…')`. Red, and it stays until it is closed. **A failure never wears a tick.**
+- It worked and something is still yours to do ("saved, but the email didn't send"): `saidPartly('…')`. It stays until it is closed.
+- It isn't about your press: `tone: 'news'`, no tick.
+- Say it once. A failure already said beside its field, or in the save word, is not said again here.
+- The scorekeeper keeps its own brief "Saved": a notice across the foot would sit on the next game to score.
+
+**One way of saving.** A window with a Save button saves everything in it, and says so with a notice. A window without one
+saves each answer as you give it (`useSavesAsYouGo`): a switch or a choice when pressed, a line of text when you leave
+it. Its word is the small "Saved" in the corner (`SavePill`). Closing it saves what is still typed, and if that is refused the
+window stays once, with the reason. A window is one kind or the other, never both.
+
+Held by `tests/unit/one-chip-one-done.test.ts`.
+
 ---
 
 ## 4. What the owner ruled (2026-12-24, all as recommended)
@@ -90,6 +121,7 @@ A1 and A2 replace the ink button and the ink pill of 2026-07-30 and 2026-12-23. 
 
 ## Changes
 
+- **2026-12-31** One chip, one "done", one way of saving (section 3b; Club seats Stage 5, ask 11, built).
 - **2026-12-30** What the main button says, in the club admin (section 1b; Club seats Stage 5, name 15).
 - **2026-12-24** Drafted, ruled and built.
 - **2026-12-24** On/off switches: olive everywhere (owner: "make the on/off switches olive everywhere"). Built the same day.

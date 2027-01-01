@@ -11,15 +11,16 @@
  *   <NextYear>        the section card the reuse door sits in (the board's lime, Summary's white)
  *   <SummaryDoor>     the kit's door card to Summary
  *   <ShareAction>     Copy champions link / Copy standings link (P3) — an action: a boxed 44px icon on a
- *                     phone, a white worded button at a desk; its notice is the kit's floating pill
+ *                     phone, a white worded button at a desk; its notice is the shared `PageNotice`
  *
  * The words are /marketing's (`lib/after-event-words.ts`). The kit's parts, never a second recipe:
- * `ClubSection` + `ClubRow` (the admin's row), `CoachDoorCard`, `CoachFigure`, `NoticePill`.
+ * `ClubSection` + `ClubRow` (the admin's row), `CoachDoorCard`, `CoachFigure`, `PageNotice`.
  */
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { Link2, Trophy } from 'lucide-react';
 import { CoachDoorCard, CoachEyebrow, CoachFigure } from '@/components/coaches/kit';
-import { ClubRow, ClubRowList, ClubSection, NoticePill } from '@/components/admin/kit/club/RepKit';
+import { ClubRow, ClubRowList, ClubSection } from '@/components/admin/kit/club/RepKit';
+import PageNotice, { saidDone, saidFailed, useNotice } from '@/components/shared/PageNotice';
 import { screenParts } from '@/components/admin/tournament/ScreenParts';
 import { BOARD_WORDS, FINISH_WORDS, NEXT_YEAR_WORDS, SHARE_WORDS, SUMMARY_WORDS, hasMoney } from '@/lib/after-event-words';
 import type { EventRecap } from '@/lib/event-recap';
@@ -42,7 +43,7 @@ function PodiumMark() {
  * `onCopied` lets the host count the share (Summary's analytics).
  */
 export function ShareAction({ recap, onCopied }: { recap: EventRecap; onCopied?: () => void }) {
-  const [notice, setNotice] = useState<{ key: number; message: string } | null>(null);
+  const [notice, setNotice] = useNotice();
   const { currentOrg } = useOrg();
   const orgSlug = currentOrg?.slug ?? '';
   const publicOrigin = useClubPublicOrigin(orgSlug);
@@ -56,10 +57,10 @@ export function ShareAction({ recap, onCopied }: { recap: EventRecap; onCopied?:
   async function copy() {
     try {
       await navigator.clipboard.writeText(href);
-      setNotice({ key: Date.now(), message: words.copied });
+      setNotice(saidDone(words.copied));
       onCopied?.();
     } catch {
-      setNotice({ key: Date.now(), message: SHARE_WORDS.failed });
+      setNotice(saidFailed(SHARE_WORDS.failed));
     }
   }
   return (
@@ -74,7 +75,7 @@ export function ShareAction({ recap, onCopied }: { recap: EventRecap; onCopied?:
         <Link2 size={15} aria-hidden />
         <span className={screenParts.headerButtonLabel}>{words.label}</span>
       </button>
-      {notice && <NoticePill key={notice.key} message={notice.message} onDone={() => setNotice(null)} />}
+      {notice && <PageNotice notice={notice} />}
     </>
   );
 }

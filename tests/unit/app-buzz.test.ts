@@ -71,16 +71,12 @@ describe('where the buzz fires (guard)', () => {
     assert.match(readCode('components/billing/PlanMoveDialog.tsx'), /text: W\.clubUpgrade\.finishing \}\} buzz=\{false\}/);
   });
 
-  it('the confirmation pill buzzes only where the screen says it is a success (/review: 24 of 48 pills also carry failures)', () => {
-    const kit = readCode('components/admin/kit/club/RepKit.tsx');
-    assert.match(kit, /buzz = false \}: \{/);
-    assert.match(kit, /const buzzes = useRef\(buzz && !error && !news && !stay\);/);
+  it('a failure, a caution that stays and news never buzz; the scorekeeper\'s saved score does', () => {
+    const notice = readCode('components/shared/PageNotice.tsx');
+    assert.match(notice, /const good = notice\.tone === 'good' && !notice\.stay;/);
     // The score entry is ruled; its pill carries only the saved score (failures go to the page notice, a sent-back game is news).
-    assert.match(readCode('app/[orgSlug]/scorekeeper/page.tsx'), /<NoticePill buzz\b/);
-    // Two screens the review found carrying a failure through the plain pill: never marked.
-    for (const f of ['app/[orgSlug]/admin/public-site/page.tsx', 'components/admin/kit/club/trophies/TrophyCase.tsx']) {
-      assert.ok(!/<NoticePill buzz\b/.test(readCode(f)), f);
-    }
+    assert.match(readCode('components/admin/kit/club/RepKit.tsx'), /const buzzes = useRef\(!news\);/);
+    assert.match(readCode('app/[orgSlug]/scorekeeper/page.tsx'), /<NoticePill key=\{pill\.id\} message=\{pill\.message\} news=\{pill\.news\}/);
   });
 
   it('the successes that show no line call it after the OK; game-day attendance does not (its no-vibration ban)', () => {

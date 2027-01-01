@@ -44,7 +44,7 @@ import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import LoadingState from '@/components/shared/LoadingState';
 import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import SearchField from '@/components/shared/SearchField';
-import { ClubRow, ClubRowBand, ClubRowList, EmptyCard, LoadFailed, NoticePill, RepChip, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
+import { ClubRow, ClubRowBand, ClubRowList, EmptyCard, LoadFailed, RepChip, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
 import { useClubBrief } from '../ClubBriefProvider';
 import { money, moneyFetch } from '../money/MoneyKit';
 import FamilyRecordWindow from './FamilyRecordWindow';
@@ -52,6 +52,7 @@ import CoachAskWindow from './CoachAskWindow';
 import EmailFamiliesWindow from './EmailFamiliesWindow';
 import fam from './Families.module.css';
 import { useClubFamilyEmailOpen } from '../../useCommunicationsFacts';
+import PageNotice, { saidPartly, useNotice } from '@/components/shared/PageNotice';
 
 type Question = keyof typeof W.questions;
 const QUESTIONS: readonly Question[] = ['nofamily', 'owes', 'forms', 'consent', 'notback', 'all'];
@@ -119,7 +120,7 @@ export default function FamiliesBook() {
   const [asking, setAsking] = useState(false);
   /** The list "Email these families" was pressed on — the window opens with it chosen. */
   const [emailing, setEmailing] = useState<FamilyListKey | null>(null);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
   const [open, setOpen] = useState<Open | null>(null);
 
   // An arriving family address (`?family=` from /families/{personId}) opens the record — whenever it changes — and is
@@ -352,10 +353,10 @@ export default function FamiliesBook() {
           initialList={emailing}
           onClose={() => setEmailing(null)}
           onShowNoFamily={() => { setEmailing(null); setShow('nofamily'); }}
-          onSent={text => { setEmailing(null); setSaid(text); }}
+          onSent={(text, sent) => { setEmailing(null); setSaid(saidPartly(text, !!sent?.partial)); }}
         />
       )}
-      {said && <NoticePill key={said} message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
     </>
   );
 }

@@ -152,8 +152,8 @@ describe('packages (asks 6, 7; Full grey, round 2 ask 5)', () => {
   });
   it('"Full" is the kit\'s neutral chip, never the amber one', () => {
     const screen = readCode('components/admin/kit/club/sponsorships/PackagesScreen.tsx');
-    assert.match(screen, /<span className=\{ck\.chip\}>\{W\.packages\.full\}<\/span>/);
-    assert.doesNotMatch(screen, /chipWarn/);
+    assert.match(screen, /<RepChip>\{W\.packages\.full\}<\/RepChip>/);
+    assert.doesNotMatch(screen, /tone="warn"/);
   });
 });
 

@@ -271,7 +271,7 @@ describe('a hand move that breaks a same-time rule warns, in the tooltip and aga
     const page = readFileSync(new URL('../../app/[orgSlug]/admin/schedules/[scheduleId]/page.tsx', import.meta.url), 'utf8');
     assert.match(page, /rulesBrokenBy\(\{ slots: shown\.slots, edits: plan\.edits/);
     assert.match(page, /\{ stay: !!broke \}/);
-    assert.match(page, /stay=\{notice\.stay\}/);
+    assert.match(page, /tone: 'good', text, stay,/);
     assert.match(page, /<WhichWeeks view=\{memberView\(own, parts, pending\.from\.partId\)\} page=\{v\}/);
     const grid = readFileSync(new URL('../../components/admin/kit/club/schedules/ScheduleGrid.tsx', import.meta.url), 'utf8');
     assert.match(grid, /dropVerdict\(\{[^}]*teams: view\.teams \}\)/);

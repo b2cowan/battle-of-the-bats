@@ -28,12 +28,12 @@ import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
 import FilterGroup from '@/components/coaches/FilterGroup';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { TabActions } from '../PlaceFrame';
-import { Callout, ClubRow, ClubRowList, LoadFailed, NoticePill, repKit, useLatestRead } from '../RepKit';
+import { Callout, ClubRow, ClubRowList, LoadFailed, RepChip, repKit, useLatestRead } from '../RepKit';
 import ck from '../ClubKit.module.css';
 import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import { filterTrophies, trophySeasons, TROPHY_FINISHES, TROPHY_LEVELS, type TrophyFilter, type TrophyListRow } from '@/lib/club-trophies-rules';
 import {
-  TROPHY_8B_WORDS as W8, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_NEWS_WORDS, TROPHY_WORDS as W, addedBy, seasonWord,
+  TROPHY_8B_WORDS as W8, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_NEWS_WORDS, TROPHY_WORDS as W, addedBy, draftFailed, seasonWord,
   STAFF_TOLD_OPEN_TROPHY, staffToldTrophyBody, staffToldTrophyLead, TOURNAMENT_LINE_WORDS as TW,
 } from '@/lib/club-trophies-words';
 import type { TrophyApproveItem, TrophyDesk, TrophyDeskRow, TrophyPostSeed } from '@/lib/club-trophies-desk';
@@ -46,6 +46,7 @@ import { ChangedNotice, FinishMark, SkippedList, ToApprove, WaitingOnCoaches, wh
 import ImportWindow from './ImportWindow';
 import css from './Trophies.module.css';
 import type { PictureFrame } from '@/lib/win-picture';
+import PageNotice, { saidFailed, saidPartly, useNotice } from '@/components/shared/PageNotice';
 
 type DeskRead = TrophyDesk & { thisYear: number; pictureFrame: PictureFrame };
 type Opened = { kind: 'add' } | { kind: 'several' } | { kind: 'edit'; id: string } | { kind: 'import' }
@@ -57,7 +58,7 @@ type Scope = Pick<TrophyFilter, 'season' | 'q'>;
 export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
   const [desk, setDesk] = useState<DeskRead | null>(null);
   const [failed, setFailed] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useNotice();
   const [open, setOpen] = useState<Opened | null>(null);
   const [filter, setFilter] = useState<Scope | null>(null);
   const [levels, setLevels] = useState<Set<string>>(() => new Set());
@@ -94,9 +95,9 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
     void (async () => {
       const res = await fetch(`${trophyApi(orgSlug)}&post=${encodeURIComponent(post)}`, { cache: 'no-store' }).catch(() => null);
       if (res?.ok) setOpen({ kind: 'post', seed: await res.json() as TrophyPostSeed });
-      else setToast(TROPHY_NEWS_WORDS.postNotOpened);
+      else setToast(saidFailed(TROPHY_NEWS_WORDS.postNotOpened));
     })();
-  }, [query, router, pathname, orgSlug]);
+  }, [query, router, pathname, orgSlug, setToast]);
 
   // Dismiss on a finished tournament's line (follow-ups B1): gone for the whole club. Only the line leaves; nothing else changed.
   const [dismissing, setDismissing] = useState<string | null>(null);
@@ -106,24 +107,25 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
       const res = await fetch(trophyApi(orgSlug), {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'dismiss_line', tournamentId }),
       });
-      if (!res.ok && res.status !== 409) { setToast(TW.dismissFailed); return; }
+      if (!res.ok && res.status !== 409) { setToast(saidFailed(TW.dismissFailed)); return; }
       setDesk(d => (d ? { ...d, lines: d.lines.filter(l => l.tournamentId !== tournamentId) } : d));
     } catch {
-      setToast(TW.dismissFailed);
+      setToast(saidFailed(TW.dismissFailed));
     } finally {
       setDismissing(null);
     }
-  }, [orgSlug]);
+  }, [orgSlug, setToast]);
 
   // A trophy saved into another season moves the list there, so the club sees what it just added (an "every season" list stays).
   const changed = useCallback((message: string, year?: number) => {
-    setToast(message);
+    // Somebody else got to it first: nothing this press did. Saved without its News draft: theirs to write.
+    setToast(message === W8.offerGone ? { tone: 'news', text: message } : saidPartly(message, [draftFailed(true), draftFailed(false)].includes(message)));
     if (year !== undefined) {
       setView('case');
       setFilter(cur => (cur?.season === 'all' ? cur : { q: cur?.q ?? '', season: year }));
     }
     void load();
-  }, [load]);
+  }, [load, setToast]);
 
   // The list opens on this season (T6), once the read says which year that is.
   const thisYear = desk?.thisYear;
@@ -263,7 +265,7 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
       {desk && open?.kind === 'several' && (
         <SeveralWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} onClose={() => setOpen(null)} onChanged={changed} />
       )}
-      {toast && <NoticePill message={toast} onDone={() => setToast(null)} />}
+      {toast && <PageNotice notice={toast} />}
     </>
   );
 }
@@ -274,17 +276,17 @@ function Finish({ r }: { r: TrophyDeskRow }) {
 
 /** The changed mark on a phone row (the notice and its choices are in the trophy's window there). */
 function ChangedChip() {
-  return <span className={`${ck.chip} ${ck.chipWarn} ${css.hiddenChip}`}>{W8.changedChip}</span>;
+  return <RepChip tone="warn">{W8.changedChip}</RepChip>;
 }
 
-/** A status word, not a token: the kit's chip without its data face (/design 2026-12-06). */
+/** Hidden from the site, or taken off it. */
 function HiddenChip({ staff = false }: { staff?: boolean }) {
-  return <span className={`${ck.chip} ${ck.chipWarn} ${css.hiddenChip}`}>{staff ? W.takenOffChip : W.hiddenChip}</span>;
+  return <RepChip tone="warn">{staff ? W.takenOffChip : W.hiddenChip}</RepChip>;
 }
 
 /** While the club's ten days run: the last day to take the name out. */
 function ToldChip({ by }: { by: string }) {
-  return <span className={`${ck.chip} ${ck.chipWarn} ${css.hiddenChip}`}>{nameToTakeOutBy(day(by))}</span>;
+  return <RepChip tone="warn">{nameToTakeOutBy(day(by))}</RepChip>;
 }
 
 /** "Typed by Alex Moreau" / "From coach Dana Ross" / "From your results" / "Imported by …": the name kept whole so a narrow column
@@ -321,8 +323,8 @@ function TrophyTable({ rows, onOpen, notice }: { rows: TrophyDeskRow[]; onOpen: 
               <td>
                 <button type="button" className={`${repKit.nameButton} ${repKit.nameLink} ${css.eventName}`} aria-haspopup="dialog"
                   onClick={ev => { ev.stopPropagation(); onOpen(r.id); }}>{r.event}</button>
-                {r.state === 'hidden' && <> <HiddenChip staff={r.staffHidden} /></>}
-                {r.told && <> <ToldChip by={r.told} /></>}
+                {r.state === 'hidden' && <span className={css.nameChip}> <HiddenChip staff={r.staffHidden} /></span>}
+                {r.told && <span className={css.nameChip}> <ToldChip by={r.told} /></span>}
                 <span className={css.sub}>{whenWon(r)}{r.where ? `, ${r.where}` : ''}</span>
                 {r.changed && notice(r)}
               </td>

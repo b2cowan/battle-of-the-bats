@@ -13,7 +13,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronRight, FileText, Plus } from 'lucide-react';
 import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import { usePageTitle } from '@/lib/usePageTitle';
-import { ClubRow, ClubRowList, ClubSection, NoticePill, RecordDelete, repKit } from '../RepKit';
+import { ClubRow, ClubRowList, ClubSection, RecordDelete, SavePill, repKit } from '../RepKit';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import LoadingState from '@/components/shared/LoadingState';
@@ -28,6 +28,7 @@ import AddPersonWindow from './AddPersonWindow';
 import RoleWindow from './RoleWindow';
 import PersonDocuments from './PersonDocuments';
 import css from './People.module.css';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 const WHERE_WORD = (r: RoleView) => (r.where === 'member' ? W.where.member : r.where === 'rep' ? W.where.rep
   : r.where === 'league' ? W.where.league : W.where.addedBy(r.addedBy));
@@ -85,8 +86,8 @@ function PersonUnder18({ slug, personId, initial, parentEmail, onChanged, onRefu
 }
 
 /** "Send {name} reminders" (Session 3, ruling 10; tab 3): the person's own switch, saved the moment it is pressed. */
-function PersonReminders({ slug, personId, first, initial, onSaid }: {
-  slug: string; personId: string; first: string; initial: boolean; onSaid: (text: string) => void;
+function PersonReminders({ slug, personId, first, initial }: {
+  slug: string; personId: string; first: string; initial: boolean;
 }) {
   const [on, setOn] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -98,12 +99,11 @@ function PersonReminders({ slug, personId, first, initial, onSaid }: {
     const r = await send<{ remindersOn: boolean }>(peopleApi(slug, `/${encodeURIComponent(personId)}`), 'PATCH', { remindersOn: next });
     setBusy(false);
     if (!r.ok) { setOn(!next); setError(r.error || RS.switchFailed); return; }
-    onSaid(RS.switchSaved);
   }
   return (
     <ClubSection even>
       <SwitchRow id="person-reminders" name={RS.switchLabel(first)} hint={RS.switchHint(first)} on={on} disabled={busy} onChange={v => void change(v)} />
-      {error && <p className={css.error} role="alert">{error}</p>}
+      <SavePill saving={busy} dirty={false} error={error} onRetry={() => void change(!on)} />
     </ClubSection>
   );
 }
@@ -114,7 +114,7 @@ export default function PersonScreen({ personId }: { personId: string }) {
   const { slug, data, error, reload } = usePerson(personId);
   const [deleting, setDeleting] = useState<null | { busy: boolean; error: string | null; left: number }>(null);
   const [open, setOpen] = useState<null | { kind: 'add' } | { kind: 'role'; role: RoleView }>(null);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
   const p = data?.person ?? null;
 
   useHandNamedPlace(p ? { title: p.name, detail: p.under18 ? W.person.under18Label : p.email } : null);
@@ -184,7 +184,7 @@ export default function PersonScreen({ personId }: { personId: string }) {
 
   return (
     <>
-      {said && <NoticePill buzz message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
       {/* A phone's bar cuts the address short; the page says it whole (the /ux pass at 390). */}
       {isPhone && (p.email || p.parentEmail) && <p className={`${ck.hint} ${css.email}`}>{p.email || W.person.parentEmailLine(p.parentEmail!)}</p>}
       {allEnded && p.notHelpingSince && <p className={css.notHelping}>{W.person.notHelpingSince(p.notHelpingSince)}</p>}
@@ -200,9 +200,9 @@ export default function PersonScreen({ personId }: { personId: string }) {
       {/* Only a person the club typed in alone can be marked: one with an account, or from a member, team or invitation, is matched by an address. */}
       {!scoped && (p.under18 || (!p.userId && p.roles.every(r => r.source === 'club'))) && (
         <PersonUnder18 key={`${p.id}:${p.under18}`} slug={slug} personId={p.id} initial={p.under18} parentEmail={p.parentEmail}
-          onChanged={line => { setSaid(line); void reload(); }} onRefused={() => void reload()} />
+          onChanged={line => { setSaid(saidDone(line)); void reload(); }} onRefused={() => void reload()} />
       )}
-      {!p.under18 && <PersonReminders key={`${p.id}:${p.remindersOn}`} slug={slug} personId={p.id} first={firstWord(p.name)} initial={p.remindersOn} onSaid={setSaid} />}
+      {!p.under18 && <PersonReminders key={`${p.id}:${p.remindersOn}`} slug={slug} personId={p.id} first={firstWord(p.name)} initial={p.remindersOn} />}
       <ClubSection title={W.person.held(p.name)}>
         <p className={`${ck.hint} ${ck.noteAbove}`}>{W.person.heldHint}</p>
         <a className={`btn btn-outline ${css.startBtn}`} href={peopleApi(slug, `/${encodeURIComponent(p.id)}/held`)} target="_blank" rel="noopener">
@@ -240,11 +240,11 @@ export default function PersonScreen({ personId }: { personId: string }) {
       )}
       {open?.kind === 'add' && (
         <AddPersonWindow slug={slug} read={data} person={p} onClose={() => setOpen(null)}
-          onDone={(_, line) => { setOpen(null); setSaid(line); void reload(); }} />
+          onDone={(_, line) => { setOpen(null); setSaid(saidDone(line)); void reload(); }} />
       )}
       {open?.kind === 'role' && (
         <RoleWindow slug={slug} read={data} person={p} role={open.role} onClose={() => setOpen(null)}
-          onChanged={() => void reload()} onEnded={line => { setOpen(null); setSaid(line); void reload(); }} />
+          onChanged={() => void reload()} onEnded={line => { setOpen(null); setSaid(saidDone(line)); void reload(); }} />
       )}
     </>
   );

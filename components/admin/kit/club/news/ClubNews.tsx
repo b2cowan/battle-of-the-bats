@@ -14,7 +14,7 @@ import { ChevronRight } from 'lucide-react';
 import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { TabActions } from '../PlaceFrame';
-import { ClubRow, ClubRowList, ClubSection, LoadFailed, NoticePill, repKit, useLatestRead } from '../RepKit';
+import { ClubRow, ClubRowList, ClubSection, LoadFailed, RepChip, repKit, useLatestRead } from '../RepKit';
 import ck from '../ClubKit.module.css';
 import { NEWS_CLUB_WORDS as W, kindsOn, nameToTakeOutBy, sentFromGame } from '@/lib/club-news-words';
 import type { DeskReady, DeskRow, NewsDesk } from '@/lib/club-news-desk';
@@ -22,13 +22,14 @@ import { day } from '../photos/club-photos-client';
 import { newsApi } from './news-client';
 import { InstagramToldNotices, PostWindow, PostedWindow, StaffToldNotices, SwitchesWindow, WinWindow, type Opened } from './NewsWindows';
 import css from './News.module.css';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 export type DeskRead = NewsDesk & { switches: boolean; club: string };
 
 export default function ClubNews({ orgSlug, club, onChanged }: { orgSlug: string; club: string; onChanged: () => void }) {
   const [desk, setDesk] = useState<DeskRead | null>(null);
   const [failed, setFailed] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useNotice();
   const [open, setOpen] = useState<Opened | null>(null);
   const [posted, setPosted] = useState<{ postId: string; headline: string } | null>(null);
   const [switches, setSwitches] = useState(false);
@@ -67,10 +68,10 @@ export default function ClubNews({ orgSlug, club, onChanged }: { orgSlug: string
 
   /** After any change: the page, and the sidebar's count. */
   const changed = useCallback((message?: string) => {
-    if (message) setToast(message);
+    if (message) setToast(saidDone(message));
     void load();
     onChanged();
-  }, [load, onChanged]);
+  }, [load, onChanged, setToast]);
 
   const openRow = (r: DeskRow) => setOpen({ kind: 'post', postId: r.id });
 
@@ -117,7 +118,7 @@ export default function ClubNews({ orgSlug, club, onChanged }: { orgSlug: string
         <SwitchesWindow orgSlug={orgSlug} settings={desk.settings} canChange={desk.switches}
           onClose={() => setSwitches(false)} onChanged={changed} />
       )}
-      {toast && <NoticePill buzz message={toast} onDone={() => setToast(null)} />}
+      {toast && <PageNotice notice={toast} />}
     </>
   );
 }
@@ -175,7 +176,7 @@ function PostTable({ rows, head, onOpen }: { rows: DeskRow[]; head: boolean; onO
               <td>
                 <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
                   onClick={ev => { ev.stopPropagation(); onOpen(r); }}>{r.title}</button>
-                {r.told && <> <span className={`${ck.chip} ${ck.chipWarn} ${css.chip}`}>{nameToTakeOutBy(day(r.told))}</span></>}
+                {r.told && <> <RepChip tone="warn">{nameToTakeOutBy(day(r.told))}</RepChip></>}
                 {r.sub && <span className={css.sub}>{r.sub}</span>}
               </td>
               <td className={css.nowrap}>{day(r.day)}</td>

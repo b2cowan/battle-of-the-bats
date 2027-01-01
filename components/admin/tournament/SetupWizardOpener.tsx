@@ -28,7 +28,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import type { CreatedTournament, IntoDraft, ReuseSetupSourceSurface } from '@/components/admin/TournamentSetupWizard';
-import { NoticePill } from '@/components/admin/kit/club/RepKit';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 import { useOrg } from '@/lib/org-context';
 import { useTournament } from '@/lib/tournament-context';
 import { hasCapability } from '@/lib/roles';
@@ -77,7 +77,7 @@ export function SetupWizardProvider({ children }: { children: ReactNode }) {
   const { currentOrg, userRole, userCapabilities } = useOrg();
   const { tournaments, refresh } = useTournament();
   const [open, setOpen] = useState<OpenDoor | null>(null);
-  const [notice, setNotice] = useState<{ key: number; message: string } | null>(null);
+  const [notice, setNotice] = useNotice();
   const finishRef = useRef<NewFinish | null>(null);
   const intoDoneRef = useRef<(() => void) | null>(null);
 
@@ -114,7 +114,7 @@ export function SetupWizardProvider({ children }: { children: ReactNode }) {
     await refresh();
     router.refresh();
     done?.();
-    setNotice({ key: Date.now(), message: REUSE_WORDS.broughtIn(sourceName) });
+    setNotice(saidDone(REUSE_WORDS.broughtIn(sourceName)));
   }
 
   async function landOnNewDraft(created: CreatedTournament) {
@@ -127,7 +127,7 @@ export function SetupWizardProvider({ children }: { children: ReactNode }) {
     await refresh(created.id);
     router.push(`/${currentOrg.slug}/admin/tournaments/dashboard`);
     if (created.creationMethod === 'reused_setup' && created.sourceName) {
-      setNotice({ key: Date.now(), message: REUSE_WORDS.created(created.sourceName) });
+      setNotice(saidDone(REUSE_WORDS.created(created.sourceName)));
     }
   }
 
@@ -163,7 +163,7 @@ export function SetupWizardProvider({ children }: { children: ReactNode }) {
           onCreated={landOnNewDraft}
         />
       )}
-      {notice && <NoticePill buzz key={notice.key} message={notice.message} onDone={() => setNotice(null)} />}
+      {notice && <PageNotice notice={notice} />}
     </SetupWizardContext.Provider>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle2, ChevronRight, CreditCard } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
@@ -26,7 +26,7 @@ import type { WaitingMoveView } from '@/lib/plan-ending';
 import { joinWithAnd } from '@/lib/utils';
 import { CoachCard, CoachEyebrow, CoachChip } from '@/components/coaches/kit';
 import LoadingState from '@/components/shared/LoadingState';
-import PageNotice, { useNotice, type Notice } from '@/components/shared/PageNotice';
+import PageNotice, { saidDone, useNotice, type Notice } from '@/components/shared/PageNotice';
 import KitDialog, { DialogCancel, DialogReason } from '@/components/shared/KitDialog';
 import PlanMoveDialog, { CONTACT_HREF } from './PlanMoveDialog';
 import PlanCycleDialog from './PlanCycleDialog';
@@ -37,7 +37,6 @@ import styles from './Billing.module.css';
 import ClubUpgradeSetup, { BillingStartSetup } from './ClubUpgradeSetup';
 import { inPlaceReturnPath, isInPlaceReturn } from '@/lib/workspace-upgrade';
 import { BILLING_ADDRESS_FORM_WORDS, formatBilledTo, formatBillingAddress } from '@/lib/billing-location';
-import { NoticePill } from '@/components/admin/kit/club/RepKit';
 import SublinedChoice from '@/components/coaches/SublinedChoice';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { isAddressRefusal, useBillingAddressGate } from './BillingAddressDialog';
@@ -686,6 +685,7 @@ function BillingPlanBody({ org, refresh, billingBase, teamsHref }: BillingOwnerP
   const [payFor, setPayFor] = useState<OrgPlan | null>(null);
   // GST/HST Stage 1: the buyer's billing address (a Coaches Portal's is the coach's own home address).
   const address = useBillingAddressGate({ orgSlug: org.slug });
+  const addressSaved = useMemo(() => (address.savedAt === null ? null : saidDone(BILLING_ADDRESS_FORM_WORDS.saved)), [address.savedAt]);
   const terms = useTermsGate();
   const [review, setReview] = useState<{ kind: 'cancel'; data: BillingCancellation } | { kind: 'downgrade'; read: BillingRead<BillingDowngrade> } | null>(null);
   const [reason, setReason] = useState('');
@@ -953,7 +953,7 @@ function BillingPlanBody({ org, refresh, billingBase, teamsHref }: BillingOwnerP
       onContinue={chosen => { setPayFor(null); setCycle(chosen); void checkout(payFor, chosen); }} />}
     {address.dialog}
     {terms.window}
-    {address.savedAt !== null && <NoticePill buzz key={address.savedAt} message={BILLING_ADDRESS_FORM_WORDS.saved} onDone={address.clearSaved} />}
+    {addressSaved && <PageNotice notice={addressSaved} onDone={address.clearSaved} />}
     {keepOpen && pendingEnding && <KitDialog kind="question" title={W.cancel.keepTitle(ownKey)} onClose={() => setKeepOpen(false)} busy={busy !== null}
       footer={<><DialogCancel>{W.cancel.notNow}</DialogCancel>
         <button type="button" className="btn btn-lime" onClick={() => void confirmKeep()} disabled={busy !== null}>{busy === 'keepPlan' ? W.cancel.keeping : pendingEnding.heldMovePlan ? W.cancel.keepAndMove(PLAN_CONFIG[pendingEnding.heldMovePlan].label) : keepLabel}</button></>}

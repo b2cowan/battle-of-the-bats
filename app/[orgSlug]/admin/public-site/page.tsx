@@ -34,7 +34,7 @@ import { isClubPlan, hasModuleEntitlement } from '@/lib/module-entitlements';
 import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { markTabs, useClubPlaceAt, useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import { siteTabMarks } from '@/components/admin/kit/club/site-tab-marks';
-import { ClubRow, ClubRowList, EmptyCard, LoadFailed, NoticePill, RepChip, SavePill, repKit } from '@/components/admin/kit/club/RepKit';
+import { ClubRow, ClubRowList, EmptyCard, LoadFailed, RepChip, SavePill, repKit } from '@/components/admin/kit/club/RepKit';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
@@ -76,6 +76,7 @@ import { sanitizeTournamentLookPolicy } from '@/lib/tournament-look';
 import { lookNounOf, tournamentLookWords } from '@/lib/tournament-look-words';
 import SitePreview from './SitePreview';
 import styles from './public-site.module.css';
+import PageNotice, { saidDone, saidFailed, useNotice } from '@/components/shared/PageNotice';
 
 type TextKey = SiteTextField;
 type RowKey = Exclude<SiteEditRow, 'notice'> | 'visibility' | 'coaches' | 'address';
@@ -178,7 +179,7 @@ export default function PublicSitePage() {
   const typedQ = useSaveQueue();
   const sectionQ = useSaveQueue();
   const lookQ = useSaveQueue();
-  const [told, setTold] = useState<string | null>(null);
+  const [told, setTold] = useNotice();
   const [openRecord, setOpenRecord] = useState<{ kind: ListKind; id: string | 'new' } | null>(null);
   // The Contacts, documents and sponsors row opens to four folded lines; one list is open at a time (owner, 2026-10-23).
   const [openList, setOpenList] = useState<ListKind | null>(null);
@@ -348,7 +349,7 @@ export default function PublicSitePage() {
     if (!Array.isArray(list)) throw new Error(W.saveFailed);
     setContent(c => (c ? { ...c, [kind]: list as AnyItem[] } : c));
     redraw();
-    if (word) setTold(word);
+    if (word) setTold(saidDone(word));
   };
 
   // ── The look and the switches: the org is read again, the preview redrawn ──
@@ -387,7 +388,7 @@ export default function PublicSitePage() {
   const [goingLive, setGoingLive] = useState(false);
   const goLive = async () => {
     setGoingLive(true);
-    try { await orgPatch({ isPublic: true }); setTold(W.nowOnline); } catch { setTold(W.switchFailed); } finally { setGoingLive(false); }
+    try { await orgPatch({ isPublic: true }); setTold(saidDone(W.nowOnline)); } catch { setTold(saidFailed(W.switchFailed)); } finally { setGoingLive(false); }
   };
 
   // A click in the preview opens the row that sets the part clicked (A9); a click on the notice opens its window.
@@ -412,7 +413,7 @@ export default function PublicSitePage() {
   // ⚖ Admin header Phase 3 (round 5, Q3): the header names the Public site with its Online / Offline chip beside the name;
   // the "Families see it at" row stays the page's first line. Handed only where the header names the page (its gate).
   const siteChip = currentOrg
-    ? <span className={`${ck.chip} ${currentOrg.isPublic ? ck.chipGood : ck.chipWarn}`}>{currentOrg.isPublic ? W.online : W.offline}</span>
+    ? <RepChip tone={currentOrg.isPublic ? 'good' : 'warn'}>{currentOrg.isPublic ? W.online : W.offline}</RepChip>
     : null;
   // ⚖ A News and Photos holder without the editor opens the page on Photos alone (Club Website Stage 3, 3E; p2): the banner,
   // colours and home page stay with owners and admins.
@@ -726,7 +727,7 @@ export default function PublicSitePage() {
           <BuilderRow id="address" title={OW.rowTitle} summary={rowSummary(own.connection, fieldlogicAddress)}
             chip={chip ? <RepChip tone={chip.tone}>{chip.label}</RepChip> : null} open={rowOpen === 'address'} onToggle={() => toggle('address')}>
             <OwnAddressPanel query={query} clubName={currentOrg.name} ownerName={ownerName}
-              fieldlogicAddress={fieldlogicAddress} isOwner={isOwner} own={own} onTell={setTold} />
+              fieldlogicAddress={fieldlogicAddress} isOwner={isOwner} own={own} onTell={text => setTold(saidDone(text))} />
           </BuilderRow>
 
           <BuilderRow id="visibility" title={W.visibility} summary={summary.visibility} open={rowOpen === 'visibility'} onToggle={() => toggle('visibility')}>
@@ -735,7 +736,7 @@ export default function PublicSitePage() {
               onSwitch={async body => {
                 await orgPatch(body);
                 if (body.isPublic === false) setNoticeOpen(false);
-                setTold(body.isPublic === true ? W.nowOnline : body.isPublic === false ? W.nowOffline : body.isDiscoverable ? W.nowListed : W.nowUnlisted);
+                setTold(saidDone(body.isPublic === true ? W.nowOnline : body.isPublic === false ? W.nowOffline : body.isDiscoverable ? W.nowListed : W.nowUnlisted));
               }} />
           </BuilderRow>
         </div>
@@ -752,7 +753,7 @@ export default function PublicSitePage() {
           failed, so they are sent again — once, never twice). */}
       <SavePill saving={typedQ.saving || sectionQ.saving || lookQ.saving || coachNamesSave.saving} dirty={waiting} error={lookQ.error ?? sectionQ.error ?? typedQ.error ?? coachNamesSave.error}
         onRetry={() => (lookQ.error ? lookQ.retry() : sectionQ.error ? sectionQ.retry() : typedQ.error ? flush() : coachNamesSave.error && coachNamesSave.last ? void saveCoachNames(coachNamesSave.last).catch(() => undefined) : flush())} />
-      {told && <NoticePill message={told} onDone={() => setTold(null)} />}
+      {told && <PageNotice notice={told} />}
 
       {/* The window is for a narrow window only: widened past the desk width the preview stands beside the rows. */}
       {previewOpen && !wide && (

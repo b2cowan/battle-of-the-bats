@@ -196,6 +196,6 @@ walk:** a coach's request to bring a team in, a club at its team limit, and a to
 ## Progress (tick as you go)
 
 - [x] 5A built 2026-12-30, committed `39de04ff1`; walk §745 passed 34 of 34, 2026-12-31
-- [x] 5B items 1 to 5, 7 and 8 built 2026-12-31 (the approval bell now reaches only people who can approve)
-- [ ] 5B item 6, one chip and one "done", in its own commit; the sort of the 48 pills is in the plan, Stage 5
+- [x] 5B items 1 to 5, 7 and 8 built 2026-12-31, committed `a951f31c9` (the approval bell now reaches only people who can approve)
+- [x] 5B item 6, one chip and one "done", built 2026-12-31 in its own commit (the scorekeeper keeps its pill, on purpose)
 - [ ] Combined Stage 5 walk passed

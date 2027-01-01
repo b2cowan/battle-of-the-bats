@@ -38,7 +38,7 @@ import { CoachListToolbar, kit } from '@/components/coaches/kit';
 import { ScheduleDateNav } from '@/components/coaches/ScheduleCalendarViews';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import {
-  ClubRow, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, openRowLink, PageLoading, RecordAction, RecordDelete, RepChip, repKit,
+  ClubRow, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, openRowLink, PageLoading, RecordAction, RecordDelete, RepChip, repKit,
   useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
 import { VenueQuestion, VenueWindow } from '@/components/admin/kit/club/VenueLibraryWindows';
@@ -61,6 +61,7 @@ import {
   VENUE_PAGE_WORDS as W, VENUE_WEEK_ROWS, venueDayWords, venueWeekDocument, venueWeekStart, type VenueWeekRead, type VenueWeekRow,
 } from '@/lib/venue-week';
 import LoadingState from '@/components/shared/LoadingState';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 interface LibraryRead { venues: LibraryVenue[]; usage: Record<string, VenueUsage>; permitCounts?: VenuePermitCounts | null; canSave: boolean }
 
@@ -87,7 +88,7 @@ export default function VenuePage() {
   const [editing, setEditing] = useState(false);
   const [asking, setAsking] = useState<'archive' | 'delete' | null>(null);
   const [closing, setClosing] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
   const [actionError, setActionError] = useState('');
   const [restoring, setRestoring] = useState(false);
   const [printing, setPrinting] = useState(false);
@@ -157,7 +158,7 @@ export default function VenuePage() {
     const r = await moneyFetch(`/api/admin/org/venues?${q}`, jsonInit('POST', { action: 'restore-venue', id: v.id })).catch(() => null);
     setRestoring(false);
     if (!r?.ok) { setActionError(refusalText(r?.data, 'That venue couldn’t be brought back. Check your connection and try again.')); return; }
-    setSaid(LW.broughtBack(v.name));
+    setSaid(saidDone(LW.broughtBack(v.name)));
     void load();
   }
 
@@ -461,7 +462,7 @@ export default function VenuePage() {
             const kind = asking;
             setAsking(null);
             if (kind === 'delete') { router.push(listHref); return; }
-            setSaid(LW.archived(venue.name));
+            setSaid(saidDone(LW.archived(venue.name)));
             void load();
           }} />
       )}
@@ -475,7 +476,7 @@ export default function VenuePage() {
           onClose={() => setClosing(false)}
         />
       )}
-      {said && <NoticePill buzz key={said} message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
     </div>
   );
 }

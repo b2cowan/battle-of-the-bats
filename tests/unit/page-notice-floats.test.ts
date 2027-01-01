@@ -17,10 +17,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { billingTestLoader } from './_billing-test-loader.ts';
 import { readCode } from './_source-code.ts';
 
-type Notice = { tone: 'good' | 'bad'; text: string };
+type Notice = { tone: 'good' | 'bad' | 'news'; text: string; stay?: boolean; action?: { label: string; run: () => void } };
 const mod = billingTestLoader()('components/shared/PageNotice.tsx') as {
   default: ComponentType<{ notice: Notice; inline?: boolean }>;
   NoticeWindowScope: ComponentType<{ children: ReactNode }>;
+  NoticeCornerScope: ComponentType<{ children: ReactNode }>;
 };
 const PageNotice = mod.default;
 const html = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
@@ -41,6 +42,18 @@ describe('where the notice shows', () => {
     assert.doesNotMatch(out, /data-page-notice/);
     assert.doesNotMatch(out, /aria-label="Close"/);
     assert.match(out, /role="alert"/);
+  });
+  it('at a window\'s corner (KitDialog status) it is the floating card, closed by hand only when it stays', () => {
+    const corner = (notice: Notice) => html(createElement(mod.NoticeWindowScope, null,
+      createElement(mod.NoticeCornerScope, null, createElement(PageNotice, { notice }))));
+    const good = corner({ tone: 'good', text: 'Payment recorded.', action: { label: 'Undo', run: () => {} } });
+    assert.match(good, /floating[^"]*corner/);
+    assert.match(good, />Undo</);
+    assert.doesNotMatch(good, /aria-label="Close"/);
+    for (const n of [{ tone: 'bad', text: 'x' }, { tone: 'good', text: 'x', stay: true }] as Notice[]) {
+      assert.match(corner(n), /role="alert"[\s\S]*aria-label="Close"/);
+    }
+    assert.match(readCode('components/shared/PageNotice.module.css'), /\.floating\.corner \{[^}]*position: static[^}]*pointer-events: auto/);
   });
   it('`inline` keeps it in place on a page', () => {
     const out = html(createElement(PageNotice, { notice: { tone: 'bad', text: 'Couldn’t read the teams.' }, inline: true }));
@@ -64,12 +77,17 @@ describe('the floating face', () => {
   });
   it('a success fades on its own; a failure has no timer', () => {
     const src = readCode('components/shared/PageNotice.tsx');
-    assert.match(src, /if \(!good\) return;/);
+    assert.match(src, /if \(staying \|\| holding\) return;/);
+    // One clock: the card's own, which waits while a person is on its action; the page's hook only clears after it.
+    assert.match(src, /if \(!floating\.has\(notice\)\) setNotice\(null\)/);
+    // The action's own sentence is never wiped by the notice it came from.
+    assert.match(src, /onActed\?\.\(\); notice\.action!\.run\(\);/);
+    assert.match(src, /const stays = \(n: Notice\) => n\.tone === 'bad' \|\| !!n\.stay;/);
   });
   it('a notice is known by its object, so the same sentence said twice shows twice; a closed one stays closed across redraws', () => {
     const src = readCode('components/shared/PageNotice.tsx');
     // `buzz` (One app C2-C, 2026-12-23) rides along; the key is still the notice's own object.
-    assert.match(src, /<FloatingNotice key=\{idOf\(notice\)\} notice=\{notice\}(?: buzz=\{buzz\})? \/>/);
+    assert.match(src, /<FloatingNotice key=\{idOf\(notice\)\} notice=\{notice\} buzz=\{buzz\} corner=\{place === 'corner'\} onDone=\{onDone\} \/>/);
     assert.match(src, /if \(closed \|\| gone\.has\(notice\)\) return null;/);
   });
 });
@@ -79,6 +97,7 @@ describe('the shared windows say so', () => {
     const src = readCode('components/shared/KitDialog.tsx');
     assert.match(src, /<NoticeWindowScope><KitReasonSlot\.Provider value=\{reason\}>/);
     assert.match(src, /<\/KitReasonSlot\.Provider><\/NoticeWindowScope>/);
+    assert.match(src, /<div className=\{styles\.status\}><NoticeCornerScope>\{status\}<\/NoticeCornerScope>/);
   });
   it('RoomShell wraps its body in NoticeWindowScope', () => {
     assert.match(readCode('components/coaches/RoomShell.tsx'), /<NoticeWindowScope>\{children\}<\/NoticeWindowScope>/);

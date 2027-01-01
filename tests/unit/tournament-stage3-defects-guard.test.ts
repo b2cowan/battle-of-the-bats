@@ -108,7 +108,7 @@ describe('F71 — a refused save says why', () => {
     assert.match(save.slice(refused, reread), /const reason = await readRefusal\(res, SCHEDULE_REFUSAL\.gameFallback\);\s*void reloadGames\(\);\s*throw new Error\(reason\);/);
     // A drop or the phone's sheet: the block goes back and the move's own notice says why, in its error face, until
     // closed (Public tournament Stage 9, tab 6: it replaced the message window there).
-    assert.match(page, /setGames\(prev => prev\.map\(x => \(x\.id === gameId \? g : x\)\)\);\s*setNotice\(\{ key: Date\.now\(\), message: MW\.notMoved\(/);
+    assert.match(page, /setGames\(prev => prev\.map\(x => \(x\.id === gameId \? g : x\)\)\);\s*setNotice\(saidFailed\(MW\.notMoved\(/);
     // Undo, the other caller that is not the window, still says it in the message window.
     assert.match(page, /say\(MW\.putBack\(w\.when, w\.where, otherDay\)\);\s*\} catch \(e\) \{\s*setFeedback\(\{ isOpen: true, title: SCHEDULE_REFUSAL_TITLE\.saveGame,/);
   });

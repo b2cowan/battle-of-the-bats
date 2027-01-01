@@ -9,7 +9,7 @@
  * only) and when the plan is still early-access follow Plan & billing's own panel, so the drawer offers here exactly what
  * it offers there.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useOrg } from '@/lib/org-context';
 import { hasBillingAccess } from '@/lib/roles';
 import { useTournament } from '@/lib/tournament-context';
@@ -21,7 +21,7 @@ import { formatAnnualSavings, type BillingCycle } from '@/lib/plan-config';
 import { formatBilledTo } from '@/lib/billing-location';
 import { ownPlanOf } from '@/lib/free-time';
 import KitDialog from '@/components/shared/KitDialog';
-import { NoticePill } from '@/components/admin/kit/club/RepKit';
+import PageNotice, { type Notice } from '@/components/shared/PageNotice';
 import PlanArticlePanel from './PlanArticlePanel';
 import PlanCycleDialog from './PlanCycleDialog';
 import { useBillingAddressGate } from './BillingAddressDialog';
@@ -39,6 +39,7 @@ export default function PlanPanelDrawer({ plan, onClose }: { plan: PanelPlanKey;
   const [loading, setLoading] = useState(false);
   // Once the Upgrade answers, the panel gives way to what it came to; closing that closes the whole thing.
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const worked = useMemo<Notice | null>(() => (outcome?.type === 'success' ? { tone: 'news', text: outcome.message } : null), [outcome]);
   const address = useBillingAddressGate(currentOrg ? { orgSlug: currentOrg.slug } : null);
   // A stop on the Terms opens their window over the panel; after the tick the upgrade carries on (step 6.3, C3).
   const terms = useTermsGate();
@@ -111,9 +112,7 @@ export default function PlanPanelDrawer({ plan, onClose }: { plan: PanelPlanKey;
         onChangeAddress={() => { const key = payFor; setPayFor(null); address.edit(() => setPayFor(key)); }}
         onClose={() => setPayFor(null)} onContinue={cycle => { const key = payFor; setPayFor(null); void upgrade(key, cycle); }} />}
       {terms.window}
-      {outcome?.type === 'success' && (
-        <NoticePill message={outcome.message} onDone={onClose} news />
-      )}
+      {worked && <PageNotice notice={worked} onDone={onClose} />}
       {outcome?.type === 'danger' && (
         <KitDialog
           kind="question"

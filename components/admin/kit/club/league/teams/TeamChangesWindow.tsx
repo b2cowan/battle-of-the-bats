@@ -31,7 +31,7 @@ export default function TeamChangesWindow({ divisionId, divisionName, seasonName
   seasonName: string;
   routes: TeamsRoutes;
   isPhone: boolean;
-  /** A press landed (sent, skipped or both): the screen says so in its own pill and reads the board again. */
+  /** A press landed (sent, skipped or both): the screen says so in its notice and reads the board again. */
   onDone: (result: TellResult) => void;
   onClose: () => void;
 }) {

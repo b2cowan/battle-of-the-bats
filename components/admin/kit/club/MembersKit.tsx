@@ -57,6 +57,7 @@ import styles from './Members.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import { NotYours } from './NotYours';
 import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
+import { RepChip } from '@/components/admin/kit/club/RepKit';
 
 const EXPORT_COLS: ExportColumnDef[] = [
   { label: 'Display Name', key: 'displayName', format: 'text' },
@@ -279,7 +280,7 @@ export default function MembersKit() {
   const twoStepCell = (m: KitMember) => {
     if (!m.twoStep) return <span className={ck.cellSub}>—</span>;
     return twoStepIsWaiting(m.twoStep)
-      ? <span className={`${ck.chip} ${ck.chipWarn}`}>{twoStepWords(m.twoStep)}</span>
+      ? <RepChip tone="warn">{twoStepWords(m.twoStep)}</RepChip>
       : twoStepWords(m.twoStep);
   };
 
@@ -300,7 +301,7 @@ export default function MembersKit() {
       <>
         <span className={styles.person}>
           <span className={ck.cellTitle}>{name}</span>
-          {isSelf && <span className={ck.chip}>You</span>}
+          {isSelf && <RepChip>You</RepChip>}
         </span>
         {second && <span className={ck.cellSub}>{second}</span>}
       </>
@@ -321,7 +322,7 @@ export default function MembersKit() {
     <span className={styles.opens}>
       <span>{accessSummary(m.role, m.access, m.capabilities)}</span>
       {overrideChips(m.access).map(c => (
-        <span key={c.key} className={`${ck.chip} ${c.tone === 'on' ? ck.chipGood : ck.chipWarn}`}>{c.text}</span>
+        <RepChip key={c.key} tone={c.tone === 'on' ? 'good' : 'warn'}>{c.text}</RepChip>
       ))}
       {/* Team Structure Stage 2a (tab 4 note 5): who runs or sees which levels, on its own line — never a dotted cell. */}
       {levelLine(m) && <span className={ck.cellSub}>{levelLine(m)}</span>}
@@ -333,9 +334,9 @@ export default function MembersKit() {
   );
 
   const statusCell = (m: KitMember) => {
-    if (m.lapsed) return <span className={`${ck.chip} ${ck.chipWarn}`}>{LAPSED_WORD}</span>;
+    if (m.lapsed) return <RepChip tone="warn">{LAPSED_WORD}</RepChip>;
     if (m.status === 'invited') return `Invited ${dayLabel(m.invitedAt)}`;
-    if (m.status === 'suspended') return <span className={`${ck.chip} ${ck.chipWarn}`}>Suspended</span>;
+    if (m.status === 'suspended') return <RepChip tone="warn">Suspended</RepChip>;
     return 'Active';
   };
 
@@ -398,8 +399,8 @@ export default function MembersKit() {
               <span className={ck.rowMain}>
                 <span className={ck.rowTitle}>
                   {memberName(m)}
-                  {isSelf && <span className={ck.chip}>You</span>}
-                  {m.status === 'suspended' && <span className={`${ck.chip} ${ck.chipWarn}`}>Suspended</span>}
+                  {isSelf && <RepChip>You</RepChip>}
+                  {m.status === 'suspended' && <RepChip tone="warn">Suspended</RepChip>}
                 </span>
                 <span className={ck.rowSub}>{line}{twoStep && <> · {twoStep}</>}</span>
                 {levels && <span className={ck.rowSub}>{levels}</span>}

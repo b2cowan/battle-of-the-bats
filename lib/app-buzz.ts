@@ -12,12 +12,11 @@
  *  4. The phone's Touch feedback setting is the only off switch; there is no app setting.
  *
  * Where it fires: `PageNotice` on every good notice (its tone says it is a success, so ~48 screens need no call), and
- * `NoticePill` ONLY where the screen passes `buzz` (the pill carries failures too on some screens, unflagged, so it
- * cannot tell: /review 2026-12-23). Direct calls where a success shows no line: the gate's check-in board, the coach's
+ * The scorekeeper's saved score (`NoticePill`). Direct calls where a success shows no line: the gate's check-in board, the coach's
  * tryout check-in, the tournament registrations screen's organizer actions (a task returns `false` when nothing took
  * effect). NOT game-day attendance: the game console's standing "no sound or vibration" ban (Game-Day Mode, carried
  * from the practice run) holds until the owner rules otherwise. A new success that shows no good notice and should buzz
- * calls `buzzDone()` itself after the OK, or passes `buzz` to its pill.
+ * calls `buzzDone()` itself after the OK.
  *
  * Does nothing in a browser, in an app build before 0.8 (no `buzz` on the shell), while the page is hidden, or when the
  * phone declines (Touch feedback off). The page bundles no Capacitor code: the shell's bridge puts its plugins on

@@ -24,7 +24,7 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import BestOnAComputer from '@/components/shared/BestOnAComputer';
 import { useHouseLeagueAccess, useSeasonAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
 import ck from '../../ClubKit.module.css';
-import { Callout, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead } from '../../RepKit';
+import { Callout, EmptyCard, LoadFailed, PageLoading, repKit, useDeferredLoad, useLatestRead } from '../../RepKit';
 import { NotYours } from '../../NotYours';
 import { moneyFetch } from '../../money/MoneyKit';
 import DivisionPicker from '@/components/admin/tournament/DivisionPicker';
@@ -50,6 +50,7 @@ import { utcToZonedInputs } from '@/lib/timezone';
 import { exportTeamsXlsx } from './teamsExport';
 import KeepApartWindow from './KeepApartWindow';
 import css from './Teams.module.css';
+import PageNotice, { saidDone, saidFailed, useNotice } from '@/components/shared/PageNotice';
 
 type Act =
   | { kind: 'rate' }
@@ -100,7 +101,7 @@ export default function TeamsScreen() {
   const [ratings, setRatings] = useState<Map<string, number>>(new Map());
   const [failed, setFailed] = useState(false);
   const [act, setAct] = useState<Act | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useNotice();
   const [whyOpen, setWhyOpen] = useState(false);
   const [lastPublish, setLastPublish] = useState<PublishOutcome | null>(null);
   const [resending, setResending] = useState(false);
@@ -182,25 +183,25 @@ export default function TeamsScreen() {
   // A move saves at once and emails nobody, before and after publishing (TC·1); the family is told from the banner.
   async function place(player: BoardPlayer, teamId: string | null) {
     const r = await send(routes.placement, 'POST', { action: 'place', registrationId: player.id, teamId });
-    if (!r.ok) setNotice(r.error);
+    if (!r.ok) setNotice(saidFailed(r.error));
     setAct(null);
     reload();
   }
-  // Review and email landed (TC·8): the screen's own pill says what happened; a failed email shows in "Send the {n} again".
+  // Review and email landed (TC·8): the screen's notice says what happened; a failed email shows in "Send the {n} again".
   function told(r: TellResult) {
     const time = formatTime(utcToZonedInputs(r.at).time);
-    setNotice(r.sent > 0 && r.skipped > 0 ? TC_PILL.mixed(r.sent, r.skipped, time) : r.sent > 0 ? TC_PILL.emailed(r.sent, time) : TC_PILL.skipped(r.skipped));
+    setNotice(saidDone(r.sent > 0 && r.skipped > 0 ? TC_PILL.mixed(r.sent, r.skipped, time) : r.sent > 0 ? TC_PILL.emailed(r.sent, time) : TC_PILL.skipped(r.skipped)));
     setAct(null);
     reload();
   }
   async function skipAll() {
     const r = await send<{ skippedFamilies: number; at: string }>(routes.teamChanges(), 'POST', { divisionId: division.id, skipAll: true, count: board!.untold.families });
-    if (!r.ok) { setNotice(r.error); setAct(null); reload(); return; }
+    if (!r.ok) { setNotice(saidFailed(r.error)); setAct(null); reload(); return; }
     told({ sent: 0, skipped: r.data.skippedFamilies, at: r.data.at });
   }
   async function lock(player: BoardPlayer, locked: boolean) {
     const r = await send(routes.placement, 'POST', { action: 'lock', registrationId: player.id, locked });
-    if (!r.ok) setNotice(r.error);
+    if (!r.ok) setNotice(saidFailed(r.error));
     setAct(null);
     reload();
   }
@@ -213,7 +214,7 @@ export default function TeamsScreen() {
   function onMenu(player: BoardPlayer, key: PlayerMenuItem['key']) {
     if (key === 'apart') { setAct({ kind: 'apart', playerId: player.id }); return; }
     if (key.startsWith('together:')) {
-      void keepApart(player, key.slice('together:'.length), false).then(error => { if (error) setNotice(error); });
+      void keepApart(player, key.slice('together:'.length), false).then(error => { if (error) setNotice(saidFailed(error)); });
       return;
     }
     if (key === 'move') setAct({ kind: 'move', playerId: player.id });
@@ -225,12 +226,12 @@ export default function TeamsScreen() {
     setResending(true);
     const r = await send<{ outcome: { failed: number } }>(routes.publish, 'POST', { action: 'resend', divisionId: division.id });
     setResending(false);
-    if (!r.ok) setNotice(r.error);
+    if (!r.ok) setNotice(saidFailed(r.error));
     reload();
   }
   async function clearAll() {
     const r = await send(routes.draft, 'POST', { action: 'clear', divisionId: division.id, fingerprint: board!.fingerprint });
-    if (!r.ok) setNotice(r.error);
+    if (!r.ok) setNotice(saidFailed(r.error));
     setAct(null);
     reload();
   }
@@ -480,7 +481,7 @@ export default function TeamsScreen() {
         <ConfirmWindow title={W.clear.title(division.name)} body={W.clear.body(placed.length, division.name)} go={W.clear.button}
           onClose={() => setAct(null)} onConfirm={clearAll} />
       )}
-      {notice && <NoticePill key={notice} message={notice} onDone={() => setNotice(null)} />}
+      {notice && <PageNotice notice={notice} />}
     </div>
   );
 }

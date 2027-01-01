@@ -18,7 +18,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Ban, Copy, Mail, Pencil, RefreshCw, X } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { Callout, ClubRow, ClubRowList, ClubSection } from '../RepKit';
+import { Callout, ClubRow, ClubRowList, ClubSection, RepChip } from '../RepKit';
 import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import { usePageTitle } from '@/lib/usePageTitle';
 import PageNotice, { useNotice } from '../PageNotice';
@@ -136,7 +136,7 @@ export default function DealScreen({ dealId }: { dealId: string }) {
     title: dl.businessName,
     // dot-join-ok: the package and the year (two items; owner 2026-12-25). The places are on the page, under "Shows on".
     detail: [dl.packageName, dl.offeredOn.slice(0, 4)].join(' · '),
-    chip: <span className={ck.chip}>{D.list.band[dl.band]}</span>,
+    chip: <RepChip>{D.list.band[dl.band]}</RepChip>,
   } : null);
   usePageTitle(dl ? `${dl.businessName} · ${W.place}` : null);
   // Make the link only opens this page as `?link=copied` (the click copied it) or `?link=made` (the browser refused): said

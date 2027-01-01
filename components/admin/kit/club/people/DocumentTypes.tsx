@@ -8,7 +8,7 @@
  */
 import { Fragment, useMemo, useState } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
-import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, ClubSection, NoticePill, RecordDelete, SavePill, repKit } from '../RepKit';
+import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, ClubSection, RecordDelete, SavePill, repKit } from '../RepKit';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import { CoachListToolbar, ViewSwitch } from '@/components/coaches/kit';
@@ -20,6 +20,7 @@ import { CAMP_GROUPS, GROUP_COACHES, NEEDED_BY_GROUPS, SEAT_HEAD_COACH, nameKey,
 import type { DocumentTypeView, DocumentTypesRead } from '@/lib/club-document-types-server';
 import { peopleApi, send, useDocumentTypes } from './people-api';
 import css from './People.module.css';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 const T = W.types;
 
@@ -317,7 +318,7 @@ export default function DocumentTypes() {
   const canEdit = userRole === 'owner' || userRole === 'admin';
   const [open, setOpen] = useState<null | 'add' | string>(null);
   const [retiredOpen, setRetiredOpen] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
 
   if (error) return <p className={css.error} role="alert">{error}</p>;
   if (!data) return <LoadingState label={W.loading} />;
@@ -394,7 +395,7 @@ export default function DocumentTypes() {
             <Plus size={14} aria-hidden /><span className={ck.btnWord}>{T.add}</span>
           </button>
         ) : undefined} />
-      {said && <NoticePill buzz message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
       {data.types.length === 0 ? (
         <ClubSection even>
           <p className={ck.sectionTitle}>{T.emptyTitle}</p>
@@ -403,11 +404,11 @@ export default function DocumentTypes() {
       ) : isPhone ? phone : desk}
       {open === 'add' && canEdit && (
         <AddTypeWindow slug={slug} read={data} onClose={() => setOpen(null)}
-          onDone={line => { setOpen(null); setSaid(line); void reload(); }} />
+          onDone={line => { setOpen(null); setSaid(saidDone(line)); void reload(); }} />
       )}
       {opened && (
         <TypeRecordWindow key={opened.id + String(opened.retired)} slug={slug} read={data} type={opened} canEdit={canEdit} onClose={() => setOpen(null)} onChanged={() => void reload()}
-          onSaid={line => { setOpen(null); setSaid(line); void reload(); }} />
+          onSaid={line => { setOpen(null); setSaid(saidDone(line)); void reload(); }} />
       )}
     </>
   );

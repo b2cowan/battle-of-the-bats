@@ -1117,7 +1117,7 @@ export default function ScorekeeperPage() {
         </>
       ))}
 
-      {pill && <NoticePill buzz key={pill.id} message={pill.message} news={pill.news} onDone={() => setPill(null)} />}
+      {pill && <NoticePill key={pill.id} message={pill.message} news={pill.news} onDone={() => setPill(null)} />}
     </div>
   );
 }

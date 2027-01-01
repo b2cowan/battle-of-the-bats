@@ -82,9 +82,6 @@
   "components/admin/kit/club/ClubCalendar.module.css": {
     "caps": 4
   },
-  "components/admin/kit/club/ClubKit.module.css": {
-    "face": 1
-  },
   "components/admin/kit/club/ClubSetup.module.css": {
     "face": 1
   },

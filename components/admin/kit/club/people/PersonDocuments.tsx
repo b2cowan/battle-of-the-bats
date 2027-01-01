@@ -9,7 +9,7 @@
  */
 import { useMemo, useState } from 'react';
 import { ChevronRight, Plus, Upload } from 'lucide-react';
-import { ClubRow, ClubRowList, ClubSection, NoticePill, RecordDelete, RepChip, SavePill, repKit, type ChipTone } from '../RepKit';
+import { ClubRow, ClubRowList, ClubSection, RecordDelete, RepChip, SavePill, repKit, type ChipTone } from '../RepKit';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { AddDoor } from '../FieldRows';
 import ck from '../ClubKit.module.css';
@@ -27,6 +27,7 @@ import type { PersonView } from '@/lib/club-people-model';
 import type { DocumentLine, DocumentView, PersonDocumentsRead } from '@/lib/club-people-documents-server';
 import { peopleApi, send, usePersonDocuments } from './people-api';
 import css from './People.module.css';
+import PageNotice, { saidDone, saidPartly, useNotice } from '@/components/shared/PageNotice';
 
 const D = W.docs;
 const TONE: Record<DocStatus, ChipTone> = { ok: 'good', soon: 'warn', expired: 'bad', missing: 'bad' };
@@ -158,7 +159,7 @@ function AddDocumentWindow({ slug, person, read, typeId: startType, onClose, onD
 
 function DocumentRecordWindow({ slug, person, line, canOpenFiles, onClose, onChanged, onRenew, onSaid }: {
   slug: string; person: PersonView; line: DocumentLine & { doc: DocumentView }; canOpenFiles: boolean;
-  onClose: () => void; onChanged: () => void; onRenew: (typeId: string) => void; onSaid: (line: string) => void;
+  onClose: () => void; onChanged: () => void; onRenew: (typeId: string) => void; onSaid: (line: string, partly?: boolean) => void;
 }) {
   const doc = line.doc;
   // ⚖ A member limited to some levels changes dates and adds a renewal but never deletes a file or a document, even with Open saved
@@ -197,9 +198,9 @@ function DocumentRecordWindow({ slug, person, line, canOpenFiles, onClose, onCha
     if (!res.ok) { setError(res.error); return; }
     const failed = res.data.failed ?? 0;
     const said = kind === 'file' ? D.fileDeleted : D.documentDeleted(doc.typeName);
-    if (kind === 'document') { onSaid(failed ? `${said} ${D.removalFailed(failed)}` : said); return; }
+    if (kind === 'document') { onSaid(failed ? `${said} ${D.removalFailed(failed)}` : said, failed > 0); return; }
     onChanged();
-    onSaid(failed ? `${said} ${D.removalFailed(failed)}` : said);
+    onSaid(failed ? `${said} ${D.removalFailed(failed)}` : said, failed > 0);
   }
 
   return (
@@ -283,7 +284,7 @@ export default function PersonDocuments({ person, slug }: { person: PersonView; 
   const { data, error, reload } = usePersonDocuments(person.id);
   const [open, setOpen] = useState<null | { kind: 'add'; typeId?: string } | { kind: 'record'; typeId: string }>(null);
   const [earlierOpen, setEarlierOpen] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
 
   if (error) return <ClubSection title={D.title} even><p className={css.error} role="alert">{error}</p></ClubSection>;
   if (!data) return null;
@@ -337,7 +338,7 @@ export default function PersonDocuments({ person, slug }: { person: PersonView; 
 
   return (
     <>
-      {said && <NoticePill message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
       <ClubSection title={D.title} list={isPhone}
         actions={(
           <button type="button" className={`btn btn-outline ${ck.iconOnlyPhone}`} aria-haspopup="dialog" aria-label={D.add} onClick={() => setOpen({ kind: 'add' })}>
@@ -367,13 +368,13 @@ export default function PersonDocuments({ person, slug }: { person: PersonView; 
       </ClubSection>
       {open?.kind === 'add' && (
         <AddDocumentWindow slug={slug} person={person} read={data} typeId={open.typeId} onClose={() => setOpen(null)}
-          onDone={line => { setOpen(null); setSaid(line); void reload(); }} />
+          onDone={line => { setOpen(null); setSaid(saidDone(line)); void reload(); }} />
       )}
       {recordLine && recordLine.doc && (
         <DocumentRecordWindow key={recordLine.doc.id} slug={slug} person={person} line={recordLine as DocumentLine & { doc: DocumentView }}
           canOpenFiles={data.canOpenFiles} onClose={() => setOpen(null)} onChanged={() => void reload()}
           onRenew={typeId => setOpen({ kind: 'add', typeId })}
-          onSaid={line => { setOpen(null); setSaid(line); void reload(); }} />
+          onSaid={(line, partly) => { setOpen(null); setSaid(saidPartly(line, !!partly)); void reload(); }} />
       )}
     </>
   );

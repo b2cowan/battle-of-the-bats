@@ -103,7 +103,7 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
   line?: AllocateFromLine;
   /** The line's bills not sent yet, when the line window already read them (Stage 13d-3) — otherwise read here. */
   drafts?: DraftBillsRead | null;
-  /** Created: the sentence the floating pill says, once. */
+  /** Created: the sentence the notice says, once. */
   onMade: (text: string, allocationId: string) => void;
   /** Cancel, ×, Escape, Back: nothing is made (from a line, back to the line). */
   onCancel: () => void;

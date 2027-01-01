@@ -62,7 +62,7 @@
  *     slot): a dashed rule at rest and a pencil, NO required marker; the caller refuses an empty name
  *     in words (its save word's held state) and never sends one. Pass `ariaLabel` with it: the window
  *     keeps the record's saved name as its accessible name while the field is being typed in.
- *   - `status` — the record's transient save word: the kit's floating pill (`SavePill inline`), pinned to
+ *   - `status` — the record's transient save word (`SavePill inline`), or what a press just did (`PageNotice`), pinned to
  *     the bottom-right of the window's scrolling body, just above its foot — the portal's place for the
  *     word (owner, 2026-10-01: "our portal standard … the floating pill in the bottom right"; until then
  *     it sat in the head beside the name). The PAGE's pill sits under a window (250 < 400) and on a
@@ -110,7 +110,7 @@ import { ArrowLeft, Check, Pencil, X } from 'lucide-react';
 import { useDialogFloor } from '@/components/coaches/useDialogFloor';
 import { useOverlayOpenIfAvailable } from '@/lib/coaches-overlay';
 import { WINDOW_ASK } from '@/lib/window-words';
-import { NoticeWindowScope } from './PageNotice';
+import { NoticeCornerScope, NoticeWindowScope } from './PageNotice';
 import styles from './KitDialog.module.css';
 
 /**
@@ -515,7 +515,7 @@ export default function KitDialog({
               onChangeCapture={hasFoot ? e => { if (ownChange(e.target)) setReasonQuiet(true); } : undefined}
               // A button in the body changes the form too (All, None, a row's chevron, "Use the bill's schedule").
               onClickCapture={hasFoot ? e => { if (ownChange(e.target) && (e.target as HTMLElement).closest('button')) setReasonQuiet(true); } : undefined}>{children}</div>
-            {status != null && <div className={styles.status}>{status}</div>}
+            {status != null && <div className={styles.status}><NoticeCornerScope>{status}</NoticeCornerScope></div>}
           </div>
           {/* A window with no foot of its own grows one while it asks (a read window, a list of choices). */}
           {(hasFoot || asking) && (

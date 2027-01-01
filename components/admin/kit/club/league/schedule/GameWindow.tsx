@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Ban, CalendarPlus, CalendarX2, RotateCcw } from 'lucide-react';
 import KitDialog from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
-import { NoticePill, RecordAction, RecordDelete, RepChip, repKit } from '../../RepKit';
+import PageNotice, { saidDone, saidPartly, useNotice } from '@/components/shared/PageNotice';
+import { RecordAction, RecordDelete, RepChip, repKit } from '../../RepKit';
 import WhereField, { WhereLine } from '@/components/venue/WhereField';
 import { AddVenueWindow } from '../../VenueLibraryWindows';
 import DateInput from '@/components/shared/DateInput';
@@ -193,9 +194,7 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
-  const [said, setSaid] = useState<string | null>(null);
-  /** The sentence that names a coach still to tell: it stays until it is closed. */
-  const [stays, setStays] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
   const [addingVenue, setAddingVenue] = useState(false);
   // A venue added here is offered at once (the page's library re-read lands later, and a failed one must not lose it).
   const [addedVenues, setAddedVenues] = useState<ClubVenueOption[]>([]);
@@ -381,12 +380,12 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
     setSaving(true);
     try { await onChanged(); } finally { setSaving(false); }
     setMode('read');
-    if (status === 'scheduled') setSaid(W.putBackSaid);
+    if (status === 'scheduled') setSaid(saidDone(W.putBackSaid));
     else if (data.sent) {
       const { families, reached, failed, others, coachesMissed } = data.sent;
       const line = `${failed > 0 ? CHANGES_TO_SEND_WORDS.sentNowPartly(reached, families, failed, others) : W.sentNow(families, others)}${coachesMissedLine(coachesMissed ?? 0)}`;
-      setSaid(line);
-      setStays(coachesMissed ? line : null);
+      // It names a coach still to tell: it stays until it is closed.
+      setSaid(saidPartly(line, !!coachesMissed));
     }
     // Saved, and its send didn't go: said where it stays (an error persists; it waits in Changes to send).
     else if (data.sendFailed) setError(data.sendFailed);
@@ -398,7 +397,7 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
     if (!(await write('POST', { seen: game.updatedAt }, '/keep')).ok) return false;
     setSaving(true);
     try { await onChanged(); } finally { setSaving(false); }
-    setSaid(SW.keptToast);
+    setSaid(saidDone(SW.keptToast));
     return true;
   }
 
@@ -599,7 +598,7 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
     : null;
   return (
     <KitDialog kind="form" size="medium" record eyebrow={W.eyebrow(divisionName)} title={name} identity={state} onClose={onClose} busy={saving}
-      levelKey="read" status={said ? <NoticePill inline key={said} message={said} stay={said === stays} onDone={() => setSaid(null)} /> : undefined}
+      levelKey="read" status={said ? <PageNotice notice={said} onDone={() => setSaid(null)} /> : undefined}
       edit={canRun && doors?.pencil ? { editing: false, label: W.edit, onToggle: () => openForm('edit') } : undefined}>
       {errorLine}
       <dl className={s.facts}>

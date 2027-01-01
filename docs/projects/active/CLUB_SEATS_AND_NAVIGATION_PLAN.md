@@ -713,11 +713,11 @@ Whether this project takes 13h off "Club, after launch" is the owner's call (§9
   save each answer on its own; a season's Standings, Past seasons, a team's History and one past season are on the standard.
   (The board and the Audit log already were.) Help, NAV_STANDARD and the design log with it. `/simplify`, `/review` (three
   reviewers, no Critical), `/legal` and the words check done.
-- [ ] **5B, the last piece: one style of status chip, one way of saying "done"** (item 6, its own commit). Sorted 2026-12-31: 48
-  floating pills in 45 files, 35 on pages and 13 in windows. **None would be out of sight:** the shared notice floats at the
-  bottom of the screen since the owner's 2026-12-22 ruling, and sits in place in a window. It first needs a "done with it"
-  callback, a way to stay until closed, and a working Undo inside a window; eleven pills that also report a failure with a green tick get
-  the error look.
+- [x] **5B, the last piece: one style of status chip, one way of saying "done"** (item 6, built 2026-12-31 in its own commit;
+  items 1 to 5 are `a951f31c9`). The coloured chip replaces the olive one in 14 files, and the shared notice replaces the
+  floating pill on about 45 screens. A plain "done" fades. A failure is red, and a save that only half worked says so; both stay until closed.
+  Undo works inside a window. **One screen keeps the brief pill on purpose:** the scorekeeper, where a full-width notice would
+  cover the next game to score. Rules: `BUTTON_AND_COLOUR_STANDARD.md` §3b; held by `tests/unit/one-chip-one-done.test.ts`.
 - [ ] The combined Stage 5 walk, after that piece.
 
 ### Stage 6 — The fourteen gaps

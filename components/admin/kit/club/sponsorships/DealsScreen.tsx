@@ -7,8 +7,7 @@
  * the year's deals by state and "Offer a deal" (Part 2, `DealsList`).
  */
 import { useState } from 'react';
-import { ClubRow, ClubRowList, ClubSection } from '../RepKit';
-import ck from '../ClubKit.module.css';
+import { ClubRow, ClubRowList, ClubSection, RepChip } from '../RepKit';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
 import { invoiceDetailsDone } from '@/lib/club-sponsorships';
 import { useSponsorships } from './api';
@@ -29,7 +28,7 @@ export default function DealsScreen() {
   if (hasPackage) return <DealsList />;
   const steps = [invoiceDetailsDone(data.settings), false, data.formQuestions > 0];
   const done = steps.filter(Boolean).length;
-  const doneChip = <> <span className={`${ck.chip} ${ck.chipGood}`}>{W.ready.doneChip}</span></>;
+  const doneChip = <> <RepChip tone="good">{W.ready.doneChip}</RepChip></>;
   const sp = `/${slug}/admin/sponsorships`;
 
   return (

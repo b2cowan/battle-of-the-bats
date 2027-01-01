@@ -160,8 +160,7 @@ export const YOURS = {
 export const REMINDER_SIDE = {
   switchLabel: (first: string) => `Send ${first} reminders`,
   switchHint: (first: string) => `An email before a document expires and on the day it does. Off also leaves ${first} out of “Email everyone who needs a document”. Turn off if ${first} asks you to.`,
-  switchSaved: 'Saved',
-  switchFailed: 'That didn’t save. Try again.',
+  switchFailed: 'That didn’t save',
   noContact: 'Reminders aren’t going out, because the club has no contact email for people to reply to.',
   noContactDoor: 'Add one on the public site',
 };

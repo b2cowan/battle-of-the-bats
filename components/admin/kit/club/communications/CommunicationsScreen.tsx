@@ -33,10 +33,11 @@ import EmailFamiliesWindow from '../families/EmailFamiliesWindow';
 import { EmailLogList, EmailRecord } from '../families/EmailLog';
 import { ColleagueRecord } from './ColleagueRecord';
 import EmailColleaguesWindow, { type SendAgain } from './EmailColleaguesWindow';
-import { EmptyCard, LoadFailed, NoticePill, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
+import { EmptyCard, LoadFailed, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
 import { moneyFetch } from '../money/MoneyKit';
 import { useHouseLeagueSeasons } from '../../useHouseLeagueSeasons';
 import fam from '../families/Families.module.css';
+import PageNotice, { saidPartly, useNotice } from '@/components/shared/PageNotice';
 
 type Writing =
   | { door: 'club' } | { door: 'season'; id: string; name: string }
@@ -94,7 +95,7 @@ export default function CommunicationsScreen() {
   const [more, setMore] = useState(false);
   const [open, setOpen] = useState<CommsRow | null>(null);
   const [writing, setWriting] = useState<Writing | null>(null);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
 
   // A door on another screen opens New email on every family (`?new=families`: the website volunteer's "registration is open" card, Club
   // seats Session 4C), for whoever this place already offers that window. The address is cleaned, so a refresh opens nothing.
@@ -181,7 +182,7 @@ export default function CommunicationsScreen() {
 
   const seasonHref = (id: string) => `/${slug}/admin/house-league/seasons/${id}`;
   // After a send or a finish: close the window or the record (the caller says which), show the notice, read the list again.
-  const doneAfter = (close: () => void) => (text: string) => { close(); setSaid(text); void load(); };
+  const doneAfter = (close: () => void) => (text: string, sent?: boolean | { partial: boolean }) => { close(); setSaid(saidPartly(text, typeof sent === 'object' ? sent.partial : !!sent)); void load(); };
   const sentDone = doneAfter(() => setWriting(null));
   const openDone = doneAfter(() => setOpen(null));
   const windows = (
@@ -211,7 +212,7 @@ export default function CommunicationsScreen() {
           onClose={() => setWriting(null)}
           onSent={sentDone} />
       )}
-      {said && <NoticePill key={said} message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
     </>
   );
 
@@ -279,7 +280,7 @@ export default function CommunicationsScreen() {
           resend={finishOf(open)}
           finishLine={open.finish && 'line' in open.finish ? open.finish.line : undefined}
           onClose={() => setOpen(null)}
-          onResent={text => openDone(text)} />
+          onResent={openDone} />
       )}
       {windows}
     </>

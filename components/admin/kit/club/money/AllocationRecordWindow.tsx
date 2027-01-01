@@ -41,8 +41,9 @@ import { ChevronRight, Lock } from 'lucide-react';
 import KitDialog, { type KitStep } from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import {
-  ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, LoadFailed, NoticePill, RepChip, SavePill, repKit, useDeferredLoad, useLatestRead,
+  ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, LoadFailed, RepChip, SavePill, repKit, useDeferredLoad, useLatestRead,
 } from '../RepKit';
+import PageNotice, { saidPartly, useNotice, type Notice } from '@/components/shared/PageNotice';
 import MoneySummaryBand from '@/components/coaches/MoneySummaryBand';
 import ExportMenu from '@/components/admin/ExportMenu';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
@@ -114,10 +115,8 @@ export default function AllocationRecordWindow({ q, orgSlug, allocationId, bill 
   const [read, setRead] = useState<AllocationRead | null>(null);
   const [failed, setFailed] = useState<{ notFound: boolean } | null>(null);
   const [question, setQuestion] = useState<Question>(null);
-  /** What a money move just did — said once in the window's floating pill (the page used to say it in its notice). */
-  const [said, setSaid] = useState<string | null>(null);
-  /** The sentence that names someone still to tell: it stays until it is closed. */
-  const [stays, setStays] = useState<string | null>(null);
+  /** What a money move just did — said once at the window's corner (the page used to say it in its notice). */
+  const [said, setSaid] = useNotice();
 
   // The newest read wins (the kit's `useLatestRead`): a money move and a rename can overlap.
   const beginRead = useLatestRead();
@@ -133,8 +132,9 @@ export default function AllocationRecordWindow({ q, orgSlug, allocationId, bill 
   useDeferredLoad(true, load);
 
   /** A money move landed (or the bill changed under us): re-read here, and tell the screen underneath. */
-  const after = (text: string | null, keepOpen = false) => {
-    if (text) setSaid(text);
+  const after = (text: string | null, keepOpen = false, stay = false) => {
+    // `stay`: the sentence names someone still to tell, so it stays until it is closed.
+    if (text) setSaid(saidPartly(text, stay));
     if (!keepOpen) setQuestion(null);
     void load();
     onChanged?.();
@@ -187,7 +187,7 @@ export default function AllocationRecordWindow({ q, orgSlug, allocationId, bill 
           accountingBase={accountingBase}
           back={{ label: read.allocation.description, onBack: () => { setSaid(null); setQuestion(null); setOpenSplit(null); } }}
           wide
-          status={said ? <NoticePill inline key={said} message={said} stay={said === stays} onDone={() => setSaid(null)} /> : undefined}
+          status={said ? <PageNotice notice={said} onDone={() => setSaid(null)} /> : undefined}
           onRecord={(i, mode) => { setSaid(null); setQuestion({ kind: 'record', mode, installmentId: i.id }); }}
           onUndo={() => { setSaid(null); setQuestion({ kind: 'undo' }); }}
           onRemind={() => { setSaid(null); setQuestion({ kind: 'remind' }); }}
@@ -199,7 +199,7 @@ export default function AllocationRecordWindow({ q, orgSlug, allocationId, bill 
         )}
         {question?.kind === 'remind' && currentOrg && (
           <RemindersWindow q={q} orgName={currentOrg.name} senderName={senderName} team={{ id: theBill.teamId, name: theBill.teamName }}
-            raised onClose={() => setQuestion(null)} onSent={(text, missed) => { setStays(missed ? text : null); after(text); }} />
+            raised onClose={() => setQuestion(null)} onSent={(text, missed) => after(text, false, !!missed)} />
         )}
       </>
     );
@@ -243,7 +243,7 @@ function AllocationLevel({ read, q, orgSlug, isPhone, steps, address, said, onSa
   read: AllocationRead; q: string; orgSlug: string; isPhone: boolean;
   steps: { prev: KitStep | null; next: KitStep | null; position: string } | null;
   address?: string;
-  said: string | null; onSaidDone: () => void;
+  said: Notice | null; onSaidDone: () => void;
   onOpenBill: (splitId: string) => void;
   /** A name or a note landed: the window re-reads (the title prints the saved name). */
   onSaved: () => void;
@@ -334,7 +334,7 @@ function AllocationLevel({ read, q, orgSlug, isPhone, steps, address, said, onSa
       edit={read.canEdit ? { editing, onToggle: () => void toggleEdit(), label: `Edit ${held.name}` } : undefined}
       status={editing
         ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} />
-        : said ? <NoticePill inline key={said} message={said} onDone={onSaidDone} /> : undefined}
+        : said ? <PageNotice notice={said} onDone={onSaidDone} /> : undefined}
       steps={steps ? { prev: leaveStep(steps.prev), next: leaveStep(steps.next), position: steps.position, noun: 'allocation' } : undefined}
       address={address}
     >

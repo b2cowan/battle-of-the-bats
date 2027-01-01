@@ -60,6 +60,7 @@ import {
 import styles from './bring-in.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import { possessive } from '@/lib/utils';
+import { RepChip } from '@/components/admin/kit/club/RepKit';
 
 const TeamCapDialog = dynamic(() => import('@/components/admin/kit/club/TeamCapDialog'));
 
@@ -298,7 +299,7 @@ export default function BringInACoachsTeamPage({ params }: { params: Promise<{ o
               <article key={link.id} className={styles.request}>
                 <div className={styles.requestTop}>
                   <h3 className={styles.requestTitle}>{clubCardTitle(team, clubName)}</h3>
-                  <span className={`${ck.chip} ${ck.chipWarn}`}>{coach} said yes · {formatStoredDate(link.updatedAt, { withYear: false })}</span>
+                  <RepChip tone="warn">{coach} said yes on {formatStoredDate(link.updatedAt, { withYear: false })}</RepChip>
                 </div>
                 <div className={styles.facts}>
                   <div className={styles.factCol}>

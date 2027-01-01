@@ -38,7 +38,7 @@ import { screenParts } from '@/components/admin/tournament/ScreenParts';
 import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import frame from '@/components/admin/kit/AdminKitFrame.module.css';
 import ck from '../ClubKit.module.css';
-import { Callout, ClubRow, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, RepChip, RowAction, repKit } from '../RepKit';
+import { Callout, ClubRow, ClubRowList, EmptyCard, LoadFailed, PageLoading, RepChip, RowAction, repKit } from '../RepKit';
 import { QuietCount } from '../money/MoneyKit';
 import { useClubBrief } from '../ClubBriefProvider';
 import ConfirmWindow from '../league/registrations/ConfirmWindow';
@@ -54,6 +54,7 @@ import { CampReceiveWindow, CampRefundWindow } from './CampMoneyWindows';
 import { CAMP_MONEY_WORDS as MW } from '@/lib/club-camp-money-words';
 import { campPaidState } from '@/lib/club-camp-money';
 import css from './CampSignups.module.css';
+import PageNotice, { saidDone, saidFailed, saidPartly, useNotice } from '@/components/shared/PageNotice';
 
 const day = (d: string) => formatShortWeekdayDate(d);
 const ALL = '';
@@ -82,7 +83,7 @@ export default function CampSignupsScreen() {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useNotice();
   const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
   /** "Email the family" on Put on the waitlist and Decline the whole sign-up: ticked each time the question opens. */
@@ -172,7 +173,7 @@ export default function CampSignupsScreen() {
     const res = a === 'send_link' ? await sendCampLink(slug, r.eventId, r.signup.id) : await sendCampDecide(slug, r.eventId, r.id, a);
     setBusyId(null);
     if (!res.ok) { setRowError({ id: r.id, text: res.error }); if (a !== 'send_link') void reload(); return; }
-    setNotice(a === 'send_link' ? L.sent : L.saved);
+    setNotice(saidDone(a === 'send_link' ? L.sent : L.saved));
     if (a !== 'send_link') await reload();
   }
 
@@ -181,7 +182,7 @@ export default function CampSignupsScreen() {
       : await sendCampDecide(slug, r.eventId, r.id, a, a === 'waitlist' && tell);
     setAsk(null);
     if (!res.ok) setRowError({ id: r.id, text: res.error });
-    else setNotice(res.told === false ? L.savedNotTold : L.saved);
+    else setNotice(saidPartly(res.told === false ? L.savedNotTold : L.saved, res.told === false));
     await reload();
   }
 
@@ -193,7 +194,7 @@ export default function CampSignupsScreen() {
     }
     setAsk(null);
     setSelected(new Set());
-    setNotice(failed ? W.check.wrongState : L.saved);
+    setNotice(failed ? saidFailed(W.check.wrongState) : saidDone(L.saved));
     await reload();
   }
 
@@ -489,24 +490,24 @@ export default function CampSignupsScreen() {
       {moving && campOf.get(moving.eventId) && (
         <CampMoveWindow slug={slug} row={data.rows.find(x => x.id === moving.id) ?? moving} camp={campOf.get(moving.eventId)!} onClose={() => setMoving(null)} onRefused={() => void reload()}
           taken={new Set(data.rows.filter(x => x.child.id === moving.child.id && CAMP_LIVE.includes(x.state)).map(x => x.sessionId))}
-          onMoved={said => { setMoving(null); setNotice(said); void reload(); }} />
+          onMoved={(said, notTold) => { setMoving(null); setNotice(saidPartly(said, !!notTold)); void reload(); }} />
       )}
       {adding && (
         <CampAddWindow slug={slug} camps={camps.filter(c => !c.cancelled)} camp={addCamp} onClose={() => setAdding(false)}
-          onAdded={text => { setAdding(false); setNotice(text); void reload(); }} />
+          onAdded={(text, notSent) => { setAdding(false); setNotice(saidPartly(text, !!notSent)); void reload(); }} />
       )}
       {opened && (
         <CampRecordWindow slug={slug} row={opened} campName={campOf.get(opened.eventId)?.name ?? ''} sessionName={sessionName(opened)} onClose={() => setOpened(null)}
           acts={acts(opened)}
           actLabel={actLabel} onAct={a => { const r = opened; setOpened(null); void press(r, a); }}
-          onSaid={said => { setNotice(said); void reload(); }} />
+          onSaid={said => { setNotice(saidDone(said)); void reload(); }} />
       )}
       {paying && (paying.act === 'received'
         ? <CampReceiveWindow slug={slug} eventId={paying.row.eventId} signupId={paying.row.signup.id} name={paying.row.signup.name} onClose={() => setPaying(null)}
-          onDone={said => { setPaying(null); setNotice(said); void reload(); }} />
+          onDone={said => { setPaying(null); setNotice(saidDone(said)); void reload(); }} />
         : <CampRefundWindow slug={slug} eventId={paying.row.eventId} signupId={paying.row.signup.id} name={paying.row.signup.name} row={paying.row.id} answer={paying.act === 'answer'}
-          onClose={() => setPaying(null)} onDone={said => { setPaying(null); setNotice(said); void reload(); }} />)}
-      {notice && <NoticePill key={notice} message={notice} onDone={() => setNotice(null)} />}
+          onClose={() => setPaying(null)} onDone={said => { setPaying(null); setNotice(saidDone(said)); void reload(); }} />)}
+      {notice && <PageNotice notice={notice} />}
     </div>
   );
 }

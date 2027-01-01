@@ -24,7 +24,7 @@ import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import KitDialog from '../KitDialog';
 import SplitRecordsWindow from './SplitRecordsWindow';
 import {
-  Callout, ClubRow, ClubRowList, ClubSection, LoadFailed, NoticePill, openRowLink, PageLoading, RepChip, repKit,
+  Callout, ClubRow, ClubRowList, ClubSection, LoadFailed, openRowLink, PageLoading, RepChip, repKit,
   useDeferredLoad, useLatestRead,
 } from '../RepKit';
 import { moneyFetch } from '../money/MoneyKit';
@@ -41,6 +41,7 @@ import type { ChildPageDocuments, ChildPagePayload } from '@/lib/child-page';
 import fam from './Families.module.css';
 import css from './ChildPage.module.css';
 import { displayPhone } from '@/lib/phone-format';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 export default function ChildPage({ orgSlug, childId }: { orgSlug: string; childId: string }) {
   const { loading: orgLoading } = useOrg();
@@ -57,7 +58,7 @@ export default function ChildPage({ orgSlug, childId }: { orgSlug: string; child
   const [read, setRead] = useState<ChildPagePayload | null>(null);
   const [failed, setFailed] = useState<{ notFound: boolean } | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [splitting, setSplitting] = useState(false);
   /** The window behind "+N earlier": one document's every copy. */
@@ -84,7 +85,7 @@ export default function ChildPage({ orgSlug, childId }: { orgSlug: string; child
       const res = await fetch(`/api/admin/families/children/${encodeURIComponent(childId)}/health?${q}`, { method: 'POST' });
       // 409: a coach confirmed it meanwhile — the question is gone either way; the re-read shows that.
       if (!res.ok && res.status !== 409) throw new Error();
-      setSaid(W.confirmed(seasonName));
+      setSaid(saidDone(W.confirmed(seasonName)));
       await load();
     } catch {
       setConfirmError(W.confirmFailed);
@@ -141,10 +142,10 @@ export default function ChildPage({ orgSlug, childId }: { orgSlug: string; child
   return (
     <div className={repKit.page}>
       {header}
-      {said && <NoticePill buzz message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
       {splitting && (
         <SplitRecordsWindow orgSlug={orgSlug} read={read} onClose={() => setSplitting(false)}
-          onSplit={message => { setSplitting(false); setSaid(message); void load(); }} />
+          onSplit={message => { setSplitting(false); setSaid(saidDone(message)); void load(); }} />
       )}
 
       <ClubSection title={W.seasons} list={isPhone && seasons.length > 0}>

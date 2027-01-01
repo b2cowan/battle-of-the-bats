@@ -10,7 +10,7 @@
  * Gated by the season's email right (the runners and the registrar, every status — §0c: a finished season can still be
  * emailed), never the Families grant (9d1·2). The old page's composer, preview and per-child send are gone.
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Mail } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
@@ -22,7 +22,8 @@ import { isFinishedLeagueSeason } from '@/lib/house-league-access';
 import type { EmailLogRow } from '@/lib/families-emails-log';
 import type { EmailAllowance } from '@/lib/families-email';
 import ck from '../../ClubKit.module.css';
-import { EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead } from '../../RepKit';
+import PageNotice, { saidPartly, useNotice } from '@/components/shared/PageNotice';
+import { EmptyCard, LoadFailed, PageLoading, repKit, useDeferredLoad, useLatestRead } from '../../RepKit';
 import { NotYours } from '../../NotYours';
 import { moneyFetch } from '../../money/MoneyKit';
 import EmailFamiliesWindow, { type EmailSent } from '../../families/EmailFamiliesWindow';
@@ -51,7 +52,10 @@ export default function SeasonEmailsScreen() {
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<EmailLogRow | null>(null);
   const [emailing, setEmailing] = useState(false);
-  const [said, setSaid] = useState<{ text: string; sendId: string | null; stay?: boolean } | null>(null);
+  const [said, setSaid] = useNotice();
+  // "Open the email" is pressed after the list is read again, so it looks in the list as it is then.
+  const rows = useRef<EmailLogRow[]>([]);
+  useEffect(() => { rows.current = history?.rows ?? []; }, [history]);
 
   const beginRead = useLatestRead();
   const load = useCallback(async () => {
@@ -112,7 +116,7 @@ export default function SeasonEmailsScreen() {
             : { url: `/api/admin/house-league/seasons/${seasonId}/emails?${q}`, body: open.kind === 'notice' ? { action: 'resendNotice', noticeId: open.id } : { action: 'resend', sendId: open.id }, owner: 'season' }}
           teamsHref={`${seasonHref}/teams`}
           onClose={() => setOpen(null)}
-          onResent={(text, stay) => { setOpen(null); setSaid({ text, sendId: null, stay }); void load(); }} />
+          onResent={(text, stay) => { setOpen(null); setSaid(saidPartly(text, !!stay)); void load(); }} />
       )}
       {emailing && (
         <EmailFamiliesWindow
@@ -120,16 +124,16 @@ export default function SeasonEmailsScreen() {
           season={{ id: season.id, name: season.name, registrationsHref: `${seasonHref}/registrations`, teamsHref: `${seasonHref}/teams` }}
           onClose={() => setEmailing(false)}
           onShowNoFamily={() => { setEmailing(false); window.location.assign(`${seasonHref}/registrations`); }}
-          onSent={(text, sent?: EmailSent) => { setEmailing(false); setSaid({ text, sendId: sent?.partial ? sent.sendId : null }); void load(); }}
+          onSent={(text, sent?: EmailSent) => { setEmailing(false); setSaid({
+              ...saidPartly(text, !!sent?.partial),
+              action: sent?.partial && sent.sendId ? {
+                label: SW.openEmail,
+                run: () => { const row = rows.current.find(r => r.id === sent.sendId); if (row) setOpen(row); },
+              } : undefined,
+            }); void load(); }}
         />
       )}
-      {said && (
-        <NoticePill key={said.text} message={said.text} stay={said.stay} onDone={() => setSaid(null)}
-          action={said.sendId ? {
-            label: SW.openEmail,
-            onAction: () => { const row = history.rows.find(r => r.id === said.sendId); if (row) setOpen(row); },
-          } : undefined} />
-      )}
+      {said && <PageNotice notice={said} />}
     </div>
   );
 }

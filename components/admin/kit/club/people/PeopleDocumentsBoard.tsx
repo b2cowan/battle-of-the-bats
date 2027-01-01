@@ -15,7 +15,7 @@ import { Fragment, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
-import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, ClubSection, NoticePill, repKit } from '../RepKit';
+import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, ClubSection, repKit } from '../RepKit';
 import ck from '../ClubKit.module.css';
 import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import { CoachListToolbar } from '@/components/coaches/kit';
@@ -41,6 +41,7 @@ import EmailColleaguesWindow from '../communications/EmailColleaguesWindow';
 import { PEOPLE_MAIL } from '@/lib/club-people-reminder-words';
 import { inThisYear } from '@/lib/families-words';
 import css from './People.module.css';
+import PageNotice, { saidDone, saidFailed, useNotice } from '@/components/shared/PageNotice';
 
 const B = W.board;
 const EVERYTHING = '__everything';
@@ -67,7 +68,7 @@ export default function PeopleDocumentsBoard() {
   const [status, setStatus] = useState(EVERYTHING);
   const [group, setGroup] = useState(EVERYTHING);
   const [upOpen, setUpOpen] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
 
   const { counts, shown, inGroup, groupOptions } = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -105,7 +106,7 @@ export default function PeopleDocumentsBoard() {
   /** The Audit log line first; no line, no file. */
   const logged = async (make: () => void) => {
     const r = await send(peopleApi(slug, '/documents/export'), 'POST', { rows: shown.length });
-    if (!r.ok) { setSaid(r.error || B.exportFailed); return; }
+    if (!r.ok) { setSaid(saidFailed(r.error || B.exportFailed)); return; }
     make();
   };
   const exportXLSX = () => logged(() => downloadXLSX(
@@ -230,7 +231,7 @@ export default function PeopleDocumentsBoard() {
       )}
       {/* Walk §675 call 1: with Communications off the door is gone and this line says why. */}
       {needsAny && data.communicationsOn === false && <p className={ck.hint}>{PEOPLE_MAIL.commsOff}</p>}
-      {said && <NoticePill message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
       {data.remindersOn && data.hasContact === false && <NoContactLine slug={slug} />}
       {allClear && <ClubSection even><p className={ck.hint}>{B.allClear}</p></ClubSection>}
       {nothing ? (
@@ -242,7 +243,7 @@ export default function PeopleDocumentsBoard() {
       {writing && (
         <EmailColleaguesWindow kind="people" q={`orgSlug=${encodeURIComponent(slug)}`} slug={slug} eyebrow={W.place}
           onClose={() => setWriting(false)}
-          onSent={text => { setWriting(false); setSaid(text); void reload(); }} />
+          onSent={text => { setWriting(false); setSaid(saidDone(text)); void reload(); }} />
       )}
     </>
   );

@@ -33,7 +33,7 @@ import { ChevronDown, ChevronRight, GitMerge, Plus } from 'lucide-react';
 import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import {
-  ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, RecordAction, RecordDelete, RepChip, SavePill, repKit, useDeferredLoad,
+  ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, RecordAction, RecordDelete, RepChip, SavePill, repKit, useDeferredLoad,
   useLatestRead,
 } from '../RepKit';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
@@ -51,6 +51,7 @@ import fy from './FiscalYear.module.css';
 import cr from './ClubReport.module.css';
 import own from './PayeesWindow.module.css';
 import LoadingState from '@/components/shared/LoadingState';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 /**
  * `uses` / `lastUsed` are the club's own entries; `inUse` also answers for a team's records (Ledger Parity D7a) and a
@@ -87,8 +88,8 @@ export default function PayeesWindow({ q, raised = false, initialPayee = null, o
   const [failed, setFailed] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [asking, setAsking] = useState<'merge' | 'delete' | 'new' | null>(null);
-  /** What a merge, a delete or an add just did — said once, in the window's floating pill. */
-  const [said, setSaid] = useState<string | null>(null);
+  /** What a merge, a delete or an add just did — said once, at the window's corner. */
+  const [said, setSaid] = useNotice();
 
   // The newest read wins (the kit's `useLatestRead`): a merge, a rename and a re-read can overlap.
   const beginRead = useLatestRead();
@@ -220,7 +221,7 @@ export default function PayeesWindow({ q, raised = false, initialPayee = null, o
     setAsking(null);
     setOpenId(null);
     setEditing(false);
-    setSaid(text);
+    setSaid(saidDone(text));
     const gone = change.kind === 'deleted' ? change.id : change.kind === 'merged' ? change.from : null;
     if (gone) setPayees(list => list && list.filter(p => p.id !== gone));
     onChanged?.(change);
@@ -230,7 +231,7 @@ export default function PayeesWindow({ q, raised = false, initialPayee = null, o
   // ── The window ──
   const pill = editing && current
     ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} />
-    : said ? <NoticePill buzz inline key={said} message={said} onDone={() => setSaid(null)} /> : undefined;
+    : said ? <PageNotice notice={said} /> : undefined;
 
   let body: ReactNode;
   let head: { eyebrow: string; title: string };

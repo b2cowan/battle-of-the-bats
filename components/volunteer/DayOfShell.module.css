@@ -50,7 +50,7 @@
      Three parts that are not the shells' own read the bottom of the screen from a token the shells
      never used to set, so each sat where the PUBLIC site's 72px bar would be — the install banner on
      top of the four buckets (F58). Each is stated here, from the budget above, never as a number:
-       · the product's notices (`NoticePill`, the save word) stand on `--bottom-nav-height` — the BAR,
+       · the product's notices (`PageNotice`, the save word) stand on `--bottom-nav-height` — the BAR,
          the home indicator NOT included, as every bar in the product states it (they add the inset);
        · the install banner stands on `--install-banner-bottom` — the bars AND the home indicator, so it
          sits on the lowest bar's top edge, and above the indicator where there are no bars (above 900);

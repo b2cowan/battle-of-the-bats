@@ -11,7 +11,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronRight, MoreHorizontal, Plus } from 'lucide-react';
-import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, ClubSection, NoticePill, repKit } from '../RepKit';
+import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, ClubSection, repKit } from '../RepKit';
 import ck from '../ClubKit.module.css';
 import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import { CoachListToolbar } from '@/components/coaches/kit';
@@ -28,6 +28,7 @@ import { usePeople } from './people-api';
 import AddPersonWindow from './AddPersonWindow';
 import ImportPeopleWindow from './ImportPeopleWindow';
 import css from './People.module.css';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 const EVERYONE = '__everyone';
 /** Not a role label, so no title a club types can be mistaken for it. */
@@ -73,7 +74,7 @@ export default function PeopleList() {
   const [role, setRole] = useState(wantsTeamStaff ? ALL_TEAM_STAFF : EVERYONE);
   const [notHelpingOpen, setNotHelpingOpen] = useState(false);
   const [open, setOpen] = useState<null | 'add' | 'import'>(null);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
 
   // The rail and the Duplicates tab wear the brief's count, read from what People held; this read synced the seats first,
   // so when it finds a different number the brief reads again rather than the two places disagreeing.
@@ -187,7 +188,7 @@ export default function PeopleList() {
           <SearchField value={query} onChange={setQuery} label={W.list.search} layout="fill" />
         </div>
       )}
-      {said && <NoticePill buzz message={said} onDone={() => setSaid(null)} />}
+      {said && <PageNotice notice={said} />}
       {nobody ? (
         <ClubSection even><p className={ck.hint}>{W.list.empty}</p></ClubSection>
       ) : none ? (
@@ -195,11 +196,11 @@ export default function PeopleList() {
       ) : isPhone ? phone : desk}
       {open === 'add' && !limitedToTeamGroups && (
         <AddPersonWindow slug={slug} read={data} onClose={() => setOpen(null)}
-          onDone={(personId, line) => { setOpen(null); setSaid(line); void reload(); router.push(`${base}/${encodeURIComponent(personId)}`); }} />
+          onDone={(personId, line) => { setOpen(null); setSaid(saidDone(line)); void reload(); router.push(`${base}/${encodeURIComponent(personId)}`); }} />
       )}
       {open === 'import' && !limitedToTeamGroups && (
         <ImportPeopleWindow slug={slug} onClose={() => setOpen(null)}
-          onDone={line => { setOpen(null); setSaid(line); void reload(); }} />
+          onDone={line => { setOpen(null); setSaid(saidDone(line)); void reload(); }} />
       )}
     </>
   );

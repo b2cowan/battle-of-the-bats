@@ -17,6 +17,7 @@
 .noticeBad { border-color: rgba(var(--danger-rgb), 0.35); background: rgba(var(--danger-rgb), 0.07); }
 .noticeBad svg { color: var(--home-live); }
 .noticeGood svg { color: var(--home-olive); }
+.noticeNews svg { color: var(--text-tertiary); }
 .noticeBody { flex: 1; min-width: 0; }
 @media (max-width: 768px) {
   .noticeBody button.link { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); cursor: pointer; }
@@ -48,6 +49,7 @@
 .floating svg { margin-top: 0; }
 .floating.noticeGood { border-color: var(--home-olive); }
 .floating.noticeBad { border-color: var(--danger); background: var(--card-bg); }
+.floating.noticeNews { border-color: var(--home-line-strong); }
 .floating[data-leaving] { opacity: 0; }
 @keyframes noticeIn {
   from { opacity: 0; transform: translate(-50%, 0.5rem); }
@@ -82,6 +84,22 @@
   from { opacity: 0; transform: translateY(0.5rem); }
   to { opacity: 1; transform: none; }
 }
+/* In a window: the same card at the window's own corner (KitDialog's `status` slot places it, and keeps the last line of
+   the body clear of it). The slot takes no tap; the card does, for its action and its close. */
+.floating.corner {
+  position: static;
+  transform: none;
+  z-index: auto;
+  width: auto;
+  max-width: 100%;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 1.1rem;
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  animation: none;
+}
+.corner:has(.close) { padding-right: 0.35rem; }
 @media (max-width: 768px) {
   .close { min-width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); }
 }

@@ -76,7 +76,7 @@ import PracticeFormWindow, { type PracticeEdit, type PracticeSaved } from '@/com
 import { addBookingDefaults, divisionGameMinutes } from '@/lib/league-add-defaults';
 import { PRACTICE_TIME_WORDS, PRACTICE_WINDOW_WORDS, practiceHearWords, type PracticeHear } from '@/lib/league-practice-time';
 import { TabActions } from '@/components/admin/kit/club/PlaceFrame';
-import { LoadFailed, NoticePill, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
+import { LoadFailed, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import { useKitButtons, useKitStyle } from '@/components/admin/AdminKitProvider';
 import { KIT_SURFACE } from '@/components/admin/kit/kit-inline';
@@ -84,6 +84,7 @@ import styles from '../../../house-league.module.css';
 import type { LeagueDivision, LeagueTeam, LeagueGame, LeagueGameStatus, LeaguePractice, OrgVenue } from '@/lib/types';
 import LoadingState from '@/components/shared/LoadingState';
 import { fieldPartName, parkFieldWords, sectionsOf } from '@/lib/field-parts';
+import PageNotice, { saidDone, useNotice } from '@/components/shared/PageNotice';
 
 // ── Export definition ─────────────────────────────────────────────────────────
 
@@ -379,7 +380,7 @@ export default function SchedulePage() {
 
   const [feedback, setFeedback] = useState<FeedbackState>({ isOpen: false, title: '', message: '' });
   /** A thing that just happened ("Published Oct 28 · 7 families emailed."): the portal's fading pill, never a window. */
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useNotice();
 
   // Who may (the one house-league gate, Stage 9a, Q16/Q17): the people who run the league, on a live season; everyone
   // else who opens house league reads. A control a person can't use is absent.
@@ -1270,7 +1271,7 @@ export default function SchedulePage() {
             // S1·8: the division just generated is the one on screen, so its games are what the admin sees.
             setSelectedDivId(divisionId);
             if (permit) setFeedback({ isOpen: true, title: said, message: `${permit.title}. ${permit.sentence}` });
-            else setNotice(said);
+            else setNotice(saidDone(said));
             void reload();
             // The save wrote the division's game length (S8·GL3): the divisions are read again with it.
             void loadSeasonAndDivisions();
@@ -1288,7 +1289,7 @@ export default function SchedulePage() {
           /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
           api={`/api/admin/house-league/seasons/${seasonId}`}
           orgQuery={orgQuery}
-          onDone={said => { setStartOverOpen(false); setNotice(said); void reload(); }}
+          onDone={said => { setStartOverOpen(false); setNotice(saidDone(said)); void reload(); }}
           onClose={() => setStartOverOpen(false)}
         />
       )}
@@ -1309,7 +1310,7 @@ export default function SchedulePage() {
           onOpenTime={divisionId => { setRestOpen(false); setBackToPractice(false); setTimeOn({ divisionId, kind: 'games' }); setTimeOpen(true); }}
           onSeePermit={setPermitOpen}
           onChanged={() => void reload()}
-          onSaved={said => { setRestOpen(false); setNotice(said); void reload(); void loadSeasonAndDivisions(); }}
+          onSaved={said => { setRestOpen(false); setNotice(saidDone(said)); void reload(); void loadSeasonAndDivisions(); }}
           onClose={() => setRestOpen(false)}
         />
       )}
@@ -1324,7 +1325,7 @@ export default function SchedulePage() {
           onDone={r => {
             setPublishOpen(false);
             if (r.partial) setFeedback({ isOpen: true, title: r.said, message: '' });
-            else setNotice(r.said);
+            else setNotice(saidDone(r.said));
             void reload();
           }}
           onClose={() => setPublishOpen(false)}
@@ -1369,11 +1370,11 @@ export default function SchedulePage() {
           onSent={(said, partial) => {
             setChangesOpen(false);
             if (partial) setFeedback({ isOpen: true, title: said, message: '' });
-            else setNotice(said);
+            else setNotice(saidDone(said));
             void reload();
           }}
           onUndone={said => {
-            if (said) setNotice(said);
+            if (said) setNotice(saidDone(said));
             void reload();
           }}
           onClose={() => setChangesOpen(false)}
@@ -1565,7 +1566,7 @@ export default function SchedulePage() {
           <p>{feedback.message}</p>
         </KitDialog>
       )}
-      {notice && <NoticePill key={notice} message={notice} onDone={() => setNotice(null)} />}
+      {notice && <PageNotice notice={notice} />}
     </div>
     {/* Second in both returns, so the loading swap keeps it mounted. */}
     {timeWindow}

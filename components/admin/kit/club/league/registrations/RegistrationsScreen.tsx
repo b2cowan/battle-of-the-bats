@@ -36,7 +36,7 @@ import { toggleKey } from '@/lib/toggle-key';
 import { announceSeasonsChanged, useHouseLeagueAccess, useSeasonAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
 import KitDialog, { DialogCancel, type KitStep } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
-import { Callout, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead } from '../../RepKit';
+import { Callout, EmptyCard, LoadFailed, PageLoading, repKit, useDeferredLoad, useLatestRead } from '../../RepKit';
 import { NotYours } from '../../NotYours';
 import { QuietCount, moneyFetch } from '../../money/MoneyKit';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
@@ -84,6 +84,7 @@ import { askedText, buildQueue, friendTallies, honouredText, requestLines, toCon
 import { divisionDrafted, friendResult, FRIEND_RESULT_WORDS } from '@/lib/league-friend-draft';
 import css from './Registrations.module.css';
 import { useSeasonEmailOpen } from '@/components/admin/kit/useCommunicationsFacts';
+import PageNotice, { saidDone, saidFailed, useNotice } from '@/components/shared/PageNotice';
 
 /** A list longer than this draws its first rows and "… n more". */
 const PAGE = 50;
@@ -156,7 +157,7 @@ export default function RegistrationsScreen() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, RowNote>>({});
   const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useNotice();
   const [result, setResult] = useState<{ text: string; stayed: number } | null>(null);
   const [landed, setLanded] = useState<RegTab | null>(null);
   // Board Ready Stage 4 Part 3 (ruling 11): the Filter's answer groups (a question's choices; Documents › Needs a new tick),
@@ -451,7 +452,7 @@ export default function RegistrationsScreen() {
   const rowModels = useMemo(() => tabRegs.slice(0, shown).map(modelFor), [tabRegs, shown, modelFor]);
 
   // ── Saying what happened ───────────────────────────────────────────────────────────────────────
-  const say = (text: string) => setNotice(text);
+  const say = (text: string) => setNotice(saidDone(text));
   const markBusy = (ids: readonly string[], on: boolean) => setBusyIds(prev => {
     const next = new Set(prev);
     for (const id of ids) { if (on) next.add(id); else next.delete(id); }
@@ -619,7 +620,7 @@ export default function RegistrationsScreen() {
     const { reg, answer, refund } = enrolledAct;
     const r = await patchRegistration(orgQuery, seasonId, reg.id, { enrolledAnswer: { refundId: refund.id, answer } });
     setEnrolledAct(null);
-    if (!r.ok) { say(r.error); return; }
+    if (!r.ok) { setNotice(saidFailed(r.error)); return; }
     afterWrite(false);
     const E = CARD_REFUND_WORDS.enrolled;
     say(answer === 'link' ? E.doneLink(reg.guardianEmail) : E.doneKeep(reg.playerFirstName, reg.guardianEmail));
@@ -734,7 +735,7 @@ export default function RegistrationsScreen() {
   // holds them), for the rows the screen shows. The server records the read in the club's audit log.
   const exportWithHealth = async () => {
     const r = await moneyFetch<{ form: SeasonAnswerGrid | null }>(`/api/admin/house-league/seasons/${seasonId}/registrations/answers${orgQuery}`).catch(() => null);
-    if (!r?.ok) { setNotice(STAFF_FORM_WORDS.healthExportFailed); return; }
+    if (!r?.ok) { setNotice(saidFailed(STAFF_FORM_WORDS.healthExportFailed)); return; }
     const full = r.data.form;
     const cols = answerColsOf(full);
     await exportXlsx(exportRows.map(row => ({ ...row, answers: answersFor(full, cols, row.reg.id) })), currentOrg?.slug, tab, true, cols, true);
@@ -822,7 +823,7 @@ export default function RegistrationsScreen() {
           onOpenRegistration={id => { const r = regById.get(id); if (!r) return; setOpenId(id); router.push(`${base}?tab=${regTab(r.status)}`, { scroll: false }); }}
           say={say}
         />
-        {notice && <NoticePill key={notice} message={notice} onDone={() => setNotice(null)} />}
+        {notice && <PageNotice notice={notice} />}
       </div>
     );
   }
@@ -1288,7 +1289,7 @@ export default function RegistrationsScreen() {
         />
       )}
 
-      {notice && <NoticePill key={notice} message={notice} onDone={() => setNotice(null)} />}
+      {notice && <PageNotice notice={notice} />}
     </div>
   );
 }

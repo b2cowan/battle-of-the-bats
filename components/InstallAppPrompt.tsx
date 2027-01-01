@@ -288,7 +288,7 @@ export default function InstallAppPrompt({
   }
 
   // While it shows, the banner says how tall it is (`--install-banner-h` on the root), so a notice that
-  // floats above the same bars — the product's `NoticePill` and save word — stands on it instead of
+  // floats above the same bars — the product's notice and save word — stands on it instead of
   // under it (Stage 6, 2026-10-07: a volunteer's first score on an iPhone arrives with the banner up, and
   // its confirmation sat behind it). Cleared the moment it hides.
   const bannerRef = useRef<HTMLDivElement | null>(null);

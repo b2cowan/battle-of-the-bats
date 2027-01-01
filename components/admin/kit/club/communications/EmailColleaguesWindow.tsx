@@ -81,7 +81,8 @@ export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, l
   eyebrow: string;
   again?: SendAgain;
   onClose: () => void;
-  onSent: (text: string) => void;
+  /** `partly`: someone was not reached, or the copy to the sender failed. */
+  onSent: (text: string, partly?: boolean) => void;
 }) {
   const phone = useIsPhone();
   const board = kind === 'board';
@@ -217,7 +218,7 @@ export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, l
           missed > 0 ? CW.missed(missed, r.data.missedNamed && r.data.missedNamed.length > 0 ? r.data.missedNamed.join(', ') : null) : null,
           r.data.copy === 'sent' ? RECORD.copySent : r.data.copy === 'failed' ? RECORD.copyFailed : r.data.copy === 'already_listed' ? RECORD.copyListed : null,
         ].filter(Boolean).join(' ');
-        onSent(said);
+        onSent(said, missed > 0 || r.data.copy === 'failed');
         return;
       }
       const code = r.data?.code;

@@ -63,6 +63,12 @@ function hookRunner() {
       if (!previous || deps.some((value, index) => !Object.is(value, previous.deps[index]))) slots[at] = { callback, deps };
       return (slots[at] as { callback: T }).callback;
     },
+    useMemo<T>(make: () => T, deps: readonly unknown[]) {
+      const at = cursor++;
+      const previous = slots[at] as { value: T; deps: readonly unknown[] } | undefined;
+      if (!previous || deps.some((value, index) => !Object.is(value, previous.deps[index]))) slots[at] = { value: make(), deps };
+      return (slots[at] as { value: T }).value;
+    },
     useEffect(callback: () => void | (() => void), deps?: readonly unknown[]) {
       const at = cursor++;
       const previous = slots[at] as Effect | undefined;

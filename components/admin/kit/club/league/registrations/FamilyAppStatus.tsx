@@ -6,6 +6,7 @@ import css from './Registrations.module.css';
 import { FAMILY_HOME_WORDS } from '@/lib/family-home-words';
 import { regDay } from '@/lib/house-league-registrations';
 import type { FamilyAddressStatus, FamilyAppFacts } from '@/lib/types';
+import { RepChip } from '@/components/admin/kit/club/RepKit';
 
 const W = FAMILY_HOME_WORDS.club;
 
@@ -52,7 +53,7 @@ export function FamilyAppStatusLine({ status, which, today, actions, children, e
   return (
     <span className={css.familyStack}>
       <span className={css.familyMain}>
-        <span className={`${ck.chip} ${status.kind === 'joined' ? ck.chipGood : ''}`}>{label}</span>
+        <RepChip tone={status.kind === 'joined' ? 'good' : 'neutral'}>{label}</RepChip>
         {children}
       </span>
       {(canSend || extra) && (

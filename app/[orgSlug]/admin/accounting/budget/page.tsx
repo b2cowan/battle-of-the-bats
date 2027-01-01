@@ -50,7 +50,7 @@ import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/Coa
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import MoneySummaryBand from '@/components/coaches/MoneySummaryBand';
 import { PeriodGrid } from '@/components/coaches/MoneyPeriodGrid';
-import PageNotice, { useNotice } from '@/components/admin/kit/club/PageNotice';
+import PageNotice, { saidDone, useNotice, type Notice } from '@/components/shared/PageNotice';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import BestOnAComputer from '@/components/shared/BestOnAComputer';
 import { EmptyCard, LoadFailed, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
@@ -166,7 +166,7 @@ export default function BudgetTab() {
   /** A permit the line pays for, open in the line's place (Club Tier 10a, Ask 8a — × goes back to the line); Renew's
    *  copy opens in its form, its line said. */
   const [permitFromLine, setPermitFromLine] = useState<string | null>(null);
-  const [renewed, setRenewed] = useState<{ id: string; said: string } | null>(null);
+  const [renewed, setRenewed] = useState<{ id: string; said: Notice } | null>(null);
   const [win, setWin] = useState<Win>(null);
   const [categories, setCategories] = useState<BudgetCategoryWithItems[] | null>(null);
   const [starting, setStarting] = useState(false);
@@ -428,7 +428,7 @@ export default function BudgetTab() {
           startEditing={renewed?.id === permitFromLine} said={renewed?.id === permitFromLine ? renewed.said : null}
           onSaidDone={() => setRenewed(null)}
           onChanged={() => changed(null)}
-          onRenewed={(id, name) => { setRenewed({ id, said: PERMIT_WORDS.renewed(name) }); setPermitFromLine(id); }}
+          onRenewed={(id, name) => { setRenewed({ id, said: saidDone(PERMIT_WORDS.renewed(name)) }); setPermitFromLine(id); }}
           onDeleted={name => { setPermitFromLine(null); changed(`${name} is deleted.`); }}
           onClose={() => { setRenewed(null); setPermitFromLine(null); }} />
       )}

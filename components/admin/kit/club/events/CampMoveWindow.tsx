@@ -19,7 +19,7 @@ import css from './CampSignups.module.css';
 import CampTellTick from './CampTellTick';
 
 export default function CampMoveWindow({ slug, row, camp, taken, onClose, onMoved, onRefused }: {
-  slug: string; row: CampAdminRow; camp: CampAdminCamp; taken: ReadonlySet<string>; onClose: () => void; onMoved: (said: string) => void;
+  slug: string; row: CampAdminRow; camp: CampAdminCamp; taken: ReadonlySet<string>; onClose: () => void; onMoved: (said: string, notTold?: boolean) => void;
   /** The press was refused: read the sessions again behind the window, so what it offers is what can still be picked. */
   onRefused: () => void;
 }) {
@@ -48,7 +48,7 @@ export default function CampMoveWindow({ slug, row, camp, taken, onClose, onMove
     setBusy(true); setError('');
     const r = await sendCampMove(slug, row.eventId, row.id, to, tell || !!must, owes.promise && asked);
     if (!r.ok) { setError(r.error); setBusy(false); onRefused(); return; }
-    onMoved(r.told === false ? W.list.savedNotTold : W.list.saved);
+    onMoved(r.told === false ? W.list.savedNotTold : W.list.saved, r.told === false);
   }
 
   return (

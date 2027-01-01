@@ -36,7 +36,7 @@
 import { useCallback, useState } from 'react';
 import { DollarSign, Mail } from 'lucide-react';
 import KitDialog, { type KitStep } from '../KitDialog';
-import { ClubRow, ClubRowFrame, ClubRowList, LoadFailed, NoticePill, openRowLink, RepChip, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
+import { ClubRow, ClubRowFrame, ClubRowList, LoadFailed, openRowLink, RepChip, repKit, useDeferredLoad, useLatestRead } from '../RepKit';
 import { money, moneyFetch, moneyKit } from '../money/MoneyKit';
 import MessageFamilyWindow from './MessageFamilyWindow';
 import RecordPaymentWindow from './RecordPaymentWindow';
@@ -63,6 +63,7 @@ import { fetchResolvedPdfSettings, DEFAULT_PDF_SETTINGS, downloadFamilyFile } fr
 import { deliverFile } from '@/lib/export/deliver-file';
 import fam from './Families.module.css';
 import { displayPhone } from '@/lib/phone-format';
+import PageNotice, { saidDone, saidFailed, useNotice } from '@/components/shared/PageNotice';
 
 const cents = (n: number) => money(n / 100);
 const HISTORY_SHOWN = 5;
@@ -87,7 +88,7 @@ export default function FamilyRecordWindow({ q, personId, listName, list, addres
   const [paying, setPaying] = useState(false);
   const [addingNote, setAddingNote] = useState(false);
   const [noteOpen, setNoteOpen] = useState<string | null>(null);
-  const [said, setSaid] = useState<string | null>(null);
+  const [said, setSaid] = useNotice();
   const [allHistory, setAllHistory] = useState(false);
   // org-slug-ok: `q` IS the org ("orgSlug=…", passed by the Families tab — every fetch in this window carries it).
   const url = `/api/admin/families/${encodeURIComponent(personId)}?${q}`;
@@ -122,25 +123,25 @@ export default function FamilyRecordWindow({ q, personId, listName, list, addres
         // org-slug-ok: `q` is "orgSlug=…".
         fetchResolvedPdfSettings(`/api/admin/org/pdf-settings?${q}&resolve=1`),
       ]);
-      if (!res.ok) { setSaid(FW.failed); return; }
+      if (!res.ok) { setSaid(saidFailed(FW.failed)); return; }
       const { file } = (await res.json()) as { file: FamilyFile };
       await downloadFamilyFile(`family-file-${file.family.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`, { file, settings: settings ?? DEFAULT_PDF_SETTINGS });
     } catch {
-      setSaid(FW.failed);
+      setSaid(saidFailed(FW.failed));
     }
-  }, [personId, q]);
+  }, [personId, q, setSaid]);
   const exportJson = useCallback(async () => {
     setSaid(null);
     try {
       // org-slug-ok: `q` is "orgSlug=…".
       const res = await fetch(`/api/admin/families/${encodeURIComponent(personId)}/export?${q}&format=json`);
-      if (!res.ok) { setSaid(FW.failed); return; }
+      if (!res.ok) { setSaid(saidFailed(FW.failed)); return; }
       const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'family-file.json';
       await deliverFile(await res.blob(), name);
     } catch {
-      setSaid(FW.failed);
+      setSaid(saidFailed(FW.failed));
     }
-  }, [personId, q]);
+  }, [personId, q, setSaid]);
 
   const shell = { kind: 'form' as const, size: 'wide' as const, eyebrow, onClose, steps, address: address(personId) };
 
@@ -189,7 +190,7 @@ export default function FamilyRecordWindow({ q, personId, listName, list, addres
       <KitDialog
         {...shell}
         title={person.name}
-        status={said ? <NoticePill inline key={said} message={said} onDone={() => setSaid(null)} /> : undefined}
+        status={said ? <PageNotice notice={said} /> : undefined}
       >
         <div className={fam.top}>
           {!isPhone && <span className={fam.identity}>{W.guardianOf(read.childCount)}</span>}
@@ -309,7 +310,7 @@ export default function FamilyRecordWindow({ q, personId, listName, list, addres
           familyName={person.name}
           raised
           onClose={() => setMessaging(false)}
-          onSent={text => { setMessaging(false); setSaid(text); void load(); }}
+          onSent={text => { setMessaging(false); setSaid(saidDone(text)); void load(); }}
         />
       )}
       {paying && (
@@ -319,7 +320,7 @@ export default function FamilyRecordWindow({ q, personId, listName, list, addres
           familyName={person.name}
           plan={read.payment}
           onClose={() => setPaying(false)}
-          onDone={text => { setPaying(false); setSaid(text); void load(); }}
+          onDone={text => { setPaying(false); setSaid(saidDone(text)); void load(); }}
           onChanged={() => void load()}
         />
       )}
@@ -340,7 +341,7 @@ export default function FamilyRecordWindow({ q, personId, listName, list, addres
           familyName={person.name}
           note={openNote}
           onClose={() => setNoteOpen(null)}
-          onChanged={text => { if (text) setSaid(text); void load(); }}
+          onChanged={text => { if (text) setSaid(saidDone(text)); void load(); }}
         />
       )}
     </>

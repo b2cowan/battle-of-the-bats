@@ -7,7 +7,7 @@
  * See docs/projects/active/CLUB_SCHEDULE_LANDING_UX_PLAN.md for the reviewed presentation.
  */
 
-import { Fragment, useCallback, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { OWN_TIME_WORDS, ownTimeHref } from '@/lib/league-own-time';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
@@ -31,7 +31,8 @@ import { ViewSwitch } from '@/components/coaches/kit';
 import { ScopeNav } from '@/components/admin/kit/ScopeNav';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
-import { EmptyCard, LoadFailed, NoticePill, PageLoading, RepChip, repKit, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
+import PageNotice, { saidFailed, useNotice } from '@/components/shared/PageNotice';
+import { EmptyCard, LoadFailed, PageLoading, RepChip, repKit, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
 import ScheduleGrid, { type GridDrop } from '@/components/admin/kit/club/schedules/ScheduleGrid';
 import ScheduleOverview from '@/components/admin/kit/club/schedules/ScheduleOverview';
 import ScheduleAttention from '@/components/admin/kit/club/schedules/ScheduleAttention';
@@ -158,14 +159,19 @@ export default function SchedulePage() {
   const win = openWin && (openWin.kind === 'settings' || openWin.kind === 'bill' || openWin.kind === 'send')
     && openWin.partId && !parts.some(x => x.id === openWin.partId) ? null : openWin;
   const [pending, setPending] = useState<PendingMove | null>(null);
-  const [notice, setNotice] = useState<{ id: number; text: string; undo?: Before[]; stay?: boolean } | null>(null);
+  const [notice, setNotice] = useNotice();
   const [moved, setMoved] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
-  const [refused, setRefused] = useState('');
 
-  const noticeSeq = useRef(0);
   /** `stay`: the notice stays until closed (R7 — a move that breaks a same-time rule says so again after the drop). */
-  const say = (text: string, undo?: Before[], stay = false) => setNotice({ id: ++noticeSeq.current, text, undo, stay });
+  const say = (text: string, back?: Before[], stay = false) => setNotice({
+    tone: 'good', text, stay,
+    // Pressed later than it was made: the undo reads the page as it stands then (its version has moved on), never as it was.
+    action: back ? { label: W.undo, run: () => void undoNow.current(back) } : undefined,
+  });
+  /** Nothing changed, and why: it stays until it is closed. */
+  const refuse = (text: string) => setNotice(saidFailed(text));
+  const undoNow = useRef<(before: Before[]) => Promise<void>>(async () => {});
   // THE BELL'S DOOR (Stage 11d part B, D5): `?answer=<ask id>` opens Answer over the page once it has read, for someone
   // who moves club money; an ask no longer waiting says so; anyone else lands on the page, where the callout is. Read
   // once, then dropped from the address, so a reload doesn't open it again.
@@ -201,10 +207,10 @@ export default function SchedulePage() {
       // An ask no longer waiting says exactly what happened, from the record (Needs attention clears itself, A5 —
       // owner 2026-10-16); the old three-way sentence stays only for when that can't be read.
       if (!r.data.asks.some(a => a.id === asked)) {
-        void fetchDoorNote({ handBackId: asked }).then(note => setNotice({ id: ++noticeSeq.current, text: note ?? H.doorStale }));
+        void fetchDoorNote({ handBackId: asked }).then(note => setNotice({ tone: 'news', text: note ?? H.doorStale }));
       } else if (r.data.canMoney) setWin({ kind: 'answer', id: asked });
     }
-  }, [slug, scheduleId, q, beginRead, today, router]);
+  }, [slug, scheduleId, q, beginRead, today, router, setNotice]);
   useDeferredLoad(!orgLoading && !!slug, load);
 
   // ⚖ 13c Session C (C2): what the permit's dates off took of this schedule — its OWN read, after the page has read and
@@ -275,13 +281,13 @@ export default function SchedulePage() {
           action: 'edit', version: m.version,
           edits: m.items.map(e => ({ slotId: slotOfKey(e.slotKey)!.id, ...(e.teamIds ? { teamIds: e.teamIds } : {}), ...(e.locked !== undefined ? { locked: e.locked } : {}) })),
         }));
-        if (!r.ok) { say(refusalText(r.data, R.notSaved)); await load(); return; }
+        if (!r.ok) { refuse(refusalText(r.data, R.notSaved)); await load(); return; }
       }
       if (opts.mark !== false) setMoved(m => new Set([...m, ...edits.filter(e => e.teamIds).map(e => e.slotKey)]));
       await load();
       say(text, before, opts.stay);
     } catch {
-      say(R.notSaved);
+      refuse(R.notSaved);
     } finally {
       setBusy(false);
     }
@@ -294,7 +300,7 @@ export default function SchedulePage() {
         const r = await moneyFetch<{ version: number }>(`/api/admin/schedules/${encodeURIComponent(m.id)}?${q}`, jsonInit('PATCH', {
           action: 'edit', undo: true, version: m.version, edits: m.items,
         }));
-        if (!r.ok) { say(refusalText(r.data, R.notSaved)); await load(); return; }
+        if (!r.ok) { refuse(refusalText(r.data, R.notSaved)); await load(); return; }
       }
       const ids = new Set(before.map(b => b.slotId));
       const keys = new Set((shown?.slots ?? []).filter(x => ids.has(x.id)).map(x => x.key));
@@ -302,17 +308,18 @@ export default function SchedulePage() {
       await load();
       say(W.undone);
     } catch {
-      say(R.notSaved);
+      refuse(R.notSaved);
     } finally {
       setBusy(false);
     }
   }
 
+  useEffect(() => { undoNow.current = undo; });
+
   // ── A drop, and the weeks it reaches ──
   function onDrop(d: GridDrop) {
-    setRefused('');
     // A practice stays on its own part's bill (Phase 8): a team never moves into another part's practice.
-    if ((d.from.partId ?? null) !== (d.to.partId ?? null)) { setRefused(P.moveAcrossParts); say(P.moveAcrossParts); return; }
+    if ((d.from.partId ?? null) !== (d.to.partId ?? null)) { refuse(P.moveAcrossParts); return; }
     setPending({ from: d.from, to: d.to, teamId: d.teamId, at: d.at });
   }
   function pickWeeks(scope: WeeksScope) {
@@ -324,7 +331,7 @@ export default function SchedulePage() {
     const plan = planMove(engineSlotsOf(mine), new Map(mine.map(x => [x.key, x.teamIds])), {
       fromKey: m.from.key, toKey: m.to.key, teamId: m.teamId, scope, sharing,
     });
-    if (!plan.edits.length) { say(W.skipped(plan.skipped.length || 1, W.skippedWhy[plan.skipped[0]?.why ?? 'no_slot'])); return; }
+    if (!plan.edits.length) { refuse(W.skipped(plan.skipped.length || 1, W.skippedWhy[plan.skipped[0]?.why ?? 'no_slot'])); return; }
     const moved = new Set(plan.moved);
     const toDays = mine.filter(x => moved.has(x.week) && x.weekday === m.to.weekday && x.startClock === m.to.startClock
       && slotRowKey(x) === slotRowKey(m.to)).map(x => x.day).sort();
@@ -349,7 +356,7 @@ export default function SchedulePage() {
   const unlockedHeld = weekSlots.filter(x => x.teamIds.length && !x.locked && !x.teamIds.some(isEventHolder));
   const weekScope = cols?.mode === 'dates' && oneWeekday ? W.scopeDates(oneWeekday) : W.scopeWeek;
   const lockWeek = () => {
-    if (!unlockedHeld.length) { say(W.nothingToLock(weekScope)); return; }
+    if (!unlockedHeld.length) { setNotice({ tone: 'news', text: W.nothingToLock(weekScope) }); return; }
     void edit(unlockedHeld.map(x => ({ slotKey: x.key, locked: true })), W.lockedWeek(unlockedHeld.length), { mark: false });
   };
   /** Every locked slot the week shows, held or open — what Unlock this week reaches. The Tools row offers it only once nothing is left to lock. */
@@ -367,7 +374,7 @@ export default function SchedulePage() {
     setBusy(true);
     const r = await moneyFetch(`/api/admin/schedules/${encodeURIComponent(read.schedule.id)}?${q}`, jsonInit('DELETE', {})).catch(() => null);
     setBusy(false);
-    if (!r?.ok) { setWin(null); say(refusalText(r?.data, R.notSaved)); return; }
+    if (!r?.ok) { setWin(null); refuse(refusalText(r?.data, R.notSaved)); return; }
     router.push(`/${slug}/admin/schedules`);
   }
 
@@ -519,7 +526,7 @@ export default function SchedulePage() {
     setBusy(true);
     const r = await moneyFetch(`/api/admin/schedules/${encodeURIComponent(partId)}?${q}`, jsonInit('PATCH', { action: 'dismiss_unbilled', version: part.version })).catch(() => null);
     setBusy(false);
-    if (!r?.ok) { say(refusalText(r?.data, R.notSaved)); void load(); return; }
+    if (!r?.ok) { refuse(refusalText(r?.data, R.notSaved)); void load(); return; }
     say(P.sentFreeSaid(part.label));
     void load();
   }
@@ -571,7 +578,7 @@ export default function SchedulePage() {
     bill: v.bill ? v.bill.teams.map(t => ({ teamId: t.teamId, amount: t.cents / 100, installments: t.installments })) : null,
   });
   const runExport = async (kind: 'xlsx' | 'pdf' | 'ics') => {
-    try { await exportScheduleFile(kind, exportInput()); } catch { say('The file couldn’t be made. Please try again.'); }
+    try { await exportScheduleFile(kind, exportInput()); } catch { refuse('The file couldn’t be made. Please try again.'); }
   };
   const exportMenu = (
     <ExportMenu
@@ -945,7 +952,6 @@ export default function SchedulePage() {
             <SingleSelectDropdown label="View" lead options={desktopViews} value={lens} onChange={next => setLens(next as Lens)} />
             {dateNav}
           </CoachListToolbar>
-          <p className={repKit.srOnly} role="status" aria-live="polite">{refused}</p>
           {lens === 'overview' && cols && <>
             {fair && <FairSharesLines model={fair} lead={outsideWords?.lead} gap={gapLine} />}
             <ScheduleOverview rows={allRows} days={cols.days} slots={v.slots} askedIds={askedIds}
@@ -959,7 +965,7 @@ export default function SchedulePage() {
                 nameOf={nameOf} colourOf={colourOf} groupOf={groupOf} sharing={sharing}
                 onOpen={x => setWin({ kind: 'slot', key: x.key })}
                 onDrop={onDrop}
-                onRefused={reason => { setRefused(reason); say(reason); }}
+                onRefused={refuse}
               />
             </>
           ) : lens === 'team' ? byTeamTable : lens === 'group' ? byGroupTable : null}
@@ -1077,10 +1083,7 @@ export default function SchedulePage() {
           {review && <p>{W.deleteReview}</p>}
         </KitDialog>
       )}
-      {notice && (
-        <NoticePill key={notice.id} message={notice.text} onDone={() => setNotice(null)} news={!notice.undo} stay={notice.stay}
-          action={notice.undo ? { label: W.undo, onAction: () => void undo(notice.undo!) } : undefined} />
-      )}
+      {notice && <PageNotice notice={notice} />}
     </div>
   );
 }

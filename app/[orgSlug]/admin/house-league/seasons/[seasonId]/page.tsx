@@ -26,7 +26,7 @@ import { SHARE_KIT_WORDS as KIT } from '@/lib/share-kit';
 import { useOrg } from '@/lib/org-context';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { friendRequestsOn } from '@/lib/league-friends';
-import { Callout, ClubSection, EmptyCard, LoadFailed, PageLoading, repKit, useDeferredLoad } from '@/components/admin/kit/club/RepKit';
+import { Callout, ClubSection, EmptyCard, LoadFailed, PageLoading, RepChip, repKit, useDeferredLoad } from '@/components/admin/kit/club/RepKit';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import SeasonStatusWindow from '@/components/admin/kit/club/league/SeasonStatusWindow';
@@ -234,9 +234,9 @@ export default function SeasonOverviewPage() {
     // Every highlight opens something: "Moved 52 weeks" opens the registration dates; "From …" opens the season it came from.
     if (key === 'dates') {
       return startedFrom.shiftDays == null ? null
-        : <button type="button" className={`${ck.chip} ${s.stepMark}`} onClick={editRegistration}>{SF.markMoved(startedFrom.shiftDays)}</button>;
+        : <button type="button" className={s.stepMark} onClick={editRegistration}><RepChip>{SF.markMoved(startedFrom.shiftDays)}</RepChip></button>;
     }
-    return <Link href={`/${orgSlug}/admin/house-league/seasons/${startedFrom.sourceId}`} className={`${ck.chip} ${s.stepMark}`}>{SF.markFrom(startedFrom.sourceName)}</Link>;
+    return <Link href={`/${orgSlug}/admin/house-league/seasons/${startedFrom.sourceId}`} className={s.stepMark}><RepChip>{SF.markFrom(startedFrom.sourceName)}</RepChip></Link>;
   };
   // The club's time (copy §11 mk.noTime; Stage 13 fix-now 4, F-O3-7), for the people who run a live season — who are the
   // people who divide it (House league's time saves on `run`). Three states: none given (where the club's schedule exists,
