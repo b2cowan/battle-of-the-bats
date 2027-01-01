@@ -31631,3 +31631,14 @@ F-A committed `7918020be`, part 4 `383ffdbf5`; F-B built 2026-12-31. No migratio
 
 **Checks:** typecheck clean; the full unit suite passes (26,124, 6 skipped). Layout on the 20 screens touched, at 361, 768 and 1440: the new rule passes on all; two older findings remain (a long test-season name in the switcher at 361, and the 7px late label recorded in §745). **Not covered:** Generate games past its first step on screen, and the Android app.
 <!-- /§749 -->
+
+## §750 · Club seats and navigation · Stage 5 · The combined walk (Session 5B) — **Rep teams has five tabs, and what waits on you sits above the teams. "Add a team" is one button with two ways in, and the head of rep teams can start a team. Tags, awards and drills is one list; PDF settings are rows that save on their own; past seasons and standings read well on a phone. The whole club says "done" one way: a plain "done" fades, a failure is red and stays** — ⏳ **OWNER WALK OWED**
+<!-- §750 -->
+**Walk:** [CLUB_SEATS_STAGE5_WALK.html](CLUB_SEATS_STAGE5_WALK.html), artifact https://claude.ai/artifact/BesA3w2jPk2fWuDkPfkrzd (47 steps in ten parts, then 3 owner calls). On the dev server. Logins, all `UATPassword2026!`: `uat-club-owner@`, `uat-club-head-senior@`, `uat-club-head-rep@uat-rep-club.local`, `uat-sponsors-free-owner@uat-test-org.local`, `president@kestrel-bay.example.test`. Parts A to D go in order and use up the fixture; to walk them again, run `node --env-file=.env.local scripts/seed-club-seats-stage5.mjs` (it now also makes the coach's bring-in request) and archive "Stage 5 walk team".
+
+Built 2026-12-31: items 1 to 5 `a951f31c9`, one chip and one "done" `2cec71827`. No migration, price, plan gate or plan limit changed. Rulings: asks 3 to 11 of the Stage 5 drawing (`memory/design_decisions.md` 2026-12-30). Held by `club-seats-stage5b` and `one-chip-one-done`. Session 5A's names are §745, walked.
+
+**Checks:** every step was pressed through on dev before the walk was handed over, except Archive, Preview PDF's file and the archived team's notice. Full type check clean and the full unit suite passing (26,042, none failed) on a clean copy of the commit. Layout on 17 changed screens at 361, 768 and 1440: the one real finding (a long chip in the trophy case on a tablet) is fixed; four left are the known false alarm in the closed season picker. **Not in the sweep:** the camp and money windows, the tournament schedule and the scorekeeper, which are part J.
+
+**Found, older, not fixed:** the Public site editor logs a page error on each load (the page works); a family's History shows an internal code after "Consent recorded". Both are suggested as one small session.
+<!-- /§750 -->

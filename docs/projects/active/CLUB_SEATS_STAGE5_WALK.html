@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 5 walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: what waits on you above the teams, one Add a team button, tags awards and drills in one list, PDF settings as rows, past seasons, standings on a phone, and one way of saying a thing is done. Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+button.pick[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club seats Stage 5 walk</h1>
+  <p class="lead">The rest of Stage 5: Rep teams has five tabs and nobody hunts for an approval, the last older screens look and save like their neighbours, and the club says “done” one way. 47 steps, then three calls. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn’t.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev). Password for every sign-in: <code>UATPassword2026!</code> Sign out between sections. <strong>Do parts A to D in order</strong>: they use up the test invites, and each builds on the one before. E to J can go in any order.</p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 of 47 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Not part of this walk</h2>
+    <p>The names of things were Session 5A, walked and closed. “Saved, but the email didn’t send” can’t be made to happen on purpose, so tests hold it. To walk A to D again, ask me to put the test invites back.</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [{"head":"A · What waits on you, and adding a team","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A computer"]},{"do":"Sign in, then go to localhost:3000/uat-rep-club/admin/rep-teams.","see":"Five tabs: Teams, Document templates, Tags, awards and drills, Past seasons, Setup. “Assistant coaches” is gone."},{"do":"Look at the top of the page, above the teams.","see":"“Waiting on you 3”: an invite for 15U AA, an invite for 13U AAA, and “Chris Hadley wants to bring this team into the club”. No email address shows."},{"do":"Press the 13U AAA row in “Waiting on you”.","see":"That team’s Coaches page opens. The invite is at the top, marked “Waiting”, with “Not emailed until you approve.”"},{"do":"Press Decline on the invite.","see":"It asks first: “Decline the invite for marc.bouchard@uat-rep-club.local?”, and says nothing has been emailed."},{"do":"Press Decline in that window.","see":"“The invite for marc.bouchard@uat-rep-club.local is declined. Nothing was sent.” The row is gone."},{"do":"Press the back arrow to Teams.","see":"“Waiting on you 2”. The number on the Teams tab is 2 as well."},{"do":"Press the row about Chris Hadley.","see":"“Bring in a coach’s team” opens. The request is under “Waiting on you”, marked “Chris Hadley said yes on” and the day. Please don’t press Approve: that move can’t be undone."},{"do":"Press Decline on the request.","see":"It answers at once, without asking: “You declined UAT Standalone Team (No Metrics)’s request. Nothing moved.” (Call 1 is about this.)"},{"do":"Go back to Teams and press “Add a team”.","see":"A menu of two: “Start a new team” and “Bring in a coach’s team”."},{"do":"Close the menu, then press “See all team staff in People”.","see":"People opens with Role on “All team staff”: every team’s coaches, managers, treasurers and helpers in one list."},{"do":"Go to the old address: localhost:3000/uat-rep-club/admin/rep-teams/assistant-coaches.","see":"You land on Teams, not on an error."},{"do":"Open the Setup tab.","see":"Two rows: “Approve new team staff” and “Share opponent books”. Each shows Off."},{"do":"Open “Approve new team staff”, press the pencil, and turn it on.","see":"A small “Saved” shows in the window’s corner. Close the window and the row says On."},{"do":"Open it again and turn it back off.","see":"The row says Off again."},{"head":"B · The head of one level","login":["uat-club-head-senior@uat-rep-club.local (Quinn Delacroix, Head of Senior)","UAT Rep Club","A computer"]},{"do":"Go to localhost:3000/uat-rep-club/admin/rep-teams.","see":"“You run Senior.” “Waiting on you 1” shows the 15U AA invite only. There is no “Add a team” button."},{"head":"C · The head of rep teams","login":["uat-club-head-rep@uat-rep-club.local (runs every level)","UAT Rep Club","A computer"]},{"do":"Go to localhost:3000/uat-rep-club/admin/rep-teams and press the 15U AA row in “Waiting on you”.","see":"The Coaches page opens, with Approve and Decline on the invite."},{"do":"Press Approve.","see":"“Approved. The invitation is on its way to priya.anand@uat-rep-club.local…” and the chip changes from Waiting to Invited. (It is a test address, so no real email goes out.)"},{"do":"Go back to Teams and press “Add a team”.","see":"The window opens straight away, with no menu: this person can start a team, not bring one in."},{"do":"Type “Stage 5 walk team” and press “Add a team”.","see":"A notice at the foot of the page says it is added, with a link to open it. The line at the top says 15 of 15 on your plan."},{"do":"Press “Add a team” again, type “One too many”, and press “Add a team”.","see":"“UAT Rep Club holds 15 teams on Club”, and it says to ask the owner or an admin to make room. It offers no plan to buy."},{"do":"Close it and open Tags, awards and drills.","see":"The list is there to read. There is no Add button, and the rows don’t open."},{"head":"D · Tags, awards and drills","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A computer"]},{"do":"Go to localhost:3000/uat-rep-club/admin/rep-teams, open “Stage 5 walk team”, press “Archive team” at the bottom, and confirm.","see":"“Stage 5 walk team is archived. Its seasons and history are kept.” This gives the team place back."},{"do":"Go to Rep teams, then Tags, awards and drills.","see":"One list in four groups: Game tags, Money tags, Award types, Drills. Then a Retired group."},{"do":"Press Add, then Game tag. Type “Walk tag” and press Add.","see":"“Walk tag” is on every team’s list. The notice fades by itself."},{"do":"Open the drill “Four corners”, add a word to its name, and click outside the box.","see":"A small “Saved” shows in the corner. There is no Save button."},{"do":"Open “Walk tag” and press Delete.","see":"It asks first, and says the tag isn’t on anything."},{"do":"Press Delete in that window.","see":"“Walk tag” is deleted, and it is off the list."},{"do":"In Retired, press Restore beside “Old warm-up”.","see":"“Old warm-up” is back on the coaches’ list, and it moves up to Drills."},{"head":"E · PDF settings","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A computer"]},{"do":"Go to localhost:3000/uat-rep-club/admin/org/settings/pdf.","see":"Four rows, each showing its answer: Header, Footer, Colour and layout, Guardian contacts. There is no switch for FieldLogicHQ’s name."},{"do":"Open Footer, type “stage5.example” as the footer text, and press Tab.","see":"A small “Saved” shows in the corner."},{"do":"Close the window.","see":"The Footer row says stage5.example. The other three rows haven’t changed."},{"do":"Press Preview PDF.","see":"The page’s foot has stage5.example and “Generated by FieldLogicHQ”."},{"head":"F · PDF settings on the free plan","login":["uat-sponsors-free-owner@uat-test-org.local","UAT Sponsors Free Org","A computer"]},{"do":"Go to localhost:3000/uat-sponsors-free/admin/tournaments/settings/pdf.","see":"“Your own logo isn’t in the free plan”, with the upgrade link. Three rows: no Guardian contacts, because there are no rep teams."},{"head":"G · Past seasons","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A computer, then a narrow window"]},{"do":"Go to localhost:3000/uat-rep-club/admin/rep-teams/past.","see":"One table for each team. Every season is marked Closed."},{"do":"Open 15U AA’s 2025 Season.","see":"Two figures at the top (Players, Coaches), then three folds: Roster (open), Schedule and results, Coaches."},{"do":"Make the window as narrow as a phone and go back to Past seasons.","see":"Each season is a row: its name, its players, and Closed. Nothing runs off the side."},{"head":"H · Standings on a phone","login":["president@kestrel-bay.example.test","Kestrel Bay Softball Association","A window as narrow as a phone"]},{"do":"Go to localhost:3000/kestrel-bay/admin/house-league/seasons/f30490bb-c348-42e9-bfb2-bb7c334cce73/standings and choose Division U11.","see":"Four teams. W, L, T, Pts and RD show first."},{"do":"Slide the figures sideways.","see":"The place and the team stay still. GP, RF and RA slide into view."},{"head":"I · One way of saying “done”, and one chip","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A computer"]},{"do":"Go to localhost:3000/uat-rep-club/admin/schedules, open “Stage 4 walk practices”, press the open slot on Thu, Jan 14 at 7:30, and give it to 15U AA.","see":"A notice at the foot: “15U AA has Thu, Jan 14 · 7:30–9:00 p.m.”, with Undo."},{"do":"Press Undo.","see":"“Put back as it was”. The slot is open again."},{"do":"Go to localhost:3000/uat-rep-club/admin/public-site/trophy-case. Press F12, choose Network, and change “No throttling” to “Offline”. Then press Dismiss on a “has finished” card.","see":"A red notice: “That didn’t save. Try again.” The card is still there."},{"do":"Wait ten seconds.","see":"The red notice is still there. It goes only when you close it."},{"do":"Change “Offline” back to “No throttling”, close F12, and look at the trophy table.","see":"The two warnings (“A name to take out…” and “Taken off by FieldLogicHQ”) are the same amber chip. Nothing wears the old olive one."},{"head":"J · The screens the layout check didn’t cover","login":["uat-club-owner@uat-rep-club.local (Morgan Ellis, owner)","UAT Rep Club","A window as narrow as a phone"]},{"do":"Go to localhost:3000/uat-rep-club/admin/accounting/allocations and open “Umpires by group”.","see":"The window fills the screen. Each team has a red “days late” chip, and nothing is cut off."},{"do":"Go to localhost:3000/uat-rep-club/admin/events/sign-ups and open Owen Price.","see":"The sign-up fills the screen, with Decline and Approve at the foot. Nothing is cut off. (Please don’t press either.)"},{"do":"Go to localhost:3000/uat-rep-club/admin/tournaments/schedule.","see":"The day’s game is a card with a “Needs a score” chip. Nothing is cut off."},{"do":"Go to localhost:3000/uat-rep-club/scorekeeper.","see":"“Field scores” opens, with the day, the filters and the four counts inside the screen. (Call 3 is about this screen.)"}];
+const CALLS = [{"q":"Declining a coach’s request to bring a team in","t":"Declining an invite asks first. Declining a whole team answers at once (step 8), and the coach is told. Nothing is lost, because the coach can ask again, but one wrong tap says no to a person. Recommended: change it, so it asks first too."},{"q":"“Generated by FieldLogicHQ” on sponsor invoices and credit notes","t":"You ruled the line is always on. That now includes the invoices and credit notes a club sends its sponsors, which could leave it off before. Only event receipts go without it. Recommended: keep it, as ruled."},{"q":"The scorekeeper keeps its brief “Saved”","t":"Every other screen uses the new notice at the foot. On the scorekeeper it would cover the next game to score for 8 seconds, so that screen keeps the small, short “Saved”. Recommended: keep it."}];
+const ANSWERS = ["Keep as built", "Change it", "Settled elsewhere"];
+const KEY = 'club-seats-stage5-walk';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section><section><h2>Your calls</h2>' + CALLS.map((c, i) => `<div class="card"><strong>${esc(c.q)}</strong><p>${esc(c.t)}</p><div class="row" role="group" aria-label="${esc(c.q)}">${ANSWERS.map((a, j) => `<button type="button" class="ghost pick" data-call="${i}" data-ans="${j}" aria-pressed="false">${a}</button>`).join('')}</div><textarea id="k${i}" aria-label="Note on this call" placeholder="Note (optional)"></textarea></div>`).join('') + '</section>';
+document.getElementById('walk').innerHTML = html;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.querySelectorAll('.pick').forEach(b => b.setAttribute('aria-pressed', String((st['call' + b.dataset.call] || {}).a === +b.dataset.ans)));
+  CALLS.forEach((c, i) => { const t = document.getElementById('k' + i); if (document.activeElement !== t) t.value = (st['call' + i] || {}).note || ''; });
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('click', e => { const b = e.target.closest?.('.pick'); if (b) { const k = 'call' + b.dataset.call; set(k, { a: (st[k] || {}).a === +b.dataset.ans ? null : +b.dataset.ans }); } });
+document.getElementById('walk').addEventListener('input', e => { const k = e.target.id.match(/^k(\d+)$/); if (k) { st['call' + k[1]] = { ...(st['call' + k[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club seats Stage 5 walk: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  t += '\nCalls:\n';
+  CALLS.forEach((c, i) => { const v = st['call' + i] || {}; t += `${i + 1}. ${c.q}: ${v.a == null ? '(no answer)' : ANSWERS[v.a]}${v.note?.trim() ? ` (${v.note.trim()})` : ''}\n`; });
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

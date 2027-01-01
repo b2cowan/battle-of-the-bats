@@ -11,6 +11,9 @@
  *     The club's "Require admin approval" switch is left as it is (off by default).
  *   Tags, awards and drills filled: 3 game tags, 2 more money tags, 3 more award types (one retired), 4 drills (one retired).
  *
+ *   A coach's request to bring a team in (the Stage 5 walk): Chris Hadley asks for "UAT Standalone Team (No Metrics)". The walk
+ *     opens it and declines it; it is never approved, because an approved team leaves the coach's own portal for good.
+ *
  * ⚠ DEV ONLY: refuses to run unless the Supabase URL is the DEV project (and always refuses the production one).
  */
 import crypto from 'node:crypto';
@@ -48,6 +51,19 @@ for (const i of INVITES) {
   else await run('invite insert', db.from('assistant_invite_tokens').insert({ ...row, org_id: org.id, team_id: team.id, invited_by_user_id: head.user_id, invited_email: i.email, team_name: i.team, token_hash: crypto.randomBytes(32).toString('hex') }));
   ok(`${i.email} waits for approval as ${i.kind} on ${i.team}`);
 }
+
+// A coach asks to bring their own team in: the coach's yes is recorded, the club's is not (lib/team-ownership-transfer.ts).
+const workspace = await run('workspace', db.from('team_workspaces').select('id, rep_team_id, primary_owner_user_id, rep_teams!inner(name)').eq('rep_teams.name', 'UAT Standalone Team (No Metrics)').maybeSingle());
+if (!workspace?.primary_owner_user_id) { console.error('✗ The standalone team (No Metrics) is missing, so no coach can ask.'); process.exit(1); }
+const open = await run('open requests', db.from('team_org_links').select('id').eq('team_workspace_id', workspace.id).in('status', ['requested', 'invited', 'linked', 'ownership_pending', 'org_owned']).limit(1));
+if (!open[0]) {
+  await run('request', db.from('team_org_links').insert({
+    team_workspace_id: workspace.id, rep_team_id: workspace.rep_team_id, linked_org_id: org.id, status: 'ownership_pending', link_type: 'ownership',
+    sharing_level: 'full_org_owned', billing_mode_after_approval: null,
+    approved_by_team_user_id: workspace.primary_owner_user_id, requested_by_user_id: workspace.primary_owner_user_id, approved_by_org_user_id: null,
+  }));
+}
+ok('a coach asks to bring UAT Standalone Team (No Metrics) into the club');
 
 async function shared(table, match, row) {
   let q = db.from(table).select('id').eq('org_id', org.id).is('team_id', null);
