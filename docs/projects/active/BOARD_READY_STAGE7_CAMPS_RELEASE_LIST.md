@@ -37,9 +37,9 @@ re-run every later one.
 **Other projects' steps in the same release:**
 
 - 673 (just before the push), 674 (before the code), 680 (any time): in the steps file with their read-backs.
-- ⚠ **675, 676, 681 and 682 (Club seats) have no entry in the steps file.** They go before the code; 676 after 675, **681 after 676**
-  (both re-make the same two notification indexes, and 676 run last drops 681's), 682 after 681. That project owes the entries and
-  read-backs before the promote.
+- 675, 676, 681 and 682 (Club seats), before the code: in the steps file with their read-backs since 2027-01-01. 676 after 675, **681 after
+  676** (both re-make the same two notification indexes, and 676 run last drops 681's), 682 after 681. 676 is indexes only, so no drift
+  check sees it: its read-back is the only proof.
 
 ## (b) Before the policy version is served
 
