@@ -113,6 +113,8 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-12-16', sha256: '547fd3a8265d18825a1866972d9e589449b59fe03d3d1cf9c4d81f587bbcc44c' },
       // The carrier of the 2026-12-21 Data Terms (a Data Terms version exists only at a Terms date). Its text is the 2026-12-16 text, word for word.
       { version: '2026-12-21', sha256: '547fd3a8265d18825a1866972d9e589449b59fe03d3d1cf9c4d81f587bbcc44c' },
+      // The carrier of the 2027-01-01 Data Terms, the camps version (a Data Terms version exists only at a Terms date). Its text is the 2026-12-21 text, word for word.
+      { version: '2027-01-01', sha256: '547fd3a8265d18825a1866972d9e589449b59fe03d3d1cf9c4d81f587bbcc44c' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -139,6 +141,9 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-12-16', sha256: '45e6a9d3508f619629950b8c1072adbc562bdeb7c343759fd348a53203973fe1' },
       // the followers' Inbox copies and "Email me when it opens" (owner approved the words 2026-12-21; draft /legal OPENING_EMAIL_POLICY_VERSION_DRAFT). Dated the promote day. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email.
       { version: '2026-12-21', sha256: '8b663c56596aed91f42f8dbddecaadf0a3c554c7c7dae70e3f293cda9b997a74' },
+      // Camps and clinics open with it (Board Ready Stage 7, C18; owner approved all 37 pieces as written 2027-01-01; docs/agents/legal/drafts/CAMPS_RELEASE_POLICY_VERSION_WORDING.md). With it: a person under 18, asking a club for access or field time, and
+      // the corrections named in that file. Dated the promote day: until production serves it, it may be renamed (same text, same sha256); after that, never. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email (owner 2027-01-01).
+      { version: '2027-01-01', sha256: '2c110aa050d20d5da20154893e2e86bddb4d36b974cd728899c39fb3065cf5a6' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -187,6 +192,8 @@ export const DATA_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-12-16', sha256: '9e91ced3ae1faedfbccbfed22232b91200b39fbac87e8d5eec7eae7b01b9244d' },
   // the followers' Inbox copies and "Email me when it opens" (owner approved the words 2026-12-21; draft /legal OPENING_EMAIL_POLICY_VERSION_DRAFT). Dated the promote day. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email.
   { version: '2026-12-21', sha256: '04723f22575fd94f6280d420fc02624533aaa669c5faccfa6d999be3470e5a6d' },
+  // Camps and clinics open with it (Board Ready Stage 7, C18; owner approved all 37 pieces as written 2027-01-01; docs/agents/legal/drafts/CAMPS_RELEASE_POLICY_VERSION_WORDING.md). The Terms' date. Dated the promote day: until production serves it, it may be renamed (same text, same sha256); after that, never. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email (owner 2027-01-01).
+  { version: '2027-01-01', sha256: '8442e89247f0be0702ef4fe0b1857f5da8427dbd60823ef2d63cf1f8ecd793c9' },
 ];
 export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-24', sha256: '3fe278cb35e129f806c10a3cfca96fcde3bc87e35612e4cf9f1701cd3d20d951' },
@@ -214,6 +221,10 @@ export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   // Frozen as 2026-12-11 and renamed to its promote day, 2026-12-16 (same text, same sha256; production never served the
   // earlier date). Once production serves it, never rename it again.
   { version: '2026-12-16', sha256: 'd2f115a9f9147d6edb4cd844232e42a9e7a4a8574bb3e8504f817be9741d7eb2' },
+  // Camps and clinics open with it (Board Ready Stage 7, C18; owner approved all 37 pieces as written 2027-01-01; docs/agents/legal/drafts/CAMPS_RELEASE_POLICY_VERSION_WORDING.md). One agreement covers events and camps (owner 2027-01-01), so
+  // `PAYMENTS_TERMS_VERSION` and `EVENT_TICKETS_TERMS_VERSION` both name it. Production held 0 connected clubs and 0 agreements on 2027-01-01.
+  // Dated the promote day: renamed only until production serves it.
+  { version: '2027-01-01', sha256: 'cbc304f27f127a3c5cd95059e64503deda8403ccd73e27feff0bc71175496580' },
 ];
 export const SUBPROCESSOR_LIST_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '45de07d8b2a178bbb17bde58bca2235878490b979be74e116233fc04368078e8' },

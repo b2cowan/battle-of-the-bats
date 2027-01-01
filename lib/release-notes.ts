@@ -46,6 +46,69 @@ export const CATEGORY_LABELS: Record<ReleaseCategory, string> = {
  */
 export const RELEASE_ENTRIES: ReleaseEntry[] = [
   {
+    // Everything since 12-21: the camps release. /marketing 2027-01-01.
+    date: "2027-01-01",
+    title: "Camps and clinics, clearer saves at the field, and a faster first practice plan",
+    highlights: [
+      {
+        category: 'new',
+        text: "On League Plus and Club, run camps and clinics from Events, with spots and prices for each session, several children on one sign-up, and a deposit with the rest due later. Families pay online if your club takes online payments, or pay you directly, and manage their sign-up from a private link.",
+      },
+      {
+        category: 'new',
+        text: "Camp instructors get their own view on a phone: their sessions, who is coming, a tick for each child who is here, and the health answers you choose to share. They don't need to be a member of your club.",
+      },
+      {
+        category: 'new',
+        text: "When you invite someone to your club, you choose what they will do and see what that opens before you send. When a page is closed to someone, they can now ask for access, and the people who manage members can give it.",
+      },
+      {
+        category: 'new',
+        text: "On Club, a rep team's coach can ask the club for field time the team hasn't been given.",
+      },
+      {
+        category: 'new',
+        text: "With a Premium Coaches Portal or on Club, start your first practice plan from a four-block outline, or paste a list and it becomes the plan.",
+      },
+      {
+        category: 'new',
+        text: "On League Plus and Club, while house league registration is open, the season shows what is left to do to tell families.",
+      },
+      {
+        category: 'new',
+        text: "On League Plus and Club, you can mark someone on People as under 18. They are never matched or joined to an account by email, and nothing is sent to a parent's address.",
+      },
+      {
+        category: 'improved',
+        text: "Scorekeepers and gate volunteers see \"saved\" only once the club has the score or payment. With no signal the screen says so, keeps what was typed, and pressing again is safe.",
+      },
+      {
+        category: 'improved',
+        text: "On a phone, a tournament game's page leads with the time, field and directions before the game, and the score after. Live tournament schedules also say when they were last updated.",
+      },
+      {
+        category: 'improved',
+        text: "Notification settings are grouped by subject. For coaches, Pause and the Email switch now cover the club's own emails too.",
+      },
+      {
+        category: 'improved',
+        text: "On Club, Rep teams is organized into five tabs, with one Add a team button.",
+      },
+      {
+        category: 'improved',
+        text: "Buttons and fields on coach and staff screens are easier to tap on phones and tablets.",
+      },
+      {
+        category: 'fixed',
+        text: "A tournament game added to your calendar from its page now lasts the game's set length instead of always two hours.",
+      },
+      {
+        category: 'fixed',
+        text: "Across the club's screens, a save that fails, or only half works, now says so in red and stays until you close it.",
+      },
+    ],
+  },
+  {
     // Everything since 12-16. /marketing 2026-12-21.
     date: "2026-12-21",
     title: "Your schedule in one place, posters for sign-ups, and a page for each venue",

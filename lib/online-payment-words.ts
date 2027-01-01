@@ -82,11 +82,12 @@ export function cardLabel(brand: string | null, last4: string | null): string {
 /** The version of the Payments Terms an owner agrees to, recorded with the agreement: the newest date in
  *  `PAYMENTS_TERMS_VERSIONS` (`lib/legal-documents.ts`; a test holds the two equal). 2026-11-28 added a sponsor's card
  *  payment; 2026-12-10 added event tickets (the paid-events switch); 2026-12-16 (Online payments Stage 1, ruling L1; written as
- *  2026-12-11 and dated its promote day) keeps our fee on the late event refund and names who is told about event money (`EVENT_TICKETS_TERMS_VERSION` names the same date). The
+ *  2026-12-11 and dated its promote day) keeps our fee on the late event refund and names who is told about event money (`EVENT_TICKETS_TERMS_VERSION` names the same date);
+ *  2027-01-01 adds camps and clinics (Board Ready Stage 7; one agreement for events and camps, owner 2027-01-01). The
  *  first published version, 2026-11-24, replaced the
  *  placeholder `'placeholder-counsel-pending'`; an owner who agreed to the placeholder is asked again (the daily job's notice).
  *  ⚠ Moving it asks EVERY connected club to agree again and emails its owners — minor change or not. */
-export const PAYMENTS_TERMS_VERSION = '2026-12-16';
+export const PAYMENTS_TERMS_VERSION = '2027-01-01';
 
 /** `/legal`'s short "What changed" for the current version (words §5.3 `{counselSummary}`). Empty: the window leaves the
  *  section out. Empty for 2026-11-24, the first published version (no production club had agreed before), and for 2026-11-28
@@ -95,7 +96,8 @@ export const PAYMENTS_TERMS_VERSION = '2026-12-16';
  *  product never writes it. */
 // 2026-12-11: `/legal`'s line from ONLINE_PAYMENTS_STAGE1_ADDENDUM.md (Online payments, one standard, Stage 1), widened by /legal's
 // build review of "A move is the club's choice" (docs/agents/legal/BOARD_READY_MOVE_IS_THE_CLUBS_CHOICE_BUILD_REVIEW.md SHOULD 2).
-export const PAYMENTS_TERMS_SUMMARY = 'Sections 4 and 6 now say who at your organization is told about event money, that a refund we make waits while online payments are switched off, that neither part of the processing fee comes back on the refund we make for a late event payment, and that when you move an event you choose whether to refund in full anyone who asks to withdraw; if you don’t, their request is answered under your refund policy.';
+// 2027-01-01: `/legal`'s line from CAMPS_RELEASE_POLICY_VERSION_WORDING.md (owner approved 2027-01-01).
+export const PAYMENTS_TERMS_SUMMARY = 'You can now take camp and clinic fees online. Sections 4, 6 and 7 say how a camp payment works: what you still hold for a camp or session you cancel is refunded, a family you moved to a dearer session unasked can have everything back, and a payment for a child who has already left is yours to refund. The settings are now called Online payments.';
 
 /**
  * 12d-2 Part 4 (words §5; ask 6): a published version IS its date (`YYYY-MM-DD`), so changing the one constant above is

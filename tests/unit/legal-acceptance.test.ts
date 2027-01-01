@@ -177,7 +177,7 @@ describe('dark means invisible: with the pages off nothing is read, recorded or 
 describe('recordAcceptance with the pages on (published since 6.7; the dev preview before it)', () => {
   it('refuses terms_changed when the page showed another version, and writes nothing', async () => {
     const h = harness();
-    for (const shown of ['2027-01-01', undefined, null]) {
+    for (const shown of ['2020-01-01', undefined, null]) { // a date that is never a version
       assert.deepEqual(await h.mod.recordAcceptance({ user: person(), door: 'signup', shownTermsVersion: shown }, PREVIEW), { ok: false, code: 'terms_changed' });
     }
     assert.equal(h.table.length, 0);

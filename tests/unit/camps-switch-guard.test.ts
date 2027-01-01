@@ -1,11 +1,11 @@
 /**
  * THE CAMPS SWITCH (Board Ready Stage 7, C18 ruled 2026-12-17 — lib/camps-open.ts): camps and clinics have their own switch,
- * closed on production until Session 6 opens Sessions 2 to 4 together with one policy version, by ONE reviewed commit (no date
- * clause). This test does NOT import `_camps-open-for-test.ts`, so it sees the product as shipped: closed. It holds:
- *   1. the rule — the constant OFF, read only through `campsOpen()`, which asks Events first; the seam a global no app code sets;
- *   2. the BEHAVIOUR closed — Camp and Clinic are not offered, and the draft check refuses them (the server's add runs it);
- *   3. the SOURCE — every camp door asks the one question (the census), so flipping the constant opens them all together and a
- *      new door that forgets to ask fails the build.
+ * opened by ONE reviewed commit (no date clause), the camps release (owner 2027-01-01), with the 2027-01-01 policy versions that describe
+ * them. This test does NOT import `_camps-open-for-test.ts`, so it sees the product as shipped: open. It holds:
+ *   1. the rule — the constant ON, read only through `campsOpen()`, which asks Events first; the seam a global no app code sets;
+ *   2. the BEHAVIOUR open — Camp and Clinic are offered, the draft check takes them (the server's add runs it), the help shows;
+ *   3. the SOURCE — every camp door still asks the one question (the census), so turning the constant back off closes them all
+ *      again (a way to close camps quickly, owner 2027-01-01), and a new door that forgets to ask fails the build.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -14,6 +14,9 @@ import { join } from 'node:path';
 import { CAMPS_OPEN, campsOpen } from '../../lib/camps-open.ts';
 import { CAMP_OFFERED_KINDS, FREE_PRICE_DRAFT, OFFERED_EVENT_KINDS, checkEventDraft, offeredEventKinds, type ClubEventDraft } from '../../lib/club-events.ts';
 import { heldHelpSectionIds } from '../../lib/help-content/held.ts';
+import { EVENT_TICKETS_TERMS_VERSION } from '../../lib/club-event-card.ts';
+import { PAYMENTS_TERMS_VERSION } from '../../lib/online-payment-words.ts';
+import { publishedVersions } from '../../lib/legal-documents.ts';
 
 const read = (p: string) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');
@@ -22,11 +25,21 @@ const walk = (dir: string): string[] => readdirSync(dir).flatMap(n => {
   return statSync(p).isDirectory() ? walk(p) : [p.replace(/\\/g, '/')];
 });
 
-describe('the camps switch is one constant, off, with no date, and opens only where Events does', () => {
-  it('is exported as a boolean, off, and read through campsOpen()', () => {
-    assert.equal(CAMPS_OPEN, false, 'off until Session 6 (C18)');
-    assert.match(read('lib/camps-open.ts'), /export const CAMPS_OPEN: boolean = false;/);
+describe('the camps switch is one constant, on, with no date, and opens only where Events does', () => {
+  it('is exported as a boolean, on, and read through campsOpen()', () => {
+    assert.equal(CAMPS_OPEN, true, 'opened by the camps release commit (owner 2027-01-01)');
+    assert.match(read('lib/camps-open.ts'), /export const CAMPS_OPEN: boolean = true;/);
     assert.match(read('lib/camps-open.ts'), /C18/, 'the comment names the ruling');
+    assert.match(read('lib/camps-open.ts'), /owner 2027-01-01/, 'and the go that opened it');
+  });
+  it('opened with the policy versions that describe camps, never ahead of them', () => {
+    for (const doc of ['privacy', 'terms', 'data-terms', 'payments'] as const) {
+      assert.ok(publishedVersions(doc).includes('2027-01-01'), `${doc}: the camps version is registered`);
+    }
+    for (const doc of ['privacy', 'data-terms', 'payments']) {
+      assert.match(read(`lib/legal-documents/${doc}/2027-01-01.md`), /camp/, `${doc}: and it describes camps`);
+    }
+    assert.equal(EVENT_TICKETS_TERMS_VERSION, PAYMENTS_TERMS_VERSION, 'one agreement covers events and camps');
   });
   it('has no date clause, asks Events first, and opens on the local dev server as Events does', () => {
     const src = code('lib/camps-open.ts');
@@ -40,38 +53,37 @@ describe('the camps switch is one constant, off, with no date, and opens only wh
       .filter(f => /\.(ts|tsx)$/.test(f) && f !== 'lib/camps-open.ts' && /__CAMPS_OPEN_FOR_TESTS__/.test(read(f)));
     assert.deepEqual(hits, []);
   });
-  it('is closed here (the unit runner is not next dev, and this file sets no seam)', () => {
-    assert.equal(campsOpen(), false);
+  it('is open here, by the constant alone (the unit runner is not next dev, and this file sets no seam)', () => {
+    assert.equal(campsOpen(), true);
   });
 });
 
-describe('closed: Camp and Clinic are not offered, and the server refuses them', () => {
+describe('open: Camp and Clinic are offered, the server takes them, and their help shows', () => {
   const draft = (kind: string): ClubEventDraft => ({
     name: 'Summer skills camp', kind, startsOn: '2027-07-05', endsOn: '', severalDays: false, allDay: false, startTime: '09:00',
     endTime: '15:00', venueId: '11111111-1111-4111-8111-111111111111', shownTo: 'everyone', about: '',
     signupsOn: false, signupSpots: '', signupClosesOn: '', signupWho: 'family', ...FREE_PRICE_DRAFT,
     sessions: [{ id: '22222222-2222-4222-8222-222222222222', name: 'Week 1', mode: 'run', firstDay: '2027-07-05', lastDay: '2027-07-09', dates: [], startTime: '09:00', endTime: '15:00', spots: '24', price: '', earlyPrice: '' }],
   });
-  it('the window offers the shipped kinds only', () => {
-    assert.deepEqual([...offeredEventKinds()], [...OFFERED_EVENT_KINDS]);
-    assert.ok(!offeredEventKinds().includes('camp') && !offeredEventKinds().includes('clinic'));
-    assert.ok(CAMP_OFFERED_KINDS.includes('camp') && CAMP_OFFERED_KINDS.includes('clinic'), 'they join only when open');
+  it('the window offers Camp and Clinic beside the other kinds', () => {
+    assert.deepEqual([...offeredEventKinds()], [...CAMP_OFFERED_KINDS]);
+    assert.ok(offeredEventKinds().includes('camp') && offeredEventKinds().includes('clinic'));
+    for (const kind of OFFERED_EVENT_KINDS) assert.ok(offeredEventKinds().includes(kind), `${kind} is still offered`);
+    assert.ok(!(OFFERED_EVENT_KINDS as readonly string[]).some(k => k === 'camp' || k === 'clinic'), 'closed again, the two leave');
   });
-  it('the draft check (which the server\'s add and change run) refuses a new camp or clinic', () => {
+  it('the draft check (which the server\'s add and change run) takes a new camp or clinic', () => {
     for (const kind of ['camp', 'clinic']) {
       const r = checkEventDraft(draft(kind));
-      assert.equal(r.ok, false, kind);
-      if (!r.ok) assert.ok(r.errors.kind, `${kind}: refused on Kind`);
+      assert.equal(r.ok, true, `${kind}: ${r.ok ? '' : JSON.stringify(r.errors)}`);
     }
   });
   it('a banquet is as before', () => {
     assert.equal(checkEventDraft(draft('banquet')).ok, true);
   });
-  it('the camps help section is held', () => {
-    assert.ok(heldHelpSectionIds().includes('club-events-camps'));
-    assert.ok(heldHelpSectionIds().includes('club-events-camp-signups'));
-    assert.ok(heldHelpSectionIds().includes('club-events-camp-staff'));
-    assert.ok(heldHelpSectionIds().includes('club-events-camp-money'));
+  it('the four camp help articles are not held', () => {
+    for (const id of ['club-events-camps', 'club-events-camp-signups', 'club-events-camp-staff', 'club-events-camp-money']) {
+      assert.ok(!heldHelpSectionIds().includes(id), `${id} shows`);
+    }
   });
 });
 
